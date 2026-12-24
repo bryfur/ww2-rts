@@ -160,7 +160,7 @@ void Campaign::hand(const std::vector<int>& divisions, const std::vector<int>& c
     for (int h : old) if (h != to && empty(h)) emptied(h);
     if (to >= 0) hqs[size_t(to)].until = std::min(hqs[size_t(to)].until, hour);
     if (calms && to >= 0) if (Hq& q = hqs[size_t(to)]; q.stirred < 0 && ends(to) == to) {
-        q.stirred = moved_, q.foes = quiet_[q.nation] ? 0 : nations[q.nation].foes;
+        q.stirred = moved_, q.foes = quiet_[q.nation] ? Nations{} : nations[q.nation].foes;
         if (alike && weeks != Duty::Usual) tell(to, weeks);
     }
 }
@@ -269,6 +269,8 @@ int Campaign::dissolve(int h) {
     if (h < 0 || size_t(h) >= hqs.size() || !hqs[size_t(h)].own || hqs[size_t(h)].nation != player) return 0;
     const std::string name = hqs[size_t(h)].name;
     const int cell = hqs[size_t(h)].cell;
+    if (persons && leader(h) >= 0) leaves(leader(h), Dissolved), seat();
+    if (persons) chairs[size_t(h)] = {};
     int n = 0;
     std::vector<int> corps, divisions;
     for (int i : under_[size_t(h)]) n += movable(units[size_t(i)]);

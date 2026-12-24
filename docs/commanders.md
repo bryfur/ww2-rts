@@ -28,18 +28,20 @@ A rank is shown only if a table has it for that day (`rank_1936`, `rank_1939`, `
 
 ## Decisions
 
-**Appoint, relieve, promote**, from the card in two clicks, with the price before he confirms:
+**Appoint, relieve, promote**, from the card in two clicks, or from the page of all commanders ("Commanders" above the list of armies), with the price before he confirms:
 - A new man needs days until he has the staff in hand: three for a corps, five for an army, seven for an army group. Half of it if he comes from below in the same army; two more for each grade that he lacks. Until then orders take twice as long (`Hq::settled`, as for an army newly formed).
 - Whoever is taken from a corps or a division leaves a hole: his chief of staff leads there, as average, until somebody is appointed.
 - A relieved man is free, and can be called again.
 - Promotion gives the rank the post asks for, no more than one grade in half a year.
 
-**Falling.** When the last division of a staff is destroyed or lays down its arms, or its headquarters is overrun, the commander is taken, falls, or gets away. His chief of staff leads until somebody is appointed.
+**Falling.** When the last division of a staff is destroyed or lays down its arms, or the enemy stands where its headquarters is and half of its own troops round it are beaten or cut off, the commander is taken, falls (15 of a hundred), or gets away. His chief of staff leads until somebody is appointed: he asks sooner and wants better odds.
+A gap stands in red on the card, with the man the General Staff proposes, and speaks first among the staffs' proposals (`propose.cpp`, key "men"); one he has looked at and left is quiet for a week.
 
 ## The computer's countries
 
 The same functions by the same accounts, once a week for each: a commander whose army has lost much and held little is relieved if his country has somebody better free or below, and a post without a man gets one. No country, no date and no name is in the code.
-What the player sees of foreign commanders goes by reports: the man of the last peace, until a division of that army has been identified since the change.
+What the player sees of foreign commanders goes by reports. Who has an army or a front stands in the newspapers of the last peace; who has a corps he hears when one of its divisions has been identified, or in peace from the attachés, within ten days from an open country and a month from a closed one. After a change the old name stands until a division of that staff has been identified since.
+Measured, one war of 32 to 36 days each, everybody led by his staff (`out/test_commanders --war`): seed 1 Warsaw 25 September against 1 October without commanders, seed 2 29 against 26; German killed and wounded 47,600 against 43,300 and 45,000 against 43,300. One war shows no frequency.
 
 ## For others who make staffs or divisions
 

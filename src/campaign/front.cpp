@@ -40,7 +40,7 @@ std::string near(const std::string& place) { return !place.empty() && place[0] >
 }  // namespace
 
 // Our squares along the border with those countries, from left to right as we look at them, in as many pieces as there are. A ring is a pocket.
-Border Campaign::border(uint8_t n, uint64_t against) const {
+Border Campaign::border(uint8_t n, Nations against) const {
     const Ground& g = *ground;
     Border out;
     struct Side { int cell, from, to; };                        // corners of squares: the enemy lies on the left of the way from one to the other
@@ -50,11 +50,11 @@ Border Campaign::border(uint8_t n, uint64_t against) const {
     auto finger = [&](int x, int y) {
         if (owner[size_t(y * g.w + x)] == law[size_t(y * g.w + x)]) return false;
         int n = 0;
-        for (int b = std::max(0, y - 1); b <= std::min(g.h - 1, y + 1); ++b) for (int a = std::max(0, x - 1); a <= std::min(g.w - 1, x + 1); ++a) n += g.land[size_t(b * g.w + a)] && (against >> owner[size_t(b * g.w + a)] & 1);
+        for (int b = std::max(0, y - 1); b <= std::min(g.h - 1, y + 1); ++b) for (int a = std::max(0, x - 1); a <= std::min(g.w - 1, x + 1); ++a) n += g.land[size_t(b * g.w + a)] && against.has(owner[size_t(b * g.w + a)]);
         return n <= 3;
     };
-    auto theirs = [&](int x, int y) { if (x < 0 || y < 0 || x >= g.w || y >= g.h) return false; const auto c = size_t(y * g.w + x); return g.land[c] && (against >> owner[c] & 1) && !finger(x, y); };
-    for (int c : g.landCells) if (friends(n, owner[size_t(c)]) && !(against >> owner[size_t(c)] & 1)) {        // a neighbour he guards himself against does not become ours because he is an ally by now
+    auto theirs = [&](int x, int y) { if (x < 0 || y < 0 || x >= g.w || y >= g.h) return false; const auto c = size_t(y * g.w + x); return g.land[c] && against.has(owner[c]) && !finger(x, y); };
+    for (int c : g.landCells) if (friends(n, owner[size_t(c)]) && !against.has(owner[size_t(c)])) {        // a neighbour he guards himself against does not become ours because he is an ally by now
         const int x = g.x(c), y = g.y(c);
         auto corner = [&](int a, int b) { return (y + b) * wide + x + a; };
         if (theirs(x, y + 1)) sides.push_back({c, corner(0, 1), corner(1, 1)});
@@ -93,7 +93,7 @@ Border Campaign::border(uint8_t n, uint64_t against) const {
 }
 
 // Whom it looks at. Between two places of a border it is the front that runs there, whoever stands before it by now: the Belgian border is held against the Germans too.
-uint64_t Campaign::whom(uint8_t n, const Directive& d) const { return d.against | (d.from >= 0 && d.to >= 0 ? uint64_t(nations[n].foes) : 0); }
+Nations Campaign::whom(uint8_t n, const Directive& d) const { return d.from >= 0 && d.to >= 0 ? d.against | nations[n].foes : d.against; }
 
 // The stretch of it a directive means: all, or from one place to another.
 std::vector<std::vector<int32_t>> Campaign::stretch(uint8_t n, const Directive& d) const {
@@ -157,7 +157,7 @@ FrontView Campaign::shared(const std::vector<int>& staffs) const {
     const Hq& first = hqs[size_t(staffs[0])];
     const uint8_t me = first.nation;
     v.pieces = stretch(me, first.running);
-    const uint64_t against = whom(me, first.running);
+    const Nations against = whom(me, first.running);
     const Ground& g = *ground;
     struct Post { int unit; size_t at; float men; };
     std::vector<std::vector<Post>> on(v.pieces.size());
@@ -181,7 +181,7 @@ FrontView Campaign::shared(const std::vector<int>& staffs) const {
         for (size_t k = 0; k < line.size(); ++k) {
             const int c = line[k];
             bool river = false;
-            for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && (against >> owner[size_t(q)] & 1)) river |= g.great[size_t(c)] >> d & 1;
+            for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && against.has(owner[size_t(q)])) river |= g.great[size_t(c)] >> d & 1;
             until[k + 1] = until[k] + (1 + std::min(2.0f, expected(me, c, 2) / 20)) * (river ? 0.5f : 1.0f) * (fort(c) > 20 ? 0.6f : 1.0f);
         }
         int begin = 0;
@@ -324,7 +324,7 @@ void Campaign::man(const std::vector<int>& staffs) {
         }
         return whole[size_t(c)] > 0;
     };
-    const uint64_t against = whom(me, hqs[size_t(staffs[0])].running);
+    const Nations against = whom(me, hqs[size_t(staffs[0])].running);
     std::map<int32_t, int> crowd;
     std::vector<int> gone, late;
     int posted = 0;
@@ -333,7 +333,7 @@ void Campaign::man(const std::vector<int>& staffs) {
         if (friends(me, owner[size_t(u.post)]) && g.apart(u.post, at_) <= 1) { ++crowd[u.post], ++posted; continue; }
         // The enemy has closed behind him, and where he stands is a front still: he holds it. Whoever is shut in for a day helps himself, see drill().
         bool faces = false;
-        if (friends(me, owner[size_t(u.post)])) for (int d = 0; d < 8; ++d) if (const int c = g.step(u.post, d); c >= 0) faces |= g.land[size_t(c)] && (against >> owner[size_t(c)] & 1);
+        if (friends(me, owner[size_t(u.post)])) for (int d = 0; d < 8; ++d) if (const int c = g.step(u.post, d); c >= 0) faces |= g.land[size_t(c)] && against.has(owner[size_t(c)]);
         if (faces && !joined(u.post)) { shut.push_back(m.unit); continue; }
         gone.push_back(m.unit);
     }

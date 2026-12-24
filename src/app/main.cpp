@@ -162,7 +162,7 @@ void App::render(float dt, bool text) {
     if (game_.war) {                                    // who is at war has his lamps covered
         static std::vector<uint8_t> dark;
         dark.assign(game_.war->nations.size(), 0);
-        if (!stage) for (size_t i = 0; i < dark.size(); ++i) dark[i] = game_.war->nations[i].foes != 0;
+        if (!stage) for (size_t i = 0; i < dark.size(); ++i) dark[i] = bool(game_.war->nations[i].foes);
         terrain_.blackout(dark);
     }
     terrain_.patient = game_.patient;
@@ -267,7 +267,7 @@ void App::move(double dt) {
         e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP, e.key.key = k, e.key.down = down, e.key.timestamp = SDL_GetTicksNS();
         event(e, quit, true);
     }
-    game_.landsShown = terrain_.tint > 0 && !terrain_.going, game_.groundShown = terrain_.going, terrain_.lands(game_.lands), terrain_.globe.scheme(game_.realms);
+    game_.landsShown = terrain_.tint > 0 && !terrain_.going, game_.groundShown = terrain_.going, terrain_.lands(game_.lands), terrain_.globe.scheme(game_.realms.empty() ? game_.beyond : game_.realms, !game_.realms.empty());
     if (fly(dt)) return;
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);

@@ -21,11 +21,11 @@ void Navy::set(int k, const Task& t, Why w, int delay) {
 void Navy::staffs(const Shore& s) {
     // Where the enemy's strength is, as each command believes: by sea.
     const size_t seas = book->basins.size();
-    if (hour % 12 == 6 || needs_.empty()) {
-        needs_.assign(size_t(kNations), std::vector<int32_t>(seas, 0));
+    if (hour % 12 == 6 || needs_.size() != size_t(here_)) {
+        needs_.assign(size_t(here_), std::vector<int32_t>(seas, 0));
         std::vector<double> whole(size_t(kNations), 0.0);       // of each navy, wherever it is
         for (auto& q : squadrons) if (!q.ships.empty()) whole[q.nation] += strength(q);
-        for (int n = 1; n < kNations; ++n) {
+        for (int n = 1; n < here_; ++n) {
             if (!s.war(uint8_t(n))) continue;
             for (auto& q : squadrons) if (!q.ships.empty() && q.station < 0 && q.home >= 0 && !s.lets(uint8_t(n), q.nation)) {
                 const Port& p = book->ports[size_t(q.home)];     // a navy knows in which harbours the other's fleet is at home
@@ -38,7 +38,7 @@ void Navy::staffs(const Shore& s) {
     }
     shared_.assign(size_t(kNations), {});
     for (auto& q : squadrons) if (Shared& v = shared_[q.nation]; q.war >= 0 && (v.war < 0 || q.war < v.war)) v.war = q.war;
-    for (int n = 1; n < kNations; ++n) if (s.war(uint8_t(n))) {
+    for (int n = 1; n < here_; ++n) if (s.war(uint8_t(n))) {
         Shared& v = shared_[size_t(n)];
         v.mine.assign(seas, 0);
         for (auto& e : book->ports) if (!e.station && e.size >= 3 && s.enemies(uint8_t(n), holder(s, e))) v.theirs.push_back(e.at);
@@ -142,7 +142,7 @@ void Navy::think(const Shore& s, int k) {
     ideas.push_back({{}, war ? Why::Home : Why::Peace, lie});
 
     for (const Plan& p : book->plans) if (p.nation == me && (q.name.rfind(p.squadron, 0) == 0 || (q.ships.size() == 1 && ships[size_t(q.ships[0])].name.rfind(p.squadron, 0) == 0))) {
-        const bool now = p.when == Plan::War ? s.enemies(me, p.against) : (s.threats[me] >> p.against & 1) || s.enemies(me, p.against);
+        const bool now = p.when == Plan::War ? s.enemies(me, p.against) : s.threats[me].has(p.against) || s.enemies(me, p.against);
         if (!now) continue;
         const int since = q.war >= 0 ? hour - q.war : 0;
         if (since < p.from || since > p.until) continue;
@@ -201,7 +201,7 @@ void Navy::think(const Shore& s, int k) {
             else idea(Order::Patrol, f.at, 25000, Why::Enemy, value);
         }
         // Troopships that have been seen: worth more than any warship of their size, to a cruiser as to a submarine that can be there in time.
-        if (c.knots >= 20 || q.kind == Kind::Submarine) for (auto& v : voyages) if (v.open() && s.enemies(me, v.what.nation) && (v.seen >> me & 1) && hour - v.seenHour < 12) {
+        if (c.knots >= 20 || q.kind == Kind::Submarine) for (auto& v : voyages) if (v.open() && s.enemies(me, v.what.nation) && v.seen.has(me) && hour - v.seenHour < 12) {
             // Headed off where it will be when he can be there, by the course that was reported; off a shore they lie for days. A submarine does not go far for them.
             const Convoy t{kTroops, v.id, false};
             const int most = q.kind == Kind::Submarine ? 6 : v.leg == Voyage::Landing ? std::min(40, v.until - hour) : 18;
@@ -233,7 +233,7 @@ void Navy::think(const Shore& s, int k) {
         // Submarines before his own coast, and mines.
         if (q.kind == Kind::Escort || q.kind == Kind::Minesweeper || q.kind == Kind::TorpedoBoat || q.kind == Kind::Destroyer) {
             for (size_t o = 0; o < files.size(); ++o) if (const Sight& f = files[o]; f.hour >= 0 && f.kind == uint8_t(Kind::Submarine) && s.enemies(me, squadrons[o].nation) && hour - f.hour < 24 && !(f.flags & Sight::Port)) if (const double d = apart(here, f.at) / 1852; d < 150) idea(Order::Hunt, f.at, 15000, Why::Enemy, 52 - d * (major(q.kind) ? 0.12 : 0.35) - (hour - f.hour) * 0.6 - danger(f.at));
-            if (q.kind == Kind::Minesweeper) for (auto& m : mines) if (m.left > 0 && (m.known >> me & 1) && s.enemies(me, m.nation) && (!m.magnetic || sweepable())) if (const double d = apart(here, m.a) / 1852; d < 200) idea(Order::Sweep, {(m.a.x + m.b.x) / 2, (m.a.y + m.b.y) / 2}, 8000, Why::Mines, 58 - d * 0.08);
+            if (q.kind == Kind::Minesweeper) for (auto& m : mines) if (m.left > 0 && m.known.has(me) && s.enemies(me, m.nation) && (!m.magnetic || sweepable())) if (const double d = apart(here, m.a) / 1852; d < 200) idea(Order::Sweep, {(m.a.x + m.b.x) / 2, (m.a.y + m.b.y) / 2}, 8000, Why::Mines, 58 - d * 0.08);
         }
         if (q.kind == Kind::Submarine && q.sea() && q.task.order != Order::Stay) {       // stays out while it can
             // Where nothing comes by a captain does not stay for ever: he goes and looks for the way they take.

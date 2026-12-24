@@ -47,7 +47,9 @@ bool read(const std::string& folder, const states::Data& powers, Data& d, std::s
         if (std::string why; !states::parse(powers, t.at(i, "while"), u.needs, why)) continue;
         d.unions.push_back(std::move(u));
     }
-    if (!t.read(folder + "/goods.tsv", error)) return false;
+    for (const char* file : {"/goods.tsv", "/../world/goods.tsv"}) {         // those of the powers beyond the chart behind the others
+    if (powers.beyond <= powers.first && file[1] == '.') break;
+    if (!t.read(folder + file, error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         static const char* const mats[] = {"coal", "ore", "steel", "copper", "aluminium", "rubber", "explosive", "avgas", "petrol", "diesel", "fueloil", "grain"};
         Good g;
@@ -55,6 +57,7 @@ bool read(const std::string& folder, const states::Data& powers, Data& d, std::s
         for (size_t m = 0; m < std::size(mats); ++m) if (t.at(i, "good") == mats[m]) g.mat = uint8_t(m);
         if (g.from < 0 || g.mat == 255 || g.tons < 1 || g.price < 1 || g.text.empty()) return fail(i, "from, good, tons or price");
         d.goods.push_back(g);
+    }
     }
     if (!t.read(folder + "/sources.tsv", error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {

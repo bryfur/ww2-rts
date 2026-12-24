@@ -35,6 +35,7 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     bool hostile = against(u.nation, o);
     if (!hostile && !passes(u.nation, o)) return -1;                                    // neutral ground, and nobody has opened it
     if (!u.held && g.pact[size_t(to)] && !g.pact[size_t(from)] && soviet_ && u.nation != soviet_ && hostile && enemies(o, soviet_)) return -1;       // promised to the Soviet Union
+    if (hostile && fort(to) > 20 && hostileNear(to, u.nation) > 1 && at(to).empty() && enemies(u.nation, law[size_t(to)])) return -1;         // between two divisions that stand in the works on either side nobody slips through: one of them has to be beaten
     const Type& t = types[size_t(u.type)];
     float h = 192.0f / float(std::max(5, t.speed)), road = float(std::max<int>(20, g.road[size_t(to)])) / 100;
     if (d & 1) h *= 1.41f;
@@ -42,7 +43,7 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     const Soil& soil_ = soil(to);
     switch (Land(g.land[size_t(to)])) {
         case Land::Wood: h *= wheels ? 1.35f : 1.06f; break;
-        case Land::Marsh: h *= season && soil_.frost >= season->get("marsh", 25) ? 1.1f : wheels ? 2.2f : 1.6f; break;        // frozen it carries
+        case Land::Marsh: h *= season && soil_.frost >= season->marsh ? 1.1f : wheels ? 2.2f : 1.6f; break;        // frozen it carries
         case Land::Hills: h *= wheels ? 1.35f : 1.2f; break;
         case Land::Mountain: h *= wheels ? 2.8f : t.kind == Type::Mountain ? 1.35f : 1.9f; break;
         default: break;

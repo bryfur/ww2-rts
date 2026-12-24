@@ -4,15 +4,29 @@
 #include <algorithm>
 
 namespace campaign {
-namespace {
-constexpr states::Bits bit(int p) { return p < 0 ? 0 : states::Bits(1) << p; }
-}  // namespace
+using states::bit;
 const char* words(Help::Goods g) { static const char* const w[] = {"guns", "aircraft", "volunteers", "goods"}; return w[int(g)]; }
 
 // The way for what one sends the other: days, and how much of it comes through, thousandths. 0 days: there is none.
 Campaign::Lane Campaign::laneTo(uint8_t from, uint8_t to) const {
     Lane l;
     const int a = seat(from), b = seat(to);
+    if (const bool x = beyondOf(from) != nullptr, y = beyondOf(to) != nullptr; x || y) {          // over an ocean: as safe as the seas are for the one that lies on the chart
+        if ((!x && a < 0) || (!y && b < 0) || !(l.days = voyage(from, to))) return {};
+        l.sea = true, l.safe = 1000;
+        if (x && y) return l;
+        const uint8_t near = x ? to : from;
+        bool shore = false;
+        for (int c : ground->landCells) if (owner[size_t(c)] == near && !shore) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && !ground->land[size_t(o)]) shore = true;
+        if (!shore) return {};
+        int64_t all = 0, open = 0;
+        if (sea.book) for (size_t k = 0; k < sea.book->routes.size() && k < sea.traffic.size(); ++k) if (const auto& r = sea.book->routes[k]; r.nations[0] == near || r.nations[1] == near) {
+            const auto& t = sea.traffic[k];
+            all += r.ships, open += int64_t(r.ships) * (t.why == uint8_t(navy::Stop::Ice) ? 1000 : t.open) / 1000 * (t.passed + t.sunk > 20 ? t.passed * 1000 / (t.passed + t.sunk) : 1000) / 1000;
+        }
+        if (all) l.safe = int(open * 1000 / all);
+        return l;
+    }
     if (a < 0 || b < 0) return l;
     // Over land, if everybody between lets it pass who is no enemy of the sender: a walk over the squares.
     if (ground->byLand(a, b)) {
@@ -66,13 +80,18 @@ std::vector<states::Cause> Campaign::wouldGive(uint8_t from, uint8_t to, Help::G
     for (size_t q = 0; q < cabinets.nation.size(); ++q) if (const uint8_t n = cabinets.nation[q]; n && n != to && n != from && friends(to, n) && !friends(from, n) && !nations[n].fallen && (nations[to].foes & nations[n].foes) && (beside < 0 || s.alarm(p, int(q)) > s.alarm(p, beside))) beside = int(q);
     if (beside >= 0) add(-s.alarm(p, beside) / 3, (o == s.player ? std::string("We fight") : s.The(o) + " fights") + " beside " + s.us(beside));
     add(cabinets.data->powers[size_t(p)].abroad * 2, The + (me ? " are" : " is") + " readier than most to help others");
-    if (nations[from].foes) { const bool same = nations[from].foes & nations[to].foes; add(same ? -90 : -280, same ? The + (me ? " need" : " needs") + " " + its + " weapons in the same war" : The + (me ? " have" : " has") + " " + its + " own war"); }
+    if (nations[from].foes) { const bool same = bool(nations[from].foes & nations[to].foes); add(same ? -90 : -280, same ? The + (me ? " need" : " needs") + " " + its + " weapons in the same war" : The + (me ? " have" : " has") + " " + its + " own war"); }
     else if (what == Help::Volunteers) add(-60, "Men who go are missing at home");
     for (auto& g : cabinets.data->grounds) if (g.power == p && g.about == p && s.holds(g.needs)) add(-g.size * (price == Help::Sold ? 1 : 3), g.text);
     if (what != Help::Volunteers) add(price == Help::Sold ? 90 : price == Help::Bases ? 130 : 0, price == Help::Sold ? The + (me ? " are" : " is") + " paid for it" : The + (me ? " get" : " gets") + " bases for it");
-    if (foe >= 0 && !(nations[from].foes >> cabinets.nation[size_t(foe)] & 1) && w.side[foe].day30 > 2 * w.side[p].day30 && (w.near[p] & bit(foe))) add(-60, The + (me ? " do" : " does") + " not want to anger " + s.us(foe));
+    if (foe >= 0 && !nations[from].foes.has(cabinets.nation[size_t(foe)]) && w.side[foe].day30 > 2 * w.side[p].day30 && w.near[p].has(foe)) add(-60, The + (me ? " do" : " does") + " not want to anger " + s.us(foe));
     if (s.trusts(p, o) < 0) add(s.trusts(p, o) / 2, The + (me ? " do" : " does") + " not rely on " + him);
     add(-170, "Nobody gives his weapons away gladly");
+    if (what != Help::Volunteers) if (const Trade t = armsLaw(from, to); t != Trade::Free) {
+        const bool needs = s.word(p, o, foe) >= 12;             // whose fate matters to it
+        add(t == Trade::Never || (t == Trade::Cash && price != Help::Sold) ? -900 : t == Trade::Credit ? needs ? 220 : -300 : 0,
+            t == Trade::Never ? "Its law forbids it to sell arms to whoever is at war" : t == Trade::Cash ? "Its law asks for cash, and for the buyer's own ships" : needs ? "Its parliament has voted arms for those whose fall it cannot afford" : "Its arms go to those whose fall it cannot afford");
+    }
     std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return std::abs(a.weight) > std::abs(b.weight); });
     return l;
 }
@@ -80,6 +99,7 @@ bool Campaign::mayHelp(uint8_t from, uint8_t to, Help::Goods what, std::string* 
     auto no = [&](const char* w) { if (why) *why = w; return false; };
     if (from == to || !affairs || enemies(from, to) || nations[from].fallen || nations[to].fallen) return no("That is not possible today");
     for (auto& h : affairs.help) if (h.from == from && h.to == to && h.what == what && h.until > hour / 24) return no("It is on its way already");
+    if (const Beyond* w = beyondOf(from); w && !w->arms && what != Help::Volunteers) return no("It makes no arms of its own");
     if (what == Help::Volunteers && !nations[to].foes) return no("It is not at war");
     if (what == Help::Volunteers && nations[from].foes & nations[to].foes) return no("The two fight the same war already");
     if (!laneTo(from, to).days) return no("There is no way there");
@@ -116,10 +136,12 @@ void Campaign::helpers() {
                 else {
                     int all = 0;
                     for (Unit& u : units) if (u.nation == h.from && !u.gone_()) { all += types[size_t(u.type)].guns; if (n < 40 && u.guns > types[size_t(u.type)].guns * 6 / 10 && u.guns > 4 && u.assault < 0) --u.guns, ++n; }
-                    if (!n && h.from != player) n = std::clamp(all / 150, 4, 40);       // whose army is at home on its peace footing has them in its depots
+                    if (const Beyond* w = beyondOf(h.from)) n = std::clamp(w->men / 5000, 4, 40);
+                    else if (!n && h.from != player) n = std::clamp(all / 150, 4, 40);       // whose army is at home on its peace footing has them in its depots
                 }
             } else if (h.what == Help::Aircraft) {
                 for (Wing& w : wings) if (n < 12 && w.nation == h.from && (w.role == Role::Fighter || w.role == Role::Bomber) && w.ready > 8) { const int out = std::min(3, 12 - n); w.planes = int16_t(w.planes - out), w.ready = int16_t(w.ready - out), n += out; }
+                if (const Beyond* w = beyondOf(h.from); w && w->planes >= 200) n = 12;
             } else if (h.what == Help::Volunteers && !h.sent) {     // men out of the depots: a brigade
                 n = std::clamp(nations[h.from].start / 60, 1500, 9000);
             }

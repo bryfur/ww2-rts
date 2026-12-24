@@ -19,7 +19,7 @@ int Campaign::harried(int cell, uint8_t n) const {
     if (night() || zones_.empty()) return 0;
     const Zone& z = zones_[size_t(zoneOf(cell))];
     int worst = 0;
-    for (int s = 0; s < kSides; ++s) if (against_[s] >> n & 1) worst = std::max<int>(worst, z.harm[s]);
+    for (int s = 0; s < kSides; ++s) if (against_[s].has(n)) worst = std::max<int>(worst, z.harm[s]);
     return worst;
 }
 
@@ -278,7 +278,7 @@ void Campaign::air() {
     // What there is to do in each zone, for each side: fighting to support, enemies on the move behind the front, his fields and railways.
     const size_t all = size_t(n * kSides);
     std::vector<float> battle(all), march(all), parked(all), lines(all);
-    std::vector<uint64_t> shy(kNations);
+    std::vector<Nations> shy(kNations);
     auto slot = [&](int cell, int s) { return size_t(zoneOf(cell) * kSides + s); };
     for (auto& u : units) {
         const int s = side(u.nation);
@@ -292,23 +292,28 @@ void Campaign::air() {
         for (auto& q : g.cities) if (q.people >= 60 && g.rail[size_t(q.cell)] && enemies(uint8_t(m), owner[size_t(q.cell)]) && track[size_t(q.cell)] >= 100 && expected(uint8_t(m), q.cell, 25) > 0) lines[slot(q.cell, s)] += 6 + float(trains[size_t(q.cell)]);
     }
     // In zones of a country one spares its railways and fields are left alone.
-    for (int m : at_war_) if (const int s = side(uint8_t(m)); s >= 0) for (int o : at_war_) if (enemies(uint8_t(m), uint8_t(o)) && spares(uint8_t(m), uint8_t(o))) shy[size_t(m)] |= 1ull << o;
+    for (int m : at_war_) if (const int s = side(uint8_t(m)); s >= 0) for (int o : at_war_) if (enemies(uint8_t(m), uint8_t(o)) && spares(uint8_t(m), uint8_t(o))) shy[size_t(m)].add(o);
     auto spared = [&](uint8_t n, int z) {
         const int c = std::min(g.h - 1, z / zonesWide_ * kZone + kZone / 2) * g.w + std::min(g.w - 1, z % zonesWide_ * kZone + kZone / 2);
-        return shy[n] >> law[size_t(c)] & 1;
+        return shy[n].has(law[size_t(c)]);
     };
     std::vector<int> places;
     for (int z = 0; z < n; ++z) for (int s = 0; s < kSides; ++s) if (const size_t k = size_t(z * kSides + s); battle[k] + march[k] + parked[k] + lines[k] > 0) { places.push_back(z); break; }
 
     // Whose towns have been bombed answers in kind for a fortnight, with a third of the bombers that reach: that is what all of them were afraid of. Not where the player's own are concerned: he decides that.
-    std::vector<uint64_t> answers_(kNations);
+    std::vector<Nations> answers_(kNations);
     std::vector<int> towns;
-    for (size_t i = bombings.size(); i-- > 0 && hour - bombings[i].hour < 14 * 24;) if (const Strike& s = bombings[i]; s.on != player) answers_[s.on] |= 1ull << s.by;
+    for (size_t i = bombings.size(); i-- > 0 && hour - bombings[i].hour < 14 * 24;) if (const Strike& s = bombings[i]; s.on != player) answers_[s.on].add(s.by);
     if (!bombings.empty()) for (auto& q : g.cities) if (q.people >= 150) towns.push_back(zoneOf(q.cell));
     std::sort(towns.begin(), towns.end()), towns.erase(std::unique(towns.begin(), towns.end()), towns.end());
     // Bombers choose first, then fighters go where bombers of either side will be. Sides choose without knowing the other's orders.
     std::vector<float> bombers(all), fighters(all), scouts(all), railmen(all), raiders(all), dark(all);        // dark: bombers by night, which fighters hardly find
-    auto up = [](const Wing& w, const AirHq* told) { return told && told->order.keep ? w.ready * (100 - told->order.keep) / 100 : int(w.ready); };        // what of it flies
+    // What of it flies: as its order says, and as the sky over the target and the length of the day let it. Fighters go up where there is anything to see.
+    std::vector<int8_t> clear[2];                               // [zone] per cent of the day, for dive bombers and fighters, and for those that bomb from above; -1: not asked yet
+    for (auto& c : clear) c.assign(size_t(n), int8_t(-1));
+    auto middle = [&](int z) { return std::min(g.h - 1, z / zonesWide_ * kZone + kZone / 2) * g.w + std::min(g.w - 1, z % zonesWide_ * kZone + kZone / 2); };
+    auto open_ = [&](const Wing& w, int z) { if (!skies_ || z < 0) return 100; const bool high = w.role == Role::Bomber; int8_t& v = clear[high][size_t(z)]; if (v < 0) v = int8_t(fair(middle(z), high)); return int(v); };
+    auto up = [&](const Wing& w, const AirHq* told) { const int all = told && told->order.keep ? w.ready * (100 - told->order.keep) / 100 : int(w.ready); return told && told->order.night && w.role != Role::Fighter ? all : all * open_(w, w.zone) / 100; };
     for (int pass = 0; pass < 2; ++pass) for (size_t i = 0; i < wings.size(); ++i) {
         Wing& w = wings[i];
         const int s = side(w.nation);
@@ -327,14 +332,14 @@ void Campaign::air() {
         const Sortie only = told ? told->order.what : Sortie::Rest;
         // Long raids are not flown every day: by day half of the groups in turn; by night only in fit weather, every second night or so and in winter every third, and then half of the groups, the others on the next. In 1940
         // Bomber Command had some fifty over Germany on an average night, of two hundred and fifty that were fit [the shares are ours].
-        const bool winter = calendar::monthOf(hour / 24) % 12 >= 10 || calendar::monthOf(hour / 24) % 12 <= 1;
+        const bool winter = skies_ ? lit(w.cell) < 42 : calendar::monthOf(hour / 24) % 12 >= 10 || calendar::monthOf(hour / 24) % 12 <= 1;         // the days shorter than ten and a half hours
         if (told && w.role == Role::Bomber && only == Sortie::Works) if ((hour / 24 + int(i)) % 2 || (told->order.night && unit(w.nation, 49) > (winter ? 0.35f : 0.55f)) || (!told->order.night && bombs::bled(bombings, w.nation, hour))) continue;
         if (told && only == Sortie::Rest) continue;             // to be rested and repaired
         if (!told && w.role == Role::Bomber && answers_[w.nation] && unit(int(i), 47, hour / 72) < 0.35f && (hour / 24 + int(i)) % 2 == 0) {
             float most = 0;
             for (int z : towns) if (flight(w, z) <= w.reach + 16) {
                 float v = 0;
-                for (auto& q : g.cities) if (zoneOf(q.cell) == z && q.people >= 150 && (answers_[w.nation] >> owner[size_t(q.cell)] & 1)) v += std::sqrt(float(q.people)) * (0.6f + 0.8f * unit(int(i), 48, z));
+                for (auto& q : g.cities) if (zoneOf(q.cell) == z && q.people >= 150 && answers_[w.nation].has(owner[size_t(q.cell)])) v += std::sqrt(float(q.people)) * (0.6f + 0.8f * unit(int(i), 48, z));
                 if (v > most) most = v, w.zone = z, w.sortie = Sortie::Works;
             }
             if (w.zone >= 0) { raiders[size_t(w.zone * kSides + s)] += float(w.ready) * float(w.quality) / 100; continue; }
@@ -380,6 +385,7 @@ void Campaign::air() {
             }
             v *= 1 - 0.4f * d / float(w.reach + 64);
             v *= 0.85f + 0.3f * unit(int(i), 20, ground->zoneName(z, zonesWide_));
+            if (skies_ && !(told && told->order.night && w.role != Role::Fighter)) v *= float(open_(w, z)) / 100;       // where there is no sky for it nobody goes
             if (v > best + 0.2f) best = v, w.zone = int32_t(z), w.sortie = what;
         }
         if (Country* own = books(w.nation); w.zone >= 0 && own) {    // without spirit on its field a group stays there
@@ -417,7 +423,7 @@ void Campaign::air() {
         float theirs = 0;
         for (int o = 0; o < kSides; ++o) if (o != s) {
             bool foes = false;
-            for (int m : at_war_) if (side_[size_t(m)] == o && (against_[s] >> m & 1)) foes = true;
+            for (int m : at_war_) if (side_[size_t(m)] == o && against_[s].has(m)) foes = true;
             if (foes) theirs += fighters[size_t(w.zone * kSides + o)];
         }
         if (night) theirs *= 0.12f;

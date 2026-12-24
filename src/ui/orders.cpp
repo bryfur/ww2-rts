@@ -311,7 +311,7 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     for (int i : under(g, askAt_)) if (const Unit& u = c.units[size_t(i)]; u.inField()) men += u.men, shells += float(u.ammo), petrol += float(u.fuel), ++n;
     const int full[] = {int(shells / float(std::max(1, n)) / 10), int(petrol / float(std::max(1, n)) / 10)};
     const std::string has = say("%d division%s, ", n, n == 1 ? "" : "s") + thousands((men + 500) / 1000 * 1000) + " men." + (full[0] < 85 && full[1] < 85 ? say(" Shells %d %%, petrol %d %%.", full[0], full[1]) : full[0] < 85 ? say(" Shells %d %%.", full[0]) : full[1] < 85 ? say(" Petrol %d %%.", full[1]) : "");        // only what is short
-    const auto said = p.wrap(q.said.empty() ? c.war(g.nation) ? "It is waiting for your orders." : "It marches in the morning. Where to?" : plain(q.said), 13.5f, inner);
+    const auto said = p.wrap(spoken(g, askAt_, q.said.empty() ? c.war(g.nation) ? "It is waiting for your orders." : "It marches in the morning. Where to?" : plain(q.said)), 13.5f, inner);
     std::vector<std::vector<std::string>> facts;
     float rows = 0;
     for (auto& o : all) facts.push_back(p.wrap(courseFacts(g, askAt_, o), 12, inner - 26 * s)), rows += 25 + 15 * float(facts.back().size());

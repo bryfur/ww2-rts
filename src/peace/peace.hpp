@@ -17,9 +17,9 @@
 
 namespace peace {
 using states::Bits;
+using states::bit;
 using states::Cause;
 using states::kPowers;
-constexpr Bits bit(int p) { return p < 0 ? 0 : Bits(1) << p; }
 
 // ---- What never changes: data/peace ----------------------------------------------------------------------------------
 struct Land {                                                   // an area of the map that changes hands as a whole: lands.tsv
@@ -79,14 +79,14 @@ struct Party {
     int16_t ships = 0;                                          // its fleet, 100: as the British one
     int16_t captive = 0;                                        // thousandths of its army that are prisoners of the other side
     int16_t fears[kPowers] = {};                                // alarm, tenths
-    Bits word = 0;                                              // whom it has promised to help
+    Bits word;                                              // whom it has promised to help
     int8_t with = -1;                                           // one state with this one, whose land is not lost: that one speaks for both
 };
 struct Piece {                                                  // a land that is spoken of at this table
     int16_t land = -1;
     int8_t owner = -1, holder = -1, was = -1;                   // by right today; by arms; and before anybody took it
     bool seat = false;                                          // a capital lies in it
-    Bits near = 0;                                              // powers whose own land touches it
+    Bits near;                                              // powers whose own land touches it
 };
 struct View {
     int32_t day = 0;
@@ -94,7 +94,7 @@ struct View {
     std::vector<Party> parties;
     std::vector<Piece> pieces;                                  // all lands of all parties, and what one of them has taken from others
     std::vector<Want> wants;                                    // those whose facts hold
-    Bits gone = 0;                                              // powers whose country does not exist by right today
+    Bits gone;                                              // powers whose country does not exist by right today
 };
 
 // ---- What is written down ---------------------------------------------------------------------------------------------
@@ -136,7 +136,7 @@ public:
     std::vector<Answer> answers;                                // by party
     std::vector<Note> notes;
     std::vector<Answer> refused;                                // what was asked for and not given
-    Bits away = 0;                                              // who would not sign and has gone
+    Bits away;                                              // who would not sign and has gone
     const Data* data = nullptr;                                 // these two are given anew after loading
     const states::States* words = nullptr;                      // for names and "we" only
 
@@ -196,7 +196,7 @@ struct Treaty {
     int32_t id = 0, day = 0, over = -1;                         // over: the day it was broken, or another took its place
     bool armistice = false;
     int8_t chair = -1, broke = -1;                              // who drafted it; who broke it
-    Bits first = 0, second = 0;                                 // who signed: the chair's side, and the other
+    Bits first, second;                                 // who signed: the chair's side, and the other
     Draft draft;
     int16_t cost[kPowers] = {};                                 // what it took from each, tenths of points: 0 and less where it brought more
     std::vector<std::string> lines;                             // as it was written: the player's country is "us"
@@ -235,7 +235,7 @@ struct Exile {
     int32_t since = 0, men = 0;                                 // men who have come after it, not in divisions yet
     int32_t ships = 0;                                          // tons of merchant ships that sail for it, thousands
     bool lawful = true;                                         // the government itself. Else its country has one at home, and these do not follow it
-    Bits lands = 0;                                             // not used yet
+    Bits lands;                                             // not used yet
     int16_t raised = 0;                                         // divisions of its own that stand again
 };
 template <class A> void visit(A& a, Hold& h) { auto all = [&](auto&... v) { (a.number(v), ...); }; all(h.rule, h.by, h.of, h.since, h.anger, h.order, h.trains, h.works, h.need, h.there, h.hope, h.cuts, h.lost, h.asked); if (h.rule >= Hold::kRules || h.by < 0 || h.by >= kPowers || h.of < 0 || h.of >= kPowers) a.ok = false, h = {}, h.by = h.of = 0; }
@@ -250,7 +250,7 @@ template <class A> void visit(A& a, Article& x) { a.number(x.kind), a.number(x.b
 template <class A> void visit(A& a, Treaty& t) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     all(t.id, t.day, t.over, t.armistice, t.chair, t.broke, t.first, t.second);
-    for (auto& c : t.cost) all(c);
+    for (int p : a.powers) all(t.cost[p]);
     every(a, t.draft, [&](Article& x) { visit(a, x); });
     every(a, t.lines, [&](std::string& l) { a.text(l); });
 }

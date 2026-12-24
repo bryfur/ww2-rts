@@ -83,6 +83,34 @@ war.others	means	war	We are not at war with {whom}. Our own front stays as it is
 war.others	means	-	We are at peace with both. We can arm, or wait.
 war.others	go	border	See where they meet
 war.others	go	-	See the map
+war.within	picture	-	arms road fields smoke
+war.within	head	-	{Whom} is at war with itself
+war.within	text	-	{why}
+war.within	text	-	The government holds {towns1}. {Towns2} are with the rising.
+war.within	text	-	{Oversea} men of the best troops stand across the sea, with the rising. The question of the next weeks is whether they get over.
+war.within	text	-	Each side can bring {army2} and {army} men into the field. Neither has the arms for a long war.
+war.within	brief	-	{Whom} is at war with itself.
+war.within	means	war	We have a war of our own. Both sides will ask for help all the same.
+war.within	means	-	We are at peace with both. Both will ask for help: what we send is missing at home, and the others will hear of it.
+war.within	go	-	See the map
+war.within.ours	picture	-	arms road fields smoke
+war.within.ours	head	-	Part of our army has risen
+war.within.ours	text	-	{why}
+war.within.ours	text	-	We hold {towns1}. {Towns2} are lost.
+war.within.ours	text	-	{Oversea} men of the best troops stand across the sea, against us. As long as our fleet holds the strait they stay there.
+war.within.ours	text	-	We have {army2} men who can fight, many of them volunteers of the last days. The others have {army}.
+war.within.ours	means	-	Three things cannot wait: the strait, the roads to the capital, and who gets rifles.
+war.within.ours	go	-	See the map
+within.over	picture	-	fields road empty
+within.over	head	state	The rising in {who} is beaten
+within.over	head	-	The war in {who} is over
+within.over	text	other	{Victor} has won, after {long} months. Those who fought beside it will want to be paid.
+within.over	text	state	The government has won, after {long} months.
+within.over	text	-	Its army has about {army} men under arms, more than the country can feed. The fields, the railways and the towns are worn out.
+within.over	brief	-	The war in {who} is over.
+within.over	means	other	Another state governs there now: it is bound by nothing that the old one signed.
+within.over	means	-	The same government has to begin again with an empty treasury.
+within.over	go	-	See the map
 war.turns	picture	-	march road fields
 war.turns	head	-	{Who} changes sides
 war.turns	text	-	It has fought beside {whom}. Today it is at war with it.
@@ -169,6 +197,34 @@ falls.us	text	-	The war has lasted {days}. It has cost us {ourdead} killed and w
 falls.us	text	-	{share} % of the country was still in our hands.
 falls.us	means	-	The war is over for us. The others fight on, and you can watch them.
 falls.us	go	-	The war in review
+shore.ours	picture	-	sea march
+shore.ours	head	-	{People} troops hold a beachhead {place}
+shore.ours	text	-	{cost}
+shore.ours	means	-	They live on what comes over the beach. The harbour decides how many can stay.
+shore.ours	go	-	See the beachhead
+shore.on_us	picture	-	sea smoke
+shore.on_us	head	-	The enemy has landed {place}
+shore.on_us	text	-	{cost}
+shore.on_us	means	-	Each day more of them come ashore. Close the ring round the beachhead, or hold the harbour behind it.
+shore.on_us	go	-	See where they are
+shore.lost.ours	picture	-	sea smoke
+shore.lost.ours	head	-	The landing {place} has failed
+shore.lost.ours	text	-	{cost}
+shore.lost.ours	means	-	The ships that are left bring the others home.
+shore.lost.ours	go	-	See the coast
+shore.lost.theirs	picture	-	sea smoke
+shore.lost.theirs	head	-	The landing {place} is thrown back
+shore.lost.theirs	text	-	{cost}
+shore.lost.theirs	go	-	See the coast
+away.ours	picture	-	sea march
+away.ours	head	-	Taken off by sea {place}
+away.ours	text	-	{cost}
+away.ours	means	-	They have come home without guns or lorries. It takes months to arm them again.
+away.ours	go	-	See the coast
+away.theirs	picture	-	sea
+away.theirs	head	-	{Who} [has|have] taken {people} troops off by sea {place}
+away.theirs	text	-	{cost}
+away.theirs	go	-	See the coast
 lands.friend	picture	-	sea
 lands.friend	head	-	{People} troops land in {whose}
 lands.friend	text	-	The {unit} is ashore {place}, the first of them.

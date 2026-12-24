@@ -8,3 +8,7 @@ moscowstaffs	FR	own		0		chamber,!pactberlin,!alliance,!war:FR		1937-02	0	0	14	Fr
 littleentente	FR	own		0		!held:sudetenland,!settled:sudetenland,!held:prague,!war:FR		1937-01	0	0	14	France offers Romania, Yugoslavia and Czechoslovakia one pact of mutual help	Proposed in Paris from autumn 1936 on; Belgrade and Bucharest would not sign: from memory, to be checked
 warsawtalks	FR	own		0		!guaranteefr,!war:FR,!war:PL		1936-09	0	0	7	France tells Warsaw that the alliance holds, and says it aloud	The alliance of 1921 and 1925 was in doubt after Locarno and the pact of 1934. The size is ours
 fastarmy	FR	own		0		frenchprogramme,!war:FR		1937-06	0	0	14	France takes steel from civil trades to equip its divisions sooner	What the staff asked for each year and the Treasury refused. The size is ours
+# ---- Spain at war with itself (docs/civil-war.md)
+spainclosed	FR	mark		0		within:ES,!war:FR,!fropen,!frquiet		1936-08	78		8	France stops the sale of arms to Spain	Declared on 7 August 1936 (WP_NONINTERVENTION)
+fropen	FR	own		0		within:ES,!war:FR		1936-08	0	0	6	France sells arms to the Spanish government	What Blum wanted on the first evening, and a part of his cabinet to the end (WP_NONINTERVENTION). What it brings: data/split/stream.tsv, ours
+frquiet	FR	own		0		within:ES,!war:FR,!fropen		1936-08	0	0	6	France lets single aircraft pass to Spain	Some thirty to fifty aircraft before and after the closing, others at times later (data/oob/spain_aid.tsv)

@@ -71,14 +71,14 @@ Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, con
     constexpr int W = Glimpse::kW;
     o.x0 = g.x(here) - Glimpse::kR, o.y0 = g.y(here) - Glimpse::kR;
     o.owner.assign(size_t(W * W), 0), o.flow.assign(size_t(W * W), 0), o.haul.assign(size_t(W * W), -1);
-    uint64_t names = 0;                                         // nations met
+    Nations names;                                              // nations met
     auto row = [&](auto f) {                                    // f(first square on the map, first in the window, how many)
         const int i0 = std::max(0, -o.x0), i1 = std::min(W, g.w - o.x0);
         for (int j = std::max(0, -o.y0); j < std::min(W, g.h - o.y0); ++j) if (i1 > i0) f(size_t((o.y0 + j) * g.w + o.x0 + i0), size_t(j * W + i0), size_t(i1 - i0));
     };
     row([&](size_t from, size_t to, size_t n) {
         std::copy_n(c.owner.begin() + long(from), n, o.owner.begin() + long(to)), std::copy_n(c.flow.begin() + long(from), n, o.flow.begin() + long(to)), std::copy_n(c.haul.begin() + long(from), n, o.haul.begin() + long(to));
-        for (size_t k = 0; k < n; ++k) names |= uint64_t(1) << g.home[from + k] | uint64_t(1) << c.owner[from + k];
+        for (size_t k = 0; k < n; ++k) names |= Nations{g.home[from + k]} | Nations{c.owner[from + k]};
     });
     for (size_t i = 0; i < c.units.size(); ++i) {
         const Unit& u = c.units[i];
@@ -93,7 +93,7 @@ Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, con
         t.men = !gone ? u.men : u.lost > 500 ? u.lost * 6 / 10 : u.start * 4 / 10;
         t.lost = i < losses.lately.size() ? losses.lately[i] : 0;
         t.line = !u.been.empty() && (u.been.back().kind == Post::Line || u.been.back().kind == Post::Assault || u.been.back().kind == Post::Battle);
-        names |= uint64_t(1) << u.nation;
+        names.add(u.nation);
         o.troops.push_back(std::move(t));
     }
     auto open = [&](int cell, uint8_t nation) { return cell >= 0 && (all || !c.enemies(c.player, nation)) && std::hypot(g.mapX(cell) - x, g.mapY(cell) - y) < 24e3; };
@@ -108,7 +108,7 @@ Glimpse glimpse(const Campaign& c, const Losses& losses, double x, double y, con
         for (auto& u : c.units) if (u.hq == t.hq && u.inField()) { facing = u.facing; break; }
         o.heavies.push_back({int(i), t.cell, t.guns, c.troopTypes[size_t(t.type)].calibre, facing, t.nation});
     }
-    for (int n = 1; n < kNations && size_t(n) < c.nations.size(); ++n) if (names >> n & 1 && c.war(uint8_t(n))) {
+    for (int n = 1; n < c.here() && size_t(n) < c.nations.size(); ++n) if (names.has(n) && c.war(uint8_t(n))) {
         Glimpse::Side s{uint8_t(n), flight(c.nations[size_t(n)].name), c.nations[size_t(n)].foes, c.nations[size_t(n)].friends, std::vector<uint8_t>(size_t(W * W), 0), std::vector<uint8_t>(size_t(W * W), 0)};
         row([&](size_t from, size_t to, size_t many) { for (size_t k = 0; k < many; ++k) s.threat[to + k] = uint8_t(std::min(255, c.hostileNear(int(from + k), uint8_t(n)))), s.harm[to + k] = uint8_t(std::clamp(c.harried(int(from + k), uint8_t(n)), 0, 100)); });
         o.sides.push_back(std::move(s));

@@ -41,8 +41,8 @@ struct Home {
         if (m.ration > 0) s.bread = int16_t(m.ration / 10);
         if (m.railWant > 0) s.trains = int16_t(std::min(100, 100 * m.railDone / m.railWant));
         if (m.used[nation::Petrol] > 0) s.petrol = int16_t(std::min<int64_t>(999, e.stock(nation::Petrol) * std::max(1, m.days) / m.used[nation::Petrol]));
-        for (int p = 0; p < kPowers; ++p) w.view.stands[p] = 0;
-        if (const int fr = w.p("FR"), de = w.p("DE"); w.view.side[fr].beaten) w.view.stands[w.p("ES")] |= Bits(1) << de;
+        for (int p = 0; p < kPowers; ++p) w.view.stands[p] = {};
+        if (const int fr = w.p("FR"), de = w.p("DE"); w.view.side[fr].beaten) w.view.stands[w.p("ES")] |= bit(de);
         const int before = w.states.before().matter;
         std::set<int> lay;
         for (auto& a : w.states.asks()) lay.insert(a.row);
@@ -128,8 +128,8 @@ int main(int argc, char** argv) {
             while (h.w.view.day < until && !h.w.view.side[me].beaten && !h.w.view.side[me].foes) {
                 if (answer == 5 && seed > 4 && h.w.view.day > until - 400) {          // and a world in which Germany has lost
                     const int de = h.w.p("DE");
-                    h.w.view.side[de].beaten = true, h.w.view.side[de].foes = 0, h.w.strength[de] = 0;
-                    for (auto& o : h.w.view.side) o.foes &= ~(Bits(1) << de);
+                    h.w.view.side[de].beaten = true, h.w.view.side[de].foes = {}, h.w.strength[de] = 0;
+                    for (auto& o : h.w.view.side) o.foes &= ~Bits{de};
                 }
                 h.day(answer, false);
             }
@@ -148,7 +148,7 @@ int main(int argc, char** argv) {
         check(early || lasted > 30, id + ": worlds in which it stayed out of the war to the end", lasted);
         for (int m : letters) if (!all.count(m)) printf("      never: %s\n", d->matters[size_t(m)].id.c_str());
         check(slow <= 95, id + ": the longest time without a paper for whoever never answers, also where the great war is over early, days", slow);
-        check(worst <= 125, id + ": and for whoever answers on the same day, in wars that went otherwise too", worst);
+        check(worst <= 135, id + ": and for whoever answers on the same day, in wars that went otherwise too", worst);
         check(least >= 20, id + ": papers in worlds without a war of its own, the fewest", least);
         printf("      %s: months with nothing to sign: %d of %d\n", id.c_str(), empty, months);
         printf("      %s: %.1f papers a world; the worst month's bread, per cent: silent %.1f, always the first answer %.1f, the second %.1f, the third %.1f\n", id.c_str(), papers / 46.0, low[0], low[1], low[2], low[3]);

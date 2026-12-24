@@ -263,12 +263,12 @@ int main(int, char** argv) {
         }
         auto down = [&](Campaign& w) { Campaign::Bridge b; b.id = 5, b.cell = far, b.nation = 2, b.length = 1000, b.state = Campaign::Bridge::Blown, b.since = w.hour * 60, w.bridges = {b}, w.player = 3; };
         const auto was2 = c.nations[2].foes, was3 = c.nations[3].foes;
-        c.nations[3].foes = 0, c.nations[2].foes &= ~(1ull << 3);
+        c.nations[3].foes = {}, c.nations[2].foes.drop(3);
         down(c);
         const size_t had = c.events.size();
         c.hearOf(c.bridges[0]);
         const bool seen = c.knows(c.bridges[0], 3), quiet = c.events.size() == had;
-        c.nations[3].foes |= 1ull << 2, c.nations[2].foes |= 1ull << 3;
+        c.nations[3].foes.add(2), c.nations[2].foes.add(3);
         check(far >= 0 && seen && quiet && c.knows(c.bridges[0], 3), "a bridge blown in a war that is not his: no word of it, and it stays down when he goes to war (95)", far);
         down(c), c.hearOf(c.bridges[0]);
         check(!c.knows(c.bridges[0], 3), "    but in his own war he hears of it only when somebody is there", 1);
@@ -381,11 +381,11 @@ int main(int, char** argv) {
         Turn t;
         t.hour = a.midnight() + 24 * 25, t.nation = 1, t.against = 3, t.what = Turn::Enter, t.text = "Invades North";
         a.timeline.push_back(t);
-        const Assembly before = a.assembly(1ull << 3, t.hour, 1);
+        const Assembly before = a.assembly(Nations{3}, t.hour, 1);
         const uint64_t was = a.hash();
         check(before.wanted > 3 && before.there < before.wanted && before.byThen > before.there && a.hash() == was, "a general staff knows how many divisions can be at a border by a day", before.byThen);
         for (int i = 0; i < 24 * 18; ++i) a.step();
-        const Assembly after = a.assembly(1ull << 3, t.hour, 1);
+        const Assembly after = a.assembly(Nations{3}, t.hour, 1);
         int over = 0;
         for (auto& u : a.units) if (u.nation == 1 && !u.gone_()) over += a.ground->y(u.cell) >= 44;
         check(after.there * 10 >= after.wanted * 8 && !over && !a.deployments.empty(), "they are there before it, and nobody has crossed: divisions", after.there);
@@ -565,7 +565,7 @@ int main(int, char** argv) {
         Campaign a = war();
         const int there = add(a, 1, 30, 46, 0, "in the north");
         a.begin(), a.step();
-        a.nations[1].foes |= 1ull << 3, a.nations[3].foes |= 1ull << 1, a.nations[3].warSince = a.hour;
+        a.nations[1].foes.add(3), a.nations[3].foes.add(1), a.nations[3].warSince = a.hour;
         a.nations[2].fallen = true;
         a.owner[46 * 90 + 30] = 1;
         for (int i = 0; i < 6; ++i) a.step();
@@ -752,6 +752,7 @@ int main(int, char** argv) {
         auto sky = [&] {
             Campaign c = war();
             c.wings.clear();
+            c.player = 1;                                       // who gives orders to these commands: those of everybody else get theirs from their own staffs each morning, purposes.cpp
             c.airHqs = {{"fleet", "Fleet", "", 1, -1, false, {}}, {"division", "Division", "", 1, 0, false, {}}};
             auto wing = [&](const char* name, uint8_t n, Role r, int planes, int ready, int x, int air) { Wing w; w.name = name, w.nation = n, w.role = r, w.planes = w.start = int16_t(planes), w.ready = int16_t(ready), w.cell = 25 * 90 + x, w.air = int16_t(air), w.reach = 500; c.wings.push_back(w); };
             wing("bombers", 1, Role::Bomber, 120, 90, 25, 1), wing("dive bombers", 1, Role::Dive, 60, 50, 25, 1), wing("fighters", 1, Role::Fighter, 40, 40, 25, 0), wing("transports", 1, Role::Transport, 60, 60, 25, 0), wing("theirs", 2, Role::Fighter, 30, 25, 65, -1);
@@ -1145,7 +1146,8 @@ int main(int, char** argv) {
     for (auto& s : readStarts(from)) {
         std::map<std::string, int> seen;
         for (auto [part, usual] : {std::pair{"units", "units.tsv"}, {"later", "units_later.tsv"}}) {
-            const std::string name = s.file(part, usual);
+            std::istringstream names(s.file(part, usual));       // several files, one after the other: units.tsv+../world/units_1939-09-01.tsv
+          for (std::string name; std::getline(names, name, '+');) {
             std::ifstream in(from.oob + "/" + name);
             std::vector<std::string> head;
             for (std::string l; !name.empty() && std::getline(in, l);) {
@@ -1156,13 +1158,14 @@ int main(int, char** argv) {
                 if (head.empty()) { head = v; continue; }
                 ++seen[v[size_t(std::find(head.begin(), head.end(), "id") - head.begin())]];
             }
+          }
         }
         nation::Files books;
         if (!nation::load(nation::findData(argv[0]), books, why, s.id)) check(false, ("the economy of " + s.id + ": " + why).c_str(), 0);
         for (auto& p : books.data->plan) if (!p.there && !p.turns) ++seen[p.id];
         int twice = 0;
         for (auto& [id, n] : seen) if (n > 1) ++twice, printf("      twice: %s\n", id.c_str());
-        check(seen.size() > 300 && !twice, ("no division is twice in the start of " + s.id + ": of").c_str(), double(seen.size()));
+        check(seen.size() > (s.title == "-" ? 50u : 300u) && !twice, ("no division is twice in the start of " + s.id + ": of").c_str(), double(seen.size()));
     }
     printf("%d failures\n", failures);
     return failures != 0;

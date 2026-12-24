@@ -27,6 +27,7 @@ float Campaign::power(const Unit& u, bool attacking) const {
     if (u.state == State::Mobilising) f *= 0.5f;
     if (t.kind == Type::Fortress && attacking) f *= 0.3f;
     if (u.away) f *= 1 - float(u.away) / 1000;                  // quiet.cpp: at school behind the line
+    if (!landings.empty() && &u >= units.data() && &u < units.data() + units.size()) f *= overBeach(int(&u - units.data()));        // landing.cpp: the rest of it is still on the ships
     return f;
 }
 
@@ -60,12 +61,12 @@ void Campaign::fight() {
     }
     if (companies) return;                                      // battles open on them at the end of the hour
     std::sort(attacks.begin(), attacks.end());
-    const float tempo = night() ? 0.35f : 1.0f;
-
     for (size_t a = 0; a < attacks.size();) {
         size_t b = a;
         while (b < attacks.size() && attacks[b].first == attacks[a].first) ++b;
         const int cell = attacks[a].first;
+        const float tempo = (skies_ ? dark(cell) : night()) ? 0.35f : 1.0f;             // the days of winter are short
+        float bare_ = 0;                                                                // how long the attackers are in the open, beside dry ground: the mean of them
         const uint8_t who = units[size_t(attacks[a].second)].nation;
         std::vector<int> defenders;
         for (int j : at(cell)) if (enemies(who, units[size_t(j)].nation) && units[size_t(j)].state != State::Away) defenders.push_back(j);
@@ -84,13 +85,20 @@ void Campaign::fight() {
             int d = g.direction(u.cell, cell);
             float p = power(u, true);
             float tanks = float(u.tanks) * 0.045f * (0.5f + float(u.experience) / 1000) * craft(u.nation, research::Tank);
+            if (skies_) {
+                // Tanks that stick do not fight, and of a division in a wood without roads only the head of the column does.
+                const float stuck = tanks * (1 - float(afield(cell, true, 0)) / 100);
+                p -= std::min(p * 0.8f, stuck), tanks -= stuck;
+                p *= room(u, cell), bare_ += 100 / float(std::max(35, afield(cell, false, skis(u)))) / float(b - a);
+            }
             if (rough) p -= std::min(p * 0.5f, tanks * (city >= 250 ? 0.9f : 0.6f));
             armour += tanks, all += p;
             const Aid& help = aid(attacks[k].second);
             heavy += help.heavy, sappers += help.engineers;
-            if (g.great[size_t(u.cell)] >> d & 1) p *= help.engineers > 0.3f ? 0.65f : 0.5f;                        // boats and bridges
-            else if (g.river[size_t(u.cell)] >> d & 1) p *= help.engineers > 0.3f ? 0.88f : 0.75f;
-            if ((g.great[size_t(u.cell)] | g.river[size_t(u.cell)]) >> d & 1) p *= std::min(1.5f, craft(u.nation, research::Bridge));
+            const bool great = g.great[size_t(u.cell)] >> d & 1, over = (great || (g.river[size_t(u.cell)] >> d & 1)) && !frozenOver(u, u.cell, great);
+            if (over && great) p *= help.engineers > 0.3f ? 0.65f : 0.5f;                                           // boats and bridges
+            else if (over) p *= help.engineers > 0.3f ? 0.88f : 0.75f;
+            if (over) p *= std::min(1.5f, craft(u.nation, research::Bridge));
             each.push_back(p), sides |= 1 << d;
         }
         std::sort(each.rbegin(), each.rend());
@@ -129,7 +137,7 @@ void Campaign::fight() {
         defence = std::max(0.5f, usable * shield_);
 
         // Aircraft, and the luck of the day.
-        if (!night()) {
+        if (tempo == 1) {
             const Zone& z = zones_[size_t(zoneOf(cell))];
             if (int s = side(who); s >= 0) attack *= 1 + float(z.support[s]) / 100;
             if (int s = side(first.nation); s >= 0) defence *= 1 + float(z.support[s]) / 200;
@@ -144,7 +152,7 @@ void Campaign::fight() {
         // Men. At Mokra a brigade of 7,000 behind a railway lost 500 in a day to a panzer division, and cost it about as many.
         // What the defence costs the attacker is what it has to shoot with, and how near the ground lets him come unseen by it. How deep it sits is in its own losses and in how long it holds, not once more in his.
         const float fire = kFire * defence / std::max(1.0f, shield_) * (land == Land::Mountain ? 1.8f : land == Land::Plain ? 1.0f : 1.3f);
-        const float hurtD = 3.0f * (1.25f - 0.75f * ready) * attack / std::max(1.0f, shield_) * tempo, hurtA = 1.5f * (0.4f + 1.6f * ready) * std::min(fire, attack * 3) * tempo;
+        const float hurtD = 3.0f * (1.25f - 0.75f * ready) * attack / std::max(1.0f, shield_) * tempo, hurtA = 1.5f * (0.4f + 1.6f * ready) * std::min(fire, attack * 3) * tempo * (skies_ ? 0.5f + 0.5f * std::max(1.0f, bare_) : 1.0f);         // half of what fire costs goes by the time spent coming on
         for (size_t k = 0; k < defenders.size(); ++k) {
             Unit& u = units[size_t(defenders[k])];
             float share = stand[k] / std::max(0.01f, [&] { float s = 0; for (float v : stand) s += v; return s; }());

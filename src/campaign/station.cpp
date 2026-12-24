@@ -35,7 +35,7 @@ int Campaign::behind(const Unit& u, int cell) const {
 std::vector<uint8_t> Campaign::forbidden(uint8_t n) const {
     std::vector<uint8_t> out;                                   // in a war no treaty keeps anybody from his own border
     if (war(n) || !cabinets || cabinets.power[n] < 0 || ground->area.size() != ground->size()) return out;
-    for (size_t q = 0; q < cabinets.data->table; ++q) if (const auto& k = cabinets.data->questions[q]; k.claimant == cabinets.power[n] && k.target < 0 && k.form == states::Question::March) {
+    for (size_t q : cabinets.data->asked) if (const auto& k = cabinets.data->questions[q]; k.claimant == cabinets.power[n] && k.target < 0 && k.form == states::Question::March) {
         states::Facts held;
         std::string wrong;
         if (states::parse(*cabinets.data, "held:" + k.id, held, wrong) && !cabinets.states.holds(held) && cabinets.states.crisis(int(q)).stage != states::States::Marched && cabinets.states.crisis(int(q)).stage != states::States::Fighting) out.insert(out.end(), cabinets.gives[q].begin(), cabinets.gives[q].end());
@@ -251,11 +251,11 @@ std::vector<Campaign::Witness> Campaign::witnesses(const std::vector<std::pair<i
     if (std::none_of(his.begin(), his.end(), [](uint8_t h) { return h; })) return out;
     std::vector<int> waves_(kNations);
     for (auto& w : waves) ++waves_[w.nation];
-    uint64_t beside = 0;
-    for (int c : ground->landCells) if (owner[size_t(c)] == player) for (int d = 0; d < 8; ++d) if (const int q = ground->step(c, d); q >= 0 && ground->land[size_t(q)] && owner[size_t(q)]) beside |= 1ull << owner[size_t(q)];
+    Nations beside;
+    for (int c : ground->landCells) if (owner[size_t(c)] == player) for (int d = 0; d < 8; ++d) if (const int q = ground->step(c, d); q >= 0 && ground->land[size_t(q)] && owner[size_t(q)]) beside.add(owner[size_t(q)]);
     std::vector<int16_t> deep;
-    for (int o = 1; o < kNations; ++o) if ((beside >> o & 1) && o != player && !friends(player, uint8_t(o)) && !enemies(player, uint8_t(o)) && !nations[size_t(o)].fallen) {
-        borderWith(player, 1ull << o, deep);
+    for (int o = 1; o < here(); ++o) if (beside.has(o) && o != player && !friends(player, uint8_t(o)) && !enemies(player, uint8_t(o)) && !nations[size_t(o)].fallen) {
+        borderWith(player, Nations{o}, deep);
         int64_t now = 0, then = 0;
         for (size_t i = 0; i < units.size(); ++i) {
             const Unit& u = units[i];
@@ -333,7 +333,7 @@ void Campaign::answerMass(Cover& k) {
     if (k.gone < 0 && called(n) < 0) callUp(n, 0), k.called = true;           // also when somebody else has sent them home while we still stand there
     // As many as he sees, spread along that border: those of his that are under arms, the nearest first.
     std::vector<int32_t> line;
-    for (auto& p : border(n, 1ull << player).pieces) line.insert(line.end(), p.begin(), p.end());
+    for (auto& p : border(n, Nations{player}).pieces) line.insert(line.end(), p.begin(), p.end());
     if (line.empty()) return;
     const int most = std::clamp(k.size / 10, 1, 24);
     std::vector<uint8_t> goes(units.size());

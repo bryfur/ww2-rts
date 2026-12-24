@@ -77,7 +77,7 @@ void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
     const float s = p.s, l = std::max(1.0f, s), mid = std::floor(r.x0 + (r.x1 - r.x0) * 0.43f), wide = mid - 24 * s;
     std::vector<int> kinds, raise;
     for (auto& w : wants(eco)) for (auto& o : w.of) if (o.kind == Work::Raise) raise.push_back(o.what);
-    for (size_t i = 0; i < c.designs.size(); ++i) if (c.designs[i].nation == g.nation) kinds.push_back(kOwn + int(i));
+    for (size_t i = 0; i < c.designs.size(); ++i) if (c.designs[i].nation == g.nation && c.designs[i].what >= 0) kinds.push_back(kOwn + int(i));
     for (size_t i = 0; i < d.types.size(); ++i) if (d.types[i].division && (d.types[i].id != "garrison" || !d.names.german) && (eco.divisions(int(i)) > 0 || std::find(raise.begin(), raise.end(), int(i)) != raise.end())) kinds.push_back(int(i));
     if (std::find(kinds.begin(), kinds.end(), q.kind) == kinds.end()) q.kind = raise.empty() ? kinds.empty() ? -1 : kinds[0] : raise[0];
     if (q.kind < 0) return;

@@ -122,6 +122,39 @@ void Navy::hand(int k, int fleet, bool home) {
         q.next = t, q.nextIn = int16_t(q.port < 0 ? 1 : 4), q.why = int16_t(Why::Player);
     });
 }
+void Navy::layUp(int k, int due) {
+    both([&](Navy& n) {
+        Ship& a = n.ships[size_t(k)];
+        if (a.squadron >= 0) std::erase(n.squadrons[size_t(a.squadron)].ships, int32_t(k));
+        a.squadron = -1, a.state = State::Refit, a.due = due;
+    });
+}
+void Navy::secede(const std::vector<uint8_t>& go, uint8_t to) {
+    if (std::none_of(go.begin(), go.end(), [](uint8_t g) { return g; })) return;
+    both([&](Navy& n) {
+        for (size_t k = 0, all = n.squadrons.size(); k < all; ++k) {
+            std::vector<int32_t> leave;
+            for (int32_t i : n.squadrons[k].ships) if (go[size_t(i)]) leave.push_back(i);
+            if (leave.empty()) continue;
+            size_t mine = k;
+            if (leave.size() < n.squadrons[k].ships.size()) {   // the crews of one harbour do not agree
+                Squadron q = n.squadrons[k];
+                q.ships = leave, q.name = n.ships[size_t(leave[0])].name, q.kind = n.ships[size_t(leave[0])].kind;
+                Squadron& old = n.squadrons[k];
+                std::erase_if(old.ships, [&](int32_t i) { return go[size_t(i)] != 0; });
+                old.kind = n.ships[size_t(old.ships[0])].kind;
+                mine = n.squadrons.size(), n.squadrons.push_back(std::move(q));
+            }
+            Squadron& q = n.squadrons[mine];
+            q.nation = to, q.fleet = -1, q.held = false, q.next = {}, q.nextIn = -1, q.war = -1, q.seen = -1;
+            if (!q.sea()) q.task = {};
+            for (int32_t i : leave) n.ships[size_t(i)].squadron = int32_t(mine);
+        }
+        for (size_t i = 0; i < n.ships.size() && i < go.size(); ++i) if (go[i]) n.ships[i].nation = to;
+        for (auto& k : n.known) if (!k.empty()) k.resize(n.squadrons.size());
+        n.muster();
+    });
+}
 int Navy::detach(const std::vector<int>& list) {
     if (list.empty()) return -1;
     const int from = ships[size_t(list[0])].squadron;
@@ -289,7 +322,7 @@ Navy::Estimate Navy::consider(int fleet, const Standing& o, const Shore& s) cons
         if (Kind(x.kind) == Kind::Submarine) e.boats += !(x.flags & Sight::Port) && hour - x.hour < 120;
         else if ((x.flags & Sight::Port) || hour - x.hour < 48) e.theirs += kLooks[std::min<int>(x.kind, 13)] * std::max<int>(1, x.ships);
     }
-    for (auto& m : mines) if (m.left > 0 && (m.known >> f.nation & 1) && s.enemies(f.nation, m.nation) && o.where.has(m.a)) ++e.fields, e.magnetic += unswept(m);
+    for (auto& m : mines) if (m.left > 0 && m.known.has(f.nation) && s.enemies(f.nation, m.nation) && o.where.has(m.a)) ++e.fields, e.magnetic += unswept(m);
     e.ok = true;
     return e;
 }
@@ -428,7 +461,7 @@ bool Navy::serve(const Shore& s, int k, const Fleet& f, int hull, int engine, bo
     case Charge::Sweep: {
         const Mines* best = nullptr;
         double near = 1e18;
-        for (auto& m : mines) if (m.left > 0 && (m.known >> me & 1) && s.enemies(me, m.nation) && (!m.magnetic || sweepable()) && o.where.has(m.a, 20000)) if (const double d = apart(m.a, here); d < near) near = d, best = &m;
+        for (auto& m : mines) if (m.left > 0 && m.known.has(me) && s.enemies(me, m.nation) && (!m.magnetic || sweepable()) && o.where.has(m.a, 20000)) if (const double d = apart(m.a, here); d < near) near = d, best = &m;
         if (best) return go(Order::Sweep, {(best->a.x + best->b.x) / 2, (best->a.y + best->b.y) / 2}, 8000, Why::Mines);
         return go(Order::Sweep, post(o.where, lanes(o.where, me, false, s), k, 48), 15000, Why::Mines);
     }
@@ -619,7 +652,7 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
         for (auto& q : squadrons) if (s.allied(nation, q.nation) && q.sea() && (q.task.order == Order::Escort || q.task.order == Order::Hunt || q.task.order == Order::Patrol) && q.kind != Kind::Submarine && w.has(along(q, q.gone))) guards += fit(q);
         for (auto& f : fleets) if (s.allied(nation, f.nation) && f.order.what != Charge::None && f.order.where && w.has(f.order.where.middle())) guards += 100;
         if (war && nation < known.size()) for (size_t k = 0; k < known[nation].size() && k < squadrons.size(); ++k) if (const Sight& x = known[nation][k]; x.hour >= 0 && Kind(x.kind) == Kind::Submarine && !(x.flags & Sight::Port) && hour - x.hour < 120 && s.enemies(nation, squadrons[k].nation) && w.has(x.at)) ++a.boats;
-        for (auto& m : mines) a.fields += m.left > 0 && (m.known >> nation & 1) && s.enemies(nation, m.nation) && !unswept(m) && w.has(m.a);
+        for (auto& m : mines) a.fields += m.left > 0 && m.known.has(nation) && s.enemies(nation, m.nation) && !unswept(m) && w.has(m.a);
         a.ships = ours_, a.guards = guards;
         auto offer = [&](Charge c, double value, bool boats = false) { a.order.what = c, a.fleet = best(w, c, boats); if (a.fleet >= 0 && value > 8) all.push_back({value, a}); };
         if (guards < 100) {

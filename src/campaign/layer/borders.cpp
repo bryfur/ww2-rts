@@ -1,4 +1,5 @@
 #include "borders.hpp"
+#include "kin.hpp"
 #include "map/world.hpp"
 #include "render/terrain.hpp"
 #include <algorithm>
@@ -46,8 +47,10 @@ static void owners(const Borders::Held& war, const Ground& g, const map::World& 
             int c = (cy + (q >> 1)) * g.w + cx + (q & 1);
             float s = (q & 1 ? fx : 1 - fx) * (q >> 1 ? fy : 1 - fy);
             if (!g.land[size_t(c)]) continue;
-            uint8_t a = war.law[size_t(c)] == war.owner[size_t(c)] ? was : war.owner[size_t(c)];
-            if (war.law[size_t(c)] != was && war.law[size_t(c)] == war.owner[size_t(c)]) s *= 0.2f;      // the land beyond the border says little
+            const uint8_t right = war.law[size_t(c)], holds = war.owner[size_t(c)];
+            const bool parted = war.half(right) && war.half(was);             // no treaty has drawn that line: each square shows whose it is
+            uint8_t a = right == holds && !parted ? was : holds;
+            if (right != was && right == holds && !parted) s *= 0.2f;      // the land beyond the border says little
             int f = 0;
             while (f < n && who[f] != a) ++f;
             if (f == n) who[n++] = a;
@@ -55,7 +58,7 @@ static void owners(const Borders::Held& war, const Ground& g, const map::World& 
         }
         int best = -1;
         for (int f = 0; f < n; ++f) if (best < 0 || vote[f] > vote[best]) best = f;
-        if (best >= 0 && (who[best] == was || (war.nations[was].foes >> who[best] & 1) || war.nations[was].fallen)) o = who[best];
+        if (best >= 0 && (who[best] == was || war.nations[was].foes.has(who[best]) || war.nations[was].fallen)) o = who[best];
     }
     to.x = uint32_t(x0 * k + bx), to.y = uint32_t(y0 * k + by), to.w = uint32_t(w), to.h = uint32_t(h);
 }
@@ -78,22 +81,23 @@ static void fronts(const Borders::Held& c, const Ground& g, std::vector<Borders:
     for (int q : g.landCells) {
         uint8_t o = c.owner[size_t(q)];
         if (!c.nations[o].foes) continue;
-        side[size_t(q)] = (o == c.player || (c.nations[c.player].friends >> o & 1)) ? 1 : (c.nations[c.player].foes >> o & 1) ? -1 : 0;
+        side[size_t(q)] = (o == c.player || c.nations[c.player].friends.has(o)) ? 1 : c.nations[c.player].foes.has(o) ? -1 : 0;
         // The Soviet Union's own front against Poland is on the map as well.
         if (!side[size_t(q)]) side[size_t(q)] = 2;
+        for (auto& h : c.halves) if (side[size_t(q)] == 2 && h.second == o) side[size_t(q)] = 3;        // nor is the war of others among themselves a secret
         x0 = std::min(x0, g.x(q)), x1 = std::max(x1, g.x(q)), y0 = std::min(y0, g.y(q)), y1 = std::max(y1, g.y(q));
     }
     auto at = [&](int x, int y) { return x < 0 || y < 0 || x >= g.w || y >= g.h ? int8_t(0) : side[size_t(y * g.w + x)]; };
-    for (int pass = 0; pass < 2; ++pass) {                      // 0: we against them; 1: the third party against them
-        const int8_t us = pass ? 2 : 1;
+    for (int pass = 0; pass < (c.halves.empty() ? 2 : 3); ++pass) {        // 0: we against them; 1: the third party against them; 2: two halves of another country
+        const int8_t us = pass ? 2 : 1, them = pass == 2 ? 3 : -1;
         auto value = [&](int x, int y, bool& ok) {              // at a square's centre
             int8_t s = at(x, y);
-            ok = s == us || s == -1;
+            ok = s == us || s == them;
             if (!ok) return 0.0f;
             float sum = 0, w = 0;
             for (int j = -1; j <= 1; ++j) for (int i = -1; i <= 1; ++i) {
                 int8_t t = at(x + i, y + j);
-                if (t != us && t != -1) continue;
+                if (t != us && t != them) continue;
                 float k = i || j ? (i && j ? 0.35f : 0.6f) : 2.6f;
                 sum += t == us ? k : -k, w += k;
             }
@@ -145,7 +149,11 @@ static void fronts(const Borders::Held& c, const Ground& g, std::vector<Borders:
                 k = size_t(it->second);
             }
             Borders::Line l;
-            l.third = pass;
+            l.third = pass > 0;
+            if (pass == 2) {                                    // which country's halves: those about its middle
+                const auto [mx, my] = p[p.size() / 2];
+                for (auto& h : c.halves) for (int y = int(my) - 2; y <= int(my) + 2; ++y) for (int x = int(mx) - 2; x <= int(mx) + 2; ++x) if (x >= 0 && y >= 0 && x < g.w && y < g.h && c.owner[size_t(y * g.w + x)] == h.second) l.left = h.first, l.right = h.second;
+            }
             l.ring = p.size() > 3 && std::hypot(p.front().first - p.back().first, p.front().second - p.back().second) < 0.01f;
             float along = 0;                                    // scraps between two squares say nothing
             for (size_t k = 0; k + 1 < p.size(); ++k) along += std::hypot(p[k + 1].first - p[k].first, p[k + 1].second - p[k].second);
@@ -189,10 +197,21 @@ void Borders::follow(const Campaign& war, map::World& world, Terrain& terrain, u
     }
     if (busy_.valid() || (version_ == war.version && version_ >= 0)) return;
     if (drawn_.empty()) drawn_ = war.ground->home;
+    // A country that this war has made has a name and a colour on the map as long as it is there. The thread rests: nobody reads the list.
+    bool listed = true;
+    std::erase_if(world.countries, [&](const map::Country& k) { const bool gone = kin::find(k.name) && std::none_of(war.splits.begin(), war.splits.end(), [&](auto& s) { return s.runs() && s.half[1] == k.id; }); listed &= !gone; return gone; });
+    for (auto& s : war.splits) if (s.runs() && std::none_of(world.countries.begin(), world.countries.end(), [&](auto& k) { return k.id == s.half[1]; })) {
+        const kin::Of* o = kin::find(s.name);
+        const uint32_t v = o ? o->colour : 0xa89070;
+        kin::add({s.name, war.nations[s.half[0]].name, s.adjective, 0, v});
+        world.countries.push_back({s.half[1], uint8_t(v >> 16), uint8_t(v >> 8), uint8_t(v), 0, 0, 0, s.name}), listed = false;
+    }
+    if (!listed) terrain.repaint();
     version_ = war.version;
     Held h{war.owner, war.law, drawn_, {}, player, war.start / 24, first_};
     h.nations.reserve(war.nations.size());
     for (auto& n : war.nations) h.nations.push_back({n.name, n.foes, n.friends, n.fallen});
+    for (auto& s : war.splits) if (s.runs()) h.halves.push_back({s.half[0], s.half[1]});
     busy_ = std::async(std::launch::async, [h = std::move(h), g = war.ground, &world] {
         Drawn d;
         owners(h, *g, world, d), fronts(h, *g, d.lines), d.holders = holders(h, *g, world);

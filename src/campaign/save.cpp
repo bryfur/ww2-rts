@@ -18,6 +18,9 @@ struct Writer {
     std::vector<uint8_t> out;
     static constexpr bool reading = false;
     bool ok = true;
+    states::Seats powers;                                       // the governments that what is written speaks of: States::width
+    template <int N, class T> void number(Set<N, T>& s) { visitSet(*this, s); }
+    void number(states::Bits& b) { if (powers.wide()) { visitSet(*this, b); return; } auto w = uint32_t(b.word(0)); number(w); if constexpr (reading) b = {}, b.word(0, w); }
     template <class T> void number(T& v) { static_assert(std::is_trivially_copyable_v<T>); auto* p = reinterpret_cast<const uint8_t*>(&v); out.insert(out.end(), p, p + sizeof v); }
     void text(std::string& s) { auto n = uint32_t(s.size()); number(n), out.insert(out.end(), s.begin(), s.end()); }
     // Big grids are mostly long runs of the same value.
@@ -34,6 +37,9 @@ struct Reader {
     const uint8_t *p, *end;
     static constexpr bool reading = true;
     bool ok = true;
+    states::Seats powers;                                       // the governments that what is written speaks of: States::width
+    template <int N, class T> void number(Set<N, T>& s) { visitSet(*this, s); }
+    void number(states::Bits& b) { if (powers.wide()) { visitSet(*this, b); return; } auto w = uint32_t(b.word(0)); number(w); if constexpr (reading) b = {}, b.word(0, w); }
     template <class T> void number(T& v) { if (size_t(end - p) < sizeof v) { ok = false, v = T{}; return; } std::memcpy(&v, p, sizeof v), p += sizeof v; }
     void number(bool& v) { uint8_t b = 0; number(b), v = b != 0; }          // a damaged file may have anything there
     void text(std::string& s) { uint32_t n = 0; number(n); if (n > size_t(end - p)) { ok = false; return; } s.assign(reinterpret_cast<const char*>(p), n), p += n; }
@@ -69,7 +75,12 @@ template <class A> void Campaign::visit(A& a) {
     uint64_t were = files;
     a.number(were);
     if (were != files) a.ok = false;
-    a.list(nations, [&](Nation& n) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.opens, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); });
+    // Countries beyond the chart are in the file only where there are any; in a war from before there were, they stand as they do on its first day.
+    auto rows = uint32_t(!A::reading && std::all_of(nations.begin() + kFar, nations.end(), [](auto& n) { return n.name.empty(); }) ? kFar : kNations);
+    a.number(rows);
+    if (rows != uint32_t(kFar) && rows != uint32_t(kNations)) a.ok = false, rows = 0;
+    if constexpr (A::reading) for (size_t i = rows; i < nations.size(); ++i) { Nation fresh; fresh.name = nations[i].name, nations[i] = first_ && i >= size_t(kFar) && i - kFar < first_->size() ? (*first_)[i - kFar] : fresh; }
+    for (size_t i = 0; i < rows; ++i) if (Nation& n = nations[i]; true) { a.text(n.name), all(n.skill, n.planHours, n.boldness, n.replace, n.foes, n.friends, n.opens, n.warSince, n.dead, n.prisoners, n.interned, n.scattered, n.tanksLost, n.planesLost, n.start, n.rear, n.rearLeft, n.fallen); }
     auto country = [&](Country& home) {
         std::vector<uint8_t> bytes;
         if (!A::reading) bytes = home.economy.save();
@@ -143,7 +154,7 @@ template <class A> void Campaign::visit(A& a) {
         a.list(u.been, [&](Post& p) { all(p.kind, p.facing, p.slot, p.slots, p.shut, p.hour, p.cell, p.next, p.gone); });
         a.list(u.stood, [&](Place& p) { all(p.troop, p.number, p.x, p.y, p.men, p.faceX, p.faceY); });
     });
-    a.runs2(changed), a.runs2(joined), a.list(grown, [&](int32_t& d) { a.number(d); }), a.list(hurried, [&](int16_t& d) { a.number(d); });
+    a.runs2(changed), a.runs2(joined), a.list(grown, [&](int32_t& d) { a.number(d); }), visitCountries(a, hurried, [&](int16_t& d) { a.number(d); });
     a.words(left);
     a.list(troops, [&](Troop& t) { a.text(t.id), a.text(t.name), all(t.type, t.hq, t.nation, t.men, t.ready, t.guns, t.tanks, t.with, t.there, t.cell, t.held); });
     a.list(airHqs, [&](AirHq& q) { a.text(q.id), a.text(q.name), a.text(q.commander), all(q.nation, q.parent, q.held, q.order.what, q.order.hq, q.order.cell); });
@@ -173,7 +184,7 @@ template <class A> void Campaign::visit(A& a) {
         if (A::reading) t.spots = std::make_shared<const std::vector<Shelled::Spot>>(std::move(spots));
     });
     a.runs(owner), a.runs(track), a.runs(trains), a.runs(flow), a.runs(haul), a.runs(stock);
-    a.list(known, [&](std::vector<Report>& k) { a.list(k, [&](Report& r) { all(r.cell, r.hour, r.power, r.men, r.heading, r.flags); }); });
+    visitCountries(a, known, [&](std::vector<Report>& k) { a.list(k, [&](Report& r) { all(r.cell, r.hour, r.power, r.men, r.heading, r.flags); }); });
     a.list(zones_, [&](Zone& z) { for (auto& s : z.support) a.number(s); for (auto& h : z.harm) a.number(h); for (auto& p : z.planes) a.number(p); a.number(z.control); });
     // The governments, and what they did last week.
     bool governed = bool(cabinets);
@@ -183,7 +194,14 @@ template <class A> void Campaign::visit(A& a) {
         std::vector<uint8_t> bytes;
         if (!A::reading) bytes = cabinets.states.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
-        if (A::reading && !cabinets.states.load(bytes, cabinets.data)) a.ok = false;
+        if constexpr (A::reading) {                             // a government more for each state that has split: the file of the governments has them, their numbers come in part 28
+            auto& k = cabinets;
+            if (!k.plain) k.plain = k.data;
+            for (size_t p = k.plain->powers.size(); p < k.nation.size(); ++p) if (k.nation[p]) k.power[k.nation[p]] = -1;
+            k.nation.resize(k.plain->powers.size());
+            if (!k.states.load(bytes, k.plain)) a.ok = false; else k.data = k.states.data, k.nation.resize(k.data->powers.size(), 0), k.gives.resize(k.data->questions.size());
+        }
+        a.powers = A::reading ? cabinets.states.had : cabinets.states.width();
         a.list(acts, [&](states::Act& q) { all(q.day, q.by, q.about, q.what, q.question, q.row, q.due), a.text(q.text); if (A::reading && a.ok && q.what != states::What::Decree && q.what != states::What::Order) q.row = int16_t(cabinets.states.standsNow(q.row)); });
     }
     // The player's army in peace, station.cpp: only if he has moved somebody or somebody has seen it. It begins with a 2, where what follows it begins with a 1.
@@ -250,7 +268,7 @@ template <class A> void Campaign::visit(A& a) {
     if constexpr (A::reading) {
         still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
         for (auto& u : units) u.weary = u.away = u.nose = 0, u.nosed = u.raided = u.foray = -1;
-        for (auto& h : hqs) h.duty = Duty::Usual, h.ordered = false, h.wish = Hq::Content, h.dutySince = h.stirred = h.wished = h.warned = h.shown = h.thin = -1, h.week = {}, h.word.clear(), h.foes = 0, h.chance = h.chanceAt = h.stoodAt = -1, h.chanceIs = 0;
+        for (auto& h : hqs) h.duty = Duty::Usual, h.ordered = false, h.wish = Hq::Content, h.dutySince = h.stirred = h.wished = h.warned = h.shown = h.thin = -1, h.week = {}, h.word.clear(), h.foes = {}, h.chance = h.chanceAt = h.stoodAt = -1, h.chanceIs = 0;
     }
     if (still_) {
         uint8_t mark = 5;
@@ -272,7 +290,7 @@ template <class A> void Campaign::visit(A& a) {
     // What governments led by the computer have resolved, resolve.cpp: only if there is something. It begins with a 7.
     bool has = !resolves.empty();
     if constexpr (A::reading) has = a.ok && a.p != a.end && *a.p == 7, resolves.clear();
-    if constexpr (A::reading) for (Hq& h : hqs) h.only = 0;
+    if constexpr (A::reading) for (Hq& h : hqs) h.only = {};
     if (has) {
         uint8_t mark = 7;
         a.number(mark);
@@ -366,14 +384,14 @@ template <class A> void Campaign::visit(A& a) {
         uint8_t mark = 16;
         a.number(mark), cabinets.states.visitPaths(a, A::reading);
         a.list(sends_, [&](Sends& s) { all(s.nation, s.host, s.many); });
-        for (auto& s : staffs_) a.number(s);
+        for (int i = 0; i < kFar; ++i) a.number(staffs_[i]);    // of staffs on the chart
         bool dug = !calms;                                      // with quiet fronts they are saved up there
         a.number(dug);
         if (dug) a.list(earth, [&](Earth& e) { all(e.cell, e.nation, e.made); });
         if constexpr (A::reading) a.ok = a.ok && cabinets.states.soundPaths() && std::all_of(sends_.begin(), sends_.end(), [](auto& s) { return s.nation < kNations && s.host < kNations; });
     }
     // Fleets in somebody's hand, src/navy/fleets.cpp, air fleets with an order for a stretch of land, and raids on towns, air.cpp: only if there are any. It begins with a 17.
-    bool fleets_ = (sea && sea.commanded()) || aired();
+    bool fleets_ = (sea && (sea.commanded() || !splits.empty())) || aired();         // a state in two: whose fleet lies where came out of the first day, and not again
     if constexpr (A::reading) {
         fleets_ = a.ok && a.p != a.end && *a.p == 17;
         bombings.clear();
@@ -435,7 +453,7 @@ template <class A> void Campaign::visit(A& a) {
             estimates.assign(kNations, {});
             for (auto& l : lines) if (l.by >= kNations || l.of >= kNations) a.ok = false; else { if (estimates[l.by].empty()) estimates[l.by].assign(kNations, {}); estimates[l.by][l.of] = l.e; }
         }
-        a.list(haunts, [&](std::vector<Haunt>& h) { a.list(h, [&](Haunt& q) { all(q.cell, q.weight); }); });
+        visitCountries(a, haunts, [&](std::vector<Haunt>& h) { a.list(h, [&](Haunt& q) { all(q.cell, q.weight); }); });
         a.list(letters, [&](Letter& l) { all(l.due, l.by, l.unit, l.r.cell, l.r.hour, l.r.power, l.r.men, l.r.heading, l.r.flags); });
         a.list(agents, [&](Agent& q) { all(q.id, q.by, q.of, q.state, q.known, q.name, q.letters, q.cell, q.since, q.ready, q.heard, q.ended); });
         a.list(keys, [&](Key& q) { all(q.by, q.of, q.use, q.reads, q.suspect, q.since, q.dark); });
@@ -490,10 +508,51 @@ template <class A> void Campaign::visit(A& a) {
             }
         }
     }
+    // States that have split in two, split.cpp: only if one has. It begins with a 28.
+    bool rift = !splits.empty() || eve != Eve{};
+    if constexpr (A::reading) for (auto& s : splits) planOfFiles[s.half[0]] = s.before;         // of the war this one is read into
+    if constexpr (A::reading) rift = a.ok && a.p != a.end && *a.p == 28, splits.clear(), lifts.clear(), parted.clear(), eve = {};
+    if (rift && a.ok) {
+        uint8_t mark = 28;
+        a.number(mark);
+        auto days = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& x) { a.number(x); }); };
+        a.list(splits, [&](Split& s) {
+            a.text(s.id), a.text(s.name), a.text(s.adjective), all(s.half[0], s.half[1], s.power, s.since, s.over, s.won, s.asked, s.before, s.kinds);
+            for (auto& q : s.chest) all(q.men, q.guns, q.gold, q.men_, q.guns_, q.raised, q.named, q.numbers, q.divisions, q.militia);
+            days(s.aided), days(s.foreign);
+        });
+        all(eve.loyal, eve.militia, eve.hours, eve.skill, eve.men, eve.guns, eve.gold);
+        a.list(lifts, [&](Lift& l) { all(l.unit, l.to, l.men, l.since); });
+        bool map = !parted.empty();
+        a.number(map);
+        if constexpr (A::reading) if (map) parted.assign(ground->size(), 0);
+        if (map) a.runs(parted);
+        if constexpr (A::reading) {
+            for (auto& s : splits) a.ok = a.ok && s.half[0] > 0 && s.half[0] < kNations && s.half[1] > 0 && s.half[1] < kNations && s.half[0] != s.half[1] && (!cabinets || (s.power >= 0 && size_t(s.power) < cabinets.nation.size() && size_t(s.power) >= cabinets.plain->powers.size())) && (s.kinds < 0 || size_t(s.kinds) < designs.size());
+            for (auto& l : lifts) a.ok = a.ok && l.unit >= 0 && size_t(l.unit) < units.size() && l.to >= 0 && size_t(l.to) < ground->size() && ground->land[size_t(l.to)];
+            for (uint8_t o : parted) a.ok = a.ok && o < kNations;
+            if (a.ok) for (auto& s : splits) { if (s.runs() && cabinets) cabinets.nation[size_t(s.power)] = s.half[1], cabinets.power[s.half[1]] = s.power; renamed(s); }
+            for (auto& s : splits) for (size_t k = 0; k < s.foreign.size(); ++k) if (s.foreign[k] >= int32_t(std::max(units.size(), wings.size()))) a.ok = false;
+        }
+    }
     if constexpr (A::reading) if (a.ok) {
         a.ok = !lab || lab.sound();                             // nothing may name a programme, a model or a class that is not there
         if (sea) for (auto& s : sea.ships) a.ok = a.ok && size_t(s.type) < sea.book->classes.size() && (drafts || !classes_);
         if (!drafts) for (Country* k : [&] { std::vector<Country*> v{&home}; for (auto& l : lands) v.push_back(&l); return v; }()) if (*k) for (auto& w : k->economy.works()) a.ok = a.ok && (w.kind != nation::Work::Pieces || size_t(w.what) < k->files->data->designs.size());
+    }
+    // Landings, and men who are taken off a beach, landing.cpp: only if there have been any. It begins with a 25.
+    bool overs = !landings.empty() || landings_ || !wishes.empty();
+    if constexpr (A::reading) overs = a.ok && a.p != a.end && *a.p == 25, landings.clear(), landings_ = 0, wishes.clear();
+    if (overs) {
+        uint8_t mark = 25, version = 1;
+        all(mark, version, landings_);
+        if (version != 1) a.ok = false;
+        a.list(landings, [&](Landing& l) {
+            all(l.phase, l.end, l.id, l.place, l.port, l.hq, l.nation, l.foe, l.away, l.surprise, l.ordered, l.hour, l.begun, l.known, l.portAt, l.towed, l.brings, l.needs, l.ships, l.sunk, l.delays, l.guns, l.tanks), a.text(l.name);
+            a.list(l.parts, [&](Landing::Part& p) { all(p.is, p.unit, p.beach, p.first, p.was, p.men, p.ashore, p.fallen, p.drowned, p.taken, p.flies); });
+        });
+        a.list(wishes, [&](Wish& w) { all(w.nation, w.place, w.hour, w.sum, w.clear); });
+        if (sea) for (auto& v : sea.voyages) all(v.what.storm, v.what.light, v.what.swift, v.what.leave);
     }
     // Commanders, people.cpp: part 26, only where that is set. By the ids of data/oob/commanders.tsv, so that new rows there shut no older war.
     bool led = persons;
@@ -544,7 +603,7 @@ template <class A> void Campaign::visit(A& a) {
     if constexpr (A::reading) skied = a.ok && a.p != a.end && *a.p == 29, skyReal = season ? season->get("real", 14) : 14, frozen.clear();
     if (skied) {
         uint8_t mark = 29;
-        a.number(mark), a.number(skyReal), a.list(frozen, [&](int32_t& n) { a.number(n); });
+        a.number(mark), a.number(skyReal), visitCountries(a, frozen, [&](int32_t& n) { a.number(n); });
         a.list(grounds, [&](Told& q) { all(q.hq, q.what, q.hour); });
         if (skyReal < 0 || (!frozen.empty() && frozen.size() != kNations)) a.ok = false;
         for (auto& q : grounds) if (q.hq < 0 || size_t(q.hq) >= hqs.size() || q.what >= Going::kGoings) a.ok = false;
@@ -656,6 +715,11 @@ bool Campaign::sound() const {
         ok &= f.lands.size() == f.bound.size() && f.given.size() == f.bound.size();
         for (int32_t i : f.bound) ok &= i >= 0 && size_t(i) < units.size();
     }
+    for (auto& w : wishes) ok &= w.nation < kNations && on(w.place);
+    for (auto& l : landings) {
+        ok &= l.phase < Landing::kPhases && l.end < Landing::kEnds && l.nation > 0 && l.nation < kNations && l.foe < kNations && on(l.place) && cell(l.port) && staff(l.hq) && !l.parts.empty();
+        for (auto& p : l.parts) ok &= p.is < Landing::Part::kIs && p.unit >= 0 && size_t(p.unit) < units.size() && cell(p.beach) && staff(p.was);
+    }
     for (auto& d : deployments) {
         ok &= d.nation < kNations && !d.hqs.empty() && d.hqs.size() == d.place.size();
         for (int32_t h : d.hqs) ok &= h >= 0 && size_t(h) < hqs.size();
@@ -694,6 +758,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
     forts_.clear(), raiseWorks(), rights(), skies_.reset(), monthsSet_ = false, weather(), rebuild(), believe(), outfit();
+    eras();
     if (reports) rims();
     return true;
 }

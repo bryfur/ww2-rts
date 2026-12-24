@@ -101,7 +101,7 @@ std::vector<std::string> fleetAccount(const Game& g, int fleet) {
     const calendar::Date d = calendar::dateOf(f.since / 24);
     if (f.order.what == Charge::Sweep && !c.swept) {            // why there is nothing to tell
         int fields = 0, of = 0;
-        for (auto& m : n.mines) if (m.left > 0 && (m.known >> g.nation & 1) && g.war->enemies(g.nation, m.nation) && f.order.where.has(m.a)) ++fields, of += n.unswept(m);
+        for (auto& m : n.mines) if (m.left > 0 && m.known.has(g.nation) && g.war->enemies(g.nation, m.nation) && f.order.where.has(m.a)) ++fields, of += n.unswept(m);
         if (of) t = count(fields) + (fields == 1 ? " minefield is" : " minefields are") + " known." + magnetic(fields, of), t.pop_back();
     }
     out.push_back("Since " + std::to_string(d.day) + " " + calendar::monthName(d.month) + ": " + (t.empty() ? g.war->war(g.nation) ? "nothing to report yet" : "waiting for the war" : t) + ".");
@@ -130,7 +130,7 @@ std::string fleetMeans(const Game& g, const Standing& o, const Navy::Estimate& e
         if (e.theirs < 5) t += " No enemy warship is known there.";
         else { const double k = e.ours / e.theirs; t += k > 3 ? " We are far stronger than what is known there." : k > 1.3 ? " We are stronger than what is known there." : k > 0.75 ? " The enemy is about as strong there." : " The enemy is stronger there.", bad = k < 0.75 && o.risk != Risk::Any; }
     }
-    if (o.what == Charge::Landing) t += " Send the divisions from the page Army; the ships are there when they sail.";
+    if (o.what == Charge::Landing) t += " The troops go by the landing you have prepared: divisions in hand, the right button on the shore.";
     if (!g.war->war(g.nation)) t += " The order holds from the first day of war.";
     return t;
 }
@@ -148,6 +148,7 @@ std::vector<FleetIdea> fleetIdeas(const Game& g) {
         switch (a.order.what) {
         case Charge::Hunters: i.why = big(count(a.boats)) + (a.boats == 1 ? " submarine has" : " submarines have") + " been reported " + sea + " this week. " + unguarded; break;
         case Charge::Convoys: i.why = num((a.ships + 5) / 10 * 10) + " merchant ships of our side pass " + sea.substr(sea.find(' ') + 1) + " in a month. " + (war ? unguarded : "Nobody is told off to guard them if war comes."); break;
+        case Charge::Landing: for (auto& l : g.war->landings) if (l.live() && l.nation == g.nation) { i.why = l.away ? "Our men are being taken off " + l.at() + ". No fleet covers them." : "Our troops go ashore " + l.at() + " on " + clock(l.hour, 0).substr(0, clock(l.hour, 0).find(',')) + ". No fleet covers them."; break; } break;
         case Charge::Sweep: i.why = big(count(a.fields)) + (a.fields == 1 ? " minefield lies" : " minefields lie") + " on our lanes " + sea + "."; break;
         case Charge::Raid: case Charge::Blockade: case Charge::Lay: i.why = num((a.ships + 5) / 10 * 10) + " ships a month sail for the enemy " + sea + ". Nothing of ours stands in their way."; break;
         default: i.why = "";
@@ -221,7 +222,7 @@ SeaBooks seaBooks(const Game& g) {
     for (int m = from; m <= to; ++m) all[m].month = m;
     for (int day = std::max(g.war->start / 24, g.war->nations[g.nation].warSince / 24); day <= today; ++day) if (auto it = all.find(calendar::monthOf(day)); it != all.end()) {
         it->second.built += n.book->built(g.nation, day);
-        for (int o = 1; o < campaign::kNations; ++o) if (g.war->enemies(g.nation, uint8_t(o))) it->second.yards += n.book->built(uint8_t(o), day);
+        for (int o = 1; o < g.war->here(); ++o) if (g.war->enemies(g.nation, uint8_t(o))) it->second.yards += n.book->built(uint8_t(o), day);
     }
     for (auto& [m, v] : all) v.built /= 1000, v.yards /= 1000;
     for (auto& l : n.losses) if (l.kind == Kind::Merchant) if (auto it = all.find(calendar::monthOf(l.hour / 24)); it != all.end()) {

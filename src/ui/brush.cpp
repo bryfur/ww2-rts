@@ -131,6 +131,8 @@ void Ui::paintEnd(app::Game& g) {
     const bool click = tool_ != Tool::WarLine;                  // a line to hold has to be drawn
     if (!(mod_ & SDL_KMOD_SHIFT)) tool_ = Tool::None;           // with Shift the tool stays in hand
     drawing_ = false;
+    // An arrow over the sea is no order to march: the staff lays out what it takes, landing.cpp.
+    if (click && live_.kind == Stroke::Arrow && live_.parts.size() == 1 && live_.parts[0].order.objective >= 0 && landPoint(g, spot(g, live_.parts[0].order.objective))) { live_ = {}, stroke_ = {}; return; }
     if (!live_.parts.empty() && (click || moved_)) {
         remember(), course_ = -1;
         for (auto& k : live_.parts) {
@@ -410,7 +412,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
 static void put(std::ostream& o, const Directive& d) {
     o << ' ' << int(d.stance) << ' ' << d.objective;
     for (auto* v : {&d.axis, &d.line, &d.left, &d.right}) { o << ' ' << v->size(); for (int32_t c : *v) o << ' ' << c; }
-    o << ' ' << d.against << ' ' << d.from << ' ' << d.to << ' ' << d.begins << ' ' << int(d.price) << ' ' << d.many;
+    o << ' ' << d.against.text() << ' ' << d.from << ' ' << d.to << ' ' << d.begins << ' ' << int(d.price) << ' ' << d.many;
 }
 static bool get(std::istream& in, Directive& d) {
     int s = 0;

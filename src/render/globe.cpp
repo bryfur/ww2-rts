@@ -96,7 +96,8 @@ void Globe::setEra(int era) {
     colours();
 }
 
-void Globe::scheme(const std::vector<uint32_t>& byRealm) {
+void Globe::scheme(const std::vector<uint32_t>& byRealm, bool alone) {
+    alone_ = alone;
     if (!there_ || byRealm == scheme_) return;
     scheme_ = byRealm;
     colours();

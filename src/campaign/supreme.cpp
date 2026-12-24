@@ -39,6 +39,7 @@ constexpr double kNeed = 1.3;                                   // of his army a
 constexpr double kStrikes = 1.5, kSmall = 2.5;                  // offensive.cpp and resolve.cpp, for the same
 constexpr int kLoads = 4;                                       // divisions a day
 constexpr int kPlans = 240;                                     // days ahead of an attack that has its day: assemble.cpp
+constexpr int kSpare = 7;                                       // days before the autumn mud by which a campaign has to be over, for it comes in some years earlier. Ours
 constexpr int kStart = 28;                                      // days that any campaign takes beside the way: to break in, to encircle, to rest
 constexpr int kOrder = 6;                                       // of names in one sentence at the most
 
@@ -63,21 +64,21 @@ int Campaign::likely(uint8_t n, uint8_t o) const {
     const int me = cabinets.power[n], him = cabinets.power[o];
     int v = std::clamp(s.alarm(me, him) * 5 / 4, 20, 800);
     if (s.pledged(him, me, -1) >= 5) v /= 3; else if (s.pact(me, him)) v /= 2;
-    for (size_t q = 0; q < cabinets.data->table; ++q) if (const auto& k = s.crisis(int(q)); k.claimant == him && cabinets.data->questions[q].target == me && k.stage >= states::States::Talks && k.stage < states::States::Settled) v = 900;
+    for (size_t q : cabinets.data->asked) if (const auto& k = s.crisis(int(q)); k.claimant == him && cabinets.data->questions[q].target == me && k.stage >= states::States::Talks && k.stage < states::States::Settled) v = 900;
     return v;
 }
 
 // On whom its government has a claim that is open, or that it may make any day: bits.
-uint64_t Campaign::claimed(uint8_t n) const {
-    uint64_t out = 0;
-    for (auto& t : timeline) if (!t.done && t.nation == n && t.what == Turn::Enter && t.against && t.choice >= 0 && t.hour > hour && t.hour < hour + kPlans * 24 && !enemies(n, t.against) && !friends(n, t.against)) out |= 1ull << t.against;       // an attack that has its day already
+Nations Campaign::claimed(uint8_t n) const {
+    Nations out;
+    for (auto& t : timeline) if (!t.done && t.nation == n && t.what == Turn::Enter && t.against && t.choice >= 0 && t.hour > hour && t.hour < hour + kPlans * 24 && !enemies(n, t.against) && !friends(n, t.against)) out.add(t.against);       // an attack that has its day already
     if (!cabinets || cabinets.power[n] < 0) return out;
     const auto& s = cabinets.states;
     const auto& d = *cabinets.data;
     const int me = cabinets.power[n];
-    auto on = [&](int q) { if (const int t = d.questions[size_t(q)].target; t >= 0) if (const uint8_t o = cabinets.nation[size_t(t)]; o && !friends(n, o) && !nations[o].fallen) out |= 1ull << o; };
-    for (size_t q = 0; q < d.table; ++q) if (const auto& k = s.crisis(int(q)); k.claimant == me && k.stage >= states::States::Talks && k.stage < states::States::Settled) on(int(q));
-    for (auto& a : d.acts) if (a.power == me && a.what == states::Row::Claim && size_t(a.about[0]) < d.table && s.crisis(a.about[0]).stage < states::States::Talks && s.holds(a.needs)) for (int q : a.about) on(q);
+    auto on = [&](int q) { if (const int t = d.questions[size_t(q)].target; t >= 0) if (const uint8_t o = cabinets.nation[size_t(t)]; o && !friends(n, o) && !nations[o].fallen) out.add(o); };
+    for (size_t q : d.asked) if (const auto& k = s.crisis(int(q)); k.claimant == me && k.stage >= states::States::Talks && k.stage < states::States::Settled) on(int(q));
+    for (auto& a : d.acts) if (a.power == me && a.what == states::Row::Claim && !d.attack(a.about[0]) && s.crisis(a.about[0]).stage < states::States::Talks && s.holds(a.needs)) for (int q : a.about) on(q);
     for (auto& w : s.prepares(me)) for (int q : d.acts[size_t(w.row)].about) if (d.acts[size_t(w.row)].what == states::Row::Claim) on(q);
     return out;
 }
@@ -105,18 +106,18 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
     std::vector<int64_t> strong(kNations);
     for (auto& s : all) strong[s.nation] += s.whole;
     for (auto& u : units) if (!u.gone_() && u.nation != n && friends(n, u.nation) && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress) strong[u.nation] += std::lround(10 * potential(u));
-    const uint64_t claims = claimed(n);
-    uint64_t foes = 0;
-    for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) foes |= 1ull << o;
+    const Nations claims = claimed(n);
+    Nations foes;
+    for (int o : at_war_) if (enemies(n, uint8_t(o)) && !nations[size_t(o)].fallen) foes.add(o);
     // Of each enemy the strongest on his side, and how strong they are together.
     std::vector<uint8_t> chief(kNations), gate(kNations);
     std::vector<int64_t> side(kNations);
-    for (int o = 1; o < kNations; ++o) if (foes >> o & 1) {
+    for (int o = 1; o < here(); ++o) if (foes.has(o)) {
         chief[size_t(o)] = uint8_t(o);
-        for (int k = 1; k < kNations; ++k) if ((foes >> k & 1) && friends(uint8_t(o), uint8_t(k))) { side[size_t(o)] += strong[size_t(k)]; if (strong[size_t(k)] > strong[chief[size_t(o)]]) chief[size_t(o)] = uint8_t(k); }
+        for (int k = 1; k < here(); ++k) if (foes.has(k) && friends(uint8_t(o), uint8_t(k))) { side[size_t(o)] += strong[size_t(k)]; if (strong[size_t(k)] > strong[chief[size_t(o)]]) chief[size_t(o)] = uint8_t(k); }
     }
     std::vector<int64_t> bound(kNations);                       // of each, what his other enemies have
-    for (int o = 1; o < kNations; ++o) if (strong[size_t(o)] && war(uint8_t(o))) for (int e : at_war_) if (e != n && enemies(uint8_t(o), uint8_t(e)) && !nations[size_t(e)].fallen && seat(uint8_t(o)) >= 0 && seat(uint8_t(e)) >= 0 && g.byLand(seat(uint8_t(o)), seat(uint8_t(e)))) bound[size_t(o)] += strong[size_t(e)];
+    for (int o = 1; o < here(); ++o) if (strong[size_t(o)] && war(uint8_t(o))) for (int e : at_war_) if (e != n && enemies(uint8_t(o), uint8_t(e)) && !nations[size_t(e)].fallen && seat(uint8_t(o)) >= 0 && seat(uint8_t(e)) >= 0 && g.byLand(seat(uint8_t(o)), seat(uint8_t(e)))) bound[size_t(o)] += strong[size_t(e)];
     // Every square at a border with somebody who is no friend. On a friend's land too, where its own divisions stand.
     std::vector<uint8_t> near(g.size());
     int divisions = 0;
@@ -129,11 +130,11 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
     std::vector<std::pair<int32_t, uint8_t>> edge;              // ours, and who holds the square beside it
     std::vector<int64_t> land(kNations), steep(kNations);
     std::vector<uint8_t> ally(kNations), neutral(kNations);     // friends of its own; those who are no friend and fight nobody
-    for (int o = 1; o < kNations; ++o) ally[size_t(o)] = friends(n, uint8_t(o)), neutral[size_t(o)] = !ally[size_t(o)] && !war(uint8_t(o));
+    for (int o = 1; o < here(); ++o) ally[size_t(o)] = friends(n, uint8_t(o)), neutral[size_t(o)] = !ally[size_t(o)] && !war(uint8_t(o));
     auto beside = [&](int c, uint8_t a, uint8_t b) {            // a holds it, and b the square next to it
-        if ((foes >> a & 1) && neutral[b] && (!gate[b] || side[a] > side[gate[b]])) gate[b] = chief[a];
+        if (foes.has(a) && neutral[b] && (!gate[b] || side[a] > side[gate[b]])) gate[b] = chief[a];
         if (nobodys(c)) return;
-        if (!ally[b] && (a == n || (near[size_t(c)] && ally[a] && (foes >> b & 1)))) edge.push_back({c, b});
+        if (!ally[b] && (a == n || (near[size_t(c)] && ally[a] && foes.has(b)))) edge.push_back({c, b});
     };
     auto whose = [&](size_t q) { return bound.empty() ? owner[q] : master(owner[q]); };       // a colony's border is that of its power
     for (int c : g.landCells) {
@@ -145,23 +146,23 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
     }
     auto likes = [&](uint8_t o) { return int(kThrough * 1000 * double(land[o] - steep[o]) / double(std::max<int64_t>(1, land[o]))); };
     std::vector<int> asGate(kNations), asWatch(kNations);       // what the one may bring through it, less what it takes to beat it, and what it may bring itself: strength times likelihood
-    for (int o = 1; o < kNations; ++o) if (land[size_t(o)] && !(foes >> o & 1) && !friends(n, uint8_t(o))) asGate[size_t(o)] = gate[size_t(o)] ? int(std::max<int64_t>(0, side[gate[size_t(o)]] * likes(uint8_t(o)) / 1000 - strong[size_t(o)])) : 0, asWatch[size_t(o)] = int(strong[size_t(o)] * likely(n, uint8_t(o)) / 1000);
-    struct Part { Kind kind; uint8_t foe; uint64_t by; int danger; std::vector<int32_t> cells; };
-    std::vector<uint16_t> key(g.size());                        // kind * 64 + whom
+    for (int o = 1; o < here(); ++o) if (land[size_t(o)] && !foes.has(o) && !friends(n, uint8_t(o))) asGate[size_t(o)] = gate[size_t(o)] ? int(std::max<int64_t>(0, side[gate[size_t(o)]] * likes(uint8_t(o)) / 1000 - strong[size_t(o)])) : 0, asWatch[size_t(o)] = int(strong[size_t(o)] * likely(n, uint8_t(o)) / 1000);
+    struct Part { Kind kind; uint8_t foe; Nations by; int danger; std::vector<int32_t> cells; };
+    std::vector<uint16_t> key(g.size());                        // kind * 256 + whom
     std::vector<int32_t> marked;
     std::vector<int> most(g.size());
     std::vector<uint8_t> beyond_(g.size());
     for (auto [c, o] : edge) {
-        const bool foe = foes >> o & 1;
+        const bool foe = foes.has(o);
         if (!foe && nations[o].fallen) continue;
-        const bool claim = claims >> o & 1;
+        const bool claim = claims.has(o);
         if (!foe && !claim && !asGate[o] && strong[o] * kDwarf < sum) continue;
         if (!foe && !claim && asGate[o] * 10 < kLeast * p.unit && (!strong[o] || likely(n, o) < kAsks)) continue;       // measured against that neighbour, not against its own size
         const int v = foe ? 1 << 28 : std::max({asGate[o], asWatch[o], 1}) + (claim ? 1 << 24 : 0);
         if (!key[size_t(c)]) marked.push_back(c);
         if (v <= most[size_t(c)]) continue;
         most[size_t(c)] = v, beyond_[size_t(c)] = o;
-        key[size_t(c)] = uint16_t(foe ? int(Kind::Front) * 64 + chief[o] : asGate[o] >= asWatch[o] && asGate[o] > 0 && !claim ? int(Kind::Gate) * 64 + gate[o] : int(Kind::Watch) * 64 + o);
+        key[size_t(c)] = uint16_t(foe ? int(Kind::Front) * 256 + chief[o] : asGate[o] >= asWatch[o] && asGate[o] > 0 && !claim ? int(Kind::Gate) * 256 + gate[o] : int(Kind::Watch) * 256 + o);
     }
     std::sort(marked.begin(), marked.end());
     std::vector<Part> parts;
@@ -176,14 +177,14 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
         for (int32_t c : marked) if (!done[size_t(c)]) {
             std::vector<int32_t> l{c};
             done[size_t(c)] = 1;
-            uint64_t by = 0;
+            Nations by;
             for (size_t k = 0; k < l.size(); ++k) {
-                by |= 1ull << beyond_[size_t(l[k])];
+                by.add(beyond_[size_t(l[k])]);
                 for (int y = -kStep; y <= kStep; ++y) for (int x = -kStep; x <= kStep; ++x) if (const int qx = g.x(l[k]) + x, qy = g.y(l[k]) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) if (const auto q = size_t(qy * g.w + qx); key[q] == key[size_t(c)] && !done[q]) done[q] = 1, l.push_back(int32_t(q));
             }
             along(l);
-            const auto kind = Kind(key[size_t(c)] / 64);
-            const auto foe = uint8_t(key[size_t(c)] % 64);
+            const auto kind = Kind(key[size_t(c)] / 256);
+            const auto foe = uint8_t(key[size_t(c)] % 256);
             const size_t many = kind == Kind::Watch ? 1 : (l.size() + kLong - 1) / kLong;
             for (size_t k = 0; k < many; ++k) parts.push_back({kind, foe, by, kind == Kind::Front ? 1 << 28 : most[size_t(c)], std::vector<int32_t>(l.begin() + long(l.size() * k / many), l.begin() + long(l.size() * (k + 1) / many))});
         }
@@ -218,7 +219,7 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
         std::vector<int32_t> coast;
         bool any = false;
         auto shore = [&](int c) { for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && !g.land[size_t(q)]) return true; return false; };
-        for (int c : g.landCells) if ((foes >> owner[size_t(c)] & 1) && shore(c) && (g.x(c) + g.y(c)) % 3 == 0) { any = true; for (int y = std::max(0, g.y(c) - kOver); y <= std::min(g.h - 1, g.y(c) + kOver); ++y) std::fill_n(his.begin() + long(y * g.w + std::max(0, g.x(c) - kOver)), size_t(std::min(g.w - 1, g.x(c) + kOver) - std::max(0, g.x(c) - kOver) + 1), uint8_t(1)); }
+        for (int c : g.landCells) if (foes.has(owner[size_t(c)]) && shore(c) && (g.x(c) + g.y(c)) % 3 == 0) { any = true; for (int y = std::max(0, g.y(c) - kOver); y <= std::min(g.h - 1, g.y(c) + kOver); ++y) std::fill_n(his.begin() + long(y * g.w + std::max(0, g.x(c) - kOver)), size_t(std::min(g.w - 1, g.x(c) + kOver) - std::max(0, g.x(c) - kOver) + 1), uint8_t(1)); }
         if (any) for (int c : g.landCells) if (law[size_t(c)] == n && owner[size_t(c)] == n && his[size_t(c)] && shore(c)) {
             bool front = false;
             for (auto& t : parts) for (size_t i = 0; i < t.cells.size() && !front; i += 3) front = g.apart(t.cells[i], c) <= kOver;
@@ -229,9 +230,18 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
             std::vector<uint8_t> toUs(g.size());
             for (size_t i = 0; i < coast.size(); i += 2) for (int y = std::max(0, g.y(coast[i]) - kOver); y <= std::min(g.h - 1, g.y(coast[i]) + kOver); ++y) std::fill_n(toUs.begin() + long(y * g.w + std::max(0, g.x(coast[i]) - kOver)), size_t(std::min(g.w - 1, g.x(coast[i]) + kOver) - std::max(0, g.x(coast[i]) - kOver) + 1), uint8_t(1));
             uint8_t who = 0;
-            for (int c : g.landCells) if (toUs[size_t(c)] && (foes >> owner[size_t(c)] & 1) && (!who || strong[owner[size_t(c)]] > strong[who])) who = owner[size_t(c)];
-            for (auto& s : all) if ((foes >> s.nation & 1) && toUs[size_t(s.cell)]) over += s.strength;
-            if (who) parts.push_back({Kind::Shore, who, 1ull << who, 0, std::move(coast)});
+            for (int c : g.landCells) if (toUs[size_t(c)] && foes.has(owner[size_t(c)]) && (!who || strong[owner[size_t(c)]] > strong[who])) who = owner[size_t(c)];
+            for (auto& s : all) if (foes.has(s.nation) && toUs[size_t(s.cell)]) over += s.strength;
+            if (who) parts.push_back({Kind::Shore, who, Nations{who}, 0, std::move(coast)});
+        }
+        // A landing that is known to be prepared against it, or is on its way, has its coast too, however far he comes from: the shore for some 300 km about it.
+        int about = -1;
+        if (comesOver(n, &about) > 0 && about >= 0 && owner[size_t(about)] == n && std::none_of(parts.begin(), parts.end(), [](auto& q) { return q.kind == Kind::Shore; })) {
+            std::vector<int32_t> l_;
+            for (int c : g.landCells) if (owner[size_t(c)] == n && g.apart(c, about) <= 36 && g.byLand(c, about) && shore(c)) l_.push_back(c);
+            uint8_t who = 0;
+            for (auto& l : landings) if (l.live() && l.foe == n) who = l.nation;
+            if (l_.size() >= size_t(kShort) && who) along(l_), parts.push_back({Kind::Shore, who, Nations{who}, 0, std::move(l_)});
         }
     }
 
@@ -254,7 +264,7 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
         const Weighed w = weighAlly(n, host);
         if (w.why == Overseas::Peace || w.why == Overseas::ByLand || (w.want <= 0 && !force(n, host))) continue;
         Theatre t;
-        t.kind = Kind::Abroad, t.foe = host, t.by = 1ull << host, t.cells = {seat(host)};
+        t.kind = Kind::Abroad, t.foe = host, t.by = Nations{host}, t.cells = {seat(host)};
         if (const Overseas* f = force(n, host); f && f->place >= 0) t.cells = {f->place};
         helps.push_back({p.theatres.size(), w}), p.theatres.push_back(std::move(t));
     }
@@ -341,13 +351,13 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
         const bool conquered = own * 2 < int(t.cells.size()) && his_ * 2 < int(t.cells.size()), friendly = !conquered && own * 2 < int(t.cells.size());
         q.aim = int16_t(t.kind == Kind::Watch ? 300 : t.kind == Kind::Shore ? 450 : 400);
         if (conquered) q.aim = int16_t(q.aim - 100); else if (friendly) q.aim = int16_t(q.aim - 80); else if (capital >= 0 && t.kind != Kind::Shore) q.aim = int16_t(q.aim + std::clamp(140 - 2 * g.apart(capital, middle), 0, 100));
-        if (t.kind == Kind::Shore) { q.his = int32_t(std::min<int64_t>(int64_t(kAcross) * p.unit / 10, side[t.foe] / 4) + over / 2); continue; }
+        if (t.kind == Kind::Shore) { q.his = int32_t(std::min<int64_t>(int64_t(kAcross) * p.unit / 10, side[t.foe] / 4) + over / 2 + comesOver(n) * 3 / 2); continue; }
         // What he could have there in thirty days: whoever is near, and what the railways bring of the others, less those whom his other enemies bind.
         int several = 0;
         for (auto& o : p.theatres) several += (o.kind == Kind::Front || o.kind == Kind::Gate) && o.foe == t.foe;
         const double part = t.kind == Kind::Watch ? 1 : std::max(kRest, 1.0 / std::max(1, several));
         double his = 0;
-        for (int o = 1; o < kNations; ++o) if (strong[size_t(o)] && (t.kind == Kind::Watch ? (t.by >> o & 1) && !friends(n, uint8_t(o)) : (foes >> o & 1) && friends(t.foe, uint8_t(o)))) {
+        for (int o = 1; o < here(); ++o) if (strong[size_t(o)] && (t.kind == Kind::Watch ? t.by.has(o) && !friends(n, uint8_t(o)) : foes.has(o) && friends(t.foe, uint8_t(o)))) {
             double close_ = 0, some = 0, rest = 0;
             for (auto& s : all) if (s.nation == o && g.byLand(s.cell, middle)) {
                 int d = 1 << 20;
@@ -362,10 +372,10 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
         }
         if (cabinets && cabinets.power[n] >= 0) his *= double(cabinets.data->powers[size_t(cabinets.power[n])].sees) / 100;
         q.his = int32_t(std::min(1e8, his));
-        if (t.kind == Kind::Gate) { int v = 1000; for (int o = 1; o < kNations; ++o) if (t.by >> o & 1 && !(foes >> o & 1)) v = std::min(v, std::max(100, likes(uint8_t(o)))); q.likely = int16_t(v), q.beside += int32_t([&] { int64_t a = 0; for (int o = 1; o < kNations; ++o) if (t.by >> o & 1) a += strong[size_t(o)]; return a / 2; }()); }
+        if (t.kind == Kind::Gate) { int v = 1000; for (int o = 1; o < here(); ++o) if (t.by.has(o) && !foes.has(o)) v = std::min(v, std::max(100, likes(uint8_t(o)))); q.likely = int16_t(v), q.beside += int32_t([&] { int64_t a = 0; for (int o = 1; o < here(); ++o) if (t.by.has(o)) a += strong[size_t(o)]; return a / 2; }()); }
         if (t.kind == Kind::Watch && (t.by & claims)) {         // for a claim so many as an attack would take, if it should come to that
             int64_t need = 0;
-            for (int o = 1; o < kNations; ++o) if (t.by & claims & 1ull << o) need += strong[size_t(o)];
+            for (int o = 1; o < here(); ++o) if (t.by & claims & Nations{o}) need += strong[size_t(o)];
             q.wish = int32_t(std::min<int64_t>(int64_t(double(enough) * double(need)), q.room)), q.aim = int16_t(std::max<int>(q.aim, 300));
         }
     }
@@ -374,8 +384,8 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
         if (r.nation != n) return;
         size_t at_ = 0;
         int far = 1 << 20;
-        uint64_t whom = r.against;
-        for (int o = 1; o < kNations; ++o) if (r.against >> o & 1) for (int k = 1; k < kNations; ++k) if ((foes >> k & 1) && friends(uint8_t(o), uint8_t(k)) && (foes >> o & 1)) whom |= 1ull << k;
+        Nations whom = r.against;
+        for (int o = 1; o < here(); ++o) if (r.against.has(o)) for (int k = 1; k < here(); ++k) if (foes.has(k) && friends(uint8_t(o), uint8_t(k)) && foes.has(o)) whom.add(k);
         for (size_t k = 1; k < p.theatres.size(); ++k) if (const Theatre& t = p.theatres[k]; t.kind != Kind::Abroad && t.kind != Kind::Shore && (t.by & whom)) {
             int d = 0;
             if (r.place >= 0) { d = 1 << 19; for (int32_t c : t.cells) d = std::min(d, g.apart(c, r.place)); }
@@ -385,9 +395,9 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
         command::Place& q = p.places[at_];
         double need = 0;
         if (r.begun < 0) {
-            if (r.row < 0) { for (auto& s : all) if ((foes >> s.nation & 1) && r.place >= 0 && g.apart(s.cell, r.place) <= kReach) need += kStrikes * 1.5 * s.strength; }
+            if (r.row < 0) { for (auto& s : all) if (foes.has(s.nation) && r.place >= 0 && g.apart(s.cell, r.place) <= kReach) need += kStrikes * 1.5 * s.strength; }
             else if (r.foe) need = kStrikes * double(side[r.foe]);
-            else for (int o = 1; o < kNations; ++o) if (r.against >> o & 1) need += kSmall * double(strong[size_t(o)]);
+            else for (int o = 1; o < here(); ++o) if (r.against.has(o)) need += kSmall * double(strong[size_t(o)]);
         }
         q.takes = std::max({q.takes, q.stays, int32_t(std::min(need, double(q.room))), 1}), q.begun |= r.begun >= 0;
     };
@@ -422,11 +432,11 @@ void Campaign::plan(uint8_t n, bool event, const Resolve* also) {
 
 // What the world looks like for this country: when it is another one, the plan is made anew at once.
 uint64_t Campaign::worldOf(uint8_t n, const std::vector<int>& lost) const {
-    uint64_t h = mix(n, claimed(n));
+    uint64_t h = mix(n, claimed(n).folded());
     for (int o : at_war_) if (!nations[size_t(o)].fallen) h = mix(h, uint64_t(o) * 4 + (enemies(n, uint8_t(o)) ? 2 : 0) + friends(n, uint8_t(o)));
     if (!war(n)) return h;
     for (int c : {kLost, 4 * kLost, 16 * kLost, 64 * kLost}) h = mix(h, lost[n] >= c);
-    for (auto& r : resolves) if (r.nation == n) h = mix(h, r.against + (r.begun >= 0) + 2 * uint64_t(r.foe));
+    for (auto& r : resolves) if (r.nation == n) h = mix(h, r.against.folded() + (r.begun >= 0) + 2 * uint64_t(r.foe));
     for (auto& f : overseas) if (f.nation == n) h = mix(h, f.host * 4u + f.leaves * 2u + (lost[f.host] >= 4 * kLost)); 
     return h;
 }
@@ -438,7 +448,7 @@ void Campaign::supreme() {
     for (auto& u : units) if (!u.gone_() && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress) army[u.nation] += size(types[size_t(u.type)]);
     std::erase_if(ledger, [&](const Book& b) { const bool over = nations[b.nation].fallen || army[b.nation] < 10; if (over) for (auto& u : units) if (u.nation == b.nation) u.theatre = -1; return over; });
     const int today = hour / 24;
-    for (int i = 1; i < kNations; ++i) if (const auto n = uint8_t(i); army[n] >= 10 && !nations[n].fallen) {
+    for (int i = 1; i < here(); ++i) if (const auto n = uint8_t(i); army[n] >= 10 && !nations[n].fallen) {
         const bool war_ = war(n) && !quiet_[n];
         const Book* b = bookOf(n);
         const uint64_t mark = worldOf(n, lost);
@@ -470,7 +480,7 @@ void Campaign::told(const std::vector<int>& divisions, int cell, uint8_t host) {
 }
 
 // An army that is asked for against somebody goes if those it leaves have enough without it.
-bool Campaign::lets(uint8_t n, int h, uint64_t against, std::map<int, int32_t>& gone) const {
+bool Campaign::lets(uint8_t n, int h, Nations against, std::map<int, int32_t>& gone) const {
     const Book* b = bookOf(n);
     if (!b) return true;
     std::map<int, int32_t> own;
@@ -496,7 +506,7 @@ std::pair<int, std::string> Campaign::cost(uint8_t n, int cell, double takes) co
     for (size_t k = 1; k < p.theatres.size(); ++k) if (k != to && p.theatres[k].foe == p.theatres[to].foe && (p.theatres[k].kind == Kind::Front || p.theatres[k].kind == Kind::Gate)) p.places[k].his = p.theatres[k].kind == Kind::Front ? 0 : int32_t(std::max(0.0, double(p.places[k].his) - kBinds * 10 * takes));
     const command::Draw d = command::draw(doctrine(n), p.places, p.share, to, int32_t(std::min(1e8, 10 * takes)));
     std::string where;
-    if (d.bare > 0) for (auto& t : p.theatres) if (t.id == d.from) where = t.kind == Kind::Home ? "home" : t.kind == Kind::Shore ? "its own coast" : t.kind == Kind::Front ? "the front with " + the(nations[t.foe].name) : "the border with " + the(nations[size_t(std::max(1, int(std::countr_zero(t.by))))].name);
+    if (d.bare > 0) for (auto& t : p.theatres) if (t.id == d.from) where = t.kind == Kind::Home ? "home" : t.kind == Kind::Shore ? "its own coast" : t.kind == Kind::Front ? "the front with " + the(nations[t.foe].name) : "the border with " + the(nations[size_t(std::max(1, t.by.next(0) % kNations))].name);
     return {d.bare / 2, where};
 }
 
@@ -524,20 +534,20 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
     const auto& d = *cabinets.data;
     const Ground& g = *ground;
     const int me = cabinets.power[n];
-    uint64_t whom = 0;
+    Nations whom;
     for (auto& t : p.theatres) if (t.kind != Kind::Home && t.kind != Kind::Abroad) whom |= t.by;
     for (auto& a : d.acts) if (a.power == me) {
-        if (a.what == states::Row::Claim) { for (int q : a.about) if (const int t = d.questions[size_t(q)].target; t >= 0) whom |= 1ull << cabinets.nation[size_t(t)]; }
-        else if (a.what == states::Row::Join) whom |= 1ull << cabinets.nation[size_t(a.about[0])];
+        if (a.what == states::Row::Claim) { for (int q : a.about) if (const int t = d.questions[size_t(q)].target; t >= 0) whom.add(cabinets.nation[size_t(t)]); }
+        else if (a.what == states::Row::Join) whom.add(cabinets.nation[size_t(a.about[0])]);
     }
-    whom &= ~((1ull << n) | 1ull);
+    whom &= ~Nations{0, n};
     std::vector<int64_t> strong(kNations);
     int64_t fit = 0, full = 0, all = 0;
     for (auto& u : units) if (const Type& t = types[size_t(u.type)]; !u.gone_() && !t.local && t.kind != Type::Fortress) {
         const auto w = int64_t(std::lround(10 * potential(u)));
         if (u.nation == n && (u.state != State::Mobilising || !war(n))) full += w, fit += war(n) ? int64_t(std::lround(10 * double(power(u, false)) / (1 - std::min(0.9, double(u.away) / 1000)))) : w;
     }
-    for (int o = 1; o < kNations; ++o) if (!friends(n, uint8_t(o))) strong[size_t(o)] = force_(n, uint8_t(o)).whole;
+    for (int o = 1; o < here(); ++o) if (!friends(n, uint8_t(o))) strong[size_t(o)] = force_(n, uint8_t(o)).whole;
     // Fronts on which somebody attacks.
     std::vector<uint8_t> burns(p.theatres.size());
     for (size_t k = 1; k < p.theatres.size(); ++k) if (const Theatre& t = p.theatres[k]; t.kind == Kind::Front) for (auto& q : hqs) if (q.level == 2 && q.stance == Stance::Attack && q.cell >= 0 && !burns[k] && (q.nation == n || (enemies(n, q.nation) && !nations[q.nation].fallen))) for (int32_t c : t.cells) if (g.apart(c, q.cell) <= kReach) { burns[k] = 1; break; }
@@ -546,20 +556,30 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
     // Where it could cross into each of them, over its own land or that of whoever lets it through.
     std::vector<std::vector<int32_t>> edges(kNations);
     std::vector<uint8_t> through(kNations);
-    for (int o = 1; o < kNations; ++o) through[size_t(o)] = passes(n, uint8_t(o));
-    auto cross = [&](int c, uint8_t a, uint8_t b) { if (through[a] && (whom >> b & 1)) edges[b].push_back(c); };
+    for (int o = 1; o < here(); ++o) through[size_t(o)] = passes(n, uint8_t(o));
+    auto cross = [&](int c, uint8_t a, uint8_t b) { if (through[a] && whom.has(b)) edges[b].push_back(c); };
     for (int c : g.landCells) if (const uint8_t a = owner[size_t(c)]) {
         if (g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) cross(c, a, b), cross(c + 1, b, a);
         if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) cross(c, a, b), cross(c + g.w, b, a);
     }
-    for (int o = 1; o < kNations; ++o) if ((whom >> o & 1) && strong[size_t(o)] > 0 && !friends(n, uint8_t(o)) && !nations[size_t(o)].fallen && cabinets.power[o] >= 0) {
+    // Could it get at that one by land? Over its friends' land, its enemies', and that of whoever is attacked by the same act.
+    auto byLand = [&](int o) {
+        Nations allowed{o};
+        for (auto& a : d.acts) if (a.power == me && a.what == states::Row::Claim) { Nations all_; for (int q : a.about) if (const int t = d.questions[size_t(q)].target; t >= 0) all_.add(cabinets.nation[size_t(t)]); if (all_.has(o)) allowed |= all_; }
+        std::vector<uint8_t> seen(g.size());
+        std::vector<int32_t> way;
+        for (int c : g.landCells) if (owner[size_t(c)] == n) seen[size_t(c)] = 1, way.push_back(c);
+        for (size_t k = 0; k < way.size(); ++k) for (int e = 0; e < 8; ++e) if (const int q = g.step(way[k], e); q >= 0 && g.land[size_t(q)] && !seen[size_t(q)]) if (const uint8_t a = owner[size_t(q)]; a && (through[a] || enemies(n, a) || allowed.has(a))) { if (a == o) return true; seen[size_t(q)] = 1, way.push_back(q); }
+        return false;
+    };
+    for (int o = 1; o < here(); ++o) if (whom.has(o) && strong[size_t(o)] > 0 && !friends(n, uint8_t(o)) && !nations[size_t(o)].fallen && cabinets.power[o] >= 0) {
         states::Can c;
         c.foe = cabinets.power[o];
         int64_t free = 0, there = 0, bound = 0;
         for (size_t k = 0; k < p.theatres.size(); ++k) {
             const Theatre& t = p.theatres[k];
             const command::Place& q = p.places[k];
-            const bool his = t.kind != Kind::Home && t.kind != Kind::Abroad && ((t.by >> o & 1) || (enemies(n, uint8_t(o)) && t.foe != 0 && friends(t.foe, uint8_t(o))));
+            const bool his = t.kind != Kind::Home && t.kind != Kind::Abroad && (t.by.has(o) || (enemies(n, uint8_t(o)) && t.foe != 0 && friends(t.foe, uint8_t(o))));
             if (his) free += q.here, there += q.here; else free += std::max(0, q.here - std::max(q.stays, command::needs(doctrine(n), q)));
             if (burns[k] && !his) bound += q.here;
         }
@@ -571,15 +591,17 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
         // By land, over its own border or a friend's; and how far it is to the places where half of his townspeople live. There a campaign ends, if it ends.
         const std::vector<int32_t>& edge = edges[size_t(o)];
         if (!edge.empty()) {
-            std::vector<std::pair<int, int>> towns;             // squares, people
+            struct Town { int far, people, cell; };
+            std::vector<Town> towns;
             int64_t people = 0, sum = 0;
-            for (auto& t : g.cities) if (owner[size_t(t.cell)] == o && t.people > 0) { int m = 1 << 20; for (size_t k = 0; k < edge.size(); k += 1 + edge.size() / 16) m = std::min(m, g.apart(edge[k], t.cell)); towns.push_back({m, t.people}), people += t.people; }
-            std::sort(towns.begin(), towns.end());
-            int far = 0;
-            for (auto& [m, k] : towns) { far = m, sum += k; if (sum * 2 >= people) break; }
-            const int mud = marchDays(edge[edge.size() / 2]).mud;           // when the autumn mud usually begins there
+            for (auto& t : g.cities) if (owner[size_t(t.cell)] == o && t.people > 0) { int m = 1 << 20; for (size_t k = 0; k < edge.size(); k += 1 + edge.size() / 16) m = std::min(m, g.apart(edge[k], t.cell)); towns.push_back({m, t.people, t.cell}), people += t.people; }
+            std::sort(towns.begin(), towns.end(), [](const Town& x, const Town& y) { return x.far != y.far ? x.far < y.far : x.people != y.people ? x.people < y.people : x.cell < y.cell; });
+            int far = 0, to = -1;
+            for (auto& t : towns) { far = t.far, to = t.cell, sum += t.people; if (sum * 2 >= people) break; }
+            const int mud = marchDays(edge[edge.size() / 2], to).mud - kSpare;           // by then the autumn mud usually begins, there or on the way: whoever has reckoned well is through a week before
             c.days = int16_t(kStart + far / 2), c.left = int16_t(now < mud ? mud - now : 365 + mud - now);
         }
+        if (edge.empty() && !byLand(o)) c.odds = int16_t(overWater(n, uint8_t(o))), c.gather = 21;           // only ships go there: the sum for a shore, purposes.cpp
         out.push_back(c);
     }
     return out;
@@ -601,7 +623,7 @@ std::vector<Campaign::Fronts> Campaign::fronts(uint8_t n) const {
     auto by_ = [&](int cell) { const City* t = landmark(cell); return t ? "near " + english(t->name) : place(cell); };
     auto number = [](int k) { static const char* const w[] = {"no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"}; return k >= 0 && k <= 12 ? std::string(w[k]) : std::to_string(k); };
     auto divisions = [&](int k) { return number(k) + (k == 1 ? " division" : " divisions"); };
-    auto lands = [&](uint64_t by, bool all) { std::vector<std::string> l; for (int o = 1; o < kNations; ++o) if (by >> o & 1 && int(l.size()) < kOrder && (all || !enemies(n, uint8_t(o)))) l.push_back(the(nations[size_t(o)].name)); return together(l); };
+    auto lands = [&](Nations by, bool all) { std::vector<std::string> l; for (int o = 1; o < here(); ++o) if (by.has(o) && int(l.size()) < kOrder && (all || !enemies(n, uint8_t(o)))) l.push_back(the(nations[size_t(o)].name)); return together(l); };
     auto same = [&](const Theatre& t) { return std::count_if(b->theatres.begin(), b->theatres.end(), [&](auto& o) { return o.kind == t.kind && o.foe == t.foe; }) > 1; };
     auto called_ = [&](const Theatre& t) -> std::string {       // inside a sentence, after "from" and "to"
         switch (t.kind) {
@@ -641,7 +663,7 @@ std::vector<Campaign::Fronts> Campaign::fronts(uint8_t n) const {
         std::string s = upper(divisions(here)) + (brigades ? " and " + number(brigades) + (brigades == 1 ? " brigade" : " brigades") : "") + (way ? ", " + divisions(way) + " more on the way" : "");
         if (t.kind != Kind::Home && t.kind != Kind::Abroad && player) {
             int known_ = 0;
-            for (auto& k_ : sightings(player)) if (!k_.brigade && (k_.peacetime || hour - k_.hour <= 21 * 24) && (enemies(n, k_.nation) || (t.by >> k_.nation & 1)) && (t.kind == Kind::Watch ? k_.nation == t.foe : friends(t.foe, k_.nation))) { int d_ = 1 << 20; for (int32_t c : t.cells) d_ = std::min(d_, g.apart(c, k_.cell)); known_ += d_ <= (t.kind == Kind::Front ? kReach : kNear); }
+            for (auto& k_ : sightings(player)) if (!k_.brigade && (k_.peacetime || hour - k_.hour <= 21 * 24) && (enemies(n, k_.nation) || t.by.has(k_.nation)) && (t.kind == Kind::Watch ? k_.nation == t.foe : friends(t.foe, k_.nation))) { int d_ = 1 << 20; for (int32_t c : t.cells) d_ = std::min(d_, g.apart(c, k_.cell)); known_ += d_ <= (t.kind == Kind::Front ? kReach : kNear); }
             s += "; " + (known_ ? divisions(known_) + " of theirs known opposite" : std::string("nobody known opposite"));
         }
         if (!here && !way && !brigades && l.needs < b->unit && !t.gets()) continue;               // nobody there, and nobody needed

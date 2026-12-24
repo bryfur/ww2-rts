@@ -60,6 +60,7 @@ int nearest(const Among& a) { int best = 0; for (int k = 1; k < 4; ++k) if (a.w[
 
 // What of a road net is hard: columns take the made road where there is one, and no more fits on it than fits.
 int made(const Ground& g, int c) {
+    if (!g.metalled.empty()) return g.metalled[size_t(c)];
     if (g.hard.empty()) return 50;
     const int h = g.hard[size_t(c)], e = g.earth[size_t(c)];
     return h + e ? std::min(100, 100 * h * 2 / (h * 2 + e)) : 0;
@@ -68,12 +69,15 @@ struct Laid { int mean, night, mud, frost, snow, ice; };        // tenths of a d
 Soil lay(const Ground& g, const Season& r, int c, Laid v) {
     const Paces& p = paces();
     const Land land = Land(g.land[size_t(c)]);
-    if (land == Land::Mountain) v.mean -= r.get("mountain_cold", 5) * 10, v.night -= r.get("mountain_cold", 5) * 10, v.snow = v.snow * r.get("mountain_snow", 160) / 100;
+    if (land == Land::Mountain) v.mean -= r.colder * 10, v.night -= r.colder * 10, v.snow = v.snow * r.whiter / 100;
     if (land == Land::Marsh) v.mud += (1000 - v.mud) * v.mud / 2000;
     Soil s;
+    if (g.south() && g.desert[size_t(c)]) {                     // sand and stone do not turn to mud: there it is the heat of the day and the cold of the night that count
+        s.night = int8_t(std::clamp(v.night / 10, -60, 60)), s.noon = int8_t(std::clamp((2 * v.mean - v.night) / 10, -60, 60));
+        return s;
+    }
     s.mud = uint8_t(std::clamp((v.mud + 5) / 10, 0, 100)), s.frost = uint8_t(std::clamp(v.frost / 10, 0, 250)), s.snow = uint8_t(std::clamp(v.snow / 10, 0, 250)), s.ice = uint8_t(std::clamp(v.ice / 10, 0, 250));
     s.night = int8_t(std::clamp(v.night / 10, -60, 60)), s.noon = int8_t(std::clamp((2 * v.mean - v.night) / 10, -60, 60));
-    // desert: with the south's squares (Ground::desert) merged, those return here, dry, with their night and noon.
     const bool ruts = s.frost > 1 && s.snow < 3 && s.night < 0;
     if (!s.mud && s.snow <= 3 && !ruts) return s;
     const int good = made(g, c), white = std::min<int>(s.snow, 50);
@@ -88,15 +92,13 @@ Soil lay(const Ground& g, const Season& r, int c, Laid v) {
     return s;
 }
 int half(int day) { const calendar::Date d = calendar::dateOf(day); return (d.month - 1) * 2 + (d.day > 15); }
-Laid usually(const Season& r, const Among& a, int day) {        // between the middles of two half months
+int tenths(const Season& r, Season::What f, const Among& a, int day) {             // tenths of what the table has, between the middles of two half months
     const calendar::Date d = calendar::dateOf(day);
-    const int in = (d.day - 1) % 15 < 0 ? 0 : d.day > 15 ? d.day - 16 : d.day - 1, k = half(day), other = in < 7 ? (k + 23) % 24 : (k + 1) % 24, w = std::abs(2 * in - 15);        // thirtieths of the other
-    auto of = [&](Season::What f) {
-        auto one = [&](int h) { int64_t s = 0; for (int q = 0; q < 4; ++q) s += int64_t(r.usual[f][size_t(a.c[q])][size_t(h)]) * 10 * a.w[q]; return int(s / 4096); };
-        return (one(k) * (30 - w) + one(other) * w) / 30;
-    };
-    return {of(Season::Mean), of(Season::Night), of(Season::Mud), of(Season::Frost), of(Season::Snow), of(Season::Ice)};
+    const int in = d.day > 15 ? d.day - 16 : d.day - 1, k = half(day), other = in < 7 ? (k + 23) % 24 : (k + 1) % 24, w = std::abs(2 * in - 15);        // thirtieths of the other
+    auto one = [&](int h) { int64_t s = 0; for (int q = 0; q < 4; ++q) s += int64_t(r.usual[f][size_t(a.c[q])][size_t(h)]) * 10 * a.w[q]; return int(s / 4096); };
+    return (one(k) * (30 - std::min(w, 15)) + one(other) * std::min(w, 15)) / 30;
 }
+Laid usually(const Season& r, const Among& a, int day) { return {tenths(r, Season::Mean, a, day), tenths(r, Season::Night, a, day), tenths(r, Season::Mud, a, day), tenths(r, Season::Frost, a, day), tenths(r, Season::Snow, a, day), tenths(r, Season::Ice, a, day)}; }
 Laid lieAs(const Weather::Whole& w, const Among& a) { return {a.of(w.mean), a.of(w.least), a.of(w.mud), a.of(w.frost), a.of(w.snow), a.of(w.ice)}; }
 uint32_t luck(uint64_t seed, int a, int b) {
     uint64_t h = seed * 0x9e3779b97f4a7c15ull ^ (uint64_t(uint32_t(a)) << 32 | uint32_t(b)) * 0xbf58476d1ce4e5b9ull;
@@ -125,8 +127,9 @@ bool readSeason(const std::string& folder, Season& s, std::string& why) {
         return true;
     };
     if (!rows("weather.tsv", [&](auto& v) { return v.size() >= 2 && (s.rule[v[0]] = std::atoi(v[1].c_str()), true); })) return false;
+    s.marsh = s.get("marsh", 25), s.column = s.get("column", 2), s.lorry = s.get("lorry", 5), s.tank = s.get("tank", 12), s.ice = s.get("ice", 12), s.flowing = s.get("flowing", 60), s.warming = s.get("warming", 2), s.colder = s.get("mountain_cold", 5), s.whiter = s.get("mountain_snow", 160), s.hard = s.get("dig_hard", 10), s.stone = s.get("dig_stone", 40), s.deep = s.get("deep", 40), s.soft = s.get("soft", 15);
     if (!rows("winter.tsv", [&](auto& v) { Season::Kit k; int day; if (v.size() < 5 || !calendar::read(v[1].c_str(), day)) return false; k.nation = v[0], k.from = day, k.coat = int16_t(std::atoi(v[2].c_str())), k.skis = int16_t(std::atoi(v[3].c_str())), k.engine = int16_t(std::atoi(v[4].c_str())); s.kits.push_back(k); return true; })) return false;
-    static const char* const name[] = {"mean", "night", "mud", "frost", "snow", "ice", "low", "fog"};
+    static const char* const name[] = {"mean", "night", "mud", "frost", "snow", "ice", "low", "fog", "stuck"};
     for (auto& u : s.usual) u.assign(size_t(S) * S, {});
     std::vector<uint8_t> has(size_t(S) * S);
     if (!rows("climate.tsv", [&](auto& v) {
@@ -199,12 +202,40 @@ bool sumRoads(const std::string& path, const std::vector<Nation>& nations, Groun
         // Where the net knows hardly any of a kind it says nothing about where they ran: then as many as the country had, everywhere.
         v = uint8_t(std::min<int64_t>(254, had * 4 >= sum ? (int64_t(v) * sum + had / 2) / std::max<int64_t>(1, had) : (sum + has[n][2] / 2) / has[n][2]));
     }
+    g.metalled.clear();
+    std::vector<uint8_t> good(g.size());
+    for (int c : g.landCells) good[size_t(c)] = uint8_t(made(g, c));
+    g.metalled = std::move(good);
     return true;
 }
 
+void Skies::fill(int strip) const {
+    std::lock_guard l(one);
+    if (there[size_t(strip)].load(std::memory_order_relaxed)) return;
+    const Ground& g = *ground;
+    const int first = strip * 64, end = std::min(int(g.size()), first + 64);
+    // As among(), a row of squares at a time.
+    auto place = [](int t) { return std::clamp(2 * t + 1 - kWide, 0, (S - 1) * 2 * kWide - 1); };
+    const int ox = int(std::lround((g.x0 - map::kX0) / kCell)), oy = int(std::lround((g.y0 - map::kY0) / kCell));
+    int x = g.x(first), y = g.y(first), row = -1, lines[6][2] = {}, column = -1, j = 0, v = 0;
+    for (int c = first; c < end; ++c, ++x) {
+        if (x == g.w) x = 0, ++y;
+        if (!g.land[size_t(c)]) continue;
+        if (great.empty()) { soil[size_t(c)] = lay(g, *season, c, usually(*season, among(g, c), day)); continue; }
+        const int tx = place(ox + x), i = tx / (2 * kWide), u = tx % (2 * kWide);
+        if (y != row) { const int ty = place(oy + y); j = ty / (2 * kWide), v = ty % (2 * kWide), row = y, column = -1; }
+        if (i != column) { column = i; for (int f = 0; f < 6; ++f) for (int k = 0; k < 2; ++k) { const int16_t* p = great.data() + f * S * S + j * S + i + k; lines[f][k] = p[0] * (64 - v) + p[S] * v; } }
+        int o[6];
+        for (int f = 0; f < 6; ++f) { const int32_t t = lines[f][0] * (64 - u) + lines[f][1] * u; o[f] = t >= 0 ? (t + 2048) / 4096 : -((2048 - t) / 4096); }
+        soil[size_t(c)] = lay(g, *season, c, {o[0], o[1], o[2], o[3], o[4], o[5]});
+    }
+    there[size_t(strip)].store(1, std::memory_order_release);
+}
+
+namespace { const Season::Kit* wears(const Season& r, const std::string& nation, int day); }
 // ---- The day --------------------------------------------------------------------------------------------------------------
 void Campaign::weather() {
-    if (!season || !season->ready() || !ground) { skies_.reset(); return; }
+    if (!season || !season->ready() || season->kits.empty() || !ground) { skies_.reset(); return; }
     const int day = heaven();
     const auto own = uint32_t(seed ^ seed >> 32);
     const int real = skyShift ? 1 << 28 : skyReal;              // a day that a script has asked for is as it was
@@ -216,6 +247,10 @@ void Campaign::weather() {
     // Yesterday's sheet is written over if nobody else is looking at it: ten megabytes are not asked for anew every day.
     std::shared_ptr<Skies> s = skies_ && skies_.use_count() == 1 && skies_->soil.size() == g.size() ? std::const_pointer_cast<Skies>(skies_) : std::make_shared<Skies>();
     skies_.reset();
+    const size_t strips = (g.size() >> 6) + 1;
+    if (!s->there) s->there = std::make_unique<std::atomic<uint8_t>[]>(strips);
+    for (size_t k = 0; k < strips; ++k) s->there[k].store(0, std::memory_order_relaxed);
+    s->ground = ground, s->season = season, s->great.clear();
     s->day = day, s->soil.resize(g.size()), s->low.assign(size_t(S) * S, 0), s->light.resize(size_t(S) * S);
     const auto w = sky ? sky->whole(day) : nullptr;
     if (w) s->low.assign(w->low.begin(), w->low.end());
@@ -223,27 +258,7 @@ void Campaign::weather() {
         const int v = int(luck(own, day * 4 + q, c) % 100);
         s->low[size_t(c)] |= uint8_t((v < r.usual[Season::Low][size_t(c)][size_t(half(day))]) << q | (v < r.usual[Season::Fog][size_t(c)][size_t(half(day))]) << (q + 4));
     }
-    // Row by row: what lies between two rows of the great squares first, then between two of their columns. The same sums as among() and lieAs().
-    if (w) {
-        const Weather::Whole::Row* const all[] = {&w->mean, &w->least, &w->mud, &w->frost, &w->snow, &w->ice};
-        std::vector<std::array<int32_t, 2>> across(size_t(g.w));                         // which column, and how far towards the next
-        for (int x = 0; x < g.w; ++x) { const Among a = among(g, x); across[size_t(x)] = {a.c[0] % S, (a.w[1] + a.w[3]) / 64}; }
-        std::array<std::array<int32_t, 6>, size_t(S)> row{};
-        int is = -1;
-        for (int c : g.landCells) {
-            if (const int y = g.y(c); y != is) {
-                is = y;
-                const Among a = among(g, y * g.w);
-                const int j = a.c[0] / S, v = (a.w[2] + a.w[3]) / 64;
-                for (size_t i = 0; i < size_t(S); ++i) for (size_t f = 0; f < 6; ++f) row[i][f] = (*all[f])[size_t(j) * S + i] * (64 - v) + (*all[f])[size_t(j + 1) * S + i] * v;
-            }
-            const auto [i, u] = across[size_t(g.x(c))];
-            const auto &p = row[size_t(i)], &q = row[size_t(i) + 1];
-            int32_t o[6];
-            for (size_t f = 0; f < 6; ++f) { const int32_t t = p[f] * (64 - u) + q[f] * u; o[f] = t >= 0 ? (t + 2048) / 4096 : -((2048 - t) / 4096); }
-            s->soil[size_t(c)] = lay(g, r, c, {o[0], o[1], o[2], o[3], o[4], o[5]});
-        }
-    } else for (int c : g.landCells) s->soil[size_t(c)] = lay(g, r, c, usually(r, among(g, c), day));
+    if (w) for (auto* f : {&w->mean, &w->least, &w->mud, &w->frost, &w->snow, &w->ice}) s->great.insert(s->great.end(), f->begin(), f->end());
     // From sunrise to sunset, with the light before and after by which one can still aim: in quarters of an hour.
     const double dip = -0.40910518 * std::cos((calendar::dayOfYear(day) + 10.5) * 0.017202424);
     for (int c = 0; c < S * S; ++c) {
@@ -252,8 +267,10 @@ void Campaign::weather() {
         const double l = lat * 0.017453293, h = (std::sin(-0.05) - std::sin(l) * std::sin(dip)) / std::max(1e-6, std::cos(l) * std::cos(dip));
         s->light[size_t(c)] = uint8_t(std::lround(std::acos(std::clamp(h, -1.0, 1.0)) * 24 / 3.14159265358979 * 4));
     }
+    s->kits.clear();
+    for (auto& n : nations) s->kits.push_back(r.kits.empty() ? nullptr : wears(r, n.name, day));
     skies_ = std::move(s);
-    if (cabinets && !monthsSet_) for (int n = 1; n < kNations; ++n) if (const int p = cabinets.power[n]; p >= 0) if (const int c = seat(uint8_t(n)); c >= 0) cabinets.states.months[size_t(p)] = marchDays(c);
+    if (cabinets && !monthsSet_) for (int n = 1; n < here(); ++n) if (const int p = cabinets.power[n]; p >= 0) if (const int c = seat(uint8_t(n)); c >= 0) cabinets.states.months[size_t(p)] = marchDays(c);
     monthsSet_ = true;
 }
 
@@ -275,11 +292,15 @@ int Campaign::fair(int cell, bool high) const {
 // ---- What it means for whom ----------------------------------------------------------------------------------------------
 const Season::Kit& Campaign::kit(uint8_t nation) const {
     static const Season::Kit plain;
-    if (!season) return plain;
-    const Season::Kit *best = nullptr, *all = nullptr;
-    const int day = heaven();
-    for (auto& k : season->kits) if (k.from <= day || (!best && k.nation == nations[nation].name)) { if (k.nation == nations[nation].name) { if (!best || (k.from <= day && k.from > best->from)) best = &k; } else if (k.nation.empty()) all = &k; }
-    return best ? *best : all ? *all : plain;
+    return skies_ && nation < skies_->kits.size() ? *skies_->kits[nation] : plain;
+}
+namespace {
+// The row of that country that holds on that day, else that of everybody who is not named.
+const Season::Kit* wears(const Season& r, const std::string& nation, int day) {
+    const Season::Kit *best = nullptr, *first = nullptr, *all = nullptr;
+    for (auto& k : r.kits) if (k.nation == nation) { if (!first || k.from < first->from) first = &k; if (k.from <= day && (!best || k.from > best->from)) best = &k; } else if (k.nation.empty()) all = &k;
+    return best ? best : first ? first : all ? all : &r.kits.front();
+}
 }
 int Campaign::skis(const Unit& u) const {
     const Type& t = types[size_t(u.type)];
@@ -290,7 +311,7 @@ int Campaign::pace(const Unit& u, const Soil& s) const {
     const Type& t = types[size_t(u.type)];
     if (t.motorised) {
         const int k = t.armoured ? (2 * s.wheels + s.tracks) / 3 : s.wheels, cold = season ? kit(u.nation).engine - s.night : 0;
-        return cold > 0 ? std::max(2, k * (100 - std::min(40, cold * season->get("warming", 2))) / 100) : k;
+        return cold > 0 ? std::max(2, k * (100 - std::min(40, cold * season->warming)) / 100) : k;
     }
     const int k = t.kind == Type::Cavalry ? s.horse : t.horses ? (s.foot + s.horse) / 2 : s.foot;
     return s.snow > 3 && s.ski > k ? k + (s.ski - k) * skis(u) / 1000 : k;
@@ -312,13 +333,13 @@ float Campaign::room(const Unit& u, int cell) const {
 }
 bool Campaign::bears(int cell, int tons, bool flows) const {
     if (!skies_) return false;
-    const int h = soil(cell).ice * (flows ? season->get("flowing", 60) : 100) / 100;
-    return h * h * season->get("ice", 12) >= tons * 1000;
+    const int h = soil(cell).ice * (flows ? season->flowing : 100) / 100;
+    return h * h * season->ice >= tons * 1000;
 }
 int64_t Campaign::roadTons(int cell) const {
     const Ground& g = *ground;
     if (!season) return 1 << 30;
-    // desert: there it is Ground::lorries.
+    if (g.south() && g.desert[size_t(cell)]) return g.lorries[size_t(cell)];
     const Soil& s = soil(cell);
     const int h = g.hard.empty() ? 50 : g.hard[size_t(cell)], e = g.hard.empty() ? 50 : g.earth[size_t(cell)];
     // Roads run every way: of those that cross a square half lead towards the front.
@@ -326,14 +347,15 @@ int64_t Campaign::roadTons(int cell) const {
     return dry * (s.wheels + s.horse) / 200;
 }
 Going Campaign::going(const Soil& s) const {
-    const int deep = season ? season->get("deep", 40) : 40, soft = season ? season->get("soft", 15) : 15;
+    const int deep = season ? season->deep : 40, soft = season ? season->soft : 15;
     return s.snow >= 20 ? Going::Snow : s.mud >= deep ? Going::Mud : s.frost >= 8 ? Going::Frozen : s.mud >= soft ? Going::Soft : Going::Firm;
 }
 
 float Campaign::digs(int cell) const {
     if (!skies_) return 1;
     const Soil& s = soil(cell);
-    return float(s.frost >= season->get("dig_stone", 40) ? season->get("dug_stone", 25) : s.frost >= season->get("dig_hard", 10) ? season->get("dug_hard", 50) : s.mud >= season->get("deep", 40) ? season->get("dug_mud", 60) : 100) / 100;
+    if (s.frost < season->hard && s.mud < season->deep) return 1;
+    return float(s.frost >= season->stone ? season->get("dug_stone", 25) : s.frost >= season->hard ? season->get("dug_hard", 50) : s.mud >= season->deep ? season->get("dug_mud", 60) : 100) / 100;
 }
 
 // ---- What will be ----------------------------------------------------------------------------------------------------------
@@ -375,23 +397,44 @@ int Campaign::ready(int cell, const Unit& like, int least, int within) const {
     return -1;
 }
 
-// The ground carries from the day on which there is usually next to no mud left, until the autumn's mud or snow. What is "next to none" is ours; the days that come of it: the middle of April in the
-// west, May in Poland, June before Moscow; and the end of October in all three.
+// Between which days an army usually gets on there: from spring's last mud until autumn's first. Not the mean of the mud, which shows none of its bad days, but how often columns stick: one day in thirty is
+// next to never, and from one in twenty on it may be any week. Both ours; what comes of it: the end of April to the middle of October in the west, from early May in Poland, and from the middle or end
+// of May to the second week of October before Moscow, to the second half of it in White Russia and the Ukraine.
+states::Months Campaign::marchDays(int cell) const {
+    states::Months m;
+    if (!season || !season->ready() || cell < 0) return m;
+    if (ground->south() && ground->desert[size_t(cell)]) return m.thaw = m.dry = 0, m.mud = 365, m;
+    const Among a = among(*ground, cell);
+    const int year = calendar::dayOf(1939, 1, 1);
+    auto sticks = [&](int d) { return tenths(*season, Season::Stuck, a, year + d); };
+    int dry = -1, mud = -1;
+    for (int d = 45; d < 200 && dry < 0; ++d) if (sticks(d) < 50 && tenths(*season, Season::Mud, a, year + d) < 50 && sticks(d + 14) < 50) dry = d;      // by the same measure as in autumn: more days that carry than days that do not
+    for (int d = 200; d < 365 && mud < 0; ++d) if (sticks(d) >= 50 && (d >= 274 || sticks(d + 21) >= 50)) mud = d;       // before October only what lasts: one wet August among seven, at Vitebsk, is no autumn
+    m.dry = int16_t(dry < 0 ? 180 : dry), m.mud = int16_t(mud < 0 ? 365 : mud), m.thaw = int16_t(std::max(0, m.dry - 70));
+    return m;
+}
+// Of a way from one place to another: it is dry when all of it is, and over when one part of it is.
+states::Months Campaign::marchDays(int from, int to) const {
+    states::Months m = marchDays(from);
+    if (from < 0 || to < 0) return m;
+    const Ground& g = *ground;
+    for (int k = 1; k <= 2; ++k) {
+        const states::Months o = marchDays((g.y(from) + (g.y(to) - g.y(from)) * k / 2) * g.w + g.x(from) + (g.x(to) - g.x(from)) * k / 2);
+        m.dry = std::max(m.dry, o.dry), m.mud = std::min(m.mud, o.mud), m.thaw = std::max(m.thaw, o.thaw);
+    }
+    return m;
+}
+int Campaign::hardened(uint8_t n, int cell, int days) const {
+    constexpr int kHard = 10, kLong = 60, kWinter = 50, kShiver = 5;               // cm; days beyond which nobody counts on frost; tenths of points: short days and cold, and for each degree below what the men are dressed for. Ours
+    if (!skies_ || cell < 0 || soil(cell).frost < kHard || days > kLong) return -1;
+    int night = soil(cell).night;
+    for (int d = 5; d <= std::max(14, days); d += 5) { const Soil s = ahead(cell, d); if (s.frost < kHard || s.mud >= 15) return -1; night = std::min<int>(night, s.night); }
+    return std::min(150, kWinter + kShiver * std::max(0, kit(n).coat - night));
+}
 int Campaign::bog(int cell) const {
     if (!skies_ || cell < 0) return 0;
     auto by = [](const Soil& s) { return 100 - (s.foot + s.horse) / 2; };
     return std::max(by(soil(cell)), by(ahead(cell, 3)));
-}
-states::Months Campaign::marchDays(int cell) const {
-    states::Months m;
-    if (!season || !season->ready() || cell < 0) return m;
-    const Among a = among(*ground, cell);
-    const int year = calendar::dayOf(1939, 1, 1);
-    int dry = -1, mud = -1;
-    for (int d = 45; d < 200 && dry < 0; d += 3) if (const Laid l = usually(*season, a, year + d), k = usually(*season, a, year + d + 14); l.mud <= 40 && l.snow < 30 && k.mud <= 40) dry = d;
-    for (int d = 200; d < 365 && mud < 0; d += 3) if (const Laid l = usually(*season, a, year + d); l.mud >= 80 || l.snow >= 80) mud = d;
-    m.dry = int16_t(dry < 0 ? 180 : dry), m.mud = int16_t(mud < 0 ? 364 : mud), m.thaw = int16_t(std::max(0, m.dry - 70));
-    return m;
 }
 int Campaign::spoilt(int cell, const Unit& like, int below, int within) const {
     auto bad = [&](int d) { return pace(like, ahead(cell, d)) < below; };
@@ -408,19 +451,22 @@ void Campaign::turns() {
     for (size_t h = 0; h < hqs.size(); ++h) {
         const Hq& q = hqs[h];
         if (q.nation != player || q.level != 2 || q.cell < 0 || empty(int(h)) || expected(player, q.cell, 12) <= 0) continue;
-        const Going now = going(soil(q.cell));
         auto t = std::find_if(grounds.begin(), grounds.end(), [&](const Told& k) { return k.hq == int32_t(h); });
+        // What has been said holds until it is clearly over: snow that settles by a few centimetres, or a drier day, is no news.
+        auto as = [&](const Soil& s) { return t != grounds.end() && ((t->what == Going::Snow && s.snow >= 12) || (t->what == Going::Mud && s.mud >= season->deep - 12)) ? t->what : going(s); };
+        const Going now = as(soil(q.cell));
         if (t == grounds.end()) { grounds.push_back({int32_t(h), now, hour}); if (now != Going::Mud && now != Going::Snow) continue; t = grounds.end() - 1; }        // firm ground is no news
         else if (t->what == now || hour < t->hour + 48) { if (t->what == now) t->hour = hour; continue; }
-        else if (going(ahead(q.cell, 1)) != now) continue;      // gone again tomorrow, as far as anybody can say
+        else if (as(ahead(q.cell, 1)) != now) continue;      // gone again tomorrow, as far as anybody can say
         const Going before = t->what;
         t->what = now, t->hour = hour;
         // Soft ground, or snow after frost, changes little. That mud has dried or frozen, he will want to know.
         if (now == Going::Soft || (now == Going::Frozen && before != Going::Mud && before != Going::Snow) || (now == Going::Firm && before == Going::Soft)) continue;
-        Says& s = all[now];
-        s.who.push_back(int(h));
         const Unit *slow = nullptr;
         for (int i : under_[h]) if (const Unit& u = units[size_t(i)]; u.inField() && (!slow || pace(u, u.cell) < pace(*slow, slow->cell))) slow = &u;
+        if ((now == Going::Mud || now == Going::Snow) && (!slow || pace(*slow, slow->cell) >= 90)) continue;       // on skis one gets on
+        Says& s = all[now];
+        s.who.push_back(int(h));
         if (slow) { s.pace = std::max(s.pace, pace(*slow, slow->cell)); if (now == Going::Mud || now == Going::Snow) s.days = std::max(s.days, ready(slow->cell, *slow, 75)); }
     }
     for (auto& [now, s] : all) {

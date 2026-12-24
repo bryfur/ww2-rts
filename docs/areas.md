@@ -17,6 +17,7 @@ the commit message.
 | research | `src/research/`, `data/research/`, `src/campaign/lab.cpp`, `src/ui/research.cpp`, `docs/research.md` | What laboratories develop, and how armies learn to fight |
 | arsenal | `src/arsenal/`, `data/arsenal/`, `tools/arsenal/`, `src/campaign/arsenal.cpp`, `src/campaign/yards.cpp`, `src/ui/arsenal.cpp`, `src/ui/yards.cpp`, `src/ui/blueprint.*`, `docs/arsenal.md` | Tanks, aircraft and ships of one's own, and the yards |
 | intelligence | `src/campaign/{intel,belief,service}.cpp`, `intelligence.hpp`, `data/intelligence/`, `src/ui/intelligence.cpp`, `docs/intelligence.md` | What each country believes of the others, and who tells it |
+| commanders | `src/campaign/people.*`, `src/ui/people.cpp`, `data/oob/commanders*.tsv`, `characters*.tsv`, `ranks.tsv`, `purged.tsv`, `docs/commanders.md` | Who leads what, how, and what becomes of him |
 | oob | `data/oob/`, `tools/oob/` | Orders of battle for September 1939, with sources |
 | map | `src/map/`, `tools/map/`, `docs/map.md`, the terrain and tree shaders | Roads, bridges, putting the land back to 1939 |
 | sound | `src/sound/`, `tools/sound/`, `data/sound/` | Battle and ambient sound |

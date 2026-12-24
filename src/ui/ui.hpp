@@ -121,7 +121,7 @@ private:
 
     // war.cpp: the war above the battles. The same table, other papers.
     struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; int country = 0; bool others = false, day = false; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely
-    struct Morning { int hour; std::vector<campaign::Nation> nations; };                        // the books as they stood
+    struct Morning { int hour; std::vector<campaign::Nation> nations; std::vector<int32_t> frozen; };                        // the books as they stood
     enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, OrderDone, StaffAsks, MorningReport, kWarHappenings };
     void warBegin(app::Game&);
     void warUpdate(app::Game&);
@@ -199,6 +199,17 @@ private:
     // station.cpp: another garrison in peace, and how thin a front of peace is
     struct Lodge { bool open = false; std::vector<int> hand; std::map<std::string, int> others; int32_t to = -1, hour = -1; std::vector<int> units, stay; std::vector<int32_t> cells; int first = 0, last = 0, trains = 0, wagons = 0, walk = 0, barracks = 0, later = 0; std::string seen, why; } lodge_;
     bool lodge(app::Game&, Spot, bool again = false), signLodge(app::Game&);
+    // landing.cpp: a landing on an enemy's shore, and divisions taken off by sea
+    struct BeachWords { struct Row { std::string head, text; bool bad; }; std::string verdict, fails; int mood = 0; std::vector<Row> rows; size_t main = 0, day = 99; };       // mood: 1 good, 0 even, -1 bad; fails: what comes of it if it does not succeed; main: rows shown without "More"; day: which of them is the day
+    struct Beach { bool open = false, more = false; std::vector<int> units; int cell = -1, day = -1, hour = -1; Campaign::Sketch s; } beach_;
+    BeachWords beachWords(const app::Game&, const Campaign::Sketch&) const;
+    bool landPoint(app::Game&, Spot at), landOpen(app::Game&, std::vector<int> units, int cell, bool away, int day = -1), landSign(app::Game&);
+    void landClose(app::Game&), beachSheet(Paint&, app::Game&), landStatus(Paint&, app::Game&), drawLandings(Paint&, app::Game&);
+    const campaign::Landing* landShown(const app::Game&) const;       // the one whose state lies in the place of the orders: its staff is in hand, and it is not ashore yet
+    bool landAway(const app::Game&, const std::vector<int>& units);         // whether these are pressed or cut off, and could come down to the sea
+    std::pair<int, std::vector<int>> awayFor_;                  // hour, units: for whom that was worked out last
+    bool awayCan_ = false;
+    std::vector<std::string> landState(const app::Game&, const campaign::Landing&) const;
     // bouts.cpp: the fights of the war as marks on the map: how each goes, and what came of it
     struct Bout { int key = -1, cell = -1, since = 0, lost = 0, men = 0, men0 = 0; bool attack = false; float us = 1, them = 1, us0 = 1, them0 = 1, lean = 0; double born = 0; Spot at{}; std::vector<int> ours, theirs; };       // us, them: what each has left until it gives way, 0..1; lean: from -1, they win, to 1
     struct BoutEnd { Spot at; double time; int hour, lost; bool won, attack; };
@@ -218,7 +229,7 @@ private:
     int groundWas_ = -1;                                        // squares our side held a day ago
     // The slips that stop the clock, slips.hpp: which lies on top, who may start it again, what Return signs. Whoever adds one: a name here, slips_.lay() where it comes,
     // slips_.shows() before it is drawn, slips_.close() when it is answered, and signs() before Return does anything.
-    enum : int { kGarrison, kGroup, kQuestion, kNewDivisions, kLull, kRaid, kResearch };
+    enum : int { kGarrison, kGroup, kQuestion, kNewDivisions, kLull, kRaid, kResearch, kLanding };
     Slips slips_;
     Slips::Table around(app::Game& g) { return {g.paused, papers_, g.formations, g.minutes(), tool_ != Tool::None || drawing_, modal()}; }
     void closeLodge(app::Game&);
@@ -486,11 +497,14 @@ private:
     int32_t stoodOf_ = -1;
 
     // people.cpp: commanders. The plate on a card, a man's sheet, and who could take a post
-    struct { bool open = false, list = false; int man = -1, hq = -1, unit = -1, top = 0; bool back = false; } person_;      // list: the page of a post; back: his sheet was opened from there
+    struct { bool open = false, list = false; int man = -1, hq = -1, unit = -1, top = 0; bool back = false, roll = false; int tab = 0, rollTop = 0; } person_;      // list: the page of a post; back: his sheet was opened from there; roll: the page of all of them, a man's sheet at its right
+    std::map<int, int> postSeen_;                               // [staff]: the hour he last looked for a man for it
     int plateMan(const app::Game&, int hq, int unit) const, vacancy(const app::Game&) const;
     bool plated(const app::Game&, int hq, int unit) const, personKey(int key);
+    void rollOpen(app::Game&), rollSheet(Paint&, app::Game&), personBody(Paint&, app::Game&, Rect paper, int man, int hq);
     void plate(Paint&, app::Game&, Rect, int hq, int unit), personOpen(app::Game&, int man, int hq, int unit), postOpen(app::Game&, int hq), personSheet(Paint&, app::Game&), postSheet(Paint&, app::Game&);
     std::vector<std::string> deedsOf(const app::Game&, int man) const;
+    std::string spoken(const app::Game&, int hq, std::string text) const;       // what an army asks, with the name of whoever leads it
 
     // could.cpp: what he could begin by himself, U
     void coulds(app::Game&);
@@ -1090,6 +1104,8 @@ private:
     void attackSheet(Paint&, app::Game&);
     // diplomacy.cpp: the other countries, the page of one of them, and the map as a picture of who stands how to it
     void countriesPage(Paint&, app::Game&, Rect), landSheet(Paint&, app::Game&), landsTell(app::Game&);
+    void landShow(app::Game&, int country);                     // turns the earth to it, if it lies beyond the chart
+    bool landFar_ = false;                                      // it has been
     void openLand(app::Game&, int country);                     // his own: 0
     bool landAt(app::View&, app::Game&, float x, float y, int& country) const;
     bool landTag(Paint&, app::Game&);                           // under the pointer: who that is, how it stands, and why
@@ -1099,7 +1115,7 @@ private:
     int land_ = 0, landsAt_ = -1, landsFor_ = -1, landTop_ = 0; // country; the hour and the country for which this was made:
     std::string landShort_;                                     // of a land under another: whose it is, in two words
     int landLines_ = 0;                                         // of the record that are about it
-    void landDress(const campaign::Campaign& c);                // record.cpp
+    void landDress(const app::Game& g);                // record.cpp
     void landRecord(app::Game& g);
     campaign::CountryPage landPage_;
     std::vector<campaign::Deed> deeds_;                         // what he can do with it

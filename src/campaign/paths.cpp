@@ -20,6 +20,7 @@ void Campaign::dig(int cell, uint8_t nation, int made) {
 void Campaign::ordered(const states::Act& a) {
     const uint8_t me = a.by >= 0 ? cabinets.nation[size_t(a.by)] : uint8_t(0), other = a.about >= 0 ? cabinets.nation[size_t(a.about)] : uint8_t(0);
     if (!me) return;
+    if (a.text.starts_with("within:")) { sways(me, a.text.substr(7), a.row); return; }
     if (a.text == "strength") {                                 // who is kept with the colours, or sent home
         if (!war(me)) for (Unit& u : units) if (u.nation == me && !u.gone_() && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress) {
             const int32_t whole = types[size_t(u.type)].men * a.row / 100;       // of its establishment: Unit::start is what it had on the first day of the war

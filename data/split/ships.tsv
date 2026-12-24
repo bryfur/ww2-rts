@@ -1,0 +1,45 @@
+# The side each ship was on when her crew had decided: most crews held or took their ships for the government, Ferrol and its yards fell to the rising. Names as in data/oob/ships_1936-01-01.tsv. A ship that is not named follows its harbour. days: until she can be used, 0 or empty: at once
+split	ship	side	days	note	source
+spain	Jaime I	state	0		memory
+spain	Galicia	state	0	Then called Libertad	memory
+spain	Miguel de Cervantes	state	0		memory
+spain	Méndez Núñez	state	0		memory
+spain	Sánchez Barcáiztegui	state	0		memory
+spain	José Luis Díez	state	0		memory
+spain	Lepanto	state	0		memory
+spain	Alcalá Galiano	state	0		memory
+spain	Almirante Valdes	state	0		memory
+spain	Churruca	state	0		memory
+spain	Almirante Antequera	state	0		memory
+spain	Almirante Miranda	state	0		memory
+spain	Almirante Ferrándiz	state	0		memory
+spain	Alsedo	state	0		memory
+spain	Lazaga	state	0		memory
+spain	Escaño	state	0		memory
+spain	Gravina	state	0		memory
+spain	Císcar	state	0		memory
+spain	Jorge Juan	state	0		memory
+spain	Ulloa	state	0		memory
+spain	B-1	state	0		memory
+spain	B-2	state	0		memory
+spain	B-3	state	0		memory
+spain	B-4	state	0		memory
+spain	B-5	state	0		memory
+spain	B-6	state	0		memory
+spain	C-1	state	0		memory
+spain	C-2	state	0		memory
+spain	C-3	state	0		memory
+spain	C-4	state	0		memory
+spain	C-5	state	0		memory
+spain	C-6	state	0		memory
+spain	España	other	0	Laid up at Ferrol	memory
+spain	Almirante Cervera	other	0	In dock at Ferrol	memory
+spain	Canarias	other	0	Being fitted out at Ferrol	memory
+spain	Velasco	other	0	At Ferrol	memory
+spain	Navarra	other	400	Then called República, laid up; the days until she was ready are ours	memory
+spain	General Sanjurjo	other	270	An Italian ship until 1937 and then the rebels'; our list of ships has her too early: until then she lies in the yard and nobody has her	memory
+spain	General Mola	other	270	An Italian ship until 1937 and then the rebels'; our list of ships has her too early: until then she lies in the yard and nobody has her	memory
+spain	Melilla	other	480	An Italian ship until 1937 and then the rebels'; our list of ships has her too early: until then she lies in the yard and nobody has her	memory
+spain	Ceuta	other	480	An Italian ship until 1937 and then the rebels'; our list of ships has her too early: until then she lies in the yard and nobody has her	memory
+spain	Huesca	other	480	An Italian ship until 1937 and then the rebels'; our list of ships has her too early: until then she lies in the yard and nobody has her	memory
+spain	Teruel	other	480	An Italian ship until 1937 and then the rebels'; our list of ships has her too early: until then she lies in the yard and nobody has her	memory

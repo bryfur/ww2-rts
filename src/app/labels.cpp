@@ -1,4 +1,5 @@
 #include "labels.hpp"
+#include "kin.hpp"
 #include "campaign/campaign.hpp"
 #include <algorithm>
 #include <chrono>
@@ -352,7 +353,9 @@ std::vector<Labels::Land> Labels::work(const Job& j) {
         if (home.empty()) continue;
         if (a.holder == a.home) {
             if (std::exchange(named[a.home], uint8_t(1))) continue;
-            if (kept[a.home] * 100 < total[a.home] * 97) { put(home, "", a.all, 1e9f); continue; }
+            // One of two halves of a state has no old place for its name: it stands where the land is widest today.
+            const bool half = kin::find(home) || std::any_of(j.countries.begin(), j.countries.end(), [&](auto& c) { const kin::Of* k = kin::find(c.name); return k && k->like == home; });
+            if (half || kept[a.home] * 100 < total[a.home] * 97) { put(home, "", a.all, 1e9f); continue; }
             for (auto& k : j.countries) if (k.id == a.home) lands.push_back({home, "", k.x, k.y, k.reach});          // as at the start
             for (auto& l : j.before) if (l.name == home && l.under.empty() && l.x == lands.back().x && l.y == lands.back().y) lands.back() = l;
             continue;

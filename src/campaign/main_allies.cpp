@@ -50,7 +50,7 @@ int main(int argc, char** argv) {
             const int capital = c.seat(him), warsaw_ = c.seat(pol);
             std::vector<uint8_t> land;
             for (int d = 0; d <= days; ++d) {
-                if (d == 3 && !against.empty()) { c.nations[us].friends |= 1ull << him, c.nations[him].friends |= 1ull << us; for (uint8_t n : {us, him}) c.declare(n, ger); }
+                if (d == 3 && !against.empty()) { c.nations[us].friends.add(him), c.nations[him].friends.add(us); for (uint8_t n : {us, him}) c.declare(n, ger); }
                 while (c.since() < d * 24) {
                     c.step();
                     if (war < 0 && c.enemies(us, ger)) war = d;

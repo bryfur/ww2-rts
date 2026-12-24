@@ -347,7 +347,7 @@ void Ui::intelSheet(Paint& p, app::Game& g) {
         if (!l.empty()) line("The newest it has, as far as we have heard: " + phrase::listed(l) + ".");
     }
     // What it may be about to do: what stands in the newspapers, what the border sees.
-    if (c.cabinets && c.cabinets.power[of] >= 0) for (size_t k = 0, said = 0; k < c.cabinets.data->table && said < 2; ++k) if (const auto& z = c.cabinets.states.crisis(int(k)); z.claimant == c.cabinets.power[of] && z.stage >= states::States::Talks && z.stage < states::States::Settled) if (const int t = c.cabinets.data->questions[k].target; t >= 0) line("It is pressing " + (t == c.cabinets.power[me] ? std::string("us") : c.cabinets.data->powers[size_t(t)].name) + " over " + c.cabinets.data->questions[k].title + ".", kRed), ++said;
+    if (c.cabinets && c.cabinets.power[of] >= 0) for (int said = 0; size_t k : c.cabinets.data->asked) if (const auto& z = c.cabinets.states.crisis(int(k)); z.claimant == c.cabinets.power[of] && z.stage >= states::States::Talks && z.stage < states::States::Settled) if (const int t = c.cabinets.data->questions[k].target; t >= 0) line("It is pressing " + (t == c.cabinets.power[me] ? std::string("us") : c.cabinets.data->powers[size_t(t)].name) + " over " + c.cabinets.data->questions[k].title + ".", kRed), ++said;
     for (auto& m : c.massings) if (m.by == me && m.of == of && m.now - m.usual / 10 >= 30) line("About " + few(fives((m.now - m.usual / 10 + 5) / 10)) + " more than usual stand within 100 km of our border.", kRed);
     p.t.box(rx, y - 4 * s, e, y - 4 * s + l, alpha(kInk, 0.3f)), y += 12 * s;
 

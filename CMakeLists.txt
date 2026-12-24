@@ -142,8 +142,13 @@ if(WW2_VULKAN)
   endif()
 endif()
 
+# On a Mac the system's sine and the way it starts threads win over ours in a library, as soon as a program asks for frameworks; over ours in an object they never do.
+if(APPLE)
+  set(OWN tools/mac/threads.cpp $<TARGET_OBJECTS:maths>)
+endif()
 foreach(t ${PROGRAMS})
   target_compile_options(${t} PRIVATE ${OUR_FLAGS})
+  target_sources(${t} PRIVATE ${OWN})
 endforeach()
 install(TARGETS ${PROGRAMS} DESTINATION .)
 
@@ -188,7 +193,7 @@ if(WW2_WEBGPU)
     add_custom_target(wgsl_headers DEPENDS ${WGSL_H})              # all that the browser's build takes from this one
   endif()
   file(GLOB WEBGPU CONFIGURE_DEPENDS src/render/webgpu/*.cpp)
-  add_executable(ww2-webgpu ${APP} ${WEBGPU} ${WGSL_H})
+  add_executable(ww2-webgpu ${APP} ${WEBGPU} ${WGSL_H} ${OWN})
   target_include_directories(ww2-webgpu PRIVATE src ${WGSL} ${stb_SOURCE_DIR})
   target_include_directories(ww2-webgpu SYSTEM PRIVATE ${DAWN}/include)
   target_link_libraries(ww2-webgpu PRIVATE ${AREAS} SDL3::SDL3 ${DAWN_LIB} ${CMAKE_DL_LIBS} Threads::Threads)

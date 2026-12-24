@@ -17,11 +17,14 @@ The map comes from a folder and not from a server as in the browser: the reading
 
 ## Making it on a Mac
 
-    brew install cmake ninja glslang ccache
-    cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release
+    brew install cmake ninja ccache
+    cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DWW2_WGSL=$PWD/wgsl_h
     cmake --build build --target app              # build/WW2.app and build/WW2.zip
 
-CMake fetches Dawn by itself and checks it (`tools/mac/dawn.cmake`): the release of webgpu.md, twice, because the library in the usual package asks for macOS 26 and the one for Xcode for macOS 12.
+`wgsl_h` holds the shaders, made on Linux from the same commit: `cmake -DWW2_WEBGPU=ON ...` there, then the target `wgsl_headers`. Dawn's release for Macs has a Tint that cannot read SPIR-V.
+The workflow below does that by itself and keeps the folder for seven days as `shaders`.
+
+CMake fetches Dawn and checks it (`tools/webgpu/dawn.cmake`): the release of webgpu.md, twice, because the library in the usual package asks for macOS 26 and the one for Xcode for macOS 12.
 
 ## What differs, and where
 
@@ -29,8 +32,8 @@ CMake fetches Dawn by itself and checks it (`tools/mac/dawn.cmake`): the release
 |---|---|
 | The window | `src/render/webgpu/window.cpp`: SDL's Metal view |
 | Files of its own | Started by a click a program has no folder: `settle()` in `src/app/main.cpp` goes to the one with `data/`, on a Mac inside `WW2.app` |
-| Stack of a thread | A Mac gives 512 KB, Linux 8 MB: `src/map/threads.cpp` asks for as much there |
-| Mathematics | Our own (`src/maths`). A Mac's compiler takes two of these calls together unless `-fmath-errno` is said: `src/maths/maths.cmake` |
+| Stack of a thread | A Mac gives 512 KB, Linux 8 MB: `tools/mac/threads.cpp` asks for as much there |
+| Mathematics | Our own (`src/maths`). A Mac's compiler takes two of these calls together unless `-fmath-errno` is said, and arm64 would multiply and add in one step in log, log2 and pow: `src/maths/maths.cmake`. In the game the system's sine won over ours until ours was linked as objects: `CMakeLists.txt`; `tools/dev/same-maths` looks for that |
 | Sound | The mixer's sums in plain C++ where there is no SSE, in the same order: the same samples. Very small numbers are zero there too (FPCR) |
 | zstd | Out of its sources (`src/zstd.cmake`), so that the program asks for nothing a machine may lack |
 

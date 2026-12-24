@@ -141,7 +141,7 @@ void noise() {
 
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IOLBF, 4096);
-    std::thread([] { char room[3 << 19]; std::memset(room, 1, sizeof room); volatile char c = room[sizeof room / 3]; (void)c; }).join();        // a thread has room for 1.5 MB: src/map/threads.cpp
+    std::thread([] { char room[3 << 19]; std::memset(room, 1, sizeof room); volatile char c = room[sizeof room / 3]; (void)c; }).join();        // a thread has room for 1.5 MB: tools/mac/threads.cpp
     maths<float>(), maths<double>();
     for (uint64_t s : {1, 2, 3}) battle(s);
     for (uint64_t s : {1, 2}) war(s);

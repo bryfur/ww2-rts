@@ -157,6 +157,8 @@ jobs:
         run: cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=tools/windows/mingw.cmake -DLLVM_MINGW=$PWD/$MINGW -Wno-dev
       - name: Build, and all that is wrong in one go
         run: tools/ports/make build app $(tools/ports/tests --targets)
+      - name: Nothing of the system's own mathematics
+        run: OBJDUMP=$PWD/$MINGW/bin/llvm-objdump tools/dev/same-maths build
       - name: The programs alone
         run: mkdir programs && cp build/*.exe programs/ && $PWD/$MINGW/bin/llvm-strip programs/*.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2

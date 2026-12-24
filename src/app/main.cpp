@@ -570,8 +570,8 @@ void settle(std::string& data, bool named) {
     for (auto& p : places) if (fs::exists(p + "/europe.map", e)) { data = p; return; }
     data = places[0], fs::create_directories(data, e);
 }
-void noMap(const std::string& data, const std::string& why) {
-    const std::string s = "The map is not here yet (" + why + ").\n\nIts files belong in this folder, which opens now:\n" + data;
+void noMap(const std::string& data) {
+    const std::string s = "The map is not here yet.\n\nIts files belong in this folder, which opens now:\n" + data;
     SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_INFORMATION, "WW2", s.c_str(), nullptr);
 #ifdef _WIN32
     const std::string url = data;
@@ -594,7 +594,7 @@ int App::run(const Options& o) {
     if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) {
         fprintf(stderr, "%s\n", error.c_str());
 #ifdef CLICKED
-        if (screen) noMap(o.data, error);
+        if (screen) noMap(o.data);
 #endif
         return 1;
     }

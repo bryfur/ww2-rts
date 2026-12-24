@@ -14,6 +14,7 @@ game 40 --validate --size 1280x720 --front --still --after 4 --shot "$at/title.p
 WW2_SAVES=$(mktemp -d); export WW2_SAVES
 photo 12 window & game 40 --validate --windowed --seconds 20 --tell 5; wait
 if [ "$(uname)" = Darwin ]; then
+  ! nm -u "$p" | grep -q '^_pthread_create$' || { echo "FAIL  its threads have the system's small stack: tools/mac/threads.cpp"; bad=1; }
   open "${p%/Contents/*}"; photo 6 nomap                # a paper that says where the map belongs, and the folder
   pkill -x "$(basename "$p")"
 fi

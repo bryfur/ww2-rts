@@ -206,6 +206,7 @@ private:
     March advance(const app::Game&, int hq) const;              // empty line: nothing of his is under way there
     mutable std::map<int, std::pair<int, int>> needs_;          // [army]: of this hour, so many divisions more it would take
     std::vector<March> marches(const app::Game&) const;         // of all his armies, those that are stuck first
+    std::vector<March> marches_;                                // of this picture
     float marchRows(Paint&, app::Game&, float y);               // at the head of the diary; where it ends
     void dayDone(app::Game&, int hour);                         // the day that has gone by, in one line of the diary
     int groundWas_ = -1;                                        // squares our side held a day ago
@@ -739,7 +740,7 @@ private:
         bool flown = false, free = false, handed = false;       // free: he has taken the map into his own hand; handed: and given the battle back before its end
     } lead_;
     void leadSlip(Paint&, app::Game&), leadWatch(app::View&, app::Game&), leadNo(app::Game&);
-    bool leadYes(app::View&, app::Game&);
+    bool leadYes(app::View&, app::Game&), leadTo(app::Game&, int unit, int foe, int cell, bool attacked);
     Spot leadPlace(const app::Game&, int& company) const;
     std::vector<int32_t> leadWas_;                              // [division]: the square it attacked an hour ago
     int leadHour_ = 0, leadGap_ = 0, leadSeen_ = -1, leadWar_ = -1;

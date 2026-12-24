@@ -403,6 +403,11 @@ void Ui::drawWar(Paint& p, app::Game& g) {
         }
     }
     for (size_t h = 0; h < c.hqs.size() && plans_ != 2 && !skies_; ++h) if (const Hq& q = c.hqs[h]; q.prepared && q.held && !pencils_.count(int(h)) && q.nation == g.nation) drawDirective(p, g, int(h), q.plan_, 1, false);         // behind its front, for the war
+    if (ask_ && askAt_ >= 0 && size_t(askAt_) < c.hqs.size()) if (const int32_t beside = c.hqs[size_t(askAt_)].beside; beside >= 0) {         // the flank that he is asked about
+        const Pixel q = p.at(spot(g, beside));
+        p.stroke(p.ring(spot(g, beside), std::max(9e3, 22 * p.s * p.metresPerPixel()), std::max(9e3, 22 * p.s * p.metresPerPixel())), 3 * p.s, 3 * p.s, {kRed, kHalo, 1.6f * p.s, 9 * p.s, true});
+        if (q.ok) label(p, {{q.x, q.y - 30 * p.s, true}, {q.x, q.y + 40 * p.s, true}}, "open flank", kRed, true);
+    }
     drawCourses(p, g), drawDivisions(p, g), drawPosts(p, g), drawLodge(p, g), drawLull(p, g);
     if (dist < 900e3) for (auto& k : clashes_) {                // where they fight now
         const Pixel q = p.at(spot(g, k.cell));

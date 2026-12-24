@@ -1007,7 +1007,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
         written.push_back(std::move(lines)), used += h, --first;
     }
     if (shown.empty()) p.sign(x, head + 18 * s, "Nothing yet.", 14, kFaint);
-    else p.t.box(rule, head - 1 * s, rule + l, seen.y1 - 10 * s, alpha(kRed, 0.30f));
+    else if (first < last) p.t.box(rule, head - 1 * s, rule + l, seen.y1 - 10 * s, alpha(kRed, 0.30f));
     float y = r.y0 + 40 * s + (head - r.y0 - 36 * s);
     diaryNeed_ = (shown.empty() ? 66 * s : used + 44 * s) + (head - r.y0 - 36 * s);
     for (int k = first; k < last; ++k) {

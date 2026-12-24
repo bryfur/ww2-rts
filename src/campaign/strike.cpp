@@ -10,7 +10,6 @@ namespace {
 // All ours.
 constexpr float kMost[] = {2.5f, 3.5f, 6.0f};                   // km a battalion of those who stay, as shared() counts them: until then divisions of the line go too, by price
 constexpr int kLeast[] = {30, 40, 50}, kTop[] = {50, 67, 75};    // of a hundred divisions so many go in any case, and at most
-constexpr float kFurther = 6.0f;                                // the same when he asks for more
 constexpr int kLook = 3;                                        // hours between two looks of its staff
 constexpr int kStep = 3;                                        // squares ahead of a division its next task lies; of one on wheels twice that
 constexpr int kLeash[] = {3, 5, 99};                            // squares nobody goes further than the last quarter of them, by price
@@ -245,11 +244,11 @@ std::map<int, Campaign::Sending> Campaign::sending(const std::vector<int>& who, 
         int all = back + int(s.stay.size());
         for (auto& p : f->parts) all += mine(p.unit) && types[size_t(units[size_t(p.unit)].type)].kind != Type::Fortress;
         if (!under) for (int i : order.many > 0 ? spared(h, f->parts, order.objective, 1e9f, order.many - back, order.many - back) : spared(h, f->parts, order.objective, kMost[price], std::max(std::min(2, all - 1), (all * kLeast[price] + 50) / 100) - back, (all * kTop[price] + 50) / 100 - back)) s.go.push_back(i), f->men -= fit(units[size_t(i)], types[size_t(units[size_t(i)].type)]);
-        // And if their own staff would say that these are too few, more of the line, as long as it bears it at all: what is proposed to him is an attack that somebody believes in.
-        if (!under && !order.many && price != Directive::Any && order.objective >= 0) for (int k = 0; k < 6; ++k) {
+        // And if their own staff would say that these are too few, more of the line, up to half of all: what is proposed to him is an attack that somebody believes in, and the slip says how thin the front becomes.
+        if (!under && !order.many && price != Directive::Any && order.objective >= 0) while (int(s.go.size()) * 2 < all) {
             const Reckoning r = reckon(h, order, s.go);
             if (s.go.empty() || !r.odds || r.odds >= std::max(100, r.needs)) break;
-            const auto one = spared(h, f->parts, order.objective, kMost[Directive::Any], 0, 1);
+            const auto one = spared(h, f->parts, order.objective, 1e9f, 1, 1);
             if (one.empty()) break;
             s.go.push_back(one[0]), f->men -= fit(units[size_t(one[0])], types[size_t(units[size_t(one[0])].type)]);
         }
@@ -684,10 +683,12 @@ std::vector<std::pair<int32_t, int>> Campaign::beyondGoal(int h) const {
 std::vector<int> Campaign::more(int h) const {
     std::vector<int> out;
     if (h < 0 || size_t(h) >= hqs.size() || !painted(hqs[size_t(h)]) || !hqs[size_t(h)].running.against) return out;
-    const int want = std::max(2, int(goers(h).size()));       // of the reserve as many again as went; the line gives up few of its own: kFurther
+    const int want = std::max(2, int(goers(h).size()));       // of the reserve as many again as went; the line gives up half of its own at the most
     for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; int(out.size()) < want && u.spare && !u.held && !u.goes && mans(h, u) && u.train == Rail::None && u.state == State::Ready && u.cohesion >= kStalled) out.push_back(i);
     auto parts = front(h).parts;
-    for (int i : spared(h, parts, hqs[size_t(h)].running.objective, kFurther, 0, want - int(out.size()))) out.push_back(i);
+    int line = 0;
+    for (auto& p : parts) line += p.unit >= 0 && types[size_t(units[size_t(p.unit)].type)].kind != Type::Fortress && std::find(under_[size_t(h)].begin(), under_[size_t(h)].end(), p.unit) != under_[size_t(h)].end();
+    for (int i : spared(h, parts, hqs[size_t(h)].running.objective, 1e9f, 0, std::min(line / 2, want - int(out.size())))) out.push_back(i);        // half of those who hold it at the most: how thin it gets he is told
     return out;
 }
 

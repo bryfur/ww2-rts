@@ -47,6 +47,8 @@ const Emblem kAll[] = {
     {"Ireland", Upright, kGreen, kWhite, rgb(0xc9822f), nullptr, 0, 0, 0},
     {"Danzig", Plain, kScarlet, 0, 0, kCrown, kGold, 1.05f, 0},
     {"Iran", Lying, kGreen, kWhite, kScarlet},
+    {"United States", Plain, kNavy, 0, 0, kStar, kWhite, 1.18f, 0},
+    {"Japan", Plain, kWhite, 0, 0},                             // and the disc, below
 };
 const Emblem* find(const std::string& name) { for (auto& e : kAll) if (name == e.name) return &e; return nullptr; }
 }  // namespace
@@ -60,6 +62,7 @@ void Paint::emblem(float x, float y, float r, const std::string& country, float 
         return;
     }
     t.badge(x, y, r, e->cut, alpha(e->a, a), e->b, e->c, kRim);
+    if (country == "Japan") t.disc(x, y, r * 0.50f, alpha(kScarlet, a), 0);
     if (e->device) {
         const float size = r * e->size;
         t.add(x - size / 2, y + size * 0.35f + e->dy * r, e->device, {size, alpha(e->ink, a), 0, 0, Text::Title});

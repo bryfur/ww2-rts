@@ -348,7 +348,7 @@ void Ui::warUpdate(app::Game& g) {
     if (mornings_.empty()) mornings_.push_back({c.hour, c.nations});
     decisions(g), landsHear(g);
     if (aimsAt_ != c.hour && g.front) aimsHour(g);
-    weeksTell(g);
+    weeksTell(g), labTell(g);
     storyLay(g);
     slips_.tend(around(g));                                     // before anybody lays another
     staffsAsk(g), lullHour(g);
@@ -626,7 +626,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         else if (single < 0 && hand.size() == 1) handSheet(p, g);
         else if (hand.size() > 1 && !(single >= 0 && pencils_.count(single)) && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq) || (w.hq != single && g.war->hqs[size_t(w.hq)].held && g.war->hqs[size_t(w.hq)].order.against); }))) handSheet(p, g);
         else if (single >= 0) orderSheet(p, g);
-        brushStrip(p, g), askSheet(p, g), poolSheet(p, g), lullSheet(p, g), raidSheet(p, g), foundSheet(p, g);
+        brushStrip(p, g), askSheet(p, g), poolSheet(p, g), lullSheet(p, g), raidSheet(p, g), foundSheet(p, g), labSlip(p, g);
         airSheet(p, g), flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g);
         if (aims_) aimsSheet(p, g);
@@ -651,6 +651,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (tonight_) tonightSheet(p, g);
     if (couldOpen_) couldSheet(p, g);
     if (works_.open) worksSheet(p, g);
+    if (lab_.open) labSheet(p, g);
     if (ordersOpen_) ordersPage(p, g);
     if (!open_.empty()) paperSheet(p, g);
     if (attack_ > 0) attackSheet(p, g);

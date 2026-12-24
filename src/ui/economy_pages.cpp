@@ -122,7 +122,7 @@ void Ui::equipmentPage(Paint& p, app::Game& g, Rect r) {
 
     // Its models: what is made of each, an order of one that goes before the others, and the change to it.
     std::vector<int> models;
-    for (size_t i = 0; i < d.designs.size(); ++i) if (const Design& v = d.designs[i]; of(q, v.kind) && !v.abroad && v.from <= eco.today() && (eco.policy.mix[i] > 0 || (last && last->built[i] > 0) || v.from > eco.today() - 730)) models.push_back(int(i));
+    for (size_t i = 0; i < d.designs.size(); ++i) if (const Design& v = d.designs[i]; of(q, v.kind) && !v.abroad && eco.from(i) <= eco.today() && (eco.policy.mix[i] > 0 || (last && last->built[i] > 0) || eco.from(i) > eco.today() - 730)) models.push_back(int(i));
     std::stable_sort(models.begin(), models.end(), [&](int a, int b) { return (last ? last->built[a] : 0) > (last ? last->built[b] : 0); });
     if (models.size() > 5) models.resize(5);
     if (models.empty()) { p.sign(x, y + 14 * s, "No factory makes them today.", 13, kFaint); return; }
@@ -330,7 +330,7 @@ void Ui::suppliesPage(Paint& p, app::Game& g, Rect r) {
     auto order = [&](Work::Kind kind, int what, int64_t amount, const std::string& id) { Work w; w.kind = kind, w.what = what, w.amount = amount; y += orderRow(p, g, x2, y, r.x1, id, w, "Order") + 4 * s; };
     order(Work::Store, 0, std::max<int64_t>(20, nice(double(made) * 1.5 / 1e6)) * 1000000, "shells");
     y += leverRow(p, g, x2, y, r.x1, leverOf("steel:ammo", "Steel and factory space for shells", {"steel.ammo", "floor.ammo"}, 11)) + 8 * s;
-    auto design = [&](Kind kind) { int best = -1; for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].kind == kind && !d.designs[i].abroad && d.designs[i].from <= eco.today() && (best < 0 || eco.policy.mix[i] > eco.policy.mix[best])) best = int(i); return best; };
+    auto design = [&](Kind kind) { int best = -1; for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].kind == kind && !d.designs[i].abroad && eco.from(i) <= eco.today() && (best < 0 || eco.policy.mix[i] > eco.policy.mix[best])) best = int(i); return best; };
     p.t.box(x2, y, r.x1, y + l, alpha(kRule, 0.9f)), y += 22 * s;
     p.title(x2, y, "Railway and lorries", 22), y += 12 * s;
     const double carried = last && last->railWant > 0 ? double(last->railDone) / last->railWant : -1;

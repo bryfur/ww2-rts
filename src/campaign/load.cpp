@@ -699,8 +699,20 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     // The navies: data/navy, beside this area's folder. Without them the sea is empty, as it was.
     std::string dry;
     if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, c.start / 24, c.sea, dry, notes)) notes.push_back("no navies: " + dry), c.sea = {};
+    // Laboratories and doctrine: data/research. Without them everybody has what he had in history, on the day he had it.
+    if (const std::string folder = f.own + "/../research"; !std::getenv("WW2_NO_RESEARCH") && std::filesystem::exists(folder + "/history.tsv")) {
+        auto d = std::make_shared<research::Data>();
+        if (!research::load(folder, *d, dry)) notes.push_back("no research: " + dry);
+        else {
+            for (size_t k = 0; k < d->countries.size(); ++k) if (const uint8_t n = nation(d->countries[k].name)) c.science[n] = int8_t(k + 1), c.planOfFiles[n] = c.nations[n].planHours;
+            c.lab.luck = !std::getenv("WW2_NO_LUCK");
+            c.lab.begin(std::move(d), at.day, c.seed ^ 0x5e5e);
+            c.lab.led = c.science[c.player] - 1;
+        }
+    }
     if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed);
     c.begin();
+    if (c.lab) c.study();                                       // the first morning: who is whose friend
     return true;
 }
 }  // namespace campaign

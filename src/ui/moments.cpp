@@ -359,7 +359,7 @@ void Ui::storyHour(app::Game& g) {
         const uint8_t n = n_;
         const std::string key = n == me ? "lost.ours" : "lost.theirs";
         const int whole = int(std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == n && u.men > 3000; })), least = n == me ? std::max(3, whole / 20) : std::max(5, whole / 12);
-        if (int(all.size()) < least) continue;
+        if (int(all.size()) < least || std::none_of(all.begin(), all.end(), [&](auto* a) { return a->hour > warOldHour_ + 1; })) continue;       // what had happened when the war was opened he knows
         for (auto* a : all) {
             std::vector<const Event*> near;
             for (auto* b : all) if (c.ground->apart(a->cell, b->cell) <= 12) near.push_back(b);
@@ -400,6 +400,7 @@ void Ui::storyHour(app::Game& g) {
         const std::string at = c.place(u.cell);
         s.known["place"] = (at.find(" of ") != at.npos ? "" : "at ") + at;
         told_.push_back({"shut.theirs", {c.hour, u.cell}});
+        if (c.hour <= warOldHour_ + 6) continue;
         if (tellStory(g, std::move(s))) hush(g), g.report("war held: the front page, shut.theirs");
         return;
     }

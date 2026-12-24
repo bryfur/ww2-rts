@@ -1,0 +1,26 @@
+# What states had signed about their navies, between two days. kind: of data/navy, empty: all. tons: standard, of one ship; calibre: mm; share: per cent of the whole tonnage of `of`. Nobody is kept from breaking one; the others see it.
+# from memory of the texts (Naval War College, International Law Documents; articles named), to be checked. Long tons are metric tonnes here, rounded.
+id	name	nation	kind	tons	calibre	from	until	share	of	source	confidence
+washington	The treaty of Washington	GB	battleship	35600	406	1922-02-06	1936-12-31			enwiki: Washington Naval Treaty	medium
+washington	The treaty of Washington	FR	battleship	35600	406	1922-02-06	1936-12-31			enwiki: Washington Naval Treaty	medium
+washington	The treaty of Washington	IT	battleship	35600	406	1922-02-06	1936-12-31			enwiki: Washington Naval Treaty	medium
+washington	The treaty of Washington	GB	aircraft carrier	27400	203	1922-02-06	1936-12-31			enwiki: Washington Naval Treaty	medium
+washington	The treaty of Washington	FR	aircraft carrier	27400	203	1922-02-06	1936-12-31			enwiki: Washington Naval Treaty	medium
+washington	The treaty of Washington	IT	aircraft carrier	27400	203	1922-02-06	1936-12-31			enwiki: Washington Naval Treaty	medium
+washington	The treaty of Washington	GB	heavy cruiser	10200	203	1922-02-06	1936-12-31			enwiki: Washington Naval Treaty	medium
+washington	The treaty of Washington	FR	heavy cruiser	10200	203	1922-02-06	1936-12-31			enwiki: Washington Naval Treaty	medium
+washington	The treaty of Washington	IT	heavy cruiser	10200	203	1922-02-06	1936-12-31			enwiki: Washington Naval Treaty	medium
+london30	The treaty of London of 1930	GB	light cruiser	10200	155	1930-04-22	1936-12-31			enwiki: London Naval Treaty	medium
+london30	The treaty of London of 1930	GB	destroyer	1880	130	1930-04-22	1936-12-31			enwiki: London Naval Treaty	medium
+london30	The treaty of London of 1930	GB	submarine	2030	130	1930-04-22	1936-12-31			enwiki: London Naval Treaty	medium
+london36	The treaty of London of 1936	GB	battleship	35600	356	1937-01-01	1939-09-03			enwiki: Second London Naval Treaty	medium
+london36	The treaty of London of 1936	GB	aircraft carrier	23400	155	1937-01-01	1939-09-03			enwiki: Second London Naval Treaty	medium
+london36	The treaty of London of 1936	GB	light cruiser	8100	155	1937-01-01	1939-09-03			enwiki: Second London Naval Treaty	medium
+london36	The treaty of London of 1936	GB	submarine	2030	130	1937-01-01	1939-09-03			enwiki: Second London Naval Treaty	medium
+london36	The treaty of London of 1936	FR	battleship	35600	356	1937-01-01	1939-09-03			enwiki: Second London Naval Treaty	medium
+london36	The treaty of London of 1936	FR	aircraft carrier	23400	155	1937-01-01	1939-09-03			enwiki: Second London Naval Treaty	medium
+london36	The treaty of London of 1936	FR	light cruiser	8100	155	1937-01-01	1939-09-03			enwiki: Second London Naval Treaty	medium
+london36	The treaty of London of 1936	FR	submarine	2030	130	1937-01-01	1939-09-03			enwiki: Second London Naval Treaty	medium
+anglogerman	The naval agreement with Britain	DE		0	0	1935-06-18	1939-04-28	35	GB	enwiki: Anglo-German Naval Agreement	medium
+anglogerman37	The naval agreement with Britain of 1937	DE	battleship	35600	406	1937-07-17	1939-04-28			enwiki: Second London Naval Treaty	low
+anglosoviet	The naval agreement with Britain of 1937	SU	battleship	35600	406	1937-07-17	1939-09-03			enwiki: Second London Naval Treaty	low

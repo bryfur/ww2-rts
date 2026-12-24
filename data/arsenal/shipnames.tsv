@@ -1,0 +1,44 @@
+# Names a navy still has for ships that history never gave her, or gave her later: the next free one is taken. #: a letter and the next number nobody has (U-, Z ). A name that a ship in service bears is passed over. From memory of the lists named, to be checked.
+nation	kind	names	source	confidence
+GB	battleship	Lion,Temeraire,Conqueror,Thunderer,Monarch,Centurion,Collingwood,Superb	ships ordered or named after 1941 and older names of the fleet; enwiki: List of ship names of the Royal Navy	low
+GB	aircraft carrier	Audacious,Eagle,Irresistible,Bellerophon,Vindex,Centaur	ships ordered or named after 1941 and older names of the fleet; enwiki: List of ship names of the Royal Navy	low
+GB	heavy cruiser	Blake,Albemarle,Cornwallis,Benbow,Marlborough	ships ordered or named after 1941 and older names of the fleet; enwiki: List of ship names of the Royal Navy	low
+GB	light cruiser	Swiftsure,Minotaur,Superb,Bellona,Black Prince,Diadem,Royalist,Spartan,Newfoundland,Uganda,Ceylon,Bermuda	ships ordered or named after 1941 and older names of the fleet; enwiki: List of ship names of the Royal Navy	low
+GB	destroyer	Onslow,Offa,Paladin,Pathfinder,Quilliam,Queenborough,Rotherham,Racehorse,Savage,Saumarez,Troubridge,Teazer,Ulster,Undaunted,Venus,Vigilant,Wager,Whelp,Zambesi,Zealous,Caprice,Cassandra	ships ordered or named after 1941 and older names of the fleet; enwiki: List of ship names of the Royal Navy	low
+GB	submarine	Tally-Ho,Tantalus,Templar,Trenchant,Truculent,Tactician,Taurus,Telemachus,Safari,Sahib,Saracen,Sealion II,Seraph,Shakespeare,Sibyl,Sportsman,Stoic,Stubborn,Unbroken,United,Unruffled,Unseen	ships ordered or named after 1941 and older names of the fleet; enwiki: List of ship names of the Royal Navy	low
+GB	escort	Anemone,Bluebell,Campion,Candytuft,Clarkia,Coreopsis,Delphinium,Dianthus,Fritillary,Gentian,Heather,Honeysuckle,Hyacinth,Jasmine,Larkspur,Lavender,Marigold,Mimosa,Myosotis,Periwinkle,Petunia,Primrose,Rhododendron,Samphire,Snowdrop,Sunflower,Tulip,Vervain,Wallflower,Zinnia	ships ordered or named after 1941 and older names of the fleet; enwiki: List of ship names of the Royal Navy	low
+DE	battleship	Hutten,Berlichingen,Großdeutschland,Friedrich der Große,Hindenburg,Moltke	names meant for ships never finished and older cruisers; enwiki: H-class battleship proposals, List of naval ships of Germany	low
+DE	aircraft carrier	Peter Strasser,Hermann Köhl,August von Parseval	names meant for ships never finished and older cruisers; enwiki: H-class battleship proposals, List of naval ships of Germany	low
+DE	heavy cruiser	Seydlitz II,Yorck,Roon,Scheer II,Tegetthoff	names meant for ships never finished and older cruisers; enwiki: H-class battleship proposals, List of naval ships of Germany	low
+DE	light cruiser	Magdeburg,Breslau,Rostock,Dresden,Danzig,Stuttgart,Bremen,Lübeck	names meant for ships never finished and older cruisers; enwiki: H-class battleship proposals, List of naval ships of Germany	low
+DE	destroyer	#Z 	names meant for ships never finished and older cruisers; enwiki: H-class battleship proposals, List of naval ships of Germany	low
+DE	submarine	#U-	names meant for ships never finished and older cruisers; enwiki: H-class battleship proposals, List of naval ships of Germany	low
+DE	escort	#G 	names meant for ships never finished and older cruisers; enwiki: H-class battleship proposals, List of naval ships of Germany	low
+FR	battleship	Gascogne,Alsace,Normandie,Flandre,Bourgogne,Champagne	ships ordered in 1938 to 1940 and older names; enwiki: List of French naval ship names	low
+FR	aircraft carrier	Painlevé,La Fayette,Arromanches	ships ordered in 1938 to 1940 and older names; enwiki: List of French naval ship names	low
+FR	heavy cruiser	Saint-Louis,Henri IV,Charlemagne,Brennus,Charles Martel	ships ordered in 1938 to 1940 and older names; enwiki: List of French naval ship names	low
+FR	light cruiser	Chateaurenault,Guichen,Latouche-Tréville,Vauquelin	ships ordered in 1938 to 1940 and older names; enwiki: List of French naval ship names	low
+FR	destroyer	L'Aventurier,L'Intrépide,Le Téméraire,L'Eveillé,L'Alerte,L'Opiniâtre,Kléber,Marceau,Hoche,Desaix	ships ordered in 1938 to 1940 and older names; enwiki: List of French naval ship names	low
+FR	submarine	Phénix,Roland Morillot,La Praya,La Martinique,La Guadeloupe,La Réunion,Creole,Andromède,Astrée,Artémis	ships ordered in 1938 to 1940 and older names; enwiki: List of French naval ship names	low
+FR	escort	La Malouine,La Bastiaise,La Dieppoise,La Paimpolaise,Commandant Drogou,Commandant Detroyat,La Servannaise,La Lorientaise	ships ordered in 1938 to 1940 and older names; enwiki: List of French naval ship names	low
+IT	battleship	Italia,Dandolo,Duilio II,Sardegna,Sicilia	the ships of the programmes of 1938 to 1941 and older names; enwiki: List of ships of the Italian Navy	low
+IT	aircraft carrier	Aquila,Falco,Bonaventura	the ships of the programmes of 1938 to 1941 and older names; enwiki: List of ships of the Italian Navy	low
+IT	heavy cruiser	Ancona,Brindisi,Bari	the ships of the programmes of 1938 to 1941 and older names; enwiki: List of ships of the Italian Navy	low
+IT	light cruiser	Costanzo Ciano,Luigi Rizzo,Claudio Druso,Claudio Tiberio,Vipsanio Agrippa,Paolo Emilio,Etna,Vesuvio	the ships of the programmes of 1938 to 1941 and older names; enwiki: List of ships of the Italian Navy	low
+IT	destroyer	Corsaro,Legionario,Mitragliere II,Bombardiere II,Carabiniere II,Velite,Squadrista,Leone II,Tigre II,Pantera II	the ships of the programmes of 1938 to 1941 and older names; enwiki: List of ships of the Italian Navy	low
+IT	submarine	Acciaio,Cobalto,Nichelio,Platino,Volframio,Argento,Bronzo,Giada,Granito,Porfido,Avorio,Asteria,Alabastro	the ships of the programmes of 1938 to 1941 and older names; enwiki: List of ships of the Italian Navy	low
+IT	escort	Gabbiano,Procellaria,Cormorano,Pellicano,Cicogna,Folaga,Ibis,Gru,Antilope,Gazzella,Camoscio,Euterpe,Persefone,Driade	the ships of the programmes of 1938 to 1941 and older names; enwiki: List of ships of the Italian Navy	low
+SU	battleship	Sovetsky Soyuz II,Leningrad,Moskva,Kiev	ships of the programmes of 1938 and 1939 and older names; enwiki: List of ships of the Soviet Navy	low
+SU	aircraft carrier	Krasnoye Znamya,Voroshilov II,Oktyabr	ships of the programmes of 1938 and 1939 and older names; enwiki: List of ships of the Soviet Navy	low
+SU	heavy cruiser	Admiral Nakhimov,Admiral Ushakov,Admiral Kornilov	ships of the programmes of 1938 and 1939 and older names; enwiki: List of ships of the Soviet Navy	low
+SU	light cruiser	Zheleznyakov,Kuybyshev,Chkalov,Ordzhonikidze,Lenin,Dzerzhinsky,Sverdlov	ships of the programmes of 1938 and 1939 and older names; enwiki: List of ships of the Soviet Navy	low
+SU	destroyer	Ognevoy,Otverzhdyonny,Vnushitelny,Vlastny,Vynoslivy,Ozornoy,Opasny,Otlichny,Osmotritelny,Bezukoriznenny,Bespokoiny,Stremitelny II	ships of the programmes of 1938 and 1939 and older names; enwiki: List of ships of the Soviet Navy	low
+SU	submarine	#Shch-	ships of the programmes of 1938 and 1939 and older names; enwiki: List of ships of the Soviet Navy	low
+SU	escort	Yastreb,Oryol,Korshun,Sokol,Berkut,Krechet,Tigr,Leopard,Rys,Yaguar,Pantera	ships of the programmes of 1938 and 1939 and older names; enwiki: List of ships of the Soviet Navy	low
+ES	battleship	España,Jaime I,Alfonso XIII	ships of the programmes of 1939 to 1945 and older names; enwiki: List of ships of the Spanish Navy	low
+ES	aircraft carrier	Dédalo	ships of the programmes of 1939 to 1945 and older names; enwiki: List of ships of the Spanish Navy	low
+ES	heavy cruiser	Ferrol,Cartagena	ships of the programmes of 1939 to 1945 and older names; enwiki: List of ships of the Spanish Navy	low
+ES	light cruiser	Galicia II,Navarra II,Aragón,Castilla	ships of the programmes of 1939 to 1945 and older names; enwiki: List of ships of the Spanish Navy	low
+ES	destroyer	Audaz,Osado,Meteoro,Furor,Rayo,Ariete,Temerario,Intrépido,Relámpago	ships of the programmes of 1939 to 1945 and older names; enwiki: List of ships of the Spanish Navy	low
+ES	submarine	#D-	ships of the programmes of 1939 to 1945 and older names; enwiki: List of ships of the Spanish Navy	low
+ES	escort	Pizarro,Hernán Cortés,Vasco Núñez de Balboa,Martín Alonso Pinzón,Magallanes,Sarmiento de Gamboa,Legazpi,Vicente Yáñez Pinzón	ships of the programmes of 1939 to 1945 and older names; enwiki: List of ships of the Spanish Navy	low

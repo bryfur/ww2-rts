@@ -131,6 +131,6 @@ Whoever changes these rules takes other seeds for the last look.
 - No wrecked harbours. A landing meets nobody: a shore with an enemy beside it is refused, and no guns of ships or forts reach the steamers off it.
 - Men saved from a steamer that enemy warships sank come home all the same; in truth many would be prisoners.
 - Soviet submarines of 1936: 47 are there; 126 were in service a year later (rkka37), how many on 1 January 1936 is not known to us. oob looks for them boat by boat. Many ships of 1936 lie where they lay in 1939, for want of a source.
-- Warships are finished on the days on which history finished them, whatever a country orders and whatever it lacks.
+- Warships are finished on the days on which history finished them, whatever a country lacks, until somebody takes its yards in hand (docs/arsenal.md, src/campaign/yards.cpp): then by the work that is done on them. Computer-led countries never do. Ships that history finished after 1941 do not come unless somebody does.
 - Aircraft of navies only lay mines. Scouting is a chance by distance from the nearest field.
 - Wrecks lie at no particular depth.

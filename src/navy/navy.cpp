@@ -551,6 +551,11 @@ void Navy::begin(const Shore& s) {
     look(s), muster();
 }
 
+int Navy::add(Ship s) { both([&](Navy& n) { n.ships.push_back(s); }); return int(ships.size()) - 1; }
+void Navy::promise(int k, int due) { both([&](Navy& n) { n.ships[size_t(k)].due = due; }); }
+void Navy::drop(int k, State end, const std::string& fate) { both([&](Navy& n) { Ship& a = n.ships[size_t(k)]; a.state = end, a.endHour = n.hour, a.fate = fate, a.due = -1; }); }
+void Navy::recast(int k, int type, Kind kind) { both([&](Navy& n) { Ship& a = n.ships[size_t(k)]; const Class& c = n.book->classes[size_t(type)]; a.type = int16_t(type), a.kind = kind, a.miles = c.range, a.torpedoes = int16_t(c.torpedoes); for (auto& o : n.ships) if (o.kind == kind && o.look >= 0) { a.look = o.look; if (o.nation == a.nation) break; } }); }
+void Navy::reread(std::shared_ptr<const Book> b) { both([&](Navy& n) { n.book = b; }); }
 void Navy::join(const Shore& s) {
     if (hour % 24 != 5 && hour > 5) return;
     for (size_t i = 0; i < ships.size(); ++i) {
@@ -726,19 +731,19 @@ void Navy::arrive(const Shore& s, int k) {
 }
 
 // In port: fuel, shells, and hands on what is broken.
-static void mend(Ship& a, const Class& c, int size) {
+static void mend(Ship& a, const Class& c, int size, bool more) {
     a.miles = std::min(c.range, a.miles + c.range / 14), a.shells = int16_t(std::min(1000, a.shells + 60)), a.small = int16_t(std::min(1000, a.small + 80)), a.charges = int16_t(std::min(1000, a.charges + 100));
     if (a.torpedoes < c.torpedoes) ++a.torpedoes;
     a.flood = int16_t(std::max(0, a.flood - 60));
     // A shipyard gives a wrecked destroyer back in some four months, a battleship in a year. Invented; Leberecht Maass was a week in hand for one hit.
-    const int step = size >= 3 ? 2 : size == 2 ? 1 : 0;
+    const int step = (size >= 3 ? 2 : size == 2 ? 1 : 0) + (more && size >= 2);
     a.hull = int16_t(std::min(1000, a.hull + (a.tons > 8000 ? step - 1 : step))), a.engine = int16_t(std::min(1000, a.engine + step)), a.guns = int16_t(std::min(1000, a.guns + step));
 }
 
 // ---- Who knows what -------------------------------------------------------------------------------------------
 void Navy::look(const Shore& s) {
     // Harbours at work, once an hour as well.
-    for (auto& q : squadrons) if (q.port >= 0) for (int i : q.ships) if (ships[size_t(i)].fit()) mend(ships[size_t(i)], book->classes[size_t(ships[size_t(i)].type)], friendly(s, q.nation, q.port) ? book->ports[size_t(q.port)].size : 1);
+    for (auto& q : squadrons) if (q.port >= 0) for (int i : q.ships) if (ships[size_t(i)].fit()) mend(ships[size_t(i)], book->classes[size_t(ships[size_t(i)].type)], friendly(s, q.nation, q.port) ? book->ports[size_t(q.port)].size : 1, hasty[q.nation] && hour % 2);
     std::vector<Point> where(squadrons.size());
     std::vector<uint8_t> here(squadrons.size(), 0);
     for (size_t k = 0; k < squadrons.size(); ++k) if (const Squadron& q = squadrons[k]; !q.ships.empty() && q.station < 0 && fit(q)) { const Pose p = lead(int(k), 1800); where[k] = {int32_t(p.x), int32_t(p.y)}, here[k] = 1; }

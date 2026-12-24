@@ -59,17 +59,20 @@ void Campaign::study() {
         auto& b = lab.built[size_t(c)];
         b.assign(d.programmes.size(), -1);
         const nation::Data& e = *k->files->data;
-        for (auto& r : d.rows) if (r.country == c && !r.designs.empty()) {
+        auto count = [&](const std::vector<std::string>& designs, int programme) {
             int64_t his = 0, all = 0;
-            for (auto& id : r.designs) if (const int i = e.design(id); i >= 0) {
+            for (auto& id : designs) if (const int i = e.design(id); i >= 0) {
                 his += k->economy.fielded(i), all = 0;
                 for (size_t j = 0; j < e.designs.size(); ++j) if (e.designs[j].kind == e.designs[size_t(i)].kind || (e.designs[j].kind >= nation::LightTank && e.designs[j].kind <= nation::HeavyTank && e.designs[size_t(i)].kind >= nation::LightTank && e.designs[size_t(i)].kind <= nation::HeavyTank)) all += k->economy.fielded(int(j));
             }
-            if (all > 0) b[size_t(r.programme)] = int(his * 1000 / all);
-        }
+            if (all > 0) b[size_t(programme)] = int(his * 1000 / all); else if (programme >= d.tables && d.tables) b[size_t(programme)] = 0;
+        };
+        for (auto& r : d.rows) if (r.country == c && !r.designs.empty()) count(r.designs, r.programme);
+        for (size_t p = 0; p < d.programmes.size(); ++p) if (d.programmes[p].own == c) count(d.programmes[p].designs, int(p));
     }
     lab.led = player && science[player] ? science[player] - 1 : -1;
     lab.step(w);
+    armoury();
     outfit();
 }
 
@@ -97,6 +100,7 @@ void Campaign::outfit() {
             const int due = lab.due(c, r.programme);
             l.from[size_t(i)] = due >= 1 << 20 ? 1 << 20 : e.designs[size_t(i)].from + due - r.ready;
         }
+        for (size_t p = 0; p < d.programmes.size(); ++p) if (d.programmes[p].own == c) for (auto& id : d.programmes[p].designs) if (const int i = e.design(id); i >= 0) l.from[size_t(i)] = std::min(lab.due(c, int(p)), arsenal::kNever);      // of his own drawing
         static constexpr struct { const char* id; nation::Shop shop; Measure better; } kShops[] = {{"ammo", nation::AmmoShop, kMeasures}, {"guns", nation::GunShop, kMeasures}, {"tanks", nation::TankShop, TankWorks}, {"trucks", nation::TruckShop, kMeasures}, {"planes", nation::PlaneShop, PlaneWorks},
             {"ships", nation::Shipyard, ShipWorks}, {"civil", nation::CivilShop, kMeasures}};
         for (auto& q : kShops) l.shop[q.shop] = (q.better == kMeasures ? 0 : lab.edge(c, q.better) - 1000) - (c == lab.led && lab.touched() ? lab.takes(c, q.id) : 0);

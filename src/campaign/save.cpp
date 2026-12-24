@@ -62,7 +62,7 @@ uint64_t Campaign::books() const {
 
 template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
-    if constexpr (A::reading) if (!designs.empty()) designs.clear(), learn();         // of the war this one is read into
+    if constexpr (A::reading) if (!designs.empty() || !arms.empty() || !docks.empty()) designs.clear(), arms.clear(), docks.clear(), learn();         // of the war this one is read into
     all(hour, start, version, seed, player, pactHour, sectors, companies);
     // Divisions, changes and later arrivals are kept by their place in the data files: with other files the same place is something else.
     const uint64_t files = books();
@@ -113,7 +113,15 @@ template <class A> void Campaign::visit(A& a) {
         a.list(crossed_, [&](int32_t& v) { all(v); });
         if (!A::reading) bytes = sea.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
-        if (A::reading && !sea.load(bytes)) a.ok = false;
+        if constexpr (A::reading) {                             // ships of classes he has drawn up himself: these come in part 23, and until then the book has a place for them
+            if (classes_) { auto book = std::make_shared<navy::Book>(*sea.book); book->classes.resize(size_t(classes_)), sea.reread(std::move(book)), classes_ = 0; }
+            sea.hasty = {}, sea.unread = 64;
+            if (!sea.load(bytes)) a.ok = false;
+            sea.unread = 0;
+            int most = 0;
+            for (auto& s : sea.ships) most = std::max(most, int(s.type) + 1);
+            if (a.ok && size_t(most) > sea.book->classes.size()) { classes_ = int(sea.book->classes.size()); auto book = std::make_shared<navy::Book>(*sea.book); book->classes.resize(size_t(most)), sea.reread(std::move(book)); }
+        }
     }
     a.list(hqs, [&](Hq& h) {
         a.text(h.id), a.text(h.name), a.text(h.commander), all(h.nation, h.level, h.parent, h.stance, h.leg, h.cell, h.plan, h.objective, h.until, h.hold, h.score);
@@ -237,7 +245,7 @@ template <class A> void Campaign::visit(A& a) {
         for (size_t i = 0; i < units.size(); ++i) if (units[i].stand >= 0) which.push_back(int32_t(i));
         a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } all(units[size_t(i)].stand); });
     }
-    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, the books of the supreme commands 14, laboratories 15, paths 16, fleets 17, manoeuvres 20, the peace table 21, waits 1, in this order.
+    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, the books of the supreme commands 14, laboratories 15, paths 16, fleets 17, manoeuvres 20, the peace table 21, what one believes 22, weapons of one's own 23, waits 1, in this order.
     bool still_ = calms;
     if constexpr (A::reading) {
         still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
@@ -348,7 +356,8 @@ template <class A> void Campaign::visit(A& a) {
     }
     if (studies && a.ok) {
         uint8_t mark = 15;
-        a.number(mark), lab.visit(a);
+        lab.beyond = A::reading ? 64 : 0;                       // what he has drawn up himself is in part 23
+        a.number(mark), lab.visit(a), lab.beyond = 0;
     }
     // Paths, and what governments have ordered on them, paths.cpp here and in src/states: only if there is any of it. It begins with a 16.
     bool walks = pathed();
@@ -435,6 +444,55 @@ template <class A> void Campaign::visit(A& a) {
         a.list(flights, [&](Flight& q) { all(q.by, q.ordered, q.cell, q.due, q.asked, q.done); });
         a.list(envoys, [&](Envoy& q) { all(q.by, q.of, q.travels, q.gone); });
         a.list(truths, [&](Truth& q) { all(q.hour, q.of, q.thought, q.were, q.placed, q.right, q.lies); });
+    }
+    // Weapons of one's own, arsenal.cpp: only if somebody has drawn up any. It begins with a 23.
+    bool drafts = !arms.empty() || !docks.empty();
+    if constexpr (A::reading) drafts = a.ok && a.p != a.end && *a.p == 23;
+    if (drafts) {
+        uint8_t mark = 23;
+        a.number(mark);
+        auto words = [&](std::vector<std::string>& v) { a.list(v, [&](std::string& s) { a.text(s); }); };
+        a.list(arms, [&](Drawing& q) {
+            all(q.sort, q.nation, q.waits, q.instead, q.signedOn, q.worth, q.metal, q.usual), a.text(q.name), a.text(q.base), a.text(q.vehicle), a.text(q.look), a.text(q.line), a.text(q.sketch), words(q.needs);
+            a.text(q.tank.hull), a.text(q.tank.gun), a.text(q.tank.engine), all(q.tank.front, q.tank.purpose, q.tank.gear, q.tank.men, q.tank.radio);
+            all(q.is.kg, q.is.front, q.is.side, q.is.road, q.is.cross, q.is.hp, q.is.crew, q.is.calibre, q.is.pierce[0], q.is.pierce[1], q.is.pierce[2], q.is.shots, q.is.hit, q.is.soft, q.is.load, q.is.stands, q.is.litres, q.is.price, q.is.steel, q.is.hours, q.is.days, q.is.risk, q.is.from, q.is.turret);
+            a.text(q.plane.frame), a.text(q.plane.engine), a.text(q.plane.arms), all(q.plane.bombs, q.plane.duty, q.plane.tanks, q.plane.armour);
+            auto& f = q.flies;
+            all(f.kg, f.speed, f.climb, f.reach, f.bombs, f.punch, f.hp, f.engines, f.crew, f.load, f.turns, f.armour, f.losses, f.price, f.steel, f.aluminium, f.hours, f.days, f.risk, f.from);
+            all(q.range, q.minutes, q.noise, q.shell, q.velocity, q.smoke, q.met, q.there, q.lost, q.failed, q.theirs), a.text(q.where);
+        });
+        a.list(arms, [&](Drawing& q) {
+            if (q.sort != Drawing::Ship) return;
+            auto& f = q.floats;
+            a.text(q.ship.gun), all(q.ship.kind, q.ship.turrets, q.ship.flak, q.ship.asw, q.ship.reach, q.ship.tubes, q.ship.planes, q.ship.belt, q.ship.knots);
+            all(f.kind, f.tons, f.length, f.beam, f.draught, f.knots, f.cruise, f.range, f.belt, f.deck, f.guns, f.calibre, f.reach, f.second, f.secondCalibre, f.flak, f.tubes, f.torpedoes, f.mines, f.asw, f.men, f.planes, f.shaft, f.steel, f.price, f.hours, f.slip, f.days);
+        });
+        a.list(docks, [&](Docks& q) {
+            all(q.nation, q.repairs, q.floor), a.list(q.broke, [&](std::string& s) { a.text(s); });
+            a.list(q.keels, [&](Keel& k) { all(k.state, k.size, k.kind, k.stopped, k.first, k.own, k.ship, k.yard, k.laid, k.cost, k.tons, k.given, k.work, k.slip, k.need); });
+        });
+        int32_t classes = sea ? classes_ ? classes_ : int32_t(sea.book->classes.size()) : 0, had = classes;
+        a.number(had);
+        // How much of its shop each of them has, by country; and where the programmes of the files ended when this was written.
+        int32_t tables = lab ? lab.data->tables ? lab.data->tables : int32_t(lab.data->programmes.size()) : 0, were = tables;
+        a.number(were);
+        std::vector<std::pair<uint8_t, std::vector<int32_t>>> mix;
+        if constexpr (!A::reading) for (Country* k : [&] { std::vector<Country*> v{&home}; for (auto& l : lands) v.push_back(&l); return v; }()) if (*k) { mix.push_back({k->nation, {}}); const auto& d = *k->files->data; for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].own) mix.back().second.push_back(k->economy.policy.mix[i]); }
+        a.list(mix, [&](std::pair<uint8_t, std::vector<int32_t>>& m) { a.number(m.first), a.list(m.second, [&](int32_t& v) { a.number(v); }); });
+        if constexpr (A::reading) if (a.ok) {
+            for (auto& q : arms) a.ok = a.ok && q.sort <= Drawing::Ship && q.nation && size_t(q.nation) < nations.size() && !q.name.empty() && q.is.price >= 0 && q.is.steel >= 0;
+            for (auto& q : docks) { a.ok = a.ok && sea && drafting && q.nation < kNations; for (auto& k : q.keels) a.ok = a.ok && k.ship >= 0 && size_t(k.ship) < sea.ships.size() && k.yard >= 0 && size_t(k.yard) < drafting->yards.size() && k.state <= Keel::Afloat && k.size < 3 && k.need > 0; }
+            if (a.ok) {
+                if (sea && had != classes) for (auto& s : sea.ships) if (s.type >= had) s.type = int16_t(s.type + classes - had);
+                lab.renumber(were, tables - were), learn(), mendFast();
+                for (auto& m : mix) if (Country* k = books(m.first)) a.ok = a.ok && k->economy.armed(m.second);
+            }
+        }
+    }
+    if constexpr (A::reading) if (a.ok) {
+        a.ok = !lab || lab.sound();                             // nothing may name a programme, a model or a class that is not there
+        if (sea) for (auto& s : sea.ships) a.ok = a.ok && size_t(s.type) < sea.book->classes.size() && (drafts || !classes_);
+        if (!drafts) for (Country* k : [&] { std::vector<Country*> v{&home}; for (auto& l : lands) v.push_back(&l); return v; }()) if (*k) for (auto& w : k->economy.works()) a.ok = a.ok && (w.kind != nation::Work::Pieces || size_t(w.what) < k->files->data->designs.size());
     }
     // Field depots in the desert, depots.cpp: only if there are any. It begins with a 26.
     bool stocked_ = !dumps.empty() || !warned.empty();

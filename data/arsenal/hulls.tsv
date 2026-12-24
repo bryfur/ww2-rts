@@ -1,0 +1,37 @@
+# What a tank of one's own can be built on. nation: as in data/research/countries.tsv. vehicle: the row of data/oob/vehicles.tsv it stands for and takes the place of in the battle; design: the model of the economy whose place it takes with the troops.
+# gun, purpose: as it is built (breakthrough, infantry, pursuit). needs: a programme of data/research that must be finished; from: a month before which there is none. tonnes, front, side (mm), road, cross (km/h), crew: as that vehicle has them, so that an unchanged drawing is that vehicle.
+# length, width, height: metres, without the gun. ring: the turret ring in the clear, mm; 0: no turret. hp: its engine; bay: the strongest that fits behind the bulkhead; gear: km/h beyond which the running gear does not go.
+# bears: tonnes the springs were made for. turret: men in it. frail: of a hundred, so many stand still after 200 km of road when it is not overloaded. litres: on 100 km of road. slope: its front lies back. price, steel: Reichsmark and kg, as in designs.tsv.
+# look, casemate: what is drawn for it, with a turret and with a gun in the hull. Rings, bays, bears and frail are from memory of the usual handbooks or ours; everything is to be checked against the article named. The Renault G 1 was never finished: its row is the drawing of 1938.
+nation	id	name	vehicle	design	gun	purpose	needs	from	tonnes	length	width	height	ring	front	side	hp	bay	gear	road	cross	bears	crew	turret	frail	litres	slope	price	steel	look	casemate	source	confidence
+DE	pz1	Panzer I	Panzer I	pz1	mg	pursuit	light		5.4	4.02	2.06	1.72	910	13	13	100	110	50	37	18	6.8	2	1	9	100	0	38000	8800	Panzer I	self-propelled 47 mm	enwiki: Panzer I	low
+DE	pz2	Panzer II	Panzer II	pz2	kwk20	pursuit	light		8.9	4.81	2.28	2.02	1120	15	14	140	150	50	40	19	11.0	3	1	9	130	0	52640	14500	Panzer II	self-propelled 47 mm	enwiki: Panzer II	low
+DE	pz38t	Panzer 38(t)	Panzer 38(t)	pz38t	kwk37	pursuit		1939-05	9.7	4.61	2.14	2.26	1265	28	15	125	160	48	42	15	12.0	4	2	6	95	0	62000	16500	Panzer 38(t)	self-propelled 47 mm	enwiki: Panzer 38(t)	low
+DE	pz3	Panzer III	Panzer III	pz3	kwk37	breakthrough	medium		19.5	5.41	2.92	2.44	1520	30	30	300	320	55	40	20	24.0	5	3	8	182	0	96163	33500	Panzer III	assault gun	enwiki: Panzer III	low
+DE	pz4	Panzer IV	Panzer IV	pz4	kwk75	infantry	medium		20.0	5.92	2.84	2.68	1600	30	15	300	320	50	40	18	25.0	5	3	8	235	0	103462	39000	Panzer IV	assault gun	enwiki: Panzer IV	low
+DE	panther	Panther	Panzer IV	panther	kwk75p	breakthrough	sloped		44.8	6.87	3.27	2.99	1650	110	45	700	720	55	46	24	45.0	5	3	17	350	1	130000	70000	Panzer IV	assault gun	enwiki: Panther tank	low
+DE	tiger	Tiger	Panzer IV	tiger	kwk88	breakthrough	heavy		57.0	6.32	3.56	3.0	1850	100	80	700	720	45	45	20	58.0	5	3	18	535	0	300000	88000	Panzer IV	assault gun	enwiki: Tiger I	low
+FR	r35	Renault R 35	Renault R35	r35	sa18	infantry	light		10.6	4.02	1.87	2.13	1020	43	40	82	90	24	20	11	11.5	2	1	9	212	0	60000	17000	Renault R35	Renault R35	enwiki: Renault R35	low
+FR	h39	Hotchkiss H 39	Hotchkiss H39	r35	sa18	infantry	light		12.1	4.22	1.95	2.15	1020	40	38	120	130	40	36	16	13.0	2	1	8	160	0	64000	19000	Hotchkiss H39	Hotchkiss H39	enwiki: Hotchkiss H35	low
+FR	s35	Somua S 35	Somua S35	s35	sa35	pursuit	medium		19.5	5.38	2.12	2.62	1130	47	40	190	240	48	40	32	21.5	3	1	8	220	1	110000	31000	Somua S35	Somua S35	enwiki: SOMUA S35	low
+FR	b1	Char B 1	Char B1 bis	b1	b1guns	breakthrough	infantry		28.0	6.37	2.46	2.79	1130	60	58	300	320	32	28	21	32.0	4	1	13	280	0	200000	52000	Char B1 bis	Char B1 bis	enwiki: Char B1	low
+FR	g1	Renault G 1	Somua S35	s35	sa75l	breakthrough	medium	1941-03	32.0	5.6	2.9	2.7	1880	60	60	350	380	44	40	24	35.0	5	3	14	300	1	190000	56000	Somua S35	Char B1 bis	enwiki: Char G1	low
+GB	mk6	Light Tank Mark VI	light tank Mk VI	mk6	mg	pursuit	light		4.9	3.96	2.08	2.26	1000	14	11	88	95	60	56	40	5.8	3	2	9	85	0	42000	9000	light tank Mk VI	light tank Mk VI	enwiki: Light Tank Mk VI	low
+GB	cruiser	Cruiser Mark IV	cruiser tank	cruiser	pdr2	pursuit	medium		14.2	6.02	2.54	2.59	1370	22	14	340	350	55	45	22	16.0	4	3	14	210	0	105000	30000	cruiser tank	cruiser tank	enwiki: Cruiser Mk IV	low
+GB	matilda	Matilda II	Matilda II	matilda	pdr2	infantry	infantry		25.0	5.61	2.59	2.52	1370	78	68	190	210	28	24	14	28.0	4	3	9	230	0	140000	40000	Matilda II	Matilda II	enwiki: Matilda II	low
+GB	valentine	Valentine	Matilda II	matilda	pdr2	infantry	infantry	1940-05	16.0	5.41	2.63	2.27	1460	65	60	135	170	28	24	14	18.5	3	2	5	190	0	120000	33000	Matilda II	Matilda II	enwiki: Valentine tank	low
+GB	crusader	Crusader	cruiser tank	cruiser	pdr2	pursuit	medium	1941-01	19.0	5.97	2.64	2.24	1400	40	24	340	360	50	43	24	20.5	5	3	17	230	0	112000	31000	cruiser tank	cruiser tank	enwiki: Crusader tank	low
+GB	churchill	Churchill	Matilda II	churchill	pdr6	infantry	heavy		39.0	7.44	3.25	2.49	1378	102	76	350	370	28	25	13	42.0	5	3	12	340	0	170000	58000	Matilda II	Matilda II	enwiki: Churchill tank	low
+GB	cromwell	Cromwell	cruiser tank	cromwell	qf75	pursuit	mass	1943-06	28.0	6.35	2.91	2.49	1524	76	32	600	620	64	61	30	30.0	5	3	7	260	0	140000	44000	cruiser tank	cruiser tank	enwiki: Cromwell tank	low
+SU	t26	T-26	T-26	t26	k45	infantry	light		9.6	4.65	2.44	2.24	1180	15	15	90	100	34	31	16	11.0	3	2	9	170	0	48000	14500	T-26	T-26	enwiki: T-26	low
+SU	bt7	BT-7	BT-7	bt7	k45	pursuit	medium		13.9	5.66	2.29	2.42	1200	20	13	450	510	72	52	30	15.0	3	2	10	190	0	70000	20500	BT-7	BT-7	enwiki: BT-7	low
+SU	t28	T-28	T-28	t28	kt76	breakthrough	medium		25.4	7.44	2.87	2.82	1620	30	20	500	510	42	37	20	29.0	6	3	15	295	0	145000	41000	T-28	T-28	enwiki: T-28	low
+SU	t34	T-34	T-34	t34	f34	breakthrough	sloped		26.5	5.92	3.0	2.41	1420	70	45	500	520	55	53	30	31.0	4	2	12	190	1	100000	39000	T-34	T-34	enwiki: T-34	low
+SU	t34w	T-34, wide ring	T-34	t34	d85	breakthrough	mass	1943-06	32.0	5.92	3.0	2.41	1600	70	45	500	520	55	53	30	31.0	4	2	12	190	1	100000	39000	T-34	T-34	enwiki: T-34	low
+SU	kv1	KV-1	KV-1	kv1	f34	breakthrough	heavy		45.0	6.75	3.32	2.71	1535	80	75	600	620	42	35	15	46.0	5	3	20	360	0	170000	68000	KV-1	KV-1	enwiki: Kliment Voroshilov tank	low
+SU	t60	T-60	T-26	t60	tnsh	infantry	light	1941-08	5.8	4.1	2.3	1.74	980	35	15	70	145	46	42	20	8.5	2	1	8	100	1	26000	8300	T-38	T-26	enwiki: T-60 tank	low
+IT	l3	L 3	L3 tankette	l3	mg	infantry	light		3.2	3.17	1.4	1.29	0	14	8	43	45	44	42	20	4.0	2	0	8	60	0	21000	3600	L3 tankette	L3 tankette	enwiki: L3/35	low
+IT	m13	M 13/40	M13/40	m13	m4732	breakthrough	medium		14.0	4.91	2.28	2.37	1270	30	25	125	190	38	32	14	15.0	4	2	14	150	0	125000	17000	M13/40	M13/40	enwiki: Fiat M13/40	low
+IT	p40	P 26/40	M13/40	m13	m7534	breakthrough	medium	1943-06	26.0	5.8	2.8	2.5	1650	60	45	330	420	42	40	22	28.0	4	2	16	250	1	240000	42000	M13/40	M13/40	enwiki: Carro Armato P 40	low
+ES	t26es	T-26	T-26	t26es	k45es	infantry	light		9.6	4.65	2.44	2.24	1180	15	15	90	100	34	31	16	11.0	3	2	12	170	0	48000	14500	T-26	T-26	enwiki: T-26	low
+ES	verdeja	Verdeja	T-26	t26es	k45es	pursuit	light	1939-08	6.5	4.5	2.15	1.68	1180	25	15	85	125	46	44	22	8.0	3	2	14	140	1	60000	11000	T-26	T-26	enwiki: Verdeja	low

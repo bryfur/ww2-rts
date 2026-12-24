@@ -574,26 +574,47 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
     const bool war = s.war(nation);
     std::vector<uint8_t> taken(fleets.size());
     for (size_t i = 0; i < fleets.size(); ++i) taken[i] = fleets[i].nation != nation || fleets[i].order.what != Charge::None;
-    auto best = [&](const Waters& w, Charge c, bool boats) {    // the fleet with most ships for it within reach, that has no order yet; boats: submarines alone
+    // A sea behind narrows (basins.tsv) is for those who have their harbour in it, as for the staffs: nobody is told to send the Home Fleet into the Baltic.
+    auto shutOut = [&](int fleet, const Waters& w) {
+        const int there = book->basin(w.middle());
+        if (there < 0 || !book->basins[size_t(there)].closed) return false;
+        for (auto& q : squadrons) if (q.fleet == fleet && !q.ships.empty() && q.station < 0 && q.home >= 0 && book->basin(book->ports[size_t(q.home)].at) == there) return false;
+        return true;
+    };
+    auto best = [&](const Waters& w, Charge c, bool boats) {    // the fleet with most ships for it within reach, that has no order yet; boats: a fleet of submarines, for the order goes to all it has
         int found = -1;
         double most = 0;
-        for (size_t i = 0; i < fleets.size(); ++i) if (!taken[i]) {
-            double v = 0, whole = 0;
+        for (size_t i = 0; i < fleets.size(); ++i) if (!taken[i] && !shutOut(int(i), w)) {
+            double v = 0, whole = 0, under = 0;
             for (auto& q : squadrons) if (q.fleet == int(i) && !q.ships.empty() && q.station < 0 && q.home >= 0) {
-                whole += fit(q);
-                if (!suits(q, c) || (boats && q.kind != Kind::Submarine) || (c == Charge::Convoys && q.kind <= Kind::Cruiser)) continue;          // convoys are for the small ones: whose fleet is mostly that comes first
-                if (const double d = std::max(0.0, w.off(book->ports[size_t(q.home)].at) - w.reach) / 1852; d < 600) v += double(fit(q)) / (1 + d / 120);
+                whole += fit(q), under += q.kind == Kind::Submarine ? fit(q) : 0;
+                if (!suits(q, c) || (boats && q.kind != Kind::Submarine) || (c == Charge::Convoys && q.kind <= Kind::Cruiser)) continue;          // convoys are for the small ones: whose fleet is mostly that comes first; mines are laid in one night, as near as the staffs would go for it
+                if (const double d = std::max(0.0, w.off(book->ports[size_t(q.home)].at) - w.reach) / 1852; d < (c == Charge::Lay && q.kind != Kind::Submarine ? 340 : 600)) v += double(fit(q)) / (1 + d / 120);
             }
+            if (boats && under < whole / 2) continue;
             v *= v > 0 ? 0.3 + v / whole : 0;
             if (v > most) most = v, found = int(i);
         }
         return most >= 1.5 ? found : -1;
     };
+    // The enemy's own coast is his: mines, aircraft and small craft close it to surface ships, unless next to nothing of his is in that sea. There nobody hunts his submarines, and the blockade is kept farther out, as in
+    // both wars. His coast is where a great harbour of his is within 450 km, and the nearest of ours and our friends a third farther off than that [ours].
+    std::vector<Point> havens;
+    for (auto& p : book->ports) if (!p.station && p.size >= 3 && s.allied(nation, holder(s, p))) havens.push_back(p.at);
+    auto coast = [&](const Waters& w) {
+        if (!war || nation >= shared_.size()) return false;
+        const int b = book->basin(w.middle());
+        if (b >= 0 && size_t(b) < shared_[nation].mine.size() && nation < needs_.size() && size_t(b) < needs_[nation].size() && shared_[nation].mine[size_t(b)] > 8.0 * needs_[nation][size_t(b)]) return false;
+        double his = 450000, mine = 1e18;
+        for (Point p : shared_[nation].theirs) his = std::min(his, apart(p, w.middle()));
+        for (Point p : havens) mine = std::min(mine, apart(p, w.middle()));
+        return his < 450000 && mine > his * 1.33;
+    };
     for (const Waters& w : book->seas) {
         Advice a;
         a.order.where = w;
         int heavy = 0;                                          // counted by what they carry: a tanker is worth four colliers
-        const int ours_ = trade(w, nation, false, s, &heavy);
+        const int ours_ = trade(w, nation, false, s, &heavy), b = book->basin(w.middle());
         int guards = 0;
         for (auto& q : squadrons) if (s.allied(nation, q.nation) && q.sea() && (q.task.order == Order::Escort || q.task.order == Order::Hunt || q.task.order == Order::Patrol) && q.kind != Kind::Submarine && w.has(along(q, q.gone))) guards += fit(q);
         for (auto& f : fleets) if (s.allied(nation, f.nation) && f.order.what != Charge::None && f.order.where && w.has(f.order.where.middle())) guards += 100;
@@ -602,7 +623,7 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
         a.ships = ours_, a.guards = guards;
         auto offer = [&](Charge c, double value, bool boats = false) { a.order.what = c, a.fleet = best(w, c, boats); if (a.fleet >= 0 && value > 8) all.push_back({value, a}); };
         if (guards < 100) {
-            if (a.boats) offer(Charge::Hunters, 10 + 9 * std::min(a.boats, 5) + heavy / 60.0 - guards);
+            if (a.boats && !coast(w)) offer(Charge::Hunters, 10 + 9 * std::min(a.boats, 5) + heavy / 60.0 - guards);
             else if (heavy > 80) offer(Charge::Convoys, heavy / 25.0 - guards * 1.5);
             if (a.fields && ours_ > 40) offer(Charge::Sweep, 12 + 6 * std::min(a.fields, 4) + ours_ / 100.0);
         }
@@ -610,9 +631,8 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
         const int theirs = trade(w, nation, true, s);
         a.ships = theirs;
         // The stronger one in that sea closes it; the weaker one sinks what he can with submarines, and lays mines with what is fast. Nobody is told to send his few great ships off the other's coast.
-        const int b = book->basin(w.middle());
         const bool stronger = b >= 0 && nation < shared_.size() && size_t(b) < shared_[nation].mine.size() && !needs_.empty() && shared_[nation].mine[size_t(b)] > needs_[nation][size_t(b)];
-        if (guards < 100 && theirs > 60) { if (stronger) offer(Charge::Blockade, theirs / 22.0); else offer(Charge::Raid, theirs / 22.0, true), offer(Charge::Lay, theirs / 30.0); }
+        if (guards < 100 && theirs > 60) { if (stronger && !coast(w)) offer(Charge::Blockade, theirs / 22.0); else if (!stronger) offer(Charge::Raid, theirs / 22.0, true), offer(Charge::Lay, theirs / 30.0); }
     }
     std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.first > b.first; });
     std::vector<Advice> out;

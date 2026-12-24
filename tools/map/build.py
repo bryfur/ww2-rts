@@ -87,16 +87,18 @@ def sources(src, kind, step, box):
 SAME = ["XSCALE=1", "YSCALE=1"]
 
 
-def warp(files, box, n, how, typ, nodata):
+def warp(files, box, n, how, typ, nodata, overview="AUTO"):
     if not files:
         return None
     # The projection exact, and the filter's width fixed: GDAL would choose both from each block's own window, and
     # neighbouring blocks would disagree along their edge.
     ds = gdal.Warp("", files, format="MEM", dstSRS=WKT, outputBounds=box, width=n, height=n, resampleAlg=how, outputType=typ,
-                   dstNodata=nodata, multithread=False, errorThreshold=0, warpOptions=SAME)
+                   dstNodata=nodata, multithread=False, errorThreshold=0, warpOptions=SAME, overviewLevel=overview)
     return ds.ReadAsArray()[::-1].copy()          # row 0 is the south edge
 
 
+THEN = 1939                              # the year of the land use the map is taken back to; chart.py has another
+CLEARED = ([8, 14], [30, 85])            # by longitude: how much of the loose trees on ploughland is later growth, per cent
 HIST = 8                                 # the grids of land-use history are this many times coarser than the cover
 
 
@@ -132,7 +134,7 @@ def history(a, c, box, tally):
     r = (box[2] - box[0]) / n
     R = r * HIST
     h = a.src + "/history/"
-    then, now = (warp([h + f"hilda{y}.tif"], box, m, "near", gdal.GDT_Byte, 99) // 10 for y in (1939, 2019))
+    then, now = (warp([h + f"hilda{y}.tif"], box, m, "near", gdal.GDT_Byte, 99) // 10 for y in (THEN, 2019))
     for g in (then, now):
         g[(g == 7) | (g == 9)] = 0
     built = warp([h + "GHS_BUILT_S_E1975_GLOBE_R2023A_54009_100_V1_0.tif"], box, m, "bilinear", gdal.GDT_Float32, -1)
@@ -155,14 +157,14 @@ def history(a, c, box, tally):
     for x, y in villages[(villages[:, 0] > box[0]) & (villages[:, 0] < box[2]) & (villages[:, 1] > box[1]) & (villages[:, 1] < box[3])]:
         w, d = window(x, y, 260)
         core[w] |= d < 260
-    peat = warp([a.hist + "/peat.tif"], box, m, "near", gdal.GDT_Byte, 255) == 1
+    peat = warp([a.hist + "/peat.tif"], box, m, "near", gdal.GDT_Byte, 255) == 1 if os.path.exists(a.hist + "/peat.tif") else np.zeros((m, m), bool)
     east = Transformer.from_crs(PROJ, 4326, always_xy=True).transform(*np.meshgrid(X[::8], Y[::8]))
     east = np.repeat(np.repeat((east[0] > 21) & (east[1] > 49.5) & (east[1] < 61), 8, 0), 8, 1)[:m, :m]
     peat = np.where(peat, np.where(east, 2, 1), 0).astype(np.uint8)
     # Loose trees and rough grass on what was ploughland: mostly later growth in the east, where strips were given up after
     # the war; in the west, copses and hedges are old. Our estimate: 85 % east of 14 E, 30 % west of 8 E.
     lon = Transformer.from_crs(PROJ, 4326, always_xy=True).transform(*np.meshgrid(X[::8], Y[::8]))[0]
-    cleared = np.repeat(np.repeat(np.interp(lon, [8, 14], [30, 85]), 8, 0), 8, 1)[:m, :m].astype(np.uint8)
+    cleared = np.repeat(np.repeat(np.interp(lon, *CLEARED), 8, 0), 8, 1)[:m, :m].astype(np.uint8)
     keep = np.zeros((m, m), np.uint8)
     for l in open(HERE + "/../../data/map/keep_woods.tsv"):
         if l[0] in "#l":

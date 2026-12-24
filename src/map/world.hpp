@@ -95,7 +95,7 @@ struct Plot {
 };
 
 struct Country { uint8_t id, r, g, b; float x, y, reach; std::string name; };
-struct Place { float x, y; uint32_t people; uint8_t rank, capital, owner; std::string name; uint32_t row = 0; };      // row: its number in europe.vec; owner: on 1 September 1939
+struct Place { float x, y; uint32_t people; uint8_t rank, capital, owner; std::string name; uint32_t row = 0; std::string now; };      // row: its number in europe.vec; owner: on 1 September 1939; now: its name of today where that is another, on further charts
 
 // Fortifications of 1939 (data/map/forts.tsv, read from forts.tsv next to europe.vec).
 struct Fort {
@@ -296,6 +296,7 @@ public:
         const int up = std::max(0, level - kRenewed), l = level - up;
         return renewed_[(((size_t(1) << 2 * l) - 1) / 3) + (size_t(y >> up) << l) + (x >> up)].load(std::memory_order_acquire);
     }
+    int linesOf = 1339;                         // a further chart shows its borders, rivers and railways as they were on this day (1339: 1 September 1939): set it before open()
     int day() const { return day_; }
     float built(const Fort& f) const { return share(f.from, f.to); }        // 0 to 1: times `strength`
     bool stands(uint8_t quarter) const { return !quarter || quarter <= quarter_; }       // of Line::opened
@@ -328,6 +329,9 @@ private:
     };
     struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank, one = 0, other = 0; };     // one, other: of a border, the areas it parts
     const Entry* find(int level, int64_t x, int64_t y) const;
+    const Entry* coarser(int level, int64_t x, int64_t y) const;
+    void finer(const Entry* e, int level, int64_t x, int64_t y, Leaf& out) const;
+    bool mixed_ = false;                                        // the terrain is finer in some blocks than in others: a further chart's
     const Entry* above(int64_t x, int64_t y) const;             // a finest tile that is stored one level coarser only: that one
     void decode(const Entry* e, Leaf& out) const;
     std::shared_ptr<const Leaf> leafAt(int64_t x, int64_t y) const;
@@ -427,6 +431,7 @@ private:
     mutable std::condition_variable netCame_;
     mutable std::unordered_map<uint64_t, std::pair<std::shared_ptr<const Chunk>, std::list<uint64_t>::iterator>> netCache_;
     std::vector<Line> rails_;
+    bool openChart(const std::string& vectors, std::string& error);         // a further chart of the world, all from its own files and data/world
     void openSouth(const std::string& dir);     // the land between 20 and 34 N: whose it is, by the globe's table; borders, railways, roads, ports and airfields by data/world
     void southTowns();                          // before the places are sorted
     std::vector<uint8_t> southern_;             // countries that hold land there
@@ -448,6 +453,12 @@ private:
     Detail detail_[3] = {{8, 0, {}}, {5, 150, {}}, {2, 1500, {}}};
 };
 
+// The planes the land is drawn on: each the same square of 8,192 km, Lambert's equal-area projection centred there, `east` metres added to x so that all of its land lies in the square.
+struct Chart { const char* name; double lat, lon, east; };
+inline constexpr int kCharts = 2;
+extern const Chart charts[kCharts];                             // [0] Europe
+int chart();                                                    // the row that is open. One at a time so far
+bool useChart(const std::string& name);                         // before anything is projected or opened; false: no such chart
 // Longitude and latitude (degrees) to map metres and back.
 void project(double lon, double lat, double& x, double& y);
 void unproject(double x, double y, double& lon, double& lat);

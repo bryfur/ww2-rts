@@ -1365,9 +1365,10 @@ template <class F> void walk(Policy& p, const Data& d, F&& f) {
     f("urgent", p.urgent, 0, (1 << kProgrammes) - 1);
     static const char* const abroad[kAbroad] = {"food", "fibres", "ore", "oil", "metals", "rubber", "rest", "arms"};
     for (int i = 0; i < kAbroad; ++i) f(std::string("abroad.") + abroad[i], p.abroad[i], 0, kMost);
-    for (size_t i = 0; i < d.routes.size() && i < size_t(kRoutes); ++i) if (d.routes[i].dial) f("route." + d.routes[i].id, p.route[i], 0, 3000);
+    for (size_t i = 0; i < d.routes.size() && i < size_t(kRoutes); ++i) if (d.routes[i].dial && !d.routes[i].late) f("route." + d.routes[i].id, p.route[i], 0, 3000);
     f("freeexport", p.dollars, 0, 1000);
     f("term", p.term, 6, 36), f("courses", p.courses, 0, 100000), f("cadets", p.cadets, 0, 6000), f("spares", p.spares, 0, 300), f("week", p.week, 36, 66), f("money", p.money, 200, 1500);
+    for (size_t i = 0; i < d.routes.size() && i < size_t(kRoutes); ++i) if (d.routes[i].dial && d.routes[i].late) f("route." + d.routes[i].id, p.route[i], 0, 3000);
     for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].own) f("mix." + d.designs[i].id, p.mix[i], 0, kMost * 10);      // last of all: a dial is known by its place
 }
 }  // namespace

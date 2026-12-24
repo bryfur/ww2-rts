@@ -237,6 +237,9 @@ public:
                 for (int tries = 0; tries < 300 && (g.loading || tries < 3); ++tries) run(1 / 60.0);
                 for (auto& t : g.things) n += t.name.rfind(a.at(0), 0) == 0 && std::hypot(t.x - at_[0], t.y - at_[1]) < std::atof(a.at(2).c_str());
                 printf("%s there: %d %s%s\n", n >= std::atoi(a.at(1).c_str()) ? "ok     " : "NOBODY ", n, a[0].c_str(), g.paused ? ", the clock stands" : ""), good_ &= n >= std::atoi(a.at(1).c_str());
+            } else if (what == "letter") {                      // letter ID: somebody's letter (data/countries/<ID>/letters.txt) lies on his desk now, whether its reasons hold or not
+                const int m = g.war && g.war->cabinets ? g.war->cabinets.data->letter(a.at(0)) : -1;
+                if (m >= 0) g.war->cabinets.states.lay(m), run(0.2); else printf("MISSING letter %s\n", a.at(0).c_str()), good_ = false;
             } else if (what == "shot") shot(a.at(0));
             else if (what == "sky") sky(a.empty() ? "" : a[0]), run(0.1);
             else if (what == "models") {                        // all in the picture is as fine as it should be; `models loose` only says it

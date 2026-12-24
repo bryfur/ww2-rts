@@ -319,6 +319,7 @@ std::string States::said(const Fact& f, int p, bool no) const {
     case Fact::Army: return upper(who(f.a)) + (f.a == p ? " could have " : " could have ") + (no ? "fewer than " : "") + std::to_string(f.b) + " divisions in the field within a month";
     case Fact::Wary: return upper(who(f.a)) + (no ? (f.a == p ? " do not mistrust " : " does not mistrust ") : (f.a == p ? " mistrust " : " mistrusts ")) + (f.b % 64 == p ? "us" : the(f.b % 64));
     case Fact::Stands: return upper(who(f.a)) + (no ? (f.a == p ? " are not at the border of " : " is not at the border of ") : (f.a == p ? " stand at the border of " : " stands at the border of ")) + (f.b == p ? "ours" : the(f.b));
+    case Fact::Since: return std::to_string(f.b) + " months after this" + (no ? " at the most: " : ": ") + told(data->acts[size_t(f.a)].text);
     case Fact::Said: return (no ? "Not answered so: " : "Answered so: ") + low(data->matters[size_t(f.a)].topic);
     }
     return t;

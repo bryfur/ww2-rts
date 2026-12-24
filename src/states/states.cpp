@@ -122,6 +122,7 @@ bool States::holds(const Fact& f, const View& v) const {
     case Fact::Army: return side().day30 >= f.b * 10;
     case Fact::Wary: return alarm_[f.a][f.b % 64] >= f.b / 64 * 10;
     case Fact::Stands: return v.stands[f.b] & bit(f.a);
+    case Fact::Since: { const int d = done_[size_t(f.a)]; return d >= 0 && v.day - d >= 30 * f.b; }
     case Fact::Said: return f.b ? answered(f.a) + 1 == f.b : answered(f.a) >= 0;
     }
     return false;
@@ -830,6 +831,8 @@ void States::effect(const Effect& e, int by) {
     case E::Gold: act(What::Order, by, -1, -1, e.value, "gold"); break;
     case E::Strength: act(What::Order, by, -1, -1, e.value, "strength"); break;
     case E::Troops: act(What::Order, by, -1, -1, e.value, "troops:" + e.key); break;
+    case E::Dig: act(What::Order, by, -1, -1, e.value, "dig:" + e.key); break;
+    case E::Raise: act(What::Order, by, -1, -1, 1, "raise:" + e.key); break;
     case E::Again: if (const int m = data->letter(e.key); m >= 0 && settled_[size_t(m)] && settled_[size_t(m)] != kLeft) settled_[size_t(m)] |= kAgain; break;
     case E::Wait: case E::Instead: case E::kKinds: break;
     }
@@ -874,12 +877,13 @@ void States::matters() {
     int best = -1;
     if (since >= 14) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; !m.letter && m.power == player && m.from + 91 > begins_ && !settled_[i] && today >= m.from - (since >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_) && askable(int(i)))
         if (best < 0 || m.from < data->matters[size_t(best)].from) best = int(i);
-    // Whoever is courted has letters between the questions of his own cabinet: one paper at a time, the next after eight to sixteen days, in a great week after two, and of the letters the one that presses most.
+    // Whoever is courted has letters between the questions of his own cabinet: one paper at a time, the next after eight to sixteen days or as its file says, in a great week after two, and of the letters the one that presses most.
     int letter = -1, presses = 0;
+    const auto& post = data->post[player];
     if (since >= kHurry) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && m.power == player && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && holds(m.needs, last_) && askable(int(i))) {
         int w = m.weight + int(roll(player, 931 + int(i), lastAsked_) % 10);
         for (auto& [when, points] : m.more) if (holds(when, last_)) w += points;
-        if ((since >= 8 + luck % 9 || w >= kHurries) && (letter < 0 || w > presses)) letter = int(i), presses = w;
+        if ((since >= post.least + luck % (post.most - post.least + 1) || w >= kHurries) && (letter < 0 || w > presses)) letter = int(i), presses = w;
     }
     if (letter >= 0 && (best < 0 || presses >= kPresses || luck < 60)) best = letter;
     if (best < 0) return;

@@ -48,7 +48,7 @@ int Campaign::reckons(uint8_t by, uint8_t of, int days) const {
     const auto& v = cabinets.states.view();
     const int p = cabinets.power[by], q = cabinets.power[of], month = std::max(1, v.side[q].day30 > 0 ? int(v.side[q].day30) : fields(of, 30)), there = days >= 30 ? month : std::min(fields(of, days), month);
     if (by == of || friends(by, of)) return there / 10;
-    const int told = v.seen[p][q] ? v.seen[p][q] : month * cabinets.data->powers[size_t(p)].sees / 1000;
+    const int told = v.seen[p][q] ? v.seen[p][q] : month * cabinets.data->powers[size_t(p)].sees / 100;
     const int n = int(int64_t(there) * told / month);
     return n < 120 ? n / 10 : (n + 25) / 50 * 5;
 }

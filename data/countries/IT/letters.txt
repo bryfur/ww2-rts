@@ -67,11 +67,11 @@ writer General Valle, Air Ministry
 title Eight firms and one fighter
 place 9.05 45.60 Lonate Pozzolo
 sign plane
-need !from:1936-08-01
+need from:1936-02-10, !from:1936-08-01
 weight 57
 text Our fighter is a biplane, and there is nothing that could fly rings round it. General Valle, who has flown it himself, is afraid that the next ones will not fly rings any more. He would invite the firms to build something of metal with one wing and wheels that disappear. Eight want to take part.
 text The pilots have been asked. They want an open cockpit, to hear the engine, and to be able to turn inside a church. The engine for it is a round one of 840 horse-power, if it turns out as Fiat says.
-source memory: the competition of 1936 (Programme R) that led to the Macchi C.200, Fiat G.50 and Reggiane Re.2000, and the pilots' wish for open cockpits; the church is ours
+source WP_C200: the specification of 10 February 1936, which led to the Macchi C.200, Fiat G.50 and Reggiane Re.2000, and the pilots' wish for open cockpits; the church is ours
 answer Invite all eight
 stands
 costs All eight come. Each has a cousin in the Ministry.
@@ -94,9 +94,9 @@ place 32.57 29.94 Suez
 sign ship
 need !ethiopia, !war:GB-IT, !from:1936-07-01
 weight 59
-text Everything that the army in East Africa eats, drinks, wears and fires has gone through the Canal: half a million people, and mules. The Company counts every head at the entrance and wants to be paid in gold, in advance. It is one of the largest bills of the war, and most of it goes to London and Paris, who condemn the war at Geneva.
+text Everything that the army in East Africa eats, drinks, wears and fires has gone through the Canal: more than a quarter of a million people, and mules. The Company counts every head at the entrance, wants ten gold francs for it, and gives no credit. It is one of the largest bills of the war, and most of it goes to London and Paris, who condemn the war at Geneva.
 text The Minister wants two divisions more, so that it is over before the rains and before the Committee on oil has finished counting. They stand in Naples. They would have to pay as well.
-source memory: Suez dues and the Italian traffic of 1935 and 1936, and the hurry before the rains; IT_WP_ARBEGNOCH. What was done in Ethiopia with gas and against the people there stands in the record, and is asked of nobody here
+source HC_SUEZ: 250,000 troops southward from February to November 1935, ten gold francs a head, no credit; memory: the hurry before the rains, and the share of London and Paris; IT_WP_ARBEGNOCH. What was done in Ethiopia with gas and against the people there stands in the record, and is asked of nobody here
 answer Pay, and send no more than are there
 stands
 costs It takes until May.

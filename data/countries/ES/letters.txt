@@ -957,9 +957,9 @@ place -4.84 38.77 Almadén
 sign pit
 need !ethiopia, !from:1936-05-15
 weight 58
-text Of all the mercury in the world a good half comes from Almadén, and nearly all the rest from Italy. The two have shared the market and the price since 1928, like brothers. Now the League has forbidden us to buy from Italy, and Rome asks whether brothers count the days as well.
+text Four fifths of all the mercury in the world come from Italy and from Almadén. The two have shared the market and the price since 1928, like brothers. Now the League has forbidden us to buy from Italy, and Rome asks whether brothers count the days as well.
 text Mercury is wanted for thermometers, and for the caps of shells. London has already asked how much of it we have, and what we would like for it.
-source memory: the cartel Mercurio Europeo of 1928, and Spain's part in the sanctions from 18 November 1935; the brothers are ours
+source MINERALS36: 43 and 36 per cent of the world's mercury in fifteen years, and the cartel Mercurio Europeo of 1928, prolonged at the end of 1934; memory: Spain's part in the sanctions from 18 November 1935; the brothers are ours
 answer The League first. We sell to London
 costs Rome lowers its price. By summer both of us sell cheaply, and the thermometers of the world are full.
 gives alarm GB -5;alarm FR -2;alarm IT 6;within gold 4
@@ -1086,7 +1086,7 @@ need from:1936-04-10
 weight 61
 text In the Artillery Park of Madrid there are some fifty thousand rifles. They cannot fire. Their bolts lie two kilometres away in the Montaña barracks. It was arranged like that so that nobody could take both on one day.
 text The Colonel in the Park is for the Republic. The Colonel in the barracks is asked about it now and then, and talks about the weather. The unions have asked us, since they will not be asking either Colonel.
-source memory: the 45,000 bolts kept in the Montaña barracks, which were not given up on 18 and 19 July 1936; WP_MADRID_REP. The weather is ours
+source VSCW_MONTANA: the bolts in the Montaña barracks, there given as 60,000; memory: the 45,000 of most accounts, and that they were not given up on 18 and 19 July 1936. The two Colonels' talk is ours
 answer Bring the bolts to the rifles, in one night
 costs Eleven lorries of the Assault Guards. Next morning it is an insult to the army, and by the evening it is one in Pamplona too.
 gives within militia 7;within loyal 3;within guns 6;urge rising 12
@@ -1162,7 +1162,7 @@ weight 78
 days 7
 text Mr Alonso Mallol has had telephones listened to since March, and somebody has been counting who visits whom in Pamplona. He has a list of more than five hundred officers and others who, he believes, mean to rise. It is in alphabetical order. He would like to begin with A tomorrow morning.
 text Among them are generals who gave the President their word of honour last week. If the list is right, it is late. If it is wrong, there will be five hundred who have a reason afterwards.
-source memory: the list of some five hundred conspirators that Mallol gave to Azaña and Casares Quiroga in May or June 1936, and that nothing was done with
+source PLAZA_MALLOL: the list of more than five hundred that Mallol gave to Azaña and Casares Quiroga after May 1936, and that nothing came of it
 answer Begin tomorrow, with the generals
 costs Thirty are in the military prison by noon, and Mola is not at home. In many garrisons nobody is left who would give the order. In others they do not wait for one.
 gives within loyal 14;urge rising 14;within skill -4;will 2;alarm IT 2;alarm DE 1
@@ -1187,7 +1187,7 @@ need from:1936-05-10, !beaten:DE
 weight 53
 text In August there are Olympic Games in Berlin, and a good many people would rather not run there. Barcelona has invited them for 19 July: six thousand athletes from twenty-two countries, workers' clubs mostly, some champions, exiles from Germany and Italy, and a team of Palestinian Jews. They sleep in schools and at the Hotel Olímpico.
 text The Committee would like to have three hundred thousand pesetas, and somebody from the government on the platform. The Germans have sent their Consul to ask for the programme.
-source memory: the People's Olympiad of Barcelona, planned for 19 to 26 July 1936, and its six thousand from 22 countries. The Consul is ours
+source WP_OLIMPIADA: the People's Olympiad of Barcelona, 19 July 1936, some six thousand athletes, money from Madrid and Paris; the number of countries differs, 22 or 23. The Consul is ours
 answer The money, and the President himself
 costs In the evenings all of them march through the Ramblas and sing, each in his own language. Berlin calls our Ambassador in. Some of them will want to stay.
 gives within gold -2;within militia 5;alarm DE 4;alarm IT 3;alarm FR -3
@@ -1298,7 +1298,7 @@ need from:1936-08-01, !beaten:US
 weight 74
 text When the war began, five tankers of the Texas Company were on their way to the Republic, which had paid for some of it. Captain Rieber in Houston has told them by wireless to sail to our harbours. He would go on like that, on credit, for as long as it takes. In Washington there is no law against it, as oil is not an arm.
 text Royal Dutch would sell as well, for cash and a little cheaper. The lorries of a whole army depend on it.
-source memory: Torkild Rieber, the Texas Company, and the oil on credit from July 1936 on, some three and a half million tonnes in all; CAMPSA41
+source WP_RIEBER: Torkild Rieber and three and a half million tons on credit; CAMPSA41; memory: the tankers turned round at sea
 answer Texas, on credit
 stands
 costs The debt grows quietly, and in dollars.

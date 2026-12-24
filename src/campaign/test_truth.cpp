@@ -48,6 +48,13 @@ int main(int argc, char** argv) {
         }
         const auto& v = c.view();
         check(c.fields(me, 30) == v.side[p].day30, of + "thirty days after the order: the page and the government have " + n_(c.fields(me, 30) / 10) + " and " + n_(v.side[p].day30 / 10));
+        // What we believe of the others is of the size of what they have: a tenth of it stood on the page once.
+        for (const char* o : {"Germany", "France", "Soviet Union"}) for (size_t n = 1; n < c.nations.size(); ++n) if (c.nations[n].name == o && uint8_t(n) != me) {
+            const int is = c.fields(uint8_t(n), 30) / 10, say = c.reckons(me, uint8_t(n));
+            if (is >= 5) check(say * 2 >= is && say <= is * 2 + 5, of + "we reckon with " + n_(say) + " full divisions of " + o + ", which has " + n_(is));
+        }
+        if (const int su = [&] { for (size_t q = 0; q < c.cabinets.data->powers.size(); ++q) if (c.cabinets.data->powers[q].id == "SU") return int(q); return -1; }(); su >= 0 && std::string(who) == "France" && !std::strcmp(start, "1939-09-01"))
+            check(c.cabinets.states.tie(p, su).bond != states::Bond::Friendly, of + "Moscow, bound to Berlin by a pact, is no friend on the day on which Poland is attacked: " + c.cabinets.states.tie(p, su).why);
         check(c.fields(me, 0) <= c.fields(me, 4) && c.fields(me, 4) <= c.fields(me, 14) && c.fields(me, 14) <= c.fields(me, 30), of + "with every day more of them, and never fewer");
     }
     // A file that cannot be read ends the start, and says which and where.

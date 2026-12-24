@@ -20,7 +20,7 @@ need !from:1936-05-20, !purge
 weight 63
 text In April the General Staff plays a war against Germany and Poland on the map. Marshal Tukhachevsky is to play the Germans. He has asked for eighty divisions at the border on the first day, and to be allowed to attack before the other side has called up its reservists. That, he says, is what they would do.
 text The rules of the game say that both sides need two weeks to assemble. Marshal Yegorov would like to keep to them. Otherwise, he says, it is over before lunch on the first day, and nobody has learnt anything about the second week.
-source memory: the strategic war game of April 1936 and the quarrel about its beginning, as Isserson told it; the numbers are his, the lunch is ours
+source RMT_GAME36: the game of 19 to 25 April 1936 on the Belorussian border, and that a first blow of the enemy had not been foreseen; memory: Tukhachevsky as the Germans, his eighty divisions and the quarrel, as Isserson told it; the lunch is ours
 answer Keep to the rules
 stands
 costs Both sides assemble. The Germans lose in the third week, near Minsk.
@@ -1007,7 +1007,7 @@ weight 82
 days 5
 text On 1 September, the day on which Germany marched into Poland, the Supreme Soviet was given a new law on service in the army. Everybody is to serve, from nineteen on, or from eighteen if he has finished school, whatever his father was: a soldier for two years, a sergeant for three, a sailor for five. The territorial divisions, in which people from the farms drilled for some weeks after the harvest, are gone.
 text Marshal Voroshilov would like to call up two classes at once this autumn. The Planning Commission asks who then stands at the lathes on which he wants his guns to be made.
-source memory: the law on universal military service of 1 September 1939; the two classes at once are ours
+source WP_CONSCRSU: the law of 1 September 1939, nineteen, or eighteen with a school certificate, and five years in the navy; memory: two years for a soldier and three for a sergeant, for sources differ; the two classes at once are ours
 answer The law, and one class after the other
 stands
 costs There are barracks for one class.
@@ -1085,7 +1085,7 @@ weight 86
 days 3
 text Ambassador Grzybowski asks for raw materials for the Polish works, for medicines, and for leave to bring arms through our country that are bought in the west. Three days ago our own ambassador in Warsaw had asked why Poland did not turn to us for such things.
 text We have a pact of non-aggression with his country as well. It is valid until 1945. He mentions it, and does not look at the map on the wall.
-source memory: Grzybowski's request and Molotov's refusal of 5 September 1939, Sharonov's words in Warsaw of the 2nd; WP_PLPACT; the map is ours
+source FRUS39: Molotov evasive towards the Polish ambassador (telegram of 6 September), and that Poland hoped for raw materials and for transit by way of Murmansk; memory: the talk of 5 September and Sharonov's words in Warsaw of the 2nd; WP_PLPACT; the map is ours
 answer What is agreed is delivered. No arms, and nobody passes
 stands
 costs He thanks us for a clear answer.
@@ -1268,7 +1268,7 @@ weight 75
 days 8
 text Vilnius was Lithuania's capital in the constitution and Poland's town on the map for nineteen years. Now our troops are in it. The Minister has been asked to Moscow, and has heard that he could have the town back, and with it twenty thousand of our soldiers, in garrisons that would be a good way off from it.
 text In Kaunas people have a saying about it already, and it rhymes. He does not translate it. He asks whether the town can be had without the garrisons, or the garrisons with a day on which they leave.
-source WP_BALTIC; memory: the treaty of 10 October 1939, a fifth of the Vilnius land and garrisons of 20,000, and the rhyme "Vilnius is ours, and we are Russia's"
+source WP_BALTIC; memory: the treaty of 10 October 1939, a fifth of the Vilnius land and garrisons of 20,000, and the saying "Vilnius is ours, Lithuania is Russia's" (WP_LTPACT)
 answer The town and the garrisons, on one paper
 stands
 costs He signs at night. In Vilnius the money changes, and the queue before the bank is in three languages.
@@ -1314,11 +1314,11 @@ writer The German Naval Attaché
 title A bay that is not on the chart
 place 32.40 69.45 Zapadnaya Litsa
 sign anchor
-need pactberlin, war:DE-GB, from:1939-10-14, !beaten:DE, !war:SU-DE
+need pactberlin, war:DE-GB, from:1939-10-17, !beaten:DE, !war:SU-DE
 weight 74
 text The German navy asks for a bay in the north, for ships that supply submarines and raiders. It need not have a name. West of Murmansk there is one with rocks, a stream, and nothing else as far as anybody can see. The attaché has been there in the rain, and was satisfied.
 text If the British found out, they would call it an act of war. If they did not find out, Berlin would owe us something that it could not mention either.
-source memory: "Basis Nord" in Zapadnaya Litsa, offered in October 1939 and given up in September 1940. The rain is ours
+source WP_BASIS: Zapadnaya Litsa, offered on 17 October 1939; supply ships lay there, and no warship used it. The visit in the rain is ours
 answer Give it to him, and look the other way
 stands
 costs Three ships lie there through the winter. Their crews write home that nothing happens, and it is true.
@@ -1344,7 +1344,7 @@ weight 81
 days 8
 text Mr Saracoğlu has come for a few days, to sign that Turkey and we help each other at the Straits and in the Black Sea. London and Paris have a treaty of the same kind ready for him. On his second day Berlin's Foreign Minister arrived as well, and Mr Saracoğlu was shown the ballet.
 text He has seen Swan Lake now. He asks whether the two treaties disturb each other.
-source memory: Saracoğlu in Moscow from 25 September to 17 October 1939, and Ankara's treaty with London and Paris of the 19th; the ballet he saw is ours
+source PP_SARACOGLU39: his long stay, both drafts in his bag, the talks that rested while Ribbentrop was there, and his departure on 17 October 1939; memory: his arrival on 25 September and the treaty of 19 October; the ballet is ours
 answer They do, if the Straits stay open to those who fight Germany
 stands
 costs He says that he cannot close a door for one guest only. He goes home without a treaty, and signs the other.

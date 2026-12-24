@@ -90,11 +90,11 @@ writer The Polish Ambassador, Mr Lipski
 title Wagons that nobody has paid for
 place 18.00 54.35 The Corridor
 sign train
-need !beaten:PL, !war:DE-PL, !open:danzig, !from:1936-09-01
+need from:1936-02-07, !beaten:PL, !war:DE-PL, !open:danzig, !from:1936-09-01
 weight 58
-text Our sealed trains to East Prussia run through Polish land, and we owe Poland for it. The Reichsbank has let the bill lie for a year because there is no foreign money. Since the beginning of February Warsaw lets only every third train through. The seed potatoes for East Prussia stand at Konitz.
+text Our sealed trains to East Prussia run through Polish land, and we owe Poland for it. The Reichsbank has let the bill lie for a year because there is no foreign money. Since 7 February Warsaw lets only a few of the trains through. The seed potatoes for East Prussia stand at Konitz.
 text Ambassador Lipski is sorry about it. He says that his railwaymen would like to eat as well, and that he has also been asked in Warsaw what a treaty with Berlin is worth that does not even pay for coal.
-source memory: the debt for the transit traffic and Poland's cut of the trains from 7 February 1936; the friendship treaty is that of January 1934. The potatoes are ours
+source PP_CORRIDOR36: 2.25 million pounds owed for 1935, and the traffic cut from 7 February 1936; the friendship treaty is that of January 1934. The potatoes are ours
 answer Pay, in foreign money
 costs The Reichsbank has to say no to somebody else for it: to the works that wanted copper.
 gives gold -34;alarm PL -7;goods copper -3;alarm FR 1

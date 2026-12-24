@@ -21,7 +21,7 @@ weight 64
 more 12 !held:rhineland
 text The Army, the Navy and the Air Force each have a plan, and each plan begins with the others doing without something. Parliament wants a Minister who sits between them. He would have a room, two secretaries and no power, and would have to be somebody whom all three can bear.
 text Three names are on Mr Baldwin's list. One of them is Mr Churchill, who has written on the subject every week, and has been right, which is held against him.
-source memory: Sir Thomas Inskip, Minister for the Co-ordination of Defence from 13 March 1936, and the names spoken of before him; GIBBS on what he could and could not do
+source WP_INSKIP: 13 March 1936, and how surprised everybody was; memory: the names spoken of before him
 answer Sir Thomas Inskip, who is a lawyer
 stands
 costs He is surprised himself, and says so in the House. He reads everything he is given, and in a year he will ask what a fighter costs beside a bomber.
@@ -44,9 +44,9 @@ place -1.75 51.23 Tidworth
 sign tents
 need !from:1936-08-01
 weight 53
-text The War Office will take the horses away from eight regiments of cavalry and give them light tanks. The Colonel's own had its armoured cars seven years ago, and wept, and would not have the horses back now. He asks for the others that they be told soon, and by somebody who can ride.
+text The War Office will take the horses away from eight regiments of cavalry and give them light tanks. The Colonel's own had its armoured cars eight years ago, and wept, and would not have the horses back now. He asks for the others that they be told soon, and by somebody who can ride.
 text There are 69 light tanks for them. The mounted division has tents for four thousand horses.
-source memory: the mechanisation of the cavalry, announced in December 1935 and March 1936; the 12th Lancers in armoured cars since 1928; the number of tanks and the Colonel's advice are ours
+source WP_12L: the 12th Lancers in armoured cars since 1928; memory: that eight regiments more were named in the winter of 1935 to 1936; the number of tanks and the Colonel's advice are ours
 answer All eight, this year
 costs Eight regiments learn to drive on lorries with a stick in place of a gun. The horses are sold at Tattersalls, and some officers buy their own.
 gives drill -9;pace GB 8 for 6;dial floor.tanks 118% for 6;gold -9
@@ -96,7 +96,7 @@ need !ethiopia, !beaten:IT, !war:GB-IT
 weight 61
 text Since last August the Mediterranean Fleet has been lying at Alexandria, because Malta has twenty-four guns against aircraft and Sicily has the aircraft. The harbour is shallow and hot. Some of the ships have shells for a quarter of an hour.
 text Admiral Fisher has sailed past the Italians twice, with all lights on, and thinks that they would run. He asks whether he is here to frighten somebody or to be bombed. For either he would like more shells.
-source memory: the fleet at Alexandria from August 1935 to July 1936, Fisher's confidence, and the shortage of anti-aircraft shells; twenty-four guns and a quarter of an hour are ours in size
+source HC_MEDFLEET: the fleet from Malta to the eastern Mediterranean on 29 August 1935, and the shells that were lacking; memory: Fisher's confidence and the guns of Malta; twenty-four guns and a quarter of an hour are ours in size
 answer Stay there, and keep quiet
 stands
 costs It costs what it costs. The crews have learnt to play polo on donkeys.
@@ -1345,7 +1345,7 @@ need war:GB-DE, !losing:FR, !beaten:FR, !beaten:GB
 weight 80
 text We gave Ireland its three harbours back a year ago. The Admiralty would now like to have them again, for the destroyers that meet the convoys. From Berehaven they would reach two hundred miles farther out than from Plymouth. The First Lord says that if they are refused we should take them.
 text Sir John Maffey, who represents us in Dublin and may not call himself an ambassador, has asked. Mr de Valera received him in a dark room, for his eyes, and said that he would be thrown out within a day if he agreed. He did ask how Sir John liked the house.
-source memory: the ports given back in 1938, the Admiralty's demand and Maffey's talks with de Valera in September and October 1939; WP_IRELAND
+source WP_IRELAND: the ports given back in 1938, and that Dublin refused; memory: Maffey's talks of autumn 1939, the coastguards' wireless and the tug
 answer Take them
 costs Two battalions go ashore at Berehaven, and nobody shoots. Every Irish policeman in New York hears of it, and every Senator hears from them. Half the harbour needs dredging.
 gives alarm US 14;alarm NO 6;alarm NL 6;alarm BE 6;alarm DK 4;alarm SE 4;goods petrol 30 in 60d;goods diesel 15 in 60d;will -3
@@ -1391,11 +1391,11 @@ writer General Wavell, Cairo
 title A command with a very long name
 place 31.24 30.05 Cairo
 sign tents
-need war:GB-DE, !war:GB-IT, !beaten:IT, !beaten:GB
+need war:GB-DE, !war:GB-IT, !beaten:IT, !beaten:GB, from:1939-10-05
 weight 76
 text General Wavell has the Middle East since August: Egypt, Palestine, the Sudan, Cyprus and whatever else is on the map when he unfolds it. Beyond the wire at Mersa Matruh stand Marshal Balbo's divisions. Italy is not at war. It has not said for how long.
 text He has one armoured division with half of its tanks, and an Indian brigade. He has asked for troops, guns and lorries, in that order, and expects to get lorries. The War Office replies that everything that can march is meant for France.
-source HANCOCK for the shipping; memory: Wavell's command from 2 August 1939 and his strength that autumn. What he expects is ours
+source PLAYFAIR_1: Wavell's command from August 1939, an armoured division not fully equipped, an Indian brigade from 4 October; memory: Balbo's divisions. What he expects is ours
 answer France first
 stands
 costs He writes that he has read the letter with interest. He uses the winter to have the desert measured.

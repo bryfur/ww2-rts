@@ -96,7 +96,7 @@ need !from:1936-08-01
 weight 51
 text Two firms have built a tank of ten tonnes for the infantry. Renault's is slow, and the infantry likes it. Hotchkiss's is less slow, and goes where it likes itself on a wet field, so the infantry has sent it back. The cavalry has seen it there and asks whether it may have it.
 text Both have the same gun, from 1918. Both have one man in the turret, who aims, loads, looks out and commands. The Inspector says that he had better be a gifted man.
-source memory: the trials of the R 35 and the H 35 in 1935 and 1936 and the choice of cavalry and infantry
+source WP_H35: infantry and cavalry and their two tanks, one turret for both and one man in it; memory: the wet field
 answer Both, as asked for
 stands
 costs Two sets of spare parts, and everybody content.

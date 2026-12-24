@@ -6,7 +6,7 @@
 # wet: months of the rains, first and last, in which roads are mud and rivers are lakes. From the climate as it is
 # oil: 1: wells that could feed a power's army and fleet
 # question: of questions.tsv: when it is settled without a war, the land, or the bases on it, are in the hands of whoever asked
-# coast: 1: ships can lie off it, though the globe's picture shows no sea there
+# coast: 1: ships can lie off it, though the globe's picture shows no sea there; 0: mud and shoals, nobody lands there
 # town: falls before the whole does, when the attacker is halfway. Empty: none
 adm1	name	town	people	rough	hub	line	wet	coast	oil	question	note
 CHN-1155	Peiping		1700	100	1	1	7-8			northchina	
@@ -27,7 +27,7 @@ CHN-1814	Shantung	Tsinan	38100	110	0	1	7-8
 CHN-1805	Shansi		11600	200	0	1	7-8				Coal, and passes that ten men can hold
 CHN-1805/front_north	Shansi	Taiyuan			1						
 CHN-1805/front_north/front_mengkiang	Tatung										
-CHN-1805/	southern and western Shansi	Yuanku		230		0					The Chungtiao hills
+CHN-1805/	southern and western Shansi	Yuanku		245		0					The Chungtiao hills
 CHN-1812	Honan		34300	100	0	1	7-9				
 CHN-1812/front_north	eastern Honan	Kaifeng									
 CHN-1812/front_north/front_hankow	Sinyang										
@@ -42,8 +42,8 @@ CHN-1838/alashan	Alashan			250
 CHN-1838/front_north/front_mengkiang	Fengchen										
 CHN-1818	Kiangsu		32500	90	0	1	6-7				
 CHN-1818/front_north	northern Kiangsu	Hsuchow			1						Two railways cross at Hsuchow
-CHN-1818/front_north/front_yangtze	Nanking and the lower Yangtze	Nanking			1						The capital
-CHN-1819	Shanghai		3700	210	1	1	6-7	1			Half of China's industry; street by street
+CHN-1818/front_north/front_yangtze	Nanking and the lower Yangtze	Nanking		112	1			0			The capital; canals, and three lines of works before it
+CHN-1819	Shanghai		3700	190	1	1	6-7	1			Half of China's industry; street by street
 CHN-1820	Chekiang		21200	140	0	0	5-6				
 CHN-1820/	southern Chekiang	Kinhwa		175		1					
 CHN-1820/front_north/front_yangtze	Hangchow		6500			1		1			
@@ -58,7 +58,7 @@ CHN-1817/	Kiangsi	Kian		160		0
 CHN-1817/front_north/front_hankow	Nanchang		3200	130							
 CHN-1807	Hupeh		25500	130	0	1	6-8				
 CHN-1807/	western Hupeh	Ichang		190		1					The last port before the gorges
-CHN-1807/front_north/front_hankow	Hankow		12500	150	1						Where the Yangtze meets the railway
+CHN-1807/front_north/front_hankow	Hankow		12500	98	1						Where the Yangtze meets the railway
 CHN-1808	Hunan		28300	150	0	1	4-6				
 CHN-1808/	Hunan	Changsha		170	1						The rice of the armies
 CHN-1808/front_north/front_hankow	Yochow										
@@ -66,7 +66,7 @@ CHN-1178	Fukien	Foochow	11800	190	0	0	5-6
 CHN-1178/front_amoy	Amoy		230	130				1			
 CHN-1180	Kwangtung		30200	140	0	1	4-8				
 CHN-1180/	Kwangtung	Shaokwan		180		0					
-CHN-1180/front_canton	Canton		6500	130	1			1			The way for arms from Hong Kong
+CHN-1180/front_canton	Canton		6500	112	1			1			The way for arms from Hong Kong
 CHN-1180/front_swatow	Swatow		1500	130				1			
 CHN-1180/kwangchowwan	Kwangchowwan		250					1			
 CHN-1775	Hainan	Hoihow	2200	150	0	0	5-10				
@@ -78,11 +78,11 @@ CHN-1809	Szechwan	Chengtu	47700	280	0	0	6-9				Behind the gorges of the Yangtze
 CHN-1809/sikang_1939	southern Sikang		900	400							
 CHN-1809/sikang_1936/sikang_1939	Sikang	Kangting	1500	400							
 CHN-1154	Chungking		5000	300	1	1	6-9				
-CHN-1804	Shensi	Sian	9800	180	0	1	7-9				
-CHN-1804/border_region	Yenan			230							
-CHN-1804/soviet_shensi/border_region	the hills north of Yenan			230							
-CHN-1150	Kansu	Lanchow	6700	220	0	0					
-CHN-1150/border_region	the hills of eastern Kansu										
+CHN-1804	Shensi	Sian	9800	240	0	1	7-9				
+CHN-1804/border_region	Yenan			330							
+CHN-1804/soviet_shensi/border_region	the hills north of Yenan			330							
+CHN-1150	Kansu	Lanchow	6700	290	0	0					
+CHN-1150/border_region	the hills of eastern Kansu			320							
 CHN-1150/hexi	the Kansu corridor	Suchow									
 CHN-1803	Ningsia		1000	200	0	0					
 CHN-1803/border_region	the salt lakes of Ningsia										

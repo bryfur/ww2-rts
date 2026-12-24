@@ -124,7 +124,7 @@ void Globe::colours() {
         const auto& r = shared_->realms[shared_->areas[i].owner[era_]];
         uint32_t id = 255;
         for (const map::Realm* o : {static_cast<const map::Realm*>(&shared_->realms[r.holder[era_]]), static_cast<const map::Realm*>(&r)}) for (auto& k : world_->countries) if (k.name == o->name[0] || k.name == o->name[1]) id = k.id;
-        c[2 * i] = c[2 * i] ? (c[2 * i] & 0xffffff) | id << 24 : 0, c[2 * i + 1] = c[2 * i + 1] ? (c[2 * i + 1] & 0xffffff) | id << 24 : 0;
+        c[2 * i] = c[2 * i] ? (c[2 * i] & 0xffffff) | id << 24 : 0, c[2 * i + 1] = c[2 * i + 1] ? (c[2 * i + 1] & 0xffffff) | uint32_t(holder(uint16_t(i)) != shared_->areas[i].owner[era_]) << 24 : 0;       // the second whether somebody else stands there
     }
     c[0] = c[1] = 0;
     gpu_->write(areas_, 0, c.data(), c.size() * 4);

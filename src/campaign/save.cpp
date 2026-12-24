@@ -624,7 +624,7 @@ template <class A> void Campaign::visit(A& a) {
         std::vector<std::pair<int16_t, uint8_t>> taken;
         if constexpr (!A::reading) for (size_t k = 0; k < farHolds.size(); ++k) if (farHolds[k] != farLand->pieces[k].first) taken.push_back({int16_t(k), farHolds[k]});
         a.list(taken, [&](std::pair<int16_t, uint8_t>& t) { where(t.first), who(t.second); if constexpr (A::reading) if (t.first >= 0 && t.second) farHolds[size_t(t.first)] = t.second; });
-        a.list(farHosts, [&](FarHost& h) { who(h.nation), all(h.men, h.start, h.lost, h.owed, h.band, h.raid, h.took); });
+        a.list(farHosts, [&](FarHost& h) { who(h.nation), all(h.men, h.calls, h.lost, h.owed, h.band, h.raid, h.took); });
         a.list(farPushes, [&](FarPush& p) { where(p.piece), who(p.by), all(p.town, p.since, p.done); });
         if constexpr (A::reading) std::erase_if(farHosts, [](auto& h) { return !h.nation || h.men < 0; }), std::erase_if(farPushes, [](auto& p) { return !p.by || p.piece < 0; });
     }

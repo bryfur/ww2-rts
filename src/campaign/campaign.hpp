@@ -775,7 +775,7 @@ struct Piece {                                                  // one of the gl
     int32_t people = 0;                                         // thousands
     int16_t question = -1;                                      // states::Data::questions: when that is settled without a war, whoever asked has it
     int16_t rough = 100;                                        // how much harder to take than a plain, per cent
-    bool hub = false, coast = false, line = false, oil = false;       // line: a railway or a river for steamers. oil: wells enough for a power
+    bool hub = false, coast = false, inland = false, line = false, oil = false;       // inland: its coast is no place to land. line: a railway or a river for steamers. oil: wells enough for a power
     int8_t wet[2] = {};                                         // months of the rains, first and last; 0: none
     float lon = 0, lat = 0;
 };
@@ -785,7 +785,7 @@ struct Afield {
     std::vector<Way> ways;
     std::vector<uint16_t> realm;                                // [country]: which of map::Globe::realms it is; 0: none
 };
-struct FarHost { uint8_t nation = 0; int32_t men = 0, start = 0, lost = 0, owed = 0, band = 0, raid = -10000, took = -10000; };      // an army in such a war; lost: since it began; owed: places that are to be filled again; band: its men when its partisans last struck; raid: until which day they strike; took: day of its last gain
+struct FarHost { uint8_t nation = 0; int32_t men = 0, calls = 0, lost = 0, owed = 0, band = 0, raid = -10000, took = -10000; };      // an army in such a war; calls: trained men at home who are on their way to it; lost: since it began; owed: places that are to be filled again; band: its men when its partisans last struck; raid: until which day they strike; took: day of its last gain
 struct FarPush { int16_t piece = 0; uint8_t by = 0; bool town = false; int32_t since = 0, done = 0; static constexpr int kOver = -10000; bool over() const { return done == kOver; } };      // an attack on a piece: whether its town has fallen; from which day; thousandths. over: beaten back on that day, and remembered for a while
 
 // Governments that decide, src/states, and how their powers lie on this map. Without `data` there are none: then the timeline and `answers` do.

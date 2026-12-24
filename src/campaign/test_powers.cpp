@@ -100,7 +100,8 @@ static int diary(int argc, char** argv) {
             c.acts.clear(), c.governed();
             if (word.starts_with("@") && i % 30 == 29) if (const int r = d.row(word.substr(1)); r >= 0) { const auto u = c.cabinets.states.urge(r); printf("%-18s %s: %d = aim %d want %d chance %d fear %d unready %d burden %d leaning %d ground %d time %d; possible %d\n", dateOf(c.hour / 24).c_str(), word.c_str() + 1, u.all(), u.aim, u.want, u.chance, -u.fear, -u.unready, -u.burden, u.leaning, u.ground, u.time, c.cabinets.states.holds(d.acts[size_t(r)].needs)); }
             for (auto& a : c.acts) if (a.by >= 0 && !a.text.empty() && (word.empty() || word[0] == '@' ? d.far(a.by) || (a.about >= 0 && d.far(a.about)) : a.text.find(word) != a.text.npos)) printf("%-18s %s\n", dateOf(c.hour / 24).c_str(), a.text.c_str());
-            for (; told < c.events.size(); ++told) if (word.empty() && c.events[told].nation >= kFar && c.events[told].weight > 0) printf("%-18s   %s\n", dateOf(c.hour / 24).c_str(), c.events[told].text.c_str());
+            if (i + 1 == days) for (auto& h : c.farHosts) { printf("  %s: %d men, lost %d; at war with", c.nations[h.nation].name.c_str(), h.men, h.lost); for (int o : c.nations[h.nation].foes) printf(" %s,", c.nations[size_t(o)].name.c_str()); printf("\n"); }
+            for (; told < c.events.size(); ++told) if ((word.empty() || word == "all") && c.events[told].nation >= kFar && c.events[told].weight > (word.empty() ? 0 : -1)) printf("%-18s   %s\n", dateOf(c.hour / 24).c_str(), c.events[told].text.c_str());
         }
     }
     return 0;
@@ -248,7 +249,7 @@ int main(int argc, char** argv) {
             states::Question q;
             q.id = "newquarrel", q.title = "The Newland quarrel", q.claimant = seat, q.target = more->power("AU"), q.stake[size_t(q.target)] = 30;
             const int quarrel = more->add(q);
-            states::Row a = more->acts[size_t(more->row("irelandstays"))];
+            states::Row a = more->acts[size_t(more->row("cashcarry"))];
             a.id = "newlandstays", a.power = seat, a.dice = int(more->acts.size()) + 5000;
             more->acts.push_back(a);
             check(!wide.nations[new_].foes && wide.nations[new_].name.empty() && quarrel >= 0, "the next number is free", new_);
@@ -275,6 +276,22 @@ int main(int argc, char** argv) {
                 check(!was.load(later) && was.unfit.find("later edition") != was.unfit.npos && was.hash() == h, "and today's says that it cannot, and why, and stays as it was");
                 printf("      \"It cannot be loaded: %s\"\n", was.unfit.c_str());
             }
+        }
+        // The war in China goes on by itself; land that has changed hands is saved by name. And a war of ours with Japan: Hong Kong is within its reach, the dominions follow.
+        {
+            Campaign w = n;
+            check(w.load(n.save()) && w.farTaken().empty(), "on the first day the globe has it as it was");
+            w.farAhead(40);
+            const size_t taken = w.farTaken().size();
+            Campaign v = w;
+            check(taken && v.load(w.save()) && v.save() == w.save() && v.farTaken() == w.farTaken(), "forty weeks later land has changed hands, and is saved: areas", double(taken));
+            const auto l = w.farWithin(jp, gb);
+            check(std::any_of(l.begin(), l.end(), [&](int k) { return w.farLand->pieces[size_t(k)].key == "HKG"; }), "Hong Kong is within Japan's reach; lands of Britain's that are", double(l.size()));
+            check(w.declare(gb, jp) == Answer::Yes, "Britain declares war on Japan");
+            for (int h = 0; h < 72; ++h) w.step();
+            check(w.enemies(gb, jp) && w.enemies(au, jp) && w.enemies(gb, de) && w.farHost(gb), "and three days later it is at war with it, Australia beside it");
+            Campaign u = w;
+            check(u.load(w.save()) && u.save() == w.save(), "and saved whole");
         }
         n.peace(gb, de);
         check(!n.enemies(au, de), "when Britain has peace, Australia has");

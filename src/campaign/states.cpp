@@ -33,10 +33,15 @@ states::View Campaign::view() const {
             for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::bit(int(q));
             s.level = s.foes ? states::Level::General : states::Level::Peace;
             if (const FarHost* h = farHost(n); h && a.foes && farLand) {          // a war out there: what is left of its army and of its land, and whether its government still sits where it sat
-                s.day30 = int32_t(int64_t(h->men) * worth / 100 * 10 / kDivision), s.lost = int16_t(std::min<int64_t>(1000, int64_t(h->lost) * 1000 / std::max<int64_t>(1, int64_t(h->men) + h->lost)));
+                s.day30 = int32_t(int64_t(h->men) * worth / 100 * 10 / kDivision), s.lost = int16_t(std::min<int64_t>(1000, int64_t(h->owed) * 1000 / std::max<int64_t>(1, int64_t(h->men) + h->owed)));         // places that nobody has filled yet: an army that is made good is not lost
                 int64_t all = 0, gone = 0;
                 for (size_t i = 0; i < farHolds.size(); ++i) if (const campaign::Piece& q = farLand->pieces[i]; q.owner == n) all += q.people, gone += enemies(n, farHolds[i]) ? q.people : 0;
                 s.land = int16_t(all ? gone * 1000 / all : 0), s.capital = gone * 5 < all;          // it has moved when a fifth of the people are under the enemy
+                // Where it could go on from, and who fights beside it: while there is both, no government lays down its arms.
+                s.refuge = int16_t(all ? (all - gone) * 1000 / all : 0);
+                int64_t help = 0;
+                for (auto& o : farHosts) if (o.nation != n && friends(n, o.nation) && wayOf(o.nation)) help += int64_t(o.men) * wayOf(o.nation)->worth / 100 * 10 / kDivision;
+                s.help = int16_t(std::min<int64_t>(help, 3000));
             }
             // Days of oil in store, for whoever has to buy it and is sold none: until he holds wells.
             if (const Afield::Way* q = wayOf(n); q && q->store) if (const int cut = k.states.since(q->stop); !asleep && cut >= 0) {

@@ -45,7 +45,7 @@ First A and D, C as soon as `asia.map` stands, I and E at any time; then B; then
 - **Neighbours**: `step` never leads across. Trains do: a way from Omsk to Irkutsk is a line between two stations at the rims (`links` in a small table: Trans-Siberian; days on the way; tons a day). In 1941 eighteen divisions came by it: 14 days, 30 trains a day.
 - **Distance**: `apart` in squares is for neighbours and fronts; across charts it returns `kFar`-like 30,000. Metres across go over the ball (`map::ball`).
 - **Air**: zones by chart; no aircraft flies from one to the other but on a transfer that takes a day.
-- **Weather, soil, light**: by chart, the hour of the sun by longitude (today's clock is Berlin's: an attack at dawn in Hunan is at 22 h).
+- **Weather, soil, light**: by chart, the hour of the sun by longitude (today's clock is Berlin's: dawn in Hunan is at 23 h).
 - **Dates of land**: `asia.vec` has lines with days (the Burma railway from October 1943, the Yellow River's two beds): `World::linesOf` follows the calendar.
 
 ## What sleeps, and what wakes it

@@ -102,4 +102,14 @@ Before, in May 1940, seed 1: on day 12 Abbeville changed hands though no panzer 
 | German dead and wounded, thousands | 231, 247, 237 | 250, 242, 266 | 138 |
 | Allied dead and wounded, thousands | 528, 556, 463 | 515, 465, 527 | 300 |
 
+Tried once more together with the new goal of the panzer corps, which it had lacked, and left out for good: the armies that go in stand south of Charleroi, in the way of the breakthrough, and not behind it in the north. Seeds 1, 2, 3:
+
+| | Without (e9a32398) | With |
+|---|---|---|
+| No way from Dunkirk to Paris, days in a row | 24, 13, 10 | 0, 0, 6 |
+| Calais falls, day | 22, 30, never | never |
+| French and British divisions on the wrong side, at the most | 9, 18, 2 | 7, 7, 34 |
+| Lille falls, day | 22, 27, 27 | 29, 35, 35 |
+| German dead and wounded, thousands | 217, 244, 234 | 246, 244, 246 |
+
 A second rule, all who are shut in strike out over the narrowest stretch once a day, never came to it in May 1940 and made case d worse (deepest 212, 136, 186 km against 139, 146, 139 without it). It is in no branch.

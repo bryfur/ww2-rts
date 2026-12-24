@@ -18,7 +18,7 @@ static const struct { Charge what; const char* word; const char* hint; } kTasks[
 static const char* const kRisk[] = {"careful", "usual", "at any cost"};
 static std::string cut(Paint& p, std::string t, float size, float room) { while (t.size() > 4 && p.t.width(t, {size * p.s, 0, 0, 0.012f, Text::Sign}) > room) chop(t); return t; }
 std::string fitting(Paint& p, std::string t, float size, float room) {
-    for (int k = 0; k < 2 && p.t.width(t, {size * p.s, 0, 0, 0.012f, Text::Sign}) > room; ++k) t = shorter(t);
+    for (int k = 0; k < 2 && p.t.width(t, {size * p.s, 0, 0, 0.012f, Text::Sign}) > room; ++k) t = orderBrief(t);
     return cut(p, t, size, room);
 }
 static float wide(Paint& p, const std::string& t, float size) { return p.t.width(t, {size * p.s, 0, 0, 0.012f, Text::Sign}); }

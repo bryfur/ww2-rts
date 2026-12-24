@@ -1,0 +1,16 @@
+id	nation	name	commander	base	lat	lon	boats	classes	source	confidence	note
+# Submarines outside data/oob on 1 September 1939; columns as in data/oob/submarine_flotillas.tsv. The Netherlands' and Britain's in the East stand there.
+jpn_u_1	Japan	1st Submarine Squadron		Yokosuka	35.29	139.67	11	Junsen I-1 to I-8, Kaidai VIa	memory,ours	low	Japan had 58 to 60 boats in all; how they were shared out here is ours
+jpn_u_2	Japan	2nd Submarine Squadron		Kure	34.24	132.55	12	Kaidai III to VI	memory,ours	low	
+jpn_u_3	Japan	Boats at Sasebo and in the squadrons of China		Sasebo	33.16	129.71	16	Kaidai V and VI, I-121 minelayers	memory,ours	low	
+jpn_u_4	Japan	Old boats of the naval districts		Kure	34.23	132.56	20	Ro-26 to Ro-68 (Kaichu and L types), Ro-33, Ro-34	memory,ours	low	
+usa_u_pac	United States	Submarine Force, Pacific		San Diego	32.69	-117.15	26	Barracuda, Narwhal, Porpoise, Salmon, Sargo	hyperwar,ours	medium	34 fleet boats of 1924 to 1939 in all by HyperWar's list, ten of them of that year
+usa_u_ph	United States	Submarine Squadron 4		Pearl Harbor	21.35	-157.95	16	S class, Dolphin, Nautilus, Narwhal	hyperwar,ours	low	
+usa_u_as	United States	Submarines of the Asiatic Fleet		Manila	14.58	120.96	6	S-36 to S-41	hyperwar,memory	medium	Seven fleet boats joined them in autumn 1939
+usa_u_nl	United States	Submarine Base New London		New London	41.39	-72.09	28	R, O and S classes, new boats on trial	hyperwar,ours	low	Many R and O boats laid up at Philadelphia
+usa_u_cc	United States	Submarines at Coco Solo		Coco Solo	9.37	-79.88	8	S class	hyperwar,ours	low	
+arg_u	Argentina	Submarine Force		Mar del Plata	-38.03	-57.53	3	Santa Fe	memory	medium	Built in Italy, 1931 to 1933
+bra_u	Brazil	Submarine Flotilla		Rio de Janeiro	-22.90	-43.17	4	Humaytá, Tupy	memory	medium	Built in Italy
+chl_u	Chile	Submarines		Talcahuano	-36.70	-73.11	9	Capitán O'Brien, H class	memory	medium	
+per_u	Peru	Submarines		Callao	-12.06	-77.15	4	R class	memory	medium	Built at New London, 1926 to 1928
+tha_u	Thailand	Submarines		Bangkok	13.60	100.58	4	Matchanu	memory	medium	Built by Mitsubishi, 1937 and 1938

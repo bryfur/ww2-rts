@@ -167,7 +167,7 @@ void Director::shoot(const Scene& c, const Shot& s, float after, Mixer& mix) {
     if (v.far != v.close) {
         float k = dim ? 1.0f : smooth(v.closeTo, v.farFrom, d), g = p.gain;
         Play f = p;
-        f.kind = v.far, f.gain = g * std::sin(k * 1.5708f) * (small(s.arm) ? 1.6f : 0.85f), p.gain = g * std::cos(k * 1.5708f) * 1.5f;       // what is close is close
+        f.kind = v.far, f.gain = g * std::sin(k * 1.5708f) * (small(s.arm) ? 1.6f : 0.85f), p.gain = g * std::cos(k * 1.5708f) * 1.25f;      // what is close is close
         if (f.gain > g * 0.05f) strike(f, mix);
     }
     if (p.gain > gain(v.db) * 0.05f) strike(p, mix);
@@ -715,7 +715,7 @@ void Director::ambience(const Moment& m, Mixer& mix) {
     const float bugs = summer * warm * dry * (1 - white), birds = (0.3f + 0.7f * smooth(2.4f, 3.4f, month) * (1 - smooth(10.0f, 11.2f, month)) + 1.8f * spring) * (0.3f + 0.7f * dry);
     ambient(0, kWindField, -45 + storm, low * gust * blow * (0.35f + 0.65f * std::min(1.0f, g.field + 0.5f * g.sea)));
     ambient(1, kWindTrees, -42 + storm, low * gust * blow * g.wood * (0.6f + 0.4f * day) * (month > 11.2f || month < 4.4f ? 0.7f : 1.0f));      // bare woods whisper less
-    ambient(2, kWindHigh, -45 - 5 * smooth(5, 6.5f, std::log10(dist)), high * (0.8f + 0.2f * gust));
+    ambient(2, kWindHigh, -43 - 5 * smooth(5, 6.5f, std::log10(dist)), high * (0.8f + 0.2f * gust));
     ambient(3, kGrasshoppers, -50, low * low * bugs * g.field * day * smooth(8, 11, hour) * std::max(0.3f, calm));
     ambient(4, kCrickets, -45, low * low * bugs * (1 - day) * std::min(1.0f, g.field + g.village + 0.4f * g.wood) * calm);
     ambient(5, kSea, -43 + 7 * smooth(0, 0.25f, 1 - g.sea), std::sqrt(low) * std::min(1.0f, g.sea * 1.6f));      // surf where there is a shore, a swell where there is none

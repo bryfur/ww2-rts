@@ -213,7 +213,7 @@ std::string takes(const Economy& e, const Outlook& a, const Outlook& b, int but)
         if (x <= 0 || (x - y) * 100 < x || n < l.least) continue;
         const double part = double(x - y) / double(x);
         if (l.a == CivilGoods) { if (part >= 0.012) all.push_back({part * 500, std::to_string(int(std::lround(part * 100))) + " % less for shops and households"}); }
-        else all.push_back({part * 300, number(n >= 2000 ? n / 100 * 100 : n >= 200 ? n / 10 * 10 : n) + (others ? " other " : " ") + (l.a == Submarine && d.names.german ? "U-boats" : l.what) + " fewer"});
+        else all.push_back({part * 300, number(n >= 2000 ? n / 100 * 100 : n >= 200 ? n / 10 * 10 : n) + (others ? " fewer other " : " fewer ") + (l.a == Submarine && d.names.german ? "U-boats" : l.what)});
     }
     if (const int64_t n = a.shells[m] - b.shells[m]; n * 100 >= a.shells[m] && n >= 1000000) all.push_back({300 * double(n) / double(a.shells[m]), number(n / 1000000 * 1000) + " tonnes of shells fewer"});
     if (a.armed - b.armed >= 10) all.push_back({double(a.armed - b.armed) * 1.5, "the armies' weapons from " + std::to_string(a.armed / 10) + " down to " + std::to_string(b.armed / 10) + " %"});

@@ -62,7 +62,7 @@ this page is about who commands them and what he sees.
 As Britain to 10 January 1940 and as Germany to the middle of November, by eye. What it changed:
 
 - 47 submarines sent to the Western Approaches sank 75 ships in six weeks, the boats of 250 tons among them. These stay within 900 km of their harbour now (`Navy::reaches`), and the others look for ships up to 180 km from the lane: 57 ships to 24 October, in history some 65.
-- Destroyers laid 4,290 mines off the Thames in six weeks. Now by night only, and some 1,500 in five weeks; from October 1939 to February 1940 it was some 2,000 (from memory, to be checked).
+- Destroyers laid 4,290 mines off the Thames in six weeks. Now by night only, and some 1,500 in five weeks; from October 1939 to February 1940 it was some 2,000 (from memory; Roskill has 519 mines for all German minelayers together in January 1940, and 157 for the destroyers in the night of 9 February).
 - 118 bombers over Paris by day lost four in ten each time and flew again the next morning. Many together lose a smaller part (15 August 1940 stands in `out/test_bombs`), after a day that cost a fifth they are made up for five days, and the page Air proposes the night.
 - Ships went down with all hands too often: the dead follow from how she was lost, not from the blows that sank her as well.
 - A sea full of magnetic mines cannot be swept before the spring of 1940: the slip and the fleet say so, and nobody is told to.
@@ -73,7 +73,7 @@ As Britain to 10 January 1940 and as Germany to the middle of November, by eye. 
 - Ships beyond the map (stations of the Atlantic, Suez) belong to fleets but cannot be given a sea before those seas are on a chart; they can be called home by giving them to another fleet.
 - An order for bridges is not there: "Railways" cuts junctions. Crews are counted when they are lost, not trained: a new aircraft brings its men.
 - Carriers have no aircraft of their own in the rules: they count as guns and as hunters with their destroyers.
-- Computer-led countries give no such orders yet: `chargeFleet()` and `chargeAir()` wait for the book of the supreme commands (step 5 of PLAN-strategy.md).
+- Computer-led countries give such orders since 24 December 2026, when something presses: a landing, a coast in danger, lanes on which too little arrives, bombs on their towns, an attack of their army (`src/campaign/purposes.cpp`, docs/landings.md).
 - H-class submarines are taken for H-class destroyers by `classes.tsv` (the first row with that letter): found while counting the men of H32, not mended here, because it would change every war.
 - Small ships whose base is not on the map and has no coordinates in `small_craft.tsv` (the Yangtse, Shanghai, Haiphong, Tientsin, the Persian Gulf: some 25, half of them British river gunboats) are put into the greatest port of their country: `take()` in `src/navy/load.cpp`.
   Gnat and Cockchafer are bombed at London in September 1939 while they were in China. Not mended here for the same reason; `data/world/bases.tsv` knows where these places lie, and the nearest station is right for them.

@@ -1,6 +1,8 @@
 // The map as the rest of the game sees it: terrain tiles at any level, lines, places, countries.
 #pragma once
+#include "ball.hpp"
 #include "codec.hpp"
+#include "globe.hpp"
 #include "land.hpp"
 #include "net.hpp"
 #include "source.hpp"
@@ -226,6 +228,10 @@ public:
     uint32_t bridgeChanges() const { return bridgeChanges_; }                               // goes up with every change
     void setWork(size_t index, int output, int damage);                                     // of works[index]; bridgeChanges() goes up too
     std::vector<Site> sites(double x0, double y0, double x1, double y1) const;              // churches, mills, villages, ...
+    bool inSouth(double x, double y) const {                                    // on the land or sea between 17 W and 60 E, 20 and 34 N, that south.map has added to Europe
+        const auto i = int64_t((x - kX0) / 1000), j = int64_t((y - kY0) / 1000);
+        return globe && ball::southern && i >= 0 && j >= 0 && i < 8192 && size_t(j * 8192 + i) < globe->south.size() && globe->south[size_t(j * 8192 + i)] != 65535;
+    }
     float height(double x, double y) const;                                    // metres, from the stored heights
     float drawnHeight(double x, double y) const;                               // with the plots levelled: only for what is drawn
     Cover cover(double x, double y) const;                                     // the main class there, from the stored cover
@@ -276,6 +282,7 @@ public:
     std::vector<std::string> fixtureModels;
     std::vector<Landmark> landmarks;
     std::vector<Region> regions;                                            // in the file's order; the first that fits a place is its region
+    std::shared_ptr<Globe> globe;               // the whole earth, if world.globe is there; its pictures come in later
     std::vector<Country> countries;             // their colours: main() takes those of data/world/countries.tsv, if the globe is there
     std::vector<Place> places;                  // most important first
     std::vector<uint8_t> owner;                 // country id per kilometre
@@ -321,6 +328,7 @@ private:
     };
     struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank, one = 0, other = 0; };     // one, other: of a border, the areas it parts
     const Entry* find(int level, int64_t x, int64_t y) const;
+    const Entry* above(int64_t x, int64_t y) const;             // a finest tile that is stored one level coarser only: that one
     void decode(const Entry* e, Leaf& out) const;
     std::shared_ptr<const Leaf> leafAt(int64_t x, int64_t y) const;
     void stored(const Entry* e, int level, uint32_t x, uint32_t y, Tile& out);
@@ -399,6 +407,12 @@ private:
     template <class F> void chunks(double x0, double y0, double x1, double y1, F f) const;
 
     std::unique_ptr<Source> file_;
+    // The land south of Europe on the same plane, in a file of its own that a player may leave out (south.map, 64 m fine). Its tiles go before those of
+    // europe.map: above the blocks of 128 km they hold both.
+    std::unique_ptr<Source> southFile_;
+    std::vector<uint8_t> southIndex_;
+    const Entry* south_ = nullptr;
+    uint32_t southCount_ = 0;
     std::vector<uint8_t> index_;                // holds the entries if the file is not in memory
     const Entry* entries_ = nullptr;
     uint32_t count_ = 0;
@@ -413,6 +427,9 @@ private:
     mutable std::condition_variable netCame_;
     mutable std::unordered_map<uint64_t, std::pair<std::shared_ptr<const Chunk>, std::list<uint64_t>::iterator>> netCache_;
     std::vector<Line> rails_;
+    void openSouth(const std::string& dir);     // the land between 20 and 34 N: whose it is, by the globe's table; borders, railways, roads, ports and airfields by data/world
+    void southTowns();                          // before the places are sorted
+    std::vector<uint8_t> southern_;             // countries that hold land there
     Bridge shape(const Chunk& c, const Crossing& o) const;
     bool spanned(double x, double y, double ux, double uy) const;      // water, or the deck of a bridge in direction u with water on both sides
     std::shared_ptr<const std::vector<Bridge>> chunkBridges(int64_t x, int64_t y) const;   // in one square, all as if whole

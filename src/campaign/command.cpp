@@ -21,6 +21,7 @@ void Campaign::send(Unit& u, Mission m, int cell, int delay, bool his) {
 }
 
 void Campaign::command() {
+    roadsAt_ = -1;
     auto deliver = [&] {
         for (Unit& u : units) if (u.nextTarget >= 0 && u.nextIn <= 0 && !u.gone_() && u.train == Rail::None && (companies || u.state != State::Away)) {
             if (u.mission != u.nextMission || u.target != u.nextTarget) u.path.clear(), u.assault = u.nextMission == Mission::Attack ? u.assault : -1;
@@ -137,6 +138,8 @@ Campaign::Force Campaign::gather(int index) const {
 }
 
 // The courses open to it, scored, best first.
+constexpr float kSticks = 58;                                   // per cent of its dry pace below which an army that attacks thinks of waiting. Ours
+constexpr int kWaits = 45;                                      // days for which it would. Ours
 constexpr int kFront = 12;                                      // squares, 96 km: what a division sent at an enemy reaches in some days
 
 // Staffs of a country know what the others are about. A place is provided for when armies nearer to it, or on their way to it for
@@ -198,7 +201,14 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
     const float facing = f.strength / (f.strength + 1.5f * expected(me, f.cell, 6) + 3);
     // With no enemy known within a day or two there is no front to press on along: then it rests, and leaves the roads to others.
     if (expected(me, f.cell, kFront) > 0) add(Hq::Broad, -1, 22 + 25 * facing, facing, 0, "Attack along the whole front");
-    add(Hq::Halt, f.cell, f.supply < 260 || f.cohesion < 560 ? 82 - f.supply / 20 - f.cohesion / 40 : 8, 0.99f, 1, "Rest and bring up supplies");
+    // Where its columns stick it waits, if frost or dry roads can be expected within weeks: every day in deep mud costs supplies and horses, and gains a few kilometres.
+    float gets = 0, all_ = 0;
+    for (int i : f.units) { const Unit& u = units[size_t(i)]; const float k = power(u, true) + 0.1f; gets += k * float(this->pace(u, u.cell)), all_ += k; }
+    gets = all_ > 0 ? gets / all_ : 100;
+    const int carries = gets < kSticks && !f.units.empty() ? ready(f.cell, units[size_t(f.units[0])], 75, kWaits) : 0;
+    const float most = persons ? 1 - 0.1f * float(dial(index, Dial::Risk)) : 1.0f;         // a careful man rests sooner: people.cpp
+    const float rest = f.supply < 260 * most || f.cohesion < 560 * most ? 82 - f.supply / 20 - f.cohesion / 40 : 8, waits_ = carries > 0 ? 20 + 1.3f * (kSticks - gets) : 0;
+    add(Hq::Halt, f.cell, std::max(rest, waits_), 0.99f, waits_ > rest ? float(carries) : 1.0f, waits_ > rest ? "Wait until the ground carries" : "Rest and bring up supplies");
     // Pockets to close: for the strongest groups of enemies it knows of, the square on their way home.
     std::vector<std::pair<float, int>> groups;
     for (auto& s : seen_[me]) if (g.apart(s.first, f.cell) <= 20 && meant(q, s.first) && !beyond(me, s.first) && g.byLand(s.first, f.cell) && within(q.runs ? q.running : Directive{}, s.first)) groups.push_back({-expected(me, s.first, 3), s.first});
@@ -234,6 +244,7 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
     std::vector<size_t> rank;
     for (size_t k = 0; k < out.size(); ++k) {
         score[k] += 8 * (unit(index, 61, int(k)) - 0.5f);
+        if (persons) score[k] += leaning(index, out[k].plan, f.fast > f.strength * 0.3f);
         if (out[k].plan == q.plan && (out[k].objective < 0 || q.objective < 0 || g.apart(out[k].objective, q.objective) <= 3)) score[k] += 12;
         out[k].score = int16_t(std::clamp(score[k], -999.0f, 999.0f)), rank.push_back(k);
     }
@@ -443,7 +454,7 @@ void Campaign::attack(int index) {
     const uint8_t me = q.nation;
     const Nation& nation = nations[me];
     const Force f = gather(index);
-    q.until = hour + 9 + int(unit(index, 60) * 4);
+    q.until = hour + 9 + int(unit(index, 60) * 4) - 2 * dial(index, Dial::Pace);
     if (f.units.empty()) return;
     q.cell = f.cell;
     // Places already taken are ticked off.
@@ -493,7 +504,7 @@ void Campaign::attack(int index) {
     }
     if (pick.plan != q.plan || (pick.objective >= 0 && q.objective >= 0 && ground->apart(pick.objective, q.objective) > 3)) q.hold = hour;
     q.plan = pick.plan, q.objective = pick.objective, q.score = pick.score;
-    const int delay = settling(q, hour < nation.warSince + 8 ? 0 : q.runs || course ? (nation.planHours + 1) / 2 : nation.planHours);       // the first day was planned for months
+    const int delay = settling(q, hour < nation.warSince + 8 ? 0 : paced(q, q.runs || course ? (nation.planHours + 1) / 2 : nation.planHours));       // the first day was planned for months
     std::vector<Task> tasks = share(index, f, pick, given && !(course && pick.plan == Hq::Broad));
     spread(tasks, me);
     const bool his = q.runs && q.running.objective >= 0;          // where he sent it: his order, not only his army
@@ -527,8 +538,14 @@ void Campaign::deploy(int index, const std::vector<int32_t>& line, Mission m, in
     const bool his = hqs[size_t(index)].runs && hqs[size_t(index)].nation == player;
     if (his) for (int i : under_[size_t(index)]) if (const Unit& u = units[size_t(i)]; movable(u) && u.train != Rail::None && !u.held && hour >= u.detached && (u.hq == index || u.hq < 0 || !apart(u.hq))) list.push_back({along(u.target >= 0 ? u.target : u.cell), i});
     std::sort(list.begin(), list.end());
+    // In works each gets as much of the line as it has men for: a battalion group alone on a division's stretch is a hole. A line that is drawn is shared out evenly, as before.
+    const bool works = !his && line.size() > 2;
+    double men = 0, sum = 0;
+    for (auto& [at_, i] : list) men += works ? units[size_t(i)].men + 1 : 1;
     for (size_t k = 0; k < list.size(); ++k) {
-        double f = (double(k) + 0.5) / double(list.size()) * reach.back();
+        const double own = works ? units[size_t(list[k].second)].men + 1 : 1;
+        double f = (sum + own / 2) / men * reach.back();
+        sum += own;
         size_t i = 0;
         while (i + 2 < reach.size() && reach[i + 1] < f) ++i;
         int a = line[i], b = line[std::min(i + 1, line.size() - 1)];
@@ -541,6 +558,34 @@ void Campaign::deploy(int index, const std::vector<int32_t>& line, Mission m, in
         }
         send(units[size_t(list[k].second)], m, c, delay);
     }
+}
+
+// Works stop nobody by themselves. An army that holds and has a line of them near it that the enemy could come at stands in it: each army its own part, where no fortress troops are.
+constexpr int kNear = 14;                                       // squares from its headquarters. Ours
+std::vector<int32_t> Campaign::worksOf(int index) const {
+    const Ground& g = *ground;
+    const Hq& q = hqs[size_t(index)];
+    std::vector<int32_t> best;
+    if (q.cell < 0) return best;
+    for (auto& w : g.works) {
+        std::vector<int32_t> line;
+        int near = kNear + 1, manned = 0, lost = 0;
+        for (int32_t c : w.cells) {
+            if (fort(c) < 20 || !friends(q.nation, law[size_t(c)]) || std::find(line.begin(), line.end(), c) != line.end()) continue;
+            if (!friends(q.nation, owner[size_t(c)])) { ++lost; continue; }
+            const int far = g.apart(c, q.cell);
+            bool his = far <= kNear;                            // nobody of ours lies nearer to it
+            for (size_t h = 0; h < hqs.size() && his; ++h) if (const Hq& o = hqs[h]; int(h) != index && o.level == 2 && o.nation == q.nation && o.cell >= 0 && o.stance != Stance::Attack && !empty(int(h))) his = g.apart(c, o.cell) >= far;
+            if (!his) continue;
+            line.push_back(c), near = std::min(near, far);
+            for (int j : at(c)) manned += types[size_t(units[size_t(j)].type)].kind == Type::Fortress && friends(q.nation, units[size_t(j)].nation);
+        }
+        if (line.size() < 3 || near > kNear || lost * 2 > int(line.size()) || manned * 3 >= int(line.size()) || line.size() <= best.size()) continue;
+        bool faces = false;                                     // an enemy's land within a hundred kilometres
+        for (size_t k = 0; k < line.size() && !faces; k += 2) for (int y = -12; y <= 12 && !faces; y += 3) for (int x = -12; x <= 12 && !faces; x += 3) if (const int qx = g.x(line[k]) + x, qy = g.y(line[k]) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) faces = enemies(q.nation, owner[size_t(qy * g.w + qx)]);
+        if (faces) best = std::move(line);
+    }
+    return best;
 }
 
 void Campaign::defend(int index) {
@@ -584,7 +629,7 @@ void Campaign::defend(int index) {
 
     // Under the player's directive: to the line he drew, or stop where they are. Only a delaying army goes back by itself.
     if (q.runs) {
-        const int delay = settling(q, (nation.planHours + 1) / 2);
+        const int delay = settling(q, paced(q, (nation.planHours + 1) / 2));
         if (q.plan == Hq::None) {
             q.plan = q.stance == Stance::Withdraw ? Hq::FallBack : q.stance == Stance::Halt ? Hq::Halt : Hq::Line, q.hold = hour;
             if (!q.running.line.empty() && q.stance != Stance::Delay) deploy(index, q.running.line, Mission::Withdraw, delay);
@@ -608,6 +653,12 @@ void Campaign::defend(int index) {
         return;
     }
 
+    // It has works, and has not been told anything else by a plan of its country's or by the player: there it stands.
+    if (q.plan == Hq::None && q.stance == Stance::Hold && !nation.plans && !his && q.legs.empty()) if (const auto line = worksOf(index); !line.empty()) {
+        q.plan = Hq::Line, q.objective = -1, q.hold = hour;
+        return deploy(index, line, Mission::Withdraw, hour < nation.warSince + 8 ? 0 : nation.planHours);
+    }
+
     // The enemy at its back as well, or an army half gone: save what can be saved over a neutral border.
     int fronts = 0;
     uint64_t sides = 0;
@@ -615,7 +666,8 @@ void Campaign::defend(int index) {
     for (; sides; sides &= sides - 1) ++fronts;
     int64_t left = 0;
     for (auto& u : units) if (u.nation == me && !u.gone_()) left += u.state == State::Mobilising ? std::max(u.men, u.start) : u.men;      // whoever has not been called up yet is not lost
-    if (fronts > 1 && left * 100 < int64_t(nation.start) * 90) {
+    int16_t far = 0;                                            // as long as there is land of its own that nobody reaches soon, they go there and not over a border: the government does the same (states.cpp)
+    if (fronts > 1 && left * 100 < int64_t(nation.start) * 90 && (refuge(me, &far) < 0 || far < 120)) {
         if (q.plan != Hq::Flee) q.plan = Hq::Flee, q.hold = hour;
         for (int i : mine) {
             Unit& u = units[size_t(i)];
@@ -633,19 +685,21 @@ void Campaign::defend(int index) {
     // A nation attacking elsewhere holds its other fronts with as little as it can: no blows there.
     bool elsewhere = false;
     for (auto& h : hqs) elsewhere |= h.nation == me && h.level == 2 && h.stance == Stance::Attack;
-    const float bold = float(nation.boldness) / 100 * wary(index);                     // and more after a blow that gained nothing
+    const float bold = float(nation.boldness) / 100 * wary(index) * venture(index) * (leaning(index, Hq::Strike, false) > 0 ? 0.88f : 1.0f);                     // and more after a blow that gained nothing
     auto fit = [&](const Unit& u) { return types[size_t(u.type)].kind != Type::Fortress && u.cohesion > 650 && stores(u) > 250; };
+    auto leaves = [&](const Unit& u, int to) { return fort(u.cell) > 20 && friends(me, law[size_t(u.cell)]) && g.apart(u.cell, to) > 1; };       // it would have to give up works for that, and whoever walks round the blow walks in
     float best = 0, with = 0;
     int at_ = -1;
     if ((q.stance == Stance::Hold || his) && fronts == 1 && hour > nation.warSince + 16) for (auto& s : seen_[me]) {
         if (enemies(me, law[size_t(s.first)]) || fort(s.first) > 30) continue;             // not into the enemy's own land
         float gathered = 0;
         int count = 0;
-        for (int i : mine) if (const Unit& u = units[size_t(i)]; fit(u) && g.apart(u.cell, s.first) <= 5) gathered += power(u, true), ++count;
+        for (int i : mine) if (const Unit& u = units[size_t(i)]; fit(u) && g.apart(u.cell, s.first) <= 5 && !leaves(u, s.first)) gathered += power(u, true), ++count;
         float there = expected(me, s.first, 1) * 1.35f + 0.35f * (expected(me, s.first, 4) - expected(me, s.first, 1));
         if (count >= 2 && gathered > bold * there && gathered - bold * there > best) best = gathered - bold * there, at_ = s.first, with = gathered / (gathered + there + 1);
     }
-    const bool pressed = turned * 100 > field * 40 || (shaken + turned) * 100 > field * 65 || beaten * 2 > field, more = size_t(q.leg) < q.legs.size() && !forward;
+    const int stays = persons ? 8 * dial(index, Dial::Risk) - (Craft(dial(index, Dial::Craft)) == Craft::Defence ? 8 : 0) : 0;         // a bold man holds on longer, one who knows defence steps back in time
+    const bool pressed = turned * 100 > field * (40 + stays) || (shaken + turned) * 100 > field * (65 + stays) || beaten * 2 > field, more = size_t(q.leg) < q.legs.size() && !forward;
     auto option = [&](Hq::Plan plan, int cell, int score, float chance, std::string name) {
         Hq::Option o;
         o.name = std::move(name), o.plan = plan, o.objective = cell, o.score = int16_t(score), o.chance = int16_t(chance * 100);
@@ -682,18 +736,23 @@ void Campaign::defend(int index) {
     if (wish == Hq::Strike && at_ >= 0) {
         const bool fresh = q.plan != Hq::Strike || q.objective < 0 || g.apart(q.objective, at_) > 4;
         q.plan = Hq::Strike, q.objective = at_, q.hold = hour;
-        for (int i : mine) if (Unit& u = units[size_t(i)]; fit(u) && g.apart(u.cell, at_) <= 5) send(u, Mission::Attack, at_, nation.planHours / 2);
+        for (int i : mine) if (Unit& u = units[size_t(i)]; fit(u) && g.apart(u.cell, at_) <= 5 && !leaves(u, at_)) send(u, Mission::Attack, at_, paced(q, nation.planHours / 2));
         if (fresh) say(Event::Strikes, me, at_, 1, q.name + " counter-attacks " + (place(at_).find(' ') == std::string::npos ? "at " : "") + place(at_), true).hq = index;
         return;
     }
     if (wish == Hq::FallBack && more && hour > q.hold + 40) {
         const Leg l = q.legs[size_t(q.leg)];
         ++q.leg, q.plan = Hq::FallBack, q.objective = l.cell, q.hold = hour;
-        deploy(index, l.end >= 0 ? std::vector<int32_t>{l.cell, l.end} : std::vector<int32_t>{l.cell}, Mission::Withdraw, nation.planHours);
+        deploy(index, l.end >= 0 ? std::vector<int32_t>{l.cell, l.end} : std::vector<int32_t>{l.cell}, Mission::Withdraw, paced(q, nation.planHours));
         say(Event::FallsBack, me, q.cell, 1, q.name + " falls back to " + l.name, true).hq = index;
         return;
     }
     const bool anew = q.plan == Hq::None || q.plan == Hq::Strike;
+    // The blow has come out of works: back into them, or the next one walks through where they stood.
+    if (q.plan == Hq::Strike && !nation.plans && q.legs.empty()) if (const auto line = worksOf(index); !line.empty()) {
+        q.plan = Hq::Line, q.objective = -1, q.hold = hour;
+        return deploy(index, line, Mission::Withdraw, nation.planHours);
+    }
     if (anew) q.plan = Hq::Line, q.objective = -1;
     // The blow is over for those too whom its order had not reached yet: they went on with it for months. Who breaks out of a pocket goes on.
     if (q.plan == Hq::Line) for (int i : mine) if (Unit& u = units[size_t(i)]; !u.goes) if ((u.mission == Mission::Attack && u.nextTarget < 0 && u.cut < 24) || (u.nextTarget >= 0 && u.nextMission == Mission::Attack) || (anew && u.mission == Mission::Stand)) send(u, Mission::Hold, u.cell, 3);
@@ -729,6 +788,7 @@ int Campaign::breakout(const Unit& u) const {
 }
 
 // ---- Drills of a division ------------------------------------------------------------------------------------
+constexpr int kHungry = 60, kReach = 160;                       // Unit::supply: ten hours of bread; Campaign::haul: kilometres of road behind it. Ours
 constexpr int kPatience = 12;                                   // hours beside the enemy, for others under the same order of the player's. Ours
 
 // Is somebody still on the road whom the player sent against the same place?
@@ -749,6 +809,10 @@ void Campaign::drill(int i) {
     const Type& t = types[size_t(u.type)];
     if (u.state == State::Withdrawing || u.state == State::Routed) { u.assault = -1; if (u.path.empty() && u.next < 0 && hostileNear(u.cell, u.nation)) { if (int c = breakout(u); c >= 0 && u.cut == 0) route(u, c, true), u.path.resize(std::min<size_t>(u.path.size(), u.path.size())); } return; }
     if (t.kind == Type::Fortress) return;
+    // The army of a land that has declared no war itself guards what is its own: whoever attacks from there is its power.
+    if (u.mission != Mission::Withdraw && u.nextTarget < 0 && keeper(u.nation)) { u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(); return; }
+
+    if (mindsBread(i)) return;                                  // in the desert, before anything else: depots.cpp
 
     // Cut off: hold a town with stores in it, or try to get out.
     const int town = g.city[size_t(u.cell)] >= 0 ? g.cities[size_t(g.city[size_t(u.cell)])].people : 0;
@@ -760,6 +824,13 @@ void Campaign::drill(int i) {
     }
     const Reason was = u.reason;
     u.reason = Reason::None;
+
+    // Beyond the reach of its columns nobody lives for long, cut off or not: with bread for hours and no road that brings any it goes back towards the railway, of its own accord.
+    if (skies_ && !u.held && !u.told && u.cut < 24 && u.supply < kHungry && haul[size_t(u.cell)] > kReach && u.mission != Mission::Withdraw && u.mission != Mission::Refuge) {
+        int c = u.cell;
+        for (int k = 0; k < 40 && haul[size_t(c)] > kReach / 2; ++k) { int best = -1, far = haul[size_t(c)]; for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && haul[size_t(q)] >= 0 && haul[size_t(q)] < far && cost(u, c, d) >= 0) far = haul[size_t(q)], best = q; if (best < 0) break; c = best; }
+        if (c != u.cell) { u.assault = -1, u.path.clear(), u.mission = Mission::Withdraw, u.target = c, u.nextTarget = -1, u.reason = Reason::NoSupply; route(u, c, true), u.target = c; return; }
+    }
 
     const bool attacking = u.mission == Mission::Attack;
     // The player's order counts: what a country's staffs ask for before they attack is for what they decide themselves. He has been told what they think of it.
@@ -787,6 +858,8 @@ void Campaign::drill(int i) {
         const int ahead = u.next >= 0 ? u.next : !u.path.empty() ? u.path.back() : -1;
         // Those he sent against the same place go together, but they do not wait for one who is far off: half a day beside the enemy at most.
         if (told && u.assault < 0 && hostileNear(u.cell, u.nation) && u.waited < kPatience && companions(i)) { u.waited = int8_t(u.waited + 3), u.path.clear(), u.reason = Reason::Neighbours; return; }     // it looks every three hours
+        const float man = persons ? 1 - 0.12f * float(dialFor(u, Dial::Risk)) : 1.0f;          // who leads there: people.cpp
+        const bool climber = persons && Craft(dialFor(u, Dial::Craft)) == Craft::Mountains;
         for (int d = 0; d < 8 && !leaving; ++d) {
             int c = g.step(u.cell, d);
             if (c < 0 || fear_[u.nation][size_t(c)] <= 0 || cost(u, u.cell, d) < 0) continue;
@@ -806,6 +879,8 @@ void Campaign::drill(int i) {
             if (int s = side(u.nation); s >= 0) odds *= 1 + float(zones_[size_t(zoneOf(c))].support[s]) / 150;
             float need = float(nation.boldness) / 100;
             if (attacking && ((u.goes && u.nation == player) || ordered(staff))) need = std::min(need, float(kSigned) / 100);        // he has seen the odds, and has said go
+            need *= man;
+            if (climber && Land(g.land[size_t(c)]) == Land::Mountain) need *= 0.88f;
             if (!attacking) need *= wary(u.hq) * (u.hq >= 0 && hqs[size_t(u.hq)].plan == Hq::Line ? 2.6f : 1.8f);
             if (u.cut) need *= 0.6f;
             if (stronghold(c)) {

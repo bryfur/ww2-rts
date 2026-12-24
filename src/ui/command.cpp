@@ -170,6 +170,7 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
     Campaign& c = *g.war;
     if (m != Mission::Attack && lodge(g, at)) return;           // in peace: another garrison, on a slip of its own
     const int cell = c.ground->cellAt(at.x, at.y);
+    if (!rail && landPoint(g, at)) return;                    // over the sea: landing.cpp
     int sent = 0, asked = 0;
     std::string sea;
     std::vector<int> over;
@@ -461,6 +462,22 @@ void Ui::drawWarGrips(Paint& p, app::Game& g) {
     }
 }
 
+// In the desert: how many can live there, and why no more; hq: and how many this one has. Asked by the picture, worked out once for an hour and a place.
+std::string Ui::livesAt(const app::Game& g, int cell, int hq) {
+    const Campaign& c = *g.war;
+    if (cell < 0 || size_t(cell) >= c.ground->size() || !c.ground->south() || !c.ground->desert[size_t(cell)]) return "";
+    if (livesCell_ != cell || livesHour_ != c.hour) livesCell_ = cell, livesHour_ = c.hour, lives_ = c.living(g.nation, cell);
+    std::string t = c.tells(lives_);
+    if (t.empty() || hq < 0) return t;
+    int own = 0;
+    for (int i : under(g, hq)) if (const Unit& u = c.units[size_t(i)]; !u.gone_()) own += c.types[size_t(u.type)].men >= 5000;
+    if (own > lives_.divisions) {
+        static const char* const many[] = {"no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"};
+        t += " This army has " + (own < 13 ? std::string(many[own]) : std::to_string(own)) + ".";
+    }
+    return t;
+}
+
 // ---- The order of a headquarters ------------------------------------------------------------------------------------------
 void Ui::orderSheet(Paint& p, app::Game& g) {
     const int h = openHq(g);
@@ -496,6 +513,7 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
     for (auto& t : thinness(g, {h}, d)) note += " " + t;
     if (q.prepared && q.held && !changed) note += " Prepared for war: " + sentence(g, q.plan_);
     if (his && !changed && q.orderIn < 0) note.clear();
+    if (const std::string lives = livesAt(g, attack ? d.objective : d.line.empty() ? -1 : d.line[d.line.size() / 2], h); !lives.empty()) note += (note.empty() ? "" : " ") + lives;
     const auto notes = note.empty() ? std::vector<std::string>{} : p.wrap(note, 12.5f, inner);
     const bool lines = lined(d.stance);
     const float h1 = strikeHeight(p, g, strikes, inner) + (46 + 27 + float(words.size()) * 16 + 4 + float(notes.size()) * 15 + 8 + (attack || lines ? 30 : 0) + (show ? 26 + float(show) * 21 + 6 : 0) + (his ? 6 : 26) + 38) * s;

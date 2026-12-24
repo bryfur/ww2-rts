@@ -1,0 +1,61 @@
+# start: --front
+# The ground through the year (src/ui/ground.cpp, src/campaign/sky.cpp): the ground view, the forecast beside the weeks and the slip of an attack, in October, December, March and July of 1941 and 1942.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+click @decide:yes
+wait 1
+try @tonight:away
+try @aims:away
+try @steps:away
+wait 0.3
+sky 1939-09-02
+look 21:52 1900000
+wait 0.4
+shot weather-september
+click @view:ground
+wait 0.6
+shot weather-september-ground
+sky 1941-10-22
+wait 0.4
+look 33:54.5 1500000
+wait 0.6
+shot weather-october-ground
+mousemove @sky
+wait 0.4
+shot weather-october-hint
+click @view:ground
+wait 0.4
+look 35:55.4 260000
+wait 0.4
+shot weather-october
+sky 1941-12-20
+wait 0.4
+look 33:55 1500000
+wait 0.4
+shot weather-december
+click @view:ground
+wait 0.6
+shot weather-december-ground
+click @view:ground
+look 35:55.4 60000
+wait 0.4
+shot weather-december-near
+sky 1942-03-28
+look 33:52 1700000
+wait 0.4
+click @view:ground
+wait 0.6
+shot weather-march-ground
+sky 1942-07-15
+wait 0.4
+look 33:52 1700000
+wait 0.6
+shot weather-july-ground
+click @view:ground
+sky
+wait 0.3

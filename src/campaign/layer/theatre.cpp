@@ -88,6 +88,7 @@ private:
     Campaign* war_ = nullptr;                                   // of it
     battlefield::Fights* fights_ = nullptr;
     std::shared_ptr<Ground> base_;                              // as the map has it; a start puts its own owners on a copy
+    std::shared_ptr<Ground> north_;                             // the same without the land south of 34 N: for wars that were begun before the map had it
     Borders borders_;                                           // owners on the map, and the front
     std::vector<Corner> corners_;
     std::vector<Shown> shown_;
@@ -139,6 +140,7 @@ bool Theatre::event(const SDL_Event& e, View&, Game&) {
 void Theatre::update(View& v, Game& g) {
     g.supplyShown = supply_;
     if (!war_) return;
+    if (Campaign::skyShift) war_->weather();                       // a script has asked for the sky of another day
     if (fights_ && !(g.front && g.paused && eve_)) hours(g, g.tick() / 60);      // the eve lasts until the player lets the clock run
     if (fights_ && fights_->busy() && fights_->ready()) still(g);               // also while the clock stands
     if (fights_ && !fights_->busy()) obey(g);
@@ -197,8 +199,10 @@ void Theatre::chancellery(Game& g) {
     for (auto& m : open) {
         app::Paper p;
         p.kind = m.answers.empty() ? app::Paper::Notice : app::Paper::Question;
-        p.id = m.id, p.from = m.id.starts_with("deal:") ? ui::office(g, "foreign", "Foreign Office") : desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = !m.quiet && !m.calm && !m.waits, p.quiet = m.quiet, p.placed = m.placed, p.x = m.x, p.y = m.y;
-        for (auto& a : m.answers) p.answers.push_back({a.word, a.price});
+        p.id = m.id, p.flag = m.flag, p.place = m.place, p.sign = m.sign, p.from = !m.from.empty() ? m.from : m.id.starts_with("deal:") ? ui::office(g, "foreign", "Foreign Office") : desk, p.title = m.title, p.text = m.text, p.hour = war_->hour, p.due = m.due, p.standing = m.standing, p.state = !m.quiet && !m.calm && !m.waits, p.quiet = m.quiet, p.placed = m.placed, p.x = m.x, p.y = m.y;
+        auto signs = [](const std::vector<Memo::Sign>& l) { std::vector<app::Paper::Sign> out; for (auto& x : l) out.push_back({x.text, x.country, x.hint, x.good}); return out; };
+        for (auto& a : m.answers) p.answers.push_back({a.word, a.price, signs(a.signs)});
+        p.stands = signs(m.stands);
         const auto old = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == m.id; });
         if (old == g.papers.end()) {                            // what he has read and put away stays away
             const bool fresh = told_.insert(p.id).second;
@@ -213,6 +217,15 @@ void Theatre::chancellery(Game& g) {
 bool Theatre::read(Game& g, const Opening& o, std::string& error) {
     if (!base_ || !g.world) return !o.file;                     // a map without a campaign: there is nothing to begin, and nothing a save could be opened on
     const char* seed = std::getenv("WW2_SEED");
+    if (o.file && base_->south()) {
+        if ((next_ = battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error))) return true;
+        // Begun before the map had the south: on the ground of that day, and with the armies of that day.
+        const std::string here = error;
+        if (!north_) north_ = readGround(*g.world, error, false, true);
+        if (north_) next_ = battlefield::open(*g.world, findFiles("."), *north_, *o.file, all_of_it_.get(), error);
+        if (!next_) fprintf(stderr, "the war cannot be opened: %s; on the ground without the south: %s\n", here.c_str(), error.c_str());
+        return next_ != nullptr;
+    }
     next_ = o.file ? battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error)
                    : battlefield::begin(*g.world, findFiles("."), *base_, {o.start, o.country, seed ? strtoull(seed, nullptr, 10) : 0, g.companies}, all_of_it_.get(), error);
     if (next_) for (auto& n : next_->notes) fprintf(stderr, "%s\n", n.c_str());
@@ -832,6 +845,16 @@ void Theatre::overlay(View& v, Game& g) {
             for (int k : {0, 1, 2, 2, 1, 3}) corners_.push_back({px[k], py[k], 0, 0, col, col, 1, 3});
         }
         flush(v);
+        if (dist < 1.6e6f) for (auto& d : c.dumps) if (d.tons >= 50 && c.friends(player_, d.nation)) {          // the depots in the desert, and what lies in them
+            float x, y;
+            if (!project(v, war_->ground->mapX(d.cell), war_->ground->mapY(d.cell), x, y) || x < 0 || y < 0 || x > v.w || y > v.h) continue;
+            const std::string many = (d.tons >= 1000 ? std::to_string(d.tons / 1000) + "," + std::to_string(1000 + d.tons % 1000 / 100 * 100).substr(1) : std::to_string(d.tons / 10 * 10)) + " t";
+            Text::Style st{12 * S, 0xff14110eu, 0};
+            const float w = v.text.width(many, st) + 24 * S, x0 = std::floor(x - w / 2), y0 = std::floor(y + 14 * S);
+            v.text.box(x0, y0, x0 + w, y0 + 17 * S, 0xe8c4dfeau), v.text.frame(x0, y0, x0 + w, y0 + 17 * S, std::max(1.0f, S), 0xff22282cu);
+            for (int k = 0; k < 3; ++k) v.text.box(x0 + (4 + 5 * float(k == 1) + 2.5f * float(k == 2)) * S, y0 + (k < 2 ? 9 : 4) * S, x0 + (8 + 5 * float(k == 1) + 2.5f * float(k == 2)) * S, y0 + (k < 2 ? 13 : 8) * S, 0xff22282cu);       // three crates
+            v.text.add(x0 + 18 * S, y0 + 13 * S, many, st);
+        }
     }
     // The front. Thin from far away, and gone close up, where a line would claim more than anybody knows.
     const float a = ramp(12e3f, 40e3f, dist);

@@ -225,6 +225,7 @@ public:
     // An open shore, for that country's troops: free; held by an enemy on it or beside it, as far as they know or, `there`, as they find it; or closed to them, because it is a neutral's.
     enum Coast : uint8_t { Free, Held, Closed };
     virtual Coast coast(uint8_t, Point, bool) const { return Free; }
+    virtual double cover(uint8_t, Point) const { return 0; }     // of bombers that go for ships of that country there, the share its fighters keep off
     virtual bool joined(uint8_t, Point, Point) const { return true; }      // whether that country's troops can walk from the land near the one to the land near the other
     std::vector<Need> needs;
     std::vector<Planes> planes;
@@ -277,7 +278,9 @@ struct Gone { int32_t route, number, hour; bool back; };        // sunk: not to 
 constexpr Point kNowhere{-1000000000, -1000000000};             // of news that has no place on the map
 constexpr double kDeep = 250000;                                // ours: no bomber flies by day over more of an enemy's or a neutral's land than this to look for ships
 constexpr int kTroops = 127;                                    // as a route: a ship of a voyage
-struct Lift { uint8_t nation = 0; int32_t cargo = -1; std::string name; Point from, to; int32_t men = 0, tanks = 0; bool shore = false, careful = false; };      // what is to go. careful: rather by a farther harbour than under bombers; shore: `to` is on an enemy's coast where nobody stands
+// storm: a landing (src/campaign/landing.cpp): it goes though somebody stands there, and though the war with him has not begun; what happens on the shore the land war says, hour by hour. light: men without their guns and
+// vehicles, as they come off a beach. leave: it does not sail before that hour, so that it is there at the right one. swift: the first of them ride in destroyers and cruisers, which have guns of their own. These four are saved with the landings.
+struct Lift { uint8_t nation = 0; int32_t cargo = -1; std::string name; Point from, to; int32_t men = 0, tanks = 0; bool shore = false, careful = false, storm = false, light = false, swift = false; int32_t leave = 0; };      // what is to go. careful: rather by a farther harbour than under bombers; shore: `to` is on an enemy's coast where nobody stands
 struct Voyage {
     enum Leg : uint8_t { Gathering, Loading, Sailing, Landing, kLegs } leg = Gathering;      // Gathering: ships are together, the troops still on their way to the quay
     int32_t id = 0;
@@ -339,6 +342,12 @@ struct Book {                                                   // never changes
     std::vector<Muster> musters;
     struct Yard { uint8_t nation; int year, tons; };            // data/navy/building.tsv: merchant ships launched in a year, gross register tons
     std::vector<Yard> yards;
+    struct Tide { Point at; double range = 0, high = 0; };       // data/navy/tides.tsv
+    std::vector<Tide> tides;
+    const Tide* tide(Point p) const;                            // of the nearest coast that has one, within 600 km
+    struct Craft { uint8_t nation; int day, men; bool calm; int towed; };       // data/navy/craft.tsv: nation 0: whoever has no row
+    std::vector<Craft> craft;
+    int landing(uint8_t nation, int day, bool* calm = nullptr, bool* towed = nullptr) const;        // men its landing craft hold in one go on that day; calm: they need a smooth sea; towed: it can bring a harbour along
     int64_t built(uint8_t nation, int day) const;               // tons on that day, thousandths
     int sea(Point p) const;                                     // the named stretch a place belongs to, or -1
 };
@@ -348,6 +357,8 @@ struct Pose { double x = 0, y = 0; float heading = 0, speed = 0; bool moored = f
 class Navy {
 public:
     std::shared_ptr<const Book> book;
+    std::shared_ptr<const map::Weather> sky;                    // of the war it belongs to: Campaign::weather() sets it. Without one the book's
+    const map::Weather* weather() const { return sky ? sky.get() : book->weather.get(); }
     std::vector<Ship> ships;
     std::vector<Squadron> squadrons;
     std::vector<Battery> batteries;
@@ -367,7 +378,7 @@ public:
     struct Craft { float strikes = 1, finds = 1, guards = 1, hunts = 1; };        // a submarine's torpedoes; escorts that find and sink her; what a convoy's escorts keep off; the same of groups that hunt
     std::array<Craft, kNations> craft{};
     std::array<int32_t, kNations> launched{};                  // tons of troop transports a country has built beside history: the campaign says so (yards.cpp), it is not in a file
-    int32_t shipping(uint8_t nation) const { return book->lift[nation] + launched[nation]; }
+    int32_t shipping(uint8_t nation) const { return book->lift[nation] + launched[nation] + gathered[nation]; }
     std::array<uint8_t, kNations> hasty{};                      // whose dockyards mend damaged ships before they build new ones: half as fast again. The campaign says so, it is not in a file
     int32_t unread = 0;                                         // so many classes more than the book has may be named by a file, until they are read from it too
     // Ships that somebody builds beside history's, and what becomes of one in a yard: src/campaign/yards.cpp. Each counts for the hour laid out as well.
@@ -455,10 +466,19 @@ public:
     // risk: thousandths of its ships, men: of its men, that his admirals expect to lose, by where the enemy's fleet is at home and his aircraft are based; not by what is at sea.
     Passage_ considerVoyage(const Lift& l, const Shore& s, const Passage_* like = nullptr) const;       // like: one asked just before; the same harbours, the same way and risk
     void risk(const Lift& l, Passage_& r, const Shore& s) const;
+    double ruled(uint8_t nation, Point p, const Shore& s) const;
+    std::pair<double, double> masters(uint8_t nation, Point p, const Shore& s) const;       // the same as two numbers: ours, at least 10, and his
     Passage_ orderVoyage(const Lift& l, const Shore& s);
     void aboard(int32_t cargo);                                 // the troops stand at the quay: loading begins
     enum class Halt : uint8_t { None, Ended, Turned, Late };   // there was no voyage; given up at once; the ships turn back, and `landed` tells of it; they are landing or on the way back already
     Halt stopVoyage(int32_t cargo);
+    // For landings. Tons taken out of trade for one that is being prepared come on top of Book::lift; not saved, whoever prepares it says so every day.
+    std::array<int32_t, kNations> gathered{};
+    std::pair<double, double> rules(uint8_t nation, const std::vector<Point>& way, const Shore& s) const;        // masters() where it is worst for us on that way
+    bool putBack(int32_t cargo, int32_t men, const Shore& s);   // from the beach: so many are on board again, and the ships make for a harbour of ours
+    bool takeOff(const Lift& l, Point from, const Shore& s);    // so many men stand in ships off that place: home with them; false: there is no harbour, or no way
+    Voyage* find(int32_t cargo) { for (auto& v : voyages) if (v.what.cargo == cargo) return &v; return nullptr; }
+    int clearly(Point p) const { return sight(p, hour); }       // metres one sees there in this hour
     const Voyage* voyage(int32_t cargo) const { for (auto& v : voyages) if (v.what.cargo == cargo) return &v; return nullptr; }
     // What this nation may be told of a squadron: its own and its friends' as they are, a foreign one as last reported.
     bool sees(uint8_t nation, int squadron, const Shore& s, Sight& out) const;

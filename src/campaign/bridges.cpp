@@ -82,9 +82,9 @@ void Campaign::demolitions() {
         if (b.fuse < 0) {
             if (!beset(b)) continue;
             // Bridges side by side go together: the dice are the square's. Within this hour he has been seen; a war begins at a quarter to, as Game::eve has it.
-            const int seen = now + (hour == start ? 45 : int(60 * unit(b.cell, kDelay, 1)));
-            b.fuse = seen + int(float(b.delay) * (0.65f + 0.7f * unit(b.cell, kDelay)));
-            b.dud = unit(b.cell, kSure) * 1000 >= float(b.sure);
+            const int seen = now + (hour == start ? 45 : int(60 * unit(ground->name(b.cell), kDelay, 1)));
+            b.fuse = seen + int(float(b.delay) * (0.65f + 0.7f * unit(ground->name(b.cell), kDelay)));
+            b.dud = unit(ground->name(b.cell), kSure) * 1000 >= float(b.sure);
         }
         if (b.fuse > now || (b.battle && !b.dud)) continue;     // a battle blows its own, at its minute
         if (b.dud) {

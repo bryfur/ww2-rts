@@ -10,9 +10,10 @@
 namespace ui {
 using namespace campaign;
 constexpr float kWide = 304, kEdge = 12;
+int breadAhead(const app::Game& g, const campaign::Country& k, int& year);          // economy.cpp
 static std::string bare(const std::string& s) { return s.substr(0, s.find(" (")); }
 
-bool Ui::pageLies() const { return works_.open || lab_.open || intel_.open || pathsOpen_ || couldOpen_ || ordersOpen_ || seaPage_ || airPage_ || tonight_ || abroad_.ally; }
+bool Ui::pageLies() const { return works_.open || lab_.open || intel_.open || pathsOpen_ || couldOpen_ || ordersOpen_ || seaPage_ || airPage_ || tonight_ || person_.open || abroad_.ally; }
 
 void Ui::holdPages(app::Game& g) {
     const bool lies = pageLies();
@@ -50,8 +51,10 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         const Country* k = booksOf(g);
         if (!k) return q;
         const int ration = k->economy.months().empty() ? k->economy.now().ration : k->economy.months().back().ration;
-        if (ration > 0 && ration < 900) {                       // bread before guns
-            q.who = "The country goes hungry", q.text = say("The bread ration is %d %% of what people need.", ration / 10), q.what = "More grain can be bought abroad, for gold or by treaty.", q.id = "bread";
+        int year = 0, then = 1000;
+        if (!c.war(g.nation) && k->files->data->get("grain_spread", 0)) then = breadAhead(g, *k, year);
+        if ((ration > 0 && ration < 900) || then < 800) {       // bread before guns, and before it is gone
+            q.who = ration < 900 ? "The country goes hungry" : "The barns will not last", q.text = (ration < 900 ? say("The bread ration is %d %% of what people need.", ration / 10) : "There is bread now.") + (then < std::min(ration, 800) ? say(" In June %d it will be %d %%.", year, then / 10) : ""), q.what = "More grain can be bought abroad, for gold or by treaty.", q.id = "bread";
             q.go = [this, &g] { worksOpen(g), turnTo(Supplies); };
             return q;
         }
@@ -86,6 +89,12 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         if (book_.running() >= aims::Book::kMost) return q;
         for (auto& o : aimOffers_) if (!aimsSeen_.count(o.aim.id)) { q.who = "Set yourself an objective", q.text = o.row.title + ".", q.id = o.aim.id; break; }
         if (!q.id.empty()) q.go = [this] { aims_ = true, aimsCame_ = false; };
+    } else if (key == "men") {                                  // people.cpp: a post without a man
+        const int h = vacancy(g);
+        if (h < 0) return q;
+        const std::string name = bare(c.hqs[size_t(h)].name);
+        q.who = name + " has no commander", q.text = "Its chief of staff leads. He asks where a commander would decide." + [&] { const auto who = c.candidates(h, 1); return who.empty() ? std::string() : " The General Staff proposes " + c.titled(who[0]) + "."; }(), q.word = "Look at it", q.id = "men:" + std::to_string(h);
+        q.go = [this, &g, h] { postOpen(g, h); };
     } else if (key == "could") {
         for (auto& x : could_) if (!couldSeen_.count(x.id) && !x.id.starts_with("send:") && !x.id.starts_with("drill")) { q.who = "The cabinet proposes", q.text = x.title + ".", q.id = x.id; break; }
         if (!q.id.empty()) q.go = [this, id = q.id] { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), couldWant_ = id; };
@@ -105,8 +114,10 @@ void Ui::propose(app::Game& g) {
     if (turnHour_ == c.hour) return;
     turnHour_ = c.hour, abroadHour(g);
     struct Staff { const char* key; int first; };               // not before this day of the war
-    static const Staff war[] = {{"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
+    static const Staff war[] = {{"men", 0}, {"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"men", 1}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
     const int day = (c.hour - c.start) / 24, rest = peace ? 30 * 24 : 7 * 24;
+    // An army without a commander does not wait until another staff's four days are over.
+    if (!peace && turn_.key != "men") if (Bid q = proposalOf(g, "men"); q.go && !q.id.empty()) turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);
     if (!turn_.key.empty()) {                                   // still true, and not for ever
         const Bid now = proposalOf(g, turn_.key);
         if (now.go && now.id == turn_.id && c.hour < turnSince_ + (peace ? 21 : 4) * 24) { turn_ = now; return; }

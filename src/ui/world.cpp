@@ -66,7 +66,7 @@ private:
         map::ball::lonLat(u, lon, lat);
         const auto& m = v.terrain.globe.map();
         const uint16_t a = m.areaAt(lon, lat);
-        const bool chart = lon > -25 && lon < 60 && lat > 34 && lat < 72;
+        const bool chart = map::ball::charted(lon, lat);
         return a && m.areas[a].owner[v.terrain.globe.era()] && !(chart && v.camera.dist < 6.0e6) ? a : uint16_t(0);
     }
     void tag(Paint& p, uint16_t a, float x, float y) {

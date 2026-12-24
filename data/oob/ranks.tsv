@@ -1,0 +1,67 @@
+nation	grade	rank	post
+# The ranks of each army in order, in its own words (the Red Army's in Latin letters), as commanders.tsv has them; several of one grade are divided by |, the first is the one given on promotion.
+# post: which posts usually begin at this grade. In 1939 many stood a grade above or below: the game asks for one grade less, and says so. Order after the armies' own regulations as their encyclopaedia articles have them; the posts are read off the posts and ranks in commanders.tsv, the choice is ours.
+Germany	1	Oberst|SS-Standartenführer|SS-Oberführer	
+Germany	2	Generalmajor|SS-Brigadeführer	division
+Germany	3	Generalleutnant|SS-Gruppenführer	
+Germany	4	General der Infanterie|General der Artillerie|General der Kavallerie|General der Panzertruppe|General der Pioniere|General der Gebirgstruppe|General der Flieger|General der Nachrichtentruppe|General der Fallschirmtruppe|SS-Obergruppenführer	corps army
+Germany	5	Generaloberst	army_group
+Germany	6	Generalfeldmarschall	
+Poland	1	pułkownik|podpułkownik	division
+Poland	2	generał brygady	corps army
+Poland	3	generał dywizji	army_group
+Poland	4	generał broni	
+Poland	5	marszałek Polski	
+Soviet Union	1	polkovnik	division
+Soviet Union	2	kombrig|general-maior|general-maior tankovykh voisk	corps
+Soviet Union	3	komdiv	
+Soviet Union	4	komkor|general-leitenant|general-leitenant tankovykh voisk	army
+Soviet Union	5	komandarm 2nd rank|general-polkovnik|general-polkovnik tankovykh voisk	army_group
+Soviet Union	6	komandarm 1st rank|general armii	
+Soviet Union	7	marshal Sovetskogo Soyuza	
+France	1	colonel	
+France	2	général de brigade	division
+France	3	général de division	corps
+France	4	général de corps d'armée	army
+France	5	général d'armée	army_group
+United Kingdom	1	brigadier|colonel	
+United Kingdom	2	major-general	division
+United Kingdom	3	lieutenant-general	corps army
+United Kingdom	4	general	army_group
+United Kingdom	5	field marshal	
+Italy	2	generale di brigata	
+Italy	3	generale di divisione	division
+Italy	4	generale di corpo d'armata	corps army
+Italy	5	generale d'armata	army_group
+Italy	6	maresciallo d'Italia	
+Belgium	1	colonel	
+Belgium	2	général-major	division
+Belgium	3	lieutenant-général	corps army army_group
+Hungary	2	vezérőrnagy	division
+Hungary	3	altábornagy	corps army
+Hungary	4	vezérezredes	army_group
+Finland	1	eversti	division
+Finland	2	kenraalimajuri	corps
+Finland	3	kenraaliluutnantti	army
+Finland	5	sotamarsalkka	army_group
+Romania	2	general de brigadă	division
+Romania	3	general de divizie|general	corps army army_group
+Slovakia	2	brigádny generál|generál	division corps army army_group
+Netherlands	2	generaal-majoor	division corps
+Netherlands	5	generaal	army army_group
+Norway	2	generalmajor	division corps
+Norway	3	generalløytnant	army
+Norway	4	general	army_group
+Denmark	2	generalmajor	division corps army army_group
+Sweden	3	generallöjtnant	division corps army army_group
+Switzerland	5	General	army army_group
+Spain	2	general de brigada	division
+Spain	3	general de división	corps army
+Spain	4	teniente general	army_group
+Yugoslavia	4	armijski đeneral	corps army army_group
+Greece	5	stratarchis	army_group
+Turkey	4	orgeneral	army army_group
+Estonia	3	kindralleitnant	army army_group
+Latvia	3	ģenerālis	division army army_group
+Lithuania	2	brigados generolas	division
+Lithuania	3	generolas majoras|generolas	corps army army_group

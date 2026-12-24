@@ -153,7 +153,7 @@ bool readLayout(const std::string& oob, const Campaign& c, Layout& out, std::str
     std::map<std::string, std::vector<std::map<std::string, std::string>>> table;
     // The places of a start are those of its own file; those of peace are read for every start: the barracks stand, whoever has left them.
     std::string places = "positions.tsv";
-    for (auto& s : readStarts({oob, oob + "/../campaign"})) if (s.day * 24 + s.hour == c.start) places = s.file("positions", places);
+    for (auto& s : readStarts({oob, oob + "/../campaign"}, true)) if (s.day * 24 + s.hour == c.start) places = s.file("positions", places);
     for (const std::string name : {"structure", "support_units", "positions", "peace"}) {
         std::ifstream f(oob + "/" + (name == "positions" ? places : name == "peace" ? "positions_1936-01-01.tsv" : name + ".tsv"));
         std::vector<std::string> head;

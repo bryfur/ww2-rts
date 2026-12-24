@@ -27,6 +27,7 @@ float Campaign::power(const Unit& u, bool attacking) const {
     if (u.state == State::Mobilising) f *= 0.5f;
     if (t.kind == Type::Fortress && attacking) f *= 0.3f;
     if (u.away) f *= 1 - float(u.away) / 1000;                  // quiet.cpp: at school behind the line
+    if (!landings.empty() && &u >= units.data() && &u < units.data() + units.size()) f *= overBeach(int(&u - units.data()));        // landing.cpp: the rest of it is still on the ships
     return f;
 }
 
@@ -134,7 +135,7 @@ void Campaign::fight() {
             if (int s = side(who); s >= 0) attack *= 1 + float(z.support[s]) / 100;
             if (int s = side(first.nation); s >= 0) defence *= 1 + float(z.support[s]) / 200;
         }
-        attack *= 0.75f + 0.5f * unit(cell, 30, since() / 24) + 0.2f * (unit(cell, 31) - 0.5f);
+        attack *= 0.75f + 0.5f * unit(ground->name(cell), 30, since() / 24) + 0.2f * (unit(ground->name(cell), 31) - 0.5f);
         const float r = std::clamp(attack / defence, 0.1f, 12.0f);
 
         // Their guns, for the look of the land: it decides nothing.

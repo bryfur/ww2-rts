@@ -23,6 +23,9 @@ constexpr int kRisk = 25, kRiskPressed = 120;                   // thousandths o
 constexpr int kLand = 15;                                       // thousandths of an ally's land in the enemy's hands: his front breaks
 constexpr int kLoads = 2;                                       // divisions a day that are sent to the quays
 constexpr int kStrikes = 72;                                    // hours a blow of its staff's own lasts at the most before the stretch is manned again
+constexpr int kColumn = 2;                                      // divisions at sea or on the way to the quays at a time, for a land of its own
+constexpr int kQuay = 500;                                      // tons a day: a harbour where a division is landed with all it has
+constexpr float kEats = 150;                                    // tons a day of one more in a fight
 constexpr int kStale = 45 * 24;                                // hours after which the player's yes is no longer taken for one, if nobody has sailed on it
 constexpr int kPatience = 45 * 24;                              // hours after which whoever finds no ship in peace has come home somehow
 int size(const Type& t) { return t.men >= 9000 ? 10 : 3; }      // tenths of a division
@@ -257,11 +260,79 @@ int Campaign::corpsFor(const Overseas& f) {
 // ---- Every six hours ---------------------------------------------------------------------------------------------------
 void Campaign::allies() {
     if (!sea || !overSea || hour % 6 != 2) return;
+    if (hour % 24 == 8) reinforce();
     for (Overseas& f : overseas) tidyPlayers(f);
     if (hour % 24 == 8) resolveAllies();
     for (size_t k = 0; k < overseas.size(); ++k) if (overseas[k].plea && hour >= overseas[k].due) answerAlly(overseas[k]);
     for (size_t k = 0; k < overseas.size(); ++k) { ashoreThere(overseas[k]); leadThere(overseas[k]); keepWord(overseas[k]); }
     std::erase_if(overseas, [&](const Overseas& f) { return f.over && f.bound.empty() && (f.hq < 0 || under_[size_t(f.hq)].empty()); });
+}
+
+// ---- Troops for a land that goes with it --------------------------------------------------------------------------------
+// Libya, Egypt. Whoever fights from there over the sea sends what his supreme command misses there: from home, one division after the other, as ships and quays allow, and never more than can live there.
+// The player sends his own himself.
+void Campaign::reinforce() {
+    if (bound.empty()) return;
+    const Ground& g = *ground;
+    for (int i : std::vector<int>(at_war_)) {
+        const auto n = uint8_t(i);
+        const Book* b = bookOf(n);
+        const int home_ = seat(n);
+        if (!bound[n] || nations[n].fallen || !b || home_ < 0) continue;
+        // Who has come over goes to the army that stands there.
+        for (size_t k = 0; k < units.size(); ++k) if (Unit& u = units[k]; u.nation == n && u.inField() && u.state == State::Ready && g.desert[size_t(u.cell)] && !u.held && u.hq >= 0) {
+            auto there = [&](int h) { return h >= 0 && hqs[size_t(h)].cell >= 0; };
+            if (const int a = ends(u.hq); a >= 0 && there(a) && g.desert[size_t(hqs[size_t(a)].cell)]) continue;
+            int best = -1;
+            for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == n && hqs[h].level == 2 && there(int(h)) && g.desert[size_t(hqs[h].cell)] && (best < 0 || g.apart(hqs[h].cell, u.cell) < g.apart(hqs[size_t(best)].cell, u.cell))) best = int(h);
+            if (best >= 0) hand({int(k)}, {}, best);
+        }
+        if (n == player) continue;
+        const std::vector<uint8_t> mine = landOf(n, {home_});   // what can be reached from home without a ship, through nobody else's land
+        for (auto& t : b->theatres) {
+            if (t.kind != command::Kind::Front || t.middle() < 0 || !g.desert[size_t(t.middle())] || mine[size_t(t.middle())]) continue;
+            int coming = 0;
+            for (auto& [u, c] : voyageTo_) coming += units[size_t(u)].nation == n && g.desert[size_t(c)];
+            if (coming >= kColumn || (t.line.wants - t.now) * 2 < b->unit) continue;
+            // What is landed there feeds so many and no more.
+            const std::vector<uint8_t> land = landOf(n, {t.middle()});
+            float tons = 0, eat = 0;
+            std::vector<int> quays;
+            for (auto& q : g.harbours) if (land[size_t(q.cell)] && q.tons > 0 && !hostileNear(q.cell, n)) {
+                tons += float(q.tons) * float(convoys(n)) / 1000;
+                if (q.tons >= kQuay) quays.push_back(q.cell);
+            }
+            for (auto& u : units) if (!u.gone_() && u.inField() && friends(n, u.nation) && land[size_t(u.cell)] && g.desert[size_t(u.cell)]) eat += tonsOf(u);
+            if (quays.empty() || eat + float(coming + 1) * kEats > tons) continue;
+            int best = -1;
+            int64_t worth_ = 0;
+            for (size_t k = 0; k < units.size(); ++k) if (const Unit& u = units[k]; u.nation == n && u.inField() && u.state == State::Ready && u.train == Rail::None && !u.held && u.assault < 0 && mine[size_t(u.cell)] && theatreOf(u) == 0) {
+                const Type& y = types[size_t(u.type)];
+                if (y.local || y.men < 7000 || (y.kind != Type::Infantry && y.kind != Type::Motor && y.kind != Type::Panzer) || u.men * 100 < y.men * kBar || u.experience < kSchooled || sea.voyage(int(k)) || expedition(u.hq) >= 0) continue;
+                const int64_t v = 1000 + u.experience + (y.trucks > 300 ? 400 : 0) - (y.men > 12000 ? 200 : 0);
+                if (v > worth_) worth_ = v, best = int(k);
+            }
+            if (best < 0) continue;
+            int quay = -1;                                      // the nearest to the front, but rather a longer road on land than the bottom of the sea
+            double far = 1e18;
+            for (int q : quays) if (const auto r = considerVoyage(best, q, true); r.ok && r.men <= kRiskPressed) if (const double v = g.metres(q, t.middle()) + r.men * 20e3; v < far) far = v, quay = q;
+            if (quay < 0 || !orderVoyage(best, quay, true).ok) continue;
+            told({best}, t.middle());
+            say(Event::Arrives, n, quay, 0, units[size_t(best)].name + " sails for " + place(quay), true);
+        }
+    }
+}
+// Of what is sent to such a land over the sea, thousandths that arrive: the convoys of data/oob/sea_routes.tsv, and what the enemy leaves of them.
+int Campaign::convoys(uint8_t n) const {
+    int64_t all = 0, ships = 0;
+    if (sea && sea.book) for (auto& r : sea.book->routes) if (r.kind == navy::Route::Supply && r.nations[0] == n && r.ends[1] >= 0 && !r.id.ends_with("~")) {
+        const auto& p = sea.book->ports[size_t(r.ends[1])].at;
+        int c = ground->cellAt(p.x, p.y);
+        for (int d = 0; d < 8 && c >= 0 && !ground->land[size_t(c)]; ++d) if (const int q = ground->step(c, d); q >= 0 && ground->land[size_t(q)]) c = q;
+        if (c < 0 || !ground->south() || !ground->desert[size_t(c)]) continue;
+        if (const int f = sea.flow(r.id); f >= 0) all += int64_t(f) * std::max(1, r.ships), ships += std::max(1, r.ships);
+    }
+    return ships ? int(all / ships) : 1000;
 }
 
 // The hour in which the next of its divisions that could go is trained, -1: none is under way.

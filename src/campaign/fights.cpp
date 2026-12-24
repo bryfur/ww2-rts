@@ -381,6 +381,11 @@ std::string Fights::over(Campaign& c, Fight& f, const char* why, const bool stoo
         c.tell(Event::Fought, c.units[size_t(first)].nation, f.cell, lost > 1500 || men > 40000 ? 2 : 1, "The battle " + where + " is over: " + word, true).unit = first;
         c.proved(c.units[size_t(first)].nation, *f.battle, s, f.cell, where);
     }
+    if (c.persons && any) {                                     // to the account of those who led there: whose the place is, has won it
+        std::vector<int> of[2];
+        for (auto& m : f.members) if (const uint8_t n = c.units[size_t(m.unit)].nation; m.men > m.menNow || m.menNow > 0) of[!c.friends(n, c.owner[size_t(f.cell)])].push_back(m.unit);
+        if (!of[0].empty() && !of[1].empty()) c.fought(of[0], of[1]);
+    }
     char line[400];
     int men[2] = {}, lost[2] = {}, tanks[2] = {}, n[2] = {};
     for (auto& m : f.members) { const int s = int(m.side); ++n[s], men[s] += m.men, lost[s] += m.men - m.menNow, tanks[s] += m.tanks - m.tanksNow; }

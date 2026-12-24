@@ -192,6 +192,7 @@ int Campaign::found(const std::vector<int>& list, const std::string& name) {
     if (cell < 0) cell = units[size_t(all[0])].cell;
     const int h = raise(player, unusedName(name), cell);
     if (h < 0) return -1;
+    if (persons) seat(), chairs[size_t(h)].had = true, chairs[size_t(h)].empty = hour;      // it asks for a man
     hqs[size_t(h)].parent = int16_t(group >= 0 ? group : -1);
     hqs[size_t(h)].settled = hour + kSettles;
     // Led by its staff it does what the armies did it was taken from: an army of divisions that were to attack does not sit down.
@@ -268,6 +269,8 @@ int Campaign::dissolve(int h) {
     if (h < 0 || size_t(h) >= hqs.size() || !hqs[size_t(h)].own || hqs[size_t(h)].nation != player) return 0;
     const std::string name = hqs[size_t(h)].name;
     const int cell = hqs[size_t(h)].cell;
+    if (persons && leader(h) >= 0) leaves(leader(h), Dissolved), seat();
+    if (persons) chairs[size_t(h)] = {};
     int n = 0;
     std::vector<int> corps, divisions;
     for (int i : under_[size_t(h)]) n += movable(units[size_t(i)]);

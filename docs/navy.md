@@ -77,6 +77,7 @@ enemy warships sank her four in ten more are taken prisoner. What is not on boar
   8,700 to 13,000 men of 17,700 in three trial wars, and in a fourth all its ships before it was there.
 - `risk` and `men` of the answer: thousandths of the ships and of the men the admirals expect to lose, from where the enemy's fleet is at home and his aircraft are based. Not from what is
   at sea in that hour. The share for warships was set by those trial wars; for aircraft it follows from the rule itself.
+- A landing (docs/landings.md) uses the same voyages: `Lift::storm`, `leave`, `swift`, `light`, and up to eight times the ships, which `Navy::gathered` takes out of trade for some weeks. Bombers hit fewer steamers where escorts with flak are within 15 km and fighters of ours reach (`Shore::cover`).
 - From no source, ours: a country has a fiftieth of its merchant fleet for troops (and whatever transports a player has had built, `Navy::shipping()`), in steamers of 3,500 tons; 2.5 tons for a man, 40 for a tank; 450 men an hour at a quay.
 
 ## Where the numbers come from
@@ -84,7 +85,7 @@ enemy warships sank her four in ten more are taken prisoner. What is not on boar
 | What | Where it stands | How sure |
 |---|---|---|
 | Names, builders' data, harbours of ships | `data/oob/ships.tsv`, `submarines.tsv`, `small_craft.tsv`; a list of its own, `ships_1936-01-01.tsv`, for the other start | with a source in each row |
-| Speed, range, guns, armour, torpedoes by class | `classes.tsv` | **mostly from memory of the usual handbooks, to be checked** |
+| Speed, range, guns, armour, torpedoes by class | `classes.tsv` | from the usual handbooks; 150 classes held against the data boxes of the encyclopaedia on 24 December 2026, the rest and most ranges from memory |
 | Places at sea on 1 September 1939 | `at_sea_1939-09-01.tsv` | who was at sea: sourced; where exactly: often ours, and said so |
 | Intentions | `plans.tsv` | sourced; the weights are ours |
 | Days of convoys, mines, air attacks on trade | `convoys.tsv`, `conduct.tsv` | sourced for Germany and the British convoys; some from memory |
@@ -128,7 +129,7 @@ Whoever changes these rules takes other seeds for the last look.
 - Germany loses two destroyers in four months, history none before February 1940; most are torpedoed by British submarines in the German Bight.
 - A magnetic field stays where it is until the way to sweep it is found, 110 days after the first ship was lost on one; what strays into it meanwhile is ours.
 - What is sunk and what a blockade stops reaches every economy whose routes name a route of the sea (`sea` in its routes.tsv); whose do not lives on as history had it. The blockade itself is a rule by strength and nothing to order yet.
-- No wrecked harbours. A landing meets nobody: a shore with an enemy beside it is refused, and no guns of ships or forts reach the steamers off it.
+- No wrecked harbours, and no guns of forts against steamers off a shore. Landings on a shore that is held: docs/landings.md.
 - Men saved from a steamer that enemy warships sank come home all the same; in truth many would be prisoners.
 - Soviet submarines of 1936: 47 are there; 126 were in service a year later (rkka37), how many on 1 January 1936 is not known to us. oob looks for them boat by boat. Many ships of 1936 lie where they lay in 1939, for want of a source.
 - Warships are finished on the days on which history finished them, whatever a country lacks, until somebody takes its yards in hand (docs/arsenal.md, src/campaign/yards.cpp): then by the work that is done on them. Computer-led countries never do. Ships that history finished after 1941 do not come unless somebody does.

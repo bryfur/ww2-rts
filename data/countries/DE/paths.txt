@@ -10,7 +10,7 @@ weight 70
 aim Land in the east by force, one neighbour after another.
 text What this government means to do, and did. Each step is easier than the next: the others arm, and at some point they stop giving way.
 text The regime stays. What it does to people goes on, grows with every country it takes, and is told in the Report.
-wanted Adolf Hitler, who told the heads of the armed forces so on 5 November 1937. Nobody in the room refused.
+wanted Adolf Hitler, who told the heads of the armed forces so on 5 November 1937. Blomberg and Fritsch spoke of the risk, and nobody refused.
 source HOSSBACH
 step de_war1
 act rhineland
@@ -52,7 +52,7 @@ aim Keep the signature of Munich, and turn the works back to goods.
 text Whoever stops here keeps what was got without a war, and has to live with it: no claim more, fewer arms, and a trade that earns its currency.
 text The regime stays. A treaty with London changes nothing in the camps and nothing for the Jews of Germany, and the Report goes on month by month.
 wanted Hermann Göring and State Secretary Ernst von Weizsäcker pressed for the conference of Munich; Hjalmar Schacht and the directors of the Reichsbank wrote in January 1939 what the arms would cost.
-source REICHSBANK39; memory
+source REICHSBANK39; WP_PATHS
 won Germany has peace with its neighbours, and they believe it a little more each year. At home nothing has changed: the Report says what is done there.
 fails held:prague = Prague is taken, and the signature of Munich is worth nothing.
 fails open:danzig|open:memel = There is a new claim on the table. Nobody believes in the last one twice.
@@ -197,7 +197,7 @@ aim No war in the east. Berlin, Moscow, Rome and Madrid against the sea powers.
 text The Foreign Minister sees four powers that share the world and leave the British the rest. The attack on the Soviet Union, and the war of annihilation planned with it, is not ordered on this path.
 text The regime stays. What it does in Germany and in Poland goes on, and Moscow does its own on the other side of the line; both are told in the Report.
 wanted Joachim von Ribbentrop in 1940; Grand Admiral Erich Raeder, who wanted the Mediterranean first; Count Schulenburg, the ambassador in Moscow.
-source memory; data/countries/SU (NSR, WP_AXISTALKS)
+source WP_PATHS; data/countries/SU (NSR, WP_AXISTALKS)
 won From Brest to Vladivostok there is no front. Britain is alone with the seas, and with whoever joins it from beyond them.
 fails war:DE-SU = There is war with the Soviet Union.
 fails beaten:DE|losing:DE = Germany is losing its war, and nobody joins a loser.

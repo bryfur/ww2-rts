@@ -416,6 +416,7 @@ void States::look(int q) {
             continue;
         }
         c.did[p] = does;
+        if (p == player && does >= Fights) continue;            // whether we fight lies on his desk this morning: nobody tells the world before he has signed
         if (!last_.side[p].foes.has(by) && (!last_.side[p].foes || does <= Covers)) act(what[does], p, by, q, -1, tell(p));       // who is at war has called up already
     }
 }

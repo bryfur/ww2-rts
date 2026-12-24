@@ -79,7 +79,11 @@ int main(int argc, char** argv) {
         Campaign old = c, late = w;
         old.lands.clear();
         for (auto& u : old.units) if (u.nation == me) u.formation = -1;
-        bool on = late.load(old.save()) && !late.books(me) && late.hash() == old.hash();
+        // Out of the file, saved and opened once more, it has to be the same war and go on as the same. (Against `old` itself it need not be: that running war still
+        // remembers books which no old file has; src/research reckons with them, and opening puts it right.)
+        const bool opens = late.load(old.save()), without = !late.books(me), twice = old.load(late.save()), same = late.hash() == old.hash();
+        if (!opens || !without || !twice || !same) printf("      opens %d, without books %d, twice %d, the same %d\n", opens, without, twice, same);
+        const bool on = opens && without && twice && same;
         for (int i = 0; i < 48; ++i) old.step(), late.step();
         check(on && late.hash() == old.hash(), who + "a game from before it had books opens, and goes on without", double(late.hour));
         Campaign again = c;

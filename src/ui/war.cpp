@@ -144,7 +144,7 @@ bool Ui::commanded(const app::Game& g, int key) const {
 // ---- What happens ---------------------------------------------------------------------------------------------------
 void Ui::warBegin(app::Game& g) {
     joins_.clear(), pencils_.clear(), painted_.clear(), undo_.clear(), live_ = {}, course_ = asking_ = -1;
-    skies_ = waters_ = tonight_ = couldOpen_ = pathsOpen_ = false, lanes_.clear(), pathsDay_ = worksDay_ = -1, land_ = 0, landsAt_ = deed_ = -1, landHeard_.clear(), works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
+    skies_ = waters_ = tonight_ = couldOpen_ = pathsOpen_ = false, lanes_.clear(), pathsDay_ = bareDay_ = worksDay_ = -1, land_ = 0, landsAt_ = deed_ = -1, landHeard_.clear(), works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
     noAir_.clear(), noGuns_.clear(), help_.clear();
     heardOut_.clear(), noes_.clear(), couldSeen_.clear(), turn_ = {}, turnHour_ = turnWar_ = warWord_ = -1, turnFrom_ = 0, abroad_ = {}, theirLead_ = 0;
@@ -164,6 +164,8 @@ static bool concerns(const Campaign& c, uint8_t me, const Event& e) {
     const bool foe = c.enemies(me, e.nation), third = e.other && !c.enemies(me, e.other);          // an enemy of ours, busy with somebody else
     // Of the wars that the governors of China's provinces declare on Manchukuo, one after the other, no paper in Europe has a line.
     if (e.what == Event::War && c.cabinets && e.nation && e.other && c.cabinets.power[e.nation] < 0 && c.cabinets.power[e.other] < 0) return foe || c.friends(me, e.nation);
+    // Whoever is at war with London is at war with Canberra: Italy had one line for each dominion.
+    if (e.what == Event::War && e.nation != me && e.other != me && e.other) if (const uint8_t lead = c.leader(e.other); lead && lead != e.nation && c.enemies(lead, e.nation)) return false;
     switch (e.what) {
     case Event::War: case Event::Fallen: case Event::Demand: case Event::Treaty: case Event::Exile: case Event::Freed: case Event::Broken: return true;
     case Event::TownFalls: return e.weight >= 2 || (e.other && c.enemies(me, e.other));
@@ -190,7 +192,7 @@ static std::string menFirst(const Campaign& c, const Event& e, std::string t) {
         const auto m = c.sea.men(l.ship);
         if (s.state != navy::State::Sunk || !m.dead) return t;
         // Nobody comes home from under water to tell. Her staff knows that she no longer answers, where she was, and how many were aboard; not what became of her.
-        const bool below = s.kind == navy::Kind::Submarine && c.friends(c.player, e.nation);
+        const bool below = s.kind == navy::Kind::Submarine && c.friends(c.player, e.nation) && t.find(" at ") == std::string::npos;       // in harbour everybody saw it: "Cérès no longer answers. She was at Toulon"
         for (auto [was, now] : {std::pair{" strikes a mine and sinks ", "she struck a mine "}, {" is torpedoed and sinks ", "she was torpedoed "}, {" is sunk by aircraft ", "she was sunk by aircraft "}, {" is sunk ", "she was sunk "}}) if (const size_t k = t.find(was); k == s.name.size())
             return below ? s.name + " no longer answers. She was " + t.substr(k + std::string(was).size()) + ", with " + thousands(m.aboard) + " men aboard"
                 : c.friends(c.player, e.nation) ? thousands(m.dead) + " of the " + thousands(m.aboard) + " men of " + s.name + " are lost: " + now + t.substr(k + std::string(was).size())

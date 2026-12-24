@@ -1,0 +1,31 @@
+# How people build in Asia, region by region: the same table as regions.tsv, for the second chart. The first row that fits a place is its region; order matters.
+# stems: names under which the models go, best first (Cottage_<stem>_1 ...): tools/assets/build/farm_asia.py. countries: "*", for any: armies come and go, and houses do not.
+# west south east north: a box in degrees. above: only where the country around is at least so many metres high.
+# The division is ours, a rough one, after what is generally known of farmhouses. Whoever has no barn of his own takes that of the next stem.
+name	stems	countries	west	south	east	north	above
+Kyushu, Shikoku and southern Honshu	Japan,Ukrainian	*	129.6	30.0	146.0	39.0	-1000
+northern Honshu	Japan,Ukrainian	*	138.2	39.0	146.0	41.6	-1000
+Hokkaido and Karafuto	Japan,Russian	*	139.2	41.6	149.0	50.0	-1000
+Formosa	SouthChina,Yangtze,NorthChina,Ukrainian	*	120.0	21.7	122.3	25.4	-1000
+Korea	Korea,NorthChina,Ukrainian	*	124.6	33.0	129.6	39.8	-1000
+northern Korea	Korea,NorthChina,Ukrainian	*	126.6	39.0	130.7	41.8	-1000
+Siberia	Russian,Polish	*	60.0	50.0	180.0	90.0	-1000
+Soviet Far East	Russian,Polish	*	130.9	41.8	142.0	50.0	-1000
+Russian and Chinese Turkestan	India,NorthChina,Caucasian	*	60.0	37.0	96.0	50.0	-1000
+Tibet	India,NorthChina,Caucasian	*	77.0	28.0	100.0	37.0	2600
+Manchuria	NorthChina,Ukrainian	*	115.0	39.9	131.0	50.0	-1000
+Mongolia	NorthChina,Caucasian	*	87.0	42.5	115.0	50.0	-1000
+the Yangtze and Szechwan	Yangtze,NorthChina,Ukrainian	*	102.0	27.2	123.0	33.2	-1000
+the coast from Fukien to Tonkin's border	SouthChina,Yangtze,NorthChina,Ukrainian	*	106.6	18.0	121.0	27.2	-1000
+Yunnan and Kweichow	Yangtze,NorthChina,Ukrainian	*	98.4	23.0	106.6	29.0	-1000
+northern China	NorthChina,Ukrainian	*	96.0	33.2	123.0	43.0	-1000
+Tonkin and Annam	Tonkin,SouthChina,Yangtze,Ukrainian	*	103.6	12.0	109.6	23.4	-1000
+Bengal and Assam	Bengal,India,Ukrainian	*	85.5	20.0	97.2	27.8	-1000
+Burma	Siam,Bengal,Ukrainian	*	92.2	9.8	99.0	28.4	-1000
+Cochinchina	Tonkin,Siam,Ukrainian	*	104.6	8.3	109.5	12.0	-1000
+Siam, Laos and Cambodia	Siam,Tonkin,Ukrainian	*	97.5	6.5	107.8	23.0	-1000
+Java and Bali	Java,Malay,Ukrainian	*	105.0	-9.5	120.0	-5.4	-1000
+Ceylon and Malabar	India,Java,Bengal,Ukrainian	*	74.0	5.5	82.0	13.5	-1000
+India	India,Bengal,Caucasian	*	60.0	8.0	90.0	37.5	-1000
+Malaya and the islands	Malay,Siam,Ukrainian	*	90.0	-12.0	145.0	21.0	-1000
+elsewhere in Asia	NorthChina,Ukrainian	*	-180.0	-90.0	180.0	90.0	-1000

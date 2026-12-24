@@ -69,6 +69,7 @@ std::unique_ptr<Source> openSource(const std::string& path) {
     if (!m->open(path)) return nullptr;
     return m;
 }
+std::vector<uint8_t> readFar(const std::string& path) { return readWhole(path); }
 std::vector<uint8_t> readAside(const std::string& path) { std::ifstream f(path, std::ios::binary); return std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {}); }
 }  // namespace map
 #endif

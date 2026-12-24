@@ -1,4 +1,5 @@
 // The game's window, camera and main loop. Without a window it takes screenshots or runs the benchmark.
+#include "render/marks.hpp"
 #include "game.hpp"
 #include "calendar.hpp"
 #include "campaign/campaign.hpp"
@@ -73,8 +74,8 @@ private:
     double staged_ = 0;                                 // seconds the title has been there
     void zoom(double factor, double sx, double sy);
     // Asia, the second chart: read in the background once the picture stands, and again when a day has come from which its lines are others.
-    void further();
-    void await() { while (coming_.valid()) coming_.wait(), further(); }
+    void further(bool now = false);                     // now: whether anybody looks there or not
+    void await() { for (further(true); coming_.valid(); further(true)) coming_.wait(); }
     void cross(double dt);                              // the camera to the chart whose land it is over
     std::future<std::shared_ptr<map::World>> coming_;
     std::shared_ptr<map::Weather> farSky_;              // of that chart
@@ -115,6 +116,7 @@ private:
     Textures postSet_;
     Pipeline post_;
     std::thread later_;                                 // fetches what a server has and nobody has asked for yet
+    struct { double dist = 0; int hands = 0; } wish_;   // a height over Asia that waits for its land
     double time_ = 0, goal_ = 5.2e6, cpuMs_ = 0, frameMs_ = 16, wholeMs_ = 0;
     double turnHeld_ = 0;                                       // seconds E has been down
     double anchorX_ = 0, anchorY_ = 0;                  // where the pointer was when the zoom began, -1..1
@@ -195,6 +197,7 @@ void App::render(float dt, bool text) {
     app::View v = view(dt);
     models_.begin(float(Camera::pixel(h)));
     for (auto& l : layers_) l->update(v, game_), part();
+    render::marks(models_, terrain_, world_, cam_, float(Camera::pixel(h)));
     models_.end();
     if (!blind_) terrain_.shadows([&] { models_.draw(terrain_.land(), true); for (auto& l : layers_) l->shadow(v, game_); });
     gpu_.stamp("shadows"), part();
@@ -309,9 +312,13 @@ void App::move(double dt) {
     }
     game_.landsShown = terrain_.tint > 0 && !terrain_.going, game_.groundShown = terrain_.going, terrain_.lands(game_.lands), terrain_.globe.taken(game_.taken), terrain_.globe.scheme(game_.realms.empty() ? game_.beyond : game_.realms, !game_.realms.empty());
     const bool asia = map::openCharts() > 1;
-    if (auto& l = game_.look; l.wanted && l.dist > 0) l.dist = std::max(l.dist, lowest(l.x, l.y, asia));
+    auto above = [&](double& dist, double x, double y) {
+        if (const double low = lowest(x, y, asia); dist < low) { if (!asia) wish_ = {dist, game_.look.hands}; dist = low; }
+    };
+    if (auto& l = game_.look; l.wanted && l.dist > 0) above(l.dist, l.x, l.y);
     if (fly(dt)) return;
-    goal_ = std::max(goal_, lowest(cam_.x, cam_.y, asia));
+    if (asia && wish_.dist > 0) { if (wish_.hands == game_.look.hands) goal_ = wish_.dist, anchorX_ = anchorY_ = 0; wish_.dist = 0; }      // Asia's land has come: down to where he was going
+    above(goal_, cam_.x, cam_.y);
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);
         if (game_.look.dist > 0) goal_ = game_.look.dist, anchorX_ = anchorY_ = 0, game_.look.dist = 0;
@@ -370,21 +377,35 @@ void App::cross(double dt) {
     if (t >= 1) change_.to = -1, Camera::held = Camera::shown = 1;
 }
 
-void App::further() {
+void App::further(bool now) {
     if (!opt_.chart.empty() || !world_.globe || !terrain_.globe.there()) return;
     const auto& old = game_.worlds[1];
     if (coming_.valid() && coming_.wait_for(std::chrono::seconds(0)) == std::future_status::ready) {
         auto w = coming_.get();
         if (!w) { none_ = true; return; }
         const bool first = !old;
+        if (auto p = std::make_shared<render::Planting>(); first && terrain_.planting() && p->init(models_.pack(), *w, "data/map/plants.tsv")) terrain_.plant(1, p);
         game_.worlds[1] = w, map::openCharts(2), terrain_.join(w), labels_.join(*w);
+        game_.report("Asia as on " + calendar::words(w->linesOf) + (w->until < 5000 ? ", until " + calendar::words(w->until) : ""));
         std::string error;
         if (first && !(farSky_ = map::Weather::of(w->folder + "asia.sky", error))) fprintf(stderr, "%s: the sky stays clear there\n", error.c_str());
     }
     const int day = opt_.owners >= 0 ? opt_.owners : int(std::floor(game_.minutes() / 1440));
     if (farSky_ && !farSky_->like(1, 14, game_.begins / 1440)) farSky_->start(1, 14, game_.begins / 1440);
     if (old) old->setDay(day), old->take(game_.taken);
-    if (none_ || coming_.valid() || (old && day >= old->since && day < old->until && old->era == terrain_.globe.era())) return;
+    if (none_ || coming_.valid()) return;
+    if (!now && !old) {
+#ifdef __EMSCRIPTEN__                                   // some twelve megabytes over a line, and as much memory: when somebody comes near it
+        double lon, lat;
+        map::ball::lonLat(map::ball::fromChart(cam_.x, cam_.y), lon, lat);
+        bool looks = lon > 48;
+        if (game_.look.wanted) map::ball::lonLat(map::ball::fromChart(game_.look.x, game_.look.y), lon, lat), looks |= lon > 48;
+        if (!looks) return;
+#else
+        if (gpu_.frame < 30) return;                    // first the picture he waits for
+#endif
+    }
+    if ((old && day >= old->since && day < old->until && old->era == terrain_.globe.era())) return;
     coming_ = std::async(std::launch::async, [data = opt_.data, globe = world_.globe, day, era = terrain_.globe.era(), epoch = old ? old->epoch + (1u << 20) : 0u]() -> std::shared_ptr<map::World> {
         auto w = std::make_shared<map::World>();
         std::string error;
@@ -696,7 +717,7 @@ int App::run(const Options& o) {
     game_.country = o.country == "Germany" ? "" : o.country;
     if (o.battle && game_.start.empty() && game_.country.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     if (o.chart.empty()) {                                       // the browser has none so far, nor has whoever plays with an older set of files: then the globe stands there as before
-        none_ = std::getenv("WW2_NO_ASIA") || !terrain_.globe.there() || !std::ifstream(o.data + "/asia.map");
+        none_ = std::getenv("WW2_NO_ASIA") || !terrain_.globe.there() || !map::openSource(o.data + "/asia.map");
         printf("Asia: %s\n", none_ ? "no asia.map in this folder, the globe stands for it" : "asia.map is there and is read when the picture stands");
     }
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
@@ -710,7 +731,7 @@ int App::run(const Options& o) {
         if (screen) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "WW2", ("The game cannot begin.\n\n" + game_.broken).c_str(), window_);
         return 1;
     }
-    if (!screen && (std::getenv("WW2_ASIA") || std::any_of(o.shots.begin(), o.shots.end(), [](const Shot& s) { return s.lon >= 60; }))) further(), await();         // pictures wait for it, if they are of it
+    if (!screen && (std::getenv("WW2_ASIA") || std::any_of(o.shots.begin(), o.shots.end(), [](const Shot& s) { return s.lon >= 60; }))) await();         // pictures wait for it, if they are of it
     game_.patient = o.advance > 0 || !o.play.empty() || !o.shots.empty();
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }
     map::project(map::charts[map::chart()].lon, map::charts[map::chart()].lat, cam_.x, cam_.y);

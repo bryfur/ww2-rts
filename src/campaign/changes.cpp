@@ -8,8 +8,9 @@
 namespace campaign {
 
 void Campaign::enlist(Unit u) {
-    // One that the calendar or a call-up brings is manned and armed out of the same depots as all others.
-    if (Country* k = books(u.nation); k && !k->raises && u.formation < 0 && !k->kinds[size_t(u.type)].empty()) {
+    // One that the calendar or a call-up brings is manned and armed out of the same depots as all others. The garrison of a town is not: police, volunteers and whoever is there, as many as the table has for it
+    // and not as many as a fortress regiment has.
+    if (Country* k = books(u.nation); k && !k->raises && !u.id.starts_with("garrison:") && u.formation < 0 && !k->kinds[size_t(u.type)].empty()) {
         u.formation = int16_t(k->economy.enrol(k->kinds[size_t(u.type)][0]));
         if (!k->economy.peace()) { Unit had = u; equip(*k, u, k->economy.formations()[size_t(u.formation)]); u.type = had.type, u.men = std::min(had.men, u.men), u.tanks = std::min(had.tanks, u.tanks), u.guns = std::min(had.guns, u.guns); }
         k->countedGuns += u.guns;

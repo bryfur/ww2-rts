@@ -1,75 +1,75 @@
 # What stands where on the day a country splits. Spain: about 25 July 1936, garrisons and the first columns.
 # side: state, the one that was there; other, the one that rose. staff: staffs.tsv. kind: kinds.tsv. commander: id of data/oob/commanders*.tsv, empty: nobody named yet
-# men: out of the army and the police forces, scaled by what the army really has on that day; volunteers: beside them, as they are. guns, tanks: at most; there are no more than the army had. skill: other than usual for its kind, thousandths
+# men: out of the army and the police forces, scaled by what the army really has on that day; volunteers: beside them, as they are. guns, tanks: at most; there are no more than the army had. skill: other than usual for its kind, thousandths. holds: so many days it stays where it is, whatever its staff has in mind, ours
 # Places and units: data/oob/spain_1936-07.tsv and spain_divisions.tsv where source says so. All numbers of men and guns are ours, so that each side has in all about what data/oob/spain_armies.tsv tells of 20 July: 33,000 to 57,000 and 48,000 to 100,000 of the army, 34,000 to 52,000 and 24,000 to 41,000 of the police
-split	side	staff	kind	name	place	lat	lon	men	volunteers	guns	tanks	skill	commander	note	source
-spain	state	centre	column	Garrison of Madrid	Madrid	40.416	-3.703	4500	3000	24	5			What was left of the 1st Division, the guards, and the first battalions of the unions	spain_1936-07; ours
-spain	state	centre	column	Guadarrama Column	Guadarrama	40.673	-4.089	2000	2500	12	0				spain_1936-07; ours
-spain	state	centre	column	Mangada Column	El Escorial	40.583	-4.127	1000	2500	4	0				spain_divisions; ours
-spain	state	centre	column	Somosierra Column	Buitrago	40.997	-3.638	1500	2500	8	0				spain_1936-07; ours
-spain	state	centre	column	Guadalajara Column	Guadalajara	40.629	-3.162	1500	2000	8	0				spain_1936-07; ours
-spain	state	centre	column	Toledo Column	Olías	39.935	-3.98	800	2500	6	0			Before the Alcázar	spain_1936-07; ours
-spain	state	centre	column	Tagus Militia	Talavera de la Reina	39.963	-4.831	300	1700	2	0				ours
-spain	state	west	column	Garrison of Badajoz	Badajoz	38.878	-6.971	1500	1500	4	0			Infantry Regiment 3	spain_1936-07; ours
-spain	state	west	column	Extremadura Militia	Mérida	38.916	-6.344	500	2500	0	0				ours
-spain	state	south	column	Miners of Huelva	Huelva	37.261	-6.945	300	2000	0	0				ours
-spain	state	south	column	Miaja Column	Andújar	38.039	-4.051	2500	1500	12	0			From Murcia, Cartagena and Alicante	spain_1936-07; ours
-spain	state	south	column	Jaén Militia	Alcalá la Real	37.461	-3.923	500	2500	0	0				ours
-spain	state	south	column	Málaga Column	Málaga	36.72	-4.42	1200	3000	4	0			Infantry Regiment 8 and militia	spain_1936-07; ours
-spain	state	south	column	Antequera Militia	Antequera	37.019	-4.561	200	1800	0	0				ours
-spain	state	south	column	Guadix Column	Guadix	37.3	-3.136	800	2000	0	0			From Almería and Cartagena	spain_1936-07; ours
-spain	state	levante	column	Garrison of Valencia	Valencia	39.474	-0.38	3000	1500	24	0			Its regiments stayed in barracks until 2 August	spain_1936-07; ours
-spain	state	levante	column	Torres-Benedito Column	Mora de Rubielos	40.253	-0.751	600	2400	4	0				spain_divisions; ours
-spain	state	levante	column	Iron Column	Sarrión	40.143	-0.814	200	2300	0	0				spain_divisions; ours
-spain	state	levante	garrison	Garrison of Cartagena	Cartagena	37.602	-0.984	3500	500	12	0			Infantry Regiment 34, coast artillery	spain_1936-07; ours
-spain	state	east	column	Garrison of Barcelona	Barcelona	41.389	2.159	3000	3000	24	0			The 4th Division was dissolved after the street fighting of 19 July	spain_1936-07; ours
-spain	state	east	column	Durruti Column	Bujaraloz	41.498	-0.153	300	2700	4	0			The later 26th Division	spain_divisions; ours
-spain	state	east	column	Ortiz Column	Caspe	41.234	-0.04	500	2500	4	0			The later 25th Division	spain_divisions; ours
-spain	state	east	column	Ascaso Column	Barbastro	42.036	0.127	300	2200	2	0			The later 28th Division	spain_divisions; ours
-spain	state	east	column	Karl Marx Column	Tardienta	41.977	-0.538	200	2300	4	0			The later 27th Division	spain_divisions; ours
-spain	state	east	column	Lenin Column	Sariñena	41.792	-0.157	100	1900	0	0			Of the POUM; the later 29th Division	spain_divisions; ours
-spain	state	east	column	Garrison of Barbastro	Barbastro	42.036	0.127	1200	1500	8	0			Mountain Battalion 4	spain_1936-07; ours
-spain	state	east	garrison	Garrison of Menorca	Mahón	39.889	4.265	2000	1000	16	0			Infantry Regiment 37, coast artillery	spain_1936-07; ours
-spain	state	north	column	San Sebastián Column	Tolosa	43.135	-2.075	1000	2500	12	0				spain_1936-07; ours
-spain	state	north	column	Basque Militia	Durango	43.17	-2.633	1200	3500	4	0			Mountain Battalion 6 and militia	spain_1936-07; ours
-spain	state	north	column	Santander Column	Reinosa	43.001	-4.138	900	2000	4	0			Infantry Regiment 21	spain_1936-07; ours
-spain	state	north	column	Miners before Oviedo	Mieres	43.25	-5.777	200	4500	2	0				ours
-spain	state	north	column	Gijón Militia	Gijón	43.536	-5.662	500	3000	4	0			Before the barracks of the Simancas Regiment, which held out into August	spain_1936-07; ours
-spain	state	north	column	Western Asturias Militia	Luarca	43.543	-6.536	100	1200	0	0				ours
-spain	other	africa	africa	Asensio Column	Tetuán	35.571	-5.374	3800	0	8	0			A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
-spain	other	africa	africa	Castejón Column	Ceuta	35.888	-5.316	3600	0	8	0			A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
-spain	other	africa	africa	Tella Column	Melilla	35.292	-2.938	3600	0	4	0			A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
-spain	other	africa	africa	Barrón Column	Melilla	35.292	-2.938	3400	0	4	0			A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
-spain	other	africa	africa	Delgado Serrano Column	Chauen	35.171	-5.27	3400	0	4	0			A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
-spain	other	africa	africa	Sáenz de Buruaga Column	Larache	35.191	-6.157	3400	0	4	0			A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
-spain	other	africa	garrison	Garrison of Ceuta and Tetuán	Ceuta	35.888	-5.316	5500	1000	20	0			Light battalions, artillery, sappers, new tabors in training	spain_1936-07; ours
-spain	other	africa	garrison	Garrison of Melilla	Melilla	35.292	-2.938	5000	1000	16	0				spain_1936-07; ours
-spain	other	south	army	Garrison of Sevilla	Sevilla	37.383	-5.973	2600	2500	16	0			Infantry Regiment 6, Cavalry 7, Artillery 3	spain_1936-07; ours
-spain	other	south	army	Garrison of Cádiz	Cádiz	36.527	-6.289	1800	1200	8	0		cdr_spa_varela	Infantry Regiment 33 and coast artillery	spain_1936-07; ours
-spain	other	south	army	Garrison of Algeciras	Algeciras	36.133	-5.451	1100	700	0	0			Infantry Regiment 7	spain_1936-07; ours
-spain	other	south	army	Garrison of Córdoba	Córdoba	37.892	-4.773	1300	2200	12	0			Heavy Artillery 1, Civil Guard	spain_1936-07; ours
-spain	other	south	army	Garrison of Granada	Granada	37.188	-3.607	2000	2500	12	0			Shut in until the middle of August	spain_1936-07; ours
-spain	other	north	army	Garrison of Cáceres	Cáceres	39.476	-6.372	1400	1500	0	0			Infantry Regiment 27	spain_1936-07; ours
-spain	other	north	army	Serrador Column	Alto del León	40.707	-4.142	1600	1800	12	0			From Valladolid	spain_1936-07; ours
-spain	other	north	army	Garrison of Valladolid	Segovia	40.948	-4.118	2000	2500	16	0		cdr_spa_saliquet	Infantry 25, Artillery 13 and 14, Cavalry 10	spain_1936-07; ours
-spain	other	north	army	Garrison of Salamanca and Zamora	Ávila	40.657	-4.7	1500	1800	4	0			Infantry 26 and 28, Cavalry 2	spain_1936-07; ours
-spain	other	north	army	García Escámez Column	Somosierra	41.135	-3.58	1600	1800	8	0			From Pamplona by way of Logroño and Soria	spain_1936-07; ours
-spain	other	north	army	Garrison of Burgos	Burgos	42.341	-3.702	2400	2500	16	0			Infantry 22, Cavalry 5, Artillery 11	spain_1936-07; ours
-spain	other	north	army	Atienza Column	Atienza	41.198	-2.87	300	1700	0	0				ours
-spain	other	north	navarre	1st Column of Navarre	Alsasua	42.895	-2.168	1200	2600	8	0			Requetés and Infantry 23	spain_1936-07; ours
-spain	other	north	navarre	2nd Column of Navarre	Pamplona	42.817	-1.643	800	2400	4	0				spain_1936-07; ours
-spain	other	north	army	Garrison of Vitoria	Vitoria	42.85	-2.673	1700	1600	8	0			Mountain Battalion 5, Mountain Artillery 2, Cavalry 6	spain_1936-07; ours
-spain	other	aragon	army	Garrison of Logroño	Logroño	42.466	-2.451	1500	1500	12	0			Infantry 24, Artillery 12	spain_1936-07; ours
-spain	other	aragon	army	Garrison of Zaragoza	Zaragoza	41.656	-0.877	3500	3500	24	5			Infantry 17 and 18, Artillery 9, Cavalry 9, Tank Regiment 2	spain_1936-07; ours
-spain	other	aragon	army	Garrison of Huesca	Huesca	42.136	-0.409	1700	900	4	0			Infantry 20	spain_1936-07; ours
-spain	other	aragon	army	Garrison of Jaca	Jaca	42.569	-0.55	1200	500	0	0			Infantry 19	spain_1936-07; ours
-spain	other	aragon	army	Garrison of Teruel	Teruel	40.344	-1.107	800	1200	0	0			No regiment stood there	ours
-spain	other	aragon	army	Garrison of Belchite	Belchite	41.305	-0.756	500	900	0	0				ours
-spain	other	aragon	army	Garrison of Calatayud	Calatayud	41.354	-1.643	900	800	12	0			Artillery 10	spain_1936-07; ours
-spain	other	galicia	army	1st Column of Galicia	Lugo	43.01	-7.556	1800	900	8	0			Infantry 30, Artillery 16	spain_1936-07; ours
-spain	other	galicia	army	2nd Column of Galicia	Ponferrada	42.546	-6.59	1600	900	4	0			Infantry 29	spain_1936-07; ours
-spain	other	galicia	army	Garrison of León	León	42.6	-5.57	1200	1500	0	0			Infantry 31	spain_1936-07; ours
-spain	other	galicia	garrison	Garrison of A Coruña and Ferrol	Ferrol	43.483	-8.236	3500	1500	16	0			Infantry 35, coast artillery, sailors	spain_1936-07; ours
-spain	other	galicia	army	Garrison of Oviedo	Oviedo	43.36	-5.845	2200	900	8	0		cdr_spa_aranda	Infantry 32, Civil Guard, Assault Guard	spain_1936-07; ours
-spain	other	north	garrison	Garrison of the Alcázar	Toledo	39.858	-4.023	1100	0	0	0	450		Civil Guard, cadets and staff of the Academy	spain_1936-07; ours
-spain	other	south	garrison	Garrison of Mallorca	Palma	39.569	2.65	2200	1000	12	0			Infantry 36	spain_1936-07; ours
+split	side	staff	kind	name	place	lat	lon	men	volunteers	guns	tanks	skill	holds	commander	note	source
+spain	state	centre	column	Garrison of Madrid	Madrid	40.416	-3.703	4500	3000	24	5		150		What was left of the 1st Division, the guards, and the first battalions of the unions	spain_1936-07; ours
+spain	state	centre	column	Guadarrama Column	Guadarrama	40.673	-4.089	2000	2500	12	0		60			spain_1936-07; ours
+spain	state	centre	column	Mangada Column	El Escorial	40.583	-4.127	1000	2500	4	0					spain_divisions; ours
+spain	state	centre	column	Somosierra Column	Buitrago	40.997	-3.638	1500	2500	8	0		40			spain_1936-07; ours
+spain	state	centre	column	Guadalajara Column	Guadalajara	40.629	-3.162	1500	2000	8	0					spain_1936-07; ours
+spain	state	centre	column	Toledo Column	Olías	39.935	-3.98	800	2500	6	0		70		Before the Alcázar	spain_1936-07; ours
+spain	state	centre	column	Tagus Militia	Talavera de la Reina	39.963	-4.831	300	1700	2	0					ours
+spain	state	west	column	Garrison of Badajoz	Badajoz	38.878	-6.971	1500	1500	4	0		60		Infantry Regiment 3	spain_1936-07; ours
+spain	state	west	column	Extremadura Militia	Mérida	38.916	-6.344	500	2500	0	0					ours
+spain	state	south	column	Miners of Huelva	Huelva	37.261	-6.945	300	2000	0	0					ours
+spain	state	south	column	Miaja Column	Andújar	38.039	-4.051	2500	1500	12	0				From Murcia, Cartagena and Alicante	spain_1936-07; ours
+spain	state	south	column	Jaén Militia	Alcalá la Real	37.461	-3.923	500	2500	0	0					ours
+spain	state	south	column	Málaga Column	Málaga	36.72	-4.42	1200	3000	4	0		90		Infantry Regiment 8 and militia	spain_1936-07; ours
+spain	state	south	column	Antequera Militia	Antequera	37.019	-4.561	200	1800	0	0					ours
+spain	state	south	column	Guadix Column	Guadix	37.3	-3.136	800	2000	0	0		40		From Almería and Cartagena	spain_1936-07; ours
+spain	state	levante	column	Garrison of Valencia	Valencia	39.474	-0.38	3000	1500	24	0		14		Its regiments stayed in barracks until 2 August	spain_1936-07; ours
+spain	state	levante	column	Torres-Benedito Column	Mora de Rubielos	40.253	-0.751	600	2400	4	0					spain_divisions; ours
+spain	state	levante	column	Iron Column	Sarrión	40.143	-0.814	200	2300	0	0					spain_divisions; ours
+spain	state	levante	garrison	Garrison of Cartagena	Cartagena	37.602	-0.984	3500	500	12	0				Infantry Regiment 34, coast artillery	spain_1936-07; ours
+spain	state	east	column	Garrison of Barcelona	Barcelona	41.389	2.159	3000	3000	24	0		60		The 4th Division was dissolved after the street fighting of 19 July	spain_1936-07; ours
+spain	state	east	column	Durruti Column	Bujaraloz	41.498	-0.153	300	2700	4	0				The later 26th Division	spain_divisions; ours
+spain	state	east	column	Ortiz Column	Caspe	41.234	-0.04	500	2500	4	0				The later 25th Division	spain_divisions; ours
+spain	state	east	column	Ascaso Column	Barbastro	42.036	0.127	300	2200	2	0				The later 28th Division	spain_divisions; ours
+spain	state	east	column	Karl Marx Column	Tardienta	41.977	-0.538	200	2300	4	0				The later 27th Division	spain_divisions; ours
+spain	state	east	column	Lenin Column	Sariñena	41.792	-0.157	100	1900	0	0				Of the POUM; the later 29th Division	spain_divisions; ours
+spain	state	east	column	Garrison of Barbastro	Barbastro	42.036	0.127	1200	1500	8	0		20		Mountain Battalion 4	spain_1936-07; ours
+spain	state	east	garrison	Garrison of Menorca	Mahón	39.889	4.265	2000	1000	16	0				Infantry Regiment 37, coast artillery	spain_1936-07; ours
+spain	state	north	column	San Sebastián Column	Tolosa	43.135	-2.075	1000	2500	12	0		40			spain_1936-07; ours
+spain	state	north	column	Basque Militia	Durango	43.17	-2.633	1200	3500	4	0		25		Mountain Battalion 6 and militia	spain_1936-07; ours
+spain	state	north	column	Santander Column	Reinosa	43.001	-4.138	900	2000	4	0				Infantry Regiment 21	spain_1936-07; ours
+spain	state	north	column	Miners before Oviedo	Mieres	43.25	-5.777	200	4500	2	0		60			ours
+spain	state	north	column	Gijón Militia	Gijón	43.536	-5.662	500	3000	4	0				Before the barracks of the Simancas Regiment, which held out into August	spain_1936-07; ours
+spain	state	north	column	Western Asturias Militia	Luarca	43.543	-6.536	100	1200	0	0					ours
+spain	other	africa	africa	Asensio Column	Tetuán	35.571	-5.374	3800	0	8	0				A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
+spain	other	africa	africa	Castejón Column	Ceuta	35.888	-5.316	3600	0	8	0				A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
+spain	other	africa	africa	Tella Column	Melilla	35.292	-2.938	3600	0	4	0				A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
+spain	other	africa	africa	Barrón Column	Melilla	35.292	-2.938	3400	0	4	0				A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
+spain	other	africa	africa	Delgado Serrano Column	Chauen	35.171	-5.27	3400	0	4	0				A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
+spain	other	africa	africa	Sáenz de Buruaga Column	Larache	35.191	-6.157	3400	0	4	0				A bandera of the Legion and two tabors of Regulares each: so they were made up in August, in Andalusia; here they are from the start	spain_1936-07; ours
+spain	other	africa	garrison	Garrison of Ceuta and Tetuán	Ceuta	35.888	-5.316	5500	1000	20	0				Light battalions, artillery, sappers, new tabors in training	spain_1936-07; ours
+spain	other	africa	garrison	Garrison of Melilla	Melilla	35.292	-2.938	5000	1000	16	0					spain_1936-07; ours
+spain	other	south	army	Garrison of Sevilla	Sevilla	37.383	-5.973	2600	2500	16	0		45		Infantry Regiment 6, Cavalry 7, Artillery 3	spain_1936-07; ours
+spain	other	south	army	Garrison of Cádiz	Cádiz	36.527	-6.289	1800	1200	8	0		20	cdr_spa_varela	Infantry Regiment 33 and coast artillery	spain_1936-07; ours
+spain	other	south	army	Garrison of Algeciras	Algeciras	36.133	-5.451	1100	700	0	0		25		Infantry Regiment 7	spain_1936-07; ours
+spain	other	south	army	Garrison of Córdoba	Córdoba	37.892	-4.773	1300	2200	12	0		60		Heavy Artillery 1, Civil Guard	spain_1936-07; ours
+spain	other	south	army	Garrison of Granada	Granada	37.188	-3.607	2000	2500	12	0		45		Shut in until the middle of August	spain_1936-07; ours
+spain	other	north	army	Garrison of Cáceres	Cáceres	39.476	-6.372	1400	1500	0	0		40		Infantry Regiment 27	spain_1936-07; ours
+spain	other	north	army	Serrador Column	Alto del León	40.707	-4.142	1600	1800	12	0		60		From Valladolid	spain_1936-07; ours
+spain	other	north	army	Garrison of Valladolid	Segovia	40.948	-4.118	2000	2500	16	0		20	cdr_spa_saliquet	Infantry 25, Artillery 13 and 14, Cavalry 10	spain_1936-07; ours
+spain	other	north	army	Garrison of Salamanca and Zamora	Ávila	40.657	-4.7	1500	1800	4	0		20		Infantry 26 and 28, Cavalry 2	spain_1936-07; ours
+spain	other	north	army	García Escámez Column	Somosierra	41.135	-3.58	1600	1800	8	0		60		From Pamplona by way of Logroño and Soria	spain_1936-07; ours
+spain	other	north	army	Garrison of Burgos	Burgos	42.341	-3.702	2400	2500	16	0		30		Infantry 22, Cavalry 5, Artillery 11	spain_1936-07; ours
+spain	other	north	army	Atienza Column	Atienza	41.198	-2.87	300	1700	0	0		60			ours
+spain	other	north	navarre	1st Column of Navarre	Alsasua	42.895	-2.168	1200	2600	8	0				Requetés and Infantry 23	spain_1936-07; ours
+spain	other	north	navarre	2nd Column of Navarre	Pamplona	42.817	-1.643	800	2400	4	0					spain_1936-07; ours
+spain	other	north	army	Garrison of Vitoria	Vitoria	42.85	-2.673	1700	1600	8	0		60		Mountain Battalion 5, Mountain Artillery 2, Cavalry 6	spain_1936-07; ours
+spain	other	aragon	army	Garrison of Logroño	Logroño	42.466	-2.451	1500	1500	12	0		20		Infantry 24, Artillery 12	spain_1936-07; ours
+spain	other	aragon	army	Garrison of Zaragoza	Zaragoza	41.656	-0.877	3500	3500	24	5		90		Infantry 17 and 18, Artillery 9, Cavalry 9, Tank Regiment 2	spain_1936-07; ours
+spain	other	aragon	army	Garrison of Huesca	Huesca	42.136	-0.409	1700	900	4	0		300		Infantry 20	spain_1936-07; ours
+spain	other	aragon	army	Garrison of Jaca	Jaca	42.569	-0.55	1200	500	0	0		120		Infantry 19	spain_1936-07; ours
+spain	other	aragon	army	Garrison of Teruel	Teruel	40.344	-1.107	800	1200	0	0		300		No regiment stood there	ours
+spain	other	aragon	army	Garrison of Belchite	Belchite	41.305	-0.756	500	900	0	0		300			ours
+spain	other	aragon	army	Garrison of Calatayud	Calatayud	41.354	-1.643	900	800	12	0		60		Artillery 10	spain_1936-07; ours
+spain	other	galicia	army	1st Column of Galicia	Lugo	43.01	-7.556	1800	900	8	0				Infantry 30, Artillery 16	spain_1936-07; ours
+spain	other	galicia	army	2nd Column of Galicia	Ponferrada	42.546	-6.59	1600	900	4	0				Infantry 29	spain_1936-07; ours
+spain	other	galicia	army	Garrison of León	León	42.6	-5.57	1200	1500	0	0		20		Infantry 31	spain_1936-07; ours
+spain	other	galicia	garrison	Garrison of A Coruña and Ferrol	Ferrol	43.483	-8.236	3500	1500	16	0				Infantry 35, coast artillery, sailors	spain_1936-07; ours
+spain	other	galicia	army	Garrison of Oviedo	Oviedo	43.36	-5.845	2200	900	8	0		200	cdr_spa_aranda	Infantry 32, Civil Guard, Assault Guard	spain_1936-07; ours
+spain	other	north	garrison	Garrison of the Alcázar	Toledo	39.858	-4.023	1100	0	0	0	450			Civil Guard, cadets and staff of the Academy	spain_1936-07; ours
+spain	other	south	garrison	Garrison of Mallorca	Palma	39.569	2.65	2200	1000	12	0				Infantry 36	spain_1936-07; ours

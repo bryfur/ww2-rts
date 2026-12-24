@@ -133,7 +133,8 @@ void Campaign::supplies() {
             for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q >= 0 && !area[size_t(q)] && g.land[size_t(q)] && owner[size_t(q)] && friends(o, owner[size_t(q)])) area[size_t(q)] = id, queue.push_back(q);
         }
         // A ring around one city is a siege; a country is something with land and several towns. 450 squares is 29,000 square km.
-        main.push_back(queue.size() >= 450 && sources >= 3), stores.push_back(store), eaters.push_back(0);
+        // In a country at war with itself every piece of it lives by itself for a while, on its own harvest, its workshops and its coast: a town and the land about it will do.
+        main.push_back((queue.size() >= 450 && sources >= 3) || (!splits.empty() && sources >= 1 && queue.size() >= 20 && splitOf(o))), stores.push_back(store), eaters.push_back(0);
         // A country taking back its strength in another's land counts by its army's way home, so an area without a source but
         // touching the sea (an expeditionary force) would be cut off; nobody is in that position in 1939.
         if (!main.back()) continue;
@@ -143,6 +144,8 @@ void Campaign::supplies() {
         std::vector<int> land(queue.begin(), queue.end());
         rail.clear();
         for (int c : land) if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 40 && country(g.cities[size_t(k)]) == owner[size_t(c)] && g.rail[size_t(c)] && track[size_t(c)] >= 100) haul[size_t(c)] = 0, rail.push_back(c);
+        // Columns of some thousand men live on what lies at the next station, wherever that is.
+        if (!splits.empty() && splitOf(o)) for (int c : land) if (g.rail[size_t(c)] && track[size_t(c)] >= 100 && haul[size_t(c)] < 0 && !threat_[owner[size_t(c)]].empty() && !threat_[owner[size_t(c)]][size_t(c)]) haul[size_t(c)] = 0, rail.push_back(c);
         for (size_t i = 0; i < rail.size(); ++i) {
             int c = rail[i];
             for (int d = 0; d < 8; ++d) if (g.rail[size_t(c)] >> d & 1) {

@@ -62,6 +62,11 @@ int main(int argc, char** argv) {
             for (auto* t : towns) printf("%s %c  ", t, holds(c, t)[0]);
             printf("\n");
         }
+        if (std::getenv("SPLIT_UNITS") && !c.splits.empty()) for (auto& u : c.units) if (c.splits[0].side(u.nation) >= 0 && !u.id.empty() && u.id.starts_with("split:") && (!u.gone_() || std::getenv("SPLIT_GONE"))) {
+            static const char* const states_[] = {"mobilising", "ready", "withdrawing", "routed", "away", "train", "ship", "destroyed", "captured", "interned", "disbanded"}, *const missions[] = {"stand", "hold", "attack", "reserve", "withdraw", "refuge"};
+            const Hq& q = c.hqs[size_t(std::max<int>(0, u.hq))];
+            printf("  %d %-36s %-24s %6d men %3d guns  coh %4d sup %4d ammo %4d cut %3d  %-10s %-8s to %-24s | %s, stance %d plan %d objective %s\n", c.splits[0].side(u.nation), u.name.c_str(), c.place(u.gone_() ? u.endCell : u.cell).c_str(), u.men, u.guns, u.cohesion, u.supply, u.ammo, u.cut, states_[int(u.state)], missions[int(u.mission)], c.place(u.target).c_str(), q.name.c_str(), int(q.stance), int(q.plan), c.place(q.objective).c_str());
+        }
         if (const char* f = std::getenv("SPLIT_SAVE")) { auto b = c.save(); std::ofstream(f, std::ios::binary).write(reinterpret_cast<const char*>(b.data()), long(b.size())); }
         if (const char* f = std::getenv("SPLIT_MAP"); f && !c.splits.empty()) {      // a picture for us: P6, one pixel a square, enlarged
             const Ground& g = *c.ground;

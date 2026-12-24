@@ -700,12 +700,12 @@ struct Schism {
     std::string id, act, country, other, adjective, power, like, seat, seatState, text, leader[2];
     int32_t likeFrom = 0;                                       // from which day on `like` has what this one wears
     uint32_t colour = 0;
-    int will[2] = {}, levy = 0, price = 0, hours[2] = {24, 24}, bold[2] = {150, 150};
+    int will[2] = {}, levy = 0, price = 0, hours[2] = {24, 24}, bold[2] = {150, 150}, skill[2] = {}, army = 0, militia = 0;
     int32_t men[2] = {}, guns[2] = {}, gold[2] = {}, arms[2] = {};       // in the depots on the first day; arms: guns a month out of its own works
     struct Town { std::string name; int32_t cell = -1; uint8_t side = 0; float reach = 1; };
     struct Staff { uint8_t side = 0; std::string id, name, leader, commander; int32_t cell = -1; };
     struct Kind { uint8_t side = 0; std::string id, becomes; Design design; int16_t skill = 0, from = -1, after = 0; };        // from: a side raises such from that day of the war on, -1: never
-    struct Force { uint8_t side = 0; std::string staff, kind, name, commander; int32_t cell = -1, men = 0, volunteers = 0; int16_t guns = 0, tanks = 0, skill = 0; };
+    struct Force { uint8_t side = 0; std::string staff, kind, name, commander; int32_t cell = -1, men = 0, volunteers = 0; int16_t guns = 0, tanks = 0, skill = 0, holds = 0; };
     struct Aid { std::string act, giver, name, plane; uint8_t side = 0; Role role = Role::Fighter; bool wing = false; int32_t after = 0, stays = 0, cell = -1, men = 0; int16_t planes = 0, tanks = 0, guns = 0; };      // days: after the act; that it stays
     struct Stream { std::string act, giver; uint8_t side = 0; int32_t after = 0, months = 0, guns = 0, aircraft = 0; };
     std::vector<Town> towns;
@@ -1389,10 +1389,11 @@ public:
 
 private:
     // split.cpp, levy.cpp
-    void rifts(), levies(), raiseNew(Split& s, int side), ripen(Split& s, int side), crossings(Split& s, int side), flights_(), helped(Split& s), divideShips(const Split& s, const Schism* row), divideAir(Split& s, const Schism* row);
+    void rifts(), levies(), militias(), raiseNew(Split& s, int side), ripen(Split& s, int side), crossings(Split& s, int side), flights_(), helped(Split& s), divideShips(const Split& s, const Schism* row), divideAir(Split& s, const Schism* row);
     void renamed(const Split& s);                               // what follows from a split and is in no file
     int formOf(const Split& s, int side, const std::string& id) const;                 // a type, -1
     int placeFor(const Split& s, int side) const;
+    int theatreMass(const Split& s) const;
     int32_t safeField(uint8_t n, int from, bool front) const;
     // supreme.cpp
     struct Picture { std::vector<Theatre> theatres; std::vector<command::Place> places; std::vector<int16_t> line; int32_t share = 0, unit = 0, keeps = 0; bool open = true; };       // line: [unit] of ours: its theatre

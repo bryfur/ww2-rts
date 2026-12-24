@@ -1,0 +1,38 @@
+# start: WW2_RISING=1936-07-18 --front
+# A country at war with itself (docs/civil-war.md): 1936 as Germany, the rising of July, the map of its first week, its columns, and September. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:begin
+wait 2
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+key 4
+go
+until 4785:00 later
+wait 0.5
+shot civil1
+look -4.0:40.0 1500000
+wait 2
+shot civil2
+go
+until 4900:00 later
+look -3.9:40.6 420000
+wait 2
+shot civil3
+click @countries
+wait 1
+try @country:Nationalist_Spain
+wait 1
+shot civil4
+key Escape
+wait 0.3
+key 4
+go
+until 6200:00 later
+look -4.0:40.0 1500000
+wait 2
+shot civil5

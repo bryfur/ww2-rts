@@ -47,7 +47,7 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
     auto no = [&](const char* t) { if (why) *why = t; return -1; };
     if (!a || nations[a].name.empty() || nations[a].fallen || splitOf(a)) return no("that country cannot split today");
     uint8_t b = 0;
-    for (int i = kNations - 1; i > 0 && !b; --i) if (nations[size_t(i)].name.empty()) b = uint8_t(i);
+    for (int i = std::min(kNations, 64) - 1; i > 0 && !b; --i) if (nations[size_t(i)].name.empty()) b = uint8_t(i);
     if (!b) return no("there is no number left for another country");
     if (cabinets && (cabinets.power[a] < 0 || !states::roomFor(*cabinets.data))) return no("there is no room for another government");
     const int today = hour / 24;
@@ -67,7 +67,8 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
     Nation &A = nations[a], &B = nations[b];
     B = Nation{};
     B.name = s.name, B.skill = A.skill, B.planHours = A.planHours, B.boldness = A.boldness, B.replace = A.replace;
-    if (row) A.planHours = int8_t(row->hours[0]), B.planHours = int8_t(row->hours[1]), A.boldness = int16_t(row->bold[0]), B.boldness = int16_t(row->bold[1]);
+    if (row) A.planHours = int8_t(row->hours[0]), B.planHours = int8_t(row->hours[1]), A.boldness = int16_t(row->bold[0]), B.boldness = int16_t(row->bold[1]), A.skill = int8_t(row->skill[0]), B.skill = int8_t(row->skill[1]);
+    for (Nation* n : {&A, &B}) n->replace = std::max<int16_t>(n->replace, 150);         // of what lies in the depots: levy.cpp
 
     // Whose each unit is, by the rule; by the tables they are dissolved below.
     std::vector<uint8_t> goes;
@@ -102,12 +103,11 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
         s.kinds = int16_t(designs.size());
         for (auto& k : row->kinds) { Design d = k.design; d.nation = s.half[k.side], d.base = "split:" + k.id; designs.push_back(std::move(d)); }
         learn();
-        int64_t had = 0, told_ = 0;
+        int64_t had = 0;
         for (Unit& u : units) if (u.nation == a && !u.gone_() && u.state != State::Away) had += u.men;
-        for (auto& f : row->forces) told_ += f.men;
-        const double scale = std::clamp(told_ ? double(had) / double(told_) : 1.0, 0.3, 2.0);
+        const double scale = std::clamp(row->army ? double(had) / double(row->army) : 1.0, 0.3, 2.0);
         for (Unit& u : units) if (u.nation == a && !u.gone_() && u.state != State::Away) { A.start -= u.start; disband(u); }
-        for (Hq& q : hqs) if (q.nation == a && q.level < 3) q.stance = Stance::Stand, q.legs.clear(), q.plan = Hq::None, q.objective = -1, q.options.clear();
+        for (Hq& q : hqs) if (q.nation == a && q.level < 3) q.stance = Stance::Stand, q.legs.clear(), q.plan = Hq::None, q.objective = -1, q.options.clear(), q.level = 0, q.cell = -1;       // nobody is under it any more, and nobody will be
         std::map<std::pair<int, std::string>, int> at_;
         for (auto& t : row->staffs) {
             int& k = at_[{t.side, t.id}];
@@ -130,6 +130,7 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
             for (auto& kd : row->kinds) if (kd.side == f.side && kd.id == f.kind) u.experience = f.skill ? f.skill : kd.skill;
             u.cell = u.target = cell, u.state = State::Ready, u.mission = Mission::Hold, u.ready = hour, u.dug = t.kind == Type::Fortress ? 700 : 100, u.cohesion = 900;
             if (t.kind == Type::Fortress) u.camp = cell;
+            if (f.holds || t.kind == Type::Fortress) u.detached = hour + (f.holds ? f.holds : 3650) * 24;
             nations[n].start += u.start;
             units.push_back(std::move(u)), put(int(units.size()) - 1, cell);
         }
@@ -169,10 +170,7 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
     const std::string head = text.empty() ? upper(nations[b].name) + " rises against its government" : text;
     say(Event::War, b, seat(b), 3, head).other = a;
     outbreak(b, a, true);
-    if (row) {                                                  // both begin to move: nobody had a plan for this
-        outbreak(a, b, true);
-        for (Hq& q : hqs) if ((q.nation == a || q.nation == b) && q.level == 2 && !q.held && !under_[size_t(&q - hqs.data())].empty()) q.stance = Stance::Attack, q.until = hour, q.plan = Hq::None;
-    }
+    outbreak(a, b, true);                                       // both begin to move: nobody had a plan for this
     rebuild();
     return int(splits.size()) - 1;
 }

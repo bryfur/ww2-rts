@@ -228,6 +228,7 @@ void Campaign::take(int c, uint8_t n) {
 
 // Great towns raise a garrison from depots, police and volunteers when the enemy comes within a day or two.
 void Campaign::garrisons() {
+    if (!splits.empty()) militias();
     for (auto& c : ground->cities) {
         const uint8_t ours = country(c);
         if (!c.garrison || !war(ours) || owner[size_t(c.cell)] != ours) continue;
@@ -474,11 +475,14 @@ void Campaign::leave(Unit& u, State end, int percent) {
     if (end != State::Interned) shareLoss(int(&u - units.data()), float(percent) / 100, true);
     rearGoes(u.nation, int(int64_t(n.rear) * u.start / std::max(1, n.start)), end == State::Interned);
     int taken = u.men * percent / 100;
+    Split::Chest* chest = splits.empty() || end == State::Interned ? nullptr : chestOf(u.nation);
+    if (chest) taken = taken * 2 / 5;                           // in their own country, among people who speak as they do, most of those who are cut off get away. Ours
     if (end == State::Interned) n.interned += u.men;
     else {
         const int dead = (u.men - taken) / 5, away = u.men - taken - dead;
         const int on = rally(u, away);                          // some find their way to a town that still holds; the others throw away their uniforms and go home
-        n.prisoners += taken, n.dead += dead, n.scattered += away - on;
+        n.prisoners += taken, n.dead += dead, n.scattered += chest ? (away - on) / 4 : away - on;
+        if (chest) chest->men += (away - on) * 3 / 4;           // and come back to a depot
     }
     n.tanksLost += u.tanks + u.broken;
     say(end == State::Interned ? Event::Interned : Event::Lost, u.nation, u.cell, types[size_t(u.type)].men >= 9000 ? 1 : 0, u.name + (end == State::Interned ? " crosses the border and is interned" : end == State::Captured ? " lays down its arms" : " is destroyed")).unit = int(&u - units.data());

@@ -23,7 +23,7 @@ bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector
         s.id = t.at(i, "id"), s.act = t.at(i, "act"), s.country = t.at(i, "country"), s.other = t.at(i, "other"), s.adjective = t.at(i, "adjective"), s.power = t.at(i, "power"), s.like = t.at(i, "like"), s.seat = t.at(i, "seat"), s.seatState = t.at(i, "seat_state"), s.text = t.at(i, "text");
         s.leader[0] = t.at(i, "leader_state"), s.leader[1] = t.at(i, "leader_other"), s.colour = uint32_t(std::strtoul(t.at(i, "colour").c_str(), nullptr, 16));
         s.will[0] = t.number(i, "will_state"), s.will[1] = t.number(i, "will_other"), s.levy = t.number(i, "levy"), s.price = t.number(i, "price");
-        two(t.at(i, "men"), s.men), two(t.at(i, "guns"), s.guns), two(t.at(i, "gold"), s.gold), two(t.at(i, "arms"), s.arms), two(t.at(i, "hours"), s.hours), two(t.at(i, "bold"), s.bold);
+        two(t.at(i, "men"), s.men), two(t.at(i, "guns"), s.guns), two(t.at(i, "gold"), s.gold), two(t.at(i, "arms"), s.arms), two(t.at(i, "hours"), s.hours), two(t.at(i, "bold"), s.bold), two(t.at(i, "skill"), s.skill), s.army = t.number(i, "army"), s.militia = t.number(i, "militia");
         calendar::read(t.at(i, "like_from").c_str(), s.likeFrom);
         if (s.id.empty() || s.other.empty() || s.power.empty() || (c.cabinets && c.cabinets.data->row(s.act) < 0)) return error = t.where(i) + "id, name, or an act nobody knows: " + s.act, false;
         kin::add({s.other, s.like.empty() ? s.country : s.like, s.adjective, s.likeFrom, s.colour});
@@ -89,7 +89,7 @@ bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector
         Schism::Force w;
         if (!s || !side(t, i, w.side)) return false;
         w.staff = t.at(i, "staff"), w.kind = t.at(i, "kind"), w.name = t.at(i, "name"), w.commander = t.at(i, "commander"), w.cell = place(t, i), w.men = t.number(i, "men"), w.volunteers = t.number(i, "volunteers");
-        w.guns = int16_t(t.number(i, "guns")), w.tanks = int16_t(t.number(i, "tanks")), w.skill = int16_t(t.number(i, "skill"));
+        w.guns = int16_t(t.number(i, "guns")), w.tanks = int16_t(t.number(i, "tanks")), w.skill = int16_t(t.number(i, "skill")), w.holds = int16_t(t.number(i, "holds"));
         if (w.cell < 0 || std::none_of(s->kinds.begin(), s->kinds.end(), [&](auto& k) { return k.side == w.side && k.id == w.kind; }) || std::none_of(s->staffs.begin(), s->staffs.end(), [&](auto& k) { return k.side == w.side && k.id == w.staff; })) return error = t.where(i) + "no such place, kind or staff", false;
         s->forces.push_back(std::move(w));
     }

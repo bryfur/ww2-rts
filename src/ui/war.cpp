@@ -202,6 +202,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     const Campaign& c = *g.war;
     const uint8_t me = g.nation;
     if (!c.hears(me, e) || !concerns(c, me, e) || (e.what == Event::Sea && !seaCounts(c, me, e))) return;
+    if (e.what == Event::Fallen && std::any_of(c.affairs.treaties.begin(), c.affairs.treaties.end(), [&](auto& t) { return t.id == e.squadron; })) return;          // the treaty tells it
     if (e.what == Event::Raid && !e.weight && e.text.find(" aircraft bomb the works of ") != std::string::npos) return;         // one more of many: it stands on the page Air
     std::string t = e.text;
     if (e.what == Event::Sea && e.weight >= 2 && c.sea) t = menFirst(c, e, t);

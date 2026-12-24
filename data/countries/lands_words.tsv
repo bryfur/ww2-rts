@@ -1,0 +1,25 @@
+# How the books of these countries are written: whose they are, in what money, and who puts the questions. rate: of that money for a Reichsmark, by the official rates of 1938 and 1939 (LN40, table 101), rounded.
+id	nation	adjective	people	money	bank	rate	army	arms	fuel
+PL	Poland	Polish	Poles	zloty	The Bank Polski	2.12	Ministry of Military Affairs	Ministry of Industry and Trade	Polmin
+CZ	Czechoslovakia	Czechoslovak	Czechs and Slovaks	koruny	The National Bank	9.6	Ministry of National Defence	Ministry of Public Works	Ministry of Trade
+AT	Austria	Austrian	Austrians	schillings	The National Bank	2.13	Ministry of Defence	Ministry of Trade	Ministry of Trade
+BE	Belgium	Belgian	Belgians	francs	The National Bank	11.8	Ministry of National Defence	Ministry of Economic Affairs	Ministry of Economic Affairs
+NL	Netherlands	Dutch	Dutch men and women	guilders	The Nederlandsche Bank	0.74	Ministry of Defence	Ministry of Economic Affairs	State Bureau for Oil
+DK	Denmark	Danish	Danes	kroner	The National Bank	1.93	Ministry of War	Ministry of Trade	Ministry of Trade
+NO	Norway	Norwegian	Norwegians	kroner	The Bank of Norway	1.72	Ministry of Defence	Ministry of Supply	Ministry of Supply
+SE	Sweden	Swedish	Swedes	kronor	The Riksbank	1.65	Ministry of Defence	Industry Commission	Fuel Commission
+FI	Finland	Finnish	Finns	marks	The Bank of Finland	19.6	Ministry of Defence	Ministry of Supply	Ministry of Supply
+EE	Estonia	Estonian	Estonians	krooni	The Bank of Estonia	1.5	Ministry of Defence	Ministry of Economic Affairs	Ministry of Economic Affairs
+LV	Latvia	Latvian	Latvians	lats	The Bank of Latvia	2.07	Ministry of War	Ministry of Finance	Ministry of Finance
+LT	Lithuania	Lithuanian	Lithuanians	litai	The Bank of Lithuania	2.37	Ministry of Defence	Ministry of Finance	Ministry of Finance
+RO	Romania	Romanian	Romanians	lei	The National Bank	56	Ministry of National Defence	Ministry of Army Supply	Ministry of National Economy
+HU	Hungary	Hungarian	Hungarians	pengő	The National Bank	1.35	Ministry of Defence	Ministry of Industry	Ministry of Industry
+YU	Yugoslavia	Yugoslav	Yugoslavs	dinars	The National Bank	17.5	Ministry of the Army and Navy	Ministry of Trade	Ministry of Trade
+BG	Bulgaria	Bulgarian	Bulgarians	leva	The National Bank	33	Ministry of War	Ministry of Trade	Ministry of Trade
+GR	Greece	Greek	Greeks	drachmas	The Bank of Greece	46	Ministry of Army Affairs	Ministry of National Economy	Ministry of National Economy
+TR	Turkey	Turkish	Turks	liras	The Central Bank	0.5	Ministry of National Defence	Ministry of Economy	Petrol Office
+CH	Switzerland	Swiss	Swiss	francs	The National Bank	1.76	Federal Military Department	War Industry and Labour Office	War Industry and Labour Office
+PT	Portugal	Portuguese	Portuguese	escudos	The Bank of Portugal	9.8	Ministry of War	Ministry of Commerce and Industry	Ministry of Commerce and Industry
+IE	Ireland	Irish	Irish men and women	pounds	The Currency Commission	0.083	Department of Defence	Department of Supplies	Department of Supplies
+AL	Albania	Albanian	Albanians	francs	The National Bank	1.22	Ministry of the Interior	Ministry of National Economy	Ministry of National Economy
+SK	Slovakia	Slovak	Slovaks	koruny	The National Bank	11.6	Ministry of National Defence	Ministry of Economy	Ministry of Economy

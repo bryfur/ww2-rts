@@ -56,6 +56,8 @@ public:
     // Each frame: begin, add whatever stands about, end; then the shadows inside the shadow pass and draw inside the main one.
     void begin(float pixel);                            // radians per pixel
     void add(const Instance& i, float dist, bool broken = false);      // broken: of a house, with holes in it, as many as the low four bits of `use` say
+    void mark(const Instance& i, float dist);           // a landmark beyond the houses, at the level that things() would give it
+    static float great(const Pack::Model& m);           // a landmark changes its level of detail so many times farther off than a house does
     void end();
     void draw(Textures land, bool sun = false);         // land: Terrain::land(); not bound in the sun's pass
     // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
@@ -63,7 +65,7 @@ public:
     struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest, plants; bool sun; const float (*light)[4]; float shadow; };        // light: the four sides of the shadow map; shadow: how long that of a tree is
     void things(const ThingView& v, std::span<const ThingTile> tiles);
     // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
-    static constexpr float kReach[3] = {150, 500, 2000};
+    static constexpr float kReach[3] = {150, 500, 2000}, kHouse[3] = {110, 350, 1200};
     static constexpr float kClose = 45;                 // nearer than this men have a level more: Pack::Model::fine()
     float fine = 1;
     struct Stats { int things = 0, triangles = 0, draws = 0, mapTriangles = 0, mapDraws = 0, pieces = 0, pages = 0, starved = 0; } stats;

@@ -16,10 +16,12 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 | `rail-africa.lin` | 6,841 km of railway in Morocco, Algeria and Tunisia about 1939, good to a kilometre; Libya lies south of the map's land | `rail_africa.py` | Natural Earth, public domain |
 | `rail-missing.lin` | 14,916 km of trunk railway of 1936 that the dated railways lack, most of it in France and Spain, good to a kilometre | `rail_missing.py` from `data/map/rail_missing.tsv` | Natural Earth, public domain |
 | `rail-gaps.lin` | Missing links of the dated railways, up to 3 km each, along today's or abandoned rails | `net.cpp`, with `europe.net` | ODbL |
+| `rail-tunnels.lin`, `asia-tunnels.lin` | Today's railway tunnels of 120 m and more along which a railway of ours runs. Nothing of it is drawn or dug there (`World::openTunnels`), so the Gotthard's line does not climb the mountain and Berlin has none through the Tiergarten; to the war it stays a railway, and no sum changes. A set may be without. Wrong where a line of the time went under ground later in its own place | `tunnels.py` asks Overpass, `tunnels.cpp` | ODbL |
 | `europe.net` | Roads, rivers and brooks, railway beds, bridges and crossings, churches, mills, villages | `osm.cpp`, `net.cpp` | ODbL |
 | `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
 | `europe.areas` | Which kilometre belongs to which area, for land that changed hands, and the borders between areas | `areas.py` | Credits only |
 | `names-1936.tsv` | Names of 1,576 places as Czechoslovakia and Lithuania wrote them | `vectors.py --areas` | Credits only |
+| `europe.same` | Only in a set whose heights or water have been put right (map47; map47a is map47 with the files of Asia beside it, all by hard link): it counts as the map before it for whoever fights on it, whose `europe.squares` and `europe.sea` lie beside it | `out/squares --data NEW --as OLD --blocks work/made47.json`, which first looks whether anything else differs | |
 | `europe.squares` | What the campaign finds in the tiles, worked out beforehand; the game does without it, slower | `out/squares` | As `europe.net` |
 | `europe.depth` | How deep the sea is, by square kilometre | `depth.py` | Public domain |
 | `forts.tsv` | Fortified lines and works, with the calibre they stand (a copy of `data/map/forts.tsv`) | by hand | Ours |
@@ -31,7 +33,7 @@ All the tools are in `tools/map/`. `europe8.map` is a draft at 128 m, used only 
 
 `data/nation/works.tsv` (industry) and `data/map/bases.tsv` (airfields and ports) are read from the working folder.
 
-`data/map/areas.tsv` (who owned an area when), `landmarks.tsv` (single buildings known by name, and bridges with parts of their own),
+`data/map/areas.tsv` (who owned an area when), `landmarks.tsv` (single buildings known by name, bridges with parts of their own, gardens and squares: [assets.md](assets.md)),
 `regions.tsv` (who builds how, and which models that means) and `occupied.tsv` (names an occupier gave) are read there too; `plants.tsv` says which models stand for trees and for buildings that are alike everywhere.
 
 `shores_1939.tsv` puts water and land right where harbours were built or filled since, and says where a river's line is really the sea. `harbours_channel.tsv` is
@@ -42,6 +44,17 @@ the same as `harbours.tsv` for the Channel ports, drawn by hand from general kno
 print today's streets round it with `lines DIR lon lat metres -`, run `streets.py`, and look at `--check`. The file counts into `World::sum()`, so `europe.squares` must be made anew after a change.
 `cores.tsv` says how the quarters of cities were built (`src/map/city.cpp`): from the streets it finds the blocks and sets house fronts round them without gaps, corner houses at
 crossings of about 90 degrees, and as many yards behind as there is room for. Cities of over 60,000 people without a row get a round heart sized by their people.
+
+**For the picture alone** (none of it counts into `World::sum()`, and no battle or march knows of it; `out/same` gives the same war with and without these files):
+
+| | |
+|---|---|
+| `cores_seen.tsv` | Quarters like those of `cores.tsv`. They win over rows and villas and over the round hearts by rule: London's closed rows |
+| `city_houses.tsv` | A city's own models (`Lot_Paris_1` ...) and the colours of its roofs from afar |
+| `town_plans.tsv`, `src/map/laid.cpp` | Streets by rule for towns without any, south of 37.6 N: an old town of bent lanes, a road where its wall stood, a grid beyond. All invented |
+| `src/map/banks.cpp` | Rivers over 25 m wide in a paved city get quays: the line from the network, the width from the land cover, evened out along it; the street 5.5 m above the water; the wall in pieces, `Embankment_1` and `_2` |
+
+`out/section --data DIR LON LAT LON LAT [STEP]` cuts through the land and prints it as stored and as drawn.
 
 Also in `data/map/`: `borders_1939.tsv` (the border by Hyrsylä), `bridges_1939.tsv` (road bridges over the Vistula and the Rhine that stood), `people_1939.tsv`, `mines.tsv`, `keep_woods.tsv` (hand corrections).
 
@@ -115,8 +128,12 @@ The lines between two such names are not known to the map: each name simply stan
   fields.glsl, `tilth()` in land.hpp, `tilled()` in `src/render/cover.cpp` (the plants near by).
 - **The height of a crop** from 100 m on is worked out for each point of the ground (terrain_land.glsl, "What stands on a field"): where the eye's way down, and the
   sun's, meet a taller field, one sees its flank or its top, or lies in its shade. Nearer the plants themselves do that. No mesh has it: men stand on the ground and are drawn over it.
-- **Two shaders for the land**: `terrain_close.frag` for the finest tiles, where no pixel is wider than three metres, `terrain.frag` for all others; both are `terrain_land.glsl`.
+- **One shader for the land in several cuts**: all are `terrain_land.glsl`. `terrain_close.frag` for the finest tiles, where no pixel is wider than three metres; `terrain.frag` with everything; `terrain_mid.frag` and
+  `terrain_far.frag` for tiles in which every pixel is wider than 2.8 and 20 metres; and the same four as `asia*.frag` with rice and terraces. `Terrain::visit` picks one for each tile. The picture is the same to the last pixel; what is saved
+  is registers: a small card works on more pixels at once. Take what depends on the width of a pixel through `WITHIN()` and `BEYOND()` with plain numbers, or nothing falls away. Cuts by what a tile holds (no fields, no town) were tried and saved nothing.
   What only shows from higher up stands there under `#ifndef CLOSE` or `BEYOND(metres)`, and must be nothing at all below three metres, or one sees a seam.
+- **Towns from afar**: `blocks()` in city.glsl draws roofs, yards and rows on the ground along the true streets, from the distance to the nearest street, wherever houses are not drawn or have not come yet. Houses of a town stand out to 5 km at least
+  (`Terrain::kHouses`), others as far as `reach13`. The houses cost next to nothing there; the ground is what costs.
 - **Noise as fine as the picture** (`crisp()`): two or three octaves whose knots are always some four points of the picture apart, so that the ground is as crisp from a kilometre as at one's feet.
 - **A strip is a meadow or a field as its middle line is**, all across (the texel of the land cover there), in the shader and in cover.vert: so the borders between them are the borders of strips.
 - **Snow** is no sheet close by: baulks, stubble and clods stand out of it where it lies thin (`stick`), the wind combs it, its shade is blue, and in the sun the eye closes a little (`glare` in Terrain::light).
@@ -236,7 +253,7 @@ The second chart: India to Japan, 60 N to Java, whose land is made and can be lo
 | `asia.land` | Tints of the ground (dry, Russian earth, green), how fields lie, needles in the woods, by squares of 2 km; Europe's kinds still | `chart_vectors.py --look` |
 | `asia.sky` | The weather of every day from 1937 to 1945, by squares of 256 km, form of `europe.sky`: the monsoon is in it | `weather.py --chart asia` |
 | `asia.wet` | The flood of 1938 to 1947, by cells of 250 m | `chart_flood.py` |
-| `asia.net`, `asia-gaps.lin` | Roads, small rivers, villages, bridges out of OpenStreetMap (ODbL), as `europe.net`; the great roads of the time (`data/world/roads.tsv`: 74 from the Burma Road to the Tokaido) followed on today's and made main roads, those of the war with the quarter they were opened in; bridges over the great rivers only where `bridges_asia.tsv` has them | `osm`, `net` with `WW2_CHART=asia` |
+| `asia.net`, `asia-gaps.lin` | Roads, small rivers, villages, bridges out of OpenStreetMap (ODbL), as `europe.net`; the great roads of the time (`data/world/roads.tsv`: 74 from the Burma Road to the Tokaido; `china_roads.tsv`: China's 71 motor roads of 1937) followed on today's and made main roads, those of the war with the quarter they were opened in; bridges over the great rivers only where `bridges_asia.tsv` has them. Elsewhere such a road ends on one bank and begins on the other, where today's bridge is: a ferry, which nothing draws | `osm`, `net` with `WW2_CHART=asia` |
 | `asia.depth` | How deep the sea is, from ETOPO 2022 at a mile | `chart_vectors.py --depth` |
 | `asia.vec`, `asia-odbl.vec` | Towns with their names of then and now; rivers and railways with a first and a last day. The second holds the 62 lines whose terms ask for sharing alike (ODbL) | `chart_vectors.py --lines` |
 
@@ -279,13 +296,24 @@ The sources themselves are never downloaded as files: each block reads what it n
 - **Coasts** outside the rings of `shores_asia.tsv`: harbours and airports of today stand in the water in many places.
 - **Pinatubo's** valleys of ash of 1991 lie grey west of Clark Field.
 - **Mountains over 5,200 m** are too low, see above; nobody fights there.
-- **Rivers** under 60 m wide are not seen from near by: they want `asia.net` (OpenStreetMap, by countries), as do roads, bridges and streets. From above 250 km Natural Earth's lines are drawn, good to a kilometre or two.
+- **Roads** are as thick as today's in Johore, about Shanghai and in Java: what is quiet there goes as in Europe, but the tracks of today's estates and new villages stay.
+- **China's motor roads** follow today's old national roads between the towns the lists name; where a dam or a tunnel moved one, it is today's line.
 - **People of 1936 and 1939** in towns.tsv are censuses from memory; China's of 1939 are guesses in the middle of a war.
 - **Railways** opened or closed by the armies in the war are few in the table; gauges are not drawn.
 
 ### What comes next: the look of the ground
 
-Today every field in Asia is drawn as a European strip field, every wood as a European wood. What the shaders (`fields.glsl`, `terrain.frag`), `things.cpp` and the models need, most seen first. Look at them there: `--chart asia --shot F:LON:LAT:2000`.
+Done on 24 December 2026: rows 1 to 3 and the first half of 9.
+
+- **Fields** by `data/world/farming_asia.tsv`: land, paddy or dry, when the rice stands in water, what share of the blocks is paddy (ours, to be checked). `chart_vectors.py --look` puts it into `asia.land`: a byte
+  with 128 set means Asia's farming (`map::Look`). The shader draws plots behind dykes, on slopes over 2 degrees steps along the contour, by four calendars: ploughed under water, planted, closed, ripe, cut
+  (`riceOn`, `dryOn`, `terrace` in `shaders/fields.glsl`; `asian()` in `src/map/land.hpp` has the same numbers for the plants near the eye: change both). A plot under water mirrors the sky.
+  Terraces are drawn, not dug: the ground under them is the smooth slope. To an army it is all "crop" still.
+- **Woods** keep their leaves south of 24 to 31 N (`frame.sheet.w`), and grass there is brown in the dry months. Palms, bamboo, bananas, rain forest, teak and mango by the region's way of building: `data/map/plants_asia.tsv`, models of `tools/assets/build/tropics.py`.
+- **Whose land**: `World::take` by whole areas, and `World::hold` by squares of 8 km for whoever stands on them.
+- **Houses**: `tools/assets/build/farm_asia.py`, 37 of them, by `data/map/regions_asia.tsv`. Churches of today's map are left out but in the Philippines, European mills and castles everywhere.
+
+What the shaders (`fields.glsl`, `terrain.frag`), `things.cpp` and the models need, most seen first. Look at them there: `--chart asia --shot F:LON:LAT:2000`.
 
 | | What | Where to look | How it can be told from the data |
 |---|---|---|---|
@@ -300,7 +328,6 @@ Today every field in Asia is drawn as a European strip field, every wood as a Eu
 | 9 | **Villages**: in China's north walled squares of mud brick with one gate; in the Yangtze delta along canals, white with black tiles; in Japan thatch and tiles between hedges; Burma, Siam and Malaya houses on posts under trees | the places above | `regions.tsv` for Asia with models of its own: Japan, Korea, North China, Yangtze, South China, Tonkin, Siam and Burma, Malaya and the Indies, Philippines (nipa and Spanish stone), India's north, Bengal, the south, Tibet and Mongolia (tents) |
 | 10 | **Towns**: walls with gates round every county town of China; Shanghai's Bund, Tokyo of wood (which is why it burned), Singapore's shop houses, Rangoon's pagoda | Sian 108.94 34.26, Nanking 118.79 32.05, Mukden 123.45 41.8 | `cores.tsv` for the hundred greatest; a wall as a landmark of its own |
 
-`asia.land` has only Europe's four ways to lay out fields and its eight kinds of houses to choose from: the byte has a bit to spare (0x80), and paddy, terraces and palms need numbers of their own.
 
 ### What comes next: for the squares
 
@@ -322,6 +349,7 @@ Today every field in Asia is drawn as a European strip field, every wood as a Eu
 | Heights | Copernicus GLO-30, with GLO-90 where it has gaps (Armenia, Azerbaijan) | Free, with a set notice |
 | Land cover | ESA WorldCover 2021 | CC BY 4.0 |
 | Roads, rivers, bridges, churches, mills | OpenStreetMap, through Geofabrik, 20 December 2026 | ODbL |
+| Railway tunnels | OpenStreetMap, through overpass-api.de, 24 December 2026 | ODbL |
 | 1939 borders, railways, motorways | OpenHistoricalMap | CC0; 287 of 4,893 border lines CC BY 4.0; railways mixed, see the files above |
 | Dams and reservoirs | Global Dam Watch 1.0 (Lehner et al. 2024) | CC BY 4.0 |
 | Land use 1939 and 2019, kinds of forest | HILDA+ 1.0 (Winkler et al. 2020) | CC BY 4.0 |

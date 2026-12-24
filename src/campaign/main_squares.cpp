@@ -38,7 +38,7 @@ int differing(const std::string& now, const std::string& before, const std::set<
         std::memcpy(&file->h, p, sizeof file->h), file->e.resize(file->h.count);
         if (!(p = file->f->read(file->h.index, file->h.count * sizeof(map::Entry), room))) return printf("%s is cut short\n", path->c_str()), -1;
         std::memcpy(file->e.data(), p, file->h.count * sizeof(map::Entry));
-        uint64_t s = 0, v;                                      // World::add()
+        uint64_t s = sums[which], v;                            // World::add(), going on from the file before
         for (size_t i = 0; i < file->e.size() * 4; ++i) std::memcpy(&v, p + i * 8, 8), s = (s ^ v) * 0x9e3779b97f4a7c15u, s ^= s >> 29;
         sums[which++] = s;
     }
@@ -46,7 +46,8 @@ int differing(const std::string& now, const std::string& before, const std::set<
     auto mine = [&](uint64_t key) {
         const int level = int(key >> 48), x = int(key & 0xffffff), y = int(key >> 24 & 0xffffff);
         if (level >= 6) return blocks.count({x >> (level - 6), y >> (level - 6)}) > 0;
-        return std::any_of(blocks.begin(), blocks.end(), [&](auto& q) { return q.first >> (6 - level) == x && q.second >> (6 - level) == y; });
+        // Above the blocks the tiles are means of those below, and wear a rim of samples of the tiles beside them: such a neighbour may differ too.
+        return std::any_of(blocks.begin(), blocks.end(), [&](auto& q) { return std::abs((q.first >> (6 - level)) - x) <= 1 && std::abs((q.second >> (6 - level)) - y) <= 1; });
     };
     std::atomic<int> many = 0, wrong = 0;
     auto other = [&](uint64_t key) { ++many; if (!mine(key) && wrong++ < 5) printf("tile %d %d %d differs and is in no block of the list\n", int(key >> 48), int(key & 0xffffff), int(key >> 24 & 0xffffff)); };
@@ -70,7 +71,7 @@ int differing(const std::string& now, const std::string& before, const std::set<
         }
     });
     for (auto& q : t) q.join();
-    printf("europe.map: %zu tiles, %d of them others, all in or over the %zu blocks: %s\n", a.e.size(), many.load(), blocks.size(), wrong ? "NO" : "yes");
+    printf("%s: %zu tiles, %d of them others, all in the %zu blocks, over them or, above them, beside: %s\n", now.substr(now.rfind('/') + 1).c_str(), a.e.size(), many.load(), blocks.size(), wrong ? "NO" : "yes");
     return wrong ? -1 : many.load();
 }
 bool alike(const std::string& a, const std::string& b) {
@@ -87,11 +88,11 @@ int count(const std::string& data, const std::string& as, const std::string& lis
     for (char& c : s) if (c == '[' || c == ']' || c == ',') c = ' ';
     std::istringstream in(s);
     for (int x, y; in >> x >> y;) blocks.insert({x, y});
-    uint64_t sums[2];
+    uint64_t sums[2] = {};
     if (blocks.empty()) return printf("no blocks in %s\n", list.c_str()), 1;
     const int n = differing(data + "/europe.map", as + "/europe.map", blocks, sums);
-    if (n < 0) return 1;
-    for (const char* name : {"europe.squares", "europe.sea", "south.map", "europe.net", "europe.vec", "europe.land", "europe.areas", "europe.depth", "europe.sky", "forts.tsv", "names-1936.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin", "rail-africa.lin", "rail-missing.lin", "world.globe"})
+    if (n < 0 || differing(data + "/south.map", as + "/south.map", blocks, sums) < 0) return 1;
+    for (const char* name : {"europe.squares", "europe.sea", "europe.net", "europe.vec", "europe.land", "europe.areas", "europe.depth", "europe.sky", "forts.tsv", "names-1936.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin", "rail-africa.lin", "rail-missing.lin", "world.globe"})
         if (!alike(data + "/" + name, as + "/" + name)) return printf("%s is not the same in both\n", name), 1;
     std::remove((data + "/europe.same").c_str());
     std::string error;

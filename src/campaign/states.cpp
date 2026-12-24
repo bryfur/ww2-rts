@@ -17,9 +17,16 @@ states::View Campaign::view() const {
     const Cabinets& k = cabinets;
     states::View v;
     v.day = hour / 24;
-    const std::vector<int64_t> soon = soon30();
+    const std::vector<int64_t> soon = this->soon(30);
     int whole[kNations] = {}, taken[kNations] = {};
-    for (int c : ground->landCells) if (const uint8_t n = law[size_t(c)]) ++whole[n], taken[n] += enemies(n, owner[size_t(c)]);
+    { const Seams& m = seams(); for (int n = 1; n < kHolders; ++n) for (int o = 0; o < kHolders; ++o) if (const int32_t k = m.count[size_t(n) * kHolders + size_t(o)]) whole[size_t(n)] += k, taken[size_t(n)] += enemies(uint8_t(n), uint8_t(o)) ? k : 0; }
+    int own[kNations] = {}, lost[kNations] = {};       // own, lost: without colonies, and without what no land of data/map/areas.tsv names (area 0: 50,629 of France's 63,354 squares, Algeria and the Sahara). "The enemy holds 2 % of the country", with Germans before Paris and on the Seine: Algeria's desert was counted
+    std::vector<uint8_t> colony(256);
+    if (affairs.data && !ground->area.empty()) for (size_t a = 0; a < affairs.land.size() && a < 256; ++a) colony[a] = affairs.land[a] >= 0 && affairs.data->lands[size_t(affairs.land[a])].of >= 0;
+    for (int c : ground->landCells) if (const uint8_t n = law[size_t(c)]) {
+        const bool gone = enemies(n, owner[size_t(c)]);
+        if (ground->area.empty() || (ground->area[size_t(c)] && !colony[ground->area[size_t(c)]])) ++own[n], lost[n] += gone;
+    }
     for (auto& q : covers) if (const int p = k.power[q.nation]; p >= 0) v.border[p] = int16_t(std::min(q.size, 30000));
     for (size_t p = 0; p < k.nation.size(); ++p) {
         const uint8_t n = k.nation[p];
@@ -48,7 +55,7 @@ states::View Campaign::view() const {
             if (const Afield::Way* q = wayOf(n); q && q->store) if (const int cut = k.states.since(q->stop); !asleep && cut >= 0) {
                 bool wells = false;
                 for (size_t i = 0; i < farHolds.size(); ++i) wells |= farHolds[i] == n && farLand->pieces[i].oil;
-                s.petrol = int16_t(wells ? 999 : std::max(0, q->store - (hour / 24 - cut)));
+                s.petrol = int16_t(wells ? 999 : std::clamp(q->store + farWord(n).oil - (hour / 24 - cut), 0, 999));
             }
             v.near[p] |= w->near;
             for (int o : w->near) v.near[o] |= states::bit(int(p));
@@ -57,7 +64,7 @@ states::View Campaign::view() const {
         s.day30 = int32_t((soon[n] + listed(n, 30)) * 10 / kDivision);
         for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::bit(q);
         s.beaten = a.fallen || !whole[n];                       // or there is no such country any more: Austria in 1939
-        s.land = int16_t(whole[n] ? taken[n] * 1000 / whole[n] : 0);
+        s.land = int16_t(own[n] ? std::max(lost[n] * 1000 / own[n], taken[n] ? taken[n] * 1000 / whole[n] : 0) : whole[n] ? taken[n] * 1000 / whole[n] : 0);
         // What is gone of all who were ever under arms.
         const int64_t gone = int64_t(a.dead) + a.prisoners + a.interned + a.scattered;
         s.lost = a.foes ? int16_t(std::clamp<int64_t>(gone * 1000 / std::max<int64_t>(1, a.start), 0, 1000)) : int16_t(0);
@@ -83,7 +90,7 @@ states::View Campaign::view() const {
         states::Side& s = v.side[k.power[b.nation]];
         if (m.ration > 0) s.bread = int16_t(m.ration / 10);
         if (m.railWant > 0) s.trains = int16_t(std::min<int64_t>(100, 100 * int64_t(m.railDone) / m.railWant));
-        if (m.used[nation::Petrol] > 0) s.petrol = int16_t(std::min<int64_t>(999, e.stock(nation::Petrol) * std::max(1, m.days) / m.used[nation::Petrol]));
+        if (m.used[nation::Petrol] > 0) s.petrol = int16_t(nation::lasts(e, m, nation::Petrol));
     };
     homes(home);
     for (auto& q : lands) homes(q);
@@ -167,6 +174,7 @@ void Campaign::govern() {
     Cabinets& k = cabinets;
     const auto& d = *k.data;
     k.states.player = player ? k.power[player] : -1, k.states.books = player && books(player), k.states.tables = bool(affairs);
+    if (awake()) gather();
     if (farLand && !asleep) farSettled();
     if (farLand && hour / 24 % 7 == 3) farWar();
     if (affairs) tables(), abroad(), holds(), guardLands(), helpers(), keep(), weariness(), reckoning();
@@ -218,7 +226,9 @@ void Campaign::govern() {
         case states::What::March:                               // where the other fights it is one deed, and the war tells it
             if (std::none_of(today.begin(), today.end(), [&](const states::Act& w) { return w.what == states::What::War && w.by == a.by && w.about == a.about; })) note(ours ? 3 : 2);
             break;
-        case states::What::Protest: note(ours ? 1 : 0); break;
+        case states::What::Protest:                             // what is resolved this morning is done before the next dawn: nobody protests against it a day before. The war itself is the news
+            if (std::none_of(today.begin(), today.end(), [&](const states::Act& w) { return w.what == states::What::War && a.question >= 0 && w.question == a.question; })) note(ours ? 1 : 0);
+            break;
         case states::What::Cover: callUp(by, 0), note(ours ? 2 : 1); break;
         case states::What::Partial: callUp(by, 1), note(ours ? 2 : 1); break;
         case states::What::General: callUp(by, std::max(0, waves_ - 1)), note(ours ? 3 : 1); break;

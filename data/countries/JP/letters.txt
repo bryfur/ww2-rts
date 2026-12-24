@@ -1,12 +1,12 @@
 # Who writes to Tokyo from January 1936 on, and what each letter brings and takes. The words: src/states/load_letters.cpp; how it works: docs/questions.md, sections 6 and 7.
 # need, stands, from:, since: as in data/countries/FR/letters.txt. Through it runs one question: who is it that decides in this country? The army on the spot, the staffs, the Diet, whoever lends the money, or whoever sells the oil.
-# The demands and quarrels are of the time, by the sources named; the wording, the third course and all sizes are ours, and so is a detail that nobody has written down. Sources: keys of sources.tsv of this folder; memory: from the general histories, waits for a second reader.
+# The demands and quarrels are of the time, by the sources named; the wording, the third course and all sizes are ours, and so is a detail that nobody has written down. Sources: keys of sources.tsv of this folder; memory: from the general histories, read for days, ranks and tone by a second person on 24 December 2026, not looked up line by line.
 # On no paper here: what the army did to people in Nanking and wherever else it went, the burning of villages, gas, the bombing of towns, the doctors at Pingfang, prisoners, the women who were held for the troops, the labour of Koreans and Chinese, land taken from farmers in Manchuria for settlers, opium, the special police. They are told in record.tsv, and nobody can order, stop, sell or buy them. A letter that comes in the same weeks says so in one plain sentence and asks nothing about it.
 # Beside the war in China nobody is witty.
 
 every !war:JP
 # Days between two of them.
-post 16-26
+post 18-30
 
 # ==== Before the war in China
 letter jp_garrison
@@ -133,13 +133,13 @@ told Japan gives the Olympic Games of 1940 back
 
 letter jp_kure
 from JP
-writer Rear Admiral Fukuda, Naval Technical Department
+writer Fukuda Keiji, naval architect, Naval Technical Department
 title Drawing A 140
 place 132.56 34.24 Kure
 sign anchor
 need londonends, from:1936-07-15
 weight 56
-text The treaties end with the year, and nobody may be told what we build after them. The Admiral has twenty-three drawings. The last one shows a ship of 64,000 tonnes with nine guns of 46 centimetres. No American ship that fits through the Panama Canal could carry a gun like that.
+text The treaties end with the year, and nobody may be told what we build after them. Mr Fukuda has twenty-three drawings. The last one shows a ship of 64,000 tonnes with nine guns of 46 centimetres. No American ship that fits through the Panama Canal could carry a gun like that.
 text Admiral Yamamoto of the Aviation Department has looked at it too. He compares it to a calligraphy that hangs in the best room: very imposing, and nobody uses it. For the same money he would have two carriers and a thousand aircraft.
 source JP_YAMATO: twenty-odd drafts from 1934 on, the guns, the Panama Canal; memory: Yamamoto's comparisons
 answer Two of them, behind curtains
@@ -162,9 +162,9 @@ writer Colonel Ishiwara, Army General Staff
 title Do not talk to me of discipline
 place 114.88 40.82 Kalgan
 sign tents
-need !suiyuan, !war:JP-CN, from:1936-03-15
+need !suiyuan, !war:JP-CN, from:1936-06-20
 weight 62
-text The Kwantung Army is giving a Mongol prince lorries, aircraft and a flag, so that he takes the province of Suiyuan. The General Staff has forbidden it. Colonel Ishiwara flew to Hsinking to say so. A Lieutenant-Colonel Muto listened to him, smiled, and said that they were only doing what he had done himself five years ago. Everybody in the room laughed.
+text The Kwantung Army is giving a Mongol prince lorries, aircraft and a flag, so that he takes the province of Suiyuan. The General Staff has forbidden it. Colonel Ishiwara flew to Hsinking to say so. Muto Akira, who has an office in the staff there, listened to him, smiled, and said that they were only doing what he had done himself five years ago. Everybody in the room laughed.
 text It was Ishiwara who took Manchuria without orders. He is asking for orders now.
 source JP_ISHIWARA; memory: his flight in November 1936 and Muto Akira's answer, which is on record in several forms
 answer Relieve whoever laughed
@@ -180,31 +180,6 @@ answer Let them try, as long as it costs nothing
 costs The prince gets a second flag, and his salaries out of our secret fund.
 gives urge suiyuan 25;gold -6;alarm CN 3;alarm SU 2
 told The Kwantung Army arms a Mongol prince
-
-letter jp_risingsun
-from GB
-writer The Rising Sun Petroleum Company
-title Six months in the tank
-place 139.64 35.45 Yokohama
-sign factory
-need from:1936-06-01, !oilstop
-weight 54
-text By our law of 1934 whoever sells oil in Japan has to keep half a year's worth of it in tanks here, at his own cost. Rising Sun, which is Shell, and Standard have asked their governments, their lawyers and each other. They ask us how one is to pay for a tank for a customer who might take over the tank.
-text They could stop bringing any, they write. They could also stop writing. Four fifths of what we burn comes in their ships.
-source memory: the Petroleum Industry Law of 28 March 1934, its rule on stocks, and the talks with Shell and Standard-Vacuum until 1937. The question about the tank is ours
-answer Hold them to the law
-costs Two new tank farms rise at Tsurumi, and the price at the pump with them. London and Washington compare notes, which they had not done before.
-gives afield oil 60 in 270d;gold -12;alarm GB 3;alarm US 3
-told Foreign oil companies have to fill tanks in Japan
-answer We buy the oil and build the tanks
-costs The navy lends the ground at Tokuyama. The Treasury lends the money, and would like to know for how long.
-gives afield oil 75 in 360d;gold -55;landmark factory 131.80 34.05 Tokuyama in 300d;alarm US 1
-told Japan fills oil tanks of its own at Tokuyama
-answer Extend the time again
-stands
-costs It is the fifth time. Both sides know the text by heart.
-gives gold 4
-told Japan gives the oil companies more time
 
 letter jp_fushun
 from JP
@@ -230,31 +205,6 @@ answer Tankers. They are quicker
 costs Four new ones run to Los Angeles and back, full to the hatches, as long as Los Angeles sells.
 gives afield oil 50 in 240d;gold -30;alarm US -1
 told Japan builds tankers for the run to California
-
-letter jp_fisheries
-from JP
-writer The Nichiro Fisheries, Hakodate
-title Forty thousand fishermen
-place 140.73 41.77 Hakodate
-sign ship
-need anticomintern, !war:JP-SU
-weight 60
-text Every spring our people go to Kamchatka and catch salmon on Soviet beaches, by treaty, for eight years at a time. The new treaty lay ready to be signed. Then the pact with Berlin came out, and Moscow found that it had to read it once more.
-text It offers one year now, at a higher rent. The company has bought the salt, the tins and the rice. It has forty thousand people who would like to know where they will be in May.
-source JP_ANTICOM; memory: Moscow's refusal to sign the fisheries convention in November 1936, and the year-by-year agreements that followed
-answer One year, at the higher rent
-stands
-costs It is so again next year, and the year after. Moscow finds that a short lead is a good one.
-gives gold -5;alarm SU 1
-told Japan rents its salmon beaches from Moscow, for one year
-answer Send destroyers with the boats
-costs The salmon come in, and nobody fires. Vladivostok gets forty more submarines and does not say what for.
-gives alarm SU 5;gold -3;will 1;urge khasan 6
-told Japanese destroyers guard the fishing boats off Kamchatka
-answer Tell Moscow what the secret part of the pact says
-costs It has read it already. That we say so ourselves is noted down in two capitals, and they draw opposite conclusions from it.
-gives alarm SU -6;alarm DE 5;favour SU 5 told it what is in the pact with Berlin;gold -2
-told Tokyo explains its pact with Berlin to Moscow
 
 letter jp_ishiwara
 from JP
@@ -318,7 +268,7 @@ text Mr Kodama of the Yokohama Specie Bank is over there with fifteen men of bus
 source memory: Sato's speeches of March 1937 and what the army made of them, Kodama Kenji's mission of the same month. East Hopei: data/world/occupied.tsv, EHO
 answer Give the customs of East Hopei back
 costs The army's friends at Tungchow lose their income and say who is to blame. What else came in that way stands in the record.
-gives alarm CN -9;alarm GB -4;alarm US -3;urge bridge -18;gold -10;favour CN 7 gave back the customs of East Hopei;will -2
+gives alarm CN -9;alarm GB -4;alarm US -3;urge bridge -18;gold -10;favour CN 7 given back the customs of East Hopei;will -2
 told Japan gives China back the customs of East Hopei
 answer Talk about cotton first
 stands
@@ -363,7 +313,7 @@ place 140.10 39.72 Akita
 sign bread
 need season:1-4, from:1936-01-20, !war:JP
 weight 45
-again 12
+again 9
 text In 1934 the rice in the north did not ripen. The Governor has counted the girls who were sold to the south that winter, with their age and the price. He writes that he did not send the list with the budget papers, because he had been told that it was not a matter of the budget.
 text The harvest since then was better, and the debts are still there. A farmer pays half of his rice as rent and the other half as interest. In the barracks at Hirosaki the recruits talk about it, and the lieutenants listen.
 source JP_TOHOKU; memory: the rents and debts of tenants in the north, and what the officers from there made of it
@@ -434,6 +384,57 @@ told The Japanese army orders two hundred fast scouts
 # ==== Whether there is a war in China or not: Moscow, Berlin, America, rice, iron and oil
 every !war:JP-US, !war:JP-GB
 
+letter jp_fisheries
+from JP
+writer The Nichiro Fisheries, Hakodate
+title Forty thousand fishermen
+place 140.73 41.77 Hakodate
+sign ship
+need anticomintern, !war:JP-SU
+weight 60
+text Every spring our people go to Kamchatka and catch salmon on Soviet beaches, by treaty, for eight years at a time. The new treaty lay ready to be signed. Then the pact with Berlin came out, and Moscow found that it had to read it once more.
+text It offers one year now, at a higher rent. The company has bought the salt, the tins and the rice. It has forty thousand people who would like to know where they will be in May.
+source JP_ANTICOM; memory: Moscow's refusal to sign the fisheries convention in November 1936, and the year-by-year agreements that followed
+answer One year, at the higher rent
+stands
+costs It is so again next year, and the year after. Moscow finds that a short lead is a good one.
+gives gold -5;alarm SU 1
+told Japan rents its salmon beaches from Moscow, for one year
+answer Send destroyers with the boats
+costs The salmon come in, and nobody fires. Vladivostok gets forty more submarines and does not say what for.
+gives alarm SU 5;gold -3;will 1;urge khasan 6
+told Japanese destroyers guard the fishing boats off Kamchatka
+answer Tell Moscow what the secret part of the pact says
+costs It has read it already. That we say so ourselves is noted down in two capitals, and they draw opposite conclusions from it.
+gives alarm SU -6;alarm DE 5;favour SU 5 told it what is in the pact with Berlin;gold -2
+told Tokyo explains its pact with Berlin to Moscow
+ 
+letter jp_risingsun
+from GB
+writer The Rising Sun Petroleum Company
+title Six months in the tank
+place 139.64 35.45 Yokohama
+sign factory
+need from:1936-06-01, !oilstop
+weight 54
+again 14
+text By our law of 1934 whoever sells oil in Japan has to keep half a year's worth of it in tanks here, at his own cost. Rising Sun, which is Shell, and Standard have asked their governments, their lawyers and each other. They ask us how one is to pay for a tank for a customer who might take over the tank.
+text They could stop bringing any, they write. They could also stop writing. Four fifths of what we burn comes in their ships.
+source memory: the Petroleum Industry Law of 28 March 1934, its rule on stocks, and the talks with Shell and Standard-Vacuum until 1937. The question about the tank is ours
+answer Hold them to the law
+costs Two new tank farms rise at Tsurumi, and the price at the pump with them. London and Washington compare notes, which they had not done before.
+gives afield oil 60 in 270d;gold -12;alarm GB 3;alarm US 3
+told Foreign oil companies have to fill tanks in Japan
+answer We buy the oil and build the tanks
+costs The navy lends the ground at Tokuyama. The Treasury lends the money, and would like to know for how long.
+gives afield oil 75 in 360d;gold -55;landmark factory 131.80 34.05 Tokuyama in 300d;alarm US 1
+told Japan fills oil tanks of its own at Tokuyama
+answer Extend the time again
+stands
+costs It is the fifth time. Both sides know the text by heart.
+gives gold 4
+told Japan gives the oil companies more time
+
 letter jpw_naganohama
 from JP
 writer The Director of the Yawata Steel Works
@@ -464,14 +465,14 @@ writer Ambassador Oshima, Berlin
 title Against whom?
 place 13.38 52.51 Berlin
 sign crowd
-need anticomintern, !tripartite, !war:DE-GB, from:1938-08-01
+need anticomintern, !tripartite, !war:DE-GB, from:1939-01-10
 weight 61
-text Herr von Ribbentrop would like to make an alliance of our pact against the Comintern, against anybody at all. The army would like to have it against the Soviet Union. The navy asks what it would be doing in a war against Britain. The five ministers have met seventy times over it.
+text Herr von Ribbentrop would like to make an alliance of our pact against the Comintern, against anybody at all. The army would like to have it against the Soviet Union. The navy asks what it would be doing in a war against Britain. The five ministers meet over it every week, and part as they came.
 text Ambassador Oshima has told Berlin yes, and Tokyo that he has not told them anything. He asks which of the two he is to correct.
-source JP_ANTICOM; memory: the talks on strengthening the pact from summer 1938 to August 1939, the seventy-odd meetings of the five ministers, and the ambassadors who would not carry out their instructions
+source JP_ANTICOM; memory: the talks on strengthening the pact from summer 1938 to August 1939, the seventy-odd meetings of the five ministers until then, and the ambassadors who would not carry out their instructions. Oshima was Ambassador from October 1938 on
 answer Against Moscow, and nobody else
 stands
-costs The five ministers meet for the seventy-first time.
+costs The five ministers go on meeting.
 gives alarm DE 1
 told Tokyo and Berlin cannot agree on whom their alliance is against
 answer Against anybody
@@ -515,18 +516,18 @@ writer General Yamashita, Inspector of Air Forces
 title What the shells did
 place 139.37 35.71 Sagami
 sign factory
-need tried:khalkhin|war:DE-FR
+need tried:khalkhin|war:DE-FR, from:1940-07-22
 weight 52
 text The gunners report that their shells made a mark on the Soviet tanks, by which one could tell later that one had hit. Our own tanks lost in three days what the works build in three months. The report is stamped "secret", against ourselves.
 text The arsenal has a gun of 47 millimetres, long, and a tank with a turret for it on paper. It can build that, or it can build the old one in twice the number. It cannot do both.
-source JP_KHALKHIN; JP_CHIHA; memory: the 47 mm gun of 1941 and 1942. General Yamashita's mission to Germany saw tanks in 1941; that he writes this is ours
+source JP_KHALKHIN; JP_CHIHA; memory: the 47 mm gun of 1941 and 1942. General Yamashita, Inspector-General of the army's air forces from 22 July 1940, took a mission to Germany that saw tanks; that he writes this is ours
 answer The long gun
 costs It comes in the third year. Until then the tank regiments are drawn on paper as well.
 gives study antitank1 250;study light 200;dial floor.tanks 80% for 6;gold -8;drill 6
 told Japan gives its tanks a longer gun
 answer Twice as many of the old ones
 costs They are good enough for China. That is said in every meeting, and written in none of the minutes.
-gives dial floor.tanks 125% for 6;dial steel.ships 95% for 6
+gives dial floor.tanks 125% for 6;dial floor.ships 93% for 6
 told Japan builds more of its tanks as they are
 answer File the report
 stands
@@ -585,14 +586,14 @@ gives goods grain 300 in 60d;will -3;dial steel.civil 97% for 4
 told Rice in Japan is given out on cards
 
 letter jpw_kobayashi
-from NL
+from JP
 writer Mr Kobayashi, Special Envoy at Batavia
 title The price of oil
 place 104.75 -2.99 Palembang
 sign factory
-need beaten:NL, !oilstop
+need beaten:FR, !oilstop
 weight 73
-text Their country is occupied, their queen sits in London, and they receive our envoy in white gloves. He built railways and a theatre with four hundred dancing girls before he became a minister. He asks for 3,150,000 tonnes of oil a year. That is five times what the Indies have sold us.
+text Europe's war lies between Java and The Hague. They are alone there, and receive our envoy in white gloves. He built railways and a theatre with four hundred dancing girls before he became a minister. He asks for 3,150,000 tonnes of oil a year. That is five times what the Indies have sold us.
 text Shell and Standard, he is told, are private firms. They could let us have some of it, for six months, for dollars. They have mined the wells, he hears at dinner, and are practising.
 source JP_BATAVIA; memory: Kobayashi Ichizo's mission of September 1940, 3.15 million tonnes asked for, contracts for about 1.3 to 1.8 million, short-term; the demolition plans. The dinner is ours
 answer Sign for what they offer, in dollars
@@ -640,14 +641,14 @@ writer Bishop Walsh and Father Drought
 title A draft without a sender
 place -77.04 38.90 Washington
 sign crowd
-need treatyends, from:1940-12-15, !saigon, !oilstop
+need treatyends, from:1941-04-17, !saigon, !oilstop
 weight 75
 text Two Catholic fathers from New York have been to Tokyo and have talked to a prince, a banker and a colonel. Now there is a paper. America would bring about a peace in China, sell us oil again and recognise Manchukuo. Our troops would leave China, by an agreement that remains to be made, and the pact with Germany would be read in a friendly way.
 text Admiral Nomura has cabled it from Washington as if it were an American offer. Mr Hull has let him know that it is a basis for talks, and has handed him four principles with it. The cable does not mention the principles.
 source JP_PEARL; JP_NOMURA; memory: the draft understanding of 16 April 1941, how Nomura reported it, and Hull's four principles
 answer Take it as it is, principles and all
 costs The Foreign Minister is in Moscow and hears of it on the platform. He takes to his bed. The army agrees to leave China, and asks in what century.
-gives alarm US -9;alarm GB -4;favour US 9 took its four principles for a basis;firm CN -4;alarm DE 6;alarm CN -3;will -4;urge saigon -10
+gives alarm US -9;alarm GB -4;favour US 9 taken its four principles for a basis;firm CN -4;alarm DE 6;alarm CN -3;will -4;urge saigon -10
 told Japan accepts an American draft as the basis for talks
 answer Wait until the Foreign Minister is back
 stands
@@ -699,7 +700,7 @@ text Mr Hull wants to have on paper first what is to be agreed. There are two se
 source JP_KONOE; JP_PEARL; memory: the dinner of 6 September 1941, the ship, Juneau as a place, what Konoe meant to do
 answer Write both sentences down
 costs Out of Indochina at once, out of China in stages, the northern garrisons last. General Tojo says that this is the heart, and that one cannot give away the heart. He does not resign yet.
-gives alarm US -12;alarm GB -8;alarm NL -8;firm CN -3;favour US 12 wrote down when its troops would go;alarm DE 8;will -7;urge pearlharbor -26;staff 108 for 3
+gives alarm US -12;alarm GB -8;alarm NL -8;firm CN -3;favour US 12 written down when its troops would go;alarm DE 8;will -7;urge pearlharbor -26;staff 108 for 3
 told Japan tells Washington in writing when its troops would leave China
 answer Ask for the meeting, and leave the sentences open
 stands
@@ -724,7 +725,7 @@ text He could write that the army gives its ships back after four months. The ar
 source JP_USSBS54; memory: the reckoning of the Planning Board of October and November 1941, three million tonnes for civilian use, and the promise to return ships. In 1942 they were not returned
 answer Three million for the works, by law
 costs The staffs have to choose, for the first time: Malaya or the Philippines first, not both on one day.
-gives urge pearlharbor -8;dial floor.ammo 104% for 5;will -1;goods ore 300 in 120d
+gives urge pearlharbor -8;will -1;goods ore 300 in 120d
 told Japan keeps three million tonnes of shipping for its works
 answer They give them back after four months
 stands
@@ -734,6 +735,610 @@ answer Build tankers now, ahead of cruisers
 costs Two cruisers stay ribs. Eleven tankers grow at Kobe and Nagasaki, for an oil that belongs to somebody else today.
 gives landmark anchor 129.86 32.75 Nagasaki in 300d;dial floor.ships 92% for 6;afield oil 25 in 360d;gold -12
 told Japan builds tankers before cruisers
+
+letter jpa_toyoda
+from JP
+writer Toyoda Kiichiro, Kariya
+title Looms and lorries
+place 137.00 34.99 Kariya
+sign factory
+need from:1936-05-20
+weight 51
+text Ford and General Motors put together thirty thousand cars a year at Yokohama and Osaka. Mr Toyoda makes looms, and has taken one of the American cars apart. He has built a lorry since. Its rear axle breaks, and he drives out at night himself with a new one.
+text A law would allow only firms with a Japanese majority to make more than three thousand a year. He would be one of two. The army would get lorries whose spare parts nobody can keep back. It would get fewer of them at first, and worse ones.
+source memory: the law on the making of motor cars of 29 May 1936, Ford and General Motors in Japan until 1939, the troubles with Toyoda's G1 lorry of 1935
+answer Pass the law
+stands
+costs The Americans may go on making what they make, and not one more. Mr Toyoda buys more spare axles.
+gives alarm US 1
+told A law leaves the making of motor cars to Japanese firms
+answer Pass it, and pay for a proper works
+costs It rises in a field of red clay near Koromo, with a school beside it. After two years the axles hold.
+gives landmark factory 137.16 35.05 Koromo in 600d;gold -28;dial floor.trucks 125% for 8 in 4;alarm US 2
+told Japan builds a works for lorries at Koromo
+answer Let Ford build its new works at Yokohama
+costs Twelve thousand lorries a year, with everything in them. What becomes of them if somebody in Washington has a bad day is another question.
+gives dial floor.trucks 135% for 8;gold -20;alarm US -4;alarm CN 1;will -1
+told Ford builds a works at Yokohama
+
+letter jpa_torpedo
+from JP
+writer Kishimoto Kaneji, Kure Navy Yard
+title A torpedo without bubbles
+place 132.56 34.24 Kure
+sign anchor
+need from:1936-02-10
+weight 46
+text Every torpedo in the world leaves a white line in the water, by which one can get out of its way. At Kure they drive one with pure oxygen. It leaves none, carries half a tonne of explosive, and runs forty kilometres. Britain gave it up, because it blew up in the workshop.
+text Kishimoto still has all his fingers. He asks for a thousand of them, and that nobody be told.
+source JP_LONGLANCE; memory: Kishimoto Kaneji and the trials from 1928 on
+answer A thousand
+costs Every cruiser gets tubes for them and a machine for oxygen, on the upper deck, where a shell could find it.
+gives study torpedo 350;gold -9;dial floor.ships 92% for 4
+told Japan's navy gets a torpedo that leaves no track
+answer As many as the budget has room for
+stands
+costs They are kept in a locked shed, and the crews are told to call it air.
+gives study torpedo 120
+told Japan's navy tries a new torpedo
+answer Aircraft should carry it
+costs It is far too heavy. Out of the quarrel comes a smaller one, with wooden fins, which does not dive into the mud when it is dropped.
+gives study carrierplane 200;study torpedo 60;gold -5
+told Japan's navy works on a torpedo for aircraft
+
+letter jpa_zero
+from JP
+writer Horikoshi Jiro, Mitsubishi
+title Two grams lighter
+place 136.88 35.10 Nagoya
+sign plane
+need from:1938-01-10
+weight 55
+text The navy wants a fighter that is faster than any other, climbs better, turns better, carries two cannon and flies for eight hours. Nakajima has read the list and declined. Mr Horikoshi has read it and gone home with a headache.
+text He could do it with a new alloy and by drilling holes into everything that can bear a hole. For armour behind the seat and for tanks that close by themselves there is no weight left. He has asked the navy which it would rather do without. The officers have quarrelled over it until evening, and have asked for both.
+source JP_ZERO: the requirements of October 1937, the meeting of 13 April 1938, Nakajima's withdrawal, the alloy; protection was left out and nobody asked for it, by most accounts. That he asked is ours
+answer Range and turning. The pilots are good
+stands
+costs It weighs less than anything of its size. The pilots are in love with it.
+gives study fighter3 100
+told Mitsubishi builds a light fighter for Japan's navy
+answer Armour and closed tanks, and a hundred kilometres less
+costs It is a good fighter among others. The pilots call it the bank vault, and come back in it.
+gives study fighter3 -100;drill 14;dial floor.planes 95% for 6;gold -6
+told Japan's new naval fighter gets armour for its pilot
+answer Two hundred pilots more a year, whatever they fly
+costs The school at Kasumigaura takes boys now whom it would have sent home before. It takes them two years to be any good.
+gives drill 18;gold -12;dial floor.planes 97% for 8;afield oil -8 in 180d
+told Japan's navy trains more pilots
+
+letter jpa_yagi
+from JP
+writer Professor Yagi, Osaka
+title An aerial with English papers
+place 135.50 34.69 Osaka
+sign mast
+need from:1940-02-01
+weight 53
+text Professor Yagi has invented an aerial that hears in one direction only. He published it in English fourteen years ago, and nobody here has seen a use for it since. In Britain they stand on roofs along the coast.
+text The navy's Captain Ito has built a set that hears a ship at twenty kilometres. An admiral has told him that nobody carries a lantern when he goes out in the dark to fight.
+source JP_YAGI; memory: Ito Yoji's trials and the remark about the lantern, which is told of several officers
+answer Put the two of them into one house
+costs Army and navy each send a colonel to see that the other learns nothing. In spite of it a mast stands at Yokosuka in summer.
+gives study chain 350;study airradar 150;landmark mast 139.66 35.29 Yokosuka in 210d;gold -10;staff 99
+told Japan's army and navy build a radar together
+answer Each service looks into it
+stands
+costs Each does. There are two sorts of valves, and two sorts of plugs.
+gives study chain 60
+told Japan's services experiment with radio waves
+answer Better glasses. Our look-outs see in the dark
+costs They do, as far as the horizon, on nights with a moon. They eat a great deal of liver.
+gives study chain -250;drill 12;gold -2
+told Japan's navy trains its look-outs for the night
+
+letter jpa_cipher
+from DE
+writer The German Embassy in Washington
+title Somebody reads along
+place -77.06 38.91 Washington
+sign mast
+need tripartite, war:DE-GB
+weight 67
+text Berlin has it from an absolutely reliable source that the Americans have solved the cipher in which our Ambassador in Washington writes home. Ambassador Oshima has passed the warning on, in that cipher.
+text The Telegraph Section has examined the matter. The machine has millions of settings and cannot be solved by human beings. It must be a leak, among the typists perhaps. It proposes that the messages be marked "destroy after reading".
+source JP_PURPLE: the warning of late April and early May 1941 and what Tokyo made of it
+answer Another machine, at once
+costs It takes until autumn, and for two months nobody at the Embassy can read anything, not even we. In a building on Constitution Avenue the lights stay on all night.
+gives study cipher 300;gold -4;staff 105 for 2;alarm US 2
+told Japan's embassies get a new cipher machine
+answer It cannot be. Mark them secret
+stands
+costs They are marked in red now.
+told Japan's Foreign Ministry looks for a leak
+answer Say something in it that is not true
+costs We announce a visit of the fleet to Singapore. Four days later London asks politely about the date.
+gives study cipher 150;alarm GB 3;alarm US 2;favour DE 3 tried out whether its warning was right
+told Japan finds out who reads its telegrams
+
+letter jpa_ayukawa
+from JP
+writer Ayukawa Yoshisuke, Nissan
+title American money for Manchuria
+place 123.43 41.80 Mukden
+sign factory
+need from:1937-10-15
+weight 49
+text The Kwantung Army did not want capitalists in Manchuria. Now it wants cars, aircraft, steel and light metal there within five years, and has noticed that somebody has to know how. Mr Ayukawa is bringing his whole firm over, with 17 companies.
+text He wants half of the capital from America: three hundred million dollars, and engineers from Detroit with it. Whoever has money in a country, he says, does not go to war with it. The army would like the dollars, without the engineers.
+source JP_AYUKAWA; memory: Manchurian Heavy Industries of 27 December 1937 and Ayukawa's wish for American capital. Whose land the works stand on, and who built them, is in the record
+answer Dollars, engineers and a say
+costs Two men from Michigan sit in the board at Hsinking. A colonel resigns over a questionnaire in English.
+gives alarm US -5;gold 60;alarm CN 3;alarm GB -1;will -1;dial floor.trucks 112% for 8
+told American firms take a share in Manchuria's industry
+answer Dollars, if they ask no questions
+stands
+costs They ask.
+gives gold -6;alarm US 1
+told Nissan moves its works to Manchuria
+answer He stays at home and builds here
+costs Yokohama gets the second hall. In Hsinking a plan with a red ribbon is put into a drawer.
+gives landmark factory 139.64 35.47 Yokohama in 420d;dial floor.trucks 115% for 8;gold -18;alarm CN -1
+told Nissan builds at Yokohama, and not in Manchuria
+
+letter jpa_sakhalin
+from SU
+writer The People's Commissar for Foreign Affairs
+title Oil at Okha
+place 142.93 53.57 Okha
+sign factory
+need anticomintern, !war:JP-SU, !oilstop, from:1937-03-01
+weight 50
+text In the north of Sakhalin, which is theirs, we pump oil under a concession of 1925: a hundred and sixty thousand tonnes in a good year, and good for destroyers. Now the firm is fined for every barrel that stands crooked, the pipe is under repair, and the workers' permits come in autumn, when the harbour freezes.
+text Moscow would buy the concession back. The navy will not hear of it: it is the only oil we have abroad that nobody has to sell to us.
+source memory: the concessions of 14 December 1925 on northern Sakhalin, their output, and the pressure on them from 1936 on. The barrels are ours. Soviet workers and interpreters of the firm were among those whom the terror of 1937 and 1938 took: the Soviet Union's record tells of it
+answer Sell it, for thirty years of coal
+costs The derricks are counted, and handed over with a band. Moscow is almost friendly.
+gives alarm SU -5;gold 14;goods coal 300 in 90d;favour SU 5 sold it the wells of Okha;afield oil -12;urge neutralsuj 6
+told Japan sells its oil wells on Sakhalin back to Moscow
+answer Pay the fines
+stands
+costs They have a new form for it.
+gives gold -3
+told Japan pays for its oil on Sakhalin, and for much else
+answer A cruiser off Okha, until the permits come
+costs They come on the third day. So does a note, and two submarines.
+gives alarm SU 5;afield oil 6;will 1;urge khasan 5
+told A Japanese cruiser lies off Sakhalin
+
+letter jpa_buckets
+from JP
+writer The Fire Brigade of Tokyo
+title Wood and paper
+place 139.79 35.71 Asakusa, Tokyo
+sign crowd
+need from:1938-02-01
+weight 50
+text The Brigade has seen the pictures of what bombs do. It does not say whose bombs. Tokyo is made of wood, straw and paper, with six million people in it. In 1923 it burned for two days, and a hundred and five thousand died. A few hundred aircraft could do the same in a night.
+text There has been a drill, in which the women of Asakusa put out a burning mat with buckets. An editor once wrote that when enemy aircraft are over Tokyo the war is lost already. He has lost his post.
+source JP_KIRYU; memory: air-raid drills and bucket lines; the earthquake of 1 September 1923. What Japan's own aircraft did to towns in China in these years stands in the record
+answer Pull down streets, and lay water mains
+costs Twelve thousand houses go, between the station and the river, and their people move to relatives.
+gives gold -24;will -2;dial steel.building 112% for 5
+told Tokyo pulls down houses to stop fires from spreading
+answer Guns, and searchlights
+costs They hit what flies low and by day.
+gives dial floor.guns 106% for 4;gold -8;study heavyflak 150
+told Tokyo gets anti-aircraft guns
+answer Buckets
+stands
+costs Every house has one.
+gives will 1
+told The people of Tokyo practise with buckets
+
+letter jpa_phibun
+from TH
+writer Prime Minister Phibun, Bangkok
+title Two provinces and an umpire
+place 100.50 13.75 Bangkok
+sign crowd
+need beaten:FR, from:1941-01-20
+weight 62
+text Thailand would like to have back what France took from it in 1904 and 1907. It has sent aircraft and troops across the Mekong, and has lost part of its fleet to one old French cruiser. The Prime Minister asks whether Tokyo would be the umpire.
+text An umpire may stay for a while afterwards, to see that everybody keeps to it. The staff has found that Thailand has a railway that leads to Singapore. The British Minister in Bangkok has found the same, and has asked the Prime Minister to dinner.
+source memory: the war between Thailand and Indochina from November 1940, Koh Chang on 17 January 1941, Japan's mediation and the treaty of 9 May 1941
+answer Give him what he wants, and send officers with it
+stands
+costs They have good maps with them, and are interested in beaches.
+gives alarm TH -3;alarm GB 2;alarm US 1
+told Japan mediates between Thailand and France
+answer Half of it, and no officers
+costs Nobody is grateful. In Singapore somebody notes that there was nothing to note.
+gives alarm TH 2;alarm GB -3;alarm US -2;alarm FR -2;favour GB 3 sent no officers to Bangkok
+told Japan makes Thailand and France share two provinces
+answer A treaty with him instead: rice, tin, passage
+costs He signs the rice at once and the tin next week. About the passage he would like to think.
+gives alarm TH -6;goods grain 200 in 90d;gold -12;alarm GB 5;alarm US 3
+told Japan and Thailand sign a treaty of friendship
+
+letter jpa_yonai
+from JP
+writer General Hata, Minister of War
+title A letter of resignation
+place 139.75 35.68 Tokyo
+sign crowd
+need beaten:FR|losing:FR, !tripartite, from:1940-05-20
+weight 83
+days 7
+text General Hata has handed in his resignation. He has not done it of his own accord, and is ashamed of it. Admiral Yonai's cabinet will not sign with Germany, and in the General Staff they say that Japan is missing the bus.
+text If the army names nobody else the cabinet is gone, as Hirota's was, and Ugaki's before it had begun. The Emperor has let it be known that he would be sorry. Prince Konoe has already been asked whom he would take for the Foreign Ministry.
+source JP_YONAI: the fall of the cabinet on 16 July 1940 through Hata's resignation; memory: the pressure on Hata by the staff, the words about the bus, the Emperor's regret
+answer The cabinet goes
+stands
+costs Prince Konoe comes back, and with him a Foreign Minister who talks for an hour without a comma.
+gives alarm US 2;alarm GB 1
+told The army brings down Admiral Yonai's cabinet
+answer The Throne does not accept the letter
+costs General Hata goes on, relieved and unhappy. For some weeks two companies sleep at the Palace, and both ask against whom.
+gives urge tripartite -26;alarm US -6;alarm GB -4;alarm DE 5;will -4;staff 107 for 4;urge tonkin -8
+told The Emperor keeps Admiral Yonai's cabinet in office against the army
+answer Yonai goes, but another admiral follows him
+costs The army names a general who does not speak. The pact with Berlin stays in the drawer, and the drawer has two keys now.
+gives urge tripartite -12;alarm US -2;alarm DE 2;will -2;staff 103 for 2
+told Another admiral becomes Prime Minister of Japan
+
+letter jpa_luxury
+from JP
+writer The Women's Patriotic Association
+title Luxury is the enemy
+place 139.77 35.67 The Ginza, Tokyo
+sign crowd
+need from:1940-06-20, !oilstop
+weight 60
+text From the 7th of July on nobody may make or sell rings, silk with gold thread, perfume, or strawberries out of season. The ladies of the Association stand on the Ginza with paper slips and hand one to whoever has had her hair curled by electricity.
+text On the poster it says that luxury is the enemy. Somebody goes round at night with a brush and adds one character. Then it says that luxury is lovely.
+source memory: the rules against luxury of 7 July 1940, the slips on the Ginza, the poster and the character that was added to it
+answer Let the ladies go on
+stands
+costs In October the dance halls close as well. On the last evening they are full.
+gives gold 4;will -1
+told Japan forbids the making of luxuries
+answer Take the poster down, and tax the rings
+costs It brings in eleven million yen, and three weddings a day in the Imperial Hotel.
+gives gold 12;will 2;alarm US -1
+told Japan taxes luxuries instead of forbidding them
+answer The Prime Minister gives his own gold watch, and asks for others
+costs They queue for it. People give more than was asked of them, and look at each other's hands.
+gives gold 38;will 1
+told The Japanese bring their gold to the banks
+
+letter jpa_party
+from JP
+writer Prince Konoe
+title The end of the parties
+place 139.75 35.68 The Diet
+sign crowd
+need beaten:FR|from:1940-07-01, !oilstop
+weight 65
+text The parties of the Diet are dissolving themselves one after the other, the largest last, so that nobody misses the new movement of which the Prince speaks. Nobody knows what it is. The army thinks of one party, the reformers of one plan, the villages of cheaper manure.
+text At its opening the Prince has to read out its programme. He has a speech without one. What such a movement did to those who would not join stands in the record.
+source JP_IRAA; memory: the parties dissolved between June and August 1940, Konoe's speech on 12 October without a programme
+answer An association for everybody, without a programme
+stands
+costs The Home Ministry takes it over, and the governors become its chairmen.
+gives will -1;staff 101
+told Japan's parties dissolve themselves into one association
+answer Leave the parties alone
+costs They come together again the next week, in smaller rooms. They vote for every budget, but they ask what is in it.
+gives will -2;alarm US -3;alarm GB -2;staff 103 for 4;urge tripartite -4
+told Japan's parties go on
+answer Ask the Diet for one thing: that it may see the cost of the war
+costs It is the first time that anybody adds it up. The sum is read out in a very quiet house.
+gives will -3;alarm US -2;gold 15;urge pearlharbor -4;afield called 88 for 360d
+told Japan's Diet is told what the war costs
+
+letter jpa_nomura
+from JP
+writer Foreign Minister Matsuoka
+title Four walls and one door
+place 37.62 55.75 Moscow
+sign train
+need beaten:FR, !neutralsuj, !war:JP-SU
+weight 59
+text Mr Matsuoka went to school in Oregon and says that he knows Americans: if one of them stands in your way you hit him first, and then he respects you. He would like to go to Berlin, Rome and Moscow and put four powers on one sheet of paper, so that the fifth keeps still.
+text Berlin has let him know that relations with Moscow are not what they were. It has not told him what that means. He asks how far his instructions go.
+source JP_MATSUOKA; memory: his journey of March and April 1941, and that Berlin hinted at the coming war without telling him
+answer As far as he likes
+stands
+costs He is seen off at the station with a band, and he waves for a very long time.
+gives alarm US 1
+told Foreign Minister Matsuoka travels to Europe
+answer Moscow, and home again
+costs He sees no Chancellor and no parade. In Berlin they put away a sword of honour that was meant for him.
+gives alarm SU -5;urge neutralsuj 12;alarm DE 3;alarm GB -2;alarm US -2
+told Matsuoka travels to Moscow and leaves Berlin out
+answer Washington
+costs He is well received in Portland, where his landlady had a photograph of him. Mr Hull has to sit through an hour and three quarters.
+gives alarm US -6;alarm DE 4;alarm GB -2;will -1;urge saigon -6
+told Matsuoka travels to Washington
+
+letter jpa_silk
+from JP
+writer The Silk Growers of Nagano
+title A stocking made of coal
+place 138.19 36.65 Nagano
+sign factory
+need from:1940-05-20, !war:JP-US
+weight 54
+text In Nagano every second farm keeps silkworms. The thread goes to America and comes back as cotton, copper and oil. Now a firm in Delaware makes stockings of coal, air and water. In New York women have queued for them, and some put them on in the doorway.
+text The growers have boiled one of the stockings, and set fire to another. They ask what they are to do with the mulberry trees.
+source memory: raw silk as Japan's first export to the United States, nylon stockings on general sale from 15 May 1940, sold in Delaware from October 1939
+answer Pull out half of the trees, and sow wheat
+costs The worms go into the carp ponds. For two years it is a poor valley, and after that a valley with bread.
+gives goods grain 160 in 330d;gold -16;will -1
+told Farmers in Nagano grow wheat instead of silk
+answer The army buys it, for parachutes
+costs It has nobody who jumps. It has very fine shirts.
+gives gold -9;study airborne 200;will 1
+told The Japanese army buys the silk that America does not want
+answer It will pass. Women like silk
+stands
+costs The price falls by a third by autumn.
+gives gold -7
+told Silk from Japan loses its price
+
+letter jpa_train
+from JP
+writer The Ministry of Railways
+title Tokyo to Peking
+place 139.77 35.68 Tokyo Station
+sign train
+need from:1940-03-10, !oilstop
+weight 45
+text The Ministry has a line on the map as if drawn with a ruler: Tokyo to Shimonoseki in nine hours, at two hundred kilometres an hour, on broad rails. From there under the sea to Pusan, and on to Peking. The Diet has clapped. The first tunnel is to go through the mountain behind Atami.
+text It takes fifteen years and as much steel as six battleships. The engineers know this. They would be content with the tunnel.
+source memory: the plan for a new trunk line, voted in March 1940; the tunnels begun in 1941 that the line of 1964 later used. The comparison with battleships is ours
+answer The tunnel, and the freight yards
+costs Nobody claps for a freight yard. Coal from Kyushu comes to Osaka a day sooner.
+gives gold -12;goods coal 180 in 400d;landmark train 139.07 35.10 Atami in 400d;will 1
+told Japan bores a tunnel for a railway that does not exist yet
+answer All of it
+costs The surveyors walk through rice fields with flags. Everybody whose house stands between two of them writes a letter.
+gives gold -45;dial steel.ships 90% for 8;landmark train 139.07 35.10 Atami in 300d;will 3
+told Japan begins a railway from Tokyo to the sea at Shimonoseki
+answer The drawings into a tin box
+stands
+costs Whoever closes the box writes on it in what year it is to be opened.
+told Japan puts off a new railway
+
+letter jpa_jubilee
+from JP
+writer The Bureau for the Jubilee
+title Two thousand six hundred years
+place 139.76 35.67 Before the Palace, Tokyo
+sign crowd
+need from:1940-08-20, !from:1940-11-08, !war:JP-US
+weight 78
+days 10
+text By the reckoning of the schoolbooks the Empire is two thousand six hundred years old on the 10th of November. A professor who asked how one had counted has lost his chair and stands before a court. Fifty thousand guests are invited to the square before the Palace.
+text For five days there is to be extra rice, sake, and lanterns after ten o'clock. The Bureau would like to know how much. On the sixth day posters go up: the celebration is over, now let us work.
+source memory: the celebrations of 10 to 14 November 1940, the posters after them, the case of Tsuda Sokichi, tried from 1940 on
+answer Five days, and rice for everybody
+stands
+costs People eat, look at the lanterns, and count the days.
+gives goods grain -25 in 60d;will 1
+told Japan celebrates two thousand six hundred years
+answer One day, and the rice into the stores
+costs It rains. In the schools they sing the song anyway, all of its verses.
+gives goods grain 20 in 60d;will -1;gold 3
+told Japan's jubilee lasts for one day
+answer Give the professor his chair back
+costs He thanks us with a footnote. Two papers write that one may count, then, and are not closed.
+gives will -1;alarm US -2;alarm GB -1;goods grain -25 in 60d
+told A Japanese professor may go on asking how old the Empire is
+
+letter jpa_budget
+from JP
+writer The Bank of Japan
+title The third column
+place 139.77 35.69 Nihonbashi, Tokyo
+sign gold
+need season:10-12, !war:JP-US
+weight 56
+again 12
+text Every autumn the services send in what they need. The Bank adds it up, and sets beside it what is taken in taxes and what people can lend. Between the two there is a third column. It has no name, and grows.
+text The Governor writes that he can print whatever is wished. What it buys he cannot print.
+source JP_TAKAHASHI; memory: loans of the state taken by the Bank of Japan from 1932 on
+answer As it stands, and the third column with it
+stands
+costs It is voted in an afternoon.
+gives gold -8
+told Japan's budget passes, with a loan from the Bank
+answer Strike a tenth from both services
+costs For once the War Minister and the Navy Minister are of one opinion.
+gives gold 34;pace JP -6 for 4;alarm US -1;will -2
+told Japan's budget takes a tenth from army and navy
+answer A levy on war profits
+costs Mitsui and Mitsubishi pay, politely and in instalments, and have never sent so many calendars.
+gives gold 24;dial floor.planes 90% for 4;will 2
+told Japan taxes the profits of its great houses
+
+letter jpa_nankingtrade
+from CN
+writer The Chinese Ambassador
+title Good neighbours
+place 118.78 32.06 Nanking
+sign ship
+need from:1937-10-01, !war:JP-CN, !beaten:CN
+weight 57
+again 14
+text There is no war between us, and the Ambassador begins his letter with that. Since the boycott was lifted cotton cloth from Osaka is on sale again in Shanghai, a yard of it for less than the raw cotton costs in Nanking.
+text China builds railways and an army, and would rather buy engines from us than from Krupp, because we are nearer. It would like to pay in ore. Our own staff asks what the army is for.
+source ours: a world in which there is no war in China. The trade and the boycotts before 1937 from memory
+answer Sell engines for ore
+costs The engines have our name on them, at the front. In Hsinking a staff officer paints an arrow on a map and rubs it out again.
+gives alarm CN -5;goods ore 260 in 120d;gold 10;urge bridge -10;alarm US -1
+told Japan sells China locomotives and takes ore for them
+answer Cloth, as before
+stands
+costs The mills are pleased, and the Ambassador writes again next year.
+gives gold 8
+told Trade between Japan and China goes on
+answer Ask what the army is for
+costs He answers in one line. It is said to be very well put in Chinese.
+gives alarm CN 4;urge bridge 5
+told Japan asks China against whom it is arming
+
+letter jpa_wargame
+from JP
+writer The Naval Staff College
+title Two carriers come back
+place 139.71 35.63 Meguro, Tokyo
+sign ship
+need from:1938-09-10, !war:JP-US
+weight 50
+again 12
+text Every autumn the fleet is moved over a floor with a chart on it. One side is Red and plays America. The umpires have dice. This time Red has sunk two of our carriers. An admiral of the staff has declared that the dice had been wrong, and has let one of them float again.
+text The young officers who played Red have written down the true result. They ask for whom.
+source memory: the table manoeuvres of the navy and what umpires did in them, told above all of May 1942; the officers' letter is ours
+answer For the whole fleet, in print
+costs It is read on every bridge. Damage control gets a chapter of its own, with pumps.
+gives drill 18;staff 98;will -1;dial floor.ships 92% for 4
+told Japan's fleet reads how it lost a battle on paper
+answer For the archive
+stands
+costs It is a very good archive.
+told Japan's navy ends its manoeuvres with a victory
+answer Let them play Red once more, with what America is building
+costs After four hours they run out of blue counters.
+gives alarm US -1;will -3;urge pearlharbor -8;staff 97
+told Japan's navy plays a war against America's yards
+
+letter jpa_lungs
+from JP
+writer Surgeon General Koizumi
+title Unfit
+place 139.70 35.70 Tokyo
+sign tents
+need from:1937-05-20, !war:JP-US
+weight 48
+text The army looks at every young man of twenty. Ten years ago it sent home twenty-five of a hundred as unfit, now it is forty. Most of them have it in the lungs. They work in cotton mills from the age of twelve, sleep two shifts to one mat, and take it back to their villages.
+text A hundred and forty thousand people die of it every year. The General asks for a ministry, for milk and for windows. He asks for it because of the recruits, he says, since otherwise nobody would listen to him.
+source memory: Koizumi Chikahiko's campaign for a ministry of health, set up on 11 January 1938; deaths by tuberculosis in the 1930s; the shares are approximate
+answer Windows, milk and shorter shifts
+costs The mill-owners reckon out in public what a window costs. In four years there are recruits who can run.
+gives gold -26;will 4;drill 10;dial steel.civil 97% for 6
+told Japan sets up a ministry for the health of its people
+answer A ministry
+stands
+costs It has a good building, with windows.
+gives gold -4;will 1
+told Japan sets up a Ministry of Welfare
+answer Lower the measure for recruits
+costs There are more of them now, and they cough on the march.
+gives pace JP 5 for 4;drill -10;will -1
+told The Japanese army takes men whom it used to send home
+
+letter jpa_kwantung
+from JP
+writer The Kwantung Army
+title Three divisions more
+place 125.32 43.88 Hsinking
+sign tents
+need season:5-7, from:1936-05-01, !war:JP-SU, !war:JP-US
+weight 55
+again 12
+text In early summer, when the roads on the Amur are dry, the Kwantung Army counts what stands on the other bank. It always comes to more than last year. It would need three divisions, it writes, to be as weak as it was then.
+text With the letter comes an album with aerial photographs. Moscow's Military Attaché has complained that he was not given one.
+source memory: the balance between the Kwantung Army and the Red Army in the Far East from 1933 to 1941, and the yearly requests; data/world/army_sums.tsv
+answer Send three
+costs They go by way of Dairen, with bands. On the other bank they begin to count.
+gives alarm SU 5;pace SU 3 for 4;gold -9;urge khasan 3;urge khalkhin 3;works SU 250;afield strikes 92 for 180d
+told Japan sends three more divisions to Manchuria
+answer Concrete, for those that are there
+costs It is poured by night. Whoever mixes it, and on what terms, stands in the record.
+gives works SU 400;gold -7;alarm SU 1
+told Japan builds works along the Soviet border
+answer Send back the album
+stands
+costs The Army keeps it for next year. Only the numbers have to be changed.
+told The Kwantung Army is not given more divisions
+
+letter jpa_typhoon
+from JP
+writer The Mercantile Marine Bureau
+title Two hundred and ten days after spring began
+place 129.87 32.75 Nagasaki
+sign ship
+need season:8-9, from:1936-08-01, !war:JP-US
+weight 53
+again 12
+text On the two hundred and tenth day after the beginning of spring the typhoons come. Eleven ships lie on the rocks this year. The insurers pay for the hulls. Rice, ore and salt have to come some other way, and every shipyard builds for the navy.
+text The owners ask for slips. They could also buy old ships in Britain and Greece, where people sell now what they will be looking for tomorrow.
+source memory: Japan's purchases of old foreign ships in the 1930s, and the programmes of "scrap and build" since 1932. The number of wrecks is ours
+answer Buy thirty old ones
+costs They come with a list to port and a smell of cabbage. They carry eight thousand tonnes each.
+gives gold -26;goods ore 220 in 150d;goods coal 160 in 150d;alarm GB 1
+told Japan buys old ships abroad
+answer Three slips for freighters, not for cruisers
+costs The Navy Minister has himself shown the place where his cruiser would have stood.
+gives dial floor.ships 92% for 4;goods ore 160 in 330d;afield oil 15 in 330d;gold -5;will -1
+told Japanese shipyards build freighters
+answer Next year they will be more careful
+stands
+costs Nobody has asked the typhoon.
+gives gold -3
+told Storms sink ships on Japan's coasts
+
+letter jpa_power
+from JP
+writer The Nippon Electric Company, Osaka
+title The rivers are low
+place 135.50 34.69 Osaka
+sign factory
+need from:1939-04-20, season:4-9, !war:JP-US
+weight 55
+text It has hardly rained since winter. Two thirds of our current come out of the mountains, and in the reservoirs one can see villages again that had been under water for ten years. The steam works would have to make up for it. They have coal for nine days.
+text The coal goes to the steel works, which cannot work either without current. The Company asks which of the two is to stand still first.
+source JP_USSBS36: the shortage of coal from 1939 on; memory: the shortage of electric power in western Japan in 1939. The villages are ours
+answer Neon lights, lifts and the trams after nine
+costs Osaka is dark for a summer, and one hears the river. The steel works run on.
+gives will -2;gold 3
+told Osaka turns off its lights to save current for its works
+answer Coal to the power stations
+costs Two blast furnaces are damped at Yawata. It takes a month to get them hot again.
+gives goods steel -45 in 60d;goods coal -60;will 1
+told Japanese power stations get the coal of the steel works
+answer A bit less for everybody
+stands
+costs Each works stands still on one day of the week, and each on another.
+gives goods steel -18 in 60d
+told Japan's works stand still by turns for want of current
+
+letter jpa_engineers
+from JP
+writer The President of the Imperial University
+title Graduates
+place 139.76 35.71 Hongo, Tokyo
+sign crowd
+need season:2-4, from:1937-02-10, !war:JP-US
+weight 51
+again 24
+text Four thousand engineers leave the universities and high schools of the whole country in March. The aircraft works at Nagoya alone have asked for nine hundred. The army takes every fourth of them for two years, and has him clean a horse.
+text The President has read that in America it is twelve thousand a year. He has not found out what they do with their horses.
+source memory: the shortage of engineers and the rule of 1938 by which the State shared out graduates; the numbers are approximate
+answer Engineers serve in the works
+costs They build engines in uniform. In the regiments they are called gentlemen, and that is not meant kindly.
+gives drill -4;dial floor.planes 106% for 8;dial floor.guns 104% for 8;study octane 60
+told Japanese engineers serve their time in the works
+answer Twice as many places, from this year on
+costs The lecture halls have one bench for three. In four years it will be eight thousand.
+gives gold -12;will 1;study armyradio 120;study chain 60
+told Japan doubles the places for engineers at its universities
+answer The horse first
+stands
+costs They learn it, as they learn everything.
+gives drill 2
+told Japan's engineers go into the army like everybody else
 
 every war:JP
 post 18-30
@@ -759,7 +1364,7 @@ gives afield halt for 150d;firm CN -8;favour CN 16 turned its divisions round at
 told Japan stops its divisions on their way to China
 answer North China, and not one step further
 costs The army stops at the Paoting line. Whether Chiang stops as well is up to him.
-gives afield strikes 45 for 240d;firm CN -3;favour CN 6 kept its armies in the north;alarm US -2;alarm GB -2;will -2
+gives afield strikes 60 for 240d;firm CN -3;favour CN 6 kept its armies in the north;alarm US -2;alarm GB -2;will -2
 told Japan limits its operations to North China
 answer Let them land
 stands
@@ -838,7 +1443,7 @@ told Japan puts officers on trial for the attack on the Panay
 
 letter jpw_gold
 from JP
-writer Kaya Okinori, Minister of Finance
+writer The Minister of Finance
 title Cotton or guns
 place 135.50 34.69 Osaka
 sign gold
@@ -892,7 +1497,7 @@ writer General Ugaki, Minister of Foreign Affairs
 title A man in Hong Kong
 place 114.16 22.28 Hong Kong
 sign anchor
-need losing:CN, !wangleaves, !wuhanfalls
+need losing:CN, peacetalks, !wangleaves, from:1938-06-10, !from:1938-09-29
 weight 72
 text Mr Kung, who is Chiang's Prime Minister and his brother-in-law, has a man in Hong Kong. Our Consul-General has seen him seven times. China would talk about the north, about Mongolia, even about Manchuria in some roundabout way. It will not talk about Chiang resigning.
 text In January the Cabinet declared that it would never again deal with Chiang. General Ugaki took office on the condition that this sentence might be forgotten. In the army they have not forgotten it, and are setting up an office for China that would take China away from him.
@@ -912,16 +1517,16 @@ told Japan offers a separate peace to the generals of China's south
 
 letter jpw_tada
 from JP
-writer General Tada, Vice Chief of the General Staff
+writer The Vice Chief of the General Staff
 title As far as Hankow, and then?
 place 114.29 30.58 Hankow
 sign tents
 need losing:CN, since:peacetalks-3|since:shanghai-8
 weight 70
 again 11
-text Every town that we take was to be the last. After Nanking it was Hsuchow, after Hsuchow Hankow. General Tada has drawn a line round what we hold. Inside live as many people as in the whole of Japan and more, and there is one of our soldiers for every hundred and fifty of them.
+text Every town that we take was to be the last. After Nanking it was Hsuchow, after Hsuchow Hankow. The Vice Chief has drawn a line round what we hold. Inside live as many people as in the whole of Japan and more, and there is one of our soldiers for every hundred and fifty of them.
 text The field armies want to go on to Changsha, to Ichang, to Sian. He asks for the other thing: to hold the railways, to bring half of the divisions home, and to train them for the enemy in the north.
-source JP_TRAUTMANN: Tada's stand; memory: the change to a long war after Wuhan, and the plan to bring the army in China down to 700,000 men. The ratio is ours
+source JP_TRAUTMANN: the stand of General Tada, Vice Chief until December 1938; memory: the change to a long war after Wuhan, and the plan to bring the army in China down to 700,000 men. The ratio is ours
 answer Hold the line, and bring men home
 costs They come home and find work at once. In the field they say that whoever stands still is surrounded, and partisans see to it that it becomes true.
 gives afield strikes 25 for 360d;afield called 55 for 360d;gold 25;alarm US -2;alarm CN -2;firm CN 3;will -1
@@ -941,10 +1546,10 @@ writer Marquis Kido, Minister of Welfare
 title A stadium of wood
 place 139.66 35.63 Komazawa, Tokyo
 sign crowd
-need said:jp_games, !said:jp_games-3, from:1938-03-01
+need said:jp_games, !said:jp_games-3, from:1938-05-10
 weight 56
 text The stadium for 1940 needs six hundred tonnes of steel. The army has asked for it back before it was delivered. The architects have drawn the stands in wood and the diving tower in stone. The army has read about the wood, and needs that too.
-text Britain and Sweden have let us know that they might be prevented. Count Kano died on the way home from Cairo, with the Committee's yes in his luggage.
+text Britain and Sweden have let us know that they might be prevented. Professor Kano, who had held the Committee to its yes at Cairo, has died at sea on his way home.
 source JP_GAMES: the Games given back on 15 July 1938; memory: Kano Jigoro's death at sea on 4 May 1938. Build in wood: a proposal of the time
 answer Give the Games back
 stands
@@ -958,14 +1563,14 @@ told Tokyo keeps the Olympic Games of 1940
 
 letter jpw_wang
 from JP
-writer Colonel Kagesa, China Section
+writer Major General Kagesa, Shanghai
 title What Wang was promised
-place 103.85 1.29 Hanoi and Shanghai
+place 121.47 31.23 Shanghai
 sign plane
-need wangleaves
+need since:wangleaves-12
 weight 68
 text Wang Ching-wei left Chungking because he was told that our army would be gone from China two years after a peace, and that we wanted neither land nor money. He has now read the draft of the treaty. The two years are no longer in it. There are garrisons, advisers, railways and mines instead.
-text Two of his own people have fled to Hong Kong and given it to the newspapers. The Colonel, who brought him over, asks to be allowed to keep his word. He is said to have wept.
+text Two of his own people have fled to Hong Kong and given it to the newspapers. The General, who brought him over, asks to be allowed to keep his word. He is said to have wept.
 source JP_WANG; memory: the terms of November 1938, the draft of the basic treaty and its publication by Gao Zongwu and Tao Xisheng in January 1940, Kagesa's tears
 answer The two years go back in
 costs The army does not think of leaving, and says so to every Chinese who asks. Even so, for the first time Chungking has to explain something.
@@ -1013,7 +1618,7 @@ writer The Speaker of the House of Representatives
 title Mr Saito's question
 place 139.75 35.68 The Diet
 sign crowd
-need from:1940-01-20, wangleaves, !beaten:FR
+need from:1940-02-03, wangleaves, !beaten:FR
 weight 74
 days 7
 text Mr Saito Takao is seventy, small, and hard to hear. He spoke in the Diet for an hour and a half. He asked how long this war was to go on, what it was for, and whether one could hide it behind fine words like holy war for ever. A hundred thousand had fallen, he said, and the Government did not know the way out.
@@ -1035,14 +1640,14 @@ told The Prime Minister answers a deputy who asked what the war is for
 
 letter jpw_kiri
 from JP
-writer Colonel Suzuki, Hong Kong
+writer Lieutenant-Colonel Suzuki, Hong Kong
 title A brother of T. V. Soong
 place 114.16 22.28 Hong Kong
 sign anchor
 need losing:CN, since:wangleaves-9, !beaten:GB
 weight 63
-text In a room above a hotel in Hong Kong a man tells our Colonel that he is a brother of T. V. Soong, and so of Chiang's wife. Chungking would make peace, he says. It could be silent about Manchukuo, if it did not have to say anything. It could not have our troops in North China afterwards.
-text The Colonel has had him photographed through a keyhole. The men in Nanking who know the family do not agree about the ears.
+text In a room above a hotel in Hong Kong a man tells our officer that he is a brother of T. V. Soong, and so of Chiang's wife. Chungking would make peace, he says. It could be silent about Manchukuo, if it did not have to say anything. It could not have our troops in North China afterwards.
+text Suzuki has had him photographed through a keyhole. The men in Nanking who know the family do not agree about the ears.
 source JP_KIRI: the talks of December 1939 to September 1940; the man was one of Chungking's agents. The ears are ours
 answer Troops out of the north, within a year
 costs Whoever he is, he takes it with him. In Chungking somebody reads it who had not been meant to.
@@ -1087,15 +1692,15 @@ told Japanese destroyers escort tankers
 
 letter jpg_convoys
 from JP
-writer Captain Oi, Transport Section
+writer The Twelfth Section, Naval General Staff
 title Two men and a telephone
 place 139.74 35.67 Tokyo
 sign ship
 need war:JP-US
 weight 66
-text The section for the protection of trade has two officers. Captain Oi has a map with pins, one for each merchant ship that American submarines have sunk. He has written to the staff that a battle which decides everything will not feed Osaka.
+text The section for the protection of trade has two officers. One of them has a map with pins, one for each merchant ship that American submarines have sunk. He has written to the staff that a battle which decides everything will not feed Osaka.
 text He was told that escorts are for people who expect to lose. He asks for fifty small ships, four aircraft and a second telephone.
-source JP_USSBS54; memory: Oi Atsushi's account of the protection of trade, and how small the section was in 1942
+source JP_USSBS54; memory: Oi Atsushi's account of the protection of trade, where he served from 1943 on, and how small the section was in 1942
 answer Fifty small ships
 costs They are ugly and slow, and named after islands. Nobody writes songs about them.
 gives study corvette 350;study asdic 200;dial floor.ships 112% for 8;dial steel.ships 110% for 8;gold -15

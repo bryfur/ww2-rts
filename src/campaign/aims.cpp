@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <map>
 #include <sstream>
 #include <utility>
 
@@ -254,14 +255,23 @@ std::vector<Offer> Book::offers(const Campaign& c) const {
         if (!runs("drill:") && std::count_if(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && c.cadre(u) && whole(u); }) >= 8 && until - day > 100) grown("drill:12:" + std::to_string(until), -1, until - day, {});
         return out;
     }
-    // The next town of theirs before our front, and the greatest within a week's march behind it.
-    if (c.warAge() >= 2 * kDay) {
+    // The next town of theirs before our front, and the greatest within a week's march behind it. Not in the week in which his staff says that the front is broken: "Take Karlsruhe by 25 May" stood beside "the enemy has broken through west of Metz".
+    const bool torn = c.counsel.relief && c.counsel.said >= 0 && c.hour < c.counsel.said + 7 * kDay;
+    if (c.warAge() >= 2 * kDay && !torn) {
         std::vector<int32_t> mine;
-        for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && u.inField() && u.cell >= 0 && whole(u) && u.train == Rail::None && u.cut < kDay) mine.push_back(int32_t(i));
+        // Whoever has lain in his trenches for weeks opposite works and a river takes no town in three: Strasbourg was proposed all through October 1939.
+        std::map<int, bool> quiet;
+        auto still = [&](int h) { if (!quiet.count(h)) { const auto k = c.calm(h); const Hq& q = c.hqs[size_t(h)]; quiet[h] = k.quiet || (!k.faced && !c.striking(q) && q.leave != Hq::ByCourse && q.stance != Stance::Attack); } return quiet[h]; };       // or in reserve behind those
+        bool stirs = false, armies = false;                     // who belongs to no army lies as still as all of them together
+        for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].nation == me && c.hqs[h].level == 2 && c.calm(int(h)).divisions) armies = true, stirs |= !still(int(h));
+        auto lies = [&](const Unit& u) { const int h = c.ends(u.hq); return h < 0 ? armies && !stirs : still(h); };
+        for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && u.inField() && u.cell >= 0 && whole(u) && u.train == Rail::None && u.cut < kDay && !lies(u)) mine.push_back(int32_t(i));
+        // Nor is a town behind concrete one that is taken in a fortnight, whoever stands before it.
+        auto behind = [&](int cell) { if (c.fort(cell) >= 60) return true; for (int d = 0; d < 8; ++d) if (const int q = c.ground->step(cell, d); q >= 0 && c.fort(q) >= 60 && c.enemies(me, c.owner[size_t(q)])) return true; return false; };
         const City* pick[2] = {};
         int far[2] = {};
         float best[2] = {-1e9f, -1e9f};
-        for (auto& q : c.ground->cities) if (q.people >= 20 && !q.suburb && c.enemies(me, c.owner[size_t(q.cell)]) && !had("take:" + std::to_string(q.cell))) {
+        for (auto& q : c.ground->cities) if (q.people >= 20 && !q.suburb && c.enemies(me, c.owner[size_t(q.cell)]) && !had("take:" + std::to_string(q.cell)) && !behind(q.cell)) {
             int near = 99;
             for (int32_t i : mine) if (c.ground->byLand(c.units[size_t(i)].cell, q.cell)) near = std::min(near, c.ground->apart(c.units[size_t(i)].cell, q.cell));
             if (near > 25) continue;

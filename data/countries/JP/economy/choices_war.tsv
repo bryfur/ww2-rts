@@ -1,0 +1,17 @@
+# What the country decides once its great war has come; the first date stands for the day it begins, the others follow it at the same distance. Keys as in choices_history.tsv.
+date	key	value	unit	source	note
+1941-12-08	callup.army	60000		ours	
+1941-12-08	callup.air	6000		ours	
+1941-12-08	callup.navy	14000		ours	
+1941-12-08	oldest	1902		ours	
+1941-12-08	youngest	1922		ours	
+1941-12-08	week	62		ours	
+1941-12-08	protect	700		ours	
+1941-12-08	fuel.petrol.army	560		ours	
+1941-12-08	fuel.petrol.civil	340		ours	
+1941-12-08	fuel.diesel.army	250		ours	
+1941-12-08	fuel.diesel.navy	400		ours	
+1941-12-08	fuel.diesel.civil	350		ours	
+1941-12-08	fuel.fueloil.navy	900		ours	
+1941-12-08	fuel.fueloil.civil	100		ours	
+1941-12-08	comb	8000		ours	

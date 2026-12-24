@@ -79,7 +79,7 @@ bool Campaign::faces(int h) const {
 }
 
 std::string Campaign::aim(const Hq& q, int cell) const {
-    for (auto& k : hqs) if (&k == &q || (k.parent >= 0 && &hqs[size_t(k.parent)] == &q)) for (auto* legs : {&k.legs, &k.ownLegs}) for (auto& l : *legs) if (l.cell == cell && l.end < 0 && l.name.find("Vistula") == std::string::npos) return l.name;
+    for (auto& k : hqs) if (&k == &q || (k.parent >= 0 && &hqs[size_t(k.parent)] == &q)) for (auto* legs : {&k.legs, &k.ownLegs}) for (auto& l : *legs) if (l.cell == cell && l.end < 0 && l.name.find("Vistula") == std::string::npos) return english(l.name);
     return place(cell);
 }
 

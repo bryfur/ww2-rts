@@ -27,6 +27,7 @@ void Ui::holdPages(app::Game& g) {
 // What one staff would propose this hour; empty: nothing.
 Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
     const Campaign& c = *g.war;
+    const bool torn = c.war(g.nation) && c.counsel.relief && c.counsel.said >= 0 && c.hour < c.counsel.said + 14 * 24;     // his staff has just told him that the front is broken
     Bid q;
     q.key = key;
     if (key == "sea") {
@@ -66,7 +67,7 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         int year = 0, then = 1000;
         if (!c.war(g.nation) && k->files->data->get("grain_spread", 0)) then = breadAhead(g, *k, year);
         if ((ration > 0 && ration < 900) || then < 800) {       // bread before guns, and before it is gone
-            q.who = ration < 900 ? "The country goes hungry" : "The barns will not last", q.text = (ration < 900 ? say("The bread ration is %d %% of what people need.", ration / 10) : "There is bread now.") + (then < std::min(ration, 800) ? say(" In June %d it will be %d %%.", year, then / 10) : ""), q.what = "More grain can be bought abroad, for gold or by treaty.", q.id = "bread";
+            q.who = ration < 750 ? "The country goes hungry" : ration < 900 ? "Bread is short" : "The barns will not last", q.text = (ration < 900 ? say("The bread ration is %d %% of what people need.", ration / 10) : "There is bread now.") + (then < std::min(ration, 800) ? say(" In June %d it will be %d %%.", year, then / 10) : ""), q.what = "More grain can be bought abroad, for gold or by treaty.", q.id = "bread";
             q.page = Trade, q.go = [this, &g] { worksOpen(g, Trade), works_.good = "grain"; };
             return q;
         }
@@ -85,6 +86,7 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         q.who = "What we most need to know", q.text = k.text, q.word = k.answer, q.id = k.text;
         q.go = [this, &g, k] { intelDo(g, k); };
     } else if (key == "paths") {
+        if (torn) return q;                                     // "Where shall our country go in the next years?", asked the cabinet while the enemy was before Paris
         const auto& k = c.cabinets;
         if (!k || k.power[g.nation] < 0 || !pathsFresh(g)) return q;
         const auto& d = *k.data;
@@ -108,7 +110,7 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         q.who = name + " has no commander", q.text = "Its chief of staff leads. He asks where a commander would decide." + [&] { const auto who = c.candidates(h, 1); return who.empty() ? std::string() : " The General Staff proposes " + c.titled(who[0]) + "."; }(), q.word = "Look at it", q.id = "men:" + std::to_string(h);
         q.go = [this, &g, h] { postOpen(g, h); };
     } else if (key == "could") {
-        for (auto& x : could_) if (!couldSeen_.count(x.id) && !x.id.starts_with("send:") && !x.id.starts_with("drill")) { q.who = "The cabinet proposes", q.text = x.title + ".", q.id = x.id; break; }
+        for (auto& x : could_) if (!couldSeen_.count(x.id) && !x.id.starts_with("send:") && !x.id.starts_with("drill") && x.text.find("It is sending no more for now") == std::string::npos && !(torn && (x.id.starts_with("place:") || x.id.starts_with("attack:")))) { q.who = "The cabinet proposes", q.text = x.title + ".", q.id = x.id; break; }
         if (!q.id.empty()) q.go = [this, id = q.id] { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), couldWant_ = id; };
     }
     return q;
@@ -123,10 +125,12 @@ void Ui::propose(app::Game& g) {
     // He has gone there by himself: that staff has had his ear.
     for (auto [key, open] : {std::pair{"sea", waters_ && openFleet(g) >= 0}, {"air", skies_ && airHq_ >= 0}, {"books", works_.open}, {"lab", lab_.open}, {"intel", intel_.open}, {"paths", pathsOpen_}, {"aims", aims_}, {"could", couldOpen_}})
         if (open) { if (turn_.key == key) turn_ = {}, turnFrom_ = c.hour + (peace ? 72 : 24); heardOut_[key] = c.hour; }
+    // War has come, or he leads the other half now: what was proposed in peace, or to somebody else, falls away at once, and what can be done is worked out anew. On the morning of the rising the cabinet still wanted to send ships on a visit.
+    if (const int whom = g.nation * 2 + peace; whom != turnFor_) { if (turnFor_ >= 0) turn_ = {}, turnHour_ = couldDay_ = -1, coulds(g); turnFor_ = whom; }
     if (turnHour_ == c.hour) return;
     turnHour_ = c.hour, abroadHour(g);
     struct Staff { const char* key; int first; };               // not before this day of the war
-    static const Staff war[] = {{"send", 0}, {"men", 0}, {"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"men", 1}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
+    static const Staff war[] = {{"send", 0}, {"men", 0}, {"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"men", 1}, {"intel", 3}, {"lab", 6}, {"could", 8}, {"aims", 12}, {"paths", 18}, {"sea", 40}};
     const int day = (c.hour - c.start) / 24, rest = peace ? 30 * 24 : 7 * 24;
     // An army without a commander does not wait until another staff's four days are over.
     if (!peace && turn_.key != "men") if (Bid q = proposalOf(g, "men"); q.go && !q.id.empty()) turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);
@@ -144,7 +148,11 @@ void Ui::propose(app::Game& g) {
     auto each = [&](const Staff& k) {
         if (!turn_.key.empty() || day < k.first) return;
         if (const auto it = heardOut_.find(k.key); it != heardOut_.end() && c.hour < it->second + rest) return;
-        if (Bid q = proposalOf(g, k.key); q.go && !q.id.empty()) turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);
+        Bid q = proposalOf(g, k.key);
+        if (!q.go || q.id.empty()) return;
+        // Whoever has said no to the very same thing hears of it after twice the time, then after four times: the ships off Northumberland came every week of a winter.
+        if (const auto no = noes_.find(q.id); no != noes_.end() && c.hour < notNow_[q.id] + (rest << std::min(no->second, peace ? 2 : 4))) return;
+        turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);
     };
     std::vector<Staff> line(peace ? std::begin(calm) : std::begin(war), peace ? std::end(calm) : std::end(war));
     std::stable_sort(line.begin(), line.end(), [&](auto& a, auto& b) { auto at = [&](auto& k) { const auto it = heardOut_.find(k.key); return it == heardOut_.end() ? -1000000 : it->second; }; return at(a) < at(b); });          // whoever has been silent longest
@@ -175,6 +183,6 @@ void Ui::proposeSheet(Paint& p, app::Game& g) {
     for (auto& t : what) p.sign(x, y, t, 13.5f, kBlue), y += 16.5f * s;
     const float wide = p.t.width(word, {13 * s, 0, 0, 0.012f, Text::Sign}) + 26 * s;
     button(p, {x, y - 6 * s, x + wide, y + 15 * s}, word.c_str(), 0, false, [this, &g, go = turn_.go, key = turn_.key] { heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + 24, sound::play(sound::Cue::Paper), go(); }, kBlue, "proposal:go");
-    button(p, {x + wide + 6 * s, y - 6 * s, x + wide + 76 * s, y + 15 * s}, "Not now", 0, false, [this, &g, key = turn_.key, id = turn_.id] { notNow_[id] = heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + (g.war->war(g.nation) ? 24 : 72), fleetsAt_ = airAt_ = -1, sound::play(sound::Cue::Slide); }, alpha(kInk, 0.6f), "proposal:no");
+    button(p, {x + wide + 6 * s, y - 6 * s, x + wide + 76 * s, y + 15 * s}, "Not now", 0, false, [this, &g, key = turn_.key, id = turn_.id] { ++noes_[id], notNow_[id] = heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + (g.war->war(g.nation) ? 24 : 72), fleetsAt_ = airAt_ = -1, sound::play(sound::Cue::Slide); }, alpha(kInk, 0.6f), "proposal:no");
 }
 }  // namespace ui

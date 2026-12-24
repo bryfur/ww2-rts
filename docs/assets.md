@@ -140,6 +140,39 @@ State of 21 December 2026, written by the five modellers, not all baked yet:
 | guns | nearly all guns of Germany, Poland, the Soviet Union, France, Britain; mortars, machine guns, limbers, wagons, kitchens | armoured train, Ju 87 and other aircraft (begun) |
 | build | farms, towns, churches by region; 60 trees; bridge parts, works, ruins, field works | undergrowth, more forms of crowns, stations; map places the new kinds |
 
+## Great cities: landmarks and houses of their own
+
+    python tools/assets/build/landmarks_table.py                                     # writes data/map/landmarks.tsv; the great cities stand in cities_table.py, always behind what is there
+    uv run --with numpy,pillow,zstandard tools/assets/build/plan.py 2.3345 48.8612 480 plan.png    # the streets of the map there with the landmarks on them, to see whether each stands where it belongs
+    tools/assets/blender tools/assets/build/stone.py                                  # the page `stone`: limestone, slate, zinc, windows, doors, carvings, railings, all painted by numbers
+    tools/assets/blender tools/assets/build/paris.py 0                                # nine landmarks at a time; homes_paris.py page, then homes_paris.py for the houses
+    tools/assets/blender tools/assets/build/rome.py all                               # from Moscow on: all files of a city in one run; homes_rome.py both: page and houses
+
+- `stone.py` paints a page: every texel has a height, and light, shadow and soot come out of that. `arch.py` builds with it: walls round any plan, rows of windows, cornices that turn corners, mansards, columns, domes, vaults,
+  girders. `gothic.py`: great churches from numbers. `shapes.py`: what several cities need (palaces round a court, domes, onions, minarets, Ottoman mosques, riders). `bridges.py`: whole bridges. `paris.py` and its like: the landmarks, with their sources at the head.
+- `homes.py`: a street front is written down once as a list; near by it is built from it, from afar the house wears a picture painted from the same list. Within a city all cornices lie at one height. `data/map/city_houses.tsv` gives a
+  city its stems (`Lot_Paris_1` ...) and the colours the ground has for its roofs from afar: `homes_paris.py colours` prints them.
+- `plaster.py`: houses of plaster for any city from a list of numbers (height of the eaves, tints of eight fronts, shutters, balconies, kind of roof): Moscow, Rome, Vienna, Prague and Budapest have a file each, the others stand in `homes_cities.py`.
+- A bridge that carries rails has a width in the column `depth`. One model stands for both of its lines, or both carriageways of a road.
+- A row `ground` of landmarks.tsv is a garden or a square (`lawn`, `grove`, `gravel`, `square`), where no house comes. A bridge whose model begins with `Landmark_` is one model for all of it. A building may have the days on which it stands there.
+- A landmark changes its level of detail up to six times farther off than a house and is drawn as long as it is three points wide (`src/render/marks.cpp`). Under one longer than 60 m the ground is level.
+- Limits: 20,000, 9,000, 2,000 and 800 triangles.
+
+Everything is ours, made after written measures and descriptions; positions are Wikidata's (CC0) or read off the map's own streets. **France, Italy, Greece and others let nobody sell pictures of a building whose architect has not been
+dead for seventy years.** Of such buildings only a plain mass stands here:
+
+| Building | Architects | What stands |
+|---|---|---|
+| Palais de Chaillot, Paris (1937) | L.-H. Boileau (died 1948), J. Carlu (1963), L. Azéma (1978) | two curved wings and two blocks without any division |
+| Pont de la Tournelle, Paris (1928) | P. and L. Guidetti (dates not known to us); the statue by P. Landowski (1961) | three plain arches, no statue |
+| Sacré-Coeur, Paris | P. Abadie (1884), L. Magne (1916); finished by L.-J. Hulot (1959) | what Abadie and Magne designed |
+
+In Rome, Athens and the other cities of these countries only buildings stand whose architects died before 1955 (Victor Emmanuel monument: G. Sacconi, 1905; Palace of Justice: G. Calderini, 1916; the Academy in Athens: Th. von Hansen, 1891). The new
+quarters of the thirties in Rome are left out. Whether Egypt allows it we have not looked up: all we show there is older than 1910 but the Qasr el-Nil Bridge of 1933.
+
+Left out for the same reason until somebody has looked: the Pont du Carrousel of 1939, the museums of modern art on the quay (1937). Britain, Germany and Russia allow it (Copyright, Designs and Patents Act 1988, section 62; section 59 UrhG; Civil Code, article 1276).
+No emblem of the National Socialists stands on anything; their buildings are plain masses.
+
 ## Asia: what serves and what is missing
 
 Written on 24 December 2026 from the companies of `data/world/company_types.tsv` and the files in `assets/models`. In the order in which a battle of 1937 to 1941 would miss them.

@@ -83,6 +83,7 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     const int home = seat(n), his = seat(host);
     auto no = [&](Overseas::Why y) { w.why = y; return w; };
     if (!sea || home < 0 || his < 0 || !friends(n, host) || !war(n) || !war(host) || nations[n].fallen || nations[host].fallen || !(nations[n].foes & nations[host].foes)) return no(Overseas::Peace);
+    if (g.sheet(home) || g.sheet(his)) return no(Overseas::ByLand);       // nobody goes to Asia's chart over the sea yet: docs/asia.md, row H
     const std::vector<uint8_t> mine = landOf(n, {home});
     if (mine[size_t(his)]) return no(Overseas::ByLand);
     Nations foes;
@@ -475,6 +476,7 @@ bool Campaign::mayBeg(uint8_t ally, Overseas::Plea what, std::string* why) const
     if (what == Overseas::Place && (!f || f->hq < 0 || under_[size_t(f->hq)].empty())) return no("They have no troops here.");
     if (cabinets && cabinets.power[ally] < 0) return no("There is no ally to ask.");
     if (what == Overseas::More && invaded(ally, 0)) return no("It is fighting for its own land.");           // Warsaw has no divisions for France
+    if (const Overseas* mine = force(player, ally); what == Overseas::More && mine && !invaded(player, 0) && (mine->begun() || mine->agreed > 0)) return no("Our own troops go to it, not its troops to us.");       // London was to ask Paris for divisions all winter
     if (!f) { const Overseas::Why w = weighAlly(ally, player).why; return w == Overseas::ByLand || w == Overseas::Peace ? no("There is no ally to ask.") : true; }
     if (f->plea) return no(city(ally) + " still has our last request.");
     if (f->leaves || f->over) return no("They are on their way home.");

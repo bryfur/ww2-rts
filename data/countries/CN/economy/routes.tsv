@@ -1,0 +1,18 @@
+# What China buys and sells, thousand tonnes a month, weapons in pieces; below nothing: it is delivered out of the stores. price: Reichsmark a tonne or a piece, 0: on credit. free: thousandths to be paid in gold or money that is taken everywhere.
+id	name	good	from	until	jan	feb	mar	apr	may	jun	jul	aug	sep	oct	nov	dec	price	free	pay	open	sea	blockade	dial	source	note
+steel	Steel over Haiphong and Rangoon	steel			2.2	2.2	2.2	2.2	2.2	2.2	2.2	2.2	2.2	2.2	2.2	2.2	220	1000	0	1			1	data/world/china_in.tsv	How the tonnes of data/world/china_in.tsv divide by goods is ours, here and below
+copper	Copper	copper			0.3	0.3	0.3	0.3	0.3	0.3	0.3	0.3	0.3	0.3	0.3	0.3	520	1000	0	1			1	ours	
+powder	Powder and explosives	explosive			0.55	0.55	0.55	0.55	0.55	0.55	0.55	0.55	0.55	0.55	0.55	0.55	2600	800	0	1			1	data/world/china_in.tsv	On the railway from Haiphong until June 1940, then on the road
+rubber	Tyres	rubber			0.15	0.15	0.15	0.15	0.15	0.15	0.15	0.15	0.15	0.15	0.15	0.15	1000	1000	0	1			1	ours	
+aluminium	Light metal and parts for aircraft	aluminium			0.006	0.006	0.006	0.006	0.006	0.006	0.006	0.006	0.006	0.006	0.006	0.006	3000	1000	0	1			1	ours	
+petrol	Petrol by the railway and the road	petrol			2.4	2.4	2.4	2.4	2.4	2.4	2.4	2.4	2.4	2.4	2.4	2.4	160	1000	0	1			1	data/world/china_in.tsv	A quarter of what goes over the road to Burma (frus1940v04: d737)
+gasoil	Gas oil	diesel			0.7	0.7	0.7	0.7	0.7	0.7	0.7	0.7	0.7	0.7	0.7	0.7	110	1000	0	1			1	ours	
+fueloil	Fuel oil	fueloil			0.25	0.25	0.25	0.25	0.25	0.25	0.25	0.25	0.25	0.25	0.25	0.25	80	1000	0	1			1	ours	
+avgas	Aviation spirit, on camels too	avgas			0.5	0.5	0.5	0.5	0.5	0.5	0.5	0.5	0.5	0.5	0.5	0.5	260	700	0	1			1	ours	
+trucks	Lorries from America	lorry			330	330	330	330	330	330	330	330	330	330	330	330	7200	900	0	1			1	data/world/china_in.tsv	2,669 went from Rangoon to Lashio from February 1939 to October 1940; those of Haiphong are ours
+trucks_out	Lorries that are worn out, and those of trade	lorry			-230	-230	-230	-230	-230	-230	-230	-230	-230	-230	-230	-230	0	0	0	1			1	ours	The road eats them
+moscow_fighters	Fighters from the Soviet Union	i16cn			13	13	13	13	13	13	13	13	13	13	13	13	0	0	0	1			1	data/world/china_arms_in.tsv	Some 1,000 aircraft from October 1937 to June 1941, most of them by 1939. On credit, paid later in tungsten, wool and tea
+moscow_bombers	Bombers from the Soviet Union	sbcn			5	5	5	5	5	5	5	5	5	5	5	5	0	0	0	1			1	data/world/china_arms_in.tsv	
+moscow_guns	Field guns from the Soviet Union	bofors75			10	10	10	10	10	10	10	10	10	10	10	10	0	0	0	1			1	data/world/china_arms_in.tsv	By sea to Rangoon in October 1939, over the desert in 1941; how many is ours
+moscow_mg	Machine guns from the Soviet Union	zb26			180	180	180	180	180	180	180	180	180	180	180	180	0	0	0	1			1	ours	
+trainers_in	Trainers from America	fleet			4	4	4	4	4	4	4	4	4	4	4	4	26000	1000	0	1			1	ours	

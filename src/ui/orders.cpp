@@ -229,7 +229,7 @@ void Ui::askAnswer(app::Game& g, int h, int what, const Hq::Option* o) {
     else if (what == 1) c.trust(h), said = q.name + " follows its own plan.";
     else c.stay(h), said = q.name + " waits where it is.";
     pencils_.erase(h), askOver_ = -1, did("order");
-    const bool strikes = what == 2 && o->plan != Hq::Halt && o->plan != Hq::Line;
+    const bool strikes = what == 2 && o->plan != Hq::Halt && o->plan != Hq::Line && o->plan != Hq::FallBack && o->plan != Hq::Flee;       // "Fall back to Saint-Quentin. 1st Army gets 108 heavy guns for its attack"
     if (strikes) did("attack");
     news_.push_back({c.hour, said, 0, 1, true, base(g, h).at}), sound::play(what == 2 ? sound::Cue::Stamp : sound::Cue::Pencil), g.report("answer: " + said);
     if (strikes) helpAttack(g, {h});
@@ -298,6 +298,46 @@ void Ui::drawCourses(Paint& p, app::Game& g) {
 }
 
 // ---- The slip ------------------------------------------------------------------------------------------------------------
+// One of several answers: a word, and below it what it means. The whole row is the button.
+float Ui::choiceRow(Paint& p, Rect r, const std::string& number, const std::string& word, const std::vector<std::string>& facts, bool lit, std::function<void()> click, const std::string& name) {
+    const float s = p.s, l = std::max(1.0f, s), x = r.x0 + 8 * s + (number.empty() ? 0 : 18 * s), h = (25 + 15 * float(facts.size())) * s;
+    const Rect k{r.x0, r.y0, r.x1, r.y0 + h};
+    const bool near = over(k) || lit;
+    if (near) p.t.box(k.x0, k.y0, k.x1, k.y1, kWash), p.t.box(k.x0, k.y0, k.x0 + 3 * s, k.y1, kBlue);
+    p.t.box(k.x0 + 8 * s, k.y1 - l, k.x1 - 6 * s, k.y1, alpha(kRule, 0.9f));
+    if (!number.empty()) p.type(r.x0 + 8 * s, k.y0 + 18 * s, number, 15, kBlue);
+    float size = 14.5f;                                         // a long name in smaller letters, and never cut
+    while (size > 9 && p.t.width(word, {size * s, 0, 0, 0, Text::Typewriter}) > r.x1 - x - 6 * s) size -= 0.5f;
+    p.type(x, k.y0 + 17.5f * s, word, size, kBlue);
+    for (size_t j = 0; j < facts.size(); ++j) p.sign(x, k.y0 + (32 + 15 * float(j)) * s, facts[j], 12, kInk);
+    hots_.push_back({k, std::move(click), {}, name});
+    return h;
+}
+// What is not an answer: words side by side, without boxes.
+void Ui::asideRow(Paint& p, Rect r, std::vector<Aside> all) {
+    const float s = p.s, l = std::max(1.0f, s), w = (r.x1 - r.x0) / float(std::max<size_t>(1, all.size()));
+    for (size_t i = 0; i < all.size(); ++i) {
+        const Rect k{r.x0 + w * float(i), r.y0, r.x0 + w * float(i + 1), r.y1};
+        if (over(k)) p.t.box(k.x0 + 2 * s, k.y0, k.x1 - 2 * s, k.y1, alpha(kInk, 0.09f)), hint_ = all[i].hint;
+        if (i) p.t.box(k.x0, k.y0 + 5 * s, k.x0 + l, k.y1 - 5 * s, alpha(kInk, 0.22f));
+        p.sign((k.x0 + k.x1) / 2, (k.y0 + k.y1) / 2 + 4.5f * s, all[i].word, 13, over(k) ? kBlue : kInk, Centre);
+        hots_.push_back({k, std::move(all[i].click), {}, all[i].name});
+    }
+}
+// Which of several that wait: an arrow to either side.
+void Ui::turnRow(Paint& p, float right, float y, int at, int many, std::function<void(int)> go) {
+    const float s = p.s;
+    const std::string t = say("%d of %d", at + 1, many);
+    const float w = p.t.width(t, {13 * s, 0, 0, 0.012f, Text::Sign}), mid = right - 20 * s - w / 2;
+    p.sign(mid, y, t, 13, kFaint, Centre);
+    for (int d : {-1, 1}) {
+        const float ax = d < 0 ? mid - w / 2 - 11 * s : right - 9 * s, ay = y - 4.5f * s;
+        const Rect k{ax - 10 * s, ay - 11 * s, ax + 10 * s, ay + 11 * s};
+        const uint32_t ink = over(k) ? kBlue : kInk;
+        p.t.line(ax - 3 * s * float(d), ay - 5 * s, ax + 3 * s * float(d), ay, 2 * s, ink), p.t.line(ax + 3 * s * float(d), ay, ax - 3 * s * float(d), ay + 5 * s, 2 * s, ink);
+        hots_.push_back({k, [go, to = (at + d + many) % many] { go(to), sound::play(sound::Cue::Paper); }, {}, d < 0 ? "ask:back" : "ask:next"});
+    }
+}
 void Ui::askSheet(Paint& p, app::Game& g) {
     if (!ask_ || askAt_ < 0 || !g.formations.empty() || modal() || openAir(g) >= 0 || openSea(g) >= 0 || !slips_.shows(kQuestion, frame_)) return;
     const Campaign& c = *g.war;
@@ -313,17 +353,22 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     const int whole = int(under(g, askAt_).size());         // the list at the left counts them all: some are still on their way
     const std::string has = (n < whole ? say("%d of its %d %ss are here, ", n, whole, c.formation(g.nation).c_str()) : say("%d %s%s, ", n, c.formation(g.nation).c_str(), n == 1 ? "" : "s")) + thousands((men + 500) / 1000 * 1000) + " men." + (full[0] < 85 && full[1] < 85 ? say(" Shells %d %%, petrol %d %%.", full[0], full[1]) : full[0] < 85 ? say(" Shells %d %%.", full[0]) : full[1] < 85 ? say(" Petrol %d %%.", full[1]) : "");        // only what is short
     const auto said = p.wrap(spoken(g, askAt_, q.said.empty() ? c.war(g.nation) ? "It is waiting for your orders." : "It marches in the morning. Where to?" : plain(q.said)), 13.5f, inner);
-    std::vector<std::vector<std::string>> facts;
-    float rows = 0;
-    for (auto& o : all) facts.push_back(p.wrap(courseFacts(g, askAt_, o), 12, inner - 26 * s)), rows += 25 + 15 * float(facts.back().size());
     std::string plan;                                           // of its staff, as far as it goes
     for (size_t i = size_t(std::max<int>(0, q.leg)), k = 0; i < q.legs.size() && k < 4 && q.stance == Stance::Attack; ++i, ++k) plan += (plan.empty() ? "" : ", ") + q.legs[i].name;
     const bool runs = q.runs || q.leave == Hq::ByCourse;        // it is still about what he has told it
     const bool corps = q.level == 1 && c.apart(askAt_) && c.ends(askAt_) != askAt_;      // one without an army has none to go back to
-    const size_t names = std::min<size_t>(list.size(), 9);
-    const float chips = list.size() > 1 ? float((names + 2) / 3) * 21 + 4 : 0;
     const auto mark = pencils_.find(askAt_);                    // he has drawn something for it already, and not sent it
-    const float h = (44 + chips + float(said.size()) * 17 + 22 + rows + (all.empty() ? 20 : 0) + (runs ? 27 : 0) + (mark != pencils_.end() ? 27 : 0) + 62 + 40) * s;
+    // The answers, each with what it means: what he has ordered himself, what its staff proposes, and its own plan.
+    struct Answer { std::string number, word, name; std::vector<std::string> facts; std::function<void()> click; int course = -1; };
+    std::vector<Answer> answers;
+    auto told = [&](const std::string& what, bool numbered = false) { return p.lines(what, 12, inner - (numbered ? 18 : 0) * s); };
+    if (runs) answers.push_back({"", "Continue", "ask:on", told("Your order stands: " + (q.runs ? sentence(g, q.running) : q.chosen.name + ".")), [this, &g, a = askAt_] { askAnswer(g, a, 3); }});
+    if (mark != pencils_.end()) answers.push_back({"", "Give the planned order", "ask:pencil", told(sentence(g, mark->second)), [this, &g, a = askAt_] { g.formations = {kStaff + a}, signHand(g), g.formations.clear(); }});
+    for (size_t i = 0; i < all.size(); ++i) answers.push_back({std::to_string(i + 1), all[i].name, say("ask:course:%zu", i + 1), told(courseFacts(g, askAt_, all[i]), true), [this, &g, a = askAt_, o = all[i]] { askAnswer(g, a, 2, &o); }, int(i)});
+    answers.push_back({"", corps ? "Back to its army" : plan.empty() ? "Let it decide" : "Follow its own plan", "ask:plan", told(corps ? "Its army leads it again." : plan.empty() ? "It acts as its staff thinks best." : plan + "."), [this, &g, a = askAt_] { askAnswer(g, a, 1); }});
+    float rows = 0;
+    for (auto& k : answers) rows += 25 + 15 * float(k.facts.size());
+    const float h = (54 + float(said.size()) * 17 + 14 + rows + (all.empty() ? 18 : 0) + 34 + (list.size() > 1 ? 34 : 0) + 6) * s;
     const float x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s, y0 = std::max(8 * s, y1 - h);
     slip_ = {x1 - w, y0, x1, y0 + h};
     const Laid laid = lay(p, 33);
@@ -332,69 +377,31 @@ void Ui::askSheet(Paint& p, app::Game& g) {
         hots_.push_back({{m.x - 12 * s, m.y - 12 * s, m.x + 12 * s, m.y + 12 * s}, [this, &g, a = askAt_, o = all[i]] { askAnswer(g, a, 2, &o); }, {}, say("ask:mark:%zu", i + 1)});
     hots_.push_back({slip_, {}, {}, "ask"});
     const float x = slip_.x0 + 16 * s, r = x1 - 12 * s;
-    p.title(x, y0 + 27 * s, bare(q.name), 23, kInk, r - x - 84 * s), p.sign(r, y0 + 26 * s, list.size() > 1 ? say("%zu armies waiting", list.size()) : "waiting", 13, kFaint, Right);
+    p.title(x, y0 + 27 * s, bare(q.name), 23, kInk, r - x - 84 * s);
+    if (list.size() > 1) turnRow(p, r, y0 + 26 * s, int(std::find(list.begin(), list.end(), askAt_) - list.begin()) % int(list.size()), int(list.size()), [this, &g, list](int to) { askAt_ = list[size_t(to)], askLook(g); });
+    else p.sign(r, y0 + 26 * s, "waiting", 13, kFaint, Right);
     p.t.box(x, y0 + 34 * s, r, y0 + 34 * s + l, alpha(kInk, 0.6f));
-    float y = y0 + 40 * s;
-    if (list.size() > 1) {
-        const float cw = (r - x) / 3;
-        for (size_t i = 0; i < names; ++i) {
-            const Rect k{x + cw * float(i % 3), y + 21 * s * float(i / 3), x + cw * float(i % 3 + 1) - 4 * s, y + 21 * s * float(i / 3) + 18 * s};
-            const bool on = list[i] == askAt_;
-            p.t.box(k.x0, k.y0, k.x1, k.y1, on ? alpha(kBlue, 0.85f) : over(k) ? kWash : alpha(kInk, 0.07f));
-            std::string t = bare(c.hqs[size_t(list[i])].name);
-            while (t.size() > 4 && p.t.width(t, {11.5f * s, 0, 0, 0.012f, Text::Sign}) > cw - 12 * s) chop(t);
-            p.sign((k.x0 + k.x1) / 2, k.y1 - 5 * s, t, 11.5f, on ? kPaper : kInk, Centre);
-            hots_.push_back({k, [this, &g, a = list[i]] { askAt_ = a, askLook(g), sound::play(sound::Cue::Paper); }, {}, "ask:army:" + c.hqs[size_t(list[i])].name});
-        }
-        y += chips * s;
-    }
-    y += 14 * s;
+    float y = y0 + 54 * s;
     for (auto& t : said) p.type(x, y, t, 13.5f, q.wants == Hq::Pressed || q.wants == Hq::HeldUp ? kRed : kInk), y += 17 * s;
-    p.sign(x, y, has, 12.5f, full[0] < 50 || full[1] < 50 ? kRed : kFaint), y += 10 * s;
-    if (runs) {
-        const Rect on{x, y, r, y + 23 * s};
-        button(p, on, "Continue", 0, true, [this, &g, a = askAt_] { askAnswer(g, a, 3); }, kBlue, "ask:on");
-        if (over(on)) hint_ = "Your order stands: " + (q.runs ? sentence(g, q.running) : q.chosen.name + ".");
-        y += 27 * s;
-    }
-    if (mark != pencils_.end()) {
-        const Rect go{x, y, r, y + 23 * s};
-        button(p, go, "Give the planned order", 0, false, [this, &g, a = askAt_] {
-            g.formations = {kStaff + a}, signHand(g), g.formations.clear();
-        }, kRed, "ask:pencil");
-        if (over(go)) hint_ = sentence(g, mark->second);
-        y += 27 * s;
-    }
+    p.sign(x, y, has, 12.5f, full[0] < 50 || full[1] < 50 ? kRed : kFaint), y += 8 * s;
+    if (all.empty()) p.sign(x, y + 13 * s, "Its staff sees no promising attack from here.", 12.5f, kFaint), y += 18 * s;
     int near = -1;
-    for (size_t i = 0; i < all.size(); ++i) {
-        const Rect k{slip_.x0 + 8 * s, y, x1 - 6 * s, y + (23 + 15 * float(facts[i].size())) * s};
-        if (over(k)) near = int(i);
-        p.t.box(k.x0, k.y0, k.x1, k.y1, over(k) || askOver_ == int(i) ? kWash : alpha(kBlue, 0.06f)), p.t.frame(k.x0, k.y0, k.x1, k.y1, l, alpha(kBlue, over(k) ? 0.9f : 0.35f));
-        p.type(x + 6 * s, y + 18 * s, say("%zu", i + 1), 15, kBlue);
-        float size = 14;                                        // a long name in smaller letters, and never cut
-        while (size > 9 && p.t.width(all[i].name, {size * s, 0, 0, 0, Text::Typewriter}) > r - x - 26 * s) size -= 0.5f;
-        p.type(x + 24 * s, y + 17 * s, all[i].name, size, kBlue);
-        for (size_t j = 0; j < facts[i].size(); ++j) p.sign(x + 24 * s, y + (32 + 15 * float(j)) * s, facts[i][j], 12, kInk);
-        hots_.push_back({k, [this, &g, a = askAt_, o = all[i]] { askAnswer(g, a, 2, &o); }, {}, say("ask:course:%zu", i + 1)});
-        y = k.y1 + 2 * s;
+    for (auto& k : answers) {
+        const Rect row{slip_.x0 + 8 * s, y, x1 - 6 * s, y + (25 + 15 * float(k.facts.size())) * s};
+        if (over(row) && k.course >= 0) near = k.course;
+        y += choiceRow(p, row, k.number, k.word, k.facts, k.course >= 0 && askOver_ == k.course, k.click, k.name);
     }
     for (size_t i = 0; i < all.size(); ++i) if (all[i].objective >= 0 && near < 0) if (const Pixel m = p.at(spot(g, all[i].objective)); m.ok && std::hypot(m.x - mx_, m.y - my_) < 12 * s) near = int(i);
     if (!busy()) askOver_ = near;
-    if (all.empty()) p.sign(x, y + 14 * s, "Its staff sees no promising attack from here.", 12.5f, kFaint), y += 20 * s;
     y += 6 * s;
-    const float half = (r - x - 4 * s) / 2;
-    const Rect by{x, y, r, y + 23 * s};
-    button(p, by, corps ? "Back to its army" : plan.empty() ? "Let it decide" : "Follow its own plan", 0, false, [this, &g, a = askAt_] { askAnswer(g, a, 1); }, kBlue, "ask:plan");
-    if (over(by)) hint_ = plan.empty() ? "The army acts as its staff thinks best" : plan;
-    y += 27 * s;
-    button(p, {x, y, x + half, y + 23 * s}, "Draw it myself", 0, false, [this, &g, a = askAt_] { g.formations = {kStaff + a}, tool_ = Tool::WarAttack, sound::play(sound::Cue::Pencil); }, kBlue, "ask:paint");
-    button(p, {r - half, y, r, y + 23 * s}, runs ? "Stop and hold" : q.stance == Stance::Hold ? "Hold, as planned" : "Wait here", 0, !runs && q.stance == Stance::Hold && all.size() > 0 && q.wants != Hq::Chance && q.wants != Hq::Pressed, [this, &g, a = askAt_] { askAnswer(g, a, 0); }, kInk, "ask:wait");
-    y += 31 * s;
-    button(p, {r - 58 * s, y + 3 * s, r, y + 25 * s}, "Later", 0, false, [this, &g, list] { for (int a : list) askLater_.insert(askKey(*g.war, a)); askClose(g), sound::play(sound::Cue::Slide); }, kInk, "ask:later");
+    asideRow(p, {x - 4 * s, y, r + 4 * s, y + 24 * s}, {{"Draw it myself", "Draw its order on the map", [this, &g, a = askAt_] { g.formations = {kStaff + a}, tool_ = Tool::WarAttack, sound::play(sound::Cue::Pencil); }, "ask:paint"},
+        {runs ? "Stop and hold" : q.stance == Stance::Hold ? "Hold, as planned" : "Wait here", "It holds where it is", [this, &g, a = askAt_] { askAnswer(g, a, 0); }, "ask:wait"},
+        {"Later", "The question waits under Orders", [this, &g, list] { for (int a : list) askLater_.insert(askKey(*g.war, a)); askClose(g), sound::play(sound::Cue::Slide); }, "ask:later"}});
+    y += 28 * s;
     if (list.size() < 2) return;
-    const Rect ok{x, y, r - 64 * s, y + 28 * s};
+    const Rect ok{x, y + 2 * s, r, y + 30 * s};
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed);
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Accept all plans", 13.5f, kRed, Centre);
+    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, list.size() == 2 ? "Both follow their plans" : say("All %zu follow their plans", list.size()), 13.5f, kRed, Centre);
     if (over(ok)) hint_ = "They will not ask again until their plans are carried out";
     // Whoever is still about an order or a course of his goes on with it.
     hots_.push_back({ok, [this, &g, list] { for (int a : list) { const Hq& k = g.war->hqs[size_t(a)]; askAnswer(g, a, k.runs || k.leave == Hq::ByCourse ? 3 : 1); } }, {}, "ask:all"});

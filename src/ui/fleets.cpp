@@ -174,8 +174,9 @@ float Ui::layFleets(Paint& p, app::Game& g, float width, float most) {
         };
         // The answer first: how much of what we live on gets through, and what runs short without it.
         std::vector<Figure> top;
-        if (b.plan > 0) { const float part = float(b.comes) / float(b.plan); top.push_back({say("%d %%", int(part * 100 + 0.5f)), "of our trade arrives", part < 0.6f}); }
-        if (const auto k = std::find_if(b.goods.begin(), b.goods.end(), [](auto& q) { return q.vital; }); k != b.goods.end() && k->weeks < 104) { std::string t = k->name; t[0] = char(std::tolower(t[0])); top.push_back({k->weeks >= 10 ? say("%d months", int(k->weeks / 4.35 + 0.5)) : say("%d weeks", int(k->weeks + 0.5)), "of " + t + " in store", k->weeks < 5}); }
+        if (b.buys > 0) top.push_back({say("%d %%", int(b.gets * 100 / b.buys)), "of our imports arrive", b.gets * 100 < b.buys * 60});
+        else if (b.plan > 0) { const float part = float(b.comes) / float(b.plan); top.push_back({say("%d %%", int(part * 100 + 0.5f)), "of our trade arrives", part < 0.6f}); }
+        if (const auto k = std::find_if(b.goods.begin(), b.goods.end(), [](auto& q) { return q.vital; }); k != b.goods.end() && k->weeks < 104) { std::string t = k->name; t[0] = char(std::tolower(t[0])); top.push_back({k->weeks >= 10 ? say("%d months", int(k->weeks / 4.35 + 0.5)) : say("%d weeks", int(k->weeks + 0.5)), "of " + t + " without ships", k->weeks < 5}); }
         if (!top.empty()) item(43, [this, &p, s, top](float x, float y, float r) { figures(p, {x - 7 * s, y, r + 7 * s, y + 41 * s}, top, [this] { seaPage_ = true, seaTab_ = 0, sound::play(sound::Cue::Paper); }, "sea:books", "What comes by sea, what is sunk and what is built"); });
         if (war && !b.months.empty()) {
             const auto& m = b.months.back();
@@ -544,7 +545,7 @@ void Ui::seaBooksSheet(Paint& p, app::Game& g) {
     else if (seaTab_ == 0) {
         // Each lane: what it carries, how much in a month, and how much of that arrives.
         p.title(r.x0, r.y0 + 16 * s, "Our lanes", 22);
-        p.sign(mid - 24 * s, r.y0 + 14 * s, b.plan ? tons(b.comes) + " of " + tons(b.plan) + " a month arrive" : "", 13.5f, b.comes * 10 < b.plan * 6 ? kRed : kInk, Right);
+        p.sign(mid - 24 * s, r.y0 + 14 * s, b.plan ? tons(b.comes) + " of " + tons(b.plan) + " a month arrive, both ways" : "", 13.5f, b.comes * 10 < b.plan * 6 ? kRed : kInk, Right);
         float y = r.y0 + 28 * s;
         const float step = 34 * s;
         for (auto& a : b.lanes) {
@@ -701,7 +702,7 @@ void Ui::seaFightSlip(Paint& p, app::Game& g) {
     for (auto& t : f.told) for (auto& u : p.lines(t, 13, inner)) told.push_back(u);
     const size_t most = 7;
     if (told.size() > most) told.erase(told.begin(), told.end() - long(most));
-    const auto mine = p.lines(f.mine.ships, 13, inner / 2 - 14 * s), his = p.lines(f.his.ships.empty() ? f.his.who : f.his.ships, 13, inner / 2 - 14 * s);
+    const auto mine = p.lines(f.mine.ships, 13, inner / 2 - 14 * s), his = p.lines(f.his.ships, 13, inner / 2 - 14 * s);
     const float sides = float(std::max(mine.size(), his.size())) * 15;
     const float high = (40 + 18 + sides + 16 + float(told.size()) * 16 + 14 + (fight_.asks ? 22 : 0) + 38) * s;
     const float y1 = p.v.h - 70 * s, y0 = std::floor(y1 - high);

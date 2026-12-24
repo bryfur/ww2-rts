@@ -1,0 +1,83 @@
+# What the war did, for running the economy alone.
+date	key	value	unit	source	note	needs	from	war
+1939-09-01	recall	690	thousand	ours	1,249 thousand in all			
+1940-06-01	recall	650	thousand	ours				
+1941-07-15	recall	1100	thousand	ours	The special exercises of the Kwantung Army			
+1941-11-01	recall	1430	thousand	ours	2,100 thousand by the end of the year (ussbs64)			
+1939-06-01	away.west.shells	140		ours	With the Khalkhin Gol			
+1939-06-01	away.west.petrol	620		ours				
+1939-06-01	away.west.diesel	110		ours				
+1939-06-01	away.west.avgas	210		ours				
+1939-06-01	away.west.dead	2600		ours				
+1939-06-01	away.west.hurt	5600		ours				
+1939-06-01	away.west.trucks	90		ours				
+1939-06-01	away.west.planes	34		ours				
+1939-06-01	away.west.guns	14		ours				
+1939-10-01	away.west.shells	95		ours				
+1939-10-01	away.west.petrol	560		ours				
+1939-10-01	away.west.diesel	100		ours				
+1939-10-01	away.west.avgas	160		ours				
+1939-10-01	away.west.dead	1700		ours				
+1939-10-01	away.west.hurt	4200		ours				
+1939-10-01	away.west.trucks	75		ours				
+1939-10-01	away.west.planes	20		ours				
+1939-10-01	away.west.guns	7		ours				
+1940-08-01	away.west.shells	85		ours				
+1940-08-01	away.west.petrol	520		ours				
+1940-08-01	away.west.diesel	95		ours				
+1940-08-01	away.west.avgas	170		ours				
+1940-08-01	away.west.dead	1500		ours				
+1940-08-01	away.west.hurt	3800		ours				
+1940-08-01	away.west.trucks	70		ours				
+1940-08-01	away.west.planes	20		ours				
+1940-08-01	away.west.guns	6		ours				
+1941-06-01	away.west.shells	75		ours				
+1941-06-01	away.west.petrol	480		ours				
+1941-06-01	away.west.diesel	90		ours				
+1941-06-01	away.west.avgas	150		ours				
+1941-06-01	away.west.dead	1200		ours				
+1941-06-01	away.west.hurt	3200		ours				
+1941-06-01	away.west.trucks	60		ours				
+1941-06-01	away.west.planes	16		ours				
+1941-06-01	away.west.guns	5		ours				
+1939-09-01	away.west.part_small	300		ours				
+1939-09-01	away.west.part_light	350		ours				
+1939-09-01	away.west.part_heavy	170		ours				
+1939-09-01	away.west.part_armour	5		ours				
+1939-09-01	away.west.part_flak	15		ours				
+1939-09-01	away.west.part_bombs	160		ours				
+1941-12-08	war	1		JP_PEARL				United States
+1941-12-08	war	1		JP_PEARL				United Kingdom
+1941-12-08	war	1		JP_PEARL				Netherlands
+1949-12-31	war	1		ours	A war that history had only in August 1945: in the game it comes with its cause and not by this date			Soviet Union
+1941-12-08	route.scrap	0		ours				United States
+1941-12-08	route.steel	0		ours				United States
+1941-12-08	route.oil_america	0		ours				United States
+1941-12-08	route.petrol_america	0		ours				United States
+1941-12-08	route.gasoil_america	0		ours				United States
+1941-12-08	route.avgas_america	0		ours				United States
+1941-12-08	route.copper	0		ours				United States
+1941-12-08	route.bauxite	0		ours				United States
+1941-12-08	route.wheat	0		ours				United States
+1941-12-08	route.ore_malaya	0		ours				United Kingdom
+1941-12-08	route.pig_india	0		ours				United Kingdom
+1941-12-08	route.wheat	0		ours				United Kingdom
+1941-12-08	route.rubber	0		ours				United Kingdom
+1941-12-08	route.oil_indies	0		ours				Netherlands
+1941-12-08	route.petrol_indies	0		ours				Netherlands
+1941-12-08	need.south.shells	120		ours	For the run without a map: the south			
+1941-12-08	need.south.petrol	700		ours				
+1941-12-08	need.south.diesel	260		ours				
+1941-12-08	need.south.avgas	420		ours				
+1941-12-08	need.south.dead	1800		ours				
+1941-12-08	need.south.hurt	4000		ours				
+1941-12-08	need.south.tanks	25		ours				
+1941-12-08	need.south.planes	120		ours				
+1941-12-08	need.south.guns	10		ours				
+1941-12-08	need.south.trucks	90		ours				
+1941-12-08	need.south.part_small	250		ours				
+1941-12-08	need.south.part_light	280		ours				
+1941-12-08	need.south.part_heavy	170		ours				
+1941-12-08	need.south.part_armour	20		ours				
+1941-12-08	need.south.part_flak	80		ours				
+1941-12-08	need.south.part_bombs	200		ours				

@@ -79,8 +79,8 @@ Bridge World::shape(const Chunk& c, const Crossing& o) const {
     else b.type = o.cls <= uint8_t(RoadClass::Secondary) || L > 120 ? BridgeType::Truss : BridgeType::Girder;
     static constexpr float kSpan[] = {99, 13, 6, 20, 62, 18}, kLoad[] = {16, 24, 6, 20, 24, 40};         // metres; tonnes
     b.spans = uint8_t(std::clamp(int(std::lround(L / kSpan[int(b.type)])), 1, 60));
-    if (wet) for (const auto* list : {&landmarks, &spans_}) for (auto& k : *list) if (!b.known && k.bridge && (b.length > 100 || list == &spans_) && rail == (list == &spans_ && k.depth > 0) && std::hypot(k.x - b.x, k.y - b.y) < std::max(200.0f, k.length / 2)) {
-        b.known = &k, b.spans = uint8_t(std::clamp(k.spans, 1, 60)), b.type = BridgeType::Truss;
+    if (wet) for (const auto* list : {&landmarks, &spans_}) for (auto& k : *list) if (!b.known && k.bridge && (b.length > 100 || list == &spans_ || k.whole()) && rail == (k.depth > 0) && std::hypot(k.x - b.x, k.y - b.y) < (k.whole() ? 45.0f : std::max(200.0f, k.length / 2))) {
+        b.known = &k, b.spans = uint8_t(std::clamp(k.spans, 1, 60)), b.type = k.whole() ? BridgeType::StoneArch : BridgeType::Truss;
         // Its length and middle are known, the road says where across: the table's middle, moved onto the road's line.
         const double along = (k.x - b.x) * ux + (k.y - b.y) * uy;
         b.x += ux * along, b.y += uy * along, b.length = k.length;
@@ -125,7 +125,7 @@ std::vector<Bridge> World::bridges(double x0, double y0, double x1, double y1, f
     const double side = tileSize(kNetLevels[0]);
     for (auto y = int64_t(std::floor((y0 - kY0) / side)); y <= int64_t(std::floor((y1 - kY0) / side)); ++y)
         for (auto x = int64_t(std::floor((x0 - left) / side)); x <= int64_t(std::floor((x1 - left) / side)); ++x)
-            for (auto& b : *chunkBridges(x, y)) if (b.length >= shortest && b.opened <= open && b.x >= x0 && b.x <= x1 && b.y >= y0 && b.y <= y1) out.push_back(b);
+            for (const auto held = chunkBridges(x, y); auto& b : *held) if (b.length >= shortest && b.opened <= open && b.x >= x0 && b.x <= x1 && b.y >= y0 && b.y <= y1) out.push_back(b);
     std::lock_guard lock(bridgeMutex_);
     if (!bridgeStates_.empty()) for (auto& b : out) if (auto it = bridgeStates_.find(b.id); it != bridgeStates_.end()) b.state = it->second;
     return out;
@@ -137,7 +137,7 @@ bool World::bridge(uint64_t id, Bridge& out) const {
     // The id is rounded to a metre, so right at the edge of a square the bridge may be in the next one.
     for (auto j = int64_t(std::floor((y - 1 - kY0) / side)); j <= int64_t(std::floor((y + 1 - kY0) / side)); ++j)
         for (auto i = int64_t(std::floor((x - 1 - left) / side)); i <= int64_t(std::floor((x + 1 - left) / side)); ++i)
-            for (auto& b : *chunkBridges(i, j)) if (b.id == id) {
+            for (const auto held = chunkBridges(i, j); auto& b : *held) if (b.id == id) {
                 out = b;
                 std::lock_guard lock(bridgeMutex_);
                 if (auto it = bridgeStates_.find(id); it != bridgeStates_.end()) out.state = it->second;
@@ -175,7 +175,7 @@ void World::approaches(double X, double Y, double cell, const std::vector<std::s
     const double size = cell * kCells, far = 170;
     auto close = [&](double x, double y) { return x > X - far && y > Y - far && x < X + size + far && y < Y + size + far; };
     for (auto y = cy0; y <= cy1; ++y) for (auto x = cx0; x <= cx1; ++x)
-        for (auto& b : *chunkBridges(x, y)) {
+        for (const auto held = chunkBridges(x, y); auto& b : *held) {
             if (!stands(b.opened)) continue;
             if (b.kind == CrossingKind::RailBridge || !close(b.x, b.y)) {
                 // A long bridge may have its end here though its middle is far away.

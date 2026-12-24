@@ -34,6 +34,44 @@ bool returns(Nations s, size_t bytes) {
 }
 }  // namespace
 
+// out/test_powers words: what a government says about its war beyond the chart (Campaign::farTold) does what the answer said, is saved, and a war in which nobody said anything has the bytes it had. Some seconds.
+static int words(char** argv) {
+    const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
+    map::World world;
+    std::string error;
+    if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
+    auto ground = readGround(world, error);
+    Campaign first;
+    std::vector<std::string> notes;
+    if (!ground || !readStart(findFiles(argv[0]), world, ground, first, error, notes, "1936-01-01") || !first.farLand) return printf("FAIL  %s\n", error.c_str()), 1;
+    uint8_t jp = 0;
+    for (size_t i = 1; i < first.nations.size(); ++i) if (first.nations[i].name == "Japan") jp = uint8_t(i);
+    first.farAhead(0), first.hour = calendar::dayOf(1937, 7, 9) * 24;
+    struct Got { int64_t people = 0; int men = 0, attacks = 0; std::vector<uint8_t> bytes; };
+    auto run = [&](const char* what, int much, int days) {
+        Campaign c = first;
+        for (int w = 0; w < 52; ++w) {
+            if (w == 4 && *what) c.farTold(jp, what, much, c.hour / 24 + days);
+            if (w == 8) { Campaign b = c; check(b.load(c.save()) && b.save() == c.save() && b.farWords.size() == c.farWords.size(), (std::string("saved and read again: ") + (*what ? what : "nothing said")).c_str()); c = b; }
+            c.hour += 7 * 24, c.farWar();
+        }
+        Got g;
+        for (size_t k = 0; k < c.farHolds.size(); ++k) if (c.farHolds[k] == jp && c.farLand->pieces[k].first != jp) g.people += c.farLand->pieces[k].people;
+        for (auto& e : c.events) g.attacks += e.nation == jp && e.text.find(" attacks towards ") != e.text.npos;
+        g.men = c.farHost(jp)->men, g.bytes = c.save();
+        printf("      %-8s %4d: %3d million people taken in a year, %4d thousand men, %d attacks\n", *what ? what : "nothing", much, int(g.people / 1000), g.men / 1000, g.attacks);
+        return g;
+    };
+    const Got none = run("", 0, 0), half = run("strikes", 40, 400), more = run("called", 150, 400), less = run("called", 30, 400), halt = run("halt", 100, 400), brief = run("halt", 100, 60);
+    check(half.people < none.people && half.attacks < none.attacks, "with 40 % of its attacks it takes less");
+    check(more.men > none.men && less.men < none.men, "more men called, and fewer");
+    check(halt.attacks < brief.attacks && halt.people < none.people && brief.people > halt.people, "a halt holds as long as it was said, and no longer");
+    Campaign c = first;
+    c.farTold(jp, "oil", 60, -1), c.farTold(jp, "oil", -20, -1);
+    check(c.farWord(jp).oil == 40, "oil adds up", c.farWord(jp).oil);
+    return failures;
+}
+
 // out/test_powers afield [START] [WEEKS] [SEED]: a war beyond the chart alone, week by week, without anything on the chart: seconds.
 static int alone(int argc, char** argv) {
     const std::string start = argc > 2 ? argv[2] : "1939-09-01", data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
@@ -199,6 +237,7 @@ int main(int argc, char** argv) {
     if (argc > 1 && !std::strcmp(argv[1], "papers")) return papers(argc, argv);
     setvbuf(stdout, nullptr, _IOLBF, 0);
     if (argc > 1 && !std::strcmp(argv[1], "afield")) return alone(argc, argv);
+    if (argc > 1 && !std::strcmp(argv[1], "words")) return words(argv);
     if (argc > 1 && !std::strcmp(argv[1], "diary")) return diary(argc, argv);
     Nations a{3, 70, 191}, b{70, 5};
     std::vector<int> order;

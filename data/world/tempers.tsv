@@ -1,0 +1,27 @@
+# How the armies of Asia's chart fight, as data/campaign/nations.tsv has it for Europe's. All of it is ours, by comparison with the armies there; the reasons are what the sources of units_*.tsv and docs/powers.md say of them.
+# skill: per cent better than its men and weapons. plan_hours: from a decision at the top to movement below. boldness: attacks at this per cent of the strength it thinks it meets. replace: men a day a
+# resting, supplied division gets back. experience: of its divisions on the first day, thousandths.
+# lives: per cent of what it needs that its divisions find where they stand, far from any railway: rice of the villages, carriers, mules.
+power	skill	plan_hours	boldness	replace	experience	lives	reason
+JP	10	10	125	45	620	30	Regulars with years in the field; reservists fill the divisions raised for China
+CN	-25	30	260	25	380	50	The army of 1937 was lost at Shanghai and Nanking; most divisions of 1939 have never fired their guns at a target
+CCP	-15	18	220	10	450	70	Three divisions of the 8th Route Army and the New 4th: old soldiers of the long march, short of every kind of arms
+KWS	-15	24	200	15	480	55	The best drilled of the provinces' armies
+KTG	-22	30	240	15	400	55	
+SHN	-25	30	260	10	380	55	
+HOC	-20	30	220	10	420	50	The old Northwest Army
+YUN	-15	30	240	10	430	50	French rifles and guns of its own
+SZC	-30	36	280	10	320	50	Straw sandals; the worst armed that went to the front
+NEA	-25	30	260	10	400	50	
+MTS	-20	24	220	5	450	60	Horsemen
+MNS	-25	30	260	5	400	60	Horsemen
+SIK	-25	36	300	5	350	50	
+MCK	-35	36	320	5	280	30	Many went over to the other side with their rifles
+MN	-10	24	200	5	480	60	Trained by Soviet officers
+TIB	-35	48	400	0	300	60	
+TH	-10	30	200	10	420	40	
+IND	-5	24	200	20	460	20	
+PHI	-25	36	300	5	300	40	
+NP	0	30	250	5	500	50	
+AU	0	24	180	10	450	15	
+NZ	0	24	180	10	450	15	

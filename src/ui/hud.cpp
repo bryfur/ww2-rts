@@ -49,6 +49,10 @@ void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground)
         for (float a : {-4.0f, -1.0f, 2.0f}) box(-3.6f, a, 3.6f, a + 1.3f, ink);
         box(-3.6f, 4.6f, 1, 5.9f, ink);
         break;
+    case Sign::Sun:
+        p.t.disc(x, y, 4.2f * s, ink, 0);
+        for (int k = 0; k < 8; ++k) { const float a = 0.7854f * float(k), c = std::cos(a), d = std::sin(a); line(6 * c, 6 * d, 8.6f * c, 8.6f * d, 1.6f); }
+        break;
     case Sign::Moon: p.t.disc(x - s, y, 7 * s, ink, 0), p.t.disc(x + 2.6f * s, y - 1.6f * s, 6 * s, ground, 0); break;
     case Sign::Bars: for (float a : {-5.6f, -0.9f, 3.8f}) box(-7, a, 7, a + 1.9f, ink); break;
     case Sign::Europe:                                          // a folded map with a way on it
@@ -147,10 +151,15 @@ void Ui::deskRow(Paint& p, app::Game& g, Rect r) {
     }
     all.push_back({"Readiness", "hud:tonight", "If war came tonight: what each side could field (F8)", 0, tonight_, [this] { tonight_ = true; }});
     if (c.persons) all.push_back({"Commanders", "army:commanders", "Who commands what, who is free, and what each has done", 0, false, [this, &g] { rollOpen(g); }});         // people.cpp
-    const float s = p.s, w = (r.x1 - r.x0) / float(all.size());
+    const float s = p.s;
+    float room = r.x1 - r.x0, at = r.x0;                        // each as wide as its word, and what is left over shared out
+    auto broad = [&](const Link& k) { return p.t.width(k.word, {13 * s, 0, 0, 0.012f, Text::Sign}) + (k.count ? 18 * s : 0); };
+    for (auto& k : all) room -= broad(k);
     for (size_t i = 0; i < all.size(); ++i) {
         const Link& k = all[i];
-        const Rect b{r.x0 + w * float(i), r.y0, r.x0 + w * float(i + 1), r.y1};
+        const float w = broad(k) + room / float(all.size());
+        const Rect b{at, r.y0, at + w, r.y1};
+        at += w;
         const bool near = over(b);
         const float wide = p.t.width(k.word, {13 * s, 0, 0, 0.012f, Text::Sign}), x = (b.x0 + b.x1) / 2 - (k.count ? 9 * s : 0), y = (b.y0 + b.y1) / 2;
         if (k.on) p.t.box(b.x0 + 2 * s, b.y0, b.x1 - 2 * s, b.y1, kInk); else if (near) p.t.box(b.x0 + 2 * s, b.y0, b.x1 - 2 * s, b.y1, alpha(kInk, 0.09f));
@@ -230,6 +239,7 @@ void Ui::hudViews(Paint& p, app::Game& g) {
         all.push_back({Sign::Arrow, "", aloft_ ? "Plans of other armies: faint, clear, off" : "Plans of other battalions: faint, clear, off", "view:plans", "", "", SDLK_O, true, plans_ == 1, {}});
     }
     if (g.now() && !aloft_) all.push_back({Sign::Eye, "", "Who fires at whom (while X is held)", "view:fire", "", "", 0, true, aimsOn_, [this, &g] { aimsOn_ = !aimsOn_, g.report(aimsOn_ ? "fire shown" : "fire hidden"); }});
+    if (papers_) all.push_back({Sign::Sun, "", g.now() ? "Daylight at any hour, at battles you lead" : "Daylight at any hour", "view:daylight", "", "", SDLK_F4, true, g.daylight(), {}});
     all.push_back({Sign::Papers, "", papers_ ? "Hide all papers" : "Show the papers", "view:papers", "", "", SDLK_TAB, true, false, {}});
     const float s = p.s, w = 35 * s, x1 = p.v.w - 246 * s, x0 = std::floor(x1 - w * float(all.size())), y1 = p.v.h - 10 * s, y0 = y1 - 31 * s;        // signs alone, each with its words under the pointer: the map and the scale beside it need the room
     p.t.paper(x0, y0, x1, y1, kPaper, 7 * s, s, 42);

@@ -7,6 +7,7 @@
 #include "net.hpp"
 #include "source.hpp"
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <condition_variable>
@@ -31,7 +32,7 @@ enum LineKind : uint8_t { Border, River, Rail, Road, Coast, kLineKinds, Erased =
 enum ThingKind : uint8_t { Spruce, Pine, Broadleaf, Birch, Poplar, Olive, Bush, Wall,
                            Cottage, Barn, TownHouse, Tenement, Church, EastChurch, Factory, Windmill, Castle, Bunker,
                            Stable, Shed, Yard, Well, Rick, Fence, Synagogue, Mosque, Watermill, PostMill, School, Inn, FireStation, TownHall, Manor, Cross,
-                           Station, GoodsShed, WaterTower, SignalBox, Monument,         // Monument: one of World::landmarks, by `variant`
+                           Station, GoodsShed, WaterTower, SignalBox, Monument,         // Monument: one of World::landmarks: markOf()
                            Willow, Alder, Lime, Hedge, Thicket, Fern, Reed,
                            Stook, Haycock, Hayrack,       // stand for some weeks after the harvest: see Thing::region and Thing::style
                            Fixture,        // of a harbour: the model World::fixtureModels[region], always the size it was made
@@ -52,6 +53,7 @@ struct Thing {                          // 16 bytes, read as is by the shaders
 static_assert(sizeof(Thing) == 16);
 
 inline ThingKind kindOf(const Thing& t) { return ThingKind(t.kind); }
+inline size_t markOf(const Thing& t) { return size_t(t.region) << 8 | t.variant; }             // of a Monument: which of World::landmarks. Its `tint` is the turn between two of the 256 steps
 struct Footprint { float x, y; };       // whole length and width on the ground at scale 1, metres, along the shape's own axes
 struct KindInfo {
     const char* name;                   // the first half of a model's name: Cottage_Polish_1
@@ -148,6 +150,8 @@ struct Landmark {
     float turn = 0, clear = 0;          // radians from east; metres from the middle kept free of invented things
     float length = 0, depth = 0, height = 0;
     int spans = 0;
+    int from = -1000000, to = 1000000;  // of a building: the days on which it stands there
+    bool whole() const { return bridge && model.starts_with("Landmark_"); }          // one model for all of the bridge
 };
 
 // A bridge as it stands on the map. Made from a Crossing and the ground; only `state` ever changes.
@@ -250,6 +254,10 @@ public:
     void setOwners(const std::vector<uint8_t>& byArea);                     // changes `owner`, and which borders are drawn in tiles loaded from now on. Not while others read `owner`
     // A further chart goes by the globe's areas: [area, realm that holds it now], of those that have changed hands since the day of `era`; Campaign::farTaken(). In the thread that draws.
     void take(const std::vector<std::pair<uint16_t, uint16_t>>& now);
+    // Squares of 8 km, counted from the chart's corner in the south-west as its `owner`, that an army holds for another than their land has: all of them each time, the last word after take().
+    // holder: a row of the powers, as in take(). Land only; the tint alone, the line between two armies draws whoever fights there.
+    struct Square { uint16_t x, y, holder; bool operator==(const Square&) const = default; };
+    void hold(std::vector<Square> now);
     uint16_t areaKm(int x, int y) const;                                    // of a further chart, the kilometre x, y counted from its south-west corner: the row of Globe::areas; 0: none
     int era = -1;                                                           // which of the two days of the globe's table its owners are those of: set it before open(); -1: by linesOf
     std::pair<uint32_t, uint32_t> changedRows() const { return {changed_[0], changed_[1]}; }         // of `owner`, by the last of these
@@ -264,6 +272,13 @@ public:
     std::vector<Area> areas;            // [0] unused
     std::vector<int> areaDays;
 
+    // A great city with houses of its own (data/map/city_houses.tsv), for the picture alone. region: where its models are listed in `regions`; share: of its roofs that are tile, 0..255; colours 0xBBGGRR.
+    struct CityLook { double x, y; float radius; int region; uint32_t share = 0, tile = 0, slate = 0, wall = 0; };
+    std::vector<CityLook> cityLooks;
+    const CityLook* cityLook(double x, double y, double more = 0) const {        // the one this place lies in, or within `more` metres of
+        for (auto& c : cityLooks) if ((x - c.x) * (x - c.x) + (y - c.y) * (y - c.y) < (c.radius + more) * (c.radius + more)) return &c;
+        return nullptr;
+    }
     uint8_t region(double x, double y) const;                               // index into regions; 0 where nothing fits
 
     // Ground kept level and mown, for the picture alone: see plots.cpp. plan() works them out, in any thread, taking over what `last` has already;
@@ -289,6 +304,9 @@ public:
     std::vector<Fixture_> fixtures;
     std::vector<std::string> fixtureModels;
     std::vector<Landmark> landmarks;
+    bool stands(const Landmark& l) const { return day_ >= l.from && day_ < l.to; }          // on the day the map shows
+    bool famous(double x, double y, double margin = 0) const;   // on the ground of one of them
+    std::vector<Landmark> grounds;                              // rows `ground` of the same table: open places in towns, `model` says of what: lawn, grove, gravel, square
     std::vector<Region> regions;                                            // in the file's order; the first that fits a place is its region
     std::shared_ptr<Globe> globe;               // the whole earth, if world.globe is there; its pictures come in later
     bool numbered() const { return !chart; }    // are `countries` numbered as the war numbers its nations
@@ -338,7 +356,8 @@ private:
         std::vector<uint8_t> pair, frac;
         int n = 0;                              // cover cells along the side, without the border
     };
-    struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank; uint16_t one = 0, other = 0; };     // one, other: of a border, the areas it parts
+    struct Segment { int32_t x0, y0, x1, y1; uint8_t kind, rank; uint16_t one = 0, other = 0; };     // one, other: of a border, the areas it parts. A Rail with one = 1 is partly in a tunnel: what is seen of it follows as kSeen
+    static constexpr uint8_t kSeen = kLineKinds + 2;
     const Entry* find(int level, int64_t x, int64_t y) const;
     const Entry* coarser(int level, int64_t x, int64_t y) const;
     void finer(const Entry* e, int level, int64_t x, int64_t y, Leaf& out) const;
@@ -347,6 +366,11 @@ private:
     struct Flood { double x0 = 0, y0 = 0, cell = 1; int w = 0, h = 0, season = 0; std::vector<uint8_t> wet; };        // wet: from 96 on marsh, from 128 on water
     std::vector<Flood> floods_;
     void turnRivers(const Entry* e, Leaf& o) const;
+    // Railways in tunnels: europe's rail-tunnels.lin, asia-tunnels.lin (tools/map/tunnels.cpp). They stay railways to the war, but nothing of them is drawn or dug. By cells of 256 m: pieces x0 y0 x1 y1, metres.
+    std::unordered_map<uint64_t, std::vector<std::array<float, 4>>> tunnels_;
+    void openTunnels(const std::string& path);
+    bool sunk(double x, double y, double dx, double dy) const;                                          // does a railway through here in this direction run under ground
+    void sink(Chunk& c) const;
     bool mixed_ = false;                                        // the terrain is finer in some blocks than in others: a further chart's
     const Entry* above(int64_t x, int64_t y) const;             // a finest tile that is stored one level coarser only: that one
     void decode(const Entry* e, Leaf& out) const;
@@ -375,12 +399,36 @@ private:
     struct Front { float x, y, turn, wide, room; Core::Kind kind; bool corner; uint32_t dice; };       // middle of a house front, the house to its left (of a corner house: its own middle); metres of street, and to the street behind
     std::vector<Core> cores_;
     void openCores(const std::string& path);
+    size_t ruled_ = 0;                                                          // the first of cores_ are round hearts by rule, not rows of the table
+    // Streets by rule for towns that have none: src/map/laid.cpp.
+    struct Laid { double x, y, ox, oy, reach, old, turn = 0; bool turned = false; uint32_t people, seed; };       // the town, its old town, how far each goes
+    std::vector<Laid> laidTowns_;
+    void openPlans(const std::string& path);
+    std::shared_ptr<const Chunk> laid(int64_t x, int64_t y) const;
+    bool later(double x, double y) const;
+    mutable std::mutex laidMutex_;
+    mutable std::unordered_map<uint64_t, std::shared_ptr<const Chunk>> laidCache_;
+    void readCores(const std::string& all, std::vector<Core>& to);
+    std::vector<Core> seenCores_;                                               // data/map/cores_seen.tsv: for the picture alone
+    std::vector<const Core*> coresSeen(double x0, double y0, double x1, double y1) const;
+    void openCityHouses(const std::string& path);
     std::vector<const Core*> coresIn(double x0, double y0, double x1, double y1) const;
     static const Core* coreAt(const std::vector<const Core*>& near, double x, double y);
     void pave(int level, double x0, double y0, Tile& t, Cover as) const;
     void workGround(int level, double x0, double y0, Tile& t) const;        // the trodden ground of works that are begun: for the picture, so in load() and not in bare()
     std::vector<Front> fronts(double x0, double y0, double size, const std::vector<const Core*>& near) const;
     void openHarbours(const std::string& path);
+    // The quays of rivers in a paved city: src/map/banks.cpp.
+    struct Banks;
+    struct Bank { struct Point { double x, y; float left, right, z; }; std::vector<Point> points; };
+    std::shared_ptr<const std::vector<Bank>> chunkBanks(int64_t x, int64_t y) const;
+    mutable std::mutex bankMutex_;
+    mutable std::unordered_map<uint64_t, std::shared_ptr<const std::vector<Bank>>> bankCache_;
+    struct Piece { double x, y; float turn, z; uint32_t dice; };                // the middle of a piece of wall 12 m long and 12 deep, the water towards its -y; z: its paving
+    std::unique_ptr<Banks> banks(double X, double Y, double size, double g) const;
+    void shapeBanks(int level, double X, double Y, Tile& t) const;
+    std::vector<Piece> embankments(double X, double Y, double size) const;
+    int wall_[2] = {-1, -1};                                                    // Embankment_1 and _2 among fixtureModels
     void openStreets(const std::string& path);
     void mend(int level, double x0, double y0, Chunk& c) const;             // puts mends_ into a square of europe.net
     // Clear: `line` is a polygon. Gone: its width is to either side. Span: a road and its bridge. Rails: a railway bridge that stands already; its rails are brought up to `deck`
@@ -417,6 +465,8 @@ private:
     std::vector<uint32_t> rows_;                                            // where each row begins in it, and the end
     std::vector<uint8_t> number_;                                           // of a country here, by realm
     std::vector<std::pair<uint16_t, uint16_t>> taken_;
+    std::vector<Square> squares_;                                           // by row and column
+    void colour(uint32_t col, uint32_t row, uint16_t holder);
     uint32_t changed_[2] = {};
     mutable std::mutex areaMutex_;
     std::atomic<uint32_t> ownerChanges_ = 0;

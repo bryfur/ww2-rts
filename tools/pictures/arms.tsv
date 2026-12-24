@@ -113,12 +113,10 @@ ES	hispano	ZIS5	lorry
 ES	cr32es	CR32	plane
 ES	i16es	I16	plane
 ES	sm79es	SM79_National	bomber
-ES	hs123	Hs123	plane
 ES	at45es	At45/crew=SpanishBare	small
 ES	sch75	Field75/pitch=12/crew=SpanishBare	gun
 ES	ob155	Howitzer155/pitch=25/crew=SpanishBare	gun
 ES	oviedo	SpanishHmg/crew=SpanishBare	small
-ES	mauser	SpanishRifle/east=1/north=2/count=8/files=4/side=1.3/gap=1.6/stray=0.3/mix=3	men
 ES	aa88	Flak88/pitch=45/crew=SpanishBare	gun
 ES	aa20	Flak20/pitch=45/crew=SpanishBare	small
 any	petrol	TankTruck	lorry

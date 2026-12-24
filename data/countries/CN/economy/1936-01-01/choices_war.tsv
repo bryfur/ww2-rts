@@ -1,0 +1,13 @@
+# What the country decides once its great war has come; the first date stands for the day it begins, the others follow it at the same distance. Keys as in choices_history.tsv.
+date	key	value	unit	source	note
+1937-07-07	callup.army	90000		ours	Those who reached a division and stayed
+1937-07-07	week	66		ours	By lamp light, in caves later
+1937-07-07	callup.air	300		ours	
+1937-07-07	oldest	1903		ours	
+1937-07-07	youngest	1920		ours	
+1937-07-07	fuel.petrol.army	380		ours	
+1937-07-07	fuel.petrol.civil	600		ours	
+1937-07-07	fuel.diesel.army	200		ours	
+1937-07-07	fuel.diesel.civil	780		ours	
+1937-07-07	abroad.arms	300		ours	
+1937-07-07	abroad.rest	120		ours	

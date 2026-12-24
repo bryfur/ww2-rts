@@ -299,6 +299,8 @@ float Models::covers(const Pack::Model& m, float scale, float dist) const {
     const float across = std::hypot(m.ext[0], m.ext[1], m.ext[2]) * 0.5f * scale / (std::max(dist, 5.0f) * pixel_);
     return across * across;
 }
+float Models::great(const Pack::Model& m) { return std::clamp(std::max({-m.foot[0], -m.foot[1], m.foot[3], m.foot[4], m.foot[5] * 0.6f}) / 8, 1.0f, 6.0f); }
+void Models::mark(const Instance& i, float dist) { add(i, dist * kReach[0] / kHouse[0] / great(pack_.models[i.model])); }
 void Models::add(const Instance& i, float dist, bool broken) {
     const Pack::Model& m = pack_.models[i.model];
     const float d = dist * far_ / std::max(i.scale, 0.05f);
@@ -368,7 +370,7 @@ void Models::draw(Textures land, bool sun) {
 
 void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
     // Trees are many and thin, so they change sooner than houses.
-    static constexpr float kTree[3] = {70, 220, 700}, kHouse[3] = {110, 350, 1200};
+    static constexpr float kTree[3] = {70, 220, 700};
     constexpr int N = Planted::kSide;
     runs_.clear();
     for (size_t k = 0; k < tiles.size(); ++k) {
@@ -401,11 +403,12 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
             const bool low = m.kind == Pack::Tree && m.foot[5] * g.fit < 1.6f, hay = g.model < hay_.size() && hay_[g.model];        // fern and reeds; stooks: terrain.frag goes on with spots where they end
             const bool plant = m.kind == Pack::Tree || hay;
             if ((whole && (low || hay)) || (plant && edge > v.plants)) continue;
-            most = std::min(v.farthest, plant ? v.plants : t.reach);
-            if (whole) { runs_.push_back({uint32_t(k), g.model, m.levels - 1u, g.first, g.at[Planted::kSquares], g.fit, covers(m, g.fit, apart(t.x, t.y, t.size) + t.size / 2) * float(g.at[Planted::kSquares])}); continue; }
-            const float* reach = m.kind == Pack::Tree ? kTree : kHouse;
+            const bool mark = g.kind == map::Monument;              // large, so its levels change farther off, and it stands as long as its tile is there: marks.cpp goes on where that ends
+            most = mark ? 1e9f : std::min(v.farthest, plant ? v.plants : t.reach);
+            if (whole && !mark) { runs_.push_back({uint32_t(k), g.model, m.levels - 1u, g.first, g.at[Planted::kSquares], g.fit, covers(m, g.fit, apart(t.x, t.y, t.size) + t.size / 2) * float(g.at[Planted::kSquares])}); continue; }
+            const float times = mark ? great(m) : 1, reach[3] = {(m.kind == Pack::Tree ? kTree : kHouse)[0] * times, (m.kind == Pack::Tree ? kTree : kHouse)[1] * times, (m.kind == Pack::Tree ? kTree : kHouse)[2] * times};
             // A landmark reaches far beyond its square; fern and reeds end where nobody can tell them any more.
-            const float wide = std::max({-m.foot[0], -m.foot[1], m.foot[3], m.foot[4]}) * 1.45f * g.fit, last = low ? 560.0f : hay ? 700.0f : m.kind == Pack::Tree && m.foot[5] * g.fit < 3.4f ? (v.sun ? 1600.0f : 3200.0f) : 1e9f;       // bushes: two pixels high
+            const float wide = std::max({-m.foot[0], -m.foot[1], m.foot[3], m.foot[4], mark ? m.foot[5] * 0.7f : 0.0f, mark ? 11.0f : 0.0f}) * 1.45f * g.fit, last = low ? 560.0f : hay ? 700.0f : m.kind == Pack::Tree && m.foot[5] * g.fit < 3.4f ? (v.sun ? 1600.0f : 3200.0f) : 1e9f;       // bushes: two pixels high
             int open = -1;                                              // the level of the run being gathered
             uint32_t from = 0;
             float pixels = 0;

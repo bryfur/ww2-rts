@@ -15,16 +15,17 @@
 namespace map {
 namespace {
 constexpr float kPi = 3.14159265f, kHouse = 15.8f;
+float noise(double x, double y, uint32_t s) {                   // -1..1, one knot a unit
+    const double fx = std::floor(x), fy = std::floor(y);
+    const auto ix = int32_t(fx), iy = int32_t(fy);
+    float u = float(x - fx), v = float(y - fy);
+    u = u * u * (3 - 2 * u), v = v * v * (3 - 2 * v);
+    const float a = unit32(mix32(ix, iy, s)), b = unit32(mix32(ix + 1, iy, s)), c = unit32(mix32(ix, iy + 1, s)), d = unit32(mix32(ix + 1, iy + 1, s));
+    return 2 * (a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v) - 1;
+}
 }
 
-void World::openCores(const std::string& path) {
-    std::string all;
-    for (const std::string& p : {path, std::string("data/map/cores_docks.tsv")}) {       // the second by tools/map/harbours_west.py
-        std::ifstream f(p, std::ios::binary);
-        all.append(std::istreambuf_iterator<char>(f), {});
-    }
-    if (all.empty()) return;
-    add(all.data(), all.size());
+void World::readCores(const std::string& all, std::vector<Core>& to) {
     std::istringstream in(all);
     static constexpr const char* names[] = {"old", "inner", "rows", "works", "villas", "square"};
     for (std::string l; std::getline(in, l);) {
@@ -48,8 +49,20 @@ void World::openCores(const std::string& path) {
             }
             if (r != regions.end()) o.region = int(r - regions.begin());
         }
-        if (o.length > 0 && o.width > 0) cores_.push_back(o);
+        if (o.length > 0 && o.width > 0) to.push_back(o);
     }
+}
+void World::openCores(const std::string& path) {
+    std::string all;
+    for (const std::string& p : {path, std::string("data/map/cores_docks.tsv")}) {       // the second by tools/map/harbours_west.py
+        std::ifstream f(p, std::ios::binary);
+        all.append(std::istreambuf_iterator<char>(f), {});
+    }
+    if (all.empty()) return;
+    add(all.data(), all.size());
+    readCores(all, cores_);
+    std::ifstream f("data/map/cores_seen.tsv", std::ios::binary);       // for the picture alone, so it is not added
+    readCores({std::istreambuf_iterator<char>(f), {}}, seenCores_);
     // Great towns without a row: a round heart, by the people who lived there. The size is a rule of ours, set by Warsaw.
     const size_t listed = cores_.size();
     std::vector<Core> more;
@@ -61,12 +74,41 @@ void World::openCores(const std::string& path) {
         for (auto& o : more) near |= std::hypot(o.x - p.x, o.y - p.y) < o.length + r;
         if (!near) more.push_back({Core::Inner, p.x, p.y, r, r * 0.8f, 0.4f * float(p.row % 8), NAN, -1});
     }
-    cores_.insert(cores_.begin(), more.begin(), more.end());
+    cores_.insert(cores_.begin(), more.begin(), more.end()), ruled_ = more.size();
+}
+
+void World::openCityHouses(const std::string& path) {
+    for (int k : {0, 1}) if (fixtureModels.size() < 255) wall_[k] = int(fixtureModels.size()), fixtureModels.push_back(k ? "Embankment_2" : "Embankment_1");
+    std::ifstream f(path);
+    for (std::string l; std::getline(f, l);) {
+        std::vector<std::string> c(1);
+        for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
+        if (l.empty() || l[0] == '#' || c.size() < 5 || c[0] == "city" || regions.size() >= 64) continue;
+        CityLook o{0, 0, std::strtof(c[3].c_str(), nullptr), int(regions.size())};
+        project(chart, std::atof(c[1].c_str()), std::atof(c[2].c_str()), o.x, o.y);
+        auto colour = [&](size_t i) { const auto v = i < c.size() ? uint32_t(std::strtoul(c[i].c_str(), nullptr, 16)) : 0u; return v >> 16 | (v & 0xff00) | (v & 0xff) << 16; };
+        if (c.size() > 7 && !c[7].empty()) o.share = uint32_t(std::clamp(std::atoi(c[5].c_str()) * 255 / 100, 0, 255)), o.tile = colour(6), o.slate = colour(7), o.wall = colour(8);
+        Region a;
+        a.name = c[0], a.west = 1, a.east = -1;                 // it lies nowhere: only whoever asks for the city finds it
+        std::istringstream list(c[4]);
+        for (std::string s; std::getline(list, s, ',');) a.stems.push_back(s);
+        regions.push_back(std::move(a)), cityLooks.push_back(o);
+    }
 }
 
 std::vector<const World::Core*> World::coresIn(double x0, double y0, double x1, double y1) const {
     std::vector<const Core*> out;
     for (auto& c : cores_) if (const double r = std::max(c.length, c.width); c.x + r > x0 && c.x - r < x1 && c.y + r > y0 && c.y - r < y1) out.push_back(&c);
+    return out;
+}
+// As the picture has them: the quarters of cores_seen.tsv stand over rows and villas, and under all others.
+std::vector<const World::Core*> World::coresSeen(double x0, double y0, double x1, double y1) const {
+    auto out = coresIn(x0, y0, x1, y1);
+    if (seenCores_.empty()) return out;
+    const auto at = std::stable_partition(out.begin(), out.end(), [&](auto* c) { return c->kind == Core::Rows || c->kind == Core::Villas || c < cores_.data() + ruled_; });
+    std::vector<const Core*> more;
+    for (auto& c : seenCores_) if (const double r = std::max(c.length, c.width); c.x + r > x0 && c.x - r < x1 && c.y + r > y0 && c.y - r < y1) more.push_back(&c);
+    out.insert(at, more.begin(), more.end());
     return out;
 }
 const World::Core* World::coreAt(const std::vector<const Core*>& near, double x, double y) {
@@ -83,24 +125,61 @@ const World::Core* World::coreAt(const std::vector<const Core*>& near, double x,
 void World::pave(int level, double X, double Y, Tile& t, Cover as) const {
     const double size = tileSize(level), c = size / kCells;
     if (level < 6) return;
-    const auto near = coresIn(X - c, Y - c, X + size + c, Y + size + c);
+    const auto near = as == City ? coresSeen(X - c, Y - c, X + size + c, Y + size + c) : coresIn(X - c, Y - c, X + size + c, Y + size + c);
     bool port = false;
     if (as == City && level >= 12) for (auto& s : shores_) port |= s.quay && s.x1 + 40 > X && s.y1 + 40 > Y && s.x0 - 40 < X + size && s.y0 - 40 < Y + size;
-    if (near.empty() && !port) return;
+    // For the picture the paved heart runs out in patches along its rim, not at an ellipse.
+    const auto about = as == City ? coresSeen(X - 4000, Y - 4000, X + size + 4000, Y + size + 4000) : near;
+    if (near.empty() && about.empty() && !port) return;
+    // Great squares, and the ground round a palace or a church: stone.
+    struct Stone { double x, y; float cs, sn, a, b; };
+    std::vector<Stone> stones;
+    if (as == City) for (auto* list : {&grounds, &landmarks}) for (auto& g : *list) {
+        if (g.bridge || (list == &grounds && !g.model.empty() && g.model[0] != 's')) continue;
+        const float more = list == &grounds ? 0.0f : 14.0f, a = g.length / 2 + more, b = g.depth / 2 + more, r = std::hypot(a, b);
+        if (g.x + r > X - c && g.y + r > Y - c && g.x - r < X + size + c && g.y - r < Y + size + c) stones.push_back({g.x, g.y, std::cos(g.turn), std::sin(g.turn), a, b});
+    }
+    auto laid = [&](double x, double y) { for (auto& s : stones) { const double dx = x - s.x, dy = y - s.y; if (std::fabs(dx * s.cs + dy * s.sn) < s.a && std::fabs(dy * s.cs - dx * s.sn) < s.b) return true; } return false; };
+    auto park = [&](double x, double y, int main) {             // a wood or a meadow some 150 m across
+        const int far = main == Tree ? 110 : 60;
+        int open = 0;
+        for (auto [a, b] : {std::pair{far, 0}, {-far, 0}, {0, far}, {0, -far}}) { const Cover q = cover(x + a, y + b); open += q != Built && q != Bare && q != Water; }
+        return open >= 3;
+    };
+    auto garden = [&](double x, double y) { for (auto& g : grounds) if (!g.model.empty() && g.model[0] != 's') { const double dx = x - g.x, dy = y - g.y, cs = std::cos(g.turn), sn = std::sin(g.turn); if (std::fabs(dx * cs + dy * sn) < g.length / 2 && std::fabs(dy * cs - dx * sn) < g.depth / 2) return true; } return false; };
+    const auto first = seenCores_.data(), last = first + seenCores_.size();
+    auto seenOnly = [&](const Core* k) { return k >= first && k < last; };
+    std::vector<float> rim;                                     // by cell: 1 at the rim of the nearest heart, 0 in its middle; each heart looks at its own cells only
+    if (as == City) for (auto* q : about) if (q->kind <= Core::Inner) {
+        const double r = 1.6 * std::max(q->length, q->width), cs = std::cos(q->turn), sn = std::sin(q->turn);
+        const int u0 = std::max(0, int((q->x - r - X) / c)), u1 = std::min(kCoverN - 1, int((q->x + r - X) / c) + 1), v0 = std::max(0, int((q->y - r - Y) / c)), v1 = std::min(kCoverN - 1, int((q->y + r - Y) / c) + 1);
+        if (u0 > u1 || v0 > v1) continue;
+        if (rim.empty()) rim.assign(size_t(kCoverN) * kCoverN, 9.0f);
+        for (int v = v0; v <= v1; ++v) for (int u = u0; u <= u1; ++u) {
+            const double dx = X + (u - 0.5) * c - q->x, dy = Y + (v - 0.5) * c - q->y;
+            float& in = rim[size_t(v) * kCoverN + size_t(u)];
+            in = std::min(in, float(std::hypot((dx * cs + dy * sn) / q->length, (dy * cs - dx * sn) / q->width)));
+        }
+    }
     for (int v = 0; v < kCoverN; ++v) for (int u = 0; u < kCoverN; ++u) {
         uint8_t* o = &t.cover[(size_t(v) * kCoverN + size_t(u)) * 2];
         const int main = o[0] & 15;
         if (main == Water || main == Snow) continue;
         const double x = X + (u - 0.5) * c, y = Y + (v - 0.5) * c;
-        if (as == City && main != Built) continue;
+        const Core* k = near.empty() ? nullptr : coreAt(near, x, y);
+        if (as == City && main != Built && !(seenOnly(k) && !garden(x, y) && !park(x, y, main))) continue;
         if (port && fromQuay(x, y, 34) < 34) { o[0] = City | City << 4, o[1] = 0; continue; }
-        const Core* k = coreAt(near, x, y);
+        const float in = rim.empty() ? 9.0f : rim[size_t(v) * kCoverN + size_t(u)];
+        if (as == City && laid(x, y)) { o[0] = Setts | Setts << 4, o[1] = 0; continue; }
+        if (as == City && k && k->kind == Core::Square) { o[0] = Setts | Setts << 4, o[1] = 0; continue; }
+        if (as == City && (!k || k->kind <= Core::Rows)) {
+            if (in >= 1.6f) continue;
+            if (in + 0.16f * noise(x / 700, y / 700, 88) + 0.13f * noise(x / 210, y / 210, 89) + 0.06f * noise(x / 60, y / 60, 90) < 1.06f) o[0] = City | City << 4, o[1] = 0;
+            continue;
+        }
         if (!k || k->kind == Core::Rows || k->kind == Core::Villas) continue;
         if (main != Built && k->kind == Core::Inner) {          // an old town had no park; where there is one today, it stands on the ruins
-            const int far = main == Tree ? 110 : 60;
-            int open = 0;
-            for (auto [a, b] : {std::pair{far, 0}, {-far, 0}, {0, far}, {0, -far}}) { const Cover q = cover(x + a, y + b); open += q != Built && q != Bare && q != Water; }
-            if (open >= 3) continue;
+            if (park(x, y, main)) continue;
         }
         o[0] = uint8_t(as | as << 4), o[1] = 0;
     }
@@ -112,7 +191,15 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
     constexpr double kReach = 420;
     struct Edge { float x0, y0, x1, y1, half; };
     std::vector<Edge> raw;
-    for (auto& l : roads(X - kReach, Y - kReach, X + size + kReach, Y + size + kReach, RoadClass::Street)) {
+    auto lines = roads(X - kReach, Y - kReach, X + size + kReach, Y + size + kReach, RoadClass::Street);
+    if (!laidTowns_.empty()) {
+        const double s = tileSize(kNetLevels[0]);
+        for (auto y = int64_t(std::floor((Y - kReach - kY0) / s)); y <= int64_t(std::floor((Y + size + kReach - kY0) / s)); ++y) for (auto x = int64_t(std::floor((X - kReach - left) / s)); x <= int64_t(std::floor((X + size + kReach - left) / s)); ++x) {
+            const auto more = laid(x, y);
+            lines.insert(lines.end(), more->lines.begin(), more->lines.end());
+        }
+    }
+    for (auto& l : lines) {
         if (l.cls == uint8_t(RoadClass::Highway) || l.flags & (kBridge | kTunnel)) continue;
         for (size_t i = 0; i + 1 < l.size(); ++i) {
             const Edge e{float(l.xy[2 * i] - X), float(l.xy[2 * i + 1] - Y), float(l.xy[2 * i + 2] - X), float(l.xy[2 * i + 3] - Y), l.width / 2};
@@ -184,6 +271,30 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
     // How far from the node, along an arm, the fronts of the two streets meet.
     auto meet = [](float mine, float other, float angle) { return angle > 3.05f || angle < 0.15f ? 0.0f : std::clamp((other + mine * std::cos(angle)) / std::sin(angle), 0.0f, 60.0f); };
 
+    // An island between carriageways or in a square is no block. For the way out of a node by an arm: is there room for houses in the block on its left?
+    std::vector<std::vector<int8_t>> roomy(nodes.size());
+    for (size_t i = 0; i < nodes.size(); ++i) roomy[i].assign(nodes[i].arms.size(), -1);
+    auto block = [&](size_t i, size_t k) {
+        if (roomy[i][k] >= 0) return roomy[i][k] > 0;
+        std::vector<std::pair<size_t, size_t>> way;
+        double area = 0, round = 0, half = 0;
+        size_t n = i, a = k;
+        do {
+            way.push_back({n, a});
+            const Node &p = nodes[n], &q = nodes[size_t(p.arms[a].to)];
+            const double len = std::hypot(q.x - p.x, q.y - p.y);
+            area += (double(p.x) * q.y - double(q.x) * p.y) / 2, round += len, half += len * p.arms[a].half;
+            const auto to = size_t(p.arms[a].to);
+            size_t in = 0;
+            while (in < q.arms.size() && q.arms[in].to != int(n)) ++in;
+            if (in == q.arms.size()) break;
+            a = (in + q.arms.size() - 1) % q.arms.size(), n = to;
+        } while ((n != i || a != k) && way.size() < 60);
+        const bool closed = n == i && a == k, small = closed && area > 0 && (area - half < 1300 || 2 * area / round - half / round < 15);
+        for (auto [p, q] : way) if (closed || (p == i && q == k)) roomy[p][q] = !small;
+        return !small;
+    };
+
     // Corner houses, in the angle between an arm and the next one anticlockwise.
     std::vector<std::vector<uint8_t>> house(nodes.size());
     for (size_t i = 0; i < nodes.size(); ++i) {
@@ -192,7 +303,7 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
         for (size_t k = 0; k < n.arms.size(); ++k) {
             const Arm &a = n.arms[k], &b = n.arms[(k + 1) % n.arms.size()];
             const float angle = n.arms.size() < 2 ? 2 * kPi : between(a.angle, b.angle);
-            if (!square(angle)) continue;
+            if (!square(angle) || !block(i, k)) continue;
             const float mid = a.angle + angle / 2;
             const Core* here = kindAt(n.x + std::cos(mid) * 20, n.y + std::sin(mid) * 20);
             const float set = here && here->kind == Core::Old ? 1.2f : 3.0f, oa = a.half + set, ob = b.half + set, u = meet(oa, ob, angle);
@@ -215,7 +326,7 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
         // A front begins here if the angle on its left is not a straight one.
         auto& mine = nodes[size_t(i)].arms;
         const float first = mine.size() < 2 ? 2 * kPi : between(mine[k].angle, mine[(k + 1) % mine.size()].angle);
-        if (straight(first)) continue;
+        if (straight(first) || !block(size_t(i), k)) continue;
         std::vector<int> way{i, mine[k].to};
         std::vector<float> half{mine[k].half};
         size_t in, next;

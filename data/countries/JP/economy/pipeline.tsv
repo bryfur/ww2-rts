@@ -1,0 +1,10 @@
+# Works on the way on the first day: ours, so that coal, ore and light metal of the years come out.
+plant	month	value	unit	source	confidence	note
+mines	1939-12	110	kt	ours	low	
+mines	1940-05	110	kt	ours	low	
+smelters	1940-02	0.5	kt	ours	low	
+smelters	1940-09	0.9	kt	ours	low	
+smelters	1941-03	1.2	kt	ours	low	
+oremines	1940-03	8	kt	ours	low	
+oremines	1941-01	8	kt	ours	low	
+powder	1940-04	0.6	kt	ours	low	

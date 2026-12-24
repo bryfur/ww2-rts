@@ -510,7 +510,9 @@ struct Reached {
     }
     void clear() { if (used) { if (slots.size() > 1 << 16 && used * 16 < slots.size()) slots = std::vector<Slot>(1024); else std::fill(slots.begin(), slots.end(), Slot{}); used = 0; } }
 };
+std::vector<uint8_t> ferry;                                     // by edge: 1 a bridge over a great river that came after 1939, and is gone; 2 the stretch of it over the water. Where today's bridge is, a ferry was near
 struct Search {                                                 // one thread's shortest paths
+    bool ferries = false;                                       // it may go over there
     Reached all;
     float d(uint32_t v) const { return all.slots[all.at(v)].d; }
     uint32_t from(uint32_t v) const { return all.slots[all.at(v)].from; }
@@ -528,7 +530,7 @@ struct Search {                                                 // one thread's 
             if (s) continue;
             for (uint32_t k = first[v]; k < first[v + 1]; ++k) {
                 uint32_t e = adj[k];
-                if (off[e]) continue;
+                if (off[e] && !(ferries && e < ferry.size() && ferry[e])) continue;
                 float w = cost(e);
                 if (w >= 0) add(edges[e].a == v ? edges[e].b : edges[e].a, c + w, e);
             }
@@ -858,9 +860,8 @@ void routes() {
 // The great roads of the time on a further chart (data/world/roads.tsv): each is followed on today's roads from place to place, by the old way through the towns where there is one, and becomes a
 // main road of the surface the table gives. One that was opened in the war says in which quarter.
 std::vector<uint8_t> great, opens;                              // by edge: 0 none, 1 track, 2 gravel, 3 metalled; 0 always there, else quarters after the last of 1937
-void greatRoads(const char* path) {
-    great.assign(edges.size(), 0), opens.assign(edges.size(), 0);
-    std::ifstream f(path);
+void greatRoads(std::initializer_list<const char*> paths) {
+    great.assign(edges.size(), 0), opens.assign(edges.size(), 0), ferry.resize(edges.size());
     Grid g(400, [](const W& w) { return road(w) && w.cls <= osm::Street; });
     // What hangs together: a bit of road by itself in a park lies nearest to many a town, and leads nowhere.
     std::vector<uint32_t> of(first.size());
@@ -870,9 +871,13 @@ void greatRoads(const char* path) {
     std::vector<uint32_t> many(of.size(), 0);
     for (uint32_t v = 0; v < of.size(); ++v) ++many[root(v)];
     Search s;
+    s.ferries = true;
     std::vector<std::string> head;
     double km = 0;
-    for (std::string l; std::getline(f, l);) {
+    std::ifstream f;
+    for (const char* path : paths) for (f = std::ifstream(path), head.clear(); f;) {
+        std::string l;
+        if (!std::getline(f, l)) break;
         if (l.empty() || l[0] == '#') continue;
         std::vector<std::string> c(1);
         for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
@@ -886,6 +891,7 @@ void greatRoads(const char* path) {
         std::istringstream points(at("points"));
         uint32_t last = ~0u;
         double lx = 0, ly = 0, found = 0, crow = 0;
+        int over = 0;
         for (std::string one; std::getline(points, one, ';');) {
             double lon, lat, x, y, best = 90000;
             if (std::sscanf(one.c_str(), "%lf %lf", &lon, &lat) != 2) continue;
@@ -913,6 +919,7 @@ void greatRoads(const char* path) {
                           static const float t[] = {3, 1.05f, 1, 1.05f, 1.2f, 1.7f, 1.7f, 4};
                           if (edges[e].way == kJoin) return edges[e].len;
                           const W& w = ways[edges[e].way];
+                          if (ferry[e]) return std::max(0.0f, edges[e].len - 1e6f) + (ferry[e] == 2 ? 15000 : 0);
                           return edges[e].len * (great[e] ? 0.8f : t[cls[e]]) * (w.hint & (Separated | ByName | Fast) ? 1.7f : 1.0f);
                       },
                       [&](uint32_t u, float d) {
@@ -921,7 +928,8 @@ void greatRoads(const char* path) {
                       });
                 if (there) for (uint32_t u = v; u != last && s.from(u) != ~0u;) {
                     const uint32_t e = s.from(u);
-                    if (edges[e].way != kJoin) {
+                    if (edges[e].way != kJoin && ferry[e]) over += ferry[e] == 2;
+                    else if (edges[e].way != kJoin) {
                         if (!great[e] || opens[e] > from) opens[e] = from;
                         great[e] = std::max(great[e], kind), cls[e] = osm::Primary, found += edges[e].len / 1000;
                     }
@@ -930,7 +938,7 @@ void greatRoads(const char* path) {
             }
             if (v != ~0u) last = v, lx = x, ly = y;
         }
-        if (crow > 0) say("  %-20s %5.0f km, %.2f of the crow's", at("id").c_str(), found, found * 1000 / crow);
+        if (crow > 0) say("  %-20s %5.0f km, %.2f of the crow's, %d ferries", at("id").c_str(), found, found * 1000 / crow, over);
         km += found;
     }
     say("%.0f km of great roads", km);
@@ -956,6 +964,7 @@ void bridges(const std::string& path) {
     auto which = [&](const W& w) { for (size_t i = 0; i < rivers.size(); ++i) if (std::find(rivers[i].names.begin(), rivers[i].names.end(), w.name) != rivers[i].names.end()) return int(i); return -1; };
     Grid g(200, [&](const W& w) { return w.kind == osm::Water && w.cls == osm::River && w.name && which(w) >= 0; });
     std::vector<uint32_t> fallen;
+    ferry.assign(edges.size(), 0);
     for (size_t e = 0; e < edges.size(); ++e) {
         if (off[e] || edges[e].way == kJoin) continue;
         for (uint32_t i = edges[e].from; i < edges[e].to && !off[e]; ++i) {
@@ -976,7 +985,7 @@ void bridges(const std::string& path) {
                 if (at == rivers.end()) return;                 // a river may have several rows, each with a box of its own
                 River& r = *at;
                 for (size_t b = 0; b < r.stood.size(); ++b) if (std::hypot(r.stood[b][0] - x, r.stood[b][1] - y) < r.stood[b][2]) { r.found[b].push_back({lon, lat}); return; }
-                off[e] = 1, edges[e].len += 1e6f, fallen.push_back(uint32_t(e)), r.gone.push_back({lon, lat});                     // so long that no gap is ever mended with it
+                off[e] = 1, ferry[e] = 2, edges[e].len += 1e6f, fallen.push_back(uint32_t(e)), r.gone.push_back({lon, lat});                     // so long that no gap is ever mended with it
             });
         }
     }
@@ -989,7 +998,7 @@ void bridges(const std::string& path) {
         bool stands = false;
         for (auto& r : rivers) for (auto& b : r.stood) stands |= std::hypot(b[0] - p.x / 10.0, b[1] - p.y / 10.0) < b[2];
         if (stands) continue;
-        off[e] = 1, edges[e].len += 1e6f, fallen.push_back(e), ++rest;
+        off[e] = ferry[e] = 1, edges[e].len += 1e6f, fallen.push_back(e), ++rest;
     }
     say("%zu more stretches of those bridges removed", rest);
     for (auto& r : rivers) {
@@ -1826,7 +1835,7 @@ int main(int argc, char** argv) {
     mend();
     look("mended");
     routes();
-    if (chart) greatRoads("data/world/roads.tsv");
+    if (chart) greatRoads({"data/world/roads.tsv", "data/world/china_roads.tsv"});
     look("routes");
     mend();
     sweep();

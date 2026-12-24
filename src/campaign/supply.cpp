@@ -68,6 +68,7 @@ float Campaign::road(const Unit& u) const {
     int f = flow[size_t(u.cell)];
     if (ground->south() && ground->desert[size_t(u.cell)]) return float(std::min(100, f * 2)) * 1.3f;      // everybody has columns there; how many share the road: supplies()
     if (!types[size_t(u.type)].motorised) f = std::max(0, f - std::max(0, int(haul[size_t(u.cell)]) - 60) / 4);
+    if (arrays && ground->sheet(u.cell)) for (auto& m : arrays->tempers) if (m.nation == u.nation) f = std::max<int>(f, m.lives);       // what villages and carriers bring, wherever it is
     return float(f) * 1.3f;
 }
 int Campaign::shellsIn(const Unit& u, int ammo, int hours) const {
@@ -235,6 +236,8 @@ void Campaign::supplies() {
     std::vector<float> quay{0};                                 // [area]: tons a day over its harbours in the south, if it lives by them; 0: by its own towns
     for (int c : g.landCells) if (war(owner[size_t(c)])) flow[size_t(c)] = 0, haul[size_t(c)] = -1;
 
+    std::vector<uint8_t> lives_(kNations);
+    if (arrays) for (auto& m : arrays->tempers) lives_[m.nation] = uint8_t(m.lives);
     // Areas: land of one side that hangs together.
     for (int c0 : g.landCells) {
         uint8_t o = owner[size_t(c0)];
@@ -253,6 +256,25 @@ void Campaign::supplies() {
         // A ring around one city is a siege; a country is something with land and several towns. 450 squares is 29,000 square km.
         // In a country at war with itself every piece of it lives by itself for a while, on its own harvest, its workshops and its coast: a town and the land about it will do.
         main.push_back((queue.size() >= 450 && sources >= 3) || (!splits.empty() && sources >= 1 && queue.size() >= 20 && splitOf(o))), eaters.push_back(0), byShip.push_back(-1), quay.push_back(0);
+        // On Asia's chart an army at home lives in its towns and villages, with a railway or without one; and who has the sea feeds his by it, up the great rivers too. docs/asia.md, row F, has the rest to do
+        std::vector<int> stores_;
+        if (g.sheet(c0)) {
+            const Beyond* b = beyondOf(o);
+            const bool ships = b ? b->tons >= kFleet : true;
+            std::vector<int> beaches;
+            size_t home_ = 0;
+            for (int c : queue) {
+                home_ += law[size_t(c)] == owner[size_t(c)];
+                if (ships) for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && !g.land[size_t(q)]) { beaches.push_back(c); break; }
+                if (const int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 40) {
+                    bool wet = g.great[size_t(c)] != 0;
+                    for (int d = 0; d < 8 && !wet; ++d) if (const int q = g.step(c, d); q >= 0) wet = !g.land[size_t(q)];
+                    if (law[size_t(c)] == owner[size_t(c)] || (ships && wet)) stores_.push_back(c);
+                }
+            }
+            if (stores_.empty()) stores_ = std::move(beaches);
+            if (!stores_.empty() || home_ >= 100) main.back() = 1;
+        }
         // In the desert a land lives by what is unloaded, and is no pocket as long as ships come.
         std::vector<int> open;
         for (auto& q : g.harbours) if (area[size_t(q.cell)] == id && q.tons > 0 && !hostileNear(q.cell, owner[size_t(q.cell)])) { open.push_back(int(&q - g.harbours.data())); if (!main.back()) quay.back() += std::max(1.0f, float(q.tons) * float(convoys(master(o))) / 1000); }
@@ -277,6 +299,7 @@ void Campaign::supplies() {
         for (int c : land) if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 40 && country(g.cities[size_t(k)]) == owner[size_t(c)] && g.rail[size_t(c)] && track[size_t(c)] >= 100) haul[size_t(c)] = 0, rail.push_back(c);
         // Columns of some thousand men live on what lies at the next station, wherever that is.
         if (!splits.empty() && splitOf(o)) for (int c : land) if (g.rail[size_t(c)] && track[size_t(c)] >= 100 && haul[size_t(c)] < 0 && !threat_[owner[size_t(c)]].empty() && !threat_[owner[size_t(c)]][size_t(c)]) haul[size_t(c)] = 0, rail.push_back(c);
+        for (int c : stores_) if (haul[size_t(c)] < 0) haul[size_t(c)] = 0, rail.push_back(c);
         for (int c : quays) if (haul[size_t(c)] < 0) haul[size_t(c)] = 0, rail.push_back(c);
         for (int i : open) if (const auto& q = g.harbours[size_t(i)]; haul[size_t(q.cell)] < 0 && q.tons >= kQuays) haul[size_t(q.cell)] = 0, rail.push_back(q.cell);
         for (size_t i = 0; i < rail.size(); ++i) {
@@ -321,6 +344,7 @@ void Campaign::supplies() {
             }
         }
         for (int c : land) if (haul[size_t(c)] >= 0) flow[size_t(c)] = uint8_t(g.south() && g.desert[size_t(c)] ? brings(haul[size_t(c)]) : std::clamp(118 - haul[size_t(c)] * 100 / 210, 0, 100));     // full to 40 km, nothing beyond 250
+        if (arrays && g.sheet(c0)) for (int c : land) if (lives_[owner[size_t(c)]] > flow[size_t(c)]) flow[size_t(c)] = lives_[owner[size_t(c)]];
     }
 
     for (auto& u : units) if (u.inField() && war(u.nation)) ++eaters[size_t(area[size_t(u.cell)])];
@@ -384,7 +408,9 @@ void Campaign::supplies() {
             const float points = sand ? carted(u, haul[size_t(u.cell)] < 0 ? 0 : 130 * std::min(part[i], quay[size_t(a)] > 0 ? quay[size_t(a)] : 1)) : road(u) * float(comes[i]) / 100;
             const int ships = byShip[size_t(a)];
             feed(u, ships >= 0 ? points * std::min(1.0f, float(landings[size_t(ships)].brings) / float(std::max(1, landings[size_t(ships)].needs))) : over < 0 ? points : points * landed_[size_t(over)]);
-            if (age > 48 && haul[size_t(u.cell)] < 0) u.cut = 1;
+            if (age > 48 && haul[size_t(u.cell)] < 0 && !g.sheet(u.cell)) u.cut = 1;
+        } else if (const Afield::Way* w = g.sheet(u.cell) ? wayOf(u.nation) : nullptr; w && w->bands && friends(u.nation, law[size_t(u.cell)])) {
+            u.cut = 0, feed(u, road(u));                        // partisans among their own people: nobody can cut them off from anything
         } else if (const int over = landed_.empty() ? -1 : this->guest(u); over >= 0 && landed_[size_t(over)] > 0.25f && whole[size_t(over)][size_t(u.cell)]) {
             u.cut = 0;
             feed(u, 60 * landed_[size_t(over)]);

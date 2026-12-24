@@ -20,7 +20,7 @@ struct CountryPage {
     };
     struct Part { std::string head; std::vector<Line> lines; };
     std::vector<Part> parts;
-    int divisions = 0, found = -1;                              // its army as we count or reckon it; found: how many of them we know the place of, -1: it hides nothing from us
+    int divisions = 0, smaller = 0, found = -1;                 // smaller: brigades and garrisons beside them, Campaign::tally. its army as we count or reckon it; found: how many of them we know the place of, -1: it hides nothing from us
     int64_t men = 0;
     std::string stands;                                         // the rest of the line about the army: "It has mobilised."
 };
@@ -35,6 +35,7 @@ struct Deed {
     bool asks = false, could = false, paper = false;            // could: it is one of campaign::could(). paper: it has proposed this itself; the id is that of the paper on his desk
 };
 std::vector<Deed> deeds(const Campaign& c, uint8_t nation);
+std::vector<std::pair<uint8_t, Deed>> consents(const Campaign& c);          // of all countries of the chart: what they would agree to if he asked today
 bool undertake(Campaign& c, uint8_t nation, const std::string& id, std::string* why = nullptr);
 // What others have answered him today, for a slip.
 struct Heard { int id; uint8_t nation; bool yes; std::string text, why; };

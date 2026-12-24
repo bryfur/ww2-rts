@@ -27,7 +27,11 @@ struct Asked { std::string start, country; uint64_t seed = 0; bool companies = f
 // `like`: another war, which may be going on; if it is of the same start and country its ground and layout serve this one too. Neither changes it, or the world.
 // base: the ground as the map has it.
 std::unique_ptr<War> begin(map::World& world, const campaign::Files& files, const campaign::Ground& base, const Asked& a, const War* like, std::string& error);
-std::unique_ptr<War> open(map::World& world, const campaign::Files& files, const campaign::Ground& base, const savefile::File& f, const War* like, std::string& error);
+// A further chart: its squares as its map has them, and the globe that says whose they are. ready(): they lie ready for this war (Campaign::atlas), so that it can wake there; false: it has no globe. Some tenths of a second.
+struct Far { std::shared_ptr<const campaign::Ground> ground; std::shared_ptr<const map::Globe> globe; std::shared_ptr<const map::Weather> sky; };       // sky: null: it is always a fine day there
+bool ready(campaign::Campaign& c, const campaign::Files& files, const Far& far, std::vector<std::string>& notes);
+// far: may be asked for when the war in the file has woken there.
+std::unique_ptr<War> open(map::World& world, const campaign::Files& files, const campaign::Ground& base, const savefile::File& f, const War* like, std::string& error, const std::function<const Far*()>& far = {});
 void save(const War& w, savefile::File& f);         // no fields may be in the making: Fights::busy()
 
 }  // namespace battlefield

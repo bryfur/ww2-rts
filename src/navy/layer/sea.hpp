@@ -77,6 +77,7 @@ struct SeaGood { std::string name; double weeks = 0; int share = 1000; int64_t c
 struct SeaMonth { int month = 0; int64_t sunk = 0, built = 0, theirs = 0, yards = 0; int ships = 0, seamen = 0, prey = 0; };           // tons of ours sunk and launched; of the enemy's sunk by our side, and launched by him
 struct SeaBooks {
     int64_t plan = 0, comes = 0;                                // tonnes a month for our country, as in peace and now
+    int64_t buys = 0, gets = 0;                                 // what our country buys and has brought by ship, a month, kilograms, and what of it arrives, where its books are kept: Campaign::cargo
     std::vector<SeaLane> lanes;                                 // ours, the greatest first
     std::vector<SeaGood> goods;                                 // what runs short first comes first
     std::vector<SeaMonth> months;                               // those of this war, the last is this one

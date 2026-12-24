@@ -1,6 +1,6 @@
 # France in peace, from 1 January 1936: data/countries/FR/economy/1936-01-01/ (country.py). Run: country_FR36.py ROOT. It writes the files of 1939 as well, from which it takes models, regions and divisions.
 # Money: a Reichsmark is 0.40 dollars all the time; the franc falls (Policy::money): 15.15 to the dollar on the first day, 16.4, 24.7, 34.8 and 39.8 in the mean of 1936 to 1939 (BMS41).
-from country_FR import D as LATER, R, T as KINDS, births, own as war, WAYS, E as WAR, c as c39
+from country_FR import D as LATER, R, T as KINDS, births, own as war, OFFICES, WAYS, E as WAR, c as c39
 from country import *
 import sys
 
@@ -129,4 +129,4 @@ h += [('service.army', '1938-06', '1938-06', .563, 'million', 'OOB'), ('service.
 c.history(h, 'What history made, a month.')
 c.record({'France', 'French', 'FR', 'France (Vichy)', ''}, '1936-01', '1939-08')
 print(f'FR 1936: {c.borrowed} rows of start.tsv borrowed')
-c.names('How the books of France are written in peace. rate: francs for a Reichsmark on the first day, 15.15 to the dollar; it falls with the dial `money`.', land='France', people='French men and women', books='France', money='francs', bank='The Bank of France', boats='Submarines', builders='Builders', rate=6.06)
+c.names('How the books of France are written in peace. rate: francs for a Reichsmark on the first day, 15.15 to the dollar; it falls with the dial `money`.', land='France', people='French men and women', books='France', money='francs', bank='The Bank of France', boats='Submarines', builders='Builders', rate=6.06, **OFFICES)

@@ -143,6 +143,8 @@ struct Planned {
 // How a country's books are written: names.tsv of its folder. Without one they are Germany's.
 struct Names {
     std::string land = "Germany", people = "Germans", books = "the Reich", money = "Reichsmark", bank = "The Reichsbank", boats = "U-boats", builders = "German builders";
+    // Who puts the questions of the quiet months (winter.cpp): rows office.* of names.tsv.
+    std::string army = "War Office", arms = "Ministry of Supply", air = "Air Ministry", hands = "Ministry of Labour", fuel = "Petroleum Department", rail = "The railways";
     std::string forced, holder, labour;         // who is made to work by force in these books, by whom, and at what: the row `foreign` of curves.tsv, for the report. Empty: nobody
     std::string weak;                           // what the reader of the report has to know about its figures, as long as it is so
     double rate = 1;                            // of its money for a Reichsmark, in which the engine reckons

@@ -295,7 +295,7 @@ bool load(const std::string& folder, Files& f, std::string& error, const std::st
         d.names = {}, d.names.german = false;
         for (size_t i = 0; i < t.rows.size(); ++i) {
             const std::string key = t.at(i, "key"), text = t.at(i, "text");
-            std::string* to = key == "land" ? &d.names.land : key == "people" ? &d.names.people : key == "books" ? &d.names.books : key == "weak" ? &d.names.weak : key == "money" ? &d.names.money : key == "bank" ? &d.names.bank : key == "boats" ? &d.names.boats : key == "builders" ? &d.names.builders : key == "forced" ? &d.names.forced : key == "holder" ? &d.names.holder : key == "labour" ? &d.names.labour : nullptr;
+            std::string* to = key == "land" ? &d.names.land : key == "people" ? &d.names.people : key == "books" ? &d.names.books : key == "weak" ? &d.names.weak : key == "money" ? &d.names.money : key == "bank" ? &d.names.bank : key == "boats" ? &d.names.boats : key == "builders" ? &d.names.builders : key == "office.army" ? &d.names.army : key == "office.arms" ? &d.names.arms : key == "office.air" ? &d.names.air : key == "office.labour" ? &d.names.hands : key == "office.fuel" ? &d.names.fuel : key == "office.rail" ? &d.names.rail : key == "forced" ? &d.names.forced : key == "holder" ? &d.names.holder : key == "labour" ? &d.names.labour : nullptr;
             if (to) *to = text; else if (key == "rate") d.names.rate = std::max(1e-6, std::atof(text.c_str())); else return fail(t, i, "unknown name " + key);
         }
     }

@@ -187,7 +187,7 @@ void Ui::manpowerPage(Paint& p, app::Game& g, Rect r) {
     struct Box { std::string number, what; bool bad = false; };
     std::vector<Box> top;
     top.push_back({about(eco.trained()), now.lacking > eco.trained() ? "trained and available. The divisions lack " + about(now.lacking) : "trained and available", now.lacking > eco.trained()});
-    if (peace) top.push_back({about((eco.policy.callup[Army] + eco.policy.callup[Air] + eco.policy.callup[Navy]) * 12), "are called up each October"});
+    if (peace) top.push_back({about((eco.policy.callup[Army] + eco.policy.callup[Air] + eco.policy.callup[Navy]) * 12), d.get("volunteers", 0) ? "enlist in a year" : "are called up each October"});
     else top.push_back({about(eco.inTraining()), "are being trained"});
     if (peace) top.push_back({millions(eco.reserve()), "trained reservists at home"});
     else top.push_back({about(eco.inHospital()), "wounded who will return to duty"});
@@ -228,7 +228,7 @@ void Ui::manpowerPage(Paint& p, app::Game& g, Rect r) {
     p.title(r.x0, y + 6 * s, "What we can do", 22), y += 18 * s;
     std::vector<Lever> can;
     if (peace) {
-        can.push_back(leverOf("callup", "Called up each October", {"callup.army"}, 13));
+        can.push_back(leverOf("callup", d.get("volunteers", 0) ? "Recruits for the army" : "Called up each October", {"callup.army"}, 13));
         Lever term;
         term.id = "term", term.title = "Length of service", term.aim = 13;
         const int64_t plan = eco.dial("term").second;
@@ -277,7 +277,7 @@ void Ui::manpowerPage(Paint& p, app::Game& g, Rect r) {
     // Whose men these are.
     const std::string land = d.names.land;
     float fy = r.y1 - 22 * s;
-    const std::string whose = "These figures count " + the(land) + "'s own people and those of the lands joined to it, men and women. " + (d.names.german ? "They do not count foreign workers, forced workers and prisoners. No order here concerns them; the monthly report tells of them." : "They do not count workers from other countries and the empire.");
+    const std::string whose = "These figures count " + the(land) + "'s own people and those of the lands joined to it, men and women. " + (d.names.german ? "They do not count foreign workers, forced workers and prisoners. No order here concerns them; the monthly report tells of them." : !d.names.forced.empty() ? "They do not count the " + d.names.forced + ". No order here concerns them; the monthly report tells of them." : "They do not count workers from other countries and the empire.");
     for (auto& w : p.lines(whose, 11.5f, r.x1 - r.x0 - 130 * s)) p.sign(r.x0, fy, w, 11.5f, kFaint), fy += 14 * s;
     button(p, {r.x1 - 110 * s, r.y1 - 32 * s, r.x1, r.y1 - 8 * s}, "The report", 0, false, [this, &g] { works_.open = false, g.books = 3, sound::play(sound::Cue::Paper); }, kInk, "men:report");
 }

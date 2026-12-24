@@ -85,7 +85,8 @@ std::vector<Question> winter(const Economy& e) {
 void writeWinter(Question& q, const Economy& e, const Demand& daily) {
     const Data& d = *e.data;
     const Month& m = e.months().back();
-    const bool own = d.names.german, french = d.type("dlm") >= 0;
+    const Names& N = d.names;
+    const bool own = N.german;
     q.answers.clear();
     const int until = q.due + 80, day = dayOf(dateOfMonth(monthOf(q.due) + (q.kind == Question::Levy || q.kind == Question::Hands ? 5 : 4)));         // it holds for so long; and on that day one looks at what came of it
     std::vector<int> aims;
@@ -95,14 +96,14 @@ void writeWinter(Question& q, const Economy& e, const Demand& daily) {
         q.answers.push_back({word, "", std::move(keys), until, {}}), aims.push_back(line);
     };
     if (q.kind == Question::Trains) {
-        q.from = own ? "The railway" : "The railways", q.title = "Too few wagons";
+        q.from = own ? "The railway" : N.rail, q.title = "Too few wagons";
         q.text = std::string(own ? "The railway carries " : "The railways carry ") + std::to_string(m.railDone * int64_t(100) / std::max(1, m.railWant)) + " % of the goods waiting. Who goes first in the next months?";
         offer("Leave it as it is", {});
         offer("Coal for towns and factories", {{"rail.coal", 200}});
         offer("Steel and parts for the factories", {{"rail.industry", 200}});
         offer("The army's trains", {{"rail.army", 250}});
     } else if (q.kind == Question::Levy) {
-        q.from = own ? "Armed Forces High Command" : french ? "Ministry of War" : "War Office", q.title = "Men for the army, or for the factories";
+        q.from = own ? "Armed Forces High Command" : N.army, q.title = "Men for the army, or for the factories";
         q.text = number(e.policy.callup[Army] / 1000 * 1000) + " men are to be called up for the army in each of the next months. The factories want to keep theirs.";
         offer("Call them up", {});
         offer("Call up half of them", {{"callup.army", 50}});
@@ -110,7 +111,7 @@ void writeWinter(Question& q, const Economy& e, const Demand& daily) {
     } else if (q.kind == Question::Reserves) {
         double store = 0;
         value(e, m, "stock.petrol", store);
-        q.from = own || french ? "Fuel office" : "Petroleum Department", q.title = "Petrol: burn it or save it";
+        q.from = own ? "Fuel office" : N.fuel, q.title = "Petrol: burn it or save it";
         q.text = number(round(store * 1000)) + " tonnes of petrol are in store. An attack burns in a week what a quiet month brings in.";
         offer("Issue it as now", {});
         offer("Save it: a third less for farms and lorries at home", {{"fuel.petrol.civil", 65}, {"release", 150}}, "stock.petrol");
@@ -122,19 +123,19 @@ void writeWinter(Question& q, const Economy& e, const Demand& daily) {
             for (size_t i = 0; i < d.designs.size(); ++i) if (std::find(kinds.begin(), kinds.end(), d.designs[i].kind) != kinds.end() && e.policy.mix[i] > 0) keys.push_back({"mix." + d.designs[i].id, 170});
             return keys;
         };
-        q.from = guns ? (own ? "Army Ordnance Office" : french ? "Ministry of Armament" : "Ministry of Supply") : "Air Ministry", q.title = guns ? "Guns for the front, or for the cities" : "Fighters or bombers";
+        q.from = guns ? (own ? "Army Ordnance Office" : N.arms) : own ? "Air Ministry" : N.air, q.title = guns ? "Guns for the front, or for the cities" : "Fighters or bombers";
         q.text = guns ? "The same factories make them. The army asks for field guns; the cities ask who will shoot at the bombers." : "The factories can be refitted to make more of one kind. For two months they then make fewer of both.";
         offer("As planned", {});
         offer(guns ? "Field guns" : "Fighters", models(guns ? std::initializer_list<Kind>{FieldGun, HeavyHowitzer} : std::initializer_list<Kind>{Fighter, Heavyfighter}), guns ? "kind.field_gun" : "kind.fighter");
         offer(guns ? "Anti-aircraft guns" : "Bombers", models(guns ? std::initializer_list<Kind>{FlakHeavy} : std::initializer_list<Kind>{Bomber, DiveBomber}), guns ? "kind.flak_heavy" : "kind.bomber");
     } else if (q.kind == Question::Hands) {
-        q.from = own ? "War Economy Staff" : "Ministry of Labour", q.title = "Workers for the arms factories";
+        q.from = own ? "War Economy Staff" : N.hands, q.title = "Workers for the arms factories";
         q.text = "Shops, offices and workshops still have people who could learn a trade in the arms factories within months.";
         offer("Move as many as now", {});
         offer("Move twice as many", {{"comb", 200}});
         offer("Leave them where they are", {{"comb", 25}});
     } else {
-        q.from = own ? "Army Ordnance Office" : french ? "Ministry of Armament" : "Ministry of Supply", q.title = "Shells or tanks";
+        q.from = own ? "Army Ordnance Office" : N.arms, q.title = "Shells or tanks";
         q.text = "Both take the same steel and the same factory space. What is moved now shows in three months, not before.";
         offer("As planned", {});
         offer("Shells", {{"steel.ammo", 150}, {"floor.ammo", 150}}, "ammo");

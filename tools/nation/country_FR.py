@@ -182,7 +182,8 @@ s('ammo', '1940-06', '1940-12', kt[8], 'kt', OURS, 'What would have been made: t
 c.history(h, 'What history made, a month. From June 1940 on it is what the last month before the campaign would have gone on to make: ours, for the shares, and no measure.')
 
 # ---- Names
-c.names('How the books of France are written. rate: francs for a Reichsmark of 40 cents, August 1939, by the weight of gold.', land='France', people='French men and women', books='France', money='francs', bank='The Bank of France', boats='Submarines', builders='Builders', rate=15.2)
+OFFICES = {'office.army': 'Ministry of War', 'office.arms': 'Ministry of Armament', 'office.fuel': 'Fuel office'}
+c.names('How the books of France are written. rate: francs for a Reichsmark of 40 cents, August 1939, by the weight of gold.', land='France', people='French men and women', books='France', money='francs', bank='The Bank of France', boats='Submarines', builders='Builders', rate=15.2, **OFFICES)
 
 # ---- The record
 c.record({'France', 'French', 'FR', 'France (Vichy)', ''})

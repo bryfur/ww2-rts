@@ -228,6 +228,7 @@ if __name__ == '__main__':
         + [('1940-10-10', 'callup.army', 12000, '', OURS, 'Six hundred thousand were sent home for the harvest and the works in the weeks before Greece; these books only stop calling more'), ('1941-01-10', 'callup.army', 45000, '', OURS, '')])
     c.events((([] if not early else []) + [(d, 'recall', v, 'thousand', OURS if 'IT_' not in n else 'IT_ILARI', n, '', '', w) for d, v, n, w in RECALL if early or d >= '1939-08-25'] + [r for r in OUT if early or r[0] >= '1939-09-01' or 'part_' in r[1] and '.south.' in r[1]] + [r for r in GONE if early or r[0] > start] + WARS + ALONE))
     c.history(hist(when[0]), 'What history made, a month.')
-    c.names('How the books of Italy are written. rate: lire for a Reichsmark on the first day; the lira falls with the dial `money`.', land='Italy', people='Italian men and women', books='Italy', money='lire', bank='The Bank of Italy', boats='Submarines', builders='Builders', rate=4.96 if early else 5.02)
+    c.names('How the books of Italy are written. rate: lire for a Reichsmark on the first day; the lira falls with the dial `money`.', land='Italy', people='Italian men and women', books='Italy', money='lire', bank='The Bank of Italy', boats='Submarines', builders='Builders', rate=4.96 if early else 5.02,
+        **{'office.army': 'Ministry of War', 'office.arms': 'General Commissariat for War Production', 'office.air': 'Ministry of the Air Force', 'office.labour': 'Ministry of Corporations', 'office.fuel': 'Fuel Office', 'office.rail': 'State Railways'})
     c.record({'Italy', 'Italian', 'IT', ''}, '1936-01' if early else '1939-09', '1939-08' if early else '9999')
     print(f'IT {start}: {c.borrowed} rows of start.tsv borrowed')

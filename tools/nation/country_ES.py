@@ -130,5 +130,6 @@ s('service.army', '1940-04', '1940-04', .3665, 'million', ROD, 'The peace establ
 c.history(h, 'What history made, a month.')
 c.record({'Spain', 'ES', ''}, '1939-09')
 c.names('How the books of Spain are written. rate: pesetas for a Reichsmark, 11 to the dollar.', land='Spain', people='Spanish men and women', books='Spain', money='pesetas', bank='The Bank of Spain', boats='Submarines', builders='Builders', rate=4.4,
+    **{'office.army': 'Ministry of the Army', 'office.arms': 'Ministry of Industry and Commerce', 'office.fuel': 'Campsa, the oil monopoly'},
     forced='prisoners of the civil war and of the courts after it', holder='The army and the prison service', labour='canals, roads, railways and fortifications')
 print(f'ES: {c.borrowed} rows of start.tsv borrowed')

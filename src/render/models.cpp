@@ -156,8 +156,7 @@ uint32_t Models::level(const Pack::Model& m, uint32_t l, float pixels, int32_t& 
 void Models::fetch(bool first) {
     const bool far = pack_.far();
     if (far && first) {
-        { std::unique_lock l(mutex_); wake_.wait(l, [&] { return stop_ || wanted_ || frames_ > kFirst; }); if (stop_) return; }
-        { std::lock_guard l(mutex_); map::later = !wanted_; }
+        map::later = map::soon = true;                                  // at once, while the line has nothing to do but wait for the war to be set up: all houses, trees and men hang on it. Then before the globe's fine pictures, the weather and any texture
         std::vector<std::vector<uint8_t>> raw;
         if (!readShapes(raw)) fprintf(stderr, "the shapes of the models are damaged: none are drawn\n");
         std::lock_guard l(mutex_);
@@ -170,10 +169,10 @@ void Models::fetch(bool first) {
         {
             std::unique_lock l(mutex_);
             // Few wait here unpacked: they are large.
-            wake_.wait(l, [&] { return stop_ || (shaped_ && near_.size() < 4 && !pieces_.next.empty()) || (come_.size() < 2 && !textures_.next.empty()); });
+            wake_.wait(l, [&] { return stop_ || (shaped_ && near_.size() < 4 && !pieces_.next.empty()) || ((shaped_ || !far) && come_.size() < 2 && !textures_.next.empty()); });
             if (stop_) return;
             if (shaped_ && near_.size() < 4 && !pieces_.next.empty()) piece = pieces_.take(), map::later = !pieces_.shown(size_t(piece));
-            else p.page = uint32_t(textures_.take()), map::later = !textures_.shown(p.page);
+            else p.page = uint32_t(textures_.take()), map::later = true, map::soon = textures_.shown(p.page);          // in plain colours a house is there all the same: the land goes first
         }
         if (piece >= 0) {
             const auto& c = pack_.chunks[n.chunk = size_t(piece)];

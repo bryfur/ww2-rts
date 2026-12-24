@@ -356,6 +356,16 @@ void earth() {
     const auto tile = [](double v, double from) { return uint32_t(std::floor((v - from) / 500)); };
     const auto* q = e.quads(tile(x + 5, map::kX0), tile(y, map::kY0));
     check(q && std::any_of(q->begin(), q->end(), [](uint16_t n) { return n > 0; }), "squares with holes are known");
+    {   // The sheets go wherever one looks, over America and the southern seas too: a place there once had a number below 0, wrote beside the sheets and ended the game.
+        Earth far;
+        far.init(512);
+        bool inside = true;
+        for (auto [ax, ay] : {std::pair{-6.7e6, 3.1e6}, {-7.9e6, -8.8e6}, {12.7e6, -12.7e6}, {-12.7e6, -12.7e6}, {45.4e6, 12.7e6}}) {
+            far.look(ax, ay), far.work(1e9);
+            for (auto& p : far.fresh()) inside &= p.x >= 0 && p.y >= 0 && p.x < 512 && p.y < 512;
+        }
+        check(inside && far.at(45.4e6, 12.7e6) == 0, "the sheets over America and Asia are filled within their bounds");
+    }
     {   // Twenty companies that have dug in, 170 holes each, within half a kilometre.
         Earth t;
         t.init(1024), t.look(x, y), t.work(1e9);

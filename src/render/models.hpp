@@ -44,6 +44,7 @@ public:
     ~Models() { shutdown(); }
 
     const Pack& pack() const { return pack_; }
+    bool awaited() const { return wanted_ && !shaped_; }      // the picture had models in it, and their shapes have not come yet: from a server
     bool settled() const { return missing_ == 0; }     // nothing in the last picture lacked its textures, or its shape
     int find(std::string_view name) const { return pack_.find(name); }
     // A movement (a place in pack().clips) at a moment: phase 0..1 of a round. Blends between the steps.

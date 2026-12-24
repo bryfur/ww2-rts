@@ -191,7 +191,7 @@ void past(uint8_t* c, int n, double x0, double y0, double r, int q, const uint8_
         if (v == Tree) {
             if (dropped[k] && normal(z + 1.3f * (woods[size_t(y / q) * m + x / q] - 0.75f) + (slope ? 0.6f : -0.6f)) * 255 < float(dropped[k])) v = slope ? hills[k] : flat[k];
         } else if (v == Crop) {
-            if (wild[k] && normal(z) * 255 < float(wild[k])) v = open[k];
+            if (wild[k] && normal(z) * 255 < float(wild[k])) v = open[k] != Tree || normal((0.5f * b + 0.3f * d + 0.2f * e - 0.5f) / 0.125f) * 255 < float(more[k]) ? open[k] : uint8_t(Shrub);
             if (v == Wetland && b * 0.6f + d * 0.4f > 0.55f) v = Grass;
         } else if (more[k] && normal(z) * 255 < float(more[k])) v = Tree;
         if (v == Shrub && d * 0.6f + e * 0.4f > 0.56f) v = Grass;               // never one of them alone

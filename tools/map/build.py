@@ -85,6 +85,7 @@ def sources(src, kind, step, box):
 
 
 SAME = ["XSCALE=1", "YSCALE=1"]
+COVER_ERROR = 0                          # cells: chart.py allows a twentieth, which makes the projection of cover ten times faster
 
 
 def warp(files, box, n, how, typ, nodata, overview="AUTO"):
@@ -93,7 +94,7 @@ def warp(files, box, n, how, typ, nodata, overview="AUTO"):
     # The projection exact, and the filter's width fixed: GDAL would choose both from each block's own window, and
     # neighbouring blocks would disagree along their edge.
     ds = gdal.Warp("", files, format="MEM", dstSRS=WKT, outputBounds=box, width=n, height=n, resampleAlg=how, outputType=typ,
-                   dstNodata=nodata, multithread=False, errorThreshold=0, warpOptions=SAME, overviewLevel=overview)
+                   dstNodata=nodata, multithread=False, errorThreshold=0 if typ == gdal.GDT_Float32 else COVER_ERROR, warpOptions=SAME, overviewLevel=overview)
     return ds.ReadAsArray()[::-1].copy()          # row 0 is the south edge
 
 

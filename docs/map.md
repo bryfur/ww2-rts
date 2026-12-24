@@ -9,6 +9,7 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 |---|---|---|---|
 | `world.globe` | The whole earth, 5 to 10 km fine: docs/globe.md | `globe.py` | Credits only (HILDA+), else public domain |
 | `south.map` | The land from 34 N to 22 N and from Morocco to the Gulf, on Europe's own plane: 64 m heights, 128 m cover. Same form as `europe.map`; what it has comes before that. Without it the land ends at 34 N | `fetch.py --window`, `build.py --window --beside`, `--edge`, `--join` | Credits: Copernicus GLO-90, ESA WorldCover |
+| `asia.map`, `asia.areas`, `asia.vec` | The second chart, India to Japan: "Asia" below | `chart.py`, `chart_vectors.py` | Credits only; `asia-odbl.vec` ODbL |
 | `europe.map` | Heights every 32 m and land cover every 16 m, with coarser copies up to the whole continent | `build.py` | Credits only |
 | `europe.vec` | 1939 borders and ownership, railways, coarse rivers, 65,801 places, country labels | `vectors.py` | Credits only |
 | `rail-odbl.lin`, `rail-bysa.lin` | The railways whose licence wants the data shared alike: 8,776 km and 497 km | `vectors.py` | ODbL; CC BY-SA |
@@ -206,6 +207,77 @@ Pictures of any hour: `out/ww2 --bare --hour N --shot ...`; `--fair` gives a cle
 
 The cover is that of 2021: the fields of the great pumps and the Cairo of today are in it. Lakes filled after 1939 (Nasser, Toshka, Tharthar and nine more) are taken out as a tile is read, by boxes: `data/world/newer_lakes.tsv`,
 `World::decode`; the ground there lies as flat as the lake did. After a change of that table `out/squares` again. For that of 1939 the first line is needed again.
+
+## Asia (24 December 2026)
+
+The second chart: India to Japan, 60 N to Java, whose land is made and can be looked at, but where nobody marches yet (charts, seams and squares: PLAN-world.md, steps d).
+
+    out/ww2 --chart asia --data DIR --shot FILE:LON:LAT:DISTANCE       # the chart alone: its land, borders, railways and names; no globe, no war. --owners 1938-07-01: of that day
+
+**The plane.** One root square of 8,192 km with the same corner, levels and tile numbers as Europe's; Lambert's equal-area projection centred on 22 N 112 E, with 640 km added to x so that 63 E and 142.8 E both lie in it (`charts` in
+`src/map/world.cpp`, `CHARTS` in `tools/map/chart.py`). Off by 4 % at Tokyo and Delhi, 7 % at Karachi. Not in it: New Guinea east of 142 E, Rabaul, the Marianas (Karachi and Port Moresby lie 8,320 km apart on this plane).
+
+| File | Holds | Made by |
+|---|---|---|
+| `asia.map` | Form of `europe.map`. Heights every 64 m and cover every 32 m in the blocks that a ring of `data/world/chart_asia.tsv` touches, 256 m and 128 m elsewhere. Where no finer tile is stored `World::coarser` finds the next one and `World::finer` draws it out: a smooth curve through the heights, the cover's edges moved about by noise, so that the two kinds of block meet without a step | `chart.py` |
+| `asia.areas` | Whose land each kilometre is, by the rows of `world.globe`'s list of areas: owners, cuts and occupied land stay those of `data/world`. Carries a checksum of that list; after `globe.py --again area` it must be made again, and the game says so | `chart_vectors.py --areas` |
+| `asia.vec`, `asia-odbl.vec` | Towns with their names of then and now; rivers and railways with a first and a last day. The second holds the 62 lines whose terms ask for sharing alike (ODbL) | `chart_vectors.py --lines` |
+
+Heights over 5,200 m are pressed together (Everest is 6,039 m high here), because the map's numbers end at 6,053 m.
+
+### Build it
+
+`A` is `~/ww2-data/asia`, `S` is `~/ww2-data/src`; every line in the container (`tools/dev/run nice -n 19 python3 ...`), four threads. The first folder holds only lists: the lists of tiles of both Copernicus sets, ESA's grid, OpenHistoricalMap's railways by strips.
+The sources themselves are never downloaded as files: each block reads what it needs from the cloud's files at the right overview, and keeps its own cut of them in `A/work/raw`. So a change to the rules of the past costs ten seconds a block and no net.
+
+    tools/map/chart_past.py asia history towns woods reservoirs --src S --work A/work --out A/hist       # what tells 1937 from today; an hour, most of it the reservoirs
+    tools/map/chart.py asia --work A/work --raw                                                          # the cuts, 40 minutes for the fine blocks
+    tools/map/chart.py asia --work A/work --hist A/hist [--fine] [--place W,S,E,N]                       # the blocks; may be stopped and taken up again
+    tools/map/chart.py asia --work A/work --out SET/asia.map --assemble
+    tools/map/chart_vectors.py asia --src S --chart-src A/src --globe SET/world.globe --out SET
+
+### How today becomes 1937
+
+- **Woods and fields** (`data/world/past_asia.tsv`, `past` in `kernels.cpp`): a share of wood, and in Manchuria, Siam, Burma and Indochina of ploughland, for each province; today's is brought to it patch by patch, first in the plains and at the edges of woods.
+  HILDA+, by which Europe goes back, is not used: in China it gives 1939 the woods of today (Fukien 82 %, Hunan 52 %), and Formosa it leaves out. The shares are ours after what the reconstructions of China's woods say; good for the look of a province, not for a single wood.
+- **Towns** as circles sized by their people (`data/world/towns.tsv`: 626 rows from the censuses of the time, from memory; else Wikidata; else a share of today's), denser than in Europe: 210 people to the hectare in a town of 100,000. Of the houses in the country about two thirds go unless a village of GeoNames stands there.
+- **Reservoirs** filled after 1937 are valleys again by the same rule as in Europe: Three Gorges, Sanmenxia, Danjiangkou, and those of the war itself (Supung 1943, Fengman 1942) as well.
+- **Coasts** (`data/world/shores_asia.tsv`): what was won from the sea since, drawn by hand to a kilometre or two: Tokyo, Osaka, Kiangsu, Shanghai, Tientsin, the mouth of the Yellow River, Saemangeum, Singapore; the lakes Hachirogata and Lop Nor; ponds of today that were salt marsh or mangrove.
+- **The Yellow River** has two beds (`data/world/rivers_dated.tsv`): past Tsinan to the sea, and from 9 June 1938 to 15 March 1947 by the Kialu, the Ying and the Kwo into the Hwai. On a day between them `World::turnRivers` shows the old bed as sand and the new one with its water, pools and marsh over the fields.
+  What it was, stands in `data/world/facts.tsv` (June 1938).
+- **Railways**: OpenHistoricalMap's dated lines (81,000 km, good in Japan, Korea and Manchuria), and 187 lines of `data/world/rail.tsv` followed on Natural Earth's railways where it has none. Those that are on neither (the Burma-Siam railway, Hainan, Pakan Baroe) are drawn softly from place to place, good to ten kilometres.
+- **Names**: `towns.tsv`, then `names.tsv`; Chinese towns in neither are spelled the Post Office's way by a rule (`post_office` in `chart_vectors.py`), Indonesian ones in Dutch spelling. The name of today goes along in the file for the pointer.
+
+### What comes next: the look of the ground
+
+Today every field in Asia is drawn as a European strip field, every wood as a European wood. What the shaders (`fields.glsl`, `terrain.frag`), `things.cpp` and the models need, most seen first. Look at them there: `--chart asia --shot F:LON:LAT:2000`.
+
+| | What | Where to look | How it can be told from the data |
+|---|---|---|---|
+| 1 | **Paddy in the plain**: plots of 0.05 to 0.2 ha behind dykes 30 cm high, in blocks between ditches; no hedges. By month: brown stubble; flooded, a mirror with rows of young plants (4 to 6 weeks); deep green; yellow at harvest | Yangtze delta 120.9 31.0, Canton 113.2 22.9, Tonkin 106.2 20.6, Bangkok 100.4 14.3, Irrawaddy 95.5 16.9, Saga 130.3 33.2, Central Luzon 120.8 15.5 | Crop, slope under 2 degrees, south of the line Hwai - Tsinling (33 N in China), all Japan, Korea and Formosa in valleys, monsoon Asia; not Manchuria, the North China plain, the Deccan, the Punjab |
+| 2 | **Terraces**: the same water in steps that follow the contour, 5 to 20 m wide, walls of earth or stone; from above lines like those of a map | Ifugao 121.1 16.9, Yünnan 102.8 23.1, Java 110.2 -7.4, Szechwan 105.5 30.4, Imphal's rim 94.1 25.6 | Crop on 4 to 25 degrees in the same lands. Lines of equal height in the shader: `fract(height / step)` with a step of 1 to 2 m |
+| 3 | **Dry fields of the north**: long narrow strips (0.1 to 0.3 ha), no dykes, loess yellow; wheat in winter and spring, millet, kaoliang (3 m high from July to September: cover for a company), cotton | Shihkiachwang 114.8 37.9, Süchow 117.2 34.2, Mukden 123.2 41.9 | Crop north of that line |
+| 4 | **Loess**: gullies cut 50 to 200 m deep into yellow terraces, no trees, cave houses in the walls | Yenan 109.5 36.6, Taiyuan 112.0 37.6 | Grass and crop, 34 to 40 N, 103 to 113 E, over 500 m; the gullies are lost at 64 m and want relief of the shader's own |
+| 5 | **Jungle**: a closed roof 30 to 45 m high, uneven, grey green, no single crowns from 3 km up; no ground seen; a man sees 10 to 20 m | Malaya 102.4 4.6, Kohima 94.1 25.7, Hukawng 96.6 26.5, Leyte 124.7 10.9 | Tree, south of 24 N and under 1,500 m, in Burma and Siam to 27 N |
+| 6 | **Bamboo and teak**: teak bare from January to April, bamboo in clumps along rivers and villages | Pegu Yoma 96.0 19.0, Tharrawaddy 95.9 17.8 | Tree between 95 and 101 E, 16 to 24 N, where the dry season is longer than five months |
+| 7 | **Palms and rubber**: coconut in lines on the shore, areca by the houses, rubber in straight rows 6 m apart (a third of Malaya's west) | Klang 101.4 3.1, Johore 103.5 1.8, Batangas 121.0 13.9, Colombo 79.9 7.0 | Tree within 3 km of the sea and under 30 m; rubber: Malaya's west and south under 100 m |
+| 8 | **Mangrove and nipa**: dark, in the tide's mud | Camau 104.9 8.8, the Irrawaddy's mouths 95.2 16.0, Sundarbans 89.2 21.9 | Tree or marsh within 2 km of the sea, under 3 m |
+| 9 | **Villages**: in China's north walled squares of mud brick with one gate; in the Yangtze delta along canals, white with black tiles; in Japan thatch and tiles between hedges; Burma, Siam and Malaya houses on posts under trees | the places above | `regions.tsv` for Asia with models of its own: Japan, Korea, North China, Yangtze, South China, Tonkin, Siam and Burma, Malaya and the Indies, Philippines (nipa and Spanish stone), India's north, Bengal, the south, Tibet and Mongolia (tents) |
+| 10 | **Towns**: walls with gates round every county town of China; Shanghai's Bund, Tokyo of wood (which is why it burned), Singapore's shop houses, Rangoon's pagoda | Sian 108.94 34.26, Nanking 118.79 32.05, Mukden 123.45 41.8 | `cores.tsv` for the hundred greatest; a wall as a landmark of its own |
+
+`asia.land` (building style, how fields lie, conifers, by squares of 2 km, as `europe.land`) and `asia.sky` (the weather of 1937 to 1945 from the same reanalysis) are to be made; both tools read Europe's plane from constants of their own today.
+
+### What comes next: for the squares
+
+| | What | From |
+|---|---|---|
+| Class **jungle** | Movement a third of that in wood, no lorries off a road, sight 100 m for a company, aircraft see nothing, malaria: more sick than wounded | Tree by the rule of row 5 |
+| Class **paddy** | Dry: as field. Flooded: as marsh for wheels and tracks, men on the dykes in single file | Crop by the rule of row 1; flooded by month and land: Japan and Korea June to August; Yangtze May to September; Canton and Tonkin March to October (two crops); Siam, Burma, Bengal June to November; Java November to April; Luzon June to November |
+| Class **terraces** | As hills, and no way straight up | row 2 |
+| **Monsoon by month** | Rain that stops war. Burma, Arakan, Assam: mid May to mid October (Cherrapunji 11 m a year, Imphal 1.5 m): roads of earth closed, aircraft half. Siam, Indochina, Luzon: June to October. Malaya's and Annam's east coast: November to January. South China and Yangtze: May to July (plum rain), typhoons July to October. Japan: mid June to mid July and September. North China and Manchuria: July and August, else dry; Manchuria's ground carries tanks from December to March. Java: November to April | 20th Century Reanalysis, months of 1937 to 1945 |
+| **The great flood** | From June 1938 a strip of 20 to 60 km from Chengchow to the Hwai that divides the armies until 1944: no lorries, boats only | `rivers_dated.tsv`; `World::turnRivers` |
+| **Rivers** | The Yangtze carries ships of 10,000 t to Hankow from May to October, gunboats to Ichang; the Irrawaddy steamers to Bhamo; the Brahmaputra all of Assam's goods. Bridges over the Yangtze: none before 1957 | |
+| **Railways' gauges** | 1,524 mm in the Soviet Union and Mongolia, 1,435 in China, Manchuria and Korea, 1,067 in Japan, Formosa, Java and the Philippines, 1,000 in Shansi, Indochina, Siam, Burma, Malaya and Assam, 1,676 in India: where two meet everything is loaded by hand | `asia.vec`, `rail.tsv` |
 
 ## Sources
 

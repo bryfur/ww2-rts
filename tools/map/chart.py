@@ -8,15 +8,19 @@
 build.py does the work; this names the plane, the sources and how fine each block is. A block is 128 km. Where a ring of data/world/chart_asia.tsv touches it, it is made with
 heights every 64 m and cover every 32 m (Copernicus GLO-30 and ESA WorldCover, each read at half its fineness), elsewhere with 256 m and 128 m (GLO-90 at half, WorldCover at an eighth).
 What a block took from them is kept in W/raw (8 GB in all) and can go when the map is done. A finished block is kept, so the work may be stopped and taken up at any time; 4 blocks at once take 4 threads and 5 GB.
-H holds what chart_past.py makes: towns39.tsv, villages.npy, res/, corrections.geojson, history/."""
+H holds what chart_past.py makes: towns39.tsv, villages.npy, past.tif, res/, history/. The shores of then: data/world/shores_NAME.tsv."""
 import argparse, ctypes, json, math, os, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 import numpy as np, zstandard
 import build as B
 from osgeo import gdal
 from pyproj import CRS, Transformer
+from rasterio.features import rasterize
+from rasterio.transform import from_origin
+from scipy import ndimage as nd
 from shapely import contains_xy
-from shapely.geometry import Polygon
+from shapely.geometry import Polygon, box as shape_box
+from shapely.ops import transform
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # The same rows as `charts` in src/map/world.cpp: latitude and longitude of the middle, and metres added to x so that all of it lies in the square.
@@ -30,7 +34,8 @@ for k, v in {"GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR", "GDAL_HTTP_USERAGENT":
 
 def use(name):
     """Point build.py at this chart's plane."""
-    c = CHARTS[name]
+    global NAME
+    c, NAME = CHARTS[name], name
     B.PROJ = CRS.from_proj4(f"+proj=laea +lat_0={c['lat']} +lon_0={c['lon']} +x_0={c['east']} +datum=WGS84 +units=m +no_defs")
     B.WKT = B.PROJ.to_wkt()
     B.THEN, B.CLEARED, B.BACK_GRASS, B.BACK_WOODS = c["then"], ([0, 1], [35, 35]), 0.45, 0.05
@@ -122,6 +127,76 @@ def bare_ground(h, tree, built):
     return LAST
 
 
+SHORES = {}
+
+
+def shores(name, kinds):
+    """Rings of data/world/shores_NAME.tsv in the chart's metres."""
+    if name not in SHORES:
+        fwd = Transformer.from_crs(4326, B.PROJ, always_xy=True)
+        rows = [l.rstrip("\n").split("\t") for l in open(f"{HERE}/../../data/world/shores_{name}.tsv", encoding="utf-8") if l[0] != "#" and l.strip()]
+        SHORES[name] = [(r[2], transform(fwd.transform, Polygon([tuple(map(float, p.split())) for p in r[1].split(";")]).segmentize(0.05))) for r in rows[1:]]
+    return [q for q in SHORES[name] if q[0] in kinds]
+
+
+def burnt(rings, box, n):
+    """Those rings as a mask over n x n cells, their edges a little uneven; None where none comes near."""
+    here = [g for _, g in rings if g.intersects(shape_box(*box))]
+    if not here:
+        return None
+    r = (box[2] - box[0]) / n
+    m = rasterize([(g, 1) for g in here], (n, n), transform=from_origin(box[0], box[3], r, r), dtype="uint8")[::-1] > 0
+    if not m.any():
+        return None
+    # Read a little to one side, up to a kilometre in long waves: no shore runs straight from corner to corner.
+    k = 8 if n % 8 == 0 else 1                                   # the waves on an eighth of the cells
+    x, y = np.meshgrid(box[0] + (np.arange(n // k) + 0.5) * r * k, box[1] + (np.arange(n // k) + 0.5) * r * k)
+    off = lambda s: nd.zoom(((B.smooth(x, y, 5200, s) - 0.5) * 2200 + (B.smooth(x, y, 1500, s + 1) - 0.5) * 900 + (B.smooth(x, y, 420, s + 2) - 0.5) * 300) / r, k, order=1, mode="nearest", grid_mode=True)
+    i, j = np.clip(np.arange(n)[None] + off(95), 0, n - 1).astype(int), np.clip(np.arange(n)[:, None] + off(98), 0, n - 1).astype(int)
+    return m[j, i]
+
+
+def flood(src, box, n):
+    """In place of build.flood_1939: land that was still sea."""
+    return burnt(shores(NAME, ("sea",)), box, n)
+
+
+def ponds(c, box):
+    """What stood where fish ponds and salt pans of today lie; and lakes that are gone."""
+    n = c.shape[0]
+    r = (box[2] - box[0]) / n
+    m = burnt(shores(NAME, ("lake",)), box, n)
+    if m is not None:
+        c[m] = B.WATER
+    for kind, cover in (("marsh", B.WETLAND), ("field", B.CROP), ("wood", B.TREE)):
+        m = burnt(shores(NAME, (kind,)), box, n)
+        if m is None:
+            continue
+        # Water that is wider than 1.2 km somewhere, or joined by more than a ditch to such water, is the sea, a lake or a river's mouth; long and narrow water is a river.
+        wet = c == B.WATER
+        k = max(1, int(600 / r))
+        far = nd.distance_transform_edt(wet)
+        lab, many = nd.label(far > 1.5)
+        most = nd.maximum(far, lab, np.arange(many + 1)) if many else np.zeros(1)
+        size = np.bincount(lab.ravel(), minlength=many + 1)
+        great = (most > k) & (size > 0)
+        great[0] = False
+        long = size > 14 * np.maximum(most, 1) ** 2 * 3          # a river: much more water than its width would make as a pond
+        stays = nd.binary_dilation((great | (long & (size * r * r > 1.5e6)))[lab], iterations=2) & wet
+        salt = m & ~stays & (wet | (c == B.BARE) | (c == B.WETLAND) if kind != "field" else wet)
+        c[salt] = cover
+        if kind == "marsh":                                      # new fields by the shore were salt meadow, in patches
+            x, y = np.meshgrid(box[0] + (np.arange(n) + 0.5) * r, box[1] + (np.arange(n) + 0.5) * r)
+            c[m & (c == B.CROP) & (B.smooth(x, y, 3300, 91) * 0.6 + B.smooth(x, y, 700, 92) * 0.4 > 0.52)] = B.GRASS
+    return c
+
+
+def town_radius(people, *_):
+    """How far a town of so many people reached in Asia: people lived closer together than in Europe, 210 to the hectare in a walled town of 100,000, 280 in the greatest. Our estimate."""
+    d = np.clip(60 + 75 * np.log10(np.maximum(people, 1000) / 1000), 60, 280)
+    return np.maximum(300.0, np.sqrt(people / d * 1e4 / np.pi) * 1.08)
+
+
 def history(a, c, box, tally):
     """The towns as build.py does it; then the shares of wood and field of chart_past.py's past.tif."""
     B.kernels().scattered(ctypes.c_float(0.32), 14)
@@ -140,10 +215,10 @@ def history(a, c, box, tally):
     p = B.kernels().past
     p.argtypes = [ctypes.c_void_p, ctypes.c_int] + [ctypes.c_double] * 3 + [ctypes.c_int] + [ctypes.c_void_p] * 7
     p(B.ptr(c), n, box[0], box[1], r, B.HIST, *(B.ptr(np.ascontiguousarray(g)) for g in bands + [steep]))
-    return c
+    return ponds(c, box)
 
 
-B.sources, B.warp, B.bare_ground, B.history = sources, warp, bare_ground, history
+B.sources, B.warp, B.bare_ground, B.history, B.flood_1939, B.town_radius, B.COVER_ERROR = sources, warp, bare_ground, history, flood, town_radius, 0.05
 
 
 def rings(name):

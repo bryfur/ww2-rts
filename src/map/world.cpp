@@ -127,6 +127,7 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     return true;
 }
 
+namespace { std::vector<std::unordered_map<std::string, std::string>> rowsOf(const std::string& path); }
 // A further chart: asia.map, and beside it asia.areas (whose land each kilometre is, by the rows of world.globe's table, so that data/world/owners.tsv, cuts.tsv and occupied.tsv
 // say it for the globe and the chart at once) and asia.vec (towns and dated lines). Both are made by tools/map/chart_vectors.py, where their forms stand. Without them there is
 // bare land. What Europe's chart has in tables of its own (forts, works, harbours, regions) is not read.
@@ -190,20 +191,37 @@ bool World::openChart(const std::string& vectors, std::string& error) {
             const auto k = r.get<uint32_t>();
             if (r.p + size_t(k) * 8 > r.end) break;
             pts.resize(size_t(k) * 2), std::memcpy(pts.data(), r.p, size_t(k) * 8), r.p += size_t(k) * 8;
-            if (linesOf < from || linesOf >= to) continue;
+            const bool runs = linesOf >= from && linesOf < to;
+            if (kind == River && (from > INT32_MIN || to < INT32_MAX) && (runs == (from > INT32_MIN))) {        // a bed that is dry on this day, or a new one: the cover knows the water of today only
+                Course c;
+                c.dry = !runs, c.width = float(gauge);
+                for (size_t i = 0; i + 1 < pts.size(); i += 2) {
+                    const double x = pts[i] / 10.0, y = pts[i + 1] / 10.0;
+                    c.xy.push_back(x), c.xy.push_back(y), c.x0 = std::min(c.x0, x), c.x1 = std::max(c.x1, x), c.y0 = std::min(c.y0, y), c.y1 = std::max(c.y1, y);
+                }
+                courses_.push_back(std::move(c));
+            }
+            if (!runs) continue;
             if (kind == Rail) {
                 Line l;
                 l.kind = Rail, l.width = rank ? 1.0f : 1.4f, l.flags = rank ? kNarrow : 0, l.id = uint32_t(rails_.size());
                 for (int32_t v : pts) l.xy.push_back(v / 10.0);
                 rails_.push_back(std::move(l));
             }
-            (void)gauge, addLine(kind, rank, pts, 0, 0);
+            addLine(kind, rank, pts, 0, 0);
         }
         if (!r.ok()) return error = path + " is cut short", false;
         add(b.data(), b.size());
     }
     std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) { const int ra = a.capital ? -1 : a.rank, rb = b.capital ? -1 : b.rank; return ra != rb ? ra < rb : a.people > b.people; });
     openDepth(name + ".depth"), openBases("data/world/airfields.tsv");
+    std::erase_if(bases, [&](const Base& b) { const size_t i = b.note.rfind("rom 19"); return i != std::string::npos && calendar::dayOf(std::atoi(b.note.c_str() + i + 4), 1, 1) > linesOf; });       // laid out in the war itself
+    for (auto& r : rowsOf("data/world/ports.tsv")) {
+        Base b;
+        b.port = true, b.name = r["base"], b.size = std::clamp(std::atoi(r["size"].c_str()), 1, 5);
+        if (const uint16_t q = globe ? globe->realm(r["land"]) : uint16_t(0)) b.nation = globe->realms[q].name[era];
+        project(std::strtod(r["lon"].c_str(), nullptr), std::strtod(r["lat"].c_str(), nullptr), b.x, b.y), bases.push_back(std::move(b));
+    }
     std::erase_if(bases, [](const Base& b) { return b.x < kX0 || b.y < kY0 || b.x > kX0 + kRoot || b.y > kY0 + kRoot; });
     return true;
 }
@@ -940,6 +958,7 @@ void World::decode(const Entry* e, Leaf& o) const {
     else std::fill(raw.begin(), raw.end(), uint8_t(0));
     o.pair.assign(raw.begin(), raw.begin() + ptrdiff_t(cells));
     o.frac.assign(raw.begin() + ptrdiff_t(cells), raw.end());
+    if (bytes && !courses_.empty()) turnRivers(e, o);
     if (!bytes || e < south_ || e >= south_ + southCount_) return;
     const int level = int(e->key >> 48), n = o.n, N = n + 2;
     const double side = tileSize(level), x0 = kX0 + double(e->key & 0xffffff) * side, y0 = kY0 + double(e->key >> 24 & 0xffffff) * side, cell = side / n;
@@ -954,6 +973,43 @@ void World::decode(const Entry* e, Leaf& o) const {
             if (lon < f.w || lon > f.e || lat < f.s || lat > f.n) continue;
             const int a = (p & 15) == Water ? int(Bare) : p & 15, b = (p >> 4) == Water ? int(Bare) : p >> 4;
             p = uint8_t(a | b << 4);
+        }
+    }
+}
+
+// Rivers that ran elsewhere on this day. Along a dry bed what is water today is sand; a new one brings its water, and marsh and pools for some kilometres on both sides, as the Yellow
+// River's did from 1938 to 1947 over the fields of Honan and Anhwei.
+void World::turnRivers(const Entry* e, Leaf& o) const {
+    const int level = int(e->key >> 48), n = o.n, N = n + 2;
+    const double side = tileSize(level), X = kX0 + double(e->key & 0xffffff) * side, Y = kY0 + double(e->key >> 24 & 0xffffff) * side, cell = side / n;
+    constexpr double kBeside = 3500, kFlood = 11000;
+    for (auto& c : courses_) {
+        const double reach = c.dry ? kBeside : kFlood;
+        if (c.x1 + reach < X - cell || c.y1 + reach < Y - cell || c.x0 - reach > X + side + cell || c.y0 - reach > Y + side + cell) continue;
+        std::vector<float> far(size_t(N) * size_t(N), float(reach));                  // metres to the line
+        for (size_t k = 0; k + 3 < c.xy.size(); k += 2) {
+            const double ax = c.xy[k], ay = c.xy[k + 1], dx = c.xy[k + 2] - ax, dy = c.xy[k + 3] - ay, l = std::max(1.0, dx * dx + dy * dy);
+            const int i0 = std::max(0, int((std::min(ax, ax + dx) - reach - X) / cell)), i1 = std::min(N - 1, int((std::max(ax, ax + dx) + reach - X) / cell) + 1);
+            const int j0 = std::max(0, int((std::min(ay, ay + dy) - reach - Y) / cell)), j1 = std::min(N - 1, int((std::max(ay, ay + dy) + reach - Y) / cell) + 1);
+            for (int j = j0; j <= j1; ++j) for (int i = i0; i <= i1; ++i) {
+                const double px = X + (i - 0.5) * cell - ax, py = Y + (j - 0.5) * cell - ay, t = std::clamp((px * dx + py * dy) / l, 0.0, 1.0);
+                float& f = far[size_t(j) * size_t(N) + size_t(i)];
+                f = std::min(f, float(std::hypot(px - t * dx, py - t * dy)));
+            }
+        }
+        for (int j = 0; j < N; ++j) for (int i = 0; i < N; ++i) {
+            const size_t at = size_t(j) * size_t(N) + size_t(i);
+            const float f = far[at];
+            if (f >= reach) continue;
+            uint8_t& p = o.pair[at];
+            if (c.dry) {
+                if ((p & 15) == Water || p >> 4 == Water) p = uint8_t(((p & 15) == Water ? int(Bare) : p & 15) | ((p >> 4) == Water ? int(Bare) : p >> 4) << 4);
+                continue;
+            }
+            const double px = (X + (i - 0.5) * cell - kX0) / 1000, py = (Y + (j - 0.5) * cell - kY0) / 1000;               // kilometres
+            const float a = noise(px / 6.1, py / 6.1, 71), b = noise(px / 1.7, py / 1.7, 72), d = noise(px / 0.45, py / 0.45, 73), wet = 0.5f * a + 0.33f * b + 0.17f * d - 0.9f * f / float(kFlood);
+            if (f + 260 * b + 110 * d < c.width / 2 || wet > 0.18f) p = 0, o.frac[at] = 0;
+            else if (wet > -0.22f && (p & 15) != Built) p = Wetland | Wetland << 4, o.frac[at] = 0;
         }
     }
 }

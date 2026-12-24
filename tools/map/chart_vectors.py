@@ -10,6 +10,7 @@ asia.areas   "WW2AREA2", u64 checksum of the globe's list of areas (FNV-1a over 
              u32 n, n x {u16 area, u16 the other, u32 points, points x {i32 x, y in decimetres}}: the lines between areas
 asia.vec     "WW2VEC2", u32 n, n x {f32 x, y, u32 people about 1937, u8 rank, u8 bits (1 capital, 2 port), u16 area, str name of 1936, str name of today where another};
              u32 n, n x {u8 kind (1 river, 2 railway), u8 rank (railway: 1 narrow), u16 gauge in mm, i32 first day, i32 the day after the last (days since 1 January 1936), str name, u32 points, points x {i32 x, y}}
+asia.depth   how deep the sea is, with --depth
 asia-odbl.vec, asia-bysa.vec   the same with no towns: railways whose terms ask for sharing alike"""
 import argparse, collections, datetime, io, json, math, os, re, struct
 import fiona, numpy as np, zstandard
@@ -378,9 +379,31 @@ def rails(a, fwd):
     return out
 
 
+def depth(a, etopo, shores):
+    """asia.depth, form and scale of depth.py, from ETOPO 2022 (NOAA, public domain) at 60 arc-seconds; sea is what hangs together with the great water by globe.py's shores."""
+    from osgeo import gdal
+    z, shore = gdal.Open(f'NETCDF:"{etopo}":z').ReadAsArray()[::-1], np.load(shores, mmap_mode="r")
+    back = Transformer.from_crs(B.PROJ, 4326, always_xy=True)
+    v, sea = np.zeros((SIDE, SIDE), np.uint8), np.zeros((SIDE, SIDE), bool)
+    for j in range(0, SIDE, 128):
+        lon, lat = back.transform(*np.meshgrid(B.X0 + (np.arange(SIDE) + 0.5) * 1000, B.Y0 + (np.arange(j, j + 128) + 0.5) * 1000))
+        at = np.clip(((lat + 90) * 60).astype(int), 0, 10799), ((lon + 180) * 60).astype(int) % 21600
+        sea[j:j + 128] = shore[at] < 0.3
+        v[j:j + 128] = np.clip(np.rint(np.sqrt(np.maximum(-z[at], 1.0) * 16.0)), 1, 255)
+    lab, _ = nd.label(sea, np.ones((3, 3), int))
+    size = np.bincount(lab.ravel())
+    size[0] = 0
+    v[size[lab] < 50000] = 0
+    c = zstandard.compress(v.tobytes(), 19)
+    f = f"{a.out}/{a.chart}.depth"
+    open(f, "wb").write(struct.pack("<8sII", b"WW2DEEP1", SIDE, len(c)) + c)
+    print(f, len(c), "bytes,", int((v > 0).sum()), "km2 of sea")
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("chart", choices=chart.CHARTS)
+    p.add_argument("--depth", nargs=2, metavar=("ETOPO60.nc", "STEPS/land.npy"), help="only the depth of the sea")
     for n in ("src", "chart-src", "globe", "out"):
         p.add_argument("--" + n, required=True)
     p.add_argument("--areas", action="store_true")
@@ -389,6 +412,8 @@ def main():
     a = p.parse_args()
     chart.use(a.chart)
     fwd = Transformer.from_crs(4326, B.PROJ, always_xy=True)
+    if a.depth:
+        return depth(a, *a.depth)
     if a.areas or not a.lines:
         areas(a, fwd)
     if a.lines or not a.areas:

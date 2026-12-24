@@ -5,8 +5,7 @@ SRC as fetch.py leaves it (history/, vectors/); W/../src: tileList30.txt, tileLi
   history     history/: a link to the built-up ground of 1975. (HILDA+, by which Europe's map goes back to 1939, was looked at and left: in China it has the woods of today, and Formosa it does not know)
   towns       towns39.tsv, villages.npy: how many people lived where; data/world/towns.tsv first, then Wikidata's figures of 1925 to 1950, else the usual share of today's
   reservoirs  res/: lakes that dams made after 1937, turned back into valleys (reservoirs.py)
-  woods       past.tif: where today's woods and fields were not yet, or were, by the shares of data/world/past_asia.tsv
-  shores      corrections.geojson: land that was still sea, from data/world/shores_asia.tsv"""
+  woods       past.tif: where today's woods and fields were not yet, or were, by the shares of data/world/past_asia.tsv"""
 import argparse, collections, json, math, os, re, statistics, subprocess, sys, time, urllib.parse, urllib.request, zipfile
 from concurrent.futures import ProcessPoolExecutor
 import numpy as np
@@ -245,9 +244,9 @@ def woods(a, box):
         now = {k: float(count[..., k][m].sum()) / n for k in (B.TREE, B.CROP, B.GRASS, B.SHRUB, B.WETLAND, B.BUILT)}
         wood, till = float(r[1] or 100 * now[B.TREE]) / 100, float(r[2] or 100 * now[B.CROP]) / 100
         wild = max(0, 1 - till / max(now[B.CROP], 1e-6))
-        grown = now[B.TREE] + (wild * now[B.CROP] if r[5] == "wood" else 0)
-        less = min(0.97, max(0, grown - wood) / max(now[B.TREE], 1e-6))
-        more = min(0.95, max(0, wood - grown) / max(now[B.GRASS] + now[B.SHRUB], 1e-6))
+        less = min(0.97, max(0, 1 - wood / max(now[B.TREE], 1e-6)))
+        # Where jungle stood on fields of today, `more` is the share of all open land, those fields with it, that was wood; the rest of it was scrub.
+        more = min(0.95, max(0, wood - now[B.TREE]) / max(now[B.GRASS] + now[B.SHRUB] + (wild * now[B.CROP] if r[5] == "wood" else 0), 1e-6))
         print(f"{r[-1].split(':')[0][:28]:28} wood {100 * now[B.TREE]:5.1f} -> {100 * wood:5.1f}, field {100 * now[B.CROP]:5.1f} -> {100 * till:5.1f}, built {100 * now[B.BUILT]:4.1f} | goes: of the wood {less:.2f}, of the fields {wild:.2f}; of the open land wood {more:.2f}")
         for k, v in enumerate((less, wild, more)):
             out[k][m] = v
@@ -268,20 +267,10 @@ def woods(a, box):
     d = None
 
 
-def shores(a, box):
-    rows = [l.rstrip("\n").split("\t") for l in open(HERE + f"data/world/shores_{a.chart}.tsv", encoding="utf-8") if l[0] != "#" and l.strip()]
-    out = []
-    for r in rows[1:]:
-        ring = [[float(v) for v in p.split()] for p in r[1].split(";")]
-        out.append({"type": "Feature", "properties": {"name": r[0]}, "geometry": {"type": "Polygon", "coordinates": [ring + ring[:1]]}})
-    json.dump({"type": "FeatureCollection", "features": out}, open(a.out + "/corrections.geojson", "w"))
-    print(len(out), "stretches of shore put back")
-
-
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("chart", choices=chart.CHARTS)
-    p.add_argument("steps", nargs="+", choices=["history", "towns", "reservoirs", "woods", "shores"])
+    p.add_argument("steps", nargs="+", choices=["history", "towns", "reservoirs", "woods"])
     for n in ("src", "work", "out"):
         p.add_argument("--" + n, required=True)
     p.add_argument("--jobs", type=int, default=4)
@@ -290,7 +279,7 @@ def main():
     chart.FOLDER = a.work + "/../src"
     os.makedirs(a.out, exist_ok=True)
     for s in a.steps:
-        {"history": history, "towns": towns, "reservoirs": lakes, "woods": woods, "shores": shores}[s](a, BOX[a.chart])
+        {"history": history, "towns": towns, "reservoirs": lakes, "woods": woods}[s](a, BOX[a.chart])
 
 
 if __name__ == "__main__":

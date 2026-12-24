@@ -331,6 +331,9 @@ private:
     const Entry* find(int level, int64_t x, int64_t y) const;
     const Entry* coarser(int level, int64_t x, int64_t y) const;
     void finer(const Entry* e, int level, int64_t x, int64_t y, Leaf& out) const;
+    struct Course { std::vector<double> xy; bool dry = false; float width = 0; double x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; };         // of a river that ran elsewhere on the day of `linesOf`
+    std::vector<Course> courses_;
+    void turnRivers(const Entry* e, Leaf& o) const;
     bool mixed_ = false;                                        // the terrain is finer in some blocks than in others: a further chart's
     const Entry* above(int64_t x, int64_t y) const;             // a finest tile that is stored one level coarser only: that one
     void decode(const Entry* e, Leaf& out) const;

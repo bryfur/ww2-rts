@@ -92,3 +92,315 @@ airfield	Gabès	Tunisia	10.103	33.877	2		geonames: Gabes Old Military Airport (t
 airfield	Medenine	Tunisia	10.480	33.350	1		memory	low
 airfield	Khormaksar	Aden	45.030	12.830	3		memory	low
 airfield	Sheikh Othman	Aden	44.980	12.870	2		memory	low
+# ---- Asia's chart
+# In Asia fields of the war itself stand here too, with their year in the note (`From 1942`): laid out by hand from memory of the campaign histories, to three kilometres or so.
+airfield	Kasumigaura	Japan	140.300	36.030	5	The navy's flying school	memory	low
+airfield	Yokosuka	Japan	139.650	35.300	4	Test centre of the navy	memory	low
+airfield	Tachikawa	Japan	139.400	35.710	5	Army arsenal	memory	low
+airfield	Tokorozawa	Japan	139.470	35.800	3		memory	low
+airfield	Haneda	Japan	139.780	35.550	3	Tokyo's civil airport	memory	low
+airfield	Kisarazu	Japan	139.910	35.400	5	Bombers of the navy, from 1936	memory	low
+airfield	Tateyama	Japan	139.830	34.990	3		memory	low
+airfield	Atsugi	Japan	139.450	35.450	4	From 1942	memory	low
+airfield	Hamamatsu	Japan	137.700	34.750	4	Bomber school	memory	low
+airfield	Kagamigahara	Japan	136.870	35.390	5	Army, Kawasaki works	memory	low
+airfield	Suzuka	Japan	136.560	34.860	3		memory	low
+airfield	Yokaichi	Japan	136.180	35.100	3		memory	low
+airfield	Itami	Japan	135.440	34.780	3	Osaka, from 1939	memory	low
+airfield	Miho	Japan	133.240	35.490	3	From 1943	memory	low
+airfield	Iwakuni	Japan	132.240	34.140	4	From 1939	memory	low
+airfield	Kure (Hiro)	Japan	132.620	34.220	3	Flying boats	memory	low
+airfield	Oita	Japan	131.620	33.250	4	From 1938	memory	low
+airfield	Usa	Japan	131.330	33.550	4	From 1939	memory	low
+airfield	Tachiarai	Japan	130.620	33.410	5	Army	memory	low
+airfield	Itazuke	Japan	130.450	33.580	3	From 1944	memory	low
+airfield	Omura	Japan	129.930	32.930	5	From here Shanghai and Nanking were bombed across the sea in August 1937	memory	low
+airfield	Kanoya	Japan	130.840	31.370	5	Bombers of the navy, from 1936	memory	low
+airfield	Kagoshima	Japan	130.560	31.550	3		memory	low
+airfield	Miyazaki	Japan	131.450	31.880	3	From 1943	memory	low
+airfield	Chiran	Japan	130.440	31.370	2	From 1942	memory	low
+airfield	Naha (Oroku)	Japan	127.650	26.200	3		memory	low
+airfield	Kadena	Japan	127.770	26.360	2	From 1944	memory	low
+airfield	Yontan	Japan	127.740	26.400	2	From 1944	memory	low
+airfield	Misawa	Japan	141.370	40.700	4	From 1942	memory	low
+airfield	Matsushima	Japan	141.220	38.400	3	From 1942	memory	low
+airfield	Chitose	Japan	141.670	42.790	4	From 1939	memory	low
+airfield	Obihiro	Japan	143.160	42.890	3	From 1935	memory	low
+airfield	Hachinohe	Japan	141.470	40.550	3		memory	low
+airfield	Mito	Japan	140.550	36.400	3		memory	low
+airfield	Iwo Jima (Chidori)	Japan	141.320	24.780	2		memory	low
+airfield	Heijo	Korea	125.780	39.040	4	Army bombers	memory	low
+airfield	Keijo (Yoido)	Korea	126.930	37.530	3		memory	low
+airfield	Kimpo	Korea	126.800	37.560	3	From 1942	memory	low
+airfield	Taikyu	Korea	128.650	35.890	3		memory	low
+airfield	Fusan	Korea	129.120	35.180	2		memory	low
+airfield	Kanko (Renpo)	Korea	127.540	39.790	3		memory	low
+airfield	Kainei	Korea	129.720	42.420	3		memory	low
+airfield	Saishu (Moselpo)	Korea	126.270	33.210	3	From here Nanking was bombed in 1937	memory	low
+airfield	Gunzan	Korea	126.620	35.900	3	From 1938	memory	low
+airfield	Taihoku (Matsuyama)	Formosa	121.550	25.070	4		memory	low
+airfield	Shinchiku	Formosa	120.940	24.820	4		memory	low
+airfield	Taichu	Formosa	120.620	24.260	3		memory	low
+airfield	Kagi	Formosa	120.400	23.460	4		memory	low
+airfield	Tainan	Formosa	120.210	22.950	5	Zeros from here reached Manila on 8 December 1941	memory	low
+airfield	Takao	Formosa	120.270	22.790	5		memory	low
+airfield	Heito	Formosa	120.470	22.670	5	Army	memory	low
+airfield	Koshun	Formosa	120.730	22.040	3		memory	low
+airfield	Karenko	Formosa	121.610	24.020	2		memory	low
+airfield	Mukden (Peiling)	Manchukuo	123.440	41.860	5		memory	low
+airfield	Hsinking	Manchukuo	125.320	43.900	5		memory	low
+airfield	Harbin	Manchukuo	126.600	45.730	5		memory	low
+airfield	Tsitsihar	Manchukuo	123.920	47.240	5		memory	low
+airfield	Hailar	Manchukuo	119.820	49.210	4	Base for Nomonhan in 1939	memory	low
+airfield	Mutankiang	Manchukuo	129.570	44.520	5		memory	low
+airfield	Kiamusze	Manchukuo	130.450	46.800	4		memory	low
+airfield	Tungning	Manchukuo	131.100	44.100	3		memory	low
+airfield	Peian	Manchukuo	126.450	48.200	4		memory	low
+airfield	Sunwu	Manchukuo	127.300	49.420	4		memory	low
+airfield	Paicheng	Manchukuo	122.800	45.600	4		memory	low
+airfield	Anshan	Manchukuo	122.970	41.100	4		memory	low
+airfield	Dairen	Manchukuo	121.540	38.970	3		memory	low
+airfield	Chinchow	Manchukuo	121.060	41.100	3		memory	low
+airfield	Kungchuling	Manchukuo	124.800	43.500	4	Flying school of the Kwantung Army	memory	low
+airfield	Tamsag (Nomonhan)	Manchukuo	118.000	47.900	2	1939	memory	low
+airfield	Peiping (Nanyuan)	China	116.390	39.790	4		memory	low
+airfield	Tientsin	China	117.350	39.120	3		memory	low
+airfield	Paoting	China	115.480	38.900	2		memory	low
+airfield	Shihkiachwang	China	114.450	38.050	2		memory	low
+airfield	Tatung	China	113.380	40.050	2		memory	low
+airfield	Yangku	China	112.630	37.750	4		memory	low
+airfield	Kweisui	China	111.740	40.820	2		memory	low
+airfield	Paotow	China	110.000	40.560	2		memory	low
+airfield	Tsinan	China	116.990	36.600	2		memory	low
+airfield	Tsingtao	China	120.370	36.230	3		memory	low
+airfield	Süchow	China	117.250	34.230	3		memory	low
+airfield	Kaifeng	China	114.380	34.750	2		memory	low
+airfield	Anyang	China	114.340	36.130	2		memory	low
+airfield	Sinyang	China	114.080	32.130	2		memory	low
+airfield	Loyang	China	112.390	34.740	4	China's flying school	memory	low
+airfield	Sian	China	109.120	34.380	4		memory	low
+airfield	Nancheng	China	107.010	33.060	4	Bombers of the 14th Air Force	memory	low
+airfield	Lanchow	China	103.600	36.120	4	Soviet airmen and aircraft from 1937	memory	low
+airfield	Hami	China	93.610	42.840	2		memory	low
+airfield	Tihwa	China	87.470	43.910	2		memory	low
+airfield	Shanghai (Lunghwa)	China	121.450	31.170	4		memory	low
+airfield	Shanghai (Hungjao)	China	121.340	31.200	4		memory	low
+airfield	Shanghai (Kiangwan)	China	121.500	31.320	3	From 1939	memory	low
+airfield	Nanking (Taikiaochang)	China	118.880	31.970	5		memory	low
+airfield	Nanking (Mingkukung)	China	118.810	32.040	3		memory	low
+airfield	Kwangteh	China	119.420	30.880	3		memory	low
+airfield	Hangchow (Chienchiao)	China	120.240	30.340	4	China's central flying school	memory	low
+airfield	Hankow (Wangkiatun)	China	114.240	30.600	5	Bombers against Chungking from 1938	memory	low
+airfield	Wuchang	China	114.320	30.510	3		memory	low
+airfield	Hsiaokan	China	113.930	30.930	3		memory	low
+airfield	Nanchang	China	115.920	28.640	5	China's greatest air base in 1937	memory	low
+airfield	Kiukiang	China	115.980	29.700	2		memory	low
+airfield	Anking	China	117.050	30.580	3		memory	low
+airfield	Wuhu	China	118.410	31.390	2		memory	low
+airfield	Chühsien	China	118.900	28.970	4	Where Doolittle's men were to land in April 1942	memory	low
+airfield	Yüshan	China	118.250	28.680	3		memory	low
+airfield	Lishui	China	119.830	28.360	3		memory	low
+airfield	Kian	China	114.980	27.120	3		memory	low
+airfield	Kanchow	China	114.780	25.830	3		memory	low
+airfield	Suichwan	China	114.520	26.320	3		memory	low
+airfield	Changsha	China	112.960	28.170	3		memory	low
+airfield	Hengyang	China	112.620	26.900	4	14th Air Force	memory	low
+airfield	Lingling	China	111.620	26.340	4	14th Air Force	memory	low
+airfield	Chihkiang	China	109.710	27.440	4	Here Japan's envoys came in August 1945	memory	low
+airfield	Laohokow	China	111.700	32.390	3		memory	low
+airfield	Enshih	China	109.480	30.320	3		memory	low
+airfield	Ichang	China	111.480	30.550	2		memory	low
+airfield	Kweilin (Yangtong)	China	110.310	25.200	4	14th Air Force	memory	low
+airfield	Liuchow	China	109.390	24.210	4	14th Air Force	memory	low
+airfield	Nanning	China	108.170	22.610	3		memory	low
+airfield	Canton (Tienho)	China	113.320	23.130	4		memory	low
+airfield	Canton (Paiyün)	China	113.270	23.180	4		memory	low
+airfield	Swatow	China	116.760	23.430	2		memory	low
+airfield	Amoy	China	118.130	24.540	2		memory	low
+airfield	Foochow	China	119.420	26.000	2		memory	low
+airfield	Samah (Hainan)	China	109.410	18.300	4	From 1939	memory	low
+airfield	Hoihow	China	110.350	20.020	3	From 1939	memory	low
+airfield	Chungking (Shanhuba)	China	106.580	29.550	2	On a sandbank in the river	memory	low
+airfield	Chungking (Paishihyi)	China	106.360	29.500	4		memory	low
+airfield	Liangshan	China	107.790	30.680	3		memory	low
+airfield	Chengtu (Fenghwangshan)	China	104.080	30.730	4		memory	low
+airfield	Chengtu (Sinching)	China	103.860	30.430	3	Laid by hand by hundreds of thousands of peasants for the B-29s of 1944	memory	low
+airfield	Kunming (Wukiapa)	China	102.740	24.990	5	End of the air route over the Hump	memory	low
+airfield	Chanyi	China	103.830	25.590	4	14th Air Force	memory	low
+airfield	Yunnanyi	China	100.800	25.440	3	14th Air Force	memory	low
+airfield	Kweiyang	China	106.720	26.520	2		memory	low
+airfield	Hong Kong (Kai Tak)	Hong Kong	114.200	22.330	2		memory	low
+airfield	Vladivostok (Uglovoye)	Soviet Union	132.150	43.350	4		memory	low
+airfield	Spassk-Dalny	Soviet Union	132.850	44.620	4		memory	low
+airfield	Voroshilov (Vozdvizhenka)	Soviet Union	131.930	43.910	5		memory	low
+airfield	Khorol	Soviet Union	132.060	44.450	4		memory	low
+airfield	Khabarovsk	Soviet Union	135.190	48.530	4		memory	low
+airfield	Komsomolsk	Soviet Union	136.930	50.410	3		memory	low
+airfield	Blagoveshchensk	Soviet Union	127.410	50.430	3		memory	low
+airfield	Zavitinsk	Soviet Union	129.450	50.180	3		memory	low
+airfield	Belogorsk	Soviet Union	128.480	50.920	4		memory	low
+airfield	Chita	Soviet Union	113.310	52.030	4		memory	low
+airfield	Borzya	Soviet Union	116.520	50.370	4		memory	low
+airfield	Ulan-Ude	Soviet Union	107.440	51.810	3		memory	low
+airfield	Irkutsk	Soviet Union	104.390	52.270	4		memory	low
+airfield	Novosibirsk	Soviet Union	82.930	55.020	4		memory	low
+airfield	Tashkent	Soviet Union	69.280	41.260	4		memory	low
+airfield	Alma-Ata	Soviet Union	76.950	43.270	3		memory	low
+airfield	Petropavlovsk-Kamchatsky	Soviet Union	158.450	53.170	3		memory	low
+airfield	Nikolayevsk	Soviet Union	140.650	53.160	2		memory	low
+airfield	Ulan Bator	Mongolia	106.770	47.840	3		memory	low
+airfield	Bayan Tumen	Mongolia	114.650	48.130	4	Base of Zhukov's aircraft in 1939	memory	low
+airfield	Tamsag Bulak	Mongolia	117.270	47.260	4	Base of Zhukov's aircraft in 1939	memory	low
+airfield	Hanoi (Gia Lam)	French Indochina	105.890	21.040	4		memory	low
+airfield	Hanoi (Bach Mai)	French Indochina	105.830	21.000	3		memory	low
+airfield	Haiphong (Cat Bi)	French Indochina	106.720	20.820	2		memory	low
+airfield	Tong	French Indochina	105.450	21.130	3		memory	low
+airfield	Langson	French Indochina	106.720	21.840	2		memory	low
+airfield	Vinh	French Indochina	105.670	18.740	2		memory	low
+airfield	Tourane	French Indochina	108.200	16.040	3		memory	low
+airfield	Hué (Phu Bai)	French Indochina	107.700	16.400	2		memory	low
+airfield	Nha Trang	French Indochina	109.190	12.230	3		memory	low
+airfield	Bien Hoa	French Indochina	106.820	10.980	3		memory	low
+airfield	Saigon (Tan Son Nhut)	French Indochina	106.660	10.820	4	Japan's bombers of 10 December 1941	memory	low
+airfield	Thu Dau Mot	French Indochina	106.650	10.990	3		memory	low
+airfield	Soc Trang	French Indochina	105.960	9.580	3		memory	low
+airfield	Phnom Penh	French Indochina	104.840	11.550	3		memory	low
+airfield	Siem Reap	French Indochina	103.820	13.410	2		memory	low
+airfield	Vientiane	French Indochina	102.560	17.990	2		memory	low
+airfield	Don Muang	Siam	100.600	13.910	4		memory	low
+airfield	Lopburi	Siam	100.660	14.870	3		memory	low
+airfield	Korat	Siam	102.080	14.930	3		memory	low
+airfield	Phitsanulok	Siam	100.280	16.780	2		memory	low
+airfield	Lampang	Siam	99.500	18.270	3		memory	low
+airfield	Chiang Mai	Siam	98.960	18.770	3		memory	low
+airfield	Prachuap Khiri Khan	Siam	99.800	11.790	2	Fought over on 8 December 1941	memory	low
+airfield	Singora	Siam	100.610	7.190	3		memory	low
+airfield	Pattani	Siam	101.150	6.780	2		memory	low
+airfield	Raheng (Tak)	Siam	99.250	16.900	2		memory	low
+airfield	Singapore (Tengah)	British Malaya	103.710	1.390	4		memory	low
+airfield	Singapore (Sembawang)	British Malaya	103.810	1.430	4		memory	low
+airfield	Singapore (Seletar)	British Malaya	103.870	1.420	4	Flying boats	memory	low
+airfield	Singapore (Kallang)	British Malaya	103.870	1.310	3		memory	low
+airfield	Kluang	British Malaya	103.310	2.040	3		memory	low
+airfield	Kuala Lumpur	British Malaya	101.700	3.110	3		memory	low
+airfield	Ipoh	British Malaya	101.090	4.570	2		memory	low
+airfield	Butterworth	British Malaya	100.390	5.470	3		memory	low
+airfield	Sungei Patani	British Malaya	100.400	5.650	3		memory	low
+airfield	Alor Star	British Malaya	100.400	6.190	3		memory	low
+airfield	Kota Bharu	British Malaya	102.290	6.170	3	The first landing of the Pacific war, an hour and a half before Pearl Harbor	memory	low
+airfield	Gong Kedah	British Malaya	102.420	5.930	3		memory	low
+airfield	Machang	British Malaya	102.210	5.770	2		memory	low
+airfield	Kuantan	British Malaya	103.210	3.780	3		memory	low
+airfield	Kahang	British Malaya	103.550	2.230	3		memory	low
+airfield	Kuching	British Borneo	110.350	1.480	2		memory	low
+airfield	Miri (Lutong)	British Borneo	114.000	4.470	1		memory	low
+airfield	Labuan	British Borneo	115.250	5.300	1		memory	low
+airfield	Batavia (Kemajoran)	Netherlands East Indies	106.850	-6.150	4		memory	low
+airfield	Batavia (Tjililitan)	Netherlands East Indies	106.890	-6.270	3		memory	low
+airfield	Kalidjati	Netherlands East Indies	107.660	-6.530	4	Where the Dutch army surrendered on 8 March 1942	memory	low
+airfield	Bandoeng (Andir)	Netherlands East Indies	107.580	-6.900	4		memory	low
+airfield	Buitenzorg (Semplak)	Netherlands East Indies	106.760	-6.540	3		memory	low
+airfield	Semarang	Netherlands East Indies	110.380	-6.970	2		memory	low
+airfield	Djokjakarta (Magoewo)	Netherlands East Indies	110.430	-7.790	3		memory	low
+airfield	Madioen (Maospati)	Netherlands East Indies	111.430	-7.620	4		memory	low
+airfield	Malang (Singosari)	Netherlands East Indies	112.710	-7.930	4		memory	low
+airfield	Soerabaja (Perak)	Netherlands East Indies	112.720	-7.230	3		memory	low
+airfield	Soerabaja (Morokrembangan)	Netherlands East Indies	112.710	-7.230	3	Flying boats	memory	low
+airfield	Den Pasar	Netherlands East Indies	115.170	-8.750	2		memory	low
+airfield	Palembang I (Talang Betoetoe)	Netherlands East Indies	104.700	-2.900	3	Taken by parachutists on 14 February 1942	memory	low
+airfield	Palembang II (Praboemoelih)	Netherlands East Indies	104.350	-3.300	4		memory	low
+airfield	Medan	Netherlands East Indies	98.670	3.560	3		memory	low
+airfield	Padang	Netherlands East Indies	100.350	-0.880	2		memory	low
+airfield	Pakan Baroe	Netherlands East Indies	101.450	0.460	3		memory	low
+airfield	Djambi	Netherlands East Indies	103.640	-1.640	2		memory	low
+airfield	Singkawang II	Netherlands East Indies	109.670	1.080	2		memory	low
+airfield	Balikpapan (Manggar)	Netherlands East Indies	116.900	-1.270	3		memory	low
+airfield	Samarinda II	Netherlands East Indies	116.630	-0.230	3		memory	low
+airfield	Tarakan	Netherlands East Indies	117.570	3.330	3		memory	low
+airfield	Bandjermasin (Oelin)	Netherlands East Indies	114.750	-3.440	2		memory	low
+airfield	Makassar (Mandai)	Netherlands East Indies	119.550	-5.060	3		memory	low
+airfield	Kendari II	Netherlands East Indies	122.420	-4.080	4	From here Darwin and Soerabaja were bombed in 1942	memory	low
+airfield	Menado (Langoan)	Netherlands East Indies	124.830	1.130	2	Taken by parachutists on 11 January 1942	memory	low
+airfield	Amboina (Laha)	Netherlands East Indies	128.090	-3.710	3		memory	low
+airfield	Koepang (Penfoei)	Netherlands East Indies	123.670	-10.170	3		memory	low
+airfield	Babo	Netherlands East Indies	133.440	-2.530	2		memory	low
+airfield	Dilly	Portuguese Timor	125.530	-8.550	1		memory	low
+airfield	Manila (Nichols)	Philippines	121.020	14.510	4		memory	low
+airfield	Manila (Nielson)	Philippines	121.030	14.560	3		memory	low
+airfield	Clark	Philippines	120.560	15.190	5	Destroyed on the ground on 8 December 1941	memory	low
+airfield	Iba	Philippines	120.000	15.330	2		memory	low
+airfield	Del Carmen	Philippines	120.620	14.990	2		memory	low
+airfield	Cabanatuan	Philippines	120.950	15.490	1		memory	low
+airfield	Cavite (Sangley Point)	Philippines	120.910	14.490	2	Flying boats	memory	low
+airfield	Vigan	Philippines	120.360	17.550	1		memory	low
+airfield	Aparri	Philippines	121.640	18.350	1		memory	low
+airfield	Tuguegarao	Philippines	121.730	17.640	1		memory	low
+airfield	Legaspi	Philippines	123.730	13.160	1		memory	low
+airfield	Cebu (Lahug)	Philippines	123.900	10.330	2		memory	low
+airfield	Iloilo	Philippines	122.550	10.720	2		memory	low
+airfield	Bacolod	Philippines	122.930	10.640	2		memory	low
+airfield	Tacloban	Philippines	125.030	11.230	2		memory	low
+airfield	Del Monte	Philippines	124.860	8.370	3	The B-17s that were left flew from here to Australia	memory	low
+airfield	Davao	Philippines	125.620	7.120	2		memory	low
+airfield	Zamboanga	Philippines	122.060	6.920	2		memory	low
+airfield	Jolo	Philippines	120.980	6.050	1		memory	low
+airfield	Puerto Princesa	Philippines	118.760	9.740	1		memory	low
+airfield	Mingaladon (Rangoon)	Burma	96.130	16.910	4	The American Volunteer Group from December 1941	memory	low
+airfield	Zayatkwin	Burma	96.420	17.170	2		memory	low
+airfield	Toungoo	Burma	96.400	19.030	3		memory	low
+airfield	Magwe	Burma	94.940	20.170	3		memory	low
+airfield	Meiktila	Burma	95.890	20.890	4		memory	low
+airfield	Shwebo	Burma	95.700	22.620	3		memory	low
+airfield	Mandalay	Burma	96.090	21.940	2		memory	low
+airfield	Lashio	Burma	97.750	22.980	2		memory	low
+airfield	Myitkyina	Burma	97.350	25.380	3	Taken by Merrill's Marauders and Chinese on 17 May 1944	memory	low
+airfield	Akyab	Burma	92.870	20.130	3		memory	low
+airfield	Moulmein	Burma	97.660	16.440	3		memory	low
+airfield	Tavoy	Burma	98.200	14.100	2		memory	low
+airfield	Mergui	Burma	98.620	12.440	2		memory	low
+airfield	Victoria Point	Burma	98.540	10.050	1		memory	low
+airfield	Heho	Burma	96.790	20.750	3		memory	low
+airfield	Loiwing	Burma	97.770	24.100	3	China's aircraft works on the border	memory	low
+airfield	Calcutta (Dum Dum)	British India	88.450	22.650	4		memory	low
+airfield	Calcutta (Alipore)	British India	88.330	22.520	2		memory	low
+airfield	Karachi (Drigh Road)	British India	67.120	24.880	5		memory	low
+airfield	Karachi (Mauripur)	British India	66.940	24.890	4	From 1942	memory	low
+airfield	Lahore	British India	74.360	31.500	3		memory	low
+airfield	Risalpur	British India	71.970	34.080	3		memory	low
+airfield	Peshawar	British India	71.510	33.990	3		memory	low
+airfield	Kohat	British India	71.440	33.570	3		memory	low
+airfield	Quetta (Samungli)	British India	66.940	30.250	3		memory	low
+airfield	Ambala	British India	76.820	30.370	4		memory	low
+airfield	Delhi (Willingdon)	British India	77.210	28.580	3		memory	low
+airfield	Delhi (Palam)	British India	77.100	28.570	4	From 1940	memory	low
+airfield	Agra	British India	77.960	27.160	4		memory	low
+airfield	Allahabad (Bamrauli)	British India	81.730	25.440	3		memory	low
+airfield	Jodhpur	British India	73.050	26.250	3		memory	low
+airfield	Bombay (Juhu)	British India	72.830	19.100	2		memory	low
+airfield	Bombay (Santa Cruz)	British India	72.870	19.090	3		memory	low
+airfield	Poona	British India	73.920	18.580	3		memory	low
+airfield	Nagpur	British India	79.050	21.090	3		memory	low
+airfield	Bangalore	British India	77.670	12.950	4	Hindustan Aircraft	memory	low
+airfield	Madras (St Thomas Mount)	British India	80.170	12.990	3		memory	low
+airfield	Vizagapatam	British India	83.220	17.720	2		memory	low
+airfield	Kharagpur	British India	87.310	22.340	4	B-29s from 1944	memory	low
+airfield	Asansol	British India	87.000	23.670	3		memory	low
+airfield	Dacca (Tejgaon)	British India	90.380	23.780	3		memory	low
+airfield	Comilla	British India	91.190	23.440	4		memory	low
+airfield	Agartala	British India	91.240	23.890	4		memory	low
+airfield	Chittagong	British India	91.810	22.250	3		memory	low
+airfield	Cox's Bazar	British India	91.970	21.450	3		memory	low
+airfield	Imphal (Tulihal)	British India	93.900	24.760	4		memory	low
+airfield	Imphal (Palel)	British India	94.030	24.450	4		memory	low
+airfield	Imphal (Kangla)	British India	93.990	24.880	3		memory	low
+airfield	Dimapur	British India	93.770	25.880	3		memory	low
+airfield	Dinjan	British India	95.270	27.540	4	Begin of the air route over the Hump, from April 1942	memory	low
+airfield	Chabua	British India	95.120	27.460	4	The Hump	memory	low
+airfield	Jorhat	British India	94.180	26.730	4	The Hump	memory	low
+airfield	Tezpur	British India	92.780	26.710	4		memory	low
+airfield	Port Blair	British India	92.730	11.640	1		memory	low
+airfield	Ratmalana	Ceylon	79.890	6.820	3		memory	low
+airfield	Colombo (Racecourse)	Ceylon	79.860	6.910	2	1942	memory	low
+airfield	China Bay (Trincomalee)	Ceylon	81.180	8.540	4		memory	low
+airfield	Koggala	Ceylon	80.330	5.990	3	Flying boats, from 1942	memory	low
+airfield	Kabul	Afghanistan	69.210	34.560	2		memory	low

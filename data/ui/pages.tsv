@@ -2,7 +2,7 @@
 # key    the event, seen from the player's side; the code names them all. A key without a headline gives no page
 # part   head: the headline. text: sentences, in this order. brief: the sentence with which a second event of the same hour is added to a page that is there already. means: what it is to the
 #        player. go: the button beside it. Of head, brief, means and go the first row counts that can be said; of text the first four.
-# needs  facts that must be so, "!" before one that must not: attack, truce, border, war (we are at war), foe, friend, alone, vow (we have promised to stand by whom it is against). "-": none
+# needs  facts that must be so, "!" before one that must not: attack, truce, border, war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against). "-": none
 # paper.WORD: no page, only the photograph that lies half behind a paper of state whose id begins with WORD: (turn: a decision over war and peace; west: the army after Poland)
 # picture: what the photograph may show, the fittest first: the words of the column "shows" in data/pictures/pictures.tsv.
 # [declares|declare]: for one country, and for several who do the same in the same hour.
@@ -19,7 +19,7 @@ war.on_us	text	-	{why}
 war.on_us	text	-	{Seen} of [its|their] divisions have been seen near the border.
 war.on_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
 war.on_us	text	-	{Friends} at war on our side.
-war.on_us	text	alone	Nobody else is at war on our side.
+war.on_us	text	alone !pledged	Nobody else is at war on our side.
 war.on_us	brief	-	{Who} [is|are] at war with us as well.
 war.on_us	means	-	{Pledged} promised to stand by us, but nobody has come in yet. Until then we are alone.
 war.on_us	means	alone border	We are alone. Decide where we hold: {ours} divisions stand near the border, {behind} further back.

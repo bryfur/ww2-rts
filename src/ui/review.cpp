@@ -188,7 +188,7 @@ void Ui::endSheet(Paint& window, app::Game& g) {
     y = top;
     if (!r.picture.empty()) photograph(p, {x, y, x + 286 * s, y + 190.7f * s}, r.picture, kInk, rgb(0xf4eedd), true), y += 206 * s;
     y += 12 * s, p.sign(x, y, "Objectives", 13, kFaint), y += 7 * s;
-    if (r.aims.empty()) p.t.box(x, y, a1, y + l, kRule), y += 17 * s, p.type(x, y, "No objectives were set.", 13, kFaint);
+    if (r.aims.empty()) p.t.box(x, y, a1, y + l, kRule), y += 17 * s, p.type(x, y, "No objectives were set.", 13, kFaint), y += 7 * s;
     for (auto& [title, what] : r.aims) {
         p.t.box(x, y, a1, y + l, kRule), y += 17 * s;
         std::string t = title;

@@ -138,7 +138,7 @@ bool Ui::tellStory(app::Game& g, Story s) {
     if (c.cabinets && s.key == "war.on_us" && who && c.cabinets.power[me] >= 0 && c.cabinets.power[who] >= 0) {
         std::vector<std::string> word;
         for (size_t i = 1; i < c.nations.size(); ++i) if (int(i) != me && !c.nations[i].fallen && !c.enemies(uint8_t(i), who) && !c.enemies(me, uint8_t(i)) && c.cabinets.power[i] >= 0 && c.cabinets.states.pledged(c.cabinets.power[i], c.cabinets.power[me], c.cabinets.power[who]) >= 12) word.push_back(the(c.nations[i].name));
-        if (!word.empty()) both("pledged", list(word) + (word.size() > 1 ? " have" : " has"));
+        if (!word.empty()) s.facts.insert("pledged"), both("pledged", list(word) + (word.size() > 1 ? " have" : " has"));
     }
     // Where the two meet, and how many of ours stand near it.
     const bool war = s.key.starts_with("war.");

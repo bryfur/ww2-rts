@@ -1,0 +1,44 @@
+title While they talk
+; The question with a wrong note in it: E G F, and then not A but B. A clock that is not one: five to the bar.
+metre 1:5
+tempo 1:76 9:78 17:80 25:84 28:86 29:80 32:72 33:74 37:66 41:52
+breath 9:0.2 17:0.3 29:0.9 33:0.5
+level -20.5
+ends 6
+
+part piano by=piano seat=piano gain=0 pedal=bar
+part va by=violas seat=violas gain=1
+part vn1 by=violins seat=violins1 gain=-2
+part vn2 by=violins seat=violins2 gain=-4
+part vc by=cellos seat=cellos gain=-3
+part cb by=bass_nv seat=basses gain=-5
+part pz by=cellos_pizz seat=cellos gain=-4
+part clar by=clarinet seat=winds gain=-2 vibrato=2
+
+piano @1 pp A2:1 E3 B3 C4 B3 | A2 E3 B3 C4 B3 | p F2 C3 A3 B3 A3 | F2 C3 A3 B3 A3 | pp D2 A2 E3 F3 E3 | D2 A2 E3 F3 E3 | E2 B2 E3 F3 E3 | p E2 B2 E3 F3 E3 |
+piano @9 p A2 E3 B3 C4 B3 | A2 E3 B3 C4 B3 | F2 C3 A3 B3 A3 | F2 C3 A3 B3 A3 | D2 A2 E3 F3 E3 | D2 A2 F3 A3 F3 | E2 B2 E3 F3 E3 | E2 B2 G#3 B3 F3 |
+piano @17 p A2 E3 B3 C4 B3 | G2 E3 B3 C4 B3 | < F2 C3 A3 B3 A3 | F2 C3 A3 E4 B3 | Bb1 F2 D3 E3 D3 | Bb1 F2 D3 Bb3 F3 | mp E2 B2 E3 F3 E3 | E2 B2 G#3 B3 F3 |
+piano @25 mp A1+A2 E3 C4 E4 B3 | G1+G2 E3 B3 E4 C4 | < F1+F2 C3 A3 E4 B3 | mf Bb1+Bb2 F3 Bb3 E4 D4 |
+; ---- they have stopped talking for a moment
+piano @29 pp E4:1 E4 E4 E4 F4 | E4 E4 E4 E4 F4 | p A1+A2 E3 B3 C4 B3 | pp F2 C3 A3 B3 A3 |
+piano @33 p A2 E3 B3 C4 B3 | F2 C3 A3 B3 A3 | > D2 A2 E3 F3 E3 | E2 B2 E3 F3 E3 | pp A2 E3 B3 C4 B3 | A1+A2 r E4 F4 r | = r:2 E4:2 F4:1 | ppp E4:5 |
+
+va @5 p E4:2 G4:3 | F4:2 B3:3 | C4:2 E4:2 D4:1 | B3:5' |
+va @9 p E4:2 G4:3 | F4:2 B3:3 | < C4:2 E4:3 | mp A4:3 G4:2 | > F4:2 E4:1 D4:2 | F4:3 E4:2 | p D4:2 B3:3 | B3:5' |
+clar @13 p r:2 A3:3 | D4:2 F4:3 | E4:5 | _:3' r:2 |
+vc @9 pp A2:5 | A2:5 | F2:5 | F2:5 | D3:5 | D3:5 | E2:5 | E2:5' |
+vn1 @17 pp < E5:5 | _:3 F5:2 | p E5:5 | > _:5 | pp D5:5 | < _:3 E5:2 | mp F5:3 E5:2 | > D5:2 B4:3' |
+vn2 @17 pp < C5:5 | B4:5 | p A4:5 | > B4:5 | pp Bb4:5 | < Bb4:5 | mp B4:5 | > G#4:5' |
+va @17 p A3:2 C4:3 | B3:2 E3:3 | < F3:2 A3:3 | C4:3 B3:2 | mp Bb3:2 D4:3 | F4:3 D4:2 | E4:5 | > E4:3 F4:2' |
+vc @17 p A2:5 | G2:5 | F2:5 | F2:5 | mp Bb2:5 | Bb2:5 | E2:5 | > E2:5' |
+cb @17 pp A1:5 | G1:5 | F1:5 | F1:5 | p Bb1:5 | Bb1:5 | E2:5 | E2:5' |
+vn1 @25 mp < E5:2 G5:3 | F5:2 B4:3 | mf C5:2 E5:3 | < F5:2 E5:3' |
+vn2 @25 mp < C5:5 | C5:2 G4:3 | mf A4:5 | < Bb4:5' |
+va @25 mp < A4:5 | E4:5 | mf C4:5 | < D4:2 E4:3' |
+vc @25 mp < A2:5 | G2:5 | mf F2:5 | < Bb2:5' |
+cb @25 p < A1:5 | G1:5 | mp F1:5 | < Bb1:5' |
+pz @9 p A2:2 r:3 | r:5 | F2:2 r:3 | r:5 | D3:2 r:3 | r:5 | E2:2 r:3 | r:5 |
+pz @31 p A2:2 r:3 | F2:2 r:3 | A2:2 r:3 | F2:2 r:3 | D3:2 r:3 | E2:2 r:3 | A2:2 r:3 |
+va @33 p E4:2 G4:3 | F4:2 B3:3 | > C4:2 D4:3 | B3:5' | pp E4:5 | F4:2 E4:3 | _:5 | ppp _:2' r:3 |
+vn1 @33 ppp C5:5 | B4:5 | A4:5 | G#4:5 | pp B4:5 | C5:2 B4:3 | _:5 | ppp _:2' r:3 |
+vc @33 pp A2:5 | F2:5 | D3:5 | E2:5 | A2:5 | A2:5 | _:5 | ppp _:2' r:3 |

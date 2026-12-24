@@ -144,7 +144,7 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
     if (good.mat != kMats) {
         const auto line = std::find_if(lines.begin(), lines.end(), [&](auto& q) { return q.good == &good; });
         const int ends = line == lines.end() ? -1 : gone(*line);
-        p.sign(e, y, tonnes(eco.stock(good.mat)) + " t in store" + (ends >= 0 ? std::string(flows(good.mat) ? ", a week's worth in " : ", gone in ") + calendar::monthName(dateOfMonth(ends).month) : ""), 13.5f, ends >= 0 && worst >= 0 && lines[size_t(worst)].good == &good ? kRed : kFaint, Right);
+        p.sign(e, y, tonnes(eco.stock(good.mat)) + " t in store" + (ends >= 0 ? std::string(good.mat == Coal ? ", too little from " : ", gone in ") + calendar::monthName(dateOfMonth(ends).month) : ""), 13.5f, ends >= 0 && worst >= 0 && lines[size_t(worst)].good == &good ? kRed : kFaint, Right);
     }
     y += 10 * s;
     const std::string books = idOf(c, g.nation);

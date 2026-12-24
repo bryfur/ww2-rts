@@ -23,8 +23,12 @@ std::string tonnes(int64_t kg) {
     return thousands(t >= 20000 ? (t + 500) / 1000 * 1000 : t >= 1000 ? (t + 50) / 100 * 100 : (t + 5) / 10 * 10);
 }
 int runsOut(const nation::Month& last, const std::vector<nation::Month>& course, nation::Mat m) {
-    if (last.used[m] <= 0 || (flows(m) && std::max<int64_t>(0, last.imported[m] - last.seized[m]) * 20 < last.used[m])) return -1;
-    for (auto& c : course) if (c.used[m] > 0 && c.stock[m] * 4 < c.used[m]) return c.month;
+    if (last.used[m] <= 0 || ((m == nation::Ore || m == nation::Steel) && std::max<int64_t>(0, last.imported[m] - last.seized[m]) * 20 < last.used[m])) return -1;
+    for (auto& c : course) {
+        // Coal is burnt as it comes out of the pits, and its heap is small every spring: it runs out when the works stand still for want of it.
+        if (m == nation::Coal) { int days = 0; for (auto& shop : c.limit) days += shop[nation::ByCoal]; if (days * 4 >= c.days * int(nation::kShops)) return c.month; }
+        else if (c.used[m] > 0 && c.stock[m] * 4 < c.used[m]) return c.month;
+    }
     return -1;
 }
 int64_t nice(double v) { const double p = std::pow(10.0, std::floor(std::log10(std::max(v, 1.0)))), f = v / p; return int64_t(std::llround((f < 1.4 ? 1 : f < 3.2 ? 2 : f < 7 ? 5 : 10) * p)); }

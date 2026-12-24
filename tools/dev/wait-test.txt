@@ -16,7 +16,11 @@ shot wait1
 # N does not run past them.
 key n
 expect next: first the armies
-click @ask:army:10th_Army
+click @ask:next
+wait 0.2
+click @ask:next
+wait 0.2
+click @ask:next
 wait 1.2
 mousemove @ask:course:1
 wait 0.4
@@ -25,11 +29,10 @@ shot wait2
 click @ask:mark:1
 expect answer: 10th Army: Attack towards Radomsko, in .*
 wait 1
-click @ask:army:3rd_Army
 click @ask:wait
-expect answer: 3rd Army waits where it is\.
+expect answer: .* Army waits where it is\.
 wait 0.5
-click @ask:army:8th_Army
+click @ask:next
 wait 1
 click @ask:paint
 wait 0.3

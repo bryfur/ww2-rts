@@ -1138,7 +1138,7 @@ void Ui::lossesPage(Paint& p, app::Game& g) {
     p.sign(c1, y, "men", 12, kFaint, Right), p.sign(c2, y, "prisoners", 12, kFaint, Right), p.sign(r, y, "tanks", 12, kFaint, Right);
     y += 5 * s;
     std::vector<int> at;
-    for (size_t i = 1; i < c.nations.size(); ++i) if (c.war(uint8_t(i)) || c.nations[i].dead + c.nations[i].prisoners > 0) at.push_back(int(i));
+    for (size_t i = 1; i < c.nations.size(); ++i) if ((i < kFar && c.war(uint8_t(i))) || c.nations[i].dead + c.nations[i].prisoners > 0) at.push_back(int(i));
     std::stable_sort(at.begin(), at.end(), [&](int a, int b) { return (a == g.nation) > (b == g.nation) || ((a == g.nation) == (b == g.nation) && c.nations[size_t(a)].dead + c.nations[size_t(a)].prisoners > c.nations[size_t(b)].dead + c.nations[size_t(b)].prisoners); });
     for (int i : at) {
         const Nation& n = c.nations[size_t(i)];

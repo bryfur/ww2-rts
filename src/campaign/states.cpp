@@ -181,7 +181,9 @@ void Campaign::govern() {
         for (auto& w : waves) waves_ += w.nation == by;
         // What touches the player's country is worth stopping for, a war more than a protest.
         const bool ours = by == player || about == player;
-        auto note = [&](int weight) { auto& e = say(Event::Note, by, -1, weight, a.text); e.other = about; };
+        // And what two do to each other an ocean away is for the diary, not for the bell; that one of them calls up men there is for nobody but them.
+        const bool away = !ours && by >= kFar && (!about || about >= kFar);
+        auto note = [&](int weight) { auto& e = say(Event::Note, by, -1, away ? std::clamp(weight - 1, 0, 1) : weight, a.text); e.other = about; };
         switch (a.what) {
         case states::What::Order: ordered(a); break;
         case states::What::Step:                                // of a path: his own, or one of another government, which is news everywhere

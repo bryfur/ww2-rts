@@ -1,12 +1,14 @@
 // More than 64 countries: the sets of them, how they are saved, and governments behind those of data/states. Seconds.
 //   out/test_powers [FILE.war]        FILE: a war saved by a program that had 64 countries; it must open, and save to the same bytes
 #include "campaign.hpp"
+#include "chancellery.hpp"
 #include "calendar.hpp"
 #include "map/world.hpp"
 #include "savefile.hpp"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <set>
 #include <sstream>
 using namespace campaign;
 
@@ -96,15 +98,40 @@ static int diary(int argc, char** argv) {
                 printf("%-18s   given: %s\n", dateOf(c.hour / 24).c_str(), what.c_str());
             }
             c.acts.clear(), c.governed();
-            if (word.starts_with("?") && i % 30 == 29) if (const int r = d.row(word.substr(1)); r >= 0) { const auto u = c.cabinets.states.urge(r); printf("%-18s %s: %d = aim %d want %d chance %d fear %d unready %d burden %d leaning %d ground %d time %d; possible %d\n", dateOf(c.hour / 24).c_str(), word.c_str() + 1, u.all(), u.aim, u.want, u.chance, -u.fear, -u.unready, -u.burden, u.leaning, u.ground, u.time, c.cabinets.states.holds(d.acts[size_t(r)].needs)); }
-            for (auto& a : c.acts) if (a.by >= 0 && !a.text.empty() && (word.empty() || word[0] == '?' ? d.far(a.by) || (a.about >= 0 && d.far(a.about)) : a.text.find(word) != a.text.npos)) printf("%-18s %s\n", dateOf(c.hour / 24).c_str(), a.text.c_str());
+            if (word.starts_with("@") && i % 30 == 29) if (const int r = d.row(word.substr(1)); r >= 0) { const auto u = c.cabinets.states.urge(r); printf("%-18s %s: %d = aim %d want %d chance %d fear %d unready %d burden %d leaning %d ground %d time %d; possible %d\n", dateOf(c.hour / 24).c_str(), word.c_str() + 1, u.all(), u.aim, u.want, u.chance, -u.fear, -u.unready, -u.burden, u.leaning, u.ground, u.time, c.cabinets.states.holds(d.acts[size_t(r)].needs)); }
+            for (auto& a : c.acts) if (a.by >= 0 && !a.text.empty() && (word.empty() || word[0] == '@' ? d.far(a.by) || (a.about >= 0 && d.far(a.about)) : a.text.find(word) != a.text.npos)) printf("%-18s %s\n", dateOf(c.hour / 24).c_str(), a.text.c_str());
             for (; told < c.events.size(); ++told) if (word.empty() && c.events[told].nation >= kFar && c.events[told].weight > 0) printf("%-18s   %s\n", dateOf(c.hour / 24).c_str(), c.events[told].text.c_str());
         }
     }
     return 0;
 }
 
+// out/test_powers papers START COUNTRY DAYS: what lies on that country's desk and stands in its diary in the first days, to be read by somebody.
+static int papers(int argc, char** argv) {
+    if (argc < 5) return printf("papers START COUNTRY DAYS\n"), 2;
+    const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
+    map::World world;
+    std::string error;
+    if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
+    auto ground = readGround(world, error);
+    Campaign c;
+    std::vector<std::string> notes;
+    if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, argv[2], argv[3])) return printf("FAIL  %s\n", error.c_str()), 1;
+    std::set<std::string> seen;
+    size_t told = 0;
+    for (int d = 0; d <= std::atoi(argv[4]); ++d) {
+        for (auto& m : memos(c)) if (seen.insert(m.id).second) {
+            printf("\n==== %s, from %s: %s\n%s\n", dateOf(c.hour / 24).c_str(), m.from.empty() ? "our own" : m.from.c_str(), m.title.c_str(), m.text.c_str());
+            for (auto& a : m.answers) { printf("  [ ] %s   (%s)", a.word.c_str(), a.price.c_str()); for (auto& s : a.signs) printf("  <%s %s: %s>", s.country.c_str(), s.text.c_str(), s.hint.c_str()); printf("\n"); }
+        }
+        for (; told < c.events.size(); ++told) if (const Event& e = c.events[told]; c.hears(c.player, e) && e.cell < 0 && e.weight > 0) printf("%-18s %d %s: %s\n", dateOf(e.hour / 24).c_str(), e.weight, c.nations[e.nation].name.c_str(), e.text.c_str());
+        for (int h = 0; h < 24; ++h) c.step();
+    }
+    return 0;
+}
+
 int main(int argc, char** argv) {
+    if (argc > 1 && !std::strcmp(argv[1], "papers")) return papers(argc, argv);
     setvbuf(stdout, nullptr, _IOLBF, 0);
     if (argc > 1 && !std::strcmp(argv[1], "afield")) return alone(argc, argv);
     if (argc > 1 && !std::strcmp(argv[1], "diary")) return diary(argc, argv);

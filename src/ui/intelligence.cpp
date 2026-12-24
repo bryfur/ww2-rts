@@ -28,7 +28,7 @@ std::vector<uint8_t> Ui::intelCountries(const app::Game& g) const {
     const Campaign& c = *g.war;
     std::vector<std::pair<int, uint8_t>> l;
     const int me = c.cabinets ? c.cabinets.power[g.nation] : -1;
-    for (size_t i = 1; i < c.nations.size(); ++i) if (const auto n = uint8_t(i); n != g.nation && !c.nations[i].name.empty() && !c.nations[i].fallen && !c.friends(g.nation, n) && c.reckoned(g.nation, n).divisions >= 10) {
+    for (int i = 1; i < c.here(); ++i) if (const auto n = uint8_t(i); n != g.nation && !c.nations[n].name.empty() && !c.nations[n].fallen && !c.friends(g.nation, n) && c.reckoned(g.nation, n).divisions >= 10) {
         const int p = c.cabinets ? c.cabinets.power[n] : -1;
         const int v = (c.enemies(g.nation, n) ? 1 << 20 : 0) + (me >= 0 && p >= 0 ? c.cabinets.states.alarm(me, p) * 20 : 0) + c.reckoned(g.nation, n).divisions;
         l.push_back({-v, n});

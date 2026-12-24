@@ -51,8 +51,12 @@ private:
     std::vector<std::vector<uint32_t>> rows_;   // of each picture and level, that have come
     Textures set_, near_;
     Buffer areas_, pieces_, index_;
-    uint32_t indexCount_ = 0, border_ = 0, all_ = 0;
-    std::vector<uint32_t> rank_;                // pieces up to each kind
+    uint32_t indexCount_ = 0;
+    double reach_ = 0;                          // how far one sees from the point looked at, radians
+    // The pieces lie by how fine they are, then by squares of 20 degrees, then by kind: in each square the first of each kind, and the end.
+    static constexpr int kKinds = 10, kWide = 18, kHigh = 9;
+    struct Square { map::ball::Dir mid; uint32_t from[kKinds + 1] = {}; };
+    std::vector<Square> squares_[2];            // whole, and from so far that eight kilometres do not show
     Pipeline ball_, plane_, line_;
     Ball now_{};
     std::thread thread_;

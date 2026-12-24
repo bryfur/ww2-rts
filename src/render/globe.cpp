@@ -116,35 +116,66 @@ void Globe::colours() {
     gpu_->write(areas_, 0, c.data(), c.size() * 4);
 }
 
-// Borders between lands of different owners, those of the chart from the chart; then the rivers, the great ones first.
+// Borders between lands of different owners, those of the chart from the chart; and the rivers.
 void Globe::lines() {
     namespace b = map::ball;
-    std::vector<Piece> all;
-    auto put = [&](b::Dir p, b::Dir q, uint32_t kind) { all.push_back({{float(p.x), float(p.y), float(p.z)}, {float(q.x), float(q.y), float(q.z)}, kind}); };
+    struct Way { std::vector<b::Dir> at; uint32_t kind; };
+    std::vector<Way> ways;
     auto inside = [](double lon, double lat) { return lon > -25 && lon < 60 && lat > 34 && lat < 72; };
-    for (uint32_t kind = 0; kind < 2; ++kind) {
-        for (auto& l : map_.borders) {
-            const auto &one = map_.areas[l.one], &other = map_.areas[l.other];
-            if (one.owner[era_] == other.owner[era_] && one.holder[era_] == other.holder[era_]) continue;
-            const bool same = one.owner[era_] && other.owner[era_] && map_.realms[one.owner[era_]].holder[era_] == map_.realms[other.owner[era_]].holder[era_] && one.holder[era_] != map_.realm("JP") && other.holder[era_] != map_.realm("JP");
-            if (same != (kind == 1)) continue;
-            b::Dir last;
-            for (uint32_t i = 0; i < l.count; ++i) {
-                const double lon = map_.points[2 * (l.first + i)] * 1e-6, lat = map_.points[2 * (l.first + i) + 1] * 1e-6;
-                const b::Dir p = b::at(lon, lat);
-                if (i && !inside(lon, lat)) put(last, p, kind);
-                last = p;
+    auto walk = [&](const map::Globe::Line& l, uint32_t kind, bool all) {
+        ways.push_back({{}, kind});
+        for (uint32_t i = 0; i < l.count; ++i) {
+            const double lon = map_.points[2 * (l.first + i)] * 1e-6, lat = map_.points[2 * (l.first + i) + 1] * 1e-6;
+            if (all || !inside(lon, lat)) ways.back().at.push_back(b::at(lon, lat));
+            else if (!ways.back().at.empty()) ways.back().at.push_back(b::at(lon, lat)), ways.push_back({{}, kind});
+        }
+    };
+    const uint16_t japan = map_.realm("JP");
+    for (auto& l : map_.borders) {
+        const auto &one = map_.areas[l.one], &other = map_.areas[l.other];
+        if (one.owner[era_] == other.owner[era_] && one.holder[era_] == other.holder[era_]) continue;
+        const bool same = one.owner[era_] && other.owner[era_] && map_.realms[one.owner[era_]].holder[era_] == map_.realms[other.owner[era_]].holder[era_] && one.holder[era_] != japan && other.holder[era_] != japan;
+        walk(l, same, false);
+    }
+    for (auto& l : map_.rivers) walk(l, 2u + l.one, true);
+    world_->borders([&](double x0, double y0, double x1, double y1) { ways.push_back({{b::fromChart(x0, y0), b::fromChart(x1, y1)}, 0}); });
+
+    std::vector<Piece> all;
+    for (int coarse = 0; coarse < 2; ++coarse) {
+        std::vector<std::vector<Piece>> of(size_t(kWide * kHigh * kKinds));
+        auto put = [&](b::Dir p, b::Dir q, uint32_t kind) {
+            double lon, lat;
+            b::lonLat(b::unit(p + q), lon, lat);
+            const int x = std::clamp(int((lon + 180) / 20), 0, kWide - 1), y = std::clamp(int((lat + 90) / 20), 0, kHigh - 1);
+            of[size_t((y * kWide + x) * kKinds) + std::min(kind, uint32_t(kKinds - 1))].push_back({{float(p.x), float(p.y), float(p.z)}, {float(q.x), float(q.y), float(q.z)}, kind});
+        };
+        std::vector<std::pair<size_t, size_t>> open;
+        for (auto& w : ways) {
+            if (w.at.size() < 2 || (coarse && w.kind > 5)) continue;
+            if (!coarse) { for (size_t i = 1; i < w.at.size(); ++i) put(w.at[i - 1], w.at[i], w.kind); continue; }
+            // Douglas and Peucker: only the corners that stand out by more than eight kilometres.
+            for (open.assign(1, {0, w.at.size() - 1}); !open.empty();) {
+                const auto [i, k] = open.back();
+                open.pop_back();
+                const b::Dir d = w.at[k] - w.at[i];
+                const double len = b::dot(d, d);
+                double most = 0;
+                size_t at = i;
+                for (size_t m = i + 1; m < k; ++m) {
+                    const b::Dir v = w.at[m] - w.at[i], o = v - d * (len > 0 ? std::clamp(b::dot(v, d) / len, 0.0, 1.0) : 0.0);
+                    if (const double q = b::dot(o, o); q > most) most = q, at = m;
+                }
+                if (most > (8000 / b::kR) * (8000 / b::kR)) open.push_back({i, at}), open.push_back({at, k});
+                else put(w.at[i], w.at[k], w.kind);
             }
         }
-        if (!kind) world_->borders([&](double x0, double y0, double x1, double y1) { put(b::fromChart(x0, y0), b::fromChart(x1, y1), 0); });
-    }
-    rank_.assign(1, uint32_t(all.size()));
-    for (uint16_t rank = 0; rank <= 7; ++rank) {
-        for (auto& l : map_.rivers) if (l.one == rank) for (uint32_t i = 1; i < l.count; ++i) {
-            const int32_t* q = &map_.points[2 * (l.first + i - 1)];
-            put(b::at(q[0] * 1e-6, q[1] * 1e-6), b::at(q[2] * 1e-6, q[3] * 1e-6), 2u + rank);
+        auto& squares = squares_[coarse];
+        squares.assign(size_t(kWide * kHigh), {});
+        for (size_t s = 0; s < squares.size(); ++s) {
+            squares[s].mid = b::at(double(s % kWide) * 20 - 170, double(s / kWide) * 20 - 80);
+            for (size_t k = 0; k < size_t(kKinds); ++k) squares[s].from[k] = uint32_t(all.size()), all.insert(all.end(), of[s * kKinds + k].begin(), of[s * kKinds + k].end());
+            squares[s].from[kKinds] = uint32_t(all.size());
         }
-        rank_.push_back(uint32_t(all.size()));
     }
     if (pieces_) gpu_->destroy(pieces_);
     pieces_ = gpu_->buffer(std::max<size_t>(all.size(), 1) * sizeof(Piece));
@@ -189,7 +220,8 @@ void Globe::prepare(const Camera& cam, float w, float h, float month, float wash
     now_.eye[3] = float(std::clamp(cam.dist * 0.02 / map::ball::kR, 1e-6, 0.05));
     for (int k = 0; k < 4; ++k) now_.least[k] = float(std::max(0, least_[size_t(k)] - skip_[k]));
     now_.look[0] = wash, now_.look[1] = month, now_.look[2] = float(cam.dist * Camera::pixel(h)), now_.look[3] = special;
-    (void)w;
+    // To the horizon of the ball; over flat land as far as the corners of the picture, or to where the haze has swallowed it.
+    reach_ = b.flat < 1 ? std::acos(map::ball::kR / (map::ball::kR + std::max(b.eye[2], 0.0))) + 0.3 * b.flat : cam.pitch() > 1.2 ? cam.dist * 0.45 * std::hypot(1.0, double(w) / h) / map::ball::kR : (cam.dist * 90 + 100000) / map::ball::kR;
 }
 
 void Globe::draw(const Buffer& countries) {
@@ -201,11 +233,13 @@ void Globe::draw(const Buffer& countries) {
     gpu_->indices(index_);
     gpu_->drawIndexed(indexCount_);
     // Rivers as far as they are still to be seen: as in shaders/globe_line.vert.
-    size_t rank = 0;
-    while (rank < 8 && 26000.0f * std::exp2(-0.85f * float(rank)) > now_.look[2]) ++rank;
+    int kinds = 2;
+    while (kinds < kKinds && 26000.0f * std::exp2(-0.85f * float(kinds - 2)) > now_.look[2]) ++kinds;
     gpu_->use(line_, {&s.buffer, &pieces_});
     gpu_->constants(s.first);
-    gpu_->draw(6, rank_[rank]);
+    const map::ball::Dir c{now_.c[0], now_.c[1], now_.c[2]};
+    const double least = reach_ + 0.26 < 3.1 ? std::cos(reach_ + 0.26) : -1;        // half a square's diagonal is 15 degrees
+    for (auto& q : squares_[now_.look[2] > 4200]) if (q.from[kinds] > q.from[0] && map::ball::dot(q.mid, c) > least) gpu_->draw(6, q.from[kinds] - q.from[0], 0, q.from[0]);
 }
 
 }  // namespace render

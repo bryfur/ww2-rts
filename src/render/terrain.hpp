@@ -67,7 +67,7 @@ public:
     // Where the finest tile loaded at a place lies in the land's textures: its layer, south-west corner on the map and side, metres.
     struct Under { uint32_t layer = 0; double x = 0, y = 0; float size = 0; };
     bool under(double x, double y, Under& u) const;
-    bool settled() const { return pending_ == 0 && fading_ == 0 && (globe.settled() || frame.globe[1] == 0) && bridges_.settled() && (frame.dist > 9000 || earth.done()); }     // everything wanted is in
+    bool settled() const { return pending_ == 0 && fading_ == 0 && (globe.settled() || !globe.there()) && bridges_.settled() && (frame.dist > 9000 || earth.done()); }     // everything wanted is in
 
     FrameData frame{};
     render::Trodden trodden;                        // what has been driven or dug over close to the eye

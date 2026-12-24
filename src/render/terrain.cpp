@@ -171,6 +171,7 @@ void Terrain::work() {
     }
 }
 
+static bool rim(double lon, double lat) { return lon < -21.7 || lon > 56.7 || lat < 36.05 || lat > 69.95; }        // where chartShare() of shaders/globe.glsl is less than 1
 // Does the picture show land beyond the chart, or its fading rim?
 bool Terrain::beyond(const Camera& cam, double aspect) {
     double x, y, lon, lat;
@@ -182,7 +183,7 @@ bool Terrain::beyond(const Camera& cam, double aspect) {
             x = cam.x + d[0] / l * far, y = cam.y + d[1] / l * far;
         }
         map::ball::lonLat(map::ball::fromChart(x, y), lon, lat);
-        if (lon < -23 || lon > 58 || lat < 35.2 || lat > 70.8) return true;
+        if (rim(lon, lat)) return true;
     }
     return false;
 }
@@ -445,7 +446,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     const double flat = cam.flat();
     frame.ball = float(1 - flat);
     frame.globe[0] = globe.begun() ? float((1 - Camera::ease(std::log(5.3e6), std::log(6.3e6), std::log(cam.dist))) * (flat >= 1)) : 1.0f;
-    frame.globe[1] = globe.begun() && (cam.dist > 1.2e6 || beyond(cam, width / height)) ? 1.0f : 0.0f;
+    frame.globe[1] = !globe.begun() ? 0.0f : frame.globe[0] < 1 || beyond(cam, width / height) ? 2.0f : 1.0f;      // 1: the chart fills the picture, and has only its sea from there
     frame.globe[2] = std::max({globe.least(0), globe.least(1), globe.least(2)}), frame.globe[3] = 0;
     if (frame.globe[0] <= 0) {}                                         // nothing of the chart is seen: what it has stays at hand
     else if (resident_.count(key(0, 0, 0))) visit(0, 0, 0, -1);
@@ -468,17 +469,17 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     std::sort(drawn_.begin(), drawn_.end(), [](const Drawn& a, const Drawn& b) { return a.level > b.level; });      // near ones first
     dig(cam);
     rim_ = 0;
-    if (frame.globe[1] > 0) {
-        auto rim = [&](const Drawn& d) {
+    if (frame.globe[1] > 1) {
+        auto fades = [&](const Drawn& d) {
             if (frame.globe[0] < 1) return true;
             for (int k = 0; k < 9; ++k) {
                 double lon, lat;
                 map::ball::lonLat(map::ball::fromChart(d.world[0] + double(d.size) * (k % 3) / 2, d.world[1] + double(d.size) * (k / 3) / 2), lon, lat);
-                if (lon < -23 || lon > 58 || lat < 35.3 || lat > 70.7) return true;
+                if (rim(lon, lat)) return true;
             }
             return false;
         };
-        rim_ = uint32_t(drawn_.end() - std::stable_partition(drawn_.begin() + long(cut_.size()), drawn_.end(), [&](const Drawn& d) { return !rim(d); }));
+        rim_ = uint32_t(drawn_.end() - std::stable_partition(drawn_.begin() + long(cut_.size()), drawn_.end(), [&](const Drawn& d) { return !fades(d); }));
     }
     stats.tiles = int(drawn_.size()), stats.resident = int(resident_.size()), stats.pending = pending_;
     gpu_->frameBlock(&frame, sizeof frame);
@@ -639,7 +640,7 @@ void Terrain::draw(const std::function<void()>& more) {
     stats.things = 0;
     drawThings(thing_, land_, frame.reach13);
     bridges_.draw(thing_, land_, camX_, camY_, 16000);
-    if (frame.globe[1] > 0) {                                           // the globe where the chart does not hide it, then the chart's rim fading into it
+    if (frame.globe[1] > 1) {                                           // the globe where the chart does not hide it, then the chart's rim fading into it
         if (frame.globe[0] > 0) drawGround(ground_, dug_, land_, -1, 1);
         globe.draw(countries_);
         if (frame.globe[0] > 0) drawGround(over_, dug_, land_, -1, 2);

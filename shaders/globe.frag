@@ -42,8 +42,10 @@ void main() {
     Ball b = balls.b[vWhich];
     vec3 u = normalize(vPlace);
     Spot s = spotAt(u, dFdx(vPlace), dFdy(vPlace));
-    vec2 chart = vChart, chartFoot = fwidth(vChart);
-    float ball = 1.0 - b.n.w, foot = max(b.look.z, 1.0);
+    vec2 chart = vChart;
+    float ball = 1.0 - b.n.w, foot = max(b.look.z, 1.0), under = chartShare(s.uv);
+    bool onChart = under > 0.0 && all(lessThan(abs(vChart), vec2(5.0e6)));
+    if (onChart && under * frame.globe.x > 0.996) { outColour = vec4(0.0, 0.0, 0.0, 1.0); return; }     // the chart comes over it
     float foot_ = max(length(dFdx(vPlace)), length(dFdy(vPlace))) * BALL, thin = min(length(dFdx(vPlace)), length(dFdy(vPlace))) * BALL;       // metres to a pixel here, along and across the slope
     vec4 g = FAR(farGround, s, b.least.x);
     float km = (FAR(farCoast, s, b.least.y).r * 255.0 - 128.0) * 40.0 / 127.0;
@@ -76,10 +78,9 @@ void main() {
     sea = mix(sea, vec3(0.62, 0.68, 0.74) * light, ice * 0.80);
 
     // Whose land. Colours of the time's atlases, laid thinly over the relief; another's army on it: stripes of his colour.
-    bool here = chartShare(s.lon, s.lat) > 0.0 && all(lessThan(abs(chart), vec2(5.0e6)));
     vec3 nation = vec3(0);
     float owned = 0.0;
-    if (here) {
+    if (onChart) {
         ivec2 cell = ivec2((chart - vec2(MAP_ORIGIN)) * 0.001);
         uint own = texelFetch(owners, clamp(cell, ivec2(0), ivec2(8191)), 0).r;
         if (own != 0u && own != 255u) nation = srgb(countries.colour[own].rgb), owned = 1.0;

@@ -10,6 +10,7 @@ layout(location = 0) in vec2 vP;
 layout(location = 1) in vec3 vPos;
 layout(location = 2) in float vMorph;
 layout(location = 3) flat in uint vTile;
+layout(location = 4) in vec2 vFar;                                  // the place in the globe's pictures; near the ground only roughly
 layout(location = 0) out vec4 outColour;
 
 // Shares of water, wood, crop, town / grass, bare, snow, marsh for each cover class.
@@ -133,6 +134,8 @@ float astray(float foot) { return 15.0 * (1.0 - smoothstep(1.2, 2.0, foot)); }
 
 void main() {
     Tile t = tiles.t[vTile];
+    float here = frame.globe.y > 1.5 ? frame.globe.x * chartShare(vFar) : 1.0;         // the chart ends in the globe
+    if (here <= 0.0) { outColour = vec4(0.0); return; }
     float d = length(vPos);
     float foot = d * frame.pixel;                                   // metres across a pixel, seen square on
     float m = clamp(vMorph, 0.0, 1.0);
@@ -375,9 +378,9 @@ void main() {
         vec3 deep = mix(srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)), srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1)), min(silt, 1.0));
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
         if (frame.globe.y > 0.0 && foot > 500.0) {                      // from high up its depths, as on the globe
-            Spot s = spotOf(ofChart(vec2(w) + f), foot);
-            float lit_ = FAR(farShade, s, frame.globe.z).r * 255.0 / 128.0, km = (FAR(farCoast, s, frame.globe.z).r * 255.0 - 128.0) * 40.0 / 127.0;
-            deep = mix(deep, seaOf(FAR(farGround, s, frame.globe.z).r, km, lit_) * (0.96 + 0.08 * n0), smoothstep(500.0, 1700.0, foot));
+            float lod = log2(foot * 2.5e-8 / sqrt(max(cos((vFar.y - 0.5) * 3.14159265), 0.05)));
+            float lit_ = NEAR(farShade, vFar, lod, frame.globe.z).r * 255.0 / 128.0, km = (NEAR(farCoast, vFar, lod, frame.globe.z).r * 255.0 - 128.0) * 40.0 / 127.0;
+            deep = mix(deep, seaOf(NEAR(farGround, vFar, lod, frame.globe.z).r, km, lit_) * (0.96 + 0.08 * n0), smoothstep(500.0, 1700.0, foot));
         }
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));
@@ -454,12 +457,8 @@ void main() {
     float line = 1.0 - smoothstep(0.8, 1.7, near.x / px);
     col = mix(col, srgb(vec3(0.33, 0.07, 0.06)), line * 0.9 * smoothstep(0.3, 3.0, foot));
 
-    float here = 1.0;
-    if (frame.globe.y > 0.0) {                                      // the chart ends in the globe
-        vec3 u = ofChart(vec2(w) + f);
-        float b = asin(clamp(u.z, -1.0, 1.0));
-        here = frame.globe.x * chartShare(atan(u.y, u.x), b + BULGE * sin(2.0 * b)) * float(own != 255u);
-    } else if (own == 255u) {                                       // off the map: bare paper
+    if (own == 255u) {                                              // off the map: nothing over the globe, else bare paper
+        if (frame.globe.y > 1.5) here = 0.0;
         vec3 paper = srgb(vec3(0.23, 0.22, 0.20)) * (0.94 + 0.06 * n0);
         col = mix(col, paper, 0.94);
     }

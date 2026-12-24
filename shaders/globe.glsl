@@ -17,7 +17,7 @@ vec2 toChart(vec3 u) {
     float k = BALL * sqrt(2.0 / max(1.0 + dot(u, MID), 1e-6));
     return vec2(k * STRETCH * dot(u, MID_EAST), k / STRETCH * dot(u, MID_NORTH));
 }
-struct Spot { float lon, lat; vec2 uv, dx, dy; float lod; };        // radians; lod: for a picture one texel wide
+struct Spot { float lon, lat; vec2 uv, dx, dy; float lod, slant; }; // radians; lod: for a picture one texel wide
 Spot spotAt(vec3 u, vec3 ux, vec3 uy) {                             // and how u changes to the next pixel, right and down
     Spot s;
     float r = max(dot(u.xy, u.xy), 1e-7), b = asin(clamp(u.z, -1.0, 1.0));
@@ -25,15 +25,17 @@ Spot spotAt(vec3 u, vec3 ux, vec3 uy) {                             // and how u
     s.uv = vec2(s.lon * 0.15915494 + 0.5, s.lat * 0.31830989 + 0.5);
     s.dx = vec2((u.x * ux.y - u.y * ux.x) / r * 0.15915494, ux.z / sqrt(r) * 0.31830989);
     s.dy = vec2((u.x * uy.y - u.y * uy.x) / r * 0.15915494, uy.z / sqrt(r) * 0.31830989);
-    s.lod = log2(max(max(length(s.dx * vec2(1.0, 0.5)), length(s.dy * vec2(1.0, 0.5))), 1e-9));
+    float p = max(length(s.dx * vec2(1.0, 0.5)), 1e-9), q = max(length(s.dy * vec2(1.0, 0.5)), 1e-9);
+    s.lod = 0.5 * log2(p * q), s.slant = max(p, q) > 1.9 * min(p, q) ? 1.0 : 0.0;
     return s;
 }
-Spot spotOf(vec3 u, float foot) {                                   // on land that lies flat, `foot` metres to a pixel
-    float a = foot / BALL, r = sqrt(max(1.0 - u.z * u.z, 1e-6));
-    return spotAt(u, vec3(-u.y, u.x, 0.0) / r * a, vec3(-u.z * u.xy / r, r) * a);
+vec2 uvOf(vec3 u) {
+    float b = asin(clamp(u.z, -1.0, 1.0));
+    return vec2(atan(u.y, u.x) * 0.15915494 + 0.5, (b + BULGE * sin(2.0 * b)) * 0.31830989 + 0.5);
 }
-// `least`: the finest level that has come in; 0 once all have.
-#define FAR(t, s, least) (least > 0.0 ? textureLod(sampler2D(t, REPEAT), s.uv, max(least, s.lod + log2(float(textureSize(t, 0).x)))) : textureGrad(sampler2D(t, SLANTED), s.uv, s.dx, s.dy))
+// `least`: the finest level that has come in; 0 once all have. Slanted pictures cost four times as much: only where it shows, to the rim of the ball and near the poles.
+#define FAR(t, s, least) (s.slant < 0.5 || least > 0.0 ? textureLod(sampler2D(t, REPEAT), s.uv, max(least, s.lod + log2(float(textureSize(t, 0).x)))) : textureGrad(sampler2D(t, SLANTED), s.uv, s.dx, s.dy))
+#define NEAR(t, uv, lod, least) textureLod(sampler2D(t, REPEAT), uv, max(least, lod + log2(float(textureSize(t, 0).x))))
 
 float heightOf(float v) { float h = (v * 255.0 - 128.0) / 127.0; return h * abs(h) * 9000.0; }      // metres
 // The sea from far up: pale over the shelves, dark over the deeps, with a little of the relief under it. The same on the chart and on the ball.
@@ -45,8 +47,8 @@ vec3 seaOf(float height, float km, float lit) {
     c *= 1.0 + 0.10 * exp(min(km, 0.0) / 14.0);
     return c * mix(1.0, lit, 0.60);
 }
-float chartShare(float lon, float lat) {                            // 1 on Europe's chart, 0 from its edge on
-    vec2 q = vec2(lon, lat) * 57.2957795;
+float chartShare(vec2 uv) {                                         // 1 on Europe's chart, 0 from its edge on; in between some 220 km. As Terrain::prepare() has it
+    vec2 q = uv * vec2(360.0, 180.0) - vec2(180.0, 90.0);
     vec2 e = min(q - vec2(-25.0, 34.0), vec2(60.0, 72.0) - q);
-    return smoothstep(0.02, 1.1, min(e.x * 0.7, e.y));
+    return smoothstep(0.05, 2.0, min(e.x * 0.62, e.y));
 }

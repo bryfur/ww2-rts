@@ -38,6 +38,10 @@ A model is worth nothing on the day it is ready: it reaches the troops over ten 
 
 **Models.** Where the economy has the model (`design` in `history.tsv`), it can be ordered from the day it is ready, on the page Equipment, by the means that exist (docs/economy.md); before that it cannot, whatever the date.
 
+**On the front page** (`labStory()`, words in `data/ui/pages.tsv`, keys `made.*`): the first tank or gun of ours that goes through the best armour the others are known to have at 300 m, the first radar, the first jet, penicillin. Never a thing that was built by prisoners.
+
+**Older wars.** A war saved before there were laboratories opens, and they are where history had them on its day, with every team free (`out/test_lab`).
+
 **Doctrine** is learnt, not bought. Six arms: armour, artillery, defence, orders, air, sea. Each has two or three ways to fight (`doctrine.tsv`); a change takes 9 to 24 months, faster with exercises (they cost petrol and shells), in a war, and by losses. Between two ways an army is worse
 at both. Each way is a trade that is seen in the rules of battle: tanks together hit harder and leave the infantry alone; depth gives ground and saves men; the line holds longer and loses more when it breaks. No way is better in everything: a test holds that.
 
@@ -49,7 +53,7 @@ the record tells it (`data/nation/facts.tsv`, November 1942, February and Septem
 
 **Sizes that are ours**: teams, stages, paces, risks, all effects and how fast a model spreads. Dates, names and makers are from the sources.
 
-**How sure the tables are.** `history.tsv` has 270 rows. `confidence` is medium (77 rows) where the year of its beginning or its end stands in the opening of the encyclopaedia's article as it was read on 24 December 2026. In the other 193 both days are from memory and still to be checked against the article named beside them. The months are ours nearly everywhere.
+**How sure the tables are.** `history.tsv` has 274 rows. `confidence` is medium (77 rows) where the year of its beginning or its end stands in the opening of the encyclopaedia's article as it was read on 24 December 2026. In the other 197 both days are from memory and still to be checked against the article named beside them. The months are ours nearly everywhere.
 Plate, guns and speeds are those of `data/oob/vehicles.tsv` and `weapons.tsv` where these have the model; the others, and most numbers in `tells`, are from memory and rounded.
 
 **Known faults**

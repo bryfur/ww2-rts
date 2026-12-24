@@ -1,0 +1,50 @@
+# Stretches of sea a fleet can be given with one click: the middle (lon lat) and how far it reaches, as names go in every atlas of the time. Where a stretch begins and ends is ours; they may overlap: a click takes the one whose middle is nearest for its size.
+# Seas beyond the map are left out when a war begins, so that those of other charts can stand here too.
+name	lon	lat	km
+the Barents Sea	36	72.2	420
+the Norwegian Sea	3	67	380
+the Denmark Strait	-26	66.5	280
+the waters south of Iceland	-16	62	300
+the passage by the Faroes	-4.5	61.2	170
+the coast of Norway	4	62	170
+the Vestfjord	12.5	68	150
+the northern North Sea	1.5	59	210
+the Moray Firth	-2.8	57.9	80
+the central North Sea	3.6	56.7	190
+the coast of Northumberland	-0.6	55	110
+the Dogger Bank	2.4	54.7	120
+the German Bight	7.2	54.6	130
+the southern North Sea	3	52.8	120
+the Skagerrak	9	58	120
+the Kattegat	11.4	56.9	100
+the western Baltic	11.6	54.5	110
+the southern Baltic	16	55.3	150
+the Bay of Danzig	19.2	54.8	80
+the central Baltic	19.6	57.6	190
+the Gulf of Finland	25.5	59.8	190
+the Gulf of Bothnia	20	62.5	280
+the Strait of Dover	1.4	51	55
+the eastern Channel	-0.6	50.2	120
+the western Channel	-4	49.5	150
+the Irish Sea	-4.9	53.7	130
+the sea south of Ireland	-7.6	51	150
+the Western Approaches	-12.5	49.3	320
+the North-Western Approaches	-11	55.6	280
+the open Atlantic	-20	53	330
+the Bay of Biscay	-5.5	45.7	290
+the sea west of Biscay	-15	44	330
+the coast of Portugal	-10.6	40.3	250
+the waters off Gibraltar	-6.6	35.9	150
+the western Mediterranean	1.5	37.8	250
+the Gulf of Lions	4.8	42.3	170
+the Ligurian Sea	8.8	43.6	120
+the Tyrrhenian Sea	12	39.9	210
+the Strait of Sicily	11.6	37	150
+the Ionian Sea	18.3	37.6	240
+the Adriatic Sea	16.2	42.8	230
+the Gulf of Sirte	18	32	250
+the Aegean Sea	25	38.3	230
+the waters round Crete	24.5	34.6	170
+the eastern Mediterranean	31.5	33.6	300
+the western Black Sea	30.2	44	230
+the eastern Black Sea	37.5	43.4	280

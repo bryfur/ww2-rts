@@ -642,6 +642,24 @@ after Germany laid down its arms. With Norway as a third ally whom nobody attack
 7 and 6. The Germans break through at the Meuse, far from the stretch the British hold, and are in Paris in a week. Germany has lost 2 to 12 per cent more men by day 310 where they are there.
 Poland is the same war: Warsaw on day 24 in the mean (19 to 28), the end on day 31 (30 to 34), seed by seed the same with and without them.
 
+## Air fleets with an order (`air.cpp`; what it is for: docs/sea-and-air.md)
+
+Without an order every group chooses its place and its work each morning, as before. An order of a command (`AirOrder`) holds for all groups below it that have none of a lower one. New in it, and only looked at where somebody has set it:
+
+- `reach`: all zones within so many kilometres of `cell`. Groups that cannot reach any of them move to a field from which they can, three in ten of their aircraft a day late.
+- `night`: enemy fighters count for an eighth of what they are by day, and one bomb in four hits what it would by day (raids on works have rules of their own, below). `alone`: its fighters stay at home while its bombers go. `keep`: per cent that stays on
+  its fields; none of it is lost, and the mechanics catch up.
+- `Ports`: flown with the ships, in `Navy::raids()` and `prowl()`: on most days, with all it does not keep back, only within the stretch, harbours too. `Home`: fighters over one's own towns, most where bombers come that day. `Works`: `strike()`.
+- **A raid on works** (`Campaign::bombings`, one for each town, side and day). The rules are five short functions in `bombs.hpp`, held against what is known by `out/test_bombs`, in a second and without a map; the sources stand at its head.
+  - *Where bombs fall.* By day within a mile or so. By night by map and stars the error grows with the way, some 2 or 3 in 100 of it, less under a full moon and more in the haze over the Ruhr; beams (`src/research`: Knickebein, Gee) make it a third. What misses the town falls on others round it or in open country.
+  - *What it breaks*: only what comes near the works, by day four tonnes in ten, by night hardly any; through `nation::Economy::bomb`, by the town's and its region's share. *Whom it kills*: about one by each tonne among houses, six times as many where a country has neither shelters nor sirens yet.
+  - *What it costs.* By night some four in a hundred on a long way, half of them by wind, ice and one's own hills. By day it hangs on the fighters within 200 km of the target, against the escort. *How often*: by night in fit weather, half of the groups at a time, two thirds of what they have.
+  - Held against (history, rule): Germany in 1940, 950 people by 7,022 tons, 1,300; London, 20,083 by 18,291 tons, 20,400; Coventry, 568 by 503 tons, 475; Rotterdam, 711 by 97 tonnes, 550; Wilhelmshaven on 18 December 1939, 12 of 22 aircraft, 9.
+  - Crews claim fires and hits by night whatever they hit. Photographs come when a scouting group reaches the town, on two days in five, and are right to a fifth. The dead move nothing: no government gives in for them, and no task asks for them. Whoever flew it, it is told in the same words.
+- **Who bombs works is answered**: from then on neither side spares the other's railways and fields (`spares()`), and for a fortnight after each raid a third of the bombers of the country that was hit go for towns with works on the other side, by day. A war in which nobody begins it stays as it was.
+- An enemy or neutral that is led by the computer gets the same orders by `chargeAir()`.
+- Saved in part 17, and only if there is any of it.
+
 ## Whose order it is
 
 - **The player's order counts.** `boldness` and the other cautions of `nations.tsv` are for what a country's staffs decide themselves. `Unit::told` says that the mission a division has is the player's: set in `deliver()` when his order arrives, to the division itself (`order()`) or

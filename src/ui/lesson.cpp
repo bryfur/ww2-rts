@@ -4,6 +4,8 @@
 #include "ui.hpp"
 #include "sound/cue.hpp"
 #include <SDL3/SDL.h>
+#include <algorithm>
+#include <cmath>
 #include <ostream>
 #include <utility>
 
@@ -31,7 +33,7 @@ void Ui::teach(app::Game& g, int step) {
     step_ = step, stepAt_ = time_, seenMinute_ = g.minutes(), seenOn_ = ran_;
     if (step == Offered) pupil_ = -1, clockTaught_ = struck_ = false, lessonAsked_ = true;
     if (step == Clock) clockTaught_ = true;
-    if (step == Attack) struck_ = true;
+    if (step == Attack) struck_ = true, target_ = lessonGoal(g);
     if (step == Attack || step == Offered) hush(g);             // it is read with the clock standing
     if (step >= 0 && step != Wait) sound::play(sound::Cue::Paper);
     if ((step == Pick || step == Attack) && pupil_ >= 0) if (const Base b = base(g, pupil_); b.divisions) { const double far = std::clamp(b.wide * 5, 450e3, 800e3); g.lookAt(b.at.x + far * 0.05, b.at.y + far * 0.07, far); }       // the slip lies above;
@@ -56,6 +58,33 @@ int Ui::pupil(const app::Game& g) const {
         for (int i : all) worth += c.units[size_t(i)].men * 1e-4 + c.units[size_t(i)].tanks * 1e-2;
         worth += (q.stance == Stance::Attack ? 1000 : q.stance == Stance::Demonstrate ? 500 : 0);
         if (border && worth > most) most = worth, best = int(h);
+    }
+    return best;
+}
+// A town that his first attack can take, by what its staff would say of it: the nearest of those it thinks best of. -1: none near its front.
+int Ui::lessonGoal(const app::Game& g) const {
+    const campaign::Campaign& c = *g.war;
+    if (pupil_ < 0 || !c.war(g.nation)) return -1;
+    std::vector<std::pair<int, int>> near;
+    const auto all = under(g, pupil_);
+    for (auto& t : c.ground->cities) if (t.people >= 5 && c.enemies(g.nation, c.owner[size_t(t.cell)])) {
+        int far = 99;
+        for (int i : all) if (const auto& u = c.units[size_t(i)]; u.inField() && u.cell >= 0 && c.ground->byLand(u.cell, t.cell)) far = std::min(far, c.ground->apart(u.cell, t.cell));
+        if (far <= 7) near.push_back({far, t.cell});
+    }
+    std::sort(near.begin(), near.end());
+    if (near.size() > 8) near.resize(8);
+    int best = -1, most = -1;
+    for (auto& [far, cell] : near) {
+        Directive d = c.hqs[size_t(pupil_)].running;
+        d.stance = Stance::Attack, d.objective = cell, d.price = Directive::Steady;
+        const auto sent = c.sending({pupil_}, {d});
+        const auto it = sent.find(pupil_);
+        const auto who = it == sent.end() ? c.everybody(pupil_) : it->second.go;
+        if (who.empty()) continue;
+        const auto r = c.reckon(pupil_, d, who);
+        const int worth = (r.odds ? std::min(r.odds, 300) : 300) - far * 12;
+        if (worth > most) most = worth, best = cell;
     }
     return best;
 }
@@ -108,7 +137,7 @@ void Ui::lessonSlip(Paint& p, app::Game& g) {
     case Pick: say_ = "Select " + who + ", in this list or on the map."; ring = "army:" + who; break;
     case Front: say_ = "Choose Front, or press Z, and draw along the border ahead of the army. It will hold that front, and follow it when it moves."; ring = "brush:front"; break;
     case Send: say_ = "So far this is only a plan. Press Start and the order goes out."; ring = "button:Approve"; break;
-    case Attack: say_ = "Now an attack. Choose Attack, or press X, and draw an arrow from the front to the place you want."; ring = inHand(g).empty() ? "army:" + who : "brush:attack"; break;
+    case Attack: say_ = "Now an attack. Choose Attack, or press X, and draw an arrow from the front to " + (target_ >= 0 ? english(g.war->place(target_)) + "." : "the place you want."); ring = inHand(g).empty() ? "army:" + who : "brush:attack"; break;
     case Go: say_ = "Decide how many men it may cost. Then press Start."; ring = "button:Approve"; break;
     case Clock: say_ = named(g, K::Pause) + " starts and pauses the clock; 1 to 4 set the speed. Next event runs on until something needs you."; ring = "clock"; break;
     default: say_ = "That is all you need. Your armies bring you their questions in the evening, and when a battle is worth seeing you will be called."; break;
@@ -116,6 +145,11 @@ void Ui::lessonSlip(Paint& p, app::Game& g) {
     for (char& c : ring) if (c == ' ') c = '_';
     if (ring == "button:Approve") for (auto& q : hots_) if (q.name == "button:Start") ring = q.name;
     const float s = p.s, w = 400 * s, x0 = std::floor(p.v.w / 2 - w / 2), y0 = 56 * s + under_;
+    if (step_ == Attack && target_ >= 0) if (const Pixel q = p.at(spot(g, target_)); q.ok) {        // round the town as well
+        const float r0 = 17 * s, done = pencilled("ring:town") * 6.7f;
+        p.type(q.x, q.y + r0 + 14 * s, english(g.war->place(target_)), 14, kBlue, Centre, kHalo);
+        for (float a = 0; a < done; a += 0.25f) { const float b = std::min(done, a + 0.25f); p.t.line(q.x + r0 * std::cos(a - 2.2f), q.y + r0 * 0.85f * std::sin(a - 2.2f), q.x + r0 * 1.04f * std::cos(b - 2.2f), q.y + r0 * 0.88f * std::sin(b - 2.2f), 2.6f * s, 2.6f * s, {kBlue, kHalo, 1.2f * s, 0, true}, a * 20); }
+    }
     const auto lines = p.wrap(say_, 14, w - 32 * s);
     const bool ask = step_ == Offered, last = step_ == End;
     const float h = (22 + float(lines.size()) * 18 + 32) * s;

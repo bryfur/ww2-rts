@@ -348,6 +348,23 @@ template <class A> void Campaign::visit(A& a) {
         uint8_t mark = 15;
         a.number(mark), lab.visit(a);
     }
+    // Fleets in somebody's hand, src/navy/fleets.cpp, air fleets with an order for a stretch of land, and raids on towns, air.cpp: only if there are any. It begins with a 17.
+    bool fleets_ = (sea && sea.commanded()) || aired();
+    if constexpr (A::reading) {
+        fleets_ = a.ok && a.p != a.end && *a.p == 17;
+        bombings.clear();
+        for (auto& q : airHqs) q.order.reach = q.order.keep = 0, q.order.night = q.order.alone = false;
+        if (sea && !fleets_ && a.ok) { sea.fleets.clear(), sea.verdicts.clear(); for (auto& q : sea.squadrons) q.fleet = -1; sea.muster(); }
+    }
+    if (fleets_ && a.ok) {
+        uint8_t mark = 17;
+        bool afloat = bool(sea);
+        a.number(mark), a.number(afloat);
+        if (afloat != bool(sea)) a.ok = false; else if (sea) sea.visitFleets(a);
+        for (auto& q : airHqs) all(q.order.reach, q.order.keep, q.order.night, q.order.alone);
+        a.list(bombings, [&](Strike& s) { all(s.hour, s.cell, s.tons, s.by, s.on, s.night, s.planes, s.lost, s.dead, s.harm, s.claimed, s.seen); });
+        if constexpr (A::reading) a.ok = a.ok && (!sea || sea.soundFleets());
+    }
     // Manoeuvres in peace, exercise.cpp: only if there have been any. It begins with a 20.
     bool drills = !exercises.empty() || !drilled.empty() || exercised >= 0;
     if constexpr (A::reading) drills = a.ok && a.p != a.end && *a.p == 20, exercises.clear(), drilled.clear(), exercised = -1;
@@ -422,7 +439,8 @@ bool Campaign::sound() const {
     for (auto& k : known) { ok &= k.empty() || k.size() == units.size(); for (auto& q : k) ok &= cell(q.cell) && q.heading < 8; }
     for (auto& t : troops) ok &= t.type >= 0 && size_t(t.type) < troopTypes.size() && staff(t.hq) && t.nation < kNations && t.with >= -1 && t.with < int(units.size()) && cell(t.cell) && t.men >= 0 && t.guns >= 0 && t.tanks >= 0;
     for (auto& w : wings) ok &= on(w.cell) && w.zone >= -1 && w.zone < int(zones_.size()) && w.nation < kNations && w.planes >= 0 && w.ready >= 0 && w.ready <= w.planes && w.role <= Role::Transport && w.air >= -1 && w.air < int(airHqs.size());
-    for (auto& q : airHqs) ok &= q.nation < kNations && q.parent >= -1 && q.parent < int(airHqs.size()) && q.order.what <= Sortie::Supply && q.order.hq >= -1 && q.order.hq < int(hqs.size()) && cell(q.order.cell);
+    for (auto& q : airHqs) ok &= q.nation < kNations && q.parent >= -1 && q.parent < int(airHqs.size()) && q.order.what < Sortie::kSorties && q.order.reach >= 0 && q.order.keep >= 0 && q.order.keep <= 100 && q.order.hq >= -1 && q.order.hq < int(hqs.size()) && cell(q.order.cell);
+    for (auto& s : bombings) ok &= on(s.cell) && s.by < kNations && s.on < kNations && s.dead >= 0;
     for (auto& m : airMoves) ok &= m.wing >= 0 && size_t(m.wing) < wings.size() && on(m.cell);
     for (auto& t : timeline) ok &= t.nation < kNations && t.against < kNations && t.what <= Turn::Peace;
     for (auto& e : events) ok &= cell(e.cell) && e.nation < kNations && e.other < kNations;

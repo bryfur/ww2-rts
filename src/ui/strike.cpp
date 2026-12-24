@@ -127,21 +127,27 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     const int others = all - w.go - stay;                       // new ones, some on a train, some he has sent elsewhere himself
     auto divisions = [](int n) { return many(n, "division"); };
     if (stay && !war) add("Some divisions keep holding the front, the others attack: the more, the higher the losses you accept.");
-    else if (stay) {
-        fact("Attack", divisions(w.go) + ", " + thousands(about(w.men)) + " men");
-        fact("Hold", divisions(stay) + say(", a battalion every %.0f km", double(after)), after > 6);
-        if (others > 0 && !open) fact("Not there", divisions(others) + ", on the way or elsewhere");
-    } else if (open && war) fact("Attack", w.go == 1 ? "its only division" : say("all %d divisions, none stays behind", w.go));
-    if (war || foe) {
-        fact("On the way", say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "division") + " of the enemy" : "no enemy known"));
-        if (worst && w.mood <= 0) fact("At worst", against(worst), w.mood < 0);
-        fact("Estimate", days(longest) + ", " + (lose < 100 ? std::string("few losses") : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " lost"));
-    }
+    // Three lines: who goes, what it takes, what speaks against it most. The rest under "More".
+    else if (stay || (open && war)) fact("Attack", stay ? divisions(w.go) + ", " + thousands(about(w.men)) + " men" : w.go == 1 ? "its only division" : say("all %d divisions, none stays behind", w.go));
+    if (war || foe) fact("Estimate", days(longest) + ", " + (lose < 100 ? std::string("few losses") : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " lost"));
+    const bool thin = stay && after > 6, late = war && w.go && ready < w.go, short_ = war && w.go && (shells / w.go < 800 || rest / w.go < 800);
+    const std::string state = short_ ? say("supplies %d %%, cohesion %d %%", int(shells / w.go / 10), int(rest / w.go / 10)) : "", come = late ? ready ? say("%d of the %d must still come up", w.go - ready, w.go) : w.go == 1 ? "it must still come up" : "they must still come up" : "";
     if (!bad.empty()) add(bad, true);
-    if (war && w.go && ready < w.go) fact("First", ready ? say("%d of the %d must still come up", w.go - ready, w.go) : w.go == 1 ? "it must still come up" : "they must still come up");
-    if (war && w.go && (shells / w.go < 800 || rest / w.go < 800)) fact("State", say("supplies %d %%, cohesion %d %%", int(shells / w.go / 10), int(rest / w.go / 10)), true);         // only what is not as it should be
+    else if (worst && w.mood < 0) fact("But", "at the hardest place " + against(worst), true);
+    else if (thin) fact("But", say("the front keeps a battalion every %.0f km", double(after)), true);
+    else if (short_) fact("But", state, true);
+    else if (worst && !w.mood) fact("But", "at the hardest place " + against(worst));
+    else if (late) fact("But", come);
+    w.main = int(w.facts.size());
+    if (war || foe) fact("On the way", say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "division") + " of the enemy" : "no enemy known"));
+    if (stay && war) fact("Hold", divisions(stay) + say(", a battalion every %.0f km", double(after)), thin);
+    if (stay && war && others > 0 && !open) fact("Not there", divisions(others) + ", on the way or elsewhere");
+    if (late) fact("First", come);
+    if (short_) fact("State", state);
     return w;
 }
+
+size_t Ui::shownFacts(const StrikeWords& w) const { return w.main < 0 || strikeMore_ ? w.facts.size() : std::min(w.facts.size(), size_t(w.main)); }
 
 // It has begun: there is no hour to set any more.
 static bool under_way(const app::Game& g, const std::vector<int>& list) { return std::all_of(list.begin(), list.end(), [&](int h) { const Hq& q = g.war->hqs[size_t(h)]; return g.war->toldOff(q) && q.began >= 0; }); }
@@ -150,7 +156,7 @@ float Ui::strikeHeight(Paint& p, const app::Game& g, const std::vector<int>& lis
     if (list.empty()) return 0;
     const bool war = g.war->war(g.nation) && !under_way(g, list);
     const StrikeWords& w = strikeWords(p, g, list, width);
-    return (float(w.facts.size()) * 15 + (w.verdict.empty() ? 0 : 21) + 8 + 27 + 15 + (war ? 27 : 0) + (counts(g, list) ? 27 : 0)) * p.s;
+    return (float(shownFacts(w)) * 15 + (w.verdict.empty() ? 0 : 21) + 8 + 27 + 15 + (war ? 27 : 0) + (counts(g, list) ? 27 : 0)) * p.s;
 }
 
 // One army out of its front, and nobody told off yet: he may say how many go.
@@ -180,7 +186,13 @@ float Ui::strikeRows(Paint& p, app::Game& g, const std::vector<int>& list, float
         const uint32_t ink = w.mood > 0 ? kWell : w.mood ? kRed : kAmber;
         p.t.disc(x + 4.5f * s, y - 1 * s, 4.5f * s, ink, 0), p.sign(x + 14 * s, y + 3.5f * s, w.verdict, 14, w.mood < 0 ? kRed : kInk), y += 21 * s;
     }
-    for (size_t i = 0; i < w.facts.size(); ++i) p.sign(x, y, w.heads[i], 12.5f, kFaint), p.sign(x + (w.heads[i].empty() && w.facts[i].size() ? headed(w, i) : 62) * s, y, w.facts[i], 12.5f, w.red[i] ? kRed : kInk), y += 15 * s;
+    if (w.main >= 0 && size_t(w.main) < w.facts.size()) {
+        const char* word = strikeMore_ ? "Less" : "More";
+        const float wide = p.t.width(word, {12 * s, 0, 0, 0.012f, Text::Sign});
+        const Rect k{r - wide - 6 * s, y - 34 * s, r + 4 * s, y - 14 * s};
+        p.sign(r, y - 18.5f * s, word, 12, over(k) ? kRed : kBlue, Right), hots_.push_back({k, [this] { strikeMore_ = !strikeMore_, sound::play(sound::Cue::Slide); }, {}, "strike:facts"});
+    }
+    for (size_t i = 0; i < shownFacts(w); ++i) p.sign(x, y, w.heads[i], 12.5f, kFaint), p.sign(x + (w.heads[i].empty() && w.facts[i].size() ? headed(w, i) : 62) * s, y, w.facts[i], 12.5f, w.red[i] ? kRed : kInk), y += 15 * s;
     y -= 5 * s;
     const Directive d = directive(g, list[0]);
     auto set = [this, &g, list](auto change) { return [this, &g, list, change] { remember(); for (int h : list) change(pencil(g, h)); }; };

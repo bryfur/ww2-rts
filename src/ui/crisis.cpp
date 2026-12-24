@@ -45,7 +45,8 @@ void Ui::governments(app::Game& g) {
         if (!lasts(k) || me < 0 || k.stage == States::Fighting) {               // over: how it ended is said once; a war says it itself
             if (auto it = turns_.find(int(i)); it != turns_.end()) {
                 turns_.erase(it);
-                if (mine && k.stage != States::Fighting) call(g, capital(w.title) + ": " + kStage[int(k.stage)] + ".", k.stage == States::Quiet || k.stage == States::Dropped ? "Nothing has changed hands." : "", {}), news_.push_back({c.hour, capital(w.title) + ": " + kStage[int(k.stage)] + ".", 0, 2, false, {}}), g.report("crisis " + w.id + ": " + kStage[int(k.stage)]), typed();
+                if (mine && k.stage != States::Fighting) call(g, capital(w.title) + ": " + kStage[int(k.stage)] + ".", k.stage == States::Quiet || k.stage == States::Dropped ? "Nothing has changed hands." : "", {}), g.report("crisis " + w.id + ": " + kStage[int(k.stage)]), typed();
+                if (mine && (k.stage == States::Quiet || k.stage == States::Dropped)) news_.push_back({c.hour, capital(w.title) + ": " + kStage[int(k.stage)] + ".", 0, 2, false, {}});         // where land has changed hands the diary has it already
             }
             continue;
         }

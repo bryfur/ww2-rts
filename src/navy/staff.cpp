@@ -116,9 +116,11 @@ void Navy::think(const Shore& s, int k) {
             if (t.port >= 0) return set(k, t, great ? Why::Harm : Why::BaseLost, 0);
         }
     }
+    const Fleet* fleet = charged(q);                             // its fleet has an order: fleets.cpp
     if (q.sea() && q.task.order != Order::Stay) {
         const double back = apart(here, book->ports[size_t(q.home)].at) / 1852 * 1.5;
-        if (hull < 700 || engine < 650) return set(k, {}, Why::Harm, 0);
+        const int more = !fleet ? 0 : fleet->order.risk == Risk::Careful ? 120 : fleet->order.risk == Risk::Any ? -250 : 0;        // what harm it bears
+        if (hull < 700 + more || engine < 650 + more) return set(k, {}, Why::Harm, 0);
         if (miles(q) < back + c.range * 12 / 100) return set(k, {}, Why::Fuel, 0);
         if (q.kind == Kind::Submarine && ships[size_t(q.ships[0])].torpedoes <= 0 && c.torpedoes > 0 && q.task.order != Order::Lay) return set(k, {}, Why::Fuel, 0);
         if (shells < 200 && q.kind != Kind::Submarine) return set(k, {}, Why::Fuel, 0);
@@ -129,6 +131,7 @@ void Navy::think(const Shore& s, int k) {
     if (q.task.order == Order::Escort && q.task.squadron < -1) return;      // a convoy is not left alone
 
     if (q.sea() && q.task.order == Order::Stay && q.path.size() > 1 && hour != s.first()) return;        // on its way home: that stands
+    if (fleet && !lost && serve(s, k, *fleet, hull, engine, mined)) return;
 
     struct Idea { Task task; Why why; double value; };
     std::vector<Idea> ideas;

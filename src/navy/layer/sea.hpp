@@ -50,4 +50,53 @@ std::vector<SeaRow> seaRows(const Game& g);                     // the player's 
 std::vector<SeaChoice> seaChoices(const Game& g, int squadron);  // nearest first, the ones with `any` before all; a dozen at most. Once an hour is enough
 std::vector<SeaConvoy> seaConvoys(const Game& g);               // of ours and our friends; an enemy's never
 std::vector<SeaLoss> seaLosses(const Game& g);                  // by month and cause
+
+// ---- Fleets, and what the war at sea is about: fleets.cpp ---------------------------------------------------------
+struct FleetRow {
+    int id = -1;                                                // navy::Navy::fleets
+    std::string name, admiral, base, doing;                     // doing: "Guards convoys in the Western Approaches", or what most of it is about while its staff leads it
+    bool held = false, ordered = false, distant = false;        // distant: all of it beyond the map
+    int fit = 0, all = 0, squadrons = 0, sea = 0;               // ships; sea: squadrons at sea
+    double strong = 0;
+    navy::Kind kind = navy::Kind::Destroyer;                    // of its greatest ship
+    std::string first;                                          // that ship's name
+    double x = 0, y = 0;                                        // the middle of it
+};
+std::vector<FleetRow> fleetRows(const Game& g);                 // the player's, the strongest first, those beyond the map last
+std::string fleetSentence(const navy::Standing& o);             // "Guard convoys in the Western Approaches, whatever it costs."
+std::vector<std::string> fleetAccount(const Game& g, int fleet);                   // what came of its order: one to three lines
+std::vector<std::string> fleetNews(const Game& g, int fleet, int most);            // what its ships did last, the newest first, with hour
+std::string fleetMeans(const Game& g, const navy::Standing& o, const navy::Navy::Estimate& e, bool& bad);        // before it is signed
+struct FleetIdea { int fleet = -1; navy::Standing order; std::string why, what; };               // one thing worth doing: why, and what it proposes
+std::vector<FleetIdea> fleetIdeas(const Game& g);
+std::string freshName(const Game& g);                           // for a fleet he raises
+
+struct SeaLane { int route = -1; std::string name, cargo, why; int64_t tons = 0, arrives = 0; int share = 1000, ships = 0; bool ours = false, theirs = false; };      // tonnes a month; share of 1000 that arrives; why the rest does not. ours: of our own country
+std::vector<SeaLane> seaLanes(const Game& g);
+struct SeaGood { std::string name; double weeks = 0; int share = 1000; int64_t comes = 0; bool vital = true; };     // weeks its store lasts if nothing more came by sea; tonnes a month that come; vital: what a country lives by: oil, bread, ore, rubber
+struct SeaMonth { int month = 0; int64_t sunk = 0, built = 0, theirs = 0, yards = 0; int ships = 0, seamen = 0, prey = 0; };           // tons of ours sunk and launched; of the enemy's sunk by our side, and launched by him
+struct SeaBooks {
+    int64_t plan = 0, comes = 0;                                // tonnes a month for our country, as in peace and now
+    std::vector<SeaLane> lanes;                                 // ours, the greatest first
+    std::vector<SeaGood> goods;                                 // what runs short first comes first
+    std::vector<SeaMonth> months;                               // those of this war, the last is this one
+};
+SeaBooks seaBooks(const Game& g);
+struct ShipLost { std::string name, kind, fate; int hour = 0, aboard = 0, dead = 0; bool ours = false; };
+std::vector<ShipLost> shipsLost(const Game& g);                 // warships of ours, our friends and our enemies, the last first
+// A fight at sea that is going on or has just ended, as far as it has come at this minute.
+struct SeaFight {
+    bool on = false, ours = false, over = false;
+    int from = 0, until = 0;                                    // seconds of the hour
+    double x = 0, y = 0;
+    std::string place, name;
+    struct Side { std::string who, ships; double strong = 0; int fit = 0; };
+    Side mine, his;
+    std::vector<std::string> told;                              // blow by blow, by the minute, the newest last
+    std::vector<int> squadrons;                                 // of our own country
+    int ask = -1;                                               // the second at which it hangs in the balance; -1: not
+    std::string balance;                                        // why he is asked
+    bool turns = false;                                         // what the captains do by themselves: they break off
+};
+std::vector<SeaFight> seaFights(const Game& g);                 // of the hour laid out, those of our own country first
 }  // namespace app

@@ -357,8 +357,22 @@ struct Sighting {                                               // everything an
 // ---- In the air -----------------------------------------------------------------------------------------------
 constexpr int kZone = 4;                                        // squares a side: 32 km
 enum class Role : uint8_t { Fighter, Bomber, Dive, Recon, Transport };        // the economy counts the first four
-enum class Sortie : uint8_t { Rest, Superiority, Support, Interdiction, Scout, Rails, Airfields, Supply };
-struct AirOrder { Sortie what = Sortie::Rest; int hq = -1, cell = -1; };     // for the troops of a corps, army or army group, or at a place. Rest: none of it flies
+// The last three only by an order: harbours and ships (the navy's rules: sea.cpp), works, and the sky over one's own country.
+enum class Sortie : uint8_t { Rest, Superiority, Support, Interdiction, Scout, Rails, Airfields, Supply, Ports, Works, Home, kSorties };
+struct AirOrder {                                               // for the troops of a corps, army or army group, or at a place. Rest: none of it flies
+    Sortie what = Sortie::Rest;
+    int hq = -1, cell = -1;
+    int16_t reach = 0, keep = 0;                                // kilometres about `cell`: all that lies there; per cent of what is fit to fly that stays on its fields
+    bool night = false, alone = false;                          // by night; alone: its fighters do not go with its bombers but stay over their own fields
+};
+// A raid on works, kept with what it did and what is known of it. Whoever flew it.
+struct Strike {
+    int32_t hour = 0, cell = -1, tons = 0;
+    uint8_t by = 0, on = 0;
+    bool night = false;
+    int16_t planes = 0, lost = 0, dead = 0;                     // dead: people of the town
+    int16_t harm = 0, claimed = 0, seen = -1;                   // thousandths of the works there out of action: in truth, as the crews reported, and as photographs show; -1: none yet
+};
 struct AirHq {                                                  // an air fleet, division, brigade or district: data/oob/air_units.tsv
     std::string id, name, commander;
     uint8_t nation = 0;
@@ -637,6 +651,15 @@ public:
     // An air command: from the next morning on all it has does this. Fighters protect whatever the others are told to do.
     Answer fly(int airHq, const AirOrder& o);
     void releaseAir(int airHq);
+    bool chargeAir(int airHq, const AirOrder& o);               // the same by a staff of the computer, for its own; Rest with no place: its groups choose by themselves again
+    int raiseAir(uint8_t nation, const std::string& name);      // a new command under the country's highest; -1: it has no air force
+    void handWing(int wing, int airHq);                         // to another command of its country
+    // What raids on the works there would be like for an air command, on the largest town: of a hundred aircraft that fly so many are lost, of a hundred bombs so many fall on the town. cell -1: no town of the enemy there.
+    struct RaidOdds { int cell = -1; double lost = 0, town = 0; };
+    RaidOdds raidOdds(int airHq, const AirOrder& o) const;
+    std::vector<Strike> bombings;                                // of all sides, in order
+    double load(const Wing& w) const;                           // tonnes of bombs each of its aircraft carries
+    bool aired() const;                                         // there is something of all this to be saved
     std::pair<int, int> reach(int airHq, const AirOrder& o) const;              // how many of its aircraft that are fit to fly could go there from their fields, and how many are fit
     std::vector<int> aims(const AirOrder& o) const;             // the zones it speaks of
     const AirHq* airOrder(const Wing& w) const;                 // the order it is under, null: its staffs choose
@@ -667,6 +690,12 @@ public:
     void study(), outfit();                                     // once a day; and what follows from it in the economies, which is in no file
     Country* books(uint8_t nation) { if (home && home.nation == nation) return &home; for (auto& k : lands) if (k.nation == nation) return &k; return nullptr; }
     const Country* books(uint8_t nation) const { return const_cast<Campaign*>(this)->books(nation); }
+    // Fleets: src/navy/fleets.cpp. orderFleet() is the player's, chargeFleet() what a staff of the computer does with one of its own, as often as it likes: a fleet whose task stays the same notices nothing.
+    navy::Navy::Estimate considerFleet(int fleet, const navy::Standing& o) const, orderFleet(int fleet, const navy::Standing& o);
+    bool chargeFleet(int fleet, const navy::Standing& o);
+    std::vector<navy::Navy::Advice> adviceAtSea(uint8_t nation) const;          // what is worth doing with fleets that have no order
+    int tradeAt(const navy::Waters& w, uint8_t nation, bool his) const;        // merchant ships a month that pass there
+    bool decideSea(int squadron, int second, bool away);        // in a fight that goes on: Navy::decide()
     navy::Navy sea;                                             // every warship: sea.cpp joins it to the rest. Empty when there is no data/navy
     // Squares fought over by companies: who stands there alone, and for how many hours. The square is his after kClaim of them, and for as
     // many hours after that (counted below zero) nobody takes it by standing beside it.
@@ -1101,6 +1130,7 @@ public:
     bool war(uint8_t n) const { return nations[n].foes != 0; }
     int zoneOf(int cell) const { return ground->y(cell) / kZone * zonesWide_ + ground->x(cell) / kZone; }
     const std::vector<Zone>& zones() const { return zones_; }
+    float foesNear(uint8_t nation, int cell, int reach) const { return expected(nation, cell, reach); }        // strength it believes stands within so many squares
     int side(uint8_t n) const { return side_.empty() ? -1 : side_[n]; }
     int harried(int cell, uint8_t nation) const;                // per cent slower for the enemy's aircraft, by day
     bool night() const { int h = hour % 24; return h < 5 || h >= 20; }
@@ -1392,6 +1422,10 @@ private:
     std::vector<int32_t> coast_;                                // [cell]: the nearest land within 40 km
     std::vector<uint8_t> beach_;                                // [cell]: ships' guns reach it
     double flight(const Wing& w, int zone) const;
+    void strike(int wing, int planes, bool night, double through);              // a raid on works in its zone; through: the share of its bombs that gets there
+    bool beams(uint8_t nation) const;
+    double defenders(uint8_t by, int cell) const;
+    void photographs();                                         // what reconnaissance finds of the raids of the last days
     bool spares(uint8_t a, uint8_t b) const;
     void bases();
 

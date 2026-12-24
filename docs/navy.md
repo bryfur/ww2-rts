@@ -22,6 +22,7 @@ news. So a picture never decides anything, and an order takes effect in the next
 | `navy.*` | Ships, squadrons, sailing, berths, who sees whom, the player's orders |
 | `staff.cpp` | What a command does with a squadron: ideas with a value, the best is done. `plans.tsv` adds intentions |
 | `fight.cpp` | Guns, torpedoes, submarines and their hunters, guns on the shore, mines against warships, aircraft against ships |
+| `fleets.cpp` | Squadrons under one admiral with one order: a task, a stretch of sea, a risk; what each of them does within it; what is worth doing; a fight decided anew |
 | `trade.cpp` | Merchant ships, convoys and escorts, blockade, submarines and mines and aircraft against trade |
 | `load.cpp`, `save.cpp` | A start out of the data; the saved part, with a mark of its own (`WW2NAVY` and a digit) |
 | `layer/` | The picture: `fleet.cpp` fills `Game::vessels`, `hulls.*` draws ships and shore guns, `sea.*` is what the interface asks |
@@ -38,11 +39,25 @@ minefields they know and from enemy guns on the shore.
 **In port.** A destroyer coals in some ten hours, a battleship in a day. A wrecked destroyer is mended in about four months, a battleship in a year.
 **In a neutral's port** a ship of a country at war is interned.
 **News.** Small news from the sea goes to the two countries it concerns and their friends, large news to all. Every morning each country hears what its merchant navy lost and what its submarines report.
-**The player's orders** go to a squadron: to a place, a harbour, a station beyond the map and back, with a convoy, before an enemy's harbour. The staff's choice stands for all others.
+**The player's orders** go to a fleet, below, or to one squadron: to a place, a harbour, a station beyond the map and back, with a convoy, before an enemy's harbour. The staff's choice stands for all others.
 **Trade.** `data/oob/sea_routes.tsv` says how many ships a month sail between two harbours. A route stops for ice, for war between its ends, by the blockade of a stronger navy (one ship in twenty still gets
 through, ours) and when a harbour is lost. From the days of `convoys.tsv` ships leave together in columns, with real squadrons as escorts.
 **War on trade** by each navy from the days of `conduct.tsv`: unseen sinking by submarines, mines by destroyers and seaplanes, bombers against merchants.
 **Merchant ships** keep off the lanes of peace and off each other, by the water there is on either side. Outward convoys part 800 km out.
+
+## Fleets
+
+`fleets.cpp`; what it is for: docs/sea-and-air.md. A squadron belongs to a fleet (`Squadron::fleet`), by `data/navy/fleets.tsv` on the first day: its harbour, name or kind; who is not named there goes to the fleet whose base is nearest; a country without rows has
+one fleet. A fleet's order (`Standing`) is a `Charge`, a `Risk` and `Waters`: a line and how far one keeps from it. `assign()` is the order, `leave()` takes it back, `consider()` says what it would mean.
+
+- `think()` looks after a lost base, fuel and harm first, as for everybody (careful ships turn back at 82 % of their hull, usual ones at 70, at any cost at 45), then `serve()` finds the squadron's work within the order. False: it is no use for that, and its staff's old rules go on.
+- One in two, two in three or all of a fleet are out at a time, by its risk. An enemy at sea or in port within the stretch or 60 km from it is gone for at odds of 1.3, 0.85 or 0.45 to 1, all ships of the fleet within 60 km counted together.
+- **Convoys**: `escorts()` serves the convoys of such a stretch first, with two to four squadrons each, and goes with them as far as the stretch reaches, farther than the usual escort. Great ships cover the next convoy that comes by. **Blockade**: each squadron on watch stops a quarter
+  to three quarters of the ships that pass (by how long the way within the stretch is), several of them together nearly all (`grip()`), and takes what it meets (`cruise()`). Norway's own waters are left alone. **Raid** by boats: `Order::Raid` within 90 km of the lanes; by warships: `cruise()`.
+- **`decide()`**: before an hour is laid out the navy keeps a copy of itself, if a warship of the player's is at sea in a war (`was_`, some 1 ms). A decision in the middle of a fight goes back to that copy and lays the hour out again; chance is a function of hour and ship, so all that has
+  been seen stays as it was, and the rest differs from that second on. Orders given meanwhile are made on both (`both()`).
+- **Men** of a lost ship (`men()`) follow from how, where and in what month she was lost and are not kept: they change nothing in the war. Ours, held against a dozen losses of 1939 to 1941.
+- All numbers above are ours. An order changes only the war of whoever has one: 381 hashes over 16 days are those of the state before.
 
 ## Troops by sea
 

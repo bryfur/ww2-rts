@@ -1,0 +1,59 @@
+# A fleet in hand: taken from the left paper, given a sea by a click and another by a stroke, a task and a risk; signed, seen on the map, given ships, and given back to its staff.
+wait 1
+try @story:on
+wait 0.5
+key Home
+wait 4
+click @waters
+wait 0.6
+meet @fleet:*
+shot fleet1
+click @fleet:The_Fleet
+wait 0.6
+look 5:56 1700000
+click @task:Battle
+wait 0.3
+click 800 330
+wait 0.4
+shot fleet2
+click @risk:careful
+clear
+click @button:Approve
+expect fleet The Fleet: Seek battle .*, carefully
+# Another sea, drawn.
+click @sea:another
+drag 640 260 820 330
+wait 0.3
+click @task:Trade_war
+clear
+key Return
+expect fleet The Fleet: Sink enemy merchant ships in the waters you have drawn, carefully
+shot fleet3
+# Ships into a fleet of their own.
+click @kind:Cruisers
+wait 0.3
+click @squadron:*
+wait 0.2
+click @sea:give
+wait 0.3
+clear
+click @give:new
+expect fleet Battle Group 1: given
+wait 0.3
+shot fleet4
+click @fleets:all
+wait 0.3
+click @fleet:The_Fleet
+clear
+click @sea:leave
+expect fleet The Fleet: its staff leads it
+click @fleets:all
+click @sea:books
+wait 0.5
+shot fleet5
+click @seapage:2
+wait 0.3
+shot fleet6
+click @sea:away
+key Escape
+no @fleet:*

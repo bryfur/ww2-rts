@@ -124,6 +124,12 @@ void Ui::seaSheet(Paint& p, app::Game& g) {
         y += 23 * s;
         for (size_t i = 0; i < show; ++i) {
             const auto& o = q.ships[i];
+            const int id = g.war->sea.squadrons[size_t(k)].ships.size() > i ? g.war->sea.squadrons[size_t(k)].ships[i] : -1;
+            const bool may = q.ours && id >= 0 && q.ships.size() > 1 && !g.war->sea.squadrons[size_t(k)].sea(), on = may && shipPick_.count(id) > 0;
+            if (const Rect row{x - 6 * s, y - 13 * s, r + 6 * s, y + 12 * s}; may) {        // ticked, it can be given a place of its own
+                if (on) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash); else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f)), hint_ = "Choose it to take it out of the squadron";
+                hots_.push_back({row, [this, id] { if (!shipPick_.erase(id)) shipPick_.insert(id); sound::play(sound::Cue::Pencil); }, {}, "ship:" + o.name});
+            }
             std::string name = o.name;
             const float state = p.t.width(o.state, {12 * s, 0, 0, 0.012f, Text::Sign});
             while (name.size() > 4 && p.t.width(name, {13 * s, 0, 0, 0.012f, Text::Sign}) > inner - state - 10 * s) chop(name);
@@ -134,6 +140,12 @@ void Ui::seaSheet(Paint& p, app::Game& g) {
         }
         if (q.ships.size() > show) p.sign(x, y, say("and %zu more", q.ships.size() - show), 12, kFaint);
     }
+    std::vector<int> out;
+    for (int i : g.war->sea.squadrons[size_t(k)].ships) if (shipPick_.count(i)) out.push_back(i);
+    if (q.ours && !out.empty() && out.size() < q.ships.size()) button(p, {x, y0 + high - 34 * s, x + 128 * s, y0 + high - 11 * s}, "A squadron of its own", 0, false, [this, &g, out] {
+        if (const int made = g.war->sea.detach(out); made >= 0) shipPick_.clear(), fleetsAt_ = -1, g.report("squadron " + g.war->sea.squadrons[size_t(made)].name + ": by itself"), chooseSea(g, made);
+        else refusal_ = "They must lie in one harbour", refusedAt_ = -1;
+    }, kInk, "sea:detach");
     if (q.ours) button(p, {r - 80 * s, y0 + high - 34 * s, r, y0 + high - 11 * s}, "Release", 'l', false, q.held ? std::function<void()>([this, &g] { letGo(g); }) : std::function<void()>{}, kBlue);
 }
 // What the place that was pointed at may mean, the likeliest first.

@@ -16,6 +16,7 @@ The long aims of a country: page "Paths" in the bar (key F2). Each of the six ha
 | `src/states/paths.cpp`, `load_paths.cpp` | walking, failing, what the computer chooses; reading |
 | `src/campaign/paths.cpp` | what is ordered on the map: `drill staff works send` |
 | `src/ui/paths.cpp` | the page |
+| `src/ui/front.cpp`, `drawWorks` | field works of ours on the map, manned or not |
 | `data/ui/pages.tsv`, rows `path.*` | front pages of the great turns, `src/ui/moments.cpp` |
 | `out/test_paths [data/states] [ID] [worlds]` | walks every path on rough armies, a minute for all with one world each; with an ID it tells each step and every sum of those who are asked |
 

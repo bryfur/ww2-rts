@@ -28,6 +28,11 @@ wait 0.3
 key 4
 go
 until 6:30
+# The front page of the attack on Poland stops the clock first.
+try @story:on
+wait 0.4
+go
+until 6:30
 wait 0.5
 click @answer:1
 click @decide:yes

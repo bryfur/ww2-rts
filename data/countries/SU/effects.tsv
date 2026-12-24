@@ -87,7 +87,7 @@ quarter	topic	choice	needs	effects	text	note
 1940-Q4	A share of the world	3		alarm DE -3;alarm GB 1		
 1940-Q4	Four hulls on the slips	1	!war:SU			
 1940-Q4	Four hulls on the slips	2		dial floor.ships 40% for 8;dial steel.tanks 120% for 8		
-1940-Q4	Four hulls on the slips	3		dial floor.ships 120% for 8;dial steel.tanks 88% for 8		books
+1940-Q4	Four hulls on the slips	3		dial floor.ships 150% for 8;dial steel.ships 150% for 8;dial steel.tanks 80% for 8		books
 1941-Q1	Twenty more corps	1	from:1941-01-01,!war:SU			
 1941-Q1	Twenty more corps	2		drill 35;pace SU -12 for 4		
 1941-Q1	Twenty more corps	3		drill 15;pace SU -5 for 4		

@@ -390,7 +390,7 @@ void Ui::drawWar(Paint& p, app::Game& g) {
             d.stance = Stance::Attack, d.objective = q.chosen.objective, drawDirective(p, g, int(h), d, 1, c.war(g.nation));
         }
         // And how it gets on, at the head of each arrow of his.
-        if (dist < 1.3e6) for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && (q.held || q.leave == Hq::ByCourse) && !(ask_ && askAt_ == int(h))) {
+        if (dist < 1.3e6) for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && (q.held || q.leave == Hq::ByCourse || (q.leave == Hq::ByStaff && q.level == 2)) && !(ask_ && askAt_ == int(h))) {
             const March m = advance(g, int(h));
             if (m.line.empty() || m.goal < 0) continue;
             const Pixel k = p.at(spot(g, m.goal));

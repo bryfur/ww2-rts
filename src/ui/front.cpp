@@ -208,11 +208,19 @@ void Ui::drawWorks(Paint& p, app::Game& g) {
         for (int i = 0; i * step < all; ++i) {
             const Spot a = along(w.line, i * step), b = along(w.line, std::min(all, (i + 1) * step));
             const double dx = b.x - a.x, dy = b.y - a.y, l = std::hypot(dx, dy) + 1, off = (i % 2 ? 9 : 4) * s * mpp;
-            wall.push_back({a.x - dy / l * off, a.y + dx / l * off}), wall.push_back({b.x - dy / l * off, b.y + dx / l * off});
+            wall.push_back({a.x + dy / l * off, a.y - dx / l * off}), wall.push_back({b.x + dy / l * off, b.y - dx / l * off});           // on our side: the others are on the left
         }
         p.stroke(p.path(wall), 1.5f * s, 1.5f * s, {alpha(kInk, 0.8f), alpha(kHalo, 0.7f), 1.2f * s, 0, true});
     }
-    if (longest && p.v.camera.dist < 900e3) if (const Pixel q = p.at(along(longest->line, length(longest->line) / 2)); q.ok) label(p, {{q.x, q.y + 26 * s, true}, {q.x, q.y - 18 * s, true}}, say("Field works, %d %%", longest->made), kInk, false);
+    if (!longest || p.v.camera.dist > 900e3) return;
+    // Its name behind it, clear of it whichever way it runs.
+    const double all = length(longest->line);
+    const Spot m = along(longest->line, all / 2), a = along(longest->line, all * 0.45), b = along(longest->line, all * 0.55);
+    const double l = std::hypot(b.x - a.x, b.y - a.y) + 1, far = 20 * s * mpp;
+    const Pixel q = p.at(m), o = p.at({m.x + (b.y - a.y) / l * far, m.y - (b.x - a.x) / l * far});
+    if (!q.ok || !o.ok) return;
+    const float nx = (o.x - q.x) / (20 * s), ny = (o.y - q.y) / (20 * s);
+    label(p, {{q.x + nx * (24 + 62 * std::abs(nx)) * s, q.y + ny * (24 + 62 * std::abs(nx)) * s + 4 * s, true}}, say("Field works, %d %%", longest->made), kInk, false);
 }
 
 // All of them, each once: those who hold the same one have one line together. And what is in pencil.

@@ -94,7 +94,7 @@ std::vector<std::string> does(const Research& r, int c, int p) {
     if (f.bombs) { const int was = old(r, c, p, Research::Bombs, Aircraft); out.push_back("Carries " + tonnes(f.bombs) + (f.reach ? " to a target " + thousands(f.reach) + " km away" : "") + (was >= 0 ? "; " + name(was) + ": " + tonnes(r.facts(c, was).bombs) + "." : ".")); }
     else if (f.reach > 500) { const int was = old(r, c, p, Research::Reach, Aircraft); out.push_back("Fights " + thousands(f.reach) + " km from its field" + (was >= 0 ? "; " + name(was) + ": " + thousands(r.facts(c, was).reach) + "." : ".")); }
     if (f.range) out.push_back(say("Throws a shell %.1f km.", f.range / 10.0));
-    if (f.sees && P.tells.empty()) out.push_back(say("Sees aircraft %d km away.", f.sees));
+    if (f.sees) out.push_back(say("Sees aircraft %d km away.", f.sees));
     if (!P.tells.empty()) out.push_back(P.tells);
     if (out.size() > 4) out.resize(4);
     return out;

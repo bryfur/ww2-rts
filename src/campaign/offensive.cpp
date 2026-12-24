@@ -440,6 +440,7 @@ bool Campaign::mayAsk(uint8_t ally, std::string* why) const {
     if (!player || !cabinets || !ally || ally >= kNations || ally == player || cabinets.power[ally] < 0 || !friends(player, ally) || nations[ally].fallen || nations[player].fallen || !(nations[ally].foes & nations[player].foes)) return no("There is no ally to ask.");
     for (auto& a : appeals) if (a.ally == ally) { if (a.due >= 0) return no(city(ally) + " still has our last request."); if (hour < a.again) return no(city(ally) + " answered that on " + dateOf(a.heard / 24) + " and has not changed its mind."); }
     for (auto& r : resolves) if (r.nation == ally && r.row < 0 && (nations[player].foes >> r.foe & 1)) return no(r.begun >= 0 ? city(ally) + " is attacking already." : city(ally) + " plans to attack about " + dateOf(r.hour / 24) + " in any case.");
+    if (invaded(ally, 0)) return no("It is fighting for its own land.");
     if (!stretches(ally).empty()) return true;
     const Overseas* f = force(ally, player);
     return no(f && f->hq >= 0 && !under_[size_t(f->hq)].empty() ? "Its army here does not face the enemy. Give it a part of our front that does." : "It has no front with our enemy.");

@@ -115,6 +115,12 @@ int Book::count(const Campaign& c, const Test& t, const Aim& a) const {
     int n = 0;
     if (t.kind == Test::On) for (auto& u : c.units) n += u.nation == me && !u.gone_() && u.cell >= 0 && whole(u) && c.law[size_t(u.cell)] == t.b;
     if (t.kind == Test::West) for (int32_t i : a.units) if (const Unit& u = c.units[size_t(i)]; !u.gone_() && u.cell >= 0 && lon(c, u.cell) < 9.5) ++n;
+    if (t.kind == Test::Armed) {                                // guns and tanks they have, per cent of what they should have
+        int64_t has = 0, should = 0;
+        for (auto& u : c.units) if (u.nation == me && !u.gone_() && whole(u)) { const auto& k = c.types[size_t(u.type)]; has += std::min<int>(u.guns, k.guns) + std::min<int>(u.tanks, k.tanks), should += k.guns + k.tanks; }
+        n = should ? int(has * 100 / should) : 100;
+    }
+    if (t.kind == Test::Drilled) for (auto& d : c.drilled) n += d.hour >= a.since;
     if (t.kind == Test::Cut && a.men > 0) {                     // out of the fight: cut off, taken, lost, or gone home
         int64_t left = 0;
         for (int32_t i : a.units) if (const Unit& u = c.units[size_t(i)]; !u.gone_() && u.cut == 0) left += u.men;
@@ -133,7 +139,8 @@ bool Book::holds(const Campaign& c, const Test& t, const Aim& a) const {
         case Test::Fallen: return c.nations[size_t(t.a)].fallen;
         case Test::War: return c.enemies(me, uint8_t(t.a));
         case Test::Dead: return c.nations[me].dead - a.dead > t.n;
-        case Test::On: case Test::West: case Test::Cut: return count(c, t, a) >= t.n;
+        case Test::AtWar: return c.war(me);
+        case Test::On: case Test::West: case Test::Cut: case Test::Armed: case Test::Drilled: return count(c, t, a) >= t.n;
         case Test::Works:
             for (int k : c.ground->landCells) if (c.owner[size_t(k)] == me && c.ground->home[size_t(k)] == t.b && c.fort(k) > 20) return true;
             return false;
@@ -178,6 +185,23 @@ Row Book::row(const Campaign& c, const Aim& a) const {
         here.no = true;
         r.title = "Hold " + town + " until " + day, r.text = "The enemy is a day's march from " + town + ". It must not fall before that day.";
         r.lose = {{here}}, r.keep = true, r.won = town + " was still ours on {day}.", r.missed = town + " was lost on {day}.";
+    } else if (a.id.starts_with("take:")) {
+        r.title = "Take " + town + " by " + day, r.text = town + " is " + many(std::max<int64_t>(1, a.men)) + " km ahead of our foremost troops. It must be ours by that day.";
+        r.win = {{here}}, r.won = "We took " + town + " on {day}.", r.missed = town + " is still in enemy hands.";
+    } else if (a.id.starts_with("keep:")) {
+        r.title = "Lose no town until " + day, r.text = "Every town of our own country that is ours today must still be ours on that day.";
+        r.lose = {{test(Test::Towns)}}, r.keep = true, r.won = "By {day} we had not lost a single town.", r.missed = "The first of our towns was lost on {day}.";
+    } else if (a.id.starts_with("armed:")) {
+        const int want = std::atoi(a.id.c_str() + 6);
+        r.title = "Arm the divisions to " + std::to_string(want) + " % by " + day, r.text = "Our divisions have " + std::to_string(a.men) + " % of the guns and tanks they should have. More comes from the factories: Economy, Equipment.";
+        r.win = {{test(Test::Armed, want)}}, r.won = "On {day} the divisions had " + std::to_string(want) + " % of their guns and tanks.", r.missed = "The divisions did not have " + std::to_string(want) + " % of their guns and tanks by that day.";
+    } else if (a.id.starts_with("drill:")) {
+        const int want = std::atoi(a.id.c_str() + 6);
+        r.title = "Send " + divisions(want) + " to manoeuvres by " + day, r.text = "An army that has never been out of its barracks together learns it under fire. Six divisions go at a time: Decisions, Hold manoeuvres.";
+        r.win = {{test(Test::Drilled, want)}}, r.won = "By {day} " + divisions(want) + " had been to manoeuvres.", r.missed = "Fewer than " + divisions(want) + " had been to manoeuvres by that day.";
+    } else if (a.id.starts_with("peace:")) {
+        r.title = "Stay out of war until " + day, r.text = "Whatever the others do, we must be at peace on that day.";
+        r.lose = {{test(Test::AtWar)}}, r.keep = true, r.won = "On {day} we were still at peace.", r.missed = "We were at war on {day}.";
     } else if (a.id.starts_with("pocket:")) {
         r.title = "Close the pocket (" + at + ")", r.text = big(n) + " of the enemy are cut off there. All of them must be out of the fight by " + day + ", and none may escape.";
         r.win = {{test(Test::Gone)}}, r.lose = {{test(Test::Loose)}}, r.won = "On {day} the last of the " + n + " was out of the fight.", r.missed = "Some of them got away.";
@@ -204,7 +228,6 @@ std::vector<Offer> Book::offers(const Campaign& c) const {
         if ((!r.offer.empty() && !holds(c, r.offer, a)) || holds(c, r.lose, a) || (!r.keep && holds(c, r.win, a))) continue;       // decided already
         out.push_back({a, r});
     }
-    if (!c.war(me)) return out;
     auto grown = [&](std::string id, int cell, int days, std::vector<int32_t> units) {
         if (had(id)) return;
         Aim a;
@@ -212,6 +235,47 @@ std::vector<Offer> Book::offers(const Campaign& c) const {
         out.push_back({a, row(c, a)});
     };
     const size_t fixed = out.size();
+    const calendar::Date today = calendar::dateOf(day);
+    auto runs = [&](const char* kind) { return std::any_of(all.begin(), all.end(), [&](auto& a) { return a.state == Aim::Runs && a.id.starts_with(kind); }); };
+    auto month = [&](int more) { const int m = today.month - 1 + more; return calendar::dayOf(today.year + m / 12, m % 12 + 1, 1); };        // the first of the month, so many later
+    if (!c.war(me)) {                                           // the years before a war: ours, both
+        const int until = calendar::dayOf(today.year + (today.month > 9), 12, 31);
+        if (!runs("peace:") && until - day > 60) grown("peace:" + std::to_string(until), -1, until - day, {});
+        Test t;
+        t.kind = Test::Armed;
+        if (const int have = count(c, t, {}), want = have + 12; !runs("armed:") && have > 0 && want <= 95) {
+            grown("armed:" + std::to_string(want) + ":" + std::to_string(month(7)), -1, month(7) - 1 - day, {});
+            if (!out.empty() && out.back().aim.id.starts_with("armed:")) out.back().aim.men = have, out.back().row = row(c, out.back().aim);
+        }
+        if (!runs("drill:") && std::count_if(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == me && c.cadre(u) && whole(u); }) >= 8 && until - day > 100) grown("drill:12:" + std::to_string(until), -1, until - day, {});
+        return out;
+    }
+    // The next town of theirs before our front, and the greatest within a week's march behind it.
+    if (c.warAge() >= 2 * kDay) {
+        std::vector<int32_t> mine;
+        for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && u.inField() && u.cell >= 0 && whole(u) && u.train == Rail::None && u.cut < kDay) mine.push_back(int32_t(i));
+        const City* pick[2] = {};
+        int far[2] = {};
+        float best[2] = {-1e9f, -1e9f};
+        for (auto& q : c.ground->cities) if (q.people >= 20 && c.enemies(me, c.owner[size_t(q.cell)]) && !had("take:" + std::to_string(q.cell))) {
+            int near = 99;
+            for (int32_t i : mine) if (c.ground->byLand(c.units[size_t(i)].cell, q.cell)) near = std::min(near, c.ground->apart(c.units[size_t(i)].cell, q.cell));
+            if (near > 25) continue;
+            const float people = std::min(90.0f, float(q.people) / 12);
+            if (const float v = people / 3 - 6 * float(near); near <= 8 && v > best[0]) best[0] = v, pick[0] = &q, far[0] = near;
+            if (const float v = people + (q.capital ? 60.0f : 0.0f) - 2.5f * float(near); near >= 6 && v > best[1]) best[1] = v, pick[1] = &q, far[1] = near;
+        }
+        for (int k = 0; k < 2; ++k) if (pick[k] && !(k && pick[k] == pick[0]) && std::count_if(all.begin(), all.end(), [&](auto& a) { return a.state == Aim::Runs && a.id.starts_with("take:"); }) < 2) {
+            if (std::any_of(out.begin(), out.end(), [&](auto& o) { const Test* t = first(o.row.win, {Test::Hold}); return t && t->cell == pick[k]->cell; })) continue;        // his country's table has it
+            grown("take:" + std::to_string(pick[k]->cell), pick[k]->cell, 14 + far[k] * 3 / 2, {});
+            if (!out.empty() && out.back().aim.cell == pick[k]->cell) out.back().aim.men = far[k] * 8, out.back().row = row(c, out.back().aim);
+        }
+    }
+    if (Test t; !runs("keep:") && c.warAge() >= 3 * kDay) {     // for those whose own land is whole
+        t.kind = Test::Towns;
+        const bool held = std::any_of(all.begin(), all.end(), [&](auto& a) { if (a.state != Aim::Runs) return false; const Row r = row(c, a); return first(r.lose, {Test::Towns}) != nullptr; }) || std::any_of(out.begin(), out.end(), [&](auto& o) { return first(o.row.lose, {Test::Towns}) != nullptr; });
+        if (!held && !holds(c, t, {})) grown("keep:" + std::to_string(month(3)), -1, month(3) - 1 - day, {});
+    }
     // A town of ours that fell in the last week and is still the enemy's: the largest.
     const City* lost = nullptr;
     for (auto e = c.events.rbegin(); e != c.events.rend() && e->hour > c.hour - 7 * kDay; ++e) if (e->what == Event::TownFalls && c.enemies(me, e->nation))
@@ -285,6 +349,9 @@ std::string Book::how(const Campaign& c, const Aim& a) const {
                 gone += u.gone_(), held += !u.gone_() && u.cut > 0 && std::any_of(seen.begin(), seen.end(), [&](auto& q) { return q.unit == i && !q.peacetime && c.hour - q.hour <= 2 * kDay; });
             one = gone + held ? (gone ? big(divisions(gone)) + " out of the fight" + (held ? ", " + divisions(held) + " reported cut off." : std::string(".")) : big(divisions(held)) + " reported cut off.") : "None of its divisions is reported cut off.";
         }
+        else if (t.kind == Test::Armed) one = "They have " + std::to_string(count(c, t, a)) + " % now.";
+        else if (t.kind == Test::Drilled) one = "So far " + divisions(count(c, t, a)) + (count(c, t, a) == 1 ? " has" : " have") + " been out.";
+        else if (t.kind == Test::AtWar) one = "We are at peace.";
         else if (t.kind == Test::Towns) one = "We have not lost one so far.";
         else if (t.kind == Test::Gone) { int n = 0; for (int32_t i : a.units) n += c.units[size_t(i)].gone_(); one = n ? big(divisions(n)) + " of " + divisions(int(a.units.size())).substr(0, divisions(int(a.units.size())).find(' ')) + (n == 1 ? " is" : " are") + " out of the fight." : "None of them is out of the fight."; }
         else if (t.kind == Test::Supplied) { int n = 0; for (int32_t i : a.units) n += !c.units[size_t(i)].gone_() && c.units[size_t(i)].cut > 0; one = big(divisions(n)) + (n == 1 ? " is" : " are") + " still cut off."; }

@@ -14,11 +14,11 @@ namespace aims {
 using campaign::Campaign;
 
 struct Test {
-    enum Kind : uint8_t { Hold, Entered, Fallen, Cut, Dead, On, Works, West, Towns, War, Gone, Loose, Supplied } kind = Hold;
+    enum Kind : uint8_t { Hold, Entered, Fallen, Cut, Dead, On, Works, West, Towns, War, Gone, Loose, Supplied, Armed, Drilled, AtWar } kind = Hold;
     bool no = false;                                            // it must not be so
     int cell = -1;                                              // Hold: of a town
     int a = -1, b = -1;                                         // countries. Entered: a's troops on b's land. On, Works: b's land. West: divisions of a. War: with a
-    int n = 0;                                                  // Cut: per cent of an army's men. Dead: men. On, West: divisions
+    int n = 0;                                                  // Armed: per cent of the guns and tanks our divisions should have. Drilled: divisions sent to manoeuvres since. Cut: per cent of an army's men. Dead: men. On, West: divisions
     std::string hq;                                             // Cut: Hq::id
     std::string word;                                           // as it was written
 };
@@ -33,7 +33,7 @@ struct Row {
 };
 struct Aim {
     enum State : uint8_t { Runs, Reached, Missed, Aside, kStates };
-    std::string id;                                             // of its row; or "town:cell", "pocket:...", "free:...", "guard:..."
+    std::string id;                                             // of its row; or "town:cell", "pocket:...", "free:...", "guard:...", "take:cell", "keep:day", "armed:percent:day", "drill:divisions:day", "peace:day"
     int32_t since = 0, by = 0, over = -1;                       // hours
     State state = Runs;
     int32_t cell = -1;                                          // of those that grew: the place

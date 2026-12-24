@@ -32,9 +32,14 @@ void lose(Campaign& c, uint8_t n, uint8_t to, int percent, double km) {        /
 void tell(const Campaign& c, size_t from) { if (show) for (size_t i = from; i < c.events.size(); ++i) if (c.events[i].weight >= 1 && (c.events[i].what == Event::Note || c.events[i].what == Event::Treaty || c.events[i].what == Event::Fallen || c.events[i].what == Event::War || c.events[i].what == Event::Asks)) printf("      %s  %s\n", dateOf(c.events[i].hour / 24).c_str(), c.events[i].text.c_str()); }
 bool again(const Campaign& c, const Campaign& start, int n) {                  // out of a file, and the same days after it
     Campaign a = c, b = start;
-    if (!b.load(c.save()) || b.hash() != a.hash()) return false;
-    days(a, n), days(b, n);
-    return a.hash() == b.hash();
+    if (!b.load(c.save()) || b.hash() != a.hash()) return printf("      it does not read what it wrote\n"), false;
+    for (int h = 1; h <= n * 24; ++h) if (a.step(), b.step(); h % 6 == 0 && a.hash() != b.hash()) {
+        const auto x = a.save(), y = b.save();
+        size_t at = 0;
+        while (at < std::min(x.size(), y.size()) && x[at] == y[at]) ++at;
+        return printf("      not the same after %d hours: byte %zu of %zu and %zu\n", h, at, x.size(), y.size()), false;
+    }
+    return true;
 }
 }  // namespace
 
@@ -67,6 +72,16 @@ int main(int argc, char** argv) {
             for (; at_ < w.events.size(); ++at_) if (const Event& e = w.events[at_]; e.what == Event::Treaty || e.what == Event::Exile || e.what == Event::Freed || e.what == Event::Broken || e.what == Event::Fallen || e.what == Event::War || e.what == Event::Asks || (e.what == Event::Note && (e.text.find(" for terms") != e.text.npos || e.text.find("sends ") != e.text.npos || e.text.find("olunteers") != e.text.npos || e.text.find("terms, and the war") != e.text.npos || e.text.find("stop all") != e.text.npos))) {
                 printf("%s  %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str());
                 if (e.what == Event::Treaty) for (auto& l : w.affairs.last()->lines) printf("      | %s\n", l.c_str());
+                if (e.text.find("do not agree") != e.text.npos) {       // why not: the last draft, and what each of them made of it
+                    peace::View v = w.tableView(e.nation, e.other);
+                    int chair = -1;
+                    for (auto& q : v.parties) if (!q.side && !q.fallen && (chair < 0 || q.strength > v.parties[size_t(chair)].strength)) chair = int(&q - v.parties.data());
+                    peace::Table t;
+                    if (chair >= 0) { const int by = v.parties[size_t(chair)].power; t.open(*w.affairs.data, w.cabinets.states, std::move(v), by), t.settle(); }
+                    for (auto& a : t.draft) printf("      | %s\n", t.line(a).c_str());
+                    for (auto& a : t.answers) printf("      %s: %d of %d (firm %d, odds %d, lost %d, land %d, rival %d), %s %s\n", w.cabinets.states.the(a.power).c_str(), a.sum, a.needs, t.party(a.power)->firm, t.party(a.power)->odds, t.party(a.power)->lost, t.party(a.power)->land, t.party(a.power)->rival, a.why.c_str(), a.wish.c_str());
+                }
+                if (e.text.find("sends guns") != e.text.npos) for (auto& c : w.wouldGive(e.nation, e.other, Help::Guns, Help::Given)) printf("      %5d %s\n", c.weight, c.text.c_str());
             }
             if (d % 60 == 59) for (auto& h : w.affairs.holds) printf("      %s held by %s for %d days: anger %d, needs %d, there %d, cuts %d, %s\n", w.cabinets.states.the(h.of).c_str(), w.cabinets.states.the(h.by).c_str(), w.hour / 24 - h.since, h.anger, h.need, h.there, h.cuts, peace::mood(h));
         }
@@ -126,6 +141,15 @@ int main(int argc, char** argv) {
         check(all && foreign * 50 < all, "three weeks later Poland's land is its own, squares still held", foreign);
         check(again(a, start, 2), "out of a file it goes on the same");
         tell(a, from);
+    }
+    {   // Moscow and Helsinki make peace while London fights on for Poland: nobody speaks of Poland there.
+        Campaign a = c;
+        a.player = 0, a.cabinets.states.player = -1;
+        const uint8_t su = id("Soviet Union"), fi = id("Finland");
+        a.nations[pl].fallen = true, a.goAbroad(pl, true);
+        for (auto [x, y] : {std::pair{su, fi}, {su, pl}}) a.nations[x].foes |= 1ull << y, a.nations[y].foes |= 1ull << x;
+        const auto v = a.tableView(fi, su);
+        check(v.parties.size() == 2, "a table of two about their own war: whoever fights on elsewhere is not spoken of there, parties", double(v.parties.size()));
     }
     {   // Beaten to the last man, with nobody left beside it: the victors sit down, and it is a country again afterwards, at peace.
         Campaign a = c;

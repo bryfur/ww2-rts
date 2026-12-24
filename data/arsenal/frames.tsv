@@ -1,0 +1,43 @@
+# Aircraft that one of one's own can be made from. design: the model of the economy whose place it takes; needs: a programme of data/research; from: a month before which there is none.
+# tonnes: ready to fly with full tanks and no bombs. wing: square metres. hp: of one engine; engines; bay: the strongest its mounts bear, hp. speed: km/h; climb: metres a second; reach: km there and back; bombs: kg.
+# carries: kg its wings bear beyond that weight. arms, engine: as it is built. crew. price: Reichsmark; steel, aluminium: kg as in designs.tsv. duty: fights, escorts, strikes (at the front) or bombs (behind it). span, length: metres. Speeds, reach and bombs as in data/research/history.tsv where it has them; all from memory, to be checked.
+nation	id	name	design	needs	from	tonnes	wing	hp	engines	bay	speed	climb	reach	bombs	carries	arms	engine	crew	price	steel	aluminium	duty	span	length	source	confidence
+DE	ar68	Arado Ar 68	ar68			2.0	27.3	700	1	850	335	10.0	230	0	250	de2mg	jumo210	1	60000	4600	1200	fights	11.0	9.5	enwiki: Arado Ar 68	low
+DE	ju86	Junkers Ju 86	do23			8.0	82.0	600	2	900	325	4.7	650	800	1700	de3mg	jumo205	4	190000	14500	7800	bombs	22.5	17.6	enwiki: Junkers Ju 86	low
+DE	hs123	Henschel Hs 123	hs123			2.2	24.9	870	1	960	341	12.0	300	200	350	de2mg	bmw132	1	80000	6000	2000	strikes	10.5	8.3	enwiki: Henschel Hs 123	low
+DE	bf109	Messerschmitt Bf 109	bf109	allmetal		2.6	16.2	1100	1	1500	560	15.5	330	0	500	de2mg2fff	db601	1	85970	7800	3300	fights	9.9	8.8	enwiki: Messerschmitt Bf 109	low
+DE	fw190	Focke-Wulf Fw 190	fw190	fighter2		3.9	18.3	1700	1	2100	650	15.0	400	0	900	de2mg4x20	bmw801	1	125000	12000	4600	fights	10.5	9.0	enwiki: Focke-Wulf Fw 190	low
+DE	bf110	Messerschmitt Bf 110	bf110		1938-06	6.0	38.4	1100	2	1500	540	11.0	450	0	1200	de4mg2x20	db601	2	190000	14400	7600	escorts	16.2	12.1	enwiki: Messerschmitt Bf 110	low
+DE	ju87	Junkers Ju 87	ju87	dive		4.3	31.9	1100	1	1500	380	7.0	300	500	1000	de2mg	jumo211	2	131175	10800	4700	strikes	13.8	11.0	enwiki: Junkers Ju 87	low
+DE	he111	Heinkel He 111	he111	bomber2		12.0	87.6	1100	2	1500	430	4.5	1000	2000	3000	de5mg	jumo211	5	265650	19500	11500	bombs	22.6	16.4	enwiki: Heinkel He 111	low
+DE	ju88	Junkers Ju 88	ju88	bomber3		10.4	54.5	1200	2	1700	470	6.0	1000	2000	2600	de5mg	jumo211	4	290000	21000	11500	bombs	20.1	14.4	enwiki: Junkers Ju 88	low
+GB	gladiator	Gloster Gladiator	gladiator			2.1	30.0	840	1	900	407	11.7	370	0	300	gb4mg	mercury	1	55000	4800	1300	fights	9.8	8.4	enwiki: Gloster Gladiator	low
+GB	hind	Hawker Hind	hind			2.4	32.3	640	1	750	298	6.0	380	230	300	gb2mg	kestrel5	2	60000	5200	1400	bombs	11.4	9.0	enwiki: Hawker Hind	low
+GB	hurricane	Hawker Hurricane	hurricane	allmetal		3.0	23.9	1030	1	1500	515	12.7	400	0	700	gb8mg	merlin3	1	85000	7800	2800	fights	12.2	9.6	enwiki: Hawker Hurricane	low
+GB	spitfire	Supermarine Spitfire	hurricane	allmetal	1938-06	2.8	22.5	1030	1	1650	570	13.0	320	0	550	gb8mg	merlin3	1	95000	7800	3000	fights	11.2	9.1	enwiki: Supermarine Spitfire	low
+GB	typhoon	Hawker Typhoon	typhoon	fighter2		5.0	25.9	2100	1	2400	650	13.5	400	0	1100	gb4x20	sabre	1	150000	13000	4800	strikes	12.7	9.7	enwiki: Hawker Typhoon	low
+GB	blenheim	Bristol Blenheim	blenheim		1937-03	6.5	43.6	840	2	1200	430	7.6	900	450	900	gb2mg	mercury	3	170000	13000	7000	bombs	17.2	12.1	enwiki: Bristol Blenheim	low
+GB	wellington	Vickers Wellington	wellington	bomber2		12.9	78.0	1000	2	1700	380	5.0	1500	2000	3600	gb6mg	pegasus	5	330000	24000	13500	bombs	26.3	19.7	enwiki: Vickers Wellington	low
+GB	lancaster	Avro Lancaster	lancaster	bomber4		28.0	120.5	1280	4	1700	450	3.6	1600	6000	9000	gb8mgt	merlin20	7	520000	40000	22000	bombs	31.1	21.1	enwiki: Avro Lancaster	low
+FR	d510	Dewoitine 510	d510			1.9	16.5	860	1	1000	402	15.2	380	0	350	fr1x20	hs12y31	1	62000	5200	1900	fights	12.1	7.9	enwiki: Dewoitine D.500	low
+FR	b210	Bloch 210	b210			9.4	62.5	910	2	1100	322	4.0	900	1600	2300	fr3mg	gr14ng	5	215000	16000	8800	bombs	22.8	18.8	enwiki: Bloch MB.210	low
+FR	ms406	Morane-Saulnier 406	ms406	allmetal		2.5	16.0	860	1	1000	486	13.0	400	0	450	fr1x20	hs12y31	1	86000	7800	3300	fights	10.6	8.2	enwiki: Morane-Saulnier M.S.406	low
+FR	d520	Dewoitine 520	d520	fighter2		2.7	16.0	930	1	1300	535	14.3	440	0	500	fr1x204	hs12y45	1	90000	7900	3400	fights	10.2	8.6	enwiki: Dewoitine D.520	low
+FR	leo45	LeO 45	leo45	bomber2		11.4	66.0	1060	2	1600	480	6.5	900	1500	2600	fr1x20t	gr14n	4	260000	19000	11000	bombs	22.5	17.2	enwiki: Lioré et Olivier LeO 45	low
+FR	br693	Breguet 693	br693	attack		4.9	29.2	700	2	900	475	9.0	450	400	800	fr1x204	gr14m	2	130000	10800	4700	strikes	15.4	9.7	enwiki: Breguet 693	low
+SU	db3	Ilyushin DB-3	db3		1936-10	7.0	65.6	765	2	1000	400	7.0	1300	1000	2600	su3mg	m85	3	240000	16500	9500	bombs	21.4	14.2	enwiki: Ilyushin DB-3	low
+SU	i16	Polikarpov I-16	i16	allmetal		1.9	14.5	750	1	1100	460	14.7	270	0	350	su4mg	m25	1	52000	4200	900	fights	9.0	6.1	enwiki: Polikarpov I-16	low
+SU	yak1	Yakovlev Yak-1	yak1	fighter2		2.9	17.2	1050	1	1260	580	15.4	330	0	450	su1x20	m105	1	78000	6500	1300	fights	10.0	8.5	enwiki: Yakovlev Yak-1	low
+SU	sb	Tupolev SB	sb	bomber2		6.2	56.7	830	2	1050	420	8.0	700	600	1300	su2mg	m100	3	135000	9500	5600	bombs	20.3	12.6	enwiki: Tupolev SB	low
+SU	pe2	Petlyakov Pe-2	pe2	bomber3		7.7	40.5	1100	2	1300	540	7.2	600	600	1400	su4mg	m105	3	165000	12000	7000	bombs	17.1	12.7	enwiki: Petlyakov Pe-2	low
+SU	il2	Ilyushin Il-2	il2	attack		6.1	38.5	1600	1	1800	410	6.0	350	400	900	su2x23	am38	1	95000	9500	2300	strikes	14.6	11.6	enwiki: Ilyushin Il-2	low
+IT	cr32	Fiat CR.32	cr32			1.9	22.1	600	1	700	360	9.0	370	0	250	it2mg	a30	1	62000	4600	1100	fights	9.5	7.5	enwiki: Fiat CR.32	low
+IT	sm81	Savoia-Marchetti SM.81	sm81			9.3	93.0	670	3	800	340	4.2	1000	1000	2000	it4mg	p10	6	210000	11000	2600	bombs	24.0	17.8	enwiki: Savoia-Marchetti SM.81	low
+IT	cr42	Fiat CR.42	cr42		1937-01	2.3	22.4	840	1	900	440	11.8	390	0	350	it2mg	a74	1	76000	5200	1400	fights	9.7	8.3	enwiki: Fiat CR.42	low
+IT	c200	Macchi C.200	c200	allmetal		2.4	16.8	870	1	1100	500	15.3	290	0	400	it2mg	a74	1	100000	6200	2100	fights	10.6	8.2	enwiki: Macchi C.200	low
+IT	c202	Macchi C.202	c202	fighter2		2.9	16.8	1075	1	1475	600	18.0	380	0	450	it2mg	ra1000	1	140000	6800	2400	fights	10.6	8.9	enwiki: Macchi C.202	low
+IT	sm79	Savoia-Marchetti SM.79	sm79	bomber2		10.0	61.7	780	3	1000	430	5.5	900	1250	2300	it4mg	ar126	5	235000	12000	2600	bombs	21.2	16.2	enwiki: Savoia-Marchetti SM.79	low
+IT	ba65	Breda Ba.65	ba65		1936-01	2.95	23.5	1000	1	1100	415	8.0	300	300	500	it2mg	a80	1	120000	7000	2300	strikes	12.1	9.3	enwiki: Breda Ba.65	low
+ES	cr32es	Fiat CR.32	cr32es		1936-08	1.9	22.1	600	1	700	360	9.0	370	0	250	es2mg	a30es	1	72000	4600	1100	fights	9.5	7.5	enwiki: Fiat CR.32	low
+ES	ha1109	Bf 109 built at Seville	cr32es	allmetal	1939-06	2.6	16.2	1050	1	1300	540	14.0	330	0	450	es2mg	hs12z	1	90000	7800	3300	fights	9.9	8.8	enwiki: Hispano Aviación HA-1112	low
+ES	he111es	Heinkel He 111	sm79es	bomber2		11.3	87.6	1000	2	1300	400	4.2	1000	1500	2700	es5mg	jumo211es	5	240000	12000	3500	bombs	22.6	16.4	enwiki: CASA 2.111	low

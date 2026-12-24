@@ -279,7 +279,7 @@ void Campaign::learn() {
         k.kinds.resize(types.size());
         const auto old = k.files;
         if (k.plain) k.files = k.plain;
-        if (std::any_of(designs.begin(), designs.end(), [&](auto& d) { return d.nation == k.nation; })) {
+        if (std::any_of(designs.begin(), designs.end(), [&](auto& d) { return d.nation == k.nation; }) || std::any_of(arms.begin(), arms.end(), [&](auto& a) { return a.nation == k.nation; })) {
             if (!k.plain) k.plain = k.files;
             auto f = std::make_shared<nation::Files>(*k.plain);
             auto with = [&](const nation::Data& d) {
@@ -290,6 +290,7 @@ void Campaign::learn() {
                     for (auto& r : q.rows) p.companies.push_back({r.company, r.count});
                     out->patterns.push_back(std::move(p));
                 }
+                draft(k.nation, *out);
                 return out;
             };
             f->data = with(*k.plain->data);
@@ -308,6 +309,7 @@ void Campaign::learn() {
         types.push_back(t);
         for (Country* k : [&] { std::vector<Country*> all{&home}; for (auto& l : lands) all.push_back(&l); return all; }()) if (*k) k->kinds.push_back(k->nation == q.nation ? std::vector<int16_t>{q.what} : std::vector<int16_t>());
     }
+    invent();
 }
 int Campaign::draw(Design d) {
     const Country* k = books(d.nation);

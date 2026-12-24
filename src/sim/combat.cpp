@@ -5,6 +5,7 @@
 // Every phase reads the state as the phase before left it, and gathers its results in whole numbers before applying them,
 // so neither the order of the companies nor, later, the number of threads matters. Only companies near an enemy go
 // through all of it.
+#include "duel.hpp"
 #include "sim.hpp"
 #include <cmath>
 #include <tuple>
@@ -15,7 +16,7 @@ uint64_t mix(uint64_t v) { v ^= v >> 30, v *= 0xbf58476d1ce4e5b9ull, v ^= v >> 2
 enum Purpose { pMen = 1, pHits, pPierce, pResult, pKind, pOverrun, pAssault, pCrew, pYield, pStorm, pWhen, pPatrol, pRounds, pFallX, pFallY, pLight };
 // How far a weapon's hits on tanks fall off with distance.
 int32_t part(float v) { return int32_t(v * 4096 + 0.5f); }        // Battle::kPart
-float reach(float d) { return std::exp(-(d - 500) / 480); }
+float reach(float d) { return farther(d); }
 constexpr int kLoud = 15;                                       // minutes a battery fires from one place until their guns know where it stands: by sound and flash. Ours
 constexpr int kAnswer = 6;                           // minutes: until a battery that has halted fires at what others see; from a man found to the first shells on him. Both ours
 int machinesOf(const CompanyType& t) { return t.vehicles[0].count + t.vehicles[1].count + t.vehicles[2].count; }
@@ -329,19 +330,18 @@ void Battle::aim(int i, float share, int only) {
             const float fx = float(a.x - t.x), fy = float(a.y - t.y), l = std::sqrt(fx * fx + fy * fy) + 1;
             const bool flank = (fx * float(t.faceX) + fy * float(t.faceY)) / (l * 1000) < 0.64f;
             if (armoured(t)) {
-                float hit = std::min(0.85f, wp.hit500 * reach(d)) * (best->indirect ? 0.15f : 1.0f);
+                float hit = std::min(kMostHits, wp.hit500 * reach(d)) * (best->indirect ? 0.15f : 1.0f);
                 float noise = force * wp.soft * (wp.indirect ? 4.0f : 0.5f);    // shells bursting around make drivers stop
                 float open = c == Wood || c == Buildings ? 0.25f : t.moving ? 0.55f : 0.50f;     // folds in the ground hide the rest
                 int hits = draw(force * wp.shots * hit * open * share, a.id, pHits, g);
-                float p = d < 100 ? wp.pierce100 : d < 500 ? wp.pierce100 + (wp.pierce500 - wp.pierce100) * (d - 100) / 400
-                                                           : std::max(0.0f, wp.pierce500 + (wp.pierce1000 - wp.pierce500) * (d - 500) / 500);
+                const float p = pierces(wp.pierce100, wp.pierce500, wp.pierce1000, d);
                 int total = t.vehiclesRunning();
                 for (int q = 0; q < hits && total > 0; ++q) {
                     int pick = int(unit(a.id, pKind, g * 64 + q) * float(total)), kind = 0;
                     while (kind < kKinds - 1 && pick >= t.running[kind]) pick -= t.running[kind++];
                     const Vehicle& v = vehicles[types[t.type].vehicles[kind].vehicle];
                     float plate = flank ? v.side : v.front;
-                    float through = std::clamp(0.5f + (p - plate) / (plate * 0.7f), 0.0f, 0.95f);
+                    const float through = goesThrough(p, plate);
                     if (unit(a.id, pPierce, g * 64 + q) > through) { noise += 0.8f; continue; }
                     noise += 2.5f;                              // a hit tank stops the ones around it
                     float r = unit(a.id, pResult, g * 64 + q);

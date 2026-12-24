@@ -65,7 +65,7 @@ void Ui::couldDetail(Paint& p, app::Game& g, Rect r) {
     if (const std::string done = "It is done on "; price.starts_with(done)) if (const size_t n = price.find('.'); n != std::string::npos) on = ": done on " + price.substr(done.size(), n - done.size()), price = price.substr(std::min(price.size(), n + 2));
     float y = r.y0 + 18 * s, size = 23;
     while (size > 14 && p.headWidth(k.title, size) > 2 * third) size -= 0.5f;
-    p.head(r.x0, y, k.title, size), p.sign(r.x0, y += 17 * s, say(k.days == 1 ? "1 day" : "%d days", k.days) + on + ". It can be stopped until then.", 12.5f, kFaint), y += 6 * s;
+    p.head(r.x0, y, k.title, size), p.sign(r.x0, y += 17 * s, say(k.days == 1 ? "1 day" : "%d days", k.days) + on + (k.point ? "." : ". It can be stopped until then."), 12.5f, kFaint), y += 6 * s;
     std::vector<std::string> text;
     for (size_t i = 0; i < k.text.size();) { const size_t n = std::min(k.text.find('\n', i), k.text.size()); for (auto& t : p.lines(k.text.substr(i, n - i), 13, third)) text.push_back(t); i = n + 1; }
     const int fit = std::max(1, int((r.y1 - y) / (17 * s))), all = int(text.size());
@@ -100,6 +100,18 @@ void Ui::stretchPoint(app::Game& g, Spot at) {
         const size_t n = g.war->exercisers(cell).size();
         if (n < 2) refusal_ = "Too few divisions can come there", refusedAt_ = -1;
         else did("drill"), did("decision"), g.answers.push_back({"begin:" + pointing_ + ":" + std::to_string(cell), 0}), couldDay_ = -1, sound::play(sound::Cue::Stamp), call(g, say("%zu divisions set out for the manoeuvres", n), "They train for three weeks once they are there.", at);
+        pointing_.clear();
+        return;
+    }
+    if (pointing_.starts_with("dig") || pointing_.starts_with("visit")) {
+        const bool dig = pointing_.starts_with("dig");
+        const auto o = dig ? g.war->digsAt(cell) : campaign::Campaign::Digging{};
+        const auto v = dig ? campaign::Campaign::Visit{} : g.war->visitTo(at.x, at.y);
+        if (const std::string& no = dig ? o.no : v.no; !no.empty()) refusal_ = no, refusedAt_ = -1;
+        else {
+            did("decision"), g.answers.push_back({"begin:" + pointing_ + ":" + std::to_string(cell), 0}), couldDay_ = -1, sound::play(sound::Cue::Stamp);
+            if (dig) call(g, "Work begins at the border: " + o.place, "Trenches, wire and concrete are done in a hundred days.", at); else call(g, v.ship + " will visit " + v.place, say(v.days == 1 ? "She is there in a day and stays for five." : "She is there in about %d days and stays for five.", v.days), at);
+        }
         pointing_.clear();
         return;
     }

@@ -1,0 +1,277 @@
+# Italy on 1939-09-01. Written by tools/nation/country_IT.py; keys as in data/nation/1936-01-01/start.tsv. source: a key of sources.tsv or sources_more.tsv of the country; ours; borrowed: Germany's figure.
+key	value	unit	source	confidence	note
+stock.coal	2100	kt	IT_RISTUCCIA	medium	What the railways had in store; in the war it never held more than a month
+stock.ore	650	kt	ours	low	Iron in ore and in scrap
+stock.steel	160	kt	ours	low	
+stock.copper	26	kt	ours	low	
+stock.aluminium	5	kt	ours	low	
+stock.rubber	6	kt	ours	low	
+stock.explosive	9	kt	ours	low	
+stock.avgas	48	kt	ours	low	How the oil in store divides is ours: 750 kt in 1936 (IT_RISTUCCIA), 1,700 in 1939, nearly all of it the navy's
+stock.petrol	150	kt	ours	low	
+stock.diesel	140	kt	ours	low	
+stock.fueloil	1360	kt	ours	low	
+stock.grain	12000	kt	ours	low	All grain on the farms and in the mills
+shells.small	22	kt	ours	low	Shells: not found. A month of battle in June 1940 (IT_FENIZIO)
+shells.light	55	kt	ours	low	
+shells.heavy	66	kt	ours	low	
+shells.armour	2	kt	ours	low	
+shells.flak	9	kt	ours	low	
+shells.bombs	14	kt	ours	low	
+capacity.mines	290	kt	IT_ISTAT55	medium	Istria, Sardinia and lignite: 1,576 kt in 1936, 3,124 in 1939, 4,440 in 1941
+capacity.oremines	42	kt	BGS	medium	Iron in the ore dug: 436 kt in 1936, 614 in 1940
+capacity.steelworks	197	kt	IT_CASTRONOVO	medium	2,500 kt a year in 1939 by the word of the makers; what they reached is less, for want of scrap and power
+capacity.synthetic	1.2	kt	ours	low	Spirit and methane
+capacity.refinery	13	kt	IT_MASCIA	medium	Own wells and the Albanian ones. What is refined of crude from abroad comes in as products, by the routes
+capacity.buna	0.01	kt	ours	low	None yet
+capacity.smelters	3.1	kt	IT_ISTAT55	medium	15.9 kt in 1936, 34.2 in 1939, 48.2 in 1941
+capacity.powder	1.9	kt	ours	low	
+floor.ammo	16	MRM	ours	low	From what was made, as all floors here
+floor.guns	7	MRM	ours	low	
+floor.tanks	2.5	MRM	ours	low	
+floor.trucks	19	MRM	ours	low	Every lorry of the country, not the army's alone
+floor.planes	30	MRM	ours	low	
+floor.ships	31	MRM	ours	low	
+floor.rail	3	MRM	ours	low	
+floor.civil	110	MRM	ours	low	
+men.farm	6000	thousand	IT_ASI41	medium	8.76 million on farms at the census of 1936; men and women by branch ours, here and below
+men.base	430	thousand	IT_ASI41	medium	128 thousand in mines, 73 in ironworks, chemicals and power
+men.arms	850	thousand	IT_ASI41	medium	981 thousand in metal with the ironworks and the smiths
+men.build	900	thousand	IT_ASI41	medium	
+men.transport	670	thousand	IT_ASI41	medium	
+men.civil	3900	thousand	ours	low	What is left of 18.3 million with an occupation
+women.farm	2500	thousand	IT_ASI41	medium	5.25 million women with an occupation
+women.base	35	thousand	ours	low	
+women.arms	120	thousand	ours	low	
+women.build	9	thousand	ours	low	
+women.transport	45	thousand	ours	low	
+women.civil	2700	thousand	ours	low	
+foreign.farm	460		borrowed	low	As in Germany
+foreign.base	160		borrowed	low	As in Germany
+foreign.arms	250		borrowed	low	As in Germany
+foreign.build	70		borrowed	low	As in Germany
+foreign.transport	40		borrowed	low	As in Germany
+foreign.civil	20		borrowed	low	As in Germany
+service.army	520	thousand	ours	low	The class with the colours, the career soldiers, the Blackshirts and the colonial troops; who was called back besides for Ethiopia is in the rows recall: a million together in 1936 (OOB)
+service.air	54	thousand	LON_ARMS40	medium	
+service.navy	85.6	thousand	IT_RAMOINO	medium	
+rm_per_worker	205		ours	low	Small series, old machines, many hands
+shell_price	3300		borrowed	low	As in Germany
+powder_per_shell	260		borrowed	low	As in Germany
+copper_home	2.2	kt	ours	low	Scrap; hardly any is dug
+copper_civil	6	kt	ours	low	
+rubber_civil	1.5	kt	ours	low	
+ore_per_steel	500		ours	low	Iron in ore and scrap bought or dug, over steel made; the rest is scrap of the country's own
+lean_ore	1000		ours	low	Most steel is made of scrap in electric furnaces
+lean_loss	600		borrowed	low	As in Germany
+rolled	760		ours	low	
+ore_flow	0	kt	ours	low	
+ore_days	60		ours	low	
+steel_returned	700		borrowed	low	As in Germany
+steel_buffer_days	35		borrowed	low	As in Germany
+export_steel	3	kt	ours	low	71 kt in 1937
+synthetic_liquid	833		borrowed	low	As in Germany
+refinery_avgas	60		ours	low	
+refinery_petrol	240		IT_MASCIA	medium	
+refinery_diesel	230		ours	low	
+refinery_fueloil	380		ours	low	
+mines_own_coal	40		ours	low	
+coal_railway	240	kt	ours	low	
+coal_power	640	kt	ours	low	Gas, industry and what power does not come from water
+coal_homes	95	kt	ours	low	
+coal_export	1	kt	ours	low	
+coal_per_steel	900		ours	low	
+coal_per_oil	4500		borrowed	low	As in Germany
+miners_per_mt	240000		ours	low	Thin seams: 128 thousand in all mines
+steelmen_per_mt	400000		ours	low	73 thousand in 1938
+chemists	280000		ours	low	
+chemists_more	15000		ours	low	
+wagons	132770		IT_ASI37	medium	State railways
+locomotives	6430		IT_ASI41	medium	With railcars
+wagon_turn	6200		ours	low	
+loads_per_locomotive	3700		ours	low	
+loads_army	26000		ours	low	
+loads_industry	290000		ours	low	
+loads_food	195000		ours	low	
+coal_by_rail	700		ours	low	
+front_turn	4600		borrowed	low	As in Germany
+transport_workers	715	thousand	IT_ASI41	medium	
+wagon_wear	1500		borrowed	low	As in Germany
+locomotive_wear	2000		borrowed	low	As in Germany
+rail_metres_per_1000	500		borrowed	low	As in Germany
+region_recovery	80		borrowed	low	As in Germany
+avgas_reserve	1400		borrowed	low	As in Germany
+diesel_reserve	800		borrowed	low	As in Germany
+bomb_repair	12		borrowed	low	As in Germany
+steel_per_builder	50		ours	low	
+upkeep_steel	17	kt	ours	low	
+cost_mines	900		borrowed	low	As in Germany
+cost_oremines	2500		borrowed	low	As in Germany
+cost_steelworks	7000		borrowed	low	As in Germany
+cost_synthetic	11000		borrowed	low	As in Germany
+cost_refinery	3000		borrowed	low	As in Germany
+cost_buna	45000		borrowed	low	As in Germany
+cost_smelters	18000		borrowed	low	As in Germany
+cost_powder	9000		borrowed	low	As in Germany
+cost_floor	3300		borrowed	low	As in Germany
+lead_mines	12		borrowed	low	Germany's by nothing, 1
+lead_oremines	10		borrowed	low	Germany's by nothing, 1
+lead_steelworks	18		borrowed	low	Germany's by nothing, 1
+lead_synthetic	18		borrowed	low	Germany's by nothing, 1
+lead_refinery	9		borrowed	low	Germany's by nothing, 1
+lead_buna	15		borrowed	low	Germany's by nothing, 1
+lead_smelters	12		borrowed	low	Germany's by nothing, 1
+lead_powder	10		borrowed	low	Germany's by nothing, 1
+lead_floor	9		borrowed	low	Germany's by nothing, 1
+floor_grow_most	80		borrowed	low	Germany's by nothing, 1
+floor_grow_least	1500		ours	low	
+floor_useful_most	380		borrowed	low	As in Germany
+machine_wear	22		borrowed	low	As in Germany
+machine_need	50		borrowed	low	As in Germany
+stores_per_man	12		borrowed	low	As in Germany
+parts_share	420		borrowed	low	As in Germany
+floor_move_most	90		borrowed	low	Germany's by nothing, 1
+floor_move_kept	880		borrowed	low	Germany's by nothing, 1
+floor_move_months	4		borrowed	low	Germany's by nothing, 1
+retool_months	2		borrowed	low	As in Germany
+ships_under_construction	420		borrowed	low	As in Germany
+comfort_floor	760		borrowed	low	As in Germany
+civil_fuel_least	190		borrowed	low	As in Germany
+civil_fuel_loss	160		borrowed	low	As in Germany
+farm_diesel_least	200		ours	low	
+farm_diesel_loss	120		ours	low	
+armed_enough	800		borrowed	low	As in Germany
+supplied_enough	800		borrowed	low	As in Germany
+new_men	3000		ours	low	
+farm_exempt	560		borrowed	low	As in Germany
+farm_workers	8756	thousand	IT_ASI41	medium	
+shells_wasted	12		borrowed	low	As in Germany
+urgent_share	500		borrowed	low	As in Germany
+grain_head	24		ours	low	
+foreign_peace	300	thousand	borrowed	low	As in Germany
+foreign_food	650		borrowed	low	As in Germany
+forces_food	500		borrowed	low	As in Germany
+asked_over	1150		borrowed	low	As in Germany
+training_months	3		borrowed	low	As in Germany
+trades_need	120		borrowed	low	As in Germany
+trained_reserve	60000		ours	low	
+recruits_in_training	0		ours	low	
+comb_to_base	250		borrowed	low	As in Germany
+wounded_return	700		borrowed	low	As in Germany
+wounded_discharged	87		borrowed	low	As in Germany
+civil_workers	6600	thousand	ours	low	
+civil_goods_1939	66000		ours	low	
+cohort_fit	430		ours	low	
+grain_need	1035	kt	ours	low	Bread, seed and fodder: harvests and what came in, some 12.3 Mt a year
+harvest	11000	kt	IT_ISTAT55	medium	10,995 kt of all grain in 1935
+nitrogen_to_powder	40		ours	low	
+petrol_home_army	4	kt	ours	low	
+diesel_home_army	2	kt	ours	low	
+petrol_air_force	1.5	kt	ours	low	
+avgas_training	4.6	kt	IT_MASCIA	medium	156 kt a year were reckoned with for a war
+fueloil_navy	46	kt	ours	low	In the war 60 and more (IT_RMARINA)
+diesel_navy	4	kt	ours	low	
+petrol_civil	34	kt	IT_MASCIA	medium	
+diesel_civil	58	kt	ours	low	
+fueloil_civil	105	kt	ours	low	
+avgas_per_sortie	1100		borrowed	low	As in Germany
+sorties_per_plane	500		borrowed	low	As in Germany
+squadrons_fighters	900		ours	low	
+squadrons_heavy_fighters	0		ours	low	
+squadrons_bombers	1100		ours	low	
+squadrons_dive_bombers	170		ours	low	
+squadrons_transports	130		ours	low	
+idle	520	thousand	ours	low	The count stopped in 1935
+reserve	700	thousand	ours	low	Soldiers of the war of 1915 who are not yet too old
+reserve_served	4230	thousand	ours	low	accounts_more.tsv: reserve.trained, and those of them who are called back on the first day
+officers	46000		ours	low	
+reserve_officers	110000		ours	low	
+cadets	2400		ours	low	
+officers_other	160		ours	low	
+officers_lost	110		ours	low	
+officers_of_class	35		borrowed	low	As in Germany
+officers_joined	29		borrowed	low	As in Germany
+officers_peace	44		borrowed	low	As in Germany
+officers_war	22		borrowed	low	As in Germany
+winter_build	800		borrowed	low	As in Germany
+trades_hire	35		borrowed	low	As in Germany
+aircraft_worn	32		borrowed	low	As in Germany
+aircraft_retired	45		borrowed	low	As in Germany
+fit_least	450		borrowed	low	As in Germany
+peace_strength	640		OOB	medium	The mean of its divisions
+ration_at	1050		ours	low	
+winter_other	18		borrowed	low	As in Germany
+hired_of	9		borrowed	low	As in Germany
+export_free	330		ours	low	What did not go to the empire or to lands of clearing (IT_ASI37)
+export_dumped	700		ours	low	
+free_metals	600		ours	low	
+free_food	300		ours	low	
+free_fibres	600		ours	low	Cotton and wool
+free_rest	400		ours	low	
+swap_dearer	1200		ours	low	
+swap_food	600		ours	low	
+swap_fibres	300		ours	low	
+swap_ore	400		ours	low	
+swap_oil	250		ours	low	
+swap_metals	300		ours	low	
+swap_rubber	0		ours	low	
+swap_rest	700		ours	low	
+class_serving	200	thousand	IT_ILARI	medium	The class of 1914; 282 thousand of that of 1915 could be called, 212 of that of 1919
+class_age	11		ours	low	
+exchange	423	MRM	BMS41	medium	269.7 million dollars of gold at the end of 1935, some 169 in September 1939
+exchange_kept	260	MRM	ours	low	What the Bank of Italy will not touch
+abroad_metals	14	MRM	ours	low	Tin, nickel, manganese
+abroad_food	12	MRM	ours	low	
+abroad_fibres	28	MRM	ours	low	Cotton 148 kt in 1935, 111 in 1939, wool, timber
+abroad_rest	26	MRM	ours	low	
+abroad_grows	100		ours	low	
+soldier_costs	170		ours	low	So that the forces and the colonies cost what the budgets say
+fort_costs	400		ours	low	
+credit	40	MRM	ours	low	
+price_weight	30000000		borrowed	low	As in Germany
+war.copper_home	4	kt	ours	low	Pans, wires and later church bells are collected
+war.copper_civil	2	kt	ours	low	Once war has come
+war.rubber_civil	0.6	kt	ours	low	Once war has come
+war.ore_per_steel	500		ours	low	As in peace
+war.ore_flow	0	kt	ours	low	As in peace
+war.ore_days	60		ours	low	As in peace
+war.export_steel	3	kt	ours	low	Once war has come
+war.coal_power	600	kt	ours	low	Once war has come
+war.coal_homes	95	kt	ours	low	As in peace
+war.coal_export	1	kt	ours	low	As in peace
+war.loads_army	60000		ours	low	Once war has come
+war.loads_industry	290000		ours	low	As in peace
+war.loads_food	195000		ours	low	As in peace
+war.upkeep_steel	17	kt	ours	low	As in peace
+war.new_men	3000		ours	low	As in peace
+war.civil_goods_1939	66000		ours	low	As in peace
+war.petrol_home_army	8	kt	ours	low	Once war has come
+war.diesel_home_army	5	kt	ours	low	Once war has come
+war.petrol_air_force	3	kt	ours	low	Once war has come
+war.avgas_training	5	kt	ours	low	Once war has come
+war.fueloil_navy	62	kt	IT_RMARINA	medium	672 kt from June 1940 to January 1941; 60 a month in the summer of 1941 for want of more
+war.diesel_navy	9	kt	ours	low	Once war has come
+war.petrol_civil	13	kt	ours	low	Private cars stand still
+war.diesel_civil	30	kt	ours	low	Once war has come
+war.squadrons_fighters	1000		ours	low	Once war has come
+war.squadrons_heavy_fighters	0		ours	low	Once war has come
+war.squadrons_bombers	1000		ours	low	Once war has come
+war.squadrons_dive_bombers	170		ours	low	Once war has come
+war.squadrons_transports	180		ours	low	Once war has come
+norm.synthetic	1.2	kt	ours	low	
+norm.powder	1.9	kt	ours	low	The works of 1939
+buys_in_war	1		ours	low	Over land, and what passes the Straits
+called_at	21		IT_ILARI	low	
+called_most	1080	thousand	ours	low	So that 1,635 thousand are under arms in June 1940 (IT_ILARI)
+recall_ready	1		ours	low	
+stores_bought	100		ours	low	
+flight	40	MRM	ours	low	What leaves in a month when the lira is dearer or cheaper by the whole of its worth than it was in history
+home_prices	1000		ours	low	
+week_usual	44		ours	low	
+hoard_fueloil	9		ours	low	Months of use that are laid by: the navy fills its tanks for a war
+trucks_home	80		ours	low	What the standard of living loses, thousandths, if trade and farms get none of the lorries they are to have
+gold_from	0		ours	low	Clearing and gold are two purses: 0, what clearing cannot pay for is not bought, however much gold there is
+trains_usual	20		ours	low	Wagon loads a day for the garrisons, beside loads_army
+war.trains_usual	100		ours	low	
+by_region	1		ours	low	
+fit_until	194201		ours	low	How far out/economy --fit follows the lists

@@ -164,7 +164,7 @@ void App::render(float dt, bool text) {
         terrain_.blackout(dark);
     }
     terrain_.patient = game_.patient;
-    terrain_.globe.setEra((opt_.owners >= 0 ? opt_.owners : game_.begins / 1440) >= 1339);     // 1 September 1939; the world beyond the chart stands as it did at the start
+    terrain_.globe.setEra((opt_.owners >= 0 ? opt_.owners : game_.bordersOf >= 0 ? game_.bordersOf : game_.begins / 1440) >= 1339);     // 1 September 1939; the world beyond the chart stands as it did at the start
     parts_.clear();
     auto part = [&, last = worked()]() mutable { const double now = worked(); parts_.push_back(now - last), last = now; };
     terrain_.prepare(cam_, w, h, float(hdr_.height) / h, time_, dt), part();
@@ -265,7 +265,7 @@ void App::move(double dt) {
         e.type = down ? SDL_EVENT_KEY_DOWN : SDL_EVENT_KEY_UP, e.key.key = k, e.key.down = down, e.key.timestamp = SDL_GetTicksNS();
         event(e, quit, true);
     }
-    game_.landsShown = terrain_.tint > 0, terrain_.lands(game_.lands);
+    game_.landsShown = terrain_.tint > 0, terrain_.lands(game_.lands), terrain_.globe.scheme(game_.realms);
     if (fly(dt)) return;
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);

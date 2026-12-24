@@ -1,6 +1,6 @@
 # A war economy for each playable country
 
-Step A of [countries.md](countries.md), section 4. Agreed on 22 December 2026. **Built: France and Britain at war from September 1939, and France in peace from January 1936, for their player** (`tools/nation/country_FR.py`, `country_GB.py`, `data/countries/<ID>/economy`, `data/countries/economies.tsv`).
+Step A of [countries.md](countries.md), section 4. Agreed on 22 December 2026. **Built: all six countries at every start that can be played, for their player** (`tools/nation/country_FR.py`, `country_FR36.py`, `country_GB.py`, `country_GB36.py`, `country_SU.py`, `country_IT.py`, `country_ES.py`; `data/countries/<ID>/economy`, `data/countries/economies.tsv`).
 
 **One engine, not two.** Step A is `nation::Economy`, the engine of Germany, on a small folder of data. A script makes that folder out of `accounts.tsv` and Germany's: what the accounts give (steel, coal, oil, currency, men, floors, stocks) takes the place of
 Germany's figure; what they do not give (steel in a rifle, months to build a plant, hands to a tonne) is physics or borrowed, and every borrowed row says `borrowed`. Step B replaces borrowed rows by the country's own, one table after another. So nothing built for A is thrown away, and
@@ -62,9 +62,60 @@ on the page and signs ends the answers to these dials. `week` and `money` are th
 **A start in peace and its war.** Once war has come, on whatever day, the country takes the decisions of its own war from that day on (`Files::called`: ../choices_history.tsv), has the curves of trade of its war, and what the row `war_shifts` says of its floor: France worked one shift in peace (ours, 1.45). Beside the start of 1939, November 1939 to May 1940,
 a France begun in 1936 makes 4 per cent more steel, a fifth to a third fewer shells, as many tanks, up to two fifths more aircraft in winter; it has 7 per cent less gold. The shares of `war_shifts` and of the market of September 1939 were chosen while looking at that comparison.
 
+## The Soviet Union, Italy, Britain of 1936, Spain
+
+One script each, `country_SU.py` and `country_IT.py` for both starts out of the same monthly lists. They begin in peace: `like` names Germany's start of 1936, whose list of rows they have. `tools/nation/country.py`: `spread()` makes a smooth line by month out of the sums of years and quarters.
+
+**How near.** What was made from the first day to the end of each half-year, against the accounts, history's decisions and nobody else's. It is fitted (steel and floor by branch) and proves nothing about the engine; it says that the armies stay what they were.
+
+| Start | Within | More |
+|---|---|---|
+| Soviet Union 1936, to June 1941 | steel, coal, field guns 5 %, tanks 9, aircraft 12, heavy and anti-tank guns 12, lorries 6 (19 in spring 1936), shells 7 | tanks of 1937 alone + 33 %: works do not shrink so fast |
+| Soviet Union 1939, to June 1941 | coal, heavy guns, lorries, shells 4 %, aircraft 6, steel 9, tanks 10 | field guns + 15, anti-tank guns + 17 by June 1940, 3 from then on; first quarter of 1941: a quarter too few, while the works change to new models |
+| men of its army, ten dates 1936 to 1941 | 4 % | called classes, and who was called back (`recall`) by MELT |
+| Italy 1936, to December 1941 | steel 4 %, aircraft 6, field guns, lorries 9, shells 2; gold 10 | coal from abroad - 34 % in the first half of 1936, - 20 by its end, for want of money; tankettes + 25, later + 18; anti-tank guns begin a year late: - 57 by June 1937, - 12 by the end of 1938 |
+| Italy 1939, to December 1941 | steel 4 %, coal 6, aircraft 8, guns 11, lorries 8; its fuel oil 1941 as it ran out | tanks + 21 % by December 1939, - 23 by June 1940, - 10 at the end; gold - 13 |
+| men of its army, four dates | 4 % | |
+| Britain 1936, to August 1939 | steel, coal, lorries 6 %, gold 8, army 4 | aircraft + 15 %, shells + 22 in 1937; tanks + 50 to 1937 (five a month for three and a half), none in the spring of 1938; no heavy anti-aircraft guns before 1938 (the accounts have one in ten months) |
+| Spain 1939, to December 1941 | coal 5 %, steel 8, petrol 8, shells, wagons 3 (13 at first), army 3 | grain from abroad - 12 to - 19 %; what few aircraft there are + 30 |
+
+After June 1941 the Soviet books are a sketch: guns and shells of the summer a third too few, aircraft of the third quarter as well; steel of 1942 by the course of that war some 500 to 650 kt a month (672 in history), tanks half of history's 24,000. How far the enemy comes decides more.
+
+**Rules that came with them,** each a row or a column of data, none a country's name. A country without the row is what it was, to the last bit (`out/economy` prints the state).
+
+| Row | What it does |
+|---|---|
+| a month below nothing in `routes.tsv` | goods or weapons go out of the stores, sold (`price`) or given (0): grain and oil for Germany, tanks for Spain, lorries for farms and towns. Of goods no more than half of what is in store; weapons go from the works before the army gets its share, as much as was finished that day, or out of the stores |
+| `dial` in `routes.tsv` | how much of a route is wanted is a dial, `route.NAME`, thousandths of what history had, 0 to 3000. The page Supplies has a line for each kind of goods and each way |
+| `trains_usual`, `war.trains_usual` | wagon loads a day the campaign asks for the garrisons of the whole country, beside `loads_army`; 1,500 without the row, which is Germany's |
+| `planned` | the plan divides the steel from the first day; there never is a market for it |
+| `targets.tsv` | what the state's plan asked for in a year; the report sets what was made beside it. No rule reads it |
+| `from_land` | when nobody is idle, so many a month leave the farms for works and towns; who has no work goes home to the village |
+| `recall` in `events_history.tsv` | how many of the reserve a small war or a crisis has under arms; with `war` only while that country is fought |
+| `war` with a country in the last column | only a war with that one is the great war that ends the peace of the books. The war with Finland does not |
+| `called_most` | how many a general call-up takes at once; the month's call-up then takes the rest of the reserve first |
+| `trucks_home` | what the standard of living loses if his own trade and farms get no lorries: who keeps them for the army pays for it at home |
+| `gold_from` | gold steps in for what clearing cannot pay, once no more than so many thousand marks are left there: 8 for Moscow, which paid in gold; 0 for Rome, London and Madrid: never. Without the row 1, which is how Germany and France were fitted; there it happens by a hair, and should be made plain when they are fitted again |
+| `volunteers`, `called_at`, `class_before`, `week_usual` | who comes month by month because he wants to; the age of the class; two classes with the colours on the first day; the week people are used to |
+| `choices_war.tsv` | decisions of its great war, counted from the day it begins. If it says nothing of steel, they lie on top of the calendar's |
+| `moves` in `regions.tsv`, `move_months` | works that are taken down when a region is lost and work again elsewhere |
+| `by_region` | with a region go its people, hearths and loads |
+| `away.FRONT.WHAT` in `events_history.tsv` | what a war beyond the map eats: Ethiopia, Spain, the river in Mongolia |
+| `officers` in `events_history.tsv` | officers thrown out, locked up or let back |
+| `hoard_fueloil` and the like, curve `power`, `home_prices`, `tanks_worn`, `coal_by_floor` | months of use laid by before less is ordered; coal for power by month; what arms cost at home; tanks worn out in peace; coal that grows with the works |
+| `turns`, `offer`, `since` in `types.tsv` | what a player can turn a division into and raise, from which day. Germany's list alone still stands in `build.cpp` |
+| `forced`, `holder`, `labour` in `names.tsv` | the report's words for those in the curve `foreign`: below |
+
+**Forced labour.** The prisoners of the NKVD (ZEMSKOV) and of Franco's army and courts (FUNES, INE43) are in the curve `foreign`: they work in these books as they did, by the calendar, 1.2 to 2 million in the Soviet Union, 55 to 80 thousand in Spain. No dial sets them, no decision changes them and a test makes
+sure of it. The report says each month how many, who makes them work, at what, and what share of the hours in each trade is theirs; how they divide between trades is ours. The million in settlements they may not leave, the levies in the colonies of France, Britain and Italy, and the gas in Ethiopia are in the record and
+in no sum here. The hunger of the winter of 1936 to 1937 comes out of the harvest (55.8 Mt): bread falls to 77 in a hundred; that of Spain is there from the first day, 65 to 80. What people died of it the record says.
+
+**Weak.** Shells in tonnes are everywhere rounds of the sources times weights of ours. Stocks of the first day, floors, prices and how a year divides into months are ours. The Soviet market of goods and the farms' own bread are not told apart. The gold of Spain comes to Moscow by its day (5 November 1936), whatever becomes of that war here.
+Italy's classes come in October, not in spring. Britain's tanks of 1936 are fewer than the smallest share of a floor. Spain's works for arms are guesses of the accounts.
+
 ## How a country is added
 
-Done: Germany (1936, 1939), France (1936, 1939), Britain (1939). Next in this order: Britain 1936, Italy, the Soviet Union, Spain 1939 (Spain of 1936 cannot be begun). An hour or two each.
+Done: Germany, France, Britain, the Soviet Union, Italy (1936, 1939), Spain (1939; the one of 1936 cannot be begun).
 
 1. **Read** `data/countries/<ID>/accounts.tsv` and `accounts_more.tsv` (keys in `ACCOUNTS.md`; read by a second person), `record.tsv`, `UNPROVED.md`. Nothing is guessed: what is not there is `ours` and says so.
 2. **Write** `tools/nation/country_<ID>.py` after `country_GB.py` (at war) or `country_FR36.py` (in peace); `country.py` has the pieces. It writes `data/countries/<ID>/economy/`, for a start in peace the folder `1936-01-01` below it. Never edit the written files. The order in which it pays to work: models with prices, what was made by month,
@@ -78,8 +129,8 @@ Done: Germany (1936, 1939), France (1936, 1939), Britain (1939). Next in this or
 **Traps.** A borrowed row that is physics and not size must not be scaled (ore in a tonne of steel). A curve keeps its last value for ever. A start in peace needs what holds in its war (`war.*` rows, `war_shifts`). `week` and `money` stand on no page. Names of files changed on one machine reach the other after some seconds. A slow day: `out/peace --slow 5` prints
 where the time of the next day goes.
 
-**What each still needs of the engine.** Britain: kinds of ship in place of `Warship` (agreed with navy: capital, cruiser, destroyer, escort, boat, merchant; a column `class` in designs.tsv, `finished()`, `yards()`; by the list come only ships laid down before the start), and its routes at the level of peace: they hold the imports of the war years, and navy's convoys now take the
-shortage of autumn 1939 off a second time (a third of its petrol in September). Lend-Lease as an act. Soviet Union: works of a region that move at the price of months; its camps are in no sum, the report says from the record what they carried. Italy: coal by sea, from 1940 by rail from Germany. Spain: debts, oil at one seller's pleasure, accounts by `side`.
+**What each still needs of the engine.** Britain (1939): kinds of ship in place of `Warship` (agreed with navy: capital, cruiser, destroyer, escort, boat, merchant; a column `class` in designs.tsv, `finished()`, `yards()`; by the list come only ships laid down before the start), and its routes at the level of peace: they hold the imports of the war years, and navy's convoys now take the
+shortage of autumn 1939 off a second time (a third of its petrol in September). Lend-Lease as an act, for the Soviet Union too (its routes `aid_*` open with a war against Germany). Soviet Union: a word for the works in the west before they are lost (stay, go, burn); now a part goes by itself. Spain: buying arms in Germany; debts that somebody asks for.
 
 **Decisions first (the owner, 22 December).** Rather two or three questions a month whose result is seen soon than more rows. Proposal for Britain 1936, not agreed: fighters or bombers this quarter (seen: squadrons in three months); a shadow factory now or aircraft now; ship or division, what the yards and the Treasury give up for it; guns against aircraft for London or for the army;
 what is bought for dollars this month: machine tools, oil, aircraft; how fast the Territorials get weapons. Each is a `tilt()` for some months with its price beside it, and the page then shows by how much the month came out otherwise.

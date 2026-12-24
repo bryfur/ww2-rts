@@ -1,0 +1,36 @@
+# start: --front
+# Radar goes on the front page: as Germany in 1936 two teams hurry it on, and in the spring of 1937 the page lies there. Its button leads to what comes after it.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.5
+key y
+wait 0.6
+key 6
+wait 0.4
+click @lab:row:chain
+wait 0.3
+click @lab:begin:chain
+expect research begun: Radar along the coast
+wait 0.3
+click @lab:more:chain
+expect research: a second team
+click @lab:pace:2:chain
+expect research: pace 2
+click @lab:away
+days 9700:00
+wait 0.8
+shot radar1
+click @story:go
+wait 0.8
+expect Ready: Freya
+meet @lab:row:control
+shot radar2
+click @lab:away

@@ -131,7 +131,7 @@ void Campaign::live(int i, Life how, int cell, int at) {
             const bool walls = barracksAt(u.cell) || u.cell == u.district;
             u.camp = u.cell, u.bound = -1, u.tents = !walls;
             if (u.camp == u.district) u.district = -1, u.tents = false;
-            if (u.district >= 0) say(Event::Note, u.nation, u.cell, 1, u.name + " is now garrisoned " + (place(u.cell)[0] >= 'a' ? "" : walls ? "in " : "at ") + place(u.cell) + (walls ? "" : ", in tents and requisitioned houses"), true).unit = i;
+            if (u.district >= 0 && !exercising(i)) say(Event::Note, u.nation, u.cell, 1, u.name + " is now garrisoned " + (place(u.cell)[0] >= 'a' ? "" : walls ? "in " : "at ") + place(u.cell) + (walls ? "" : ", in tents and requisitioned houses"), true).unit = i;
         } else if (u.camp >= 0 && ground->apart(u.cell, u.camp) <= at && u.cell != u.camp) put(i, u.camp);
         u.next = u.assault = -1, u.path.clear(), u.target = u.cell, u.nextTarget = -1, u.leaves = 0;
         if (!u.afoot) break;                                    // called up: it stands there

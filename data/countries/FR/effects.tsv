@@ -57,3 +57,13 @@ act	moscowstaffs	1		offer alliance 7;alarm PL 5;alarm GB 2
 act	littleentente	1		word RO 22 DE;word YU 15 DE;alarm DE 3;alarm IT 2		
 act	warsawtalks	1		word PL 26 DE;alarm DE 2		
 act	fastarmy	1		dial floor.guns 130% for 6;dial steel.guns 130% for 6;dial floor.tanks 130% for 6;dial steel.tanks 130% for 6;dial steel.civil 85% for 6		
+# Added on 24 December 2026, with their questions
+1937Q3	What the manoeuvres showed	1	!war:FR			
+1937Q3	What the manoeuvres showed	2		staff 90;drill 15		
+1937Q3	What the manoeuvres showed	3		drill -8;works BE 250		
+1938Q1	Young lieutenants	1	!war:FR			
+1938Q1	Young lieutenants	2		drill 25;dial steel.civil 98% for 4		
+1938Q1	Young lieutenants	3		drill 10;staff 97		
+1939Q4	Motorcycles or pigeons	1	war:FR|from:1939-10-01			
+1939Q4	Motorcycles or pigeons	2		staff 78		
+1939Q4	Motorcycles or pigeons	3		staff 92		

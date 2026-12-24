@@ -122,7 +122,7 @@ void Ui::equipmentPage(Paint& p, app::Game& g, Rect r) {
 
     // Its models: what is made of each, an order of one that goes before the others, and the change to it.
     std::vector<int> models;
-    for (size_t i = 0; i < d.designs.size(); ++i) if (const Design& v = d.designs[i]; of(q, v.kind) && !v.abroad && v.from <= eco.today() && (eco.policy.mix[i] > 0 || (last && last->built[i] > 0) || v.from > eco.today() - 730)) models.push_back(int(i));
+    for (size_t i = 0; i < d.designs.size(); ++i) if (const Design& v = d.designs[i]; of(q, v.kind) && !v.abroad && eco.from(i) <= eco.today() && (eco.policy.mix[i] > 0 || (last && last->built[i] > 0) || eco.from(i) > eco.today() - 730)) models.push_back(int(i));
     std::stable_sort(models.begin(), models.end(), [&](int a, int b) { return (last ? last->built[a] : 0) > (last ? last->built[b] : 0); });
     if (models.size() > 5) models.resize(5);
     if (models.empty()) { p.sign(x, y + 14 * s, "No factory makes them today.", 13, kFaint); return; }
@@ -187,7 +187,7 @@ void Ui::manpowerPage(Paint& p, app::Game& g, Rect r) {
     struct Box { std::string number, what; bool bad = false; };
     std::vector<Box> top;
     top.push_back({about(eco.trained()), now.lacking > eco.trained() ? "trained and available. The divisions lack " + about(now.lacking) : "trained and available", now.lacking > eco.trained()});
-    if (peace) top.push_back({about((eco.policy.callup[Army] + eco.policy.callup[Air] + eco.policy.callup[Navy]) * 12), "are called up each October"});
+    if (peace) top.push_back({about((eco.policy.callup[Army] + eco.policy.callup[Air] + eco.policy.callup[Navy]) * 12), d.get("volunteers", 0) ? "enlist in a year" : "are called up each October"});
     else top.push_back({about(eco.inTraining()), "are being trained"});
     if (peace) top.push_back({millions(eco.reserve()), "trained reservists at home"});
     else top.push_back({about(eco.inHospital()), "wounded who will return to duty"});
@@ -228,7 +228,7 @@ void Ui::manpowerPage(Paint& p, app::Game& g, Rect r) {
     p.title(r.x0, y + 6 * s, "What we can do", 22), y += 18 * s;
     std::vector<Lever> can;
     if (peace) {
-        can.push_back(leverOf("callup", "Called up each October", {"callup.army"}, 13));
+        can.push_back(leverOf("callup", d.get("volunteers", 0) ? "Recruits for the army" : "Called up each October", {"callup.army"}, 13));
         Lever term;
         term.id = "term", term.title = "Length of service", term.aim = 13;
         const int64_t plan = eco.dial("term").second;
@@ -277,10 +277,35 @@ void Ui::manpowerPage(Paint& p, app::Game& g, Rect r) {
     // Whose men these are.
     const std::string land = d.names.land;
     float fy = r.y1 - 22 * s;
-    const std::string whose = "These figures count " + the(land) + "'s own people and those of the lands joined to it, men and women. " + (d.names.german ? "They do not count foreign workers, forced workers and prisoners. No order here concerns them; the monthly report tells of them." : "They do not count workers from other countries and the empire.");
+    const std::string whose = "These figures count " + the(land) + "'s own people and those of the lands joined to it, men and women. " + (d.names.german ? "They do not count foreign workers, forced workers and prisoners. No order here concerns them; the monthly report tells of them." : !d.names.forced.empty() ? "They do not count the " + d.names.forced + ". No order here concerns them; the monthly report tells of them." : "They do not count workers from other countries and the empire.");
     for (auto& w : p.lines(whose, 11.5f, r.x1 - r.x0 - 130 * s)) p.sign(r.x0, fy, w, 11.5f, kFaint), fy += 14 * s;
     button(p, {r.x1 - 110 * s, r.y1 - 32 * s, r.x1, r.y1 - 8 * s}, "The report", 0, false, [this, &g] { works_.open = false, g.books = 3, sound::play(sound::Cue::Paper); }, kInk, "men:report");
 }
+
+// What is bought and sold by routes he has a say in (Route::dial), one line for each kind of goods and each way, the greatest first by what it is worth.
+namespace {
+struct Traffic { std::string id, title, note; std::vector<std::string> keys; double worth = 0; int64_t amount = 0; bool fuel = false; };
+std::vector<Traffic> traffic(const Economy& eco) {
+    static const char* const goods[kMats] = {"Coal", "Ore and scrap", "Steel", "Copper", "Aluminium", "Rubber", "Explosives", "Oil", "Oil", "Oil", "Oil", "Grain"};
+    static const double mark[kMats] = {24, 35, 150, 449, 1100, 800, 900, 130, 62, 46, 30, 95};             // a tonne, where a route has no price of its own
+    const Data& d = *eco.data;
+    const int month = monthOf(eco.today());
+    std::vector<Traffic> all;
+    for (size_t i = 0; i < d.routes.size(); ++i) if (const Route& r = d.routes[i]; r.dial && eco.running(int(i))) {
+        const int64_t n = eco.asked(i, month);
+        if (!n) continue;
+        const bool out = n < 0, arms = r.design >= 0;
+        const Kind kind = arms ? d.designs[size_t(r.design)].kind : Rifle;
+        const std::string title = arms ? (kind == Truck && out ? "Lorries for trade and farms" : out ? "Weapons for others" : kind == Truck ? "Lorries from abroad" : "Weapons from abroad") : std::string(goods[r.mat]) + (out ? " sold abroad" : " from abroad");
+        auto at = std::find_if(all.begin(), all.end(), [&](auto& t) { return t.title == title; });
+        if (at == all.end()) all.push_back({"trade:" + r.id, title, "", {}, 0, 0, !arms && r.mat >= Avgas && r.mat <= FuelOil}), at = all.end() - 1;
+        at->keys.push_back("route." + r.id), at->amount += std::llabs(n), at->worth += double(std::llabs(n)) * (arms ? double(d.designs[size_t(r.design)].price) / 1e6 : (r.price ? double(r.price) : mark[r.mat]) / 1e6);
+        at->note = arms ? thousands(std::max<int64_t>(1, at->amount / 1000)) + " a month" : thousands(std::max<int64_t>(1, at->amount / 1000000) * 1000) + " tonnes a month";
+    }
+    std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.worth > b.worth; });
+    return all;
+}
+}  // namespace
 
 // ---- Supplies -----------------------------------------------------------------------------------------------------
 void Ui::suppliesPage(Paint& p, app::Game& g, Rect r) {
@@ -310,12 +335,25 @@ void Ui::suppliesPage(Paint& p, app::Game& g, Rect r) {
     Lever home = leverOf("petrol", "Fuel for farms and lorries at home", {"fuel.petrol.civil", "fuel.diesel.civil"}, 17);
     home.idle = "Everybody gets what they ask for today. It matters when there is less.";
     y += leverRow(p, g, r.x0, y, left, home) + 8 * s;
-    if (eco.trades()) { Lever oil = leverOf("oil", "Oil bought abroad", {"abroad.oil"}, 17); oil.note = "Money spent on oil cannot buy food, ore and wool."; y += leverRow(p, g, r.x0, y, left, oil) + 8 * s; }
-    if (eco.capacity(Synthetic) > 0) { Lever works = leverOf("synthetic", "New synthetic oil plants", {"invest.synthetic"}, -1); works.note = "They are finished after a year and a half, and take steel from everything else that is built."; y += leverRow(p, g, r.x0, y, left, works) + 8 * s; }
+    std::vector<Traffic> trade = traffic(eco);
+    auto carry = [&](const Traffic& t, float x, float e) { Lever v = leverOf(t.id, t.title, t.keys, t.fuel ? 17 : -1); v.note = t.note + "."; y += leverRow(p, g, x, y, e, v) + 8 * s; };
+    for (auto& t : trade) if (t.fuel) carry(t, r.x0, left);
+    if (eco.trades() && trade.empty()) { Lever oil = leverOf("oil", "Oil bought abroad", {"abroad.oil"}, 17); oil.note = "Money spent on oil cannot buy food, ore and wool."; y += leverRow(p, g, r.x0, y, left, oil) + 8 * s; }
+    if (eco.capacity(Refinery) > eco.capacity(Synthetic) * 50) { Lever wells = leverOf("wells", "New wells and refineries", {"invest.refinery"}, 17); wells.note = "Finished after nine months. They take steel from everything else that is built."; y += leverRow(p, g, r.x0, y, left, wells) + 8 * s; }
+    else if (eco.capacity(Synthetic) > 1000000) { Lever works = leverOf("synthetic", "New synthetic oil plants", {"invest.synthetic"}, -1); works.note = "They are finished after a year and a half, and take steel from everything else that is built."; y += leverRow(p, g, r.x0, y, left, works) + 8 * s; }
     if (last && last->made[Avgas] > 0 && eco.policy.avgas > 0) {
         Lever spirit = leverOf("avgas", "Synthetic oil for the air force", {"avgas"}, -1);
         spirit.note = "What does not become aviation spirit becomes petrol and diesel oil.", spirit.idle = "The plants are small: nothing noticeable within a year.";
         y += leverRow(p, g, r.x0, y, left, spirit) + 8 * s;
+    }
+    // What is not fuel: here below as much as there is room for, the rest on the right.
+    trade.erase(std::remove_if(trade.begin(), trade.end(), [](auto& t) { return t.fuel; }), trade.end());
+    size_t rest = 0;
+    const char* more = "Bought and sold";
+    if (!trade.empty() && y < r.y1 - 100 * s) {
+        y += 8 * s, p.t.box(r.x0, y, left, y + l, alpha(kRule, 0.9f)), y += 22 * s;
+        p.title(r.x0, y, more, 22), y += 6 * s, more = "Bought and sold as well";
+        for (; rest < trade.size() && y < r.y1 - 60 * s; ++rest) carry(trade[rest], r.x0, left);
     }
 
     y = r.y0 + 16 * s;
@@ -330,7 +368,7 @@ void Ui::suppliesPage(Paint& p, app::Game& g, Rect r) {
     auto order = [&](Work::Kind kind, int what, int64_t amount, const std::string& id) { Work w; w.kind = kind, w.what = what, w.amount = amount; y += orderRow(p, g, x2, y, r.x1, id, w, "Order") + 4 * s; };
     order(Work::Store, 0, std::max<int64_t>(20, nice(double(made) * 1.5 / 1e6)) * 1000000, "shells");
     y += leverRow(p, g, x2, y, r.x1, leverOf("steel:ammo", "Steel and factory space for shells", {"steel.ammo", "floor.ammo"}, 11)) + 8 * s;
-    auto design = [&](Kind kind) { int best = -1; for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].kind == kind && !d.designs[i].abroad && d.designs[i].from <= eco.today() && (best < 0 || eco.policy.mix[i] > eco.policy.mix[best])) best = int(i); return best; };
+    auto design = [&](Kind kind) { int best = -1; for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].kind == kind && !d.designs[i].abroad && eco.from(i) <= eco.today() && (best < 0 || eco.policy.mix[i] > eco.policy.mix[best])) best = int(i); return best; };
     p.t.box(x2, y, r.x1, y + l, alpha(kRule, 0.9f)), y += 22 * s;
     p.title(x2, y, "Railway and lorries", 22), y += 12 * s;
     const double carried = last && last->railWant > 0 ? double(last->railDone) / last->railWant : -1;
@@ -338,6 +376,11 @@ void Ui::suppliesPage(Paint& p, app::Game& g, Rect r) {
     y += 42 * s;
     if (const int w = design(Wagon); w >= 0) order(Work::Pieces, w, std::max<int64_t>(1000, nice(double(last ? last->built[w] / 1000 : 0) * 5)) * 1000, "wagons");
     if (const int w = design(Truck); w >= 0) order(Work::Pieces, w, std::max<int64_t>(2000, nice(double(last ? last->built[w] / 1000 : 0) * 5)) * 1000, "lorries");
+    if (rest < trade.size()) {
+        y += 8 * s, p.t.box(x2, y, r.x1, y + l, alpha(kRule, 0.9f)), y += 22 * s;
+        p.title(x2, y, more, 22), y += 6 * s;
+        for (; rest < trade.size() && y < r.y1 - 74 * s; ++rest) carry(trade[rest], x2, r.x1);
+    }
 }
 
 // ---- Works ---------------------------------------------------------------------------------------------------------

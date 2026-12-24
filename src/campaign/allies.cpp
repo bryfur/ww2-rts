@@ -107,6 +107,9 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     const double need = std::clamp(foe / std::max(1.0, ours), 0.2, 1.5);
     w.need = int(std::lround(need * 100));
     w.want = int16_t(std::lround(kPlan * std::min(word, 20) / 20 * need));
+    int sent = 0;                                               // its government has resolved to do more for him: paths.cpp
+    for (auto& s : sends_) if (s.nation == n && s.host == host) sent = s.many * 10;
+    w.want = int16_t(w.want + sent);
     if (word < 10 || foe <= 0) w.want = 0;
     // How many stay, and how many the other fronts leave for him, is the supreme command's to say.
     const Book* b = bookOf(n);
@@ -118,6 +121,7 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     }
     const int keeps = b ? b->keeps : kKeeps;
     w.keep = int16_t((w.pressed ? std::min(keeps, std::max(keeps / 2, kKeepsPressed)) : keeps) + (coast ? shore ? shore : kAcross + across / 2 : 0));
+    w.keep = int16_t(std::max(0, w.keep - sent / 2));           // and to keep less at home for it
     if (land) w.keep = int16_t(std::min(30000.0, w.keep + across * 1.5));
     // Who is there, on his way, and who could go.
     const Overseas* old = force(n, host);
@@ -375,6 +379,7 @@ bool Campaign::mayBeg(uint8_t ally, Overseas::Plea what, std::string* why) const
     const Overseas* f = force(ally, player);
     if (what == Overseas::Place && (!f || f->hq < 0 || under_[size_t(f->hq)].empty())) return no("They have no troops here.");
     if (cabinets && cabinets.power[ally] < 0) return no("There is no ally to ask.");
+    if (what == Overseas::More && invaded(ally, 0)) return no("It is fighting for its own land.");           // Warsaw has no divisions for France
     if (!f) { const Overseas::Why w = weighAlly(ally, player).why; return w == Overseas::ByLand || w == Overseas::Peace ? no("There is no ally to ask.") : true; }
     if (f->plea) return no(city(ally) + " still has our last request.");
     if (f->leaves || f->over) return no("They are on their way home.");

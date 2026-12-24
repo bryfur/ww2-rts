@@ -1,0 +1,13 @@
+key	title	where	licence	confidence
+# Sources of data/countries/DE/questions.tsv and paths.txt, beside data/nation/sources.tsv. Columns and rules as there: facts are free, wording is not. memory: from the general histories, not looked up again
+TOOZE	A. Tooze, The Wages of Destruction (2006): the chapters named, from memory of the book and not opened again; pages to be added by the second reader	book	facts only	medium
+MEFO	Affidavit of Emil Puhl on the financing of rearmament, Nuremberg documents: twelve thousand million marks in bills outstanding when they were stopped in March 1938	nuremberg.law.harvard.edu, document 2140	facts only	high
+REICHSBANK39	Letter of the Reichsbank's directors to Hitler, 7 January 1939, and Schacht's dismissal of 20 January; the letter was signed by all members of the board	nuremberg.law.harvard.edu, documents 2115 and 2119; avalon.law.yale.edu/imt, chapter XVI part 12	facts only	high
+HOSSBACH	Memorandum of the conference of 5 November 1937, called over the shares of steel	avalon.law.yale.edu/imt/hossbach.asp	facts only	high
+SCHELL	The limits to types of cars and lorries: 113 kinds of lorry to 15, by the press of February 1939; other accounts have 114 to 19	paperspast.natlib.govt.nz, New Zealand Herald, 25 February 1939	facts only	medium
+PLANZ	Plan Z, approved on 27 January 1939	en.wikipedia.org/wiki/Plan_Z	facts only	medium
+THOMAS	General Georg Thomas and armament in depth	en.wikipedia.org/wiki/Georg_Thomas	facts only	medium
+WP_OSTER	The conspiracy of September 1938: Oster, Beck, Halder, Witzleben; the assault party of 28 September; what Munich did to it	en.wikipedia.org/wiki/Oster_conspiracy	facts only	medium
+BPB_1939	The military opposition in the first year of the war: Halder, Beck and Goerdeler told to be ready from 5 November 1939; the plans burned that evening	bpb.de/shop/zeitschriften/apuz/archiv/524786	facts only	high
+WP_ZOSSEN	The papers of Zossen	en.wikipedia.org/wiki/Zossen_documents	facts only	medium
+CHURCHILL_CENTRE	Kleist-Schmenzin in London, 18 and 19 August 1938, with Vansittart, Lloyd and Churchill; Theo Kordt with Halifax on 7 September	winstonchurchill.org, Finest Hour 162; warfarehistorynetwork.com, Kleist-Schmenzin	facts only	medium

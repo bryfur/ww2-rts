@@ -53,6 +53,8 @@ USHMM_GREECE	USHMM, Holocaust Encyclopedia: Greece	encyclopedia.ushmm.org/conten
 USHMM_ARDEATINE	USHMM, Holocaust Encyclopedia: Ardeatine Caves Massacre	encyclopedia.ushmm.org/content/en/article/ardeatine-caves-massacre	facts only	high
 USHMM_FORCED	USHMM, Holocaust Encyclopedia: Forced Labor: An Overview	encyclopedia.ushmm.org/content/en/article/forced-labor-an-overview	facts only	high
 USHMM_DORA	USHMM, Holocaust Encyclopedia: Dora-Mittelbau: Overview	encyclopedia.ushmm.org/content/en/article/dora-mittelbau-overview	facts only	high
+USHMM_EXPERIMENTS	USHMM, Holocaust Encyclopedia: Nazi Medical Experiments	encyclopedia.ushmm.org/content/en/article/nazi-medical-experiments	facts only	high
+WP_DORA	English Wikipedia: Mittelbau-Dora	en.wikipedia.org/wiki/Mittelbau-Dora_concentration_camp	facts only	medium
 USHMM_BELSEN	USHMM, Holocaust Encyclopedia: Bergen-Belsen	encyclopedia.ushmm.org/content/en/article/bergen-belsen	facts only	high
 USHMM_1939	USHMM, Holocaust Encyclopedia: 1939: Key Dates	encyclopedia.ushmm.org/content/en/article/1939-key-dates	facts only	high
 USHMM_1940	USHMM, Holocaust Encyclopedia: 1940: Key Dates	encyclopedia.ushmm.org/content/en/article/1940-key-dates	facts only	high
@@ -179,8 +181,6 @@ PW_FUEL	German fuel statistics: sources of oil 1938 to 1943 (C. Ankerstjerne fro
 WP_NKVD	Wikipedia: NKVD prisoner massacres	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_EVENTS	Wikipedia, articles on the single massacres named in the text; read by the armies agent. A better source is wanted for each	en.wikipedia.org	CC BY-SA text, facts only	medium
 IPN_TANNENBERG	Institute of National Remembrance, Poznań: Operation Tannenberg, Einsatzgruppen in Poland 1939, five charts	eng.ipn.gov.pl/download/2/47692/INFOGRAPHICSOTEN05.pdf	facts only	high
-WP_EG	Wikipedia: Einsatzgruppen, their strength in September 1939 and the agreement with the army's First Quartermaster, Eduard Wagner, of July 1939 (citing Evans, Longerich, Rossino)	en.wikipedia.org	CC BY-SA text, facts only	medium
-WP_TANNENBERG	Wikipedia: Operation Tannenberg, with the Sonderfahndungsbuch Polen, a list of more than 61,000 names	en.wikipedia.org	CC BY-SA text, facts only	medium
 YV_EG	Yad Vashem, Shoah Resource Center: Einsatzgruppen	wwv.yadvashem.org/yv/pdf-drupal/Einsatzgruppen.pdf	facts only	high
 JEDYNAK	K. Jedynak: German repressions in the Częstochowa area during the Second World War, Totalitarian and 20th Century Studies (Pilecki Institute, 2019), pp. 404-420	totalitarianstudies.instytutpileckiego.pl	facts only	high
 NIEWIADOMSKI	I. M. Niewiadomski: The situation of civilians in Kreishauptmannschaft Ostrów Mazowiecka 1939-1940, Totalitarian and 20th Century Studies (Pilecki Institute, 2022), pp. 228-249	totalitarianstudies.instytutpileckiego.pl	facts only	high
@@ -212,3 +212,5 @@ WP_BEF	Wikipedia: British Expeditionary Force (World War II)	en.wikipedia.org	CC
 WP_BOF	Wikipedia: Battle of France; 98 divisions mobilised in September 1939, 117 in May 1940; Germany 157	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_RED	Wikipedia: Red Army; 303 divisions and 5.5 million men in June 1941. May 1940: 161 rifle divisions planned; July 1940: eight mechanised corps (search extract)	en.wikipedia.org	CC BY-SA text, facts only	medium
 ours	Made up by us to make the rules work			low
+WP_EG	Wikipedia: Einsatzgruppen, their strength in September 1939 and the agreement with the army's First Quartermaster, Eduard Wagner, of July 1939 (citing Evans, Longerich, Rossino)	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_TANNENBERG	Wikipedia: Operation Tannenberg, with the Sonderfahndungsbuch Polen, a list of more than 61,000 names	en.wikipedia.org	CC BY-SA text, facts only	medium

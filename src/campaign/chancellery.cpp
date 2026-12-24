@@ -6,6 +6,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstdlib>
+#include <utility>
 
 namespace campaign {
 namespace {
@@ -104,28 +105,56 @@ struct Desk {
         std::string t;
         auto time = [](const E& e) { return e.quarters == 4 ? std::string(" for a year") : e.quarters == 8 ? " for two years" : e.quarters == 12 ? " for three years" : e.quarters ? " for " + std::to_string(e.quarters * 3) + " months" : ""; };
         auto more = [](int n) { return std::to_string(std::abs(n)) + (n > 0 ? " % more" : " % less"); };
+        const bool tap = std::any_of(effects.begin(), effects.end(), [](auto& e) { return e.kind == E::Dial && e.key == "route.oil_america"; });
         for (auto& e : effects) {
+        if (tap && e.kind == E::Dial && e.key.ends_with("_america") && e.key != "route.oil_america") continue;        // four pipes and one word
+        if (e.books() && !books()) continue;                    // it waits for the books of this country, and does nothing until then
         const size_t before = t.size();
         switch (e.kind) {
         case E::Wait: t += " The question comes back in " + std::to_string(e.value) + " days."; break;
         case E::Instead: t += " We do this instead of the other."; break;
-        case E::Pace: t += " " + upper(the(e.a)) + " raises its divisions " + std::to_string(std::abs(e.value)) + " % " + (e.value > 0 ? "faster" : "more slowly") + time(e) + "."; break;
+        case E::Pace: t += " " + (e.a == me ? std::string("We raise our") : upper(the(e.a)) + " raises its") + " new divisions " + std::to_string(std::abs(e.value)) + " % " + (e.value > 0 ? "faster" : "more slowly") + time(e) + "."; break;
         case E::Word: t += " We are bound more firmly to " + the(e.a) + ", and everybody will know it."; break;
         case E::Press: t += " " + upper(the(e.a)) + " will stand alone when demands are made on it."; break;
-        case E::Alarm: t += " " + upper(the(e.a)) + (e.value > 0 ? " trusts us less." : " trusts us more."); break;
+        case E::Alarm: t += " " + (e.a < 0 ? "Every government" : upper(the(e.a))) + (e.value > 0 ? " trusts us less" : " trusts us more") + (std::abs(e.value) >= 10 ? ", and by a great deal." : "."); break;
+        case E::Guard: t += e.value > 0 ? " We are more on our guard against " + (e.a < 0 ? "everybody" : the(e.a)) + "." : " We are less on our guard against " + (e.a < 0 ? "others" : the(e.a)) + "."; break;
+        case E::Drill: t += e.value > 0 ? " Every division is better trained" + std::string(e.value >= 60 ? ", and clearly so." : ".") : std::string(" The divisions learn less for a time."); break;
+        case E::Staff: t += e.value < 100 ? " Orders reach the troops " + std::to_string(100 - e.value) + " % faster." : " Orders take " + std::to_string(e.value - 100) + " % longer to reach the troops."; break;
+        case E::Works: t += " Field works stand along the border with " + the(e.a) + (e.value >= 700 ? ", wire, mines and concrete." : ", trenches and wire."); break;
+        case E::Send: t += " " + std::to_string(e.value) + " more divisions are meant for " + the(e.a) + "."; break;
+        case E::Stake: { const auto& q = d.questions[size_t(e.a)]; const std::string about = size_t(e.a) >= d.table ? "an attack on " + the(q.target) : low(q.title); t += e.value > 0 ? " Our government will go further over " + about + "." : " Our government will do less over " + about + "."; break; }
+        case E::Rest: { const auto& a = d.acts[size_t(e.a)]; t += a.what == states::Row::Claim ? " Our government raises no claim any more: " + low(d.questions[size_t(a.about[0])].title) + "." : " Our government will not come to this by itself any more: " + a.text + "."; break; }
+        case E::Urge: { const auto& a = d.acts[size_t(e.a)]; t += (e.value > 0 ? " Our government wants this more: " : " Our government wants this less: ") + (a.what == states::Row::Claim ? low(d.questions[size_t(a.about[0])].title) : a.text) + "."; break; }
+        case E::Favour: t += " " + (e.a < 0 ? "Everybody" : upper(the(e.a))) + " will remember that we have " + e.key + ". It counts whenever we ask it for something."; break;
+        case E::Drop: t += " We drop our claim: " + low(d.questions[size_t(e.a)].title) + "."; break;
+        case E::Firm: t += " " + upper(the(e.a)) + (e.value > 0 ? " will stand firmer in a crisis." : " will stand less firm in a crisis."); break;
+        case E::Pledge: t += " " + upper(the(e.a)) + " gives us its word" + (e.against >= 0 ? " against " + the(e.against) : "") + "."; break;
+        case E::Renounce: t += " We take back what we promised " + the(e.a) + ", and everybody will see it."; break;
+        case E::War: t += " We are at war with " + the(e.a) + "."; break;
+        case E::Anew: t += " Others judge our word anew: what the old government broke no longer counts."; break;
+        case E::kKinds: break;
         case E::Will: t += e.value > 0 ? " The country will be more resolute in a crisis." : " The country will be less resolute in a crisis."; break;
-        case E::Offer: t += e.value > 0 ? " Moscow will be more inclined to choose us." : " Moscow will be less inclined to choose us."; break;
+        case E::Offer: if (d.acts[size_t(d.offers[size_t(e.a)].row)].power == me) { t += (e.value > 0 ? " Our government leans more towards this: " : " Our government leans less towards this: ") + low(d.offers[size_t(e.a)].text) + "."; break; } t += e.value > 0 ? " Moscow will be more inclined to choose us." : " Moscow will be less inclined to choose us."; break;
         case E::Done: t += " " + d.acts[size_t(e.a)].text + "."; break;
         case E::Call: t += e.value >= 3 ? " The whole army is mobilised." : e.value == 2 ? " Some of the reservists are called up." : " The border is manned."; break;
         case E::Dial: {
             static const std::pair<const char*, const char*> names[] = {{"floor.tanks", "Tank factories"}, {"floor.planes", "Aircraft factories"}, {"floor.guns", "Gun factories"}, {"floor.ammo", "Shell factories"}, {"floor.trucks", "Lorry factories"}, {"floor.ships", "Shipyards"},
-                {"steel.tanks", "Steel for tanks"}, {"steel.planes", "Metal for aircraft"}, {"steel.ammo", "Steel for shells"}, {"steel.guns", "Steel for guns"}, {"invest.floor", "New factories"}, {"abroad.arms", "Weapons from abroad"}, {"comb", "Workers moved to arms factories"}, {"protect", "Skilled workers kept out of the army"}, {"spares", "Engines and spare parts"}, {"callup.army", "Recruits for the army"}, {"mix.leo45", "Modern bombers"}, {"mix.ms406", "Modern fighters"}, {"mix.b210", "Bloch 210 bombers"}, {"freeexport", "Exports sold for foreign currency"}, {"steel.civil", "Steel for civilian goods"}};
+                {"steel.tanks", "Steel for tanks"}, {"steel.planes", "Metal for aircraft"}, {"steel.ammo", "Steel for shells"}, {"steel.guns", "Steel for guns"}, {"invest.floor", "New factories"}, {"abroad.arms", "Weapons from abroad"}, {"comb", "Workers moved to arms factories"}, {"protect", "Skilled workers kept out of the army"}, {"spares", "Engines and spare parts"}, {"callup.army", "Recruits for the army"}, {"mix.leo45", "Modern bombers"}, {"mix.ms406", "Modern fighters"}, {"mix.b210", "Bloch 210 bombers"}, {"freeexport", "Exports sold for foreign currency"}, {"steel.civil", "Steel for civilian goods"},
+                {"steel.building", "Steel for building"}, {"steel.ships", "Steel for ships"}, {"steel.export", "Steel for exports"}, {"floor.trucks", "Lorry factories"}, {"invest.synthetic", "Plants that make petrol from coal"}, {"invest.oremines", "New ore mines"}, {"invest.steelworks", "New steelworks"}, {"invest.powder", "New powder works"},
+                {"abroad.food", "Food bought abroad"}, {"abroad.ore", "Ore bought abroad"}, {"abroad.metals", "Metals bought abroad"}, {"abroad.oil", "Oil bought abroad"}, {"abroad.fibres", "Cotton and wool bought abroad"}, {"release", "Stocks held back"}, {"plan.most", "New divisions in a year"},
+                {"mix.uboat", "Submarines"}, {"mix.destroyer", "Large ships"}, {"mix.bf109", "Fighters"}, {"mix.he111", "Medium bombers"}, {"mix.do17", "Light bombers"}, {"mix.ju87", "Dive bombers"}, {"mix.pz3h", "Tanks with the short gun"}, {"mix.pz3l", "Tanks with the long gun"}, {"mix.pz4", "Panzer IV"},
+                {"route.germany_grain", "Grain for Germany"}, {"route.germany_oil", "Oil for Germany"}, {"route.germany_petrol", "Petrol for Germany"}, {"route.spain_tanks", "Tanks for Spain"}, {"route.spain_fighters", "Fighters for Spain"}, {"route.spain_bombers", "Bombers for Spain"}, {"route.spain_guns", "Guns for Spain"}, {"route.spain_lorries", "Lorries for Spain"},
+                {"route.china_fighters", "Fighters for China"}, {"route.china_bombers", "Bombers for China"}, {"route.coal_britain", "Coal from Britain"}, {"route.coal_ruhr_rail", "Coal from the Ruhr"}, {"route.fueloil", "Fuel oil from abroad"}, {"route.aircraft_out", "Aircraft sold abroad"},
+                {"route.oil_america", "Oil and petrol from America"}, {"route.avgas_america", "Aviation spirit from America"}, {"route.gasoil_america", "Diesel from America"}, {"route.fueloil_america", "Fuel oil from America"}, {"route.grain_plate", "Wheat from the River Plate"}, {"route.ore_britain", "Ore sold to Britain"}, {"route.ore_germany", "Ore sold to Germany"},
+                {"route.rubber", "Rubber from abroad"}, {"route.hudsons", "Aircraft bought in America"}, {"floor.rail", "Railway works"},
+                {"route.scrap", "Scrap iron from abroad"}, {"route.petrol", "Petrol from abroad"}, {"route.trucks_out", "Lorries for farms and trade"}, {"route.china_bombers", "Bombers for China"}, {"mix.hurricane", "Fighters"}, {"mix.wellington", "Bombers"}, {"mix.trainer", "Training aircraft"}, {"abroad.rest", "Other goods bought abroad"}, {"abroad.food", "Food bought abroad"}};
             const std::string key = e.key.substr(e.key[0] == '=');
             std::string name = key;
             for (auto& [id, word] : names) if (key == id) name = word;
             if (key == "week") { t += " The working week is " + std::to_string(e.value) + " hours" + time(e) + "."; break; }
             if (key == "money") { t += " Our currency keeps " + (e.value >= 1000 ? std::string("its value in gold") : std::to_string(e.value / 10) + " % of its value in gold") + time(e) + "."; break; }
-            t += " " + name + ": " + (e.key[0] == '=' ? "factories of their own" : more(e.value - 100)) + time(e) + ".";
+            if (key == "plan.most") { t += e.value ? " No more than " + std::to_string(e.value) + " new divisions a year" + time(e) + "." : " No new divisions" + time(e) + "."; break; }
+            t += " " + name + ": " + (e.key[0] == '=' ? "factories of their own" : e.value <= 0 ? std::string("none") : more(e.value - 100)) + time(e) + ".";
         }
         }
         if (e.in && t.size() > before) t += " This begins in " + std::to_string(e.in * 3) + " months.";
@@ -209,7 +238,7 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
     // The researchers' word for the way between yes and no stands only where the program knows what it does.
     const bool between = !r.middle.empty() && (!r.middleBooks || k.books());
     if (Campaign::playerDecides) m.answers = {{t && !t->yes.empty() ? t->yes : "Let it go ahead", yes},
-        {between && t && !t->later.empty() ? t->later : "Not yet", between ? k.does(r.middle).substr(1) : "The question returns in three months. " + waits()}, {t && !t->no.empty() ? t->no : "No", no}};
+        {between && t && !t->later.empty() ? t->later : "Not yet", between ? k.does(r.middle).substr(1) : "The question returns in three months. " + waits()}, {t && !t->no.empty() ? t->no : "No", r.refuse.empty() ? no : "It is not done, and the question does not return." + k.does(r.refuse)}};
     else m.text += "\n" + yes;
     return m;
 }
@@ -273,9 +302,10 @@ std::vector<Memo> memos(const Campaign& c) {
         const auto& q = k.d.matters[size_t(before.matter)];
         Memo m;
         m.id = "matter:" + q.id + ":" + std::to_string(before.due), m.due = before.due * 24, m.title = q.topic, m.text = q.text;
-        for (auto& a : q.answers) m.answers.push_back({a.word, a.price + (a.price.ends_with('.') ? "" : ".") + k.does(a.effects)});
+        int star = -1;
+        for (size_t i = 0; i < q.answers.size(); ++i) if (const auto& a = q.answers[i]; k.s.offered(before.matter, int(i))) star = int(i) == q.star ? int(m.answers.size()) : star, m.answers.push_back({a.word, a.price + (a.price.ends_with('.') ? "" : ".") + k.does(a.effects)});
         // What comes without him is not marked as history's: it is what his government would do. Where nothing was decided, that is an answer of its own.
-        m.standing = q.star;
+        m.standing = star;
         if (q.star < 0) m.standing = int(m.answers.size()), m.answers.push_back({"Leave things as they are", "Nothing changes for now, and the question does not return."});
         if (!Campaign::playerDecides) m.answers.clear();
         out.push_back(std::move(m));
@@ -434,9 +464,69 @@ std::vector<Memo> memos(const Campaign& c) {
     return out;
 }
 
+std::vector<Consequence> effectsSaid(const Campaign& c, const std::vector<states::Effect>& l) {
+    std::vector<Consequence> out;
+    if (!c.cabinets || !c.player || c.cabinets.power[c.player] < 0) return out;
+    const Desk k{c, *c.cabinets.data, c.cabinets.states, c.cabinets.power[c.player], {}};
+    using E = states::Effect;
+    auto points = [](int n) { return " (" + std::string(n > 0 ? "+" : "") + std::to_string(n) + ")"; };
+    // What belongs together is said once: works and the steel for them, claims that are given up, those who trust us more.
+    auto twin = [&](const E& e, const char* a, const char* b) { return e.kind == E::Dial && e.key.starts_with(a) && std::any_of(l.begin(), l.end(), [&](const E& o) { return o.kind == E::Dial && o.key == b + e.key.substr(std::string(a).size()) && o.value == e.value && o.quarters == e.quarters && o.in == e.in; }); };
+    std::vector<std::string> claims, attacks, more, less, bound, pledged;
+    std::vector<int> moreBy, lessBy;
+    int against = -2;                                           // all of them against the same one
+    for (auto& e : l) {
+        if (e.kind == E::Rest && k.d.acts[size_t(e.a)].what == states::Row::Claim) for (int q : k.d.acts[size_t(e.a)].about) size_t(q) >= k.d.table ? attacks.push_back(k.the(k.d.questions[size_t(q)].target)) : claims.push_back(low(k.d.questions[size_t(q)].title));
+        if (e.kind == E::Alarm && e.a >= 0 && !e.in) (e.value > 0 ? less : more).push_back(k.the(e.a)), (e.value > 0 ? lessBy : moreBy).push_back(-e.value);
+        if (e.kind == E::Word) bound.push_back(k.the(e.a) + points(e.value));
+        if (e.kind == E::Pledge) pledged.push_back(k.the(e.a) + points(e.value)), against = against == -2 || against == e.against ? e.against : -1;
+    }
+    if (!attacks.empty()) claims.push_back((attacks.size() > 1 ? "attacks on " : "an attack on ") + listed(attacks));
+    // Who trusts us more or less, and by how much: once for all of them where it is the same.
+    auto trust = [&](const std::vector<std::string>& who, const std::vector<int>& by, const char* word) {
+        const bool same = std::all_of(by.begin(), by.end(), [&](int x) { return x == by[0]; });
+        std::vector<std::string> each;
+        for (size_t i = 0; i < who.size(); ++i) each.push_back(who[i] + (same ? "" : points(by[i])));
+        return upper(listed(each)) + (who.size() > 1 ? " trust us " : " trusts us ") + word + (same ? points(by[0]) : "") + ".";
+    };
+    bool claimed = false, trusted[2] = {}, given = false, had = false;
+    for (auto& e : l) {
+        if (twin(e, "steel.", "floor.")) continue;
+        if (e.kind == E::Works && c.border(c.player, 1ull << c.cabinets.nation[size_t(e.a)]).pieces.empty()) continue;         // no border, no works
+        if (e.kind == E::Dial && e.key.starts_with("route.") && e.key.ends_with("_america") && e.key != "route.oil_america") continue;          // the tap has four pipes and one word
+        if (e.kind == E::Drop && std::any_of(l.begin(), l.end(), [&](const E& o) { return o.kind == E::Rest && k.d.acts[size_t(o.a)].what == states::Row::Claim && k.d.acts[size_t(o.a)].about[0] == e.a; })) continue;
+        if (e.kind == E::Rest && k.d.acts[size_t(e.a)].what == states::Row::Claim && claims.size() > 1) { if (!std::exchange(claimed, true)) out.push_back({"Our government gives up its claims: " + listed(claims) + ".", true}); continue; }
+        if (e.kind == E::Word) { if (!std::exchange(given, true)) out.push_back({"We are bound more firmly to " + listed(bound) + ", and everybody will know it.", true}); continue; }
+        if (e.kind == E::Pledge) { if (!std::exchange(had, true)) out.push_back({upper(listed(pledged)) + (pledged.size() > 1 ? " give" : " gives") + " us " + (pledged.size() > 1 ? "their" : "its") + " word" + (against >= 0 ? " against " + k.the(against) : "") + ".", true}); continue; }
+        if (e.kind == E::Alarm && e.a >= 0 && !e.in) { if (!std::exchange(trusted[e.value > 0], true)) out.push_back({e.value > 0 ? trust(less, lessBy, "less") : trust(more, moreBy, "more"), e.value < 0}); continue; }
+        std::string t = k.does({e});
+        if (t.size() < 2) continue;
+        if (twin(e, "floor.", "steel.")) if (const size_t i = t.find(":"); i != t.npos) t.insert(i, " and their steel");
+        bool good = e.value >= 0;
+        // A size wherever the rules have one: points of what governments weigh, or how much better a division fights.
+        auto sized = [&](const std::string& what) { const size_t at = t.find_last_not_of('.'); if (at != t.npos) t.insert(at + 1, what); };
+        switch (e.kind) {
+        case E::Alarm: good = e.value < 0, sized(points(-e.value)); break;
+        case E::Will: case E::Stake: case E::Firm: case E::Offer: case E::Guard: sized(points(e.value)); break;
+        case E::Urge: sized(points(e.value)), good = true; break;
+        case E::Favour: { const std::string end = ". It counts whenever we ask it for something."; if (const size_t i = t.find(end); i != t.npos) t = t.substr(0, i) + ": it counts" + points(e.value) + " whenever we ask it for something."; break; }
+        case E::Drill: t = e.value > 0 ? " Every division fights about " + std::to_string(std::max(1, (e.value + 5) / 10)) + " % better." : " The divisions learn less for a time: about " + std::to_string(std::max(1, (5 - e.value) / 10)) + " % worse in a fight."; break;
+        case E::Works: sized(", " + std::to_string(e.value / 10) + " % of what men can build there"); break;
+        case E::Staff: good = e.value < 100; break;
+        case E::Dial: good = e.key[0] == '=' || e.value >= 100; break;
+        case E::Renounce: case E::War: case E::Press: good = false; break;
+        default: good = true;
+        }
+        if (e.kind == E::Pace) good = e.value > 0;
+        out.push_back({t.substr(1), good});
+    }
+    std::stable_partition(out.begin(), out.end(), [](auto& x) { return x.good; });
+    return out;
+}
 std::string outcome(const Campaign& c, int row) {
     if (!c.cabinets || row < 0 || !c.player || c.cabinets.power[c.player] < 0) return "";
     const auto& r = c.cabinets.data->acts[size_t(row)];
+    if (r.step >= 0) { std::string t; for (auto& x : effectsSaid(c, c.cabinets.data->steps[size_t(r.step)].gives)) t += " " + x.text; return t; }         // a step of a path tells what its page has told
     return r.own ? Desk{c, *c.cabinets.data, c.cabinets.states, c.cabinets.power[c.player], {}}.does(r.effects) : "";
 }
 std::vector<Could> could(const Campaign& c) {
@@ -485,6 +575,13 @@ std::vector<Could> could(const Campaign& c) {
         x.price = "It answers in two days with a day and a place, or says why not. It may want us to attack too. After that we cannot ask again for four weeks.";
         out.push_back(std::move(x));
     }
+    if (c.mayExercise()) {
+        Could x;
+        x.id = "drill:0", x.days = 35, x.title = "Hold manoeuvres", x.point = true;
+        x.text = "Choose a place. The nearest divisions, six at most, come there by rail and on foot, train together for three weeks and go home again. Each division goes once in ten months.";
+        x.price = "They fight some 5 % better afterwards and use up shells. A neighbour within 80 km takes note. If war breaks out meanwhile, they are far from their depots.";
+        out.push_back(std::move(x));
+    }
     for (int r : k.s.may()) {
         const auto& a = k.d.acts[size_t(r)];
         const int days = k.s.leadOf(r);
@@ -514,6 +611,12 @@ bool undertake(Campaign& c, const std::string& id, std::string* why) {
         const auto ends = second == std::string::npos ? std::vector<int32_t>{} : c.around(ally, std::atoi(of.c_str() + second + 1));
         return ends.empty() ? no("Choose a place on our border or front.") : c.beg(ally, Overseas::Place, ends[0], ends[1], why);
     }
+    if (what == "step") return c.cabinets.states.begin(d.step(of)) || no("It is no longer possible: something it depends on has changed.");
+    if (what == "leave") return c.cabinets.states.leave(d.path(of)) || no("We are not on that path.");
+    if (what == "drill") {                                      // "drill:0:SQUARE"
+        const size_t second = of.find(':');
+        return second == std::string::npos ? no("Choose a place in our country.") : c.exercise(std::atoi(of.c_str() + second + 1), why);
+    }
     if (what == "do") return c.cabinets.states.undertake(d.row(of)) || no("It is no longer possible: something it depends on has changed.");
     const int q = d.question(of);
     return (q >= 0 && c.cabinets.states.step(q, what == "mobilise" ? 4 : 3)) || no("The crisis is over, or the men have been called up already.");
@@ -524,7 +627,9 @@ bool sign(Campaign& c, const std::string& id, int answer) {
     const auto& d = *c.cabinets.data;
     for (auto& f : c.overseas) if (f.nation == c.player && f.wants > 0 && "ally:" + std::to_string(int(f.host)) + ":" + std::to_string(f.until) == id) return c.agree(f.host, answer == 0);
     if (const auto b = c.cabinets.states.before(); b.matter >= 0 && "matter:" + d.matters[size_t(b.matter)].id + ":" + std::to_string(b.due) == id) {
-        c.cabinets.states.settle(b.matter, answer < int(d.matters[size_t(b.matter)].answers.size()) ? answer : -1);
+        int which = -1, n = 0;                                  // those that wait for the books of his country are not on the paper
+        for (size_t i = 0; i < d.matters[size_t(b.matter)].answers.size(); ++i) if (c.cabinets.states.offered(b.matter, int(i)) && n++ == answer) which = int(i);
+        c.cabinets.states.settle(b.matter, which);
         return true;
     }
     if (id.starts_with("hold:")) {

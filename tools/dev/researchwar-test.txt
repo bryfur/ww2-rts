@@ -1,0 +1,72 @@
+# start: --front
+# Research, 1936 as Germany: teams go to work, one in a hurry; half a year goes by; what is ready says so, and the war that is saved goes on like the one that was.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.5
+key y
+wait 1
+expect research
+key 3
+wait 0.5
+click @lab:row:predictor
+wait 0.3
+click @lab:begin:predictor
+expect research begun: A machine that aims the guns
+click @lab:row:antitank2
+wait 0.3
+click @lab:begin:antitank2
+expect research begun: An anti-tank gun for tomorrow's tanks
+wait 0.4
+click @lab:pace:2:antitank2
+expect research: pace 2
+wait 0.3
+shot labwar1
+key 8
+wait 0.3
+click @lab:arm:defence
+wait 0.3
+click @lab:way:line
+expect doctrine: Hold the line
+wait 0.4
+shot labwar2
+key 1
+wait 0.5
+shot labwar3
+click @lab:away
+days 5400:00
+wait 0.5
+shot labwar4
+expect Ready: Kommandoger
+click @lab:good
+wait 0.3
+key Escape
+wait 0.3
+try @hud:menu
+wait 0.3
+click @menu:Save
+expect saved war
+wait 0.3
+click @menu:Load
+wait 0.3
+click @save:1
+expect loaded
+wait 1
+click @hud:lab
+wait 0.6
+meet @lab:run:antitank2
+key 2
+wait 0.3
+click @lab:row:medium
+wait 0.4
+shot labwar5
+click @lab:drop:medium
+expect research dropped
+click @lab:away

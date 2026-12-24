@@ -1,9 +1,9 @@
 # Where France works, in thousandths of the whole of 1939; columns as in data/nation/regions.tsv. Coal, ore and steel by accounts_more.tsv (ASF45, IBRD49); the shares of metalworking ours, but for Paris.
-id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	own_ore	source	note
-north	The North and the Pas-de-Calais	594	0	197	0	0	0	0	100	130	1000	1000		0	ours	
-lorraine	Lorraine	142	935	657	0	0	0	0	30	70	1000	1000		0	ours	
-alsace	Alsace and the Vosges	0	0	0	0	1000	0	0	0	45	1000	1000		0	ours	
-paris	Paris and the lower Seine	0	0	7	0	0	500	0	350	330	1000	1000		0	ours	
-west	Normandy and the west	0	60	57	0	0	0	0	80	110	1000	1000		0	ours	
-centre	The Loire, Le Creusot and Lyon	170	0	64	1000	0	500	250	240	190	1000	1000		0	ours	
-south	The south	94	5	18	0	0	0	750	200	125	1000	1000		0	ours	
+id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	own_ore	moves	source	note
+north	The North and the Pas-de-Calais	594	0	197	0	0	0	0	100	130	1000	1000		0	0	ours	
+lorraine	Lorraine	142	935	657	0	0	0	0	30	70	1000	1000		0	0	ours	
+alsace	Alsace and the Vosges	0	0	0	0	1000	0	0	0	45	1000	1000		0	0	ours	
+paris	Paris and the lower Seine	0	0	7	0	0	500	0	350	330	1000	1000		0	0	ours	
+west	Normandy and the west	0	60	57	0	0	0	0	80	110	1000	1000		0	0	ours	
+centre	The Loire, Le Creusot and Lyon	170	0	64	1000	0	500	250	240	190	1000	1000		0	0	ours	
+south	The south	94	5	18	0	0	0	750	200	125	1000	1000		0	0	ours	

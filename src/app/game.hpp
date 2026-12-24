@@ -171,6 +171,7 @@ public:
     std::vector<SDL_Keycode> press;
     bool supplyShown = false, landsShown = true;                // what the map shows, as its layers last said
     std::vector<uint32_t> lands;                                // colours for the countries in place of their own, by id, 0xAABBGGRR; empty: their own
+    std::vector<uint32_t> realms;                               // the same for all lands of the world, by map::Globe::realms; then the globe's sheet alone is drawn, from edge to edge, and no chart. Empty: their own
     int bordersOf = -1;                                         // the map shows whose land was whose on this day, and nothing of the war; -1: as it stands in the war
     // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.
     void lookAt(double mapX, double mapY, double dist = 0) { look.wanted = true, look.x = mapX, look.y = mapY, look.dist = dist, look.fly = 0; }
@@ -265,6 +266,8 @@ public:
     std::vector<Transport> transports;                          // near the camera; filled as the stands are
     std::vector<Vessel> vessels;                                // near the camera, and only those the player's side knows of
     int squadron = -1;                                          // chosen on the map: navy::Navy::squadrons
+    bool seaOpen = false;                                       // the page of the navy lies there: his ships are shown in peace too, and from farther away
+    int fleet = -1;                                             // the fleet in hand: navy::Navy::fleets
     struct SeaCounter { int squadron; std::vector<int> squadrons; float x0, y0, x1, y1; };      // as drawn, topmost last; the first of `squadrons` is the greatest
     std::vector<SeaCounter> seaCounters;                        // filled by src/navy/layer
     std::vector<std::pair<int, int>> elsewhere;                 // Campaign::wings on the airfields near by, and how many of its aircraft are not shown there for want of room

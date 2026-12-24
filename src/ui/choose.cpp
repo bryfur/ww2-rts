@@ -32,6 +32,17 @@ static const std::vector<Who>& whos() {
 static std::vector<const Who*> of(int year) { std::vector<const Who*> v; for (auto& w : whos()) if (w.start == kIds[year]) v.push_back(&w); return v; }
 
 // Over the player's own country, where its army stands.
+// A war that is opened again begins where his front is, unless he had left it with an eye on some place near there.
+void Ui::overFront(app::Game& g, double x0, double y0, double dist) const {
+    std::vector<double> xs, ys;
+    if (g.war && g.nation && g.war->war(g.nation)) for (auto& u : g.war->units) if (u.nation == g.nation && u.inField() && u.cell >= 0 && g.war->faced(u)) { const Spot s = spot(g, u.cell); xs.push_back(s.x), ys.push_back(s.y); }
+    if (xs.size() < 3) return;
+    std::sort(xs.begin(), xs.end()), std::sort(ys.begin(), ys.end());
+    const size_t n = xs.size();
+    const double x = xs[n / 2], y = ys[n / 2], far = std::clamp(std::max((xs[n * 9 / 10] - xs[n / 10]) * 1.5, (ys[n * 9 / 10] - ys[n / 10]) * 2.2), 500e3, 1.6e6);
+    if (dist < 1.2e6 && std::hypot(x0 - x, y0 - y) < std::max(250e3, far * 0.45)) return;
+    g.lookAt(x - far * 0.04, y, far);
+}
 void Ui::overOwn(app::Game& g) const {
     if (g.nation && g.war && g.war->nations[g.nation].name != "Germany") {
         // Where the middle of them is, whatever stands far off in Africa or on an island; somewhat to the right, for the papers lie at the left.
@@ -117,6 +128,19 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     for (size_t i = 0; i < six.size(); ++i) if (over(row(i))) over_ = int(i);
     g.lands.assign(256, rgb(0xb3ad9b));
     for (size_t i = 0; i < six.size(); ++i) if (const int n = idOf(six[i]->name); n >= 0) g.lands[size_t(n)] = int(i) == who_ ? rgb(0xc4513f) : int(i) == over_ ? rgb(0xe2c283) : rgb(0xcfb375);
+    // The same for the whole world: what belongs to the chosen one in a pale tone of its red, everybody else's colonies as paper like the rest.
+    if (const auto& globe = p.v.terrain.globe; globe.there()) {
+        const auto& all = globe.map().realms;
+        const int e = year_ ? 1 : 0;
+        g.realms.assign(all.size(), rgb(0xb3ad9b));
+        for (size_t k = 1; k < all.size(); ++k) {
+            const std::string& kind = all[k].kind[e];
+            const bool held = kind == "colony" || kind == "protectorate" || kind == "mandate" || kind == "territory" || kind == "department" || kind == "condominium" || kind == "leased" || kind == "occupied" || kind == "company";
+            if (held && all[all[k].holder[e]].name[e] == on.name) g.realms[k] = rgb(0xcd8e79);
+            for (size_t i = 0; i < six.size(); ++i) if (all[k].name[e] == six[i]->name) g.realms[k] = int(i) == who_ ? rgb(0xc4513f) : int(i) == over_ ? rgb(0xe2c283) : rgb(0xcfb375);
+            if (const int n = idOf(all[k].name[e]); n >= 0) g.lands[size_t(n)] = g.realms[k];
+        }
+    }
     hots_.push_back({{0, 0, W, H}, [this, over_] { if (over_ >= 0) who_ = over_, sound::play(sound::Cue::Pencil); }, {}});
     menuShade(p, 0, 1);
 
@@ -181,6 +205,12 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     const bool can = on.later.empty();
     parts.push_back({"", p.lines(f && !f->who.empty() ? f->who : on.line, 17 * z, inner), 17});
     if (f && can) parts.push_back({"Difficulty", p.lines(f->hardly, 15 * z, inner), 15}), parts.push_back({"What you face", p.lines(f->face, 15 * z, inner), 15}), parts.push_back({"What you could try", p.lines(f->attempt, 15 * z, inner), 15});
+    if (can) if (const std::string t = pathNames(on.id, year_ != 0); !t.empty()) {          // and where one could lead it, where there is room for that
+        parts.push_back({"Its paths", p.lines(t, 14 * z, inner), 14});
+        float all = 200 * s;
+        for (auto& q : parts) all += (*q.word ? 20 * s : 0) + float(q.lines.size()) * q.size * 1.36f * s + 17 * s;
+        if (all > H - 24 * s) parts.pop_back();
+    }
     if (!can) parts.push_back({"", p.lines(on.later, 15 * z, inner), 15});
     const std::string bad = saidSaved_ == "saved" ? "" : saidSaved_;
     if (!bad.empty()) parts.push_back({"This did not work", p.lines(bad, 14 * z, inner), 14});
@@ -213,6 +243,11 @@ static const Face* faceOf(const std::string& country, int day) {
     return nullptr;
 }
 bool Ui::spokenOf(const std::string& country, int day) { const Face* f = faceOf(country, day); return f && !f->now.empty(); }
+std::vector<std::string> Ui::askedOf(const std::string& country, int day) {
+    std::vector<std::string> out;
+    if (const Face* f = faceOf(country, day)) for (auto& a : f->ask) if (!a.empty()) out.push_back(a);
+    return out;
+}
 // The first page of a war: who he is, how things stand this morning, and what is asked of him. The long truth about his country is one click away.
 bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
     const Campaign& c = *g.war;
@@ -268,6 +303,7 @@ bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
 // And then what waits for his signature, or what he is after, or else how things stand: one of them, not one over the other.
 void Ui::firstAway(app::Game& g, std::string id) {
     aims_ = aimsCame_ = !aimOffers_.empty(), tonight_ = !aims_, about_ = false, sightOf_.clear();
+    stepsBegin(g);
     if (std::exchange(g.stage.on, false)) overOwn(g), g.flyTo(g.look.x, g.look.y, g.look.dist, moves_ ? 2.8 : 0.01);           // up to the map
     sound::play(sound::Cue::Slide), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; });
     for (auto& q : g.papers) if (q.state && q.kind == app::Paper::Question && open_.empty()) open_ = q.id, choice_ = -1, readTop_ = 0, aims_ = aimsCame_ = tonight_ = false;        // what waits for his signature this morning comes first

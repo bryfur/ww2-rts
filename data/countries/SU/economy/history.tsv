@@ -1,0 +1,86 @@
+# What history made, a month. Within a year the pieces of 1941 stand by quarter.
+series	from	to	per_month	unit	source	confidence	note
+steel	1939-09	1939-12	1463.67	kt	NARKHOZ_STEEL	medium	
+made.coal	1939-09	1939-12	12184.0	kt	NARKHOZ_FUEL	medium	
+tanks	1939-09	1939-12	248.55	pieces	HARRISON_D	medium	
+aircraft	1939-09	1939-12	1000.53	pieces	HARRISON_D	medium	
+kind.at_gun	1939-09	1939-12	355.3	pieces	GAU77	medium	
+kind.field_gun	1939-09	1939-12	186.56	pieces	GAU77	medium	
+kind.heavy_howitzer	1939-09	1939-12	266.31	pieces	GAU77	medium	
+kind.flak_heavy	1939-09	1939-12	148.03	pieces	GAU77	medium	
+kind.truck	1939-09	1939-12	14376.67	pieces	NARKHOZ_ENG	medium	
+kind.fighter	1939-09	1939-12	432.33	pieces	HARRISON_D	medium	
+kind.bomber	1939-09	1939-12	252.57	pieces	HARRISON_D	medium	
+kind.rifle	1939-09	1939-12	126056.85	pieces	HARRISON_D	medium	
+kind.mg	1939-09	1939-12	7587.58	pieces	HARRISON_D	medium	
+ammo	1939-09	1939-12	24.72	kt	HARRISON_D	medium	Rounds by the source, their weights ours
+steel	1940-01	1940-12	1526.42	kt	NARKHOZ_STEEL	medium	
+made.coal	1940-01	1940-12	13826.92	kt	NARKHOZ_FUEL	medium	
+tanks	1940-01	1940-12	232.5	pieces	HARRISON_D	medium	
+aircraft	1940-01	1940-12	880.42	pieces	HARRISON_D	medium	
+kind.at_gun	1940-01	1940-12	206.67	pieces	GAU77	medium	
+kind.field_gun	1940-01	1940-12	125.58	pieces	GAU77	medium	
+kind.heavy_howitzer	1940-01	1940-12	345.83	pieces	GAU77	medium	
+kind.flak_heavy	1940-01	1940-12	145.33	pieces	GAU77	medium	
+kind.truck	1940-01	1940-12	11656.58	pieces	NARKHOZ_ENG	medium	
+kind.fighter	1940-01	1940-12	388.08	pieces	HARRISON_D	medium	
+kind.bomber	1940-01	1940-12	306.17	pieces	HARRISON_D	medium	
+kind.rifle	1940-01	1940-12	121750.0	pieces	HARRISON_D	medium	
+kind.mg	1940-01	1940-12	7000.0	pieces	HARRISON_D	medium	
+ammo	1940-01	1940-12	31.14	kt	HARRISON_D	medium	Rounds by the source, their weights ours
+tanks	1941-01	1941-03	348.0	pieces	HARRISON_DFC	medium	
+aircraft	1941-01	1941-03	993.0	pieces	HARRISON_DFC	medium	
+kind.at_gun	1941-01	1941-03	0.0	pieces	GAU77	medium	
+kind.field_gun	1941-01	1941-03	10.0	pieces	GAU77	medium	
+kind.heavy_howitzer	1941-01	1941-03	340.0	pieces	GAU77	medium	
+kind.flak_heavy	1941-01	1941-03	255.0	pieces	GAU77	medium	
+kind.truck	1941-01	1941-03	12600.0	pieces	NARKHOZ_ENG	medium	
+kind.fighter	1941-01	1941-03	480.0	pieces	HARRISON_DFC	medium	
+kind.bomber	1941-01	1941-03	270.0	pieces	HARRISON_DFC	medium	
+kind.rifle	1941-01	1941-03	148000.0	pieces	HARRISON_DFC	medium	
+kind.mg	1941-01	1941-03	9000.0	pieces	HARRISON_DFC	medium	
+ammo	1941-01	1941-03	36.0	kt	HARRISON_D	medium	Rounds by the source, their weights ours
+tanks	1941-04	1941-06	455.0	pieces	HARRISON_DFC	medium	
+aircraft	1941-04	1941-06	993.0	pieces	HARRISON_DFC	medium	
+kind.at_gun	1941-04	1941-06	0.0	pieces	GAU77	medium	
+kind.field_gun	1941-04	1941-06	15.0	pieces	GAU77	medium	
+kind.heavy_howitzer	1941-04	1941-06	420.0	pieces	GAU77	medium	
+kind.flak_heavy	1941-04	1941-06	352.0	pieces	GAU77	medium	
+kind.truck	1941-04	1941-06	12200.0	pieces	NARKHOZ_ENG	medium	
+kind.fighter	1941-04	1941-06	470.0	pieces	HARRISON_DFC	medium	
+kind.bomber	1941-04	1941-06	270.0	pieces	HARRISON_DFC	medium	
+kind.rifle	1941-04	1941-06	165000.0	pieces	HARRISON_DFC	medium	
+kind.mg	1941-04	1941-06	9500.0	pieces	HARRISON_DFC	medium	
+ammo	1941-04	1941-06	48.0	kt	HARRISON_D	medium	Rounds by the source, their weights ours
+tanks	1941-07	1941-09	607.63	pieces	HARRISON_DFC	medium	
+aircraft	1941-07	1941-09	2200.0	pieces	HARRISON_DFC	medium	
+kind.at_gun	1941-07	1941-09	500.0	pieces	GAU77	medium	
+kind.field_gun	1941-07	1941-09	900.0	pieces	GAU77	medium	
+kind.heavy_howitzer	1941-07	1941-09	660.0	pieces	GAU77	medium	
+kind.flak_heavy	1941-07	1941-09	581.0	pieces	GAU77	medium	
+kind.truck	1941-07	1941-09	10000.0	pieces	NARKHOZ_ENG	medium	
+kind.fighter	1941-07	1941-09	1190.0	pieces	HARRISON_DFC	medium	
+kind.bomber	1941-07	1941-09	430.0	pieces	HARRISON_DFC	medium	
+kind.rifle	1941-07	1941-09	320000.0	pieces	HARRISON_DFC	medium	
+kind.mg	1941-07	1941-09	15000.0	pieces	HARRISON_DFC	medium	
+ammo	1941-07	1941-09	92.0	kt	HARRISON_D	medium	Rounds by the source, their weights ours
+tanks	1941-10	1941-12	785.37	pieces	HARRISON_DFC	medium	
+aircraft	1941-10	1941-12	1059.0	pieces	HARRISON_DFC	medium	
+kind.at_gun	1941-10	1941-12	900.0	pieces	GAU77	medium	
+kind.field_gun	1941-10	1941-12	1500.0	pieces	GAU77	medium	
+kind.heavy_howitzer	1941-10	1941-12	310.0	pieces	GAU77	medium	
+kind.flak_heavy	1941-10	1941-12	121.0	pieces	GAU77	medium	
+kind.truck	1941-10	1941-12	4800.0	pieces	NARKHOZ_ENG	medium	
+kind.fighter	1941-10	1941-12	560.0	pieces	HARRISON_DFC	medium	
+kind.bomber	1941-10	1941-12	120.0	pieces	HARRISON_DFC	medium	
+kind.rifle	1941-10	1941-12	262000.0	pieces	HARRISON_DFC	medium	
+kind.mg	1941-10	1941-12	13000.0	pieces	HARRISON_DFC	medium	
+ammo	1941-10	1941-12	77.0	kt	HARRISON_D	medium	Rounds by the source, their weights ours
+service.army	1939-09	1939-09	5.08	million	MELT	medium	5,289 thousand with the air force on 20 September
+service.army	1939-11	1939-11	3.06	million	MELT	medium	3,273 thousand
+service.army	1939-12	1939-12	3.63	million	MELT	medium	3,852 thousand on 1 January
+service.army	1940-02	1940-02	4.2	million	MELT	medium	4,416 thousand on 1 March
+service.army	1940-05	1940-05	3.82	million	MELT	medium	4,055 thousand on 1 June
+service.army	1940-08	1940-08	3.18	million	MELT	medium	3,423 thousand on 1 September
+service.army	1941-05	1941-05	4.61	million	MELT	medium	22 June
+held.tanks	1941-05	1941-05	22600.0	pieces	KRIVOSHEEV	medium	

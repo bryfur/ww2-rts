@@ -1,0 +1,33 @@
+# start: --front
+# "Paths": as France in 1936 he opens the page, looks at a path and at a step, begins the first step of an alliance in the east, finds it under way, and it is done on its day. ww2 --front --play with WW2_SAVES
+# naming an empty folder.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:FR
+click @choose:begin
+expect begins as France, 1936
+wait 3
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+click @hud:paths
+wait 0.8
+shot paths1
+click @paths:2
+wait 0.5
+shot paths2
+click @paths:fr_east1
+wait 0.5
+shot paths3
+click @paths:begin
+expect begun step:
+wait 0.6
+shot paths4
+click @paths:fr_east3
+wait 0.5
+shot paths5
+click @paths:away
+wait 0.3

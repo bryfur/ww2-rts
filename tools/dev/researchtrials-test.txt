@@ -1,0 +1,31 @@
+# start: --front
+# Trials that fail, as Germany in 1936: a team goes to the bomber, the slip asks what now, it is sent to the troops as it is, and a second slip says what is wrong with it.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.5
+click @hud:lab
+wait 0.6
+key 4
+wait 0.4
+click @lab:row:bomber2
+wait 0.3
+click @lab:begin:bomber2
+expect research begun: A fast bomber with two engines
+click @lab:away
+days 1850:00
+wait 0.4
+meet @trials:send
+shot labfail1
+click @trials:send
+expect trials: answer 1
+days 4300:00
+wait 0.4
+shot labfail2

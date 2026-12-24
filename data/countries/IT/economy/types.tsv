@@ -1,0 +1,11 @@
+# Kinds of division as the works see them: men and guns from data/oob/division_types.tsv, small arms ours. start: how many on the first day (data/oob/units*.tsv).
+id	name	men	horses	weeks	equipment	start	division	service	becomes	turns	offer	since	source	note
+infantry	Infantry division	12979	3424	18	rifle=10000 mg=430 mortar=150 infantry_gun=8 at_gun=8 field_gun=36 truck=120 tractor=10	49	1	army		motor	infantry		OOB	Two regiments since 1938, three before; the numbers are those of two
+alpine	Alpine division	14786	5327	22	rifle=11500 mg=420 mortar=130 field_gun=24 truck=240 tractor=12	5	1	army			infantry		OOB	
+fast	Fast division	7310	2154	22	rifle=5200 mg=250 mortar=20 at_gun=8 field_gun=24 light_tank=61 truck=400 tractor=18	3	1	army		armoured armoured40	infantry		OOB	Horsemen, Bersaglieri on bicycles and tankettes
+motor	Motorised division	10500	0	20	rifle=8000 mg=380 mortar=80 at_gun=24 field_gun=24 flak_light=8 truck=490 tractor=40	2	1	army		armoured40	infantry		OOB	
+armoured	Armoured division	7439	0	26	rifle=4300 mg=300 mortar=9 at_gun=8 field_gun=24 flak_light=16 light_tank=184 truck=540 tractor=40	2	1	army		armoured40	armoured		OOB	With tankettes
+armoured40	Armoured division, 1940	8600	0	26	rifle=5000 mg=400 mortar=18 at_gun=24 field_gun=36 flak_light=24 medium_tank=138 light_tank=46 carrier=20 truck=900 tractor=60	0	1	army			armoured	1940-07-01	OOB	With the M 13/40
+corps	Artillery of the corps and armies	9000	1200	14	rifle=6000 mg=80 heavy_howitzer=44 truck=220 tractor=80	22	0	army					OOB	Ours
+flak	Anti-aircraft command	5000	0	14	rifle=3000 mg=160 flak_heavy=68 flak_light=40 truck=80	13	0	army					OOB	Militia; stands for its batteries; ours
+coast	Coast and frontier guard	8000	400	10	rifle=6500 mg=180 infantry_gun=12 field_gun=24 truck=40	10	0	army					OOB	Ours

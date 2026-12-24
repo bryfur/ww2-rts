@@ -46,7 +46,7 @@ std::vector<Ui::Way> Ui::ways(app::Game& g) {
         v.push_back({"Resume", "", [this] { menu_ = NoPage, saved_.clear(), savesTop_ = 0; }});
         v.push_back({"Save", saidSaved_ == "saved" ? "Saved" : "", g.folder().empty() ? std::function<void()>{} : [this, &g] { saveNow(g); }});
     } else if (!saved_.empty()) v.push_back({"Continue", saved_[0].line, [this, &g, path = saved_[0].path] {
-        if (std::string error; g.load(path, error)) sound::play(sound::Cue::Paper), g.stage.on = false; else saidSaved_ = "It cannot be loaded: " + error;
+        if (std::string error; g.load(path, error)) sound::play(sound::Cue::Paper), g.stage.on = false, opened(g); else saidSaved_ = "It cannot be loaded: " + error;
     }});
     if (!begun_) v.push_back({"New war", "", [this, &g] { toStarts(g); }});
     if (!saved_.empty()) v.push_back({"Load", "", [this] { menu_ = Saves; }});

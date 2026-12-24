@@ -37,7 +37,21 @@ D = [
 ('wagon', 'Goods wagon', 'wagon', 'rail', '1930-01', 6000, 9500, 0, 0, 0, 0, 0, 0, 'borrowed', ''),
 ('civil', 'Goods for civilians', 'civil_goods', 'civil', '1930-01', 1000, 1100, 3, 0, 0, 0, 0, 0, 'borrowed', 'One piece is a thousand marks of goods'),
 ]
-c.designs(D, 'Models that Britain can build or buy. Columns as in data/nation/designs.tsv. Prices in Reichsmark by likeness to German ones, all ours; stock and fielded: on 1 September 1939.')
+# Models that wait for the laboratories (data/research/history.tsv, src/research): nobody plans with them, and whoever leads the country can order them once they are ready.
+LATER = [
+('pdr6', '6 pounder', 'at_gun', 'guns', '1941-11', 15000, 6500, 0, 40, 0, 300, 0, 0, OURS, 'Waits for the laboratories (data/research/history.tsv). Price by weight, 1.1 t, between the 2 and the 25 pounder'),
+('pdr17', '17 pounder', 'at_gun', 'guns', '1942-12', 30000, 17000, 0, 90, 0, 300, 0, 0, OURS, 'The same; 3 t'),
+('churchill', 'Churchill', 'support_tank', 'tanks', '1941-08', 170000, 58000, 0, 80, 0, 300, 0, 0, OURS, 'The same; by weight, 39 t, from the Matilda'),
+('crusader6', 'Crusader with the 6 pounder', 'medium_tank', 'tanks', '1942-05', 115000, 31000, 0, 200, 0, 300, 0, 0, OURS, 'The same; as the cruiser tanks'),
+('cromwell', 'Cromwell', 'medium_tank', 'tanks', '1943-12', 140000, 44000, 0, 200, 0, 400, 0, 0, OURS, 'The same; 28 t'),
+('firefly', 'Sherman with the 17 pounder', 'medium_tank', 'tanks', '1944-01', 150000, 46000, 0, 180, 0, 300, 0, 0, OURS, 'The same. The hull came from America; here it is built like any other'),
+('typhoon', 'Typhoon', 'fighter', 'planes', '1941-09', 150000, 13000, 4800, 90, 0, 300, 0, 0, OURS, 'The same; as the Fw 190, heavier'),
+('spit9', 'Spitfire IX', 'fighter', 'planes', '1942-07', 105000, 8400, 3300, 60, 0, 200, 0, 0, OURS, 'The same'),
+('mosquito', 'Mosquito', 'bomber', 'planes', '1942-05', 230000, 9000, 4000, 160, 0, 200, 0, 0, OURS, 'The same; the airframe is wood'),
+('lancaster', 'Lancaster', 'bomber', 'planes', '1942-03', 520000, 40000, 22000, 400, 0, 300, 0, 0, OURS, 'The same; by weight, 16.7 t empty'),
+('meteor', 'Meteor', 'fighter', 'planes', '1944-07', 160000, 14000, 4300, 100, 0, 200, 0, 0, OURS, 'The same; as the Me 262'),
+]
+c.designs(D + LATER, 'Models that Britain can build or buy. Columns as in data/nation/designs.tsv. Prices in Reichsmark by likeness to German ones, all ours; stock and fielded: on 1 September 1939.')
 
 def q(what, times=1.0): return c.monthly(what, M, times)
 def blend(points):                                              # a line between [(month index, value)], for shares nobody gives
@@ -128,7 +142,8 @@ T = [('infantry', 'Infantry division, regular', 13800, 0, 24, 'rifle=9200 mg=700
 ('second', 'Infantry division, second line', 12000, 0, 32, 'rifle=8200 mg=300 mortar=40 at_gun=10 field_gun=48 carrier=30 truck=800 tractor=80', 12, 'Raised in 1939, half taught and half armed'), ('armoured', 'Armoured division', 9500, 0, 32, 'rifle=4200 mg=500 at_gun=24 field_gun=24 light_tank=108 medium_tank=200 carrier=80 truck=1400 tractor=60', 1, ''),
 ('tankbrigade', 'Army tank brigade', 2300, 0, 28, 'rifle=800 mg=160 support_tank=130 light_tank=20 truck=290', 1, ''), ('garrison', 'Garrison or brigade', 4500, 0, 20, 'rifle=3200 mg=160 mortar=20 field_gun=24 truck=120', 2, ''), ('county', 'County division', 10000, 0, 16, 'rifle=8000 mg=300 truck=250', 0, ''),
 ('recon', 'Armoured reconnaissance brigade', 1500, 0, 24, 'rifle=600 mg=100 light_tank=56 carrier=60 truck=90', 0, '')]
-c.types(T, 'Kinds of division: men and guns from data/oob/division_types.tsv, small arms ours. start: how many on 1 September 1939 (data/oob/units.tsv).')
+WAYS = dict(turns={'territorial': 'armoured', 'infantry': 'armoured'}, armoured=('armoured', 'tankbrigade'), infantry=('infantry', 'territorial'))
+c.types(T, 'Kinds of division: men and guns from data/oob/division_types.tsv, small arms ours. start: how many on 1 September 1939 (data/oob/units.tsv).', **WAYS)
 c.pipeline([('powder', '1940-03', .8, 'kt', OURS, L, 'The new Royal Ordnance Factories'), ('powder', '1940-09', 1.2, 'kt', OURS, L, ''), ('powder', '1941-03', 2, 'kt', OURS, L, '')], 'Works on the way in September 1939: the factories of rearmament, dates and sizes ours.')
 births = {1893: 1041, 1894: 1015, 1895: 1048, 1896: 1044, 1897: 1050, 1898: 1054, 1899: 1059, 1900: 1059, 1901: 1062, 1902: 1072, 1903: 1082, 1904: 1077, 1905: 1061, 1906: 1066, 1907: 1047, 1908: 1072, 1909: 1043, 1910: 1021, 1911: 1003, 1912: 995, 1913: 1002, 1914: 1003, 1915: 929, 1916: 895, 1917: 765, 1918: 761, 1919: 799, 1920: 1094, 1921: 972, 1922: 896, 1923: 870, 1924: 838, 1925: 815}
 def serving(y): return int(births[y] * 1000 * (.17 if 1912 <= y <= 1919 else .05 if 1905 <= y < 1912 else .01 if y < 1905 else 0))

@@ -87,6 +87,7 @@ std::string fill(const std::string& t, const std::map<std::string, std::string>&
 int rankOf(const std::string& key) {                             // which of two that come in one hour has the headline
     static const char* const order[] = {"treaty.ours", "treaty.others", "broken", "freed", "falls.us", "capital.ours", "war.on_us", "war.by_us", "falls.foe", "falls.friend", "capital.theirs", "capital.friend", "war.turns", "war.with_us", "war.on_friend", "lost.ours", "shut.ours", "capital.free",
         "lost.theirs", "shut.theirs", "battle.lost", "battle.won", "exile", "falls.others", "war.others", "capital.others", "lands.ours", "lands.friend", "leaves.friend"};
+    if (key.starts_with("path.")) return 99;
     for (int i = 0; i < int(std::size(order)); ++i) if (key == order[i]) return 100 - i;
     return 0;
 }
@@ -409,7 +410,30 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
 }
 
 // Divisions lost one after another, or shut in together: an army that is no more. Looked at once an hour.
+// A step of a path that all of Europe reads about, ours or another country's: src/states/paths.cpp. It is told in the hour after the governments have met.
+void Ui::storyPaths(app::Game& g) {
+    const Campaign& c = *g.war;
+    if (!c.cabinets || !g.nation) return;
+    for (auto& a : c.acts) if (a.what == states::What::Step && a.row >= 0 && a.day + 2 >= c.hour / 24 && a.day * 24 + 23 > warOldHour_) {
+        const auto& row = c.cabinets.data->acts[size_t(a.row)];
+        if (row.step < 0) continue;
+        const auto& t = c.cabinets.data->steps[size_t(row.step)];
+        const uint8_t who = c.cabinets.nation[size_t(row.power)];
+        if (t.page.empty() || !who) continue;
+        const bool lost = !a.due && c.cabinets.states.stride(row.step).state == states::States::Stride::Lost;
+        if (!a.due && !lost) continue;
+        Story s;
+        s.key = t.page + (lost ? ".lost" : ""), s.who = {who}, s.whom = 0, s.shows = who;
+        if (std::any_of(told_.begin(), told_.end(), [&](auto& x) { return x.first == s.key; })) continue;
+        if (who == g.nation) s.facts.insert("ours"); else if (c.enemies(g.nation, who)) s.facts.insert("foe");
+        for (auto& k : c.ground->cities) if (k.capital && k.country == who) s.town = k.cell, s.townName = english(k.name), s.known["town"] = s.townName;
+        if (!t.leader.empty()) s.known["leader"] = t.leader;
+        const std::string key = s.key;
+        if (tellStory(g, std::move(s))) told_.push_back({key, {c.hour, 0}}), hush(g), g.report("war held: the front page, " + key);
+    }
+}
 void Ui::storyHour(app::Game& g) {
+    storyPaths(g);
     const Campaign& c = *g.war;
     const uint8_t me = g.nation;
     if (!me || !c.war(me)) return;
@@ -698,7 +722,7 @@ void Ui::storyPage(Paint& p, app::Game& g, Story& it) {
     const float by = sy + slip / 2, bw = 158 * s, bh = 26 * s;
     if (!it.go.empty()) {
         const Rect first{e - bw, by - bh - 3 * s, e, by - 3 * s};
-        button(p, first, it.go.c_str(), 0, false, [this, &g, review = it.review, foe = it.key == "falls.foe" && !it.who.empty() ? it.who[0] : 0] { storyClose(g, !review); if (review && !accountDue_) reviewOpen(g, foe); }, kRed, "story:go");
+        button(p, first, it.go.c_str(), 0, false, [this, &g, review = it.review, lab = it.lab, foe = it.key == "falls.foe" && !it.who.empty() ? it.who[0] : 0] { storyClose(g, !review && lab < 0); if (review && !accountDue_) reviewOpen(g, foe); if (lab >= 0) { if (const int d = labDesign(g, lab); d >= 0) labOrder(g, d); else labOpen(g, lab); } }, kRed, "story:go");
         stamp(p, first, it.go, kRed);
         button(p, {e - bw, by + 3 * s, e, by + bh + 3 * s}, "Continue", 0, false, [this, &g] { storyClose(g, false); }, kInk, "story:on");
     } else button(p, {e - bw, by - bh / 2, e, by + bh / 2}, "Continue", 0, false, [this, &g] { storyClose(g, false); }, kInk, "story:on");

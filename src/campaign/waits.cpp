@@ -41,6 +41,11 @@ bool Campaign::idles(int h) const {
     const Hq& q = hqs[size_t(h)];
     return q.nation == player && q.level <= 2 && !q.runs && q.leave != Hq::ByStaff && q.leave != Hq::ByCourse;
 }
+bool Campaign::ordered(int h) const {
+    if (!waits || h < 0) return false;
+    const Hq& q = hqs[size_t(h)];
+    return q.nation == player && !q.runs && q.leave == Hq::ByCourse && (q.chosen.plan == Hq::Drive || q.chosen.plan == Hq::Trap || q.chosen.plan == Hq::Broad);
+}
 bool Campaign::rests(int h) const {
     if (!waits || h < 0) return false;
     for (int k = h, n = 0; k >= 0 && n < 8 && hqs[size_t(k)].level < 2; k = hqs[size_t(k)].parent, ++n) if (apart(k)) return idles(k);
@@ -259,6 +264,13 @@ std::map<int, std::vector<Hq::Option>> Campaign::propose(const std::vector<int>&
             for (int i : f.units) near = std::min(near, g.apart(units[size_t(i)].cell, o.objective));
             o.days = int16_t(std::max(1, int(std::ceil(float(near + 3 * g.apart(f.cell, o.objective)) / 4 / (f.fast > f.strength * 0.3f ? 4.5f : 3.0f)))));
         };
+        // That is the pace of an army before which everybody gives way. Whoever is not much stronger than what stands on the way fights for each day's march: at three to one it
+        // goes as fast, at three to two at a third of that, and never slower than a seventh. Ours; the staffs weigh their own courses without it.
+        auto fights = [&](Hq::Option& o) {
+            if ((o.plan != Hq::Drive && o.plan != Hq::Trap) || o.objective < 0) return;
+            const float odds = 1.3f * float(o.chance) / float(std::max(1, 100 - o.chance));
+            o.days = int16_t(std::min(60, int(std::ceil(float(o.days) / std::clamp((odds - 0.8f) / 2.2f, 0.15f, 1.0f)))));
+        };
         const bool tired = f.supply < 260 || f.cohesion < 560;
         for (auto& o : all) {
             if (o.plan == Hq::Halt ? !tired : best.size() >= 2 || (o.objective >= 0 && (!open(o.objective) || g.apart(f.cell, o.objective) > 32 || twin(o.objective)))) continue;
@@ -274,7 +286,7 @@ std::map<int, std::vector<Hq::Option>> Campaign::propose(const std::vector<int>&
         float most = -1e9f;
         for (auto& t : g.cities) if (t.people >= 20 && enemies(n, owner[size_t(t.cell)]) && !beyond(n, t.cell) && g.byLand(f.cell, t.cell) && !twin(t.cell) && g.apart(f.cell, t.cell) <= (best.empty() ? 60 : 22) && open(t.cell)) if (const float v = std::min(60.0f, float(t.people) / 10) - 3.0f * float(g.apart(f.cell, t.cell)); v > most) most = v, to = t.cell;
         if (to >= 0 && best.size() < 3) best.push_back(drive(to, phrase::towards(place(to))));
-        for (auto& o : best) lasts(o);
+        for (auto& o : best) lasts(o), fights(o);
         if (!best.empty()) out[h] = std::move(best);
     }
     return out;

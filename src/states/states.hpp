@@ -51,16 +51,22 @@ struct Promise { int by, to, against, size; int needs = -1; }; // against -1: an
 struct Fact {
     enum Kind : uint8_t { Done, Chosen, Open, Tried, Settled, Held, Fought, Dropped, War, AtWar, Beaten, Losing, Lost, Broken, Word, Level, Short, Season, From } kind = Done;
     bool no = false;                                            // it must not hold
+    bool either = false;                                        // or the next one: "level:FR-3|level:GB-3"
     int16_t a = -1, b = -1;
 };
 using Facts = std::vector<Fact>;
 struct Shift { std::string event; int power, about, alarm, will, dread; };       // what an event does to a government, points
 struct Effect {
-    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead } kind = Pace;
+    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead, Drill, Staff, Works, Send, Guard, Stake, Rest, Urge, Favour, Drop, Anew, Firm, Renounce, War, Pledge, kKinds } kind = Pace;
     int against = -1;                                           // Word: against whom, -1: anybody
     int in = 0;                                                 // quarters until it begins
     int a = -1, value = 0, quarters = 0;                    // Pace: of power a, per cent, so long. Word: ours to a. Press: a stands alone in talks. Alarm: of a at us. Will: ours. Offer: points. Done: a row of acts. Call: waves. Dial: of our economy. Of the middle answer to an act, Wait: put off by so many days; Instead: this in place of the act
+    // Drill: its divisions learn, thousandths of experience. Staff: orders take so many per cent of the time they took. Works: field works along the border with a, thousandths. Send: so many divisions more for an ally over the sea. Guard: of us at a. Stake: what question a is
+    // worth to us, points more. Rest: our government comes no more to row a by itself. Urge: points on its wish for row a. Favour: counts so many points with a whenever we ask it for something; key: what it was, after "we have". Drop: our claim to question a. Anew: a new
+    // government, whose word is not judged by what the old one did with its own. Pledge: a gives us its word, points. Firm: the will of a, points. Renounce: our word to a, openly. War: on a, tomorrow
     std::string key;                                        // Dial: as nation::set knows it, `value` per cent of what it is; with = before it, the value itself
+    int by = -1;                                            // whose: set when it is done
+    bool books() const { return kind == Dial; }
 };
 struct Row {                                                    // an act a power may come to by itself: acts.tsv
     std::string id, text;
@@ -78,12 +84,14 @@ struct Row {                                                    // an act a powe
     bool middleBooks = false;                                   // that answer turns a dial: without an economy it is not offered
     std::string middleText;                                     // what is told of the act when it was done that way
     std::vector<Effect> middle;                                 // what the answer between yes and no does; empty: it is put off by three months
-    bool needsBooks = false;                                    // it turns a dial of the economy
+    std::vector<Effect> refuse;                                 // what a no does. Then it is an answer for good, and the act does not come back
+    bool needsBooks = false;                                    // it does nothing but turn dials of the economy
     bool dated = false;                                         // it comes on its day like a deed, and is none: a war outside the map
     bool own = false;                                           // nobody comes to it by himself: only a player who leads this state can take it up (undertake)
     std::vector<Effect> effects;                                // what it does beside being a fact: of the player's state only
     int dice = 0;                                               // which throw is its own
     int lead = 0;                                               // days from the decision to the deed: so long it lies on the player's desk, if it is his state
+    int step = -1;                                              // a step of a path, Data::steps: paths.cpp does it, and nobody else
 };
 struct Offer { std::string id, text; int row; int points; std::vector<std::pair<Facts, int>> more; };        // offers.tsv
 struct Trouble { int power, from, until, size; std::string text; Facts needs; };          // days; elections, caretakers, strikes: calendars that are real
@@ -104,12 +112,41 @@ struct Data {
         int power = -1, from = 0;                               // the first day of its quarter
         std::string id, topic, text;
         Facts needs;
-        bool books = false;                                     // turns dials: asked only while an economy is kept for this state
-        struct Answer { std::string word, price; std::vector<Effect> effects; };
+        struct Answer { std::string word, price; std::vector<Effect> effects; bool books = false; };       // books: it does nothing but turn dials, and is offered only while an economy is kept for this state
         std::vector<Answer> answers;
         int star = -1;                                          // what history chose, and what silence means. Never shown. -1: the text names none, and silence changes nothing
     };
     std::vector<Matter> matters;
+    // The long aims of a country and the steps that lead there: data/countries/<ID>/paths.tsv and steps.tsv, paths.cpp. One of them is what history did; it needs nobody to walk it.
+    struct Ask { uint8_t kind = 0; int8_t to = -1; };           // Deal::Kind; -1: everybody it is at war with
+    struct Step {
+        std::string id, title, text, told, lost, page, leader, start, record;       // told: when it is done; lost: when it has failed; page: its front page (data/ui/pages.tsv); leader: who governs from then on; start: only in this one; record: what stands last in the record of a state that ends with it
+        int path = -1, row = -1;                                // row: of acts, where it is done or not, and a fact that every condition can name
+        int act = -1;                                           // it stands for that act of acts.tsv, begins and is done with it
+        Facts when;                                             // or it is done once these hold, by whatever hand
+        std::vector<std::pair<Facts, std::string>> needs;       // each with its words, or without: then States::said()
+        int days = 0;
+        std::vector<Effect> takes, gives;                       // on the day it is begun, and on the day it is done
+        std::vector<Ask> asks;                                  // whoever has to say yes
+        int enough = 0;                                         // how many of them; 0: all
+        int odds = 100;                                         // per cent
+        struct More { Facts when; int size; std::string text; };
+        std::vector<More> more;                                 // and what changes them
+        bool soft = false;                                      // a failure is a no, and can be tried again: the path goes on
+        bool ends = false;                                      // the state that did what stands in the record is no more
+        std::string source;
+    };
+    struct Path {
+        std::string id, title, aim, text, wanted, won, picture;
+        int power = -1, weight = 0;                             // points for a government the computer leads
+        bool history = false, here = true;                      // here: some of it is of this start
+        std::vector<int> steps, against;                        // against: paths that cannot be walked at the same time
+        std::vector<std::pair<Facts, int>> more;
+        std::vector<std::pair<Facts, std::string>> fails;
+    };
+    std::vector<Step> steps;
+    std::vector<Path> paths;
+    int step(const std::string& id) const, path(const std::string& id) const;
     // How a war can end before the last man, terms.tsv: what the stronger one is content with, and how low the other's firmness has to be for it.
     struct Ending {
         int victor = -1, loser = -1;                            // -1: anybody
@@ -133,6 +170,9 @@ struct Data {
 };
 bool read(const std::string& folder, const std::string& start, Data& d, std::string& error);        // load.cpp. start: whose rows of promises and done facts count
 bool parse(const Data& d, const std::string& text, Facts& out, std::string& error);
+int less(int points);                                          // e^(-points / 10) in millionths: how much less likely the weaker of two is
+bool effects(const Data& d, int power, const std::string& words, std::vector<Effect>& out, std::string& why);      // of that power
+bool pathsNamed(const std::string& folder, Data& d, std::string& error), pathsRead(const std::string& folder, Data& d, std::string& error);       // load_paths.cpp: first the rows, so that every table can name them; then all the rest
 
 // ---- What a government may know -------------------------------------------------------------------------------------
 enum class Level : uint8_t { Peace, Cover, Partial, General };  // called up
@@ -193,6 +233,7 @@ struct View {
 enum class What : uint8_t { Told, Protest, Cover, Partial, General, StandDown, Demand, March, Confer, Yield, Refuse, Settle, CallOff, Vouch, War, Ask, Again, Plea, Truce, LayDown, Decree, Word, Peace, Pass, Shut, Side, Order, Step, Seek };
 // Word: something said between two governments, and no more. Peace: `by` and `about` fight no more, and each goes back behind its border. Pass, Shut: troops of `about` may cross the land of
 // `by`, or not any more. Side: the two fight the same enemy and are allies from now on.
+// Order: to whoever runs the war, text: drill, staff, works (along the border with about), send (to about); row: how much. Step: of a path, done or failed; row: which, due: 1 done, 0 not.
 // Told: a row of acts.tsv without a deed of its own. Settle: land changes hands as `question` says. March: troops of `by` are to walk in.
 // Plea: `by` asks `about`, the player's state, for terms; an answer by order(), and silence is yes. Truce: `by` fights no more, each stays where he stands.
 // Seek: `by` asks `about` for terms and there are some to be had: they sit down at a table (src/peace), and what is signed there comes back by agreed().
@@ -271,6 +312,8 @@ public:
     Before before() const { return {matter_, matterDue_}; }
     void middle(int row);                                       // the middle answer to an act: another course, or a delay
     void settle(int matter, int answer);                        // at once. -1: it is left as it is
+    bool offered(int matter, int answer) const { return books || !data->matters[size_t(matter)].answers[size_t(answer)].books; }          // some wait for the books of a country that has none yet
+    bool askable(int matter) const;
     int answered(int matter) const { return settled_[size_t(matter)] - 1; }         // -1: not yet
     bool books = false;                                         // is an economy kept for the player's state? Told by whoever runs the war, every morning
     std::vector<int> may() const;
@@ -303,6 +346,7 @@ public:
     int32_t daySet(int question, int32_t from) const;           // which day would be set if the demand were made on that one
 
     bool holds(const Facts& f) const { return holds(f, last_); }
+    bool holds(const Fact& f) const { return holds(f, last_); }
     int will(int of) const { return will_[of]; }
     int alarm(int by, int of) const { return alarm_[by][of]; }
     bool sees(int by, int of, int size);                        // his troops at its border that were not there before, tenths of divisions: once a week. Did its alarm rise?
@@ -396,6 +440,33 @@ public:
     int hollow(int p) const { return hollow_[p]; }              // warnings it did not follow
     template <class A> void visitDealings(A& a);                // a part of its own in the save of the campaign, and only if there is something in it
     bool dealt() const;
+    // ---- paths.cpp: long aims, one step after another.
+    struct Walk { enum State_ : uint8_t { Open, Taken, Done, Failed, Left } state = Open; int32_t since = -1, moved = -1; int8_t why = -1; };          // moved: the day of the last step, or of its end; why: which of Path::fails, -1: a step failed
+    struct Stride { enum : uint8_t { Nothing, Going, Asking, Refused, Lost } state = Nothing; int32_t due = -1, from = -1; };          // from: the day it was begun, or asked
+    const Walk& walk(int path) const { return walks_[size_t(path)]; }
+    const Stride& stride(int step) const { return strides_[size_t(step)]; }
+    bool here(int step) const { const auto& s = data->steps[size_t(step)]; return s.start.empty() || data->start.starts_with(s.start); }       // of this start
+    int doneOn(int row) const { return done_[size_t(row)]; }    // the day, -1
+    bool stepped(int step) const;                               // it is done, by whatever hand
+    int next(int path) const;                                   // the step that would come now, -1: none is left
+    // Why it cannot be begun today: "" it can. barred: the path it is on is shut for good, or by another
+    std::string shut(int step) const;
+    std::string barred(int path) const;
+    bool begin(int step);                                       // of the player
+    bool leave(int path);                                       // another course
+    int odds(int step) const;                                   // per cent, today
+    Deal deal(int p, const Data::Ask& a) const;                 // what would be asked; kind kKinds: it cannot be
+    bool granted(int p, const Data::Ask& a) const;              // it is so already
+    std::vector<Data::Ask> asked(int step) const;               // everybody it would ask
+    Answered answers(int step, const Data::Ask& a) const;       // what he would say, if all of them were asked today
+    bool keepsTo = false;                                       // governments led by the computer keep to history's path, for measuring. Not saved
+    int course(int p) const { return course_[p]; }              // the path a government led by the computer has chosen, -1: history's
+    std::string said(const Fact& f, int p, bool no) const;      // a condition in words
+    int ended(int p) const;                                     // the day since which a state that did what the record tells is no more, -1
+    template <class A> void visitPaths(A& a, bool reads = false);
+    bool walked() const;
+    bool soundPaths() const;
+    void forgetPaths();
     bool soundDealings() const;
     void forgetDealings() { talks_.clear(), treaties_.clear(), warnings_.clear(), talked_ = 0, std::fill(std::begin(hollow_), std::end(hollow_), uint8_t(0)); }
     std::string us(int p) const { return p == player ? "us" : the(p); }
@@ -403,11 +474,15 @@ public:
     std::string our(int p) const { return p == player ? "our" : "its"; }
 
     std::vector<uint8_t> save() const;
-    bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);
+    bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);        // also of a program whose tables had fewer rows, or others
+    int standsNow(int row) const { return row < 0 || size_t(row) >= moved_.size() ? row < 0 ? row : -1 : moved_[size_t(row)]; }
     uint64_t hash() const;
 
 private:
     template <class A> void visit(A& a);
+    std::vector<uint32_t> rowsNamed(int which) const;           // 0 acts, 1 offers, 2 matters, 3 paths, 4 steps: their names as numbers
+    std::vector<int> rowsOf(const std::vector<uint32_t>& saved, int which, bool names) const;
+    std::vector<int> moved_;                                    // of the war that was opened last: where each of its rows of acts stands now
     uint32_t roll(int who, int purpose, int k = 0) const;       // a function of seed, arguments and nothing else
     int spread(int who, int purpose, int k, int size) const;    // normal, tenths
     bool holds(const Facts& f, const View& v) const;
@@ -455,6 +530,7 @@ private:
     void dealing();                                             // once a day
     void minds();
     int endingOf(int loser, int victor) const;                  // the row of terms.tsv that counts between them, -1
+    void put(const Deal& d);                                    // a question goes out: the answer comes in some days
     void close(Talk& t, bool yes);                              // the answer, and what follows
     void renounce(int by, int to);
     void hush(int a, int b);                                    // what was signed between them is over: war, or one of them is gone
@@ -490,7 +566,15 @@ private:
     int32_t atWar_[kPowers] = {}, pled_[kPowers] = {};          // the day its war began, -1; it does not ask again before this day
     struct Boost { int8_t power = 0; int16_t percent = 0; int32_t until = 0; };
     void matters();                                             // asks the next one, or takes silence for an answer
-    void effect(const Effect& e);
+    void effect(const Effect& e, int by);
+    // paths.cpp
+    void paths(), chooses(int p), strideOn(int p, int path), done(int step), lose(int path, int why, const std::string& text);
+    bool start(int step);
+    std::vector<Walk> walks_;                                   // [path]
+    std::vector<Stride> strides_;                               // [step]
+    int8_t course_[kPowers] = {};
+    struct Weight { int8_t of = 0, to = -1; int16_t what = 0, size = 0; std::string text; };      // what: a question, for stakes_; a row, for urges_
+    std::vector<Weight> stakes_, urges_, favours_;
     std::vector<std::pair<int32_t, Effect>> later_;             // what an answer does from a later day on
     std::vector<uint8_t> again_;                                // [row]: put off to the day in wait_, and comes back then
     int32_t matter_ = -1, matterDue_ = -1, lastAsked_ = -1000;
@@ -503,6 +587,33 @@ private:
     std::vector<Plea> pleas_;                                   // what lies before the player
     std::vector<Act> out_;
 };
+template <class A> void States::visitPaths(A& a, bool reads) {
+    auto list = [&](auto& v, auto each) { auto n = uint32_t(v.size()); a.number(n); if (n > 100000) { a.ok = false; return; } v.resize(n); for (auto& e : v) each(e); };
+    auto all = [&](auto&... v) { (a.number(v), ...); };
+    // By their names, as the acts: paths and steps may have been added since.
+    std::vector<uint32_t> names[2] = {rowsNamed(3), rowsNamed(4)};
+    for (auto& l : names) list(l, [&](uint32_t& x) { all(x); });
+    list(walks_, [&](Walk& w) { auto s = uint8_t(w.state); all(s, w.since, w.moved, w.why), w.state = decltype(w.state)(std::min<uint8_t>(s, Walk::Left)); });
+    list(strides_, [&](Stride& t) { auto s = uint8_t(t.state); all(s, t.due, t.from), t.state = decltype(t.state)(std::min<uint8_t>(s, Stride::Lost)); });
+    const auto toPath = rowsOf(names[0], 3, true), toStep = rowsOf(names[1], 4, true);
+    if (walks_.size() == toPath.size() && strides_.size() == toStep.size()) {        // the same tables: nothing moves
+        std::vector<Walk> w(data->paths.size());
+        std::vector<Stride> t(data->steps.size());
+        for (size_t i = 0; i < toPath.size(); ++i) if (toPath[i] >= 0) w[size_t(toPath[i])] = walks_[i];
+        for (size_t i = 0; i < toStep.size(); ++i) if (toStep[i] >= 0) t[size_t(toStep[i])] = strides_[i];
+        walks_ = std::move(w), strides_ = std::move(t);
+    } else a.ok = false;
+    for (auto& c : course_) { all(c); if (c >= 0) c = int8_t(size_t(c) < toPath.size() ? toPath[size_t(c)] : -1); }
+    for (auto* l : {&stakes_, &urges_, &favours_}) list(*l, [&](Weight& w) {
+        all(w.of, w.to, w.what, w.size);
+        if (l == &urges_ && !moved_.empty() && reads) w.what = int16_t(standsNow(w.what));
+        auto n = uint32_t(w.text.size());
+        all(n);
+        if (n > 1000) { a.ok = false; return; }
+        w.text.resize(n);
+        for (char& c : w.text) all(c);
+    });
+}
 // A is a writer or a reader with number(): the campaign's, src/campaign/save.cpp.
 template <class A> void States::visitDealings(A& a) {
     auto list = [&](auto& v, auto each) { auto n = uint32_t(v.size()); a.number(n); if (n > 100000) { a.ok = false; return; } v.resize(n); for (auto& e : v) each(e); };

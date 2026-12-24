@@ -177,6 +177,52 @@ void Ui::drawFront(Paint& p, app::Game& g, const Directive& d, const FrontView* 
     }
 }
 
+// Field works of ours along a border or a front, manned or not (campaign/quiet.cpp, campaign/paths.cpp): the mapmaker's sign for a fortified line, a little behind it. Looked up once a day.
+void Ui::drawWorks(Paint& p, app::Game& g) {
+    const Campaign& c = *g.war;
+    if (c.earth.empty() || p.v.camera.dist > 1.8e6 || p.v.camera.dist < 25e3) return;
+    if (worksDay_ != c.hour / 24 || worksOf_ != &c) {
+        worksDay_ = c.hour / 24, worksOf_ = &c, dugIn_.clear();
+        uint64_t others = 0;
+        for (int n = 1; n < kNations; ++n) if (!c.friends(g.nation, uint8_t(n))) others |= 1ull << n;
+        for (auto& piece : c.border(g.nation, others).pieces) {
+            const auto line = edge(c, piece, others);
+            for (size_t i = 0; i < line.size();) {
+                size_t k = i;
+                int sum = 0;
+                for (int m; k < line.size() && (m = c.made(piece[k], g.nation)) >= 150; ++k) sum += m;
+                if (k - i >= 3) dugIn_.push_back({smooth(std::vector<Spot>(line.begin() + long(i), line.begin() + long(k)), 1), (sum / int(k - i) + 5) / 10});
+                i = std::max(k, i + 1);
+            }
+        }
+        if (!dugIn_.empty()) g.report(say("war held: works on the map, %zu", dugIn_.size()));
+    }
+    const float s = p.s;
+    const double mpp = p.metresPerPixel();
+    const DugIn* longest = nullptr;
+    for (auto& w : dugIn_) {
+        const double all = length(w.line), step = std::max(8 * s * mpp, all / 600);
+        if (all < 4 * step) continue;
+        if (!longest || all > length(longest->line)) longest = &w;
+        std::vector<Spot> wall;
+        for (int i = 0; i * step < all; ++i) {
+            const Spot a = along(w.line, i * step), b = along(w.line, std::min(all, (i + 1) * step));
+            const double dx = b.x - a.x, dy = b.y - a.y, l = std::hypot(dx, dy) + 1, off = (i % 2 ? 9 : 4) * s * mpp;
+            wall.push_back({a.x + dy / l * off, a.y - dx / l * off}), wall.push_back({b.x + dy / l * off, b.y - dx / l * off});           // on our side: the others are on the left
+        }
+        p.stroke(p.path(wall), 1.5f * s, 1.5f * s, {alpha(kInk, 0.8f), alpha(kHalo, 0.7f), 1.2f * s, 0, true});
+    }
+    if (!longest || p.v.camera.dist > 900e3) return;
+    // Its name behind it, clear of it whichever way it runs.
+    const double all = length(longest->line);
+    const Spot m = along(longest->line, all / 2), a = along(longest->line, all * 0.45), b = along(longest->line, all * 0.55);
+    const double l = std::hypot(b.x - a.x, b.y - a.y) + 1, far = 20 * s * mpp;
+    const Pixel q = p.at(m), o = p.at({m.x + (b.y - a.y) / l * far, m.y - (b.x - a.x) / l * far});
+    if (!q.ok || !o.ok) return;
+    const float nx = (o.x - q.x) / (20 * s), ny = (o.y - q.y) / (20 * s);
+    label(p, {{q.x + nx * (24 + 62 * std::abs(nx)) * s, q.y + ny * (24 + 62 * std::abs(nx)) * s + 4 * s, true}}, say("Field works, %d %%", longest->made), kInk, false);
+}
+
 // All of them, each once: those who hold the same one have one line together. And what is in pencil.
 void Ui::drawFronts(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;

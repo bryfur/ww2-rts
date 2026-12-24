@@ -1,6 +1,7 @@
 // Reads data/states/*.tsv: the only part of this library that touches files. A name or a fact nobody knows stops the program: it would be a
 // condition that is never met, and nobody would notice.
 #include "states.hpp"
+#include "table.hpp"
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
@@ -11,49 +12,15 @@
 
 namespace states {
 namespace {
-struct Table {
-    std::string file;
-    std::vector<std::string> columns;
-    std::vector<std::vector<std::string>> rows;
-    std::vector<int> line;
-    bool read(const std::string& path, std::string& error) {
-        *this = {};
-        std::ifstream in(path);
-        if (!in) { error = "cannot read " + path; return false; }
-        file = path;
-        std::string s;
-        for (int n = 1; std::getline(in, s); ++n) {
-            if (!s.empty() && s.back() == '\r') s.pop_back();
-            if (s.empty() || s[0] == '#') continue;
-            std::vector<std::string> cells;
-            for (size_t at = 0;;) { const size_t e = s.find('\t', at); cells.push_back(s.substr(at, e - at)); if (e == std::string::npos) break; at = e + 1; }
-            if (columns.empty()) { columns = cells; continue; }
-            if (cells.size() != columns.size()) { error = file + ":" + std::to_string(n) + ": " + std::to_string(cells.size()) + " columns instead of " + std::to_string(columns.size()); return false; }
-            rows.push_back(cells), line.push_back(n);
-        }
-        return true;
-    }
-    const std::string& at(size_t row, const char* column) const {
-        static const std::string none;
-        auto c = std::find(columns.begin(), columns.end(), column);
-        return c == columns.end() ? none : rows[row][size_t(c - columns.begin())];
-    }
-    int number(size_t row, const char* column) const { return std::atoi(at(row, column).c_str()); }
-    std::string where(size_t row) const { return file + ":" + std::to_string(line[row]) + ": "; }
-};
-std::vector<std::string> split(const std::string& s, char by) {
-    std::vector<std::string> out;
-    std::string one;
-    for (std::istringstream in(s); std::getline(in, one, by);) if (!one.empty()) out.push_back(one);
-    return out;
-}
 bool month(const std::string& s, int& m) { int y = 0, k = 0; if (std::sscanf(s.c_str(), "%d-%d", &y, &k) != 2 || k < 1 || k > 12) return false; m = calendar::monthOf(calendar::dayOf(y, k, 1)); return true; }
 }  // namespace
 
 bool parse(const Data& d, const std::string& text, Facts& out, std::string& error) {
     out.clear();
-    for (std::string w : split(text, ',')) {
+    for (auto& all : split(text, ',')) { const auto each = split(all, '|'); for (size_t k = 0; k < each.size(); ++k) {
+        std::string w = each[k];
         Fact f;
+        f.either = k + 1 < each.size();
         if (w[0] == '!') f.no = true, w.erase(0, 1);
         const size_t colon = w.find(':');
         const std::string word = colon == std::string::npos ? "" : w.substr(0, colon), of = colon == std::string::npos ? w : w.substr(colon + 1);
@@ -85,6 +52,58 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
             f.kind = Fact::From, f.a = int16_t(day);
         } else return bad();
         out.push_back(f);
+    } }
+    return true;
+}
+// Words for what an answer, an act or a step of a path does, separated by semicolons.
+bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>& out, std::string& why) {
+    auto bad = [&](const std::string& what) { why = what; return false; };
+    for (auto& w : split(words, ';')) {
+        std::vector<std::string> t;
+        for (auto& x : split(w, ' ')) if (!x.empty()) t.push_back(x);
+        if (t.empty()) continue;
+        Effect e;
+        using E = Effect;
+        auto power = [&] { return t.size() > 1 && (e.a = d.power(t[1])) >= 0; };
+        auto anybody = [&] { return t.size() > 1 && (t[1] == "*" || (e.a = d.power(t[1])) >= 0); };
+        auto value = [&](size_t k) { if (t.size() <= k) return false; e.value = std::atoi(t[k].c_str()); return e.value != 0 || t[k] == "0"; };
+        if (t[0] == "favour") {                                 // "favour PL 8 lent it money for its army": the rest is a sentence
+            e.kind = E::Favour;
+            if (!anybody() || !value(2) || t.size() < 5) return bad("a favour to whom, how much, and what was it: " + w);
+            for (size_t k = 3; k < t.size(); ++k) e.key += (k > 3 ? " " : "") + t[k];
+            out.push_back(e);
+            continue;
+        }
+        if (t.size() >= 3 && t[t.size() - 2] == "in") { if ((e.in = std::atoi(t.back().c_str())) < 1) return bad("in how many quarters: " + w); t.resize(t.size() - 2); }
+        if (t.size() >= 3 && t[t.size() - 2] == "for") { if ((e.quarters = std::atoi(t.back().c_str())) < 1) return bad("for how many quarters: " + w); t.resize(t.size() - 2); }
+        bool ok = false;
+        if (t[0] == "pace") e.kind = E::Pace, ok = power() && value(2) && e.quarters;
+        else if (t[0] == "word") e.kind = E::Word, ok = power() && value(2) && (t.size() < 4 || (e.against = d.power(t[3])) >= 0);
+        else if (t[0] == "press") e.kind = E::Press, ok = power();
+        else if (t[0] == "alarm") e.kind = E::Alarm, ok = anybody() && value(2);
+        else if (t[0] == "guard") e.kind = E::Guard, ok = anybody() && value(2);
+        else if (t[0] == "will") e.kind = E::Will, ok = value(1);
+        else if (t[0] == "offer") { e.kind = E::Offer; ok = t.size() == 3 && value(2) && (e.a = d.offer(t[1])) >= 0; }
+        else if (t[0] == "fact") { e.kind = E::Done; ok = t.size() == 2 && (e.a = d.row(t[1])) >= 0 && d.acts[size_t(e.a)].power == p && !d.acts[size_t(e.a)].told; }
+        else if (t[0] == "wait") e.kind = E::Wait, ok = value(1) && e.value > 0;
+        else if (t[0] == "instead") e.kind = E::Instead, ok = t.size() == 1;
+        else if (t[0] == "call") e.kind = E::Call, ok = value(1);
+        else if (t[0] == "drill") e.kind = E::Drill, ok = value(1);
+        else if (t[0] == "staff") e.kind = E::Staff, ok = value(1) && e.value > 0;
+        else if (t[0] == "works") e.kind = E::Works, ok = power() && value(2) && e.value > 0;
+        else if (t[0] == "send") e.kind = E::Send, ok = power() && value(2) && e.value > 0;
+        else if (t[0] == "stake") e.kind = E::Stake, ok = t.size() == 3 && value(2) && (e.a = d.question(t[1])) >= 0;
+        else if (t[0] == "drop") e.kind = E::Drop, ok = t.size() == 2 && (e.a = d.question(t[1])) >= 0;
+        else if (t[0] == "rest") e.kind = E::Rest, ok = t.size() == 2 && (e.a = d.row(t[1])) >= 0 && d.acts[size_t(e.a)].power == p;
+        else if (t[0] == "urge") e.kind = E::Urge, ok = t.size() == 3 && value(2) && (e.a = d.row(t[1])) >= 0 && d.acts[size_t(e.a)].power == p;
+        else if (t[0] == "pledge") e.kind = E::Pledge, ok = power() && value(2) && (t.size() < 4 || (e.against = d.power(t[3])) >= 0);
+        else if (t[0] == "firm") e.kind = E::Firm, ok = power() && value(2);
+        else if (t[0] == "renounce") e.kind = E::Renounce, ok = t.size() == 2 && power();
+        else if (t[0] == "war") e.kind = E::War, ok = t.size() == 2 && power();
+        else if (t[0] == "anew") e.kind = E::Anew, ok = t.size() == 1;
+        else if (t[0] == "dial") { e.kind = E::Dial; ok = t.size() == 3 && (t[2][0] == '=' || t[2].back() == '%'); if (ok) e.key = (t[2][0] == '=' ? "=" : "") + t[1], e.value = std::atoi(t[2].c_str() + (t[2][0] == '=')); }
+        if (!ok) return bad("nobody knows this effect: " + w);
+        out.push_back(e);
     }
     return true;
 }
@@ -149,17 +168,18 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         return true;
     };
     for (size_t i = 0; i < t.rows.size(); ++i) if (!act(t, i)) return false;
-    // What governments resolve about their own armies, and what the raising of divisions waits for. Only before the war: later it has all happened, or never will.
+    // What governments resolve about their own armies, and what the raising of divisions waits for. Whoever begins in September 1939 finds nearly all of it done.
     // How much each wants it is not known: 35 points, so that by itself it comes about once in three years, and within some months when the world and the season are as they were. Ours. Germany's are the player's.
     Table armies;
     const size_t own = d.acts.size();
-    if (start < "1939") {
+    {
         if (!armies.read(folder + "/../oob/decisions.tsv", error)) return false;
         for (size_t i = 0; i < armies.rows.size(); ++i) if (const int p = d.power(armies.at(i, "power")); p >= 0) {
             Row r;
             r.id = armies.at(i, "id"), r.text = armies.at(i, "what"), r.power = p, r.aim = armies.at(i, "power") == "DE" ? -900 : 35, r.desk = armies.at(i, "power") == "DE" ? 0 : 10, r.army = true;
             if (d.row(r.id) >= 0 || !month(armies.at(i, "month"), r.month)) { error = armies.where(i) + "month, or an id that is there twice"; return false; }
             d.acts.push_back(r);
+            if (start >= "1939") if (const int day = calendar::dayOf(calendar::dateOfMonth(r.month)); r.month <= calendar::monthOf(calendar::dayOf(1939, 9, 1))) d.done.push_back({r.id, day});
         }
     }
     for (size_t r = 0; r < d.acts.size(); ++r) d.acts[r].dice = int(r);
@@ -179,6 +199,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         }
         states.push_back({first, std::move(more)});
     }
+    if (!pathsNamed(folder, d, error)) return false;
     for (size_t i = 0; i < offers.rows.size(); ++i) if (offers.at(i, "if").empty()) {
         Offer o;
         o.id = offers.at(i, "id"), o.text = offers.at(i, "text"), o.points = offers.number(i, "points"), o.row = d.row(offers.at(i, "act"));
@@ -266,37 +287,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         std::string none;
         const std::string at = folder + "/../countries/" + d.powers[p].id + "/";
         if (!act.read(at + "effects.tsv", none)) continue;
-        text.read(at + "questions.tsv", none);                  // Germany has none: its government asks through data/states
-        // Words for what an answer does; `books`: it needs an economy.
-        auto effects = [&](const std::string& words, std::vector<Effect>& out, bool& books, std::string& why) {
-            auto bad = [&](const std::string& what) { why = what; return false; };
-            for (auto& w : split(words, ';')) {
-                std::vector<std::string> t;
-                for (auto& x : split(w, ' ')) if (!x.empty()) t.push_back(x);
-                if (t.empty()) continue;
-                Effect e;
-                using E = Effect;
-                auto power = [&] { return t.size() > 1 && (e.a = d.power(t[1])) >= 0; };
-                auto value = [&](size_t k) { if (t.size() <= k) return false; e.value = std::atoi(t[k].c_str()); return e.value != 0 || t[k] == "0"; };
-                if (t.size() >= 3 && t[t.size() - 2] == "in") { if ((e.in = std::atoi(t.back().c_str())) < 1) return bad("in how many quarters: " + w); t.resize(t.size() - 2); }
-                if (t.size() >= 3 && t[t.size() - 2] == "for") { if ((e.quarters = std::atoi(t.back().c_str())) < 1) return bad("for how many quarters: " + w); t.resize(t.size() - 2); }
-                bool ok = false;
-                if (t[0] == "pace") e.kind = E::Pace, ok = power() && value(2) && e.quarters;
-                else if (t[0] == "word") e.kind = E::Word, ok = power() && value(2) && (t.size() < 4 || (e.against = d.power(t[3])) >= 0);
-                else if (t[0] == "press") e.kind = E::Press, ok = power();
-                else if (t[0] == "alarm") e.kind = E::Alarm, ok = power() && value(2);
-                else if (t[0] == "will") e.kind = E::Will, ok = value(1);
-                else if (t[0] == "offer") { e.kind = E::Offer; ok = t.size() == 3 && value(2) && (e.a = d.offer(t[1])) >= 0; }
-                else if (t[0] == "fact") { e.kind = E::Done; ok = t.size() == 2 && (e.a = d.row(t[1])) >= 0 && d.acts[size_t(e.a)].power == int(p) && !d.acts[size_t(e.a)].told; }
-                else if (t[0] == "wait") e.kind = E::Wait, ok = value(1) && e.value > 0;
-                else if (t[0] == "instead") e.kind = E::Instead, ok = t.size() == 1;
-                else if (t[0] == "call") e.kind = E::Call, ok = value(1);
-                else if (t[0] == "dial") { e.kind = E::Dial; ok = t.size() == 3 && (t[2][0] == '=' || t[2].back() == '%'); if (ok) e.key = (t[2][0] == '=' ? "=" : "") + t[1], e.value = std::atoi(t[2].c_str() + (t[2][0] == '=')), books = true; }
-                if (!ok) return bad("nobody knows this effect: " + w);
-                out.push_back(e);
-            }
-            return true;
-        };
+        text.read(at + "questions.tsv", none);
         for (size_t i = 0; i < act.rows.size(); ++i) {
             auto bad = [&](const std::string& what) { error = act.where(i) + what; return false; };
             if (act.at(i, "quarter") == "act") {                // the middle answer to one of its acts
@@ -305,8 +296,10 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
                 if (row < 0 || d.acts[size_t(row)].power != int(p)) return bad("no such act of this state");
                 Row& a = d.acts[size_t(row)];
                 const int n = act.number(i, "choice");
-                bool books = false;
-                if ((n != 1 && n != 2) || (n == 1 && !a.own) || !effects(act.at(i, "effects"), n == 1 ? a.effects : a.middle, books, why)) return bad(n == 1 && !a.own ? "what a government did by itself is in the world already" : "an answer to an act: " + why);
+                if (n < 1 || n > 3 || (n == 1 && !a.own) || !effects(d, int(p), act.at(i, "effects"), n == 1 ? a.effects : n == 2 ? a.middle : a.refuse, why)) return bad(n == 1 && !a.own ? "what a government did by itself is in the world already" : "an answer to an act: " + why);
+                if (n == 3) { if (a.refuse.empty()) return bad("a no that changes nothing needs no row"); continue; }
+                const auto& done = n == 1 ? a.effects : a.middle;
+                const bool books = !done.empty() && std::all_of(done.begin(), done.end(), [](auto& e) { return e.books(); });
                 a.needsBooks |= n == 1 && books;
                 if (n == 2) a.middleText = act.at(i, "text"), a.middleBooks = books;
                 if (n == 2 && a.middleText.empty() && std::none_of(a.middle.begin(), a.middle.end(), [](auto& e) { return e.kind == Effect::Wait || e.kind == Effect::Instead; })) return bad("the act is done in another way: what is told of it?");
@@ -339,14 +332,15 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
             if (star) all.erase(0, 1);
             const size_t colon = all.find(": ");
             if (n < 1 || colon == std::string::npos) return bad("the answer has no price");
-            Data::Matter::Answer a{all.substr(0, colon), all.substr(colon + 2), {}};
+            Data::Matter::Answer a{all.substr(0, colon), all.substr(colon + 2), {}, false};
             a.price[0] = char(std::toupper(static_cast<unsigned char>(a.price[0])));
-            if (std::string why; !effects(act.at(i, "effects"), a.effects, m.books, why)) return bad(why);
+            if (std::string why; !effects(d, int(p), act.at(i, "effects"), a.effects, why)) return bad(why);
+            a.books = !a.effects.empty() && std::all_of(a.effects.begin(), a.effects.end(), [](auto& e) { return e.books(); });
             if (star) m.star = int(m.answers.size());
             m.answers.push_back(a);
         }
     }
-    for (auto& a : d.acts) if (a.own && a.effects.empty()) { error = "acts.tsv: " + a.id + " changes nothing"; return false; }
+    for (auto& a : d.acts) if (a.own && a.step < 0 && a.effects.empty()) { error = "acts.tsv: " + a.id + " changes nothing"; return false; }
     for (auto& m : d.matters) {
         int real = 0;
         for (auto& a : m.answers) real += !a.effects.empty();
@@ -377,6 +371,6 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         d.done.push_back(b);
     }
     std::stable_sort(d.done.begin(), d.done.end(), [](auto& a, auto& b) { return a.day < b.day; });
-    return true;
+    return pathsRead(folder, d, error);
 }
 }  // namespace states

@@ -858,7 +858,7 @@ from DE
 writer State Secretary von Weizsäcker, Foreign Office
 title An offer with something left out
 place 13.38 52.51 Berlin
-sign rostrum
+sign crowd
 need beaten:PL, war:DE-GB, war:DE-FR, !war:BE-DE, !losing:DE, !beaten:FR
 weight 76
 text Poland is beaten and divided. In Paris and London they wait for what Berlin will say, and in the Chancellery a speech is being written in which Germany offers them peace. The State Secretary has read the draft. It says at length what Germany no longer wants, and nothing about what becomes of Poland.
@@ -934,7 +934,7 @@ from IT
 writer Ambassador von Mackensen, Rome
 title Neither neutral nor at war
 place 12.51 41.90 Rome
-sign rostrum
+sign train
 need axis, war:DE-GB, beaten:PL, !war:IT, !beaten:IT, !war:DE-IT
 weight 71
 text Rome has found a word for what it is doing. It is not neutral. It "wages no war". Count Ciano has explained the difference to the Ambassador, who has written it down and would be glad if somebody in Berlin understood it.
@@ -1060,7 +1060,7 @@ from US
 writer Sumner Welles, Under Secretary of State
 title A guest who asks questions
 place 13.38 52.52 Berlin
-sign rostrum
+sign crowd
 need from:1940-02-20, war:DE-GB, war:DE-FR, !beaten:US, !war:DE-US, !war:BE-DE, !losing:DE, !from:1940-05-10
 weight 75
 text President Roosevelt has sent somebody to Rome, Berlin, Paris and London to ask whether a peace could still be had. Mr Welles offers nothing, promises nothing, and listens. That makes him difficult to talk to.

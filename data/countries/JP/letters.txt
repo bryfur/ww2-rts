@@ -1142,10 +1142,10 @@ writer The Bank of Japan
 title The third column
 place 139.77 35.69 Nihonbashi, Tokyo
 sign gold
-need season:11-12, !war:JP-US
+need season:10-12, !war:JP-US
 weight 56
 again 12
-text Every November the services send in what they need. The Bank adds it up, and sets beside it what is taken in taxes and what people can lend. Between the two there is a third column. It has no name, and grows.
+text Every autumn the services send in what they need. The Bank adds it up, and sets beside it what is taken in taxes and what people can lend. Between the two there is a third column. It has no name, and grows.
 text The Governor writes that he can print whatever is wished. What it buys he cannot print.
 source JP_TAKAHASHI; memory: loans of the state taken by the Bank of Japan from 1932 on
 answer As it stands, and the third column with it
@@ -1196,7 +1196,7 @@ place 139.71 35.63 Meguro, Tokyo
 sign ship
 need from:1938-09-10, !war:JP-US
 weight 50
-again 13
+again 12
 text Every autumn the fleet is moved over a floor with a chart on it. One side is Red and plays America. The umpires have dice. This time Red has sunk two of our carriers. An admiral of the staff has declared that the dice had been wrong, and has let one of them float again.
 text The young officers who played Red have written down the true result. They ask for whom.
 source memory: the table manoeuvres of the navy and what umpires did in them, told above all of May 1942; the officers' letter is ours

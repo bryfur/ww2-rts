@@ -6,8 +6,8 @@ breath 9:0.3 19:0.4 29:0.7
 level -20
 ends 7
 
-part piano by=piano seat=piano gain=-1 pedal=bar
-part cb by=bass_nv seat=basses gain=-3
+part piano by=piano seat=piano gain=1 pedal=bar
+part cb by=bass_nv seat=basses gain=-7
 part vc by=cellos seat=cellos gain=-2
 part va by=violas seat=violas gain=-3
 part vn2 by=violins seat=violins2 gain=-4
@@ -17,7 +17,7 @@ part clar by=clarinet seat=winds gain=0 vibrato=2
 part bsn by=bassoon seat=winds2 gain=-5
 
 piano @1 p D1+D2:3 A2:2 | pp D1+D2:5 | p D1+D2:3 A2:2 | pp D1+D2:3 Eb2:2 | p D1+D2:3 A2:2 | pp D1+D2:5 | p D1+D2:3 A2:2 | pp D1+D2:3 Eb2:2 |
-cb @1 pp D2:5 | _:5 | _:5 | _:5' | D2:5 | _:5 | _:5 | _:5' |
+cb @1 ppp < D2:5 | p _:5 | > _:5 | ppp _:3' r:2 | < D2:5 | p _:5 | > _:5 | ppp _:3' r:2 |
 vc @1 pp r:5 | r:5 | D3:3 Eb3:2 | D3:5' | D3:3 Eb3:2 | D3:5 | _:5 | D3:3 Eb3:2' |
 va @5 ppp < A3:3 Bb3:2 | pp A3:5 | A3:3 Bb3:2 | A3:5' |
 clar @6 r:3 p D4:2 | F4:3 E4:2 | A3:5' |
@@ -42,7 +42,7 @@ vc @19 mp D3:3 Eb3:2 | D3:5 | mf Bb2:5 | > Bb2:3 A2:2 | mp G2:5 | < Eb3:5 | mf C
 cb @19 p D2:5 | _:5 | Bb1:5 | Bb1:5 | G1:5 | Eb2:5 | mp C2:5 | < A1:5 | mf D2:5 | > _:5' |
 
 ; ---- and stands still again
-cb @29 pp D2:5 | _:5 | _:5 | _:5' | D2:5 | _:5 | ppp _:5 | _:5 | _:3 r:2 |
+cb @29 pp D2:5 | > _:5 | ppp _:5' | r:5 | < D2:5 | pp _:5 | > _:5 | ppp _:5 | _:3 r:2 |
 piano @29 p D1+D2:3 A2:2 | pp D1+D2:5 | p D1+D2:3 A2:2 | pp D1+D2:3 Eb2:2 | p D1+D2:3 r:2 | = r:2 F4:3 | pp D1+D2:3 E4:1 A3:1 | = r:5 | ppp D1+D2:5 |
 vc @29 pp r:5 | D3:3 Eb3:2 | D3:5' | D3:3 Eb3:2 | D3:5 | D3:3 Eb3:2 | ppp D3:5' |
 clar @30 r:3 p D4:2 | F4:3 E4:2 | A3:5' |

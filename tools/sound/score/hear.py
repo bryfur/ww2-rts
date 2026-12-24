@@ -27,6 +27,14 @@ for f in a:
         b = sosfilt(butter(4, [c / 1.414, hi], 'band', fs=r, output='sos'), mid)
         p.append(20 * np.log10(np.sqrt((b ** 2).mean())))
     print('   octaves 31..16k: ' + ' '.join(f'{q - max(p):.0f}' for q in p))
+    # the ends are silent, nothing is cut, nothing clicks: a click is a jump far beyond its surroundings above 6 kHz
+    ends = [20 * np.log10(np.sqrt((q ** 2).mean()) + 1e-9) for q in (x[:r // 20], x[-r // 20:])]
+    top = np.abs(sosfilt(butter(4, 6000, 'high', fs=r, output='sos'), mid))
+    n = len(top) // 480
+    e = top[:n * 480].reshape(n, 480).max(1)
+    near = np.array([np.median(e[max(0, i - 20):i + 21]) for i in range(n)])
+    c = np.nonzero((e > 12 * near) & (e > 10 ** (-45 / 20)))[0]
+    print(f'   first and last 50 ms {ends[0]:.0f} and {ends[1]:.0f} dB, samples at full scale {(np.abs(x) > 0.999).sum()}, clicks {len(c)}' + (' at ' + ' '.join(f'{q / 100:.1f}' for q in c[:8]) + ' s' if len(c) else ''))
     if 'png' in o:
         import matplotlib; matplotlib.use('Agg')
         import matplotlib.pyplot as plt

@@ -142,7 +142,7 @@ class Score:
             b = s.bar(bar)
             w = np.exp(-0.5 * ((beat - b + 0.35) / 0.42) ** 2)
             step += w / w.sum() * sec
-        s._t = np.concatenate([[0], np.cumsum(step)])[:n]
+        s._t = np.concatenate([[0], np.cumsum(step)])[:n] + 0.3        # a moment before the first note
         s._b = beat
     def time(s, beat): return float(np.interp(beat, s._b, s._t))
 
@@ -335,7 +335,7 @@ def perform(s, p, total, seed):
         player = Bow(kit, rng, **k)
         ahead = float(p.set.get('ahead', 0.05 if not k.get('solo') else 0.03))
         slow = float(p.set.get('attack', 0.24))
-        arch = phrases(s, p, float(p.set.get('arch', 0.10 if KINDS.get(kit, {}).get('solo') else 0.075)))
+        arch = phrases(s, p, float(p.set.get('arch', 0.15 if KINDS.get(kit, {}).get('solo') else 0.14)))
         loud = lambda t: np.interp(t, fs, np.clip(fv + arch(fine), 0.02, 1))
         for i, n in enumerate(p.notes):
             prev = p.notes[i - 1] if i else None
@@ -375,19 +375,19 @@ def perform(s, p, total, seed):
     return out
 
 
-def finish(x, level, peak=-2.5):
+def finish(x, level, peak=-2.5, s_hand=0.30):
     import pyloudnorm
     # below 28 Hz there is nothing but the street outside the studio
     x = sosfilt(butter(2, 28, 'high', fs=RATE, output='sos'), x, axis=0)
     # the hall takes a little more of the top than halls do
-    x = x + 0.45 * sosfilt(butter(1, 5500, 'high', fs=RATE, output='sos'), x, axis=0)
+    x = x + 0.65 * sosfilt(butter(1, 5500, 'high', fs=RATE, output='sos'), x, axis=0)
     m = pyloudnorm.Meter(RATE)
     # A hand on the fader: it is heard below a game, so what is very soft comes up and the greatest moment stands back, over seconds.
     from scipy.ndimage import uniform_filter1d
     w = instruments.weighted(x, RATE)
-    e = np.sqrt(uniform_filter1d((w ** 2).sum(1), RATE * 3) + 1e-12)
+    e = np.sqrt(uniform_filter1d((w ** 2).sum(1), RATE * 7) + 1e-12)
     ref = np.sqrt(np.mean(e[e > e.max() * 0.03] ** 2))
-    g = np.clip((ref / e) ** 0.38, db(-5), db(6))
+    g = np.clip((ref / e) ** s_hand, db(-4), db(5))
     x = x * uniform_filter1d(g, int(RATE * 2.5))[:, None]
     x = x * db(level - m.integrated_loudness(x))
     top = np.abs(x).max()

@@ -71,12 +71,12 @@ One script each, `country_SU.py` and `country_IT.py` for both starts out of the 
 | Start | Within | More |
 |---|---|---|
 | Soviet Union 1936, to June 1941 | steel, coal, field guns 5 %, tanks 9, aircraft 12, heavy and anti-tank guns 12, lorries 6 (19 in spring 1936), shells 7 | tanks of 1937 alone + 33 %: works do not shrink so fast |
-| Soviet Union 1939, to June 1941 | coal, heavy guns, lorries, shells 4 %, steel 10, tanks 8, field guns 14; aircraft - 17 by December 1939, 5 after | first quarter of 1941: a quarter too few, while the works change to new models |
+| Soviet Union 1939, to June 1941 | coal, heavy guns, lorries, shells 4 %, aircraft 5, tanks 9, steel 10 | field guns + 15, anti-tank guns + 17 by June 1940, 3 from then on; first quarter of 1941: a quarter too few, while the works change to new models |
 | men of its army, ten dates 1936 to 1941 | 4 % | called classes, and who was called back (`recall`) by MELT |
-| Italy 1936, to December 1941 | steel 4 %, aircraft 6, field guns, lorries 9, shells 2; gold 10 | coal from abroad - 20 % in 1936, for want of money; tankettes + 18 |
-| Italy 1939, to December 1941 | steel 4 %, coal 6, aircraft, guns 11, lorries 8; its fuel oil 1941 as it ran out | tanks - 20 % in 1940 |
+| Italy 1936, to December 1941 | steel 4 %, aircraft 6, field guns, lorries 9, shells 2; gold 10 | coal from abroad - 34 % in the first half of 1936, - 20 by its end, for want of money; tankettes + 25, later + 18; anti-tank guns begin a year late: - 57 by June 1937, - 12 by the end of 1938 |
+| Italy 1939, to December 1941 | steel 4 %, coal 6, aircraft 8, guns 11, lorries 8; its fuel oil 1941 as it ran out | tanks + 21 % by December 1939, - 23 by June 1940, - 10 at the end; gold - 13 |
 | men of its army, four dates | 4 % | |
-| Britain 1936, to August 1939 | steel, coal, lorries 6 %, gold 8, army 4 | aircraft + 12 %, shells + 22 in 1937, tanks + 20 to 50 (four a month) |
+| Britain 1936, to August 1939 | steel, coal, lorries 6 %, gold 8, army 4 | aircraft + 15 %, shells + 22 in 1937; tanks + 50 to 1937 (five a month for three and a half), none in the spring of 1938; no heavy anti-aircraft guns before 1938 (the accounts have one in ten months) |
 | Spain 1939, to December 1941 | coal 5 %, steel 8, petrol 8, shells, wagons 3 (13 at first), army 3 | grain from abroad - 12 to - 19 %; what few aircraft there are + 30 |
 
 After June 1941 the Soviet books are a sketch: guns and shells of the summer a third too few, aircraft of the third quarter as well; steel of 1942 by the course of that war some 500 to 650 kt a month (672 in history), tanks half of history's 24,000. How far the enemy comes decides more.
@@ -86,7 +86,8 @@ After June 1941 the Soviet books are a sketch: guns and shells of the summer a t
 | Row | What it does |
 |---|---|
 | a month below nothing in `routes.tsv` | goods or weapons go out of the stores, sold (`price`) or given (0): grain and oil for Germany, tanks for Spain, lorries for farms and towns. No more than half of what is in store |
-| `dial` in `routes.tsv` | how much of a route is wanted is a dial, `route.NAME`, thousandths of what history had, 0 to 3000 |
+| `dial` in `routes.tsv` | how much of a route is wanted is a dial, `route.NAME`, thousandths of what history had, 0 to 3000. The page Supplies has a line for each kind of goods and each way |
+| `trains_usual`, `war.trains_usual` | wagon loads a day the campaign asks for the garrisons of the whole country, beside `loads_army`; 1,500 without the row, which is Germany's |
 | `planned` | the plan divides the steel from the first day; there never is a market for it |
 | `targets.tsv` | what the state's plan asked for in a year; the report sets what was made beside it. No rule reads it |
 | `from_land` | when nobody is idle, so many a month leave the farms for works and towns; who has no work goes home to the village |

@@ -261,6 +261,8 @@ war.squadrons_transports	60		ours	low	Once war has come: ../start.tsv
 norm.synthetic	12	kt	ours	low	The works of 1939
 norm.powder	6.2	kt	ours	low	The works of 1939
 buys_in_war	1		ours	low	The sea stays open
+trains_usual	20		ours	low	Wagon loads a day for the garrisons, beside loads_army
+war.trains_usual	1500		ours	low	As in the books of 1939
 volunteers	1		ours	low	Nobody has to serve before May 1939: men enlist, month by month
 called_at	18		ours	low	
 fit_until	193909		ours	low	How far out/economy --fit follows the lists

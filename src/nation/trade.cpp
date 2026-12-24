@@ -37,7 +37,7 @@ void Economy::wishes(int64_t (&want)[kAbroad][kPurses]) const {
     auto add = [&](Abroad k, int64_t n, int64_t free) { want[k][Free] += part(n, free), want[k][Clearing] += n - part(n, free); };
     for (size_t i = 0; i < D.routes.size(); ++i) if (running(int(i))) {
         auto& r = D.routes[i];
-        const int64_t n = due(i, month);
+        const int64_t n = asked(i, month);
         if (n < 0) continue;                                    // that is sold: tradeMonth()
         if (r.design >= 0) { add(FromArms, mul(n, r.price, 1000000), r.free); continue; }      // thousandths of a piece
         add(classOf(r.mat), mul(part(n, ordered(r.mat)), r.price, 1000000), r.free);     // kg by RM a tonne: thousands
@@ -111,7 +111,7 @@ void Economy::tradeMonth(int month) {
 // What a country sells it has: of every contract as much as the stores hold two months of. Ours.
 int64_t Economy::sold(size_t i) const {
     const Route& r = data->routes[i];
-    const int64_t want = -due(i, monthOf(day_));
+    const int64_t want = -asked(i, monthOf(day_));
     if (want <= 0) return 0;
     const int64_t n = part(want, flow_[i] >= 0 ? flow_[i] : 1000);
     return std::min(n, std::max<int64_t>(0, r.design >= 0 ? depot_[size_t(r.design)] : stock_[r.mat]) / 2);

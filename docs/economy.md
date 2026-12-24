@@ -124,7 +124,7 @@ E, or the button Economy, for whoever keeps books: six pages with tabs along the
 | **Equipment** (`economy_pages.cpp`) | ten sorts of weapons: what the troops have of what they are to have, in store, a month | more or less of one, out of its own works or with other branches' steel; an order that goes first; only one model instead of several |
 | **Manpower** | trained and free, in training, wounded, dead, coming of age; where everybody is | in peace the October class, months of service, short courses, cadets; in a war the call-up, the years called, skilled men kept, people moved to the works |
 | **Divisions** (`divisions.cpp`) | the kinds, by how hard they hit; of one its parts, attack, defence, anti-tank guns, speed, what it carries, what the depots lack for it | raise one, turn one, draw up a new kind |
-| **Supplies** | days of fuel, shells, the railway | shells laid by, wagons, lorries; petrol for home, oil from abroad, synthetic works |
+| **Supplies** | days of fuel, shells, the railway | shells laid by, wagons, lorries; petrol for home, oil from abroad, synthetic works or wells and refineries; what is bought and sold, for whoever has a say in his routes |
 | **Works** | the shops, their size, what holds each back, what was bombed | a tenth more of one; its steel and halls |
 
 - **More or less** is `Economy::lean()`: so many per cent of what would hold without him (50, 75, 100, 133, 175: ours), or a value of its own, until he takes it back. History's decisions, or his own plan, go on under it, and so do all other dials: only a plan signed in the books ends them. It lies among the answers of the desk, so older files open and nothing changes where nobody leans.
@@ -232,6 +232,14 @@ Every row names a key from `sources.tsv`; `ours` means we made the figure up to 
 `out/economy` counts apart: 201 of 215 figures that were put in or fitted come within 20 %, 80 of 90 that follow from the rules, 3 of 3 that are ours.
 Steel, ammunition, tanks, aircraft and lorries are within 20 % in every period compared. This is no proof: our constants and the shares marked `fit` were chosen so that it would. It shows that the rules can carry the
 historical war with one set of shares that add up to a whole, and gives a base from which other decisions depart.
+
+The Soviet Union, Italy, Britain of 1936 and Spain are laid beside their accounts at the end of each half-year; the table with every mark, also the bad ones, is in [accounts.md](accounts.md). What those marks prove, and what they do not:
+
+- They do prove that, when nobody interferes, the books make what data/oob gives the armies, mostly within 5 to 15 %, out of one lot of steel, floor and hands that adds up: nothing comes from nowhere.
+- They do not prove that the rules are right. The shares of steel and floor were looked for until the output fitted, and where the accounts were silent we chose the stocks, prices and floors of the first day ourselves.
+- They say nothing about a player's own way. How output answers another decision rests on the same rules for every country; Germany's were tried hardest (below), the new ones much less.
+- They are measured on the books alone. In the campaign the railway, the fronts and lost regions come on top, and output can lie lower.
+- After June 1941 the Soviet books are a sketch.
 
 ## Decisions
 

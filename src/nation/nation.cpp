@@ -212,7 +212,7 @@ int64_t Economy::capacity(Plant p) const {
     int64_t c = part(data->capacity[p], region(p)) + part(capacity_[p] - data->capacity[p], std::min(1000, region(p)));
     return part(c, 1000 - bombed_[p]);
 }
-int64_t Economy::due(size_t i, int month) const {
+int64_t Economy::asked(size_t i, int month) const {
     const Route& r = data->routes[i];
     const int64_t n = part(r.month[dateOfMonth(month).month - 1], r.scale.at.empty() ? 1000 : r.scale(month));
     return r.dial ? part(n, policy.route[i]) : n;
@@ -516,7 +516,7 @@ void Economy::materials(int dim) {
     for (size_t i = 0; i < D.routes.size(); ++i) {
         auto& r = D.routes[i];
         if (!running(int(i))) continue;
-        const int64_t due = this->due(i, now_.month);
+        const int64_t due = asked(i, now_.month);
         if (due < 0) {                                          // it is we who deliver
             const int64_t n = sold(i) / dim;
             if (r.design >= 0) depot_[size_t(r.design)] -= n, now_.shipped[r.design] -= n; else stock_[r.mat] -= n, now_.imported[r.mat] -= n;

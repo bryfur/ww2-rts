@@ -269,6 +269,8 @@ class_before	640	thousand	ours	low	The class a year older
 recall_ready	1		ours	low	Who is called back is with the troops
 coal_by_floor	600		ours	low	Thousandths of the coal for power and industry that grow with the factories
 war.rm_per_worker	290		ours	low	Once war has come: rounds and tanks made simpler, one bench for one cut, and whoever stands at it stays eleven hours
+trains_usual	100		ours	low	Wagon loads a day for the garrisons, beside loads_army
+war.trains_usual	1500		ours	low	As for Germany
 by_region	1		ours	low	With a region go its people, hearths and loads
 week_usual	41		ours	low	Seven hours, five days in six
 tanks_worn	2		ours	low	Thousandths of the tanks that are worn out in a month of peace

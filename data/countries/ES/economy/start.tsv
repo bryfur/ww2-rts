@@ -268,5 +268,7 @@ recall_ready	1		ours	low
 stores_bought	0		ours	low	Nothing is left for stores
 flight	0	MRM	ours	low	
 home_prices	1000		ours	low	
+trains_usual	10		ours	low	Wagon loads a day for the garrisons, beside loads_army
+war.trains_usual	60		ours	low	
 by_region	1		ours	low	
 fit_until	194201		ours	low	How far out/economy --fit follows the lists

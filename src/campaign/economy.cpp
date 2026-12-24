@@ -215,7 +215,7 @@ void Campaign::account(Country& home) {
         const int64_t f1 = std::max<int64_t>(0, fuel + q.usedFuel * 3 - q.fuel - fuelComing) / 2;
         o.fuel[0] = std::max<int64_t>(0, q.dayAvgas * (kDays + 3) - q.avgas - coming.front[f].fuel[0]) / 2, o.fuel[1] = f1 * 78 / 100, o.fuel[2] = f1 - o.fuel[1];
         o.men = std::max<int64_t>(0, o.men - q.men - coming.front[f].men);
-        o.trains += int32_t(1500 * weight[f] / std::max<int64_t>(1, all * 20 + fallen));
+        o.trains += int32_t(data.get("trains_usual", 1500) * weight[f] / std::max<int64_t>(1, all * 20 + fallen));
         q.usedShells = q.usedFuel = q.usedAvgas = 0;
     }
 

@@ -445,6 +445,7 @@ public:
     int64_t capacity(Plant p) const;            // a month, as it can work today
     int64_t appetite(Shop s) const;             // finished steel a month the shop could work, with the floor it has and what is coming, kilograms
     bool running(int route) const { auto& r = data->routes[size_t(route)]; return (route_[size_t(route)] || (r.blockade && flow_[size_t(route)] > 0)) && day_ >= r.from && day_ < r.until; }
+    int64_t asked(size_t route, int month) const;               // what it is to bring in that month by the calendar and by what he wants of it, kilograms or thousandths of a piece; below nothing if it is sold
     int64_t builders() const { return workers(Build); }
     int64_t shopFloor(Shop s) const { return floor_[s]; }                       // thousands of RM a month at 1939 productivity
     int bombed(Shop s) const { return bombedShop_[s]; }         // thousandths of it out of action
@@ -542,7 +543,6 @@ private:
     void tradeMonth(int month);
     int64_t left() const;                       // thousandths of the country that are still its own, for whoever has the row by_region: with a region go its people, their hearths and what they send by rail
     int64_t bought(const Route& r) const;
-    int64_t due(size_t route, int month) const; // by the calendar and by what he wants of it: a month, below nothing if it is sold
     int64_t sold(size_t route) const;           // of one that sells: what goes in this month, kilograms or thousandths of a piece
     void evacuate(int region, int thousandths); // of its metal industries
     int64_t fromReserve(int64_t men);           // in a war, of those a general call-up left at home

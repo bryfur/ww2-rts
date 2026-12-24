@@ -12,13 +12,15 @@ namespace campaign {
 namespace {
 // All ours.
 constexpr int kNeck = 4;                                        // steps from his land on one side to his land on the other, across: 24 km of ours at the most, a night's march for either half of the pincers
+constexpr int kLong = 3;                                        // squares of neck: beyond that whoever stands on it is inside
 constexpr int kFree = 60;                                       // squares, 3,800 square km: land that hangs together by more than necks and is larger than that is no sack
 constexpr int kStrikers = 6;                                    // squares from the neck: a division on foot is there in two days
-constexpr int kGuards = 8;                                      // squares: who comes to cover a neck of one's own
-constexpr int kCovers = 4;                                      // divisions for one neck
+constexpr int kGuards = 12;                                     // squares: who comes to cover a neck of one's own, three or four days on foot
+constexpr int kSpear = 6;                                       // squares, 48 km: so far ahead of free land it is a spearhead
+constexpr int kCovers = 6;                                      // divisions for one neck, and no more than one for two of those it leads to
 constexpr float kWorthIt = 8;                                   // strength of a division: less is not worth a blow, or a guard
 constexpr float kPrize = 0.8f;                                  // times the usual odds when twice as much is shut in as holds the neck
-constexpr int kStrikes = 30, kStays = 48;                       // hours before its own staff has it again
+constexpr int kStrikes = 30, kStays = 48;                       // hours before its own staff has it again, after the order is there. That takes the whole way from the top, for it goes over the heads of several armies
 constexpr int kNearest = 4, kFarthest = 10;                     // squares behind the army: a line nearer than that he is at tomorrow, one farther gives away what need not be given
 constexpr float kStep = 0.12f;                                  // what a square of land given up counts against ground that holds
 }  // namespace
@@ -31,7 +33,7 @@ std::vector<Campaign::Sack> Campaign::sacks(int side) const {
     for (int n : at_war_) kind[size_t(n)] = side_[size_t(n)] == side ? 1 : against_[side] >> n & 1 ? 2 : 0;
     std::vector<uint8_t> who(g.size()), near(g.size());
     for (int c : g.landCells) who[size_t(c)] = kind[owner[size_t(c)]];
-    std::vector<int32_t> edge, necks;
+    std::vector<int32_t> edge, necks;                           // ours beside his; ours between his
     for (int c : g.landCells) if (who[size_t(c)] == 1) for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && who[size_t(q)] == 2) { edge.push_back(c); break; }
     for (int c : edge) for (int d = -1; d < 8; ++d) if (const int q = d < 0 ? c : g.step(c, d); q >= 0 && who[size_t(q)] == 1 && !near[size_t(q)]) {
         near[size_t(q)] = 1;
@@ -42,33 +44,43 @@ std::vector<Campaign::Sack> Campaign::sacks(int side) const {
         }
     }
     if (necks.empty()) return out;
-    // The pieces beside the necks. A large one is the country, a small one a sack.
-    std::vector<int32_t> piece(g.size());                       // 0 not looked at, -1 free land, else 1 + its number
-    std::vector<int32_t> todo;
+    // The pieces beside the necks. A large one is the country.
+    std::vector<int8_t> piece(g.size());                        // 0 not looked at, -1 free land, 1 a small piece
+    std::vector<int32_t> todo, ends_;
     for (int n : necks) for (int d = 0; d < 8; ++d) if (const int s = g.step(n, d); s >= 0 && who[size_t(s)] == 1 && near[size_t(s)] != 2 && !piece[size_t(s)]) {
-        const int mark = int(out.size()) + 1;
-        todo.assign(1, s), piece[size_t(s)] = mark;
+        todo.assign(1, s), piece[size_t(s)] = 1;
         bool free_ = false;
         for (size_t k = 0; k < todo.size() && !free_; ++k) {
             free_ = todo.size() > size_t(kFree);
-            for (int e = 0; e < 8 && !free_; ++e) if (const int q = g.step(todo[k], e); q >= 0 && who[size_t(q)] == 1 && near[size_t(q)] != 2) { if (piece[size_t(q)] == -1) free_ = true; else if (!piece[size_t(q)]) piece[size_t(q)] = mark, todo.push_back(q); }
+            for (int e = 0; e < 8 && !free_; ++e) if (const int q = g.step(todo[k], e); q >= 0 && who[size_t(q)] == 1 && near[size_t(q)] != 2) { if (piece[size_t(q)] == -1) free_ = true; else if (!piece[size_t(q)]) piece[size_t(q)] = 1, todo.push_back(q); }
         }
-        if (free_) { for (int c : todo) piece[size_t(c)] = -1; continue; }
-        out.push_back({todo, {}, {}, 0, -1});
+        if (free_) for (int c : todo) piece[size_t(c)] = -1;
     }
-    // The necks that lead from each to free land, those nearest to it first; without any it is shut already, or an island.
-    for (size_t s = 0; s < out.size(); ++s) {
-        Sack& k = out[s];
-        std::vector<int32_t> way(k.cells), from(g.size(), -1);
-        for (int c : way) from[size_t(c)] = c;
-        int end = -1;
-        for (size_t i = 0; i < way.size() && end < 0; ++i) for (int d = 0; d < 8 && end < 0; ++d) if (const int q = g.step(way[i], d); q >= 0 && who[size_t(q)] == 1 && from[size_t(q)] < 0) { from[size_t(q)] = way[i]; if (piece[size_t(q)] == -1) end = q; else way.push_back(q); }
-        if (end < 0) continue;
-        k.out = end;
-        for (int c = from[size_t(end)]; c >= 0 && near[size_t(c)] == 2 && from[size_t(c)] != c; c = from[size_t(c)]) k.neck.push_back(c);
+    // From free land inwards, over necks and small pieces: how many steps, and by which square. What is not reached is shut in already, or an island.
+    std::vector<int16_t> steps(g.size());
+    std::vector<int32_t> from(g.size(), -1), way;
+    for (int n : necks) for (int d = 0; d < 8 && !steps[size_t(n)]; ++d) if (const int q = g.step(n, d); q >= 0 && who[size_t(q)] == 1 && near[size_t(q)] != 2 && piece[size_t(q)] == -1) steps[size_t(n)] = 1, from[size_t(n)] = q, way.push_back(n);
+    for (size_t i = 0; i < way.size(); ++i) for (int d = 0; d < 8; ++d) if (const int q = g.step(way[i], d); q >= 0 && who[size_t(q)] == 1 && !steps[size_t(q)] && (near[size_t(q)] == 2 || piece[size_t(q)] == 1)) steps[size_t(q)] = int16_t(steps[size_t(way[i])] + 1), from[size_t(q)] = way[i], way.push_back(q);
+    // Inside is a small piece, and a long neck from its third square on: a column on a road is nothing but neck.
+    auto inside = [&](int c) { return steps[size_t(c)] && (piece[size_t(c)] == 1 || steps[size_t(c)] >= kLong); };
+    std::vector<uint8_t> done(g.size());
+    for (int c : way) if (inside(c) && !done[size_t(c)]) {
+        Sack k;
+        k.cells.assign(1, c), done[size_t(c)] = 1;
+        for (size_t i = 0; i < k.cells.size(); ++i) for (int d = 0; d < 8; ++d) if (const int q = g.step(k.cells[i], d); q >= 0 && who[size_t(q)] == 1 && !done[size_t(q)] && inside(q)) done[size_t(q)] = 1, k.cells.push_back(q);
+        int tip = -1;
+        for (int q : k.cells) for (int i : at(q)) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress && side_[u.nation] == side) {
+            k.units.push_back(i), k.inside += power(u, false);
+            if (tip < 0 || steps[size_t(q)] > steps[size_t(tip)]) tip = q;
+        }
+        if (tip < 0) continue;
+        for (int q = tip; near[size_t(q)] == 2 || piece[size_t(q)] == 1; q = k.out) { if (near[size_t(q)] == 2) k.neck.push_back(q); k.out = from[size_t(q)]; }
+        if (k.neck.empty()) continue;
+        k.deep = steps[size_t(tip)];
+        for (int q : k.cells) k.far.push_back(steps[size_t(q)]);
+        for (int q : k.neck) k.nearer.push_back(steps[size_t(q)]);
+        out.push_back(std::move(k));
     }
-    std::erase_if(out, [](const Sack& k) { return k.out < 0 || k.neck.empty(); });
-    for (Sack& k : out) for (int c : k.cells) for (int i : at(c)) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress && side_[u.nation] == side) k.units.push_back(i), k.inside += power(u, false);
     return out;
 }
 
@@ -86,7 +98,7 @@ void Campaign::respond() {
         if (k.inside < kWorthIt) continue;
         // Out of it, while there is a way.
         int went = 0, who = -1;
-        for (int i : k.units) {
+        for (int i : k.units) { if (without.find('l') != std::string::npos) break;
             Unit& u = units[size_t(i)];
             if (!field(u) || (stance(u) != Stance::Hold && stance(u) != Stance::Halt) || u.mission == Mission::Withdraw || u.nextMission == Mission::Withdraw || u.mission == Mission::Refuge || !mayTake(u, false, hour)) continue;
             const int town = g.city[size_t(u.cell)] >= 0 ? g.cities[size_t(g.city[size_t(u.cell)])].people : 0;
@@ -106,25 +118,28 @@ void Campaign::respond() {
                 if (m < far) far = m, to = c;
             }
             if (to < 0) continue;
-            send(u, Mission::Withdraw, to, nations[u.nation].planHours / 2), u.detached = hour + kStays, ++went, who = i;
+            send(u, Mission::Withdraw, to, nations[u.nation].planHours), u.detached = hour + nations[u.nation].planHours + kStays, ++went, who = i;
         }
         if (went >= 2) say(Event::FallsBack, units[size_t(who)].nation, k.cells[0], went >= 4 ? 2 : 1, std::to_string(went) + " divisions leave the country " + (place(k.cells[0]).find(' ') == std::string::npos ? "round " : "") + place(k.cells[0]) + " before the enemy can shut them in", true);
         // Or, on the way forward: those on foot hold the way open for those who have gone ahead.
-        if (std::none_of(k.units.begin(), k.units.end(), [&](int i) { return stance(units[size_t(i)]) == Stance::Attack; })) continue;
-        int covers = 0;
-        for (size_t c = k.neck.size(); c-- > 0 && covers < kCovers;) {
+        if (k.deep < kSpear || std::none_of(k.units.begin(), k.units.end(), [&](int i) { return stance(units[size_t(i)]) == Stance::Attack; })) continue;       // a front that is not straight is no spearhead
+        const int most = std::min<int>(kCovers, 1 + int(k.units.size()) / 2);
+        int covers = without.find('c') != std::string::npos ? 99 : 0;
+        if (without.find('D') != std::string::npos) { int near8 = 0, near12 = 0, con = 0, foot = 0; for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; side_[u.nation] == s && !in[i] && u.inField() && stance(u) == Stance::Attack && !types[size_t(u.type)].motorised) { int a = 99; for (int c : k.neck) a = std::min(a, g.apart(u.cell, c)); if (a <= 8) ++near8, con += hostileNear(u.cell, u.nation) > 0, foot += field(u); near12 += a <= 12; } printf("        %s %02d:00 sack at %s: %zu squares, %zu divisions of %.0f, neck %zu long; on foot within 8: %d (%d in contact, %d free of other tasks), within 12: %d\n", dateOf(hour / 24).c_str(), hour % 24, place(k.cells[0]).c_str(), k.cells.size(), k.units.size(), double(k.inside), k.neck.size(), near8, con, foot, near12); }
+        for (size_t c = k.neck.size(); c-- > 0 && covers < most;) {
             const int cell = k.neck[c];
             bool held_ = false;
             for (int d = -1; d < 8; ++d) if (const int q = d < 0 ? cell : g.step(cell, d); q >= 0) for (int j : at(q)) held_ |= side_[units[size_t(j)].nation] == s && !in[size_t(j)] && units[size_t(j)].mission == Mission::Hold;
             if (held_) { ++covers; continue; }
             int best = -1, near_ = kGuards + 1;
-            for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; side_[u.nation] == s && !in[i] && field(u) && u.assault < 0 && stance(u) == Stance::Attack && !types[size_t(u.type)].motorised && u.cohesion > 500 && mayTake(u, false, hour) && !hostileNear(u.cell, u.nation)) if (const int a = g.apart(u.cell, cell); a < near_) near_ = a, best = int(i);
+            for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; side_[u.nation] == s && !in[i] && field(u) && u.assault < 0 && stance(u) == Stance::Attack && !types[size_t(u.type)].armoured && u.cohesion > 500 && mayTake(u, false, hour) && !hostileNear(u.cell, u.nation)) if (const int a = g.apart(u.cell, cell); a < near_) near_ = a, best = int(i);
             if (best < 0) continue;
             Unit& u = units[size_t(best)];
             send(u, Mission::Hold, cell, nations[u.nation].planHours / 2), u.detached = hour + kStays, ++covers;
         }
     }
 
+    if (without.find('s') != std::string::npos) return;
     // Whoever stands long and thin: at his neck, from both sides of it.
     for (int s = 0; s < kSides; ++s) for (int t = 0; t < kSides; ++t) if (s != t && against_[s]) for (Sack& k : all[size_t(t)]) {
         if (k.units.empty() || !(against_[s] >> units[size_t(k.units[0])].nation & 1)) continue;
@@ -135,25 +150,26 @@ void Campaign::respond() {
             if (std::any_of(k.neck.begin(), k.neck.end(), [&](int c) { return g.apart(c, u.cell) <= kStrikers; })) free_.push_back(int(i)), has[u.nation] += power(u, true);
         if (free_.size() < 2) continue;
         const uint8_t me = std::max_element(has.begin(), has.end(), [](auto& a, auto& b) { return a.second < b.second; })->first;
-        float shut = 0;
-        for (int c : k.cells) shut += worth(me, c) > 0 ? float(fear_[me][size_t(c)]) / 10 : 0;
-        if (shut < kWorthIt) continue;                          // nobody known there who would be missed
         int to = -1;
         float most = 0, need_ = 0;
-        for (int c : k.neck) {
-            float with = 0;
+        float prize = 0;
+        for (size_t n = 0; n < k.neck.size(); ++n) {
+            const int c = k.neck[n];
+            float with = 0, shut = 0;                           // shut: known beyond that square
+            for (size_t q = 0; q < k.cells.size(); ++q) if (k.far[q] > k.nearer[n]) shut += float(fear_[me][size_t(k.cells[q])]) / 10;
+            if (shut < kWorthIt) continue;                      // nobody known there who would be missed
             for (int i : free_) if (g.apart(units[size_t(i)].cell, c) <= kStrikers) with += power(units[size_t(i)], true);
             const float next = expected(me, c, 1), there = 1.35f * next + 0.35f * (expected(me, c, 3) - next) + 1, need = float(nations[me].boldness) / 100 * (shut > 2 * there ? kPrize : 1.0f);
-            if (with > need * there && with - need * there > most) most = with - need * there, to = c, need_ = need * there;
+            if (with > need * there && with - need * there > most) most = with - need * there, to = c, need_ = need * there, prize = shut;
         }
         if (to < 0) continue;
         // No more than twice what it takes, the nearest first.
         std::stable_sort(free_.begin(), free_.end(), [&](int a, int b) { return g.apart(units[size_t(a)].cell, to) < g.apart(units[size_t(b)].cell, to); });
         float sent = 0;
         int many = 0;
-        for (int i : free_) if (Unit& u = units[size_t(i)]; g.apart(u.cell, to) <= kStrikers && (sent < 2 * need_ || many < 2)) sent += power(u, true), ++many, send(u, Mission::Attack, to, nations[u.nation].planHours / 2), u.detached = hour + kStrikes;
+        for (int i : free_) if (Unit& u = units[size_t(i)]; g.apart(u.cell, to) <= kStrikers && (sent < 2 * need_ || many < 2)) sent += power(u, true), ++many, send(u, Mission::Attack, to, nations[u.nation].planHours), u.detached = hour + nations[u.nation].planHours + kStrikes;
         const int a = ends(units[size_t(free_[0])].hq);
-        say(Event::Strikes, me, to, shut >= 4 * kWorthIt ? 2 : 1, (a >= 0 ? hqs[size_t(a)].name : nations[me].name) + " strikes at the flank of the enemy " + (place(to).find(' ') == std::string::npos ? "at " : "") + place(to) + ", to cut off those who have gone on", true).hq = a;
+        say(Event::Strikes, me, to, prize >= 4 * kWorthIt ? 2 : 1, (a >= 0 ? hqs[size_t(a)].name : nations[me].name) + " strikes at the flank of the enemy " + (place(to).find(' ') == std::string::npos ? "at " : "") + place(to) + ", to cut off those who have gone on", true).hq = a;
     }
 }
 

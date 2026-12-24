@@ -320,11 +320,10 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
     p.open = std::any_of(p.theatres.begin(), p.theatres.end(), [](auto& t) { return t.kind != Kind::Home && t.kind != Kind::Abroad; });
     const int stay = std::max(0, p.keeps - (p.open ? raw / 3 + forming / 5 : raw + forming / 2));
     const int capital = seat(n);
-    // How far each foreign division is from each stretch of front, and to which of several before the same enemy it is nearest: a division fights in one place, and what it could do at another is no more
-    // than what the railways bring there. Counted whole at each of them the Polish army of the first week was four armies, and the front that was won took divisions from the one that was not.
+    // How far each foreign division is from each stretch of front, and to which of several before the same enemy it is nearest: a division fights in one place, and at the next it counts half. Counted whole at each of them the Polish army of the first week was four armies, and the front that was won took divisions from the one that was not.
     std::vector<int> apart_(all.size() * p.theatres.size(), 1 << 20), nearest(all.size() * p.theatres.size(), 0);
-    auto shares = [&](const Theatre& t) { return t.kind == Kind::Front || t.kind == Kind::Gate; };
-    for (size_t k = 0; k < p.theatres.size(); ++k) if (const Theatre& t = p.theatres[k]; shares(t) || t.kind == Kind::Watch) for (size_t i = 0; i < all.size(); ++i) for (int32_t c : t.cells) apart_[k * all.size() + i] = std::min(apart_[k * all.size() + i], g.apart(c, all[i].cell));
+    auto shares = [&](const Theatre& t) { return t.kind == Kind::Front; };         // a border he could come through is another matter: whether he does, nobody knows
+    for (size_t k = 0; k < p.theatres.size(); ++k) if (const Theatre& t = p.theatres[k]; shares(t) || t.kind == Kind::Watch || t.kind == Kind::Gate) for (size_t i = 0; i < all.size(); ++i) for (int32_t c : t.cells) apart_[k * all.size() + i] = std::min(apart_[k * all.size() + i], g.apart(c, all[i].cell));
     for (size_t k = 0; k < p.theatres.size(); ++k) if (shares(p.theatres[k])) for (size_t i = 0; i < all.size(); ++i) for (size_t o = 0; o < p.theatres.size(); ++o)
         if (o != k && shares(p.theatres[o]) && p.theatres[o].foe == p.theatres[k].foe) if (const int x = apart_[o * all.size() + i], y = apart_[k * all.size() + i]; x < y || (x == y && o < k)) nearest[k * all.size() + i] = 1;
     for (size_t k = 0; k < p.theatres.size(); ++k) {
@@ -366,7 +365,8 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
             for (size_t i = 0; i < all.size(); ++i) if (const Seen& s = all[i]; s.nation == o && g.byLand(s.cell, middle)) {
                 const int d = apart_[k * all.size() + i];
                 if (d > kNear && t.kind != Kind::Watch && t.foe) if (const uint8_t at_ = master(owner[size_t(s.cell)]); (foes >> at_ & 1) && !(joins[t.foe] >> at_ & 1)) continue;       // no way from there
-                (d <= kNear && !nearest[k * all.size() + i] ? close_ : d <= kFurther ? some : rest) += t.kind == Kind::Watch ? s.whole : s.strength;
+                const double weight = t.kind == Kind::Watch ? s.whole : s.strength;
+                if (d <= kNear) close_ += nearest[k * all.size() + i] ? weight / 2 : weight; else (d <= kFurther ? some : rest) += weight;
             }
             double binds = kBinds * double(bound[size_t(o)]);
             const double less = std::min(rest, binds);

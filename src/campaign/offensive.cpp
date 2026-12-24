@@ -27,6 +27,11 @@ constexpr double kWear = 40, kWorn = 600;                       // Unit::spent o
 constexpr double kPace = 3;                                     // squares a day
 constexpr int kDue = 500, kKeeps = 300, kSpent = 200;           // tenths of points: an ally goes with it; what was resolved is not called off; what is under way goes on, seasons and tiredness left aside
 constexpr double kStops = 0.6, kEmpty = 0.4;                    // of what stands before those who attack; of what they would be when whole
+constexpr int kCorner = 12;                                       // squares of a land it answers for in the enemy's hands: more than a frontier post
+constexpr int kIsland = 5;                                      // squares: a group of camps no wider than that, with nobody near enough to help it
+constexpr double kTurned = 1.5;                                 // instead of kHere, before somebody who can be come at from all sides
+constexpr double kRound = 1.25;                                 // whoever is mostly on wheels, against those
+constexpr double kBlowLasts = 72;                               // hours
 constexpr int kDays = 3;                                        // in a row
 constexpr int kRests = 21 * 24;                                 // hours until it is thought of again
 constexpr int kQuietLead = 16, kLongLead = 28, kQuickLead = 6;  // days from the resolve to the attack: against works and trenches; the most; against somebody who is still on the move
@@ -163,7 +168,42 @@ std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, uint64_t with, uin
         for (auto& u : units) divisions += (with >> u.nation & 1) && fights(u) && big(u) && ours[size_t(u.cell)];
         own *= std::min(1.0, kRoom * std::max(8, len) / std::max(1, divisions));
         s.doubt = int16_t(std::lround(1000 * p.unseen));
-        const double local = kHere * p.holds * (1 + kDoubt * p.unseen), meets = local + kComes * std::max(0.0, free - p.leaves) + kBound * tied_, back = local + kComes * std::max(0.0, free + tied_ - p.leaves);
+        // Camps, or a front? Who is linked to whom there: near enough to help the next within a day, by the hours his staff takes and the pace of the division. A front hangs together for hundreds of kilometres.
+        // A handful that stands by itself is beaten one after the other, from whichever side one likes: then what counts is the strongest square, or the root of the sum
+        // of their squares (Lanchester's law of those who come one by one), and of the others whoever can be there while it lasts.
+        struct Camp { int cell; double holds; float speed; int late; bool in; };
+        std::vector<Camp> camps;
+        double ghosts = 0;                                      // of those that must be somewhere, and nobody has found, a little everywhere: they are no camp and link none
+        for (auto& q : foes) if (friends_[q.nation] && q.strength > 0 && (q.nation == s.foe || friends(s.foe, q.nation)) && g.apart(q.cell, p.cell) <= 3 * kIsland && g.byLand(q.cell, p.cell)) {
+            if (q.unit < 0) ghosts += g.apart(q.cell, p.cell) <= kIsland ? q.strength * sees / 10 : 0;
+            else camps.push_back({q.cell, q.strength * sees / 10 * bulwark(q.nation, q.cell, trenches(q)), float(std::max(10, types[size_t(units[size_t(q.unit)].type)].speed)), nations[q.nation].planHours, false});
+        }
+        int first = kWide + 1;                                  // it begins with those next to the place
+        for (auto& c : camps) first = std::min(first, g.apart(c.cell, p.cell));
+        for (auto& c : camps) c.in = first <= kWide && g.apart(c.cell, p.cell) <= std::max(2, first);
+        auto links = [&](const Camp& c) { return 2 + int(std::max(0, 24 - c.late) / 24.0 * double(c.speed) * 1000 / kCell); };
+        for (bool more = true; more;) { more = false; for (auto& a : camps) if (a.in) for (auto& b : camps) if (!b.in && g.apart(a.cell, b.cell) <= std::min(links(a), links(b))) b.in = more = true; }
+        int x0 = 1 << 20, x1 = -1, y0 = 1 << 20, y1 = -1;
+        double sum = 0, once = 0, late_ = 0;
+        std::map<int, double> squares;
+        for (auto& c : camps) if (c.in) x0 = std::min(x0, g.x(c.cell)), x1 = std::max(x1, g.x(c.cell)), y0 = std::min(y0, g.y(c.cell)), y1 = std::max(y1, g.y(c.cell)), once = std::max(once, squares[c.cell] += c.holds), sum += c.holds;
+            else if (c.late + g.apart(c.cell, p.cell) * kCell / 1000.0 * 1.3 / double(c.speed) * 24 <= kBlowLasts) late_ += c.holds / 1.2;
+        double square = 0;
+        for (auto& [c, h] : squares) square += h * h;
+        const bool island = x1 >= 0 && std::max(x1 - x0, y1 - y0) < kIsland && !p.works && s.stormed < kStirs;
+        if (without.find('I') != std::string::npos && s.sand) { printf("      %s: %zu camps, %d to %d and %d to %d, sum %.0f strongest %.0f late %.0f island %d works %d stormed %d own %.0f unseen %.2f\n", place(p.cell).c_str(), camps.size(), x0, x1, y0, y1, sum, once, late_, island, p.works, s.stormed, own, p.unseen); for (auto& c : camps) printf("          %s %.1f in %d apart %d\n", place(c.cell).c_str(), c.holds, c.in, g.apart(c.cell, p.cell)); }
+        double local = kHere * p.holds * (1 + kDoubt * p.unseen), meets = local + kComes * std::max(0.0, free - p.leaves) + kBound * tied_, back = local + kComes * std::max(0.0, free + tied_ - p.leaves);
+        if (island) {
+            local = (std::max(kTurned * once, std::sqrt(square)) + 1.2 * ghosts) * (1 + kDoubt * p.unseen) * (p.wet ? kWater : 1), meets = back = std::min(meets, local + kComes * late_);
+            // Those on wheels are round those on foot before they are back, and in the open nothing stops a tank but a gun.
+            double quick = 0, plates = 0, stops = 0, tanks = 0;
+            for (const Unit& u : units) if (!u.gone_() && u.inField() && fights(u) && u.state != State::Mobilising) {
+                if ((with >> u.nation & 1) && g.apart(u.cell, p.cell) <= kStretch) quick += types[size_t(u.type)].motorised ? double(power(u, true)) : 0, tanks += u.tanks, plates += double(u.tanks) * 0.045;
+            }
+            for (auto& q : foes) if (friends_[q.nation] && q.unit >= 0 && g.apart(q.cell, p.cell) <= kIsland) { const Type& t = types[size_t(units[size_t(q.unit)].type)]; stops += t.antiTank + 0.4 * t.guns; }
+            if (quick > 0.5 * own) own *= kRound;
+            if (treeless(p.cell)) own += plates * double(naked(float(tanks), float(stops / 3)));       // a third of them at one camp
+        }
         auto odds = [&](double m) { return int(std::lround(std::clamp(100 * std::log2(kMass * own / std::max(1.0, m)), -900.0, 900.0))); };
         s.odds = int16_t(odds(meets)), s.window = int16_t(s.odds - odds(back)), s.own = int32_t(kMass * own), s.meets = int32_t(meets);
         s.ready = int16_t(std::lround(1000 * std::min(1.0, fit / std::max(1.0, full))));
@@ -203,6 +243,7 @@ Campaign::Push Campaign::offensive(uint8_t n, uint8_t only, uint64_t with, int a
         q.bog = int16_t(bog(s.place));
         q.by = int8_t(me), q.foe = int8_t(foe), q.odds = s.odds, q.ready = s.ready, q.fed = s.fed, q.desert = s.sand, q.time = s.time, q.window = s.window, q.lasts = s.lasts, q.needs = s.needs, q.stormed = s.stormed, q.asked = int16_t(asked);
         if (taken[n] * 200 >= whole[n] && taken[n]) q.own = int16_t(std::min(250, 100 + taken[n] * 1000 / std::max(1, whole[n])));
+        for (int o = 1; o < kNations; ++o) if (o != n && keeper(uint8_t(o)) == n && taken[size_t(o)] >= kCorner) q.own = std::max<int16_t>(q.own, 100);         // land it answers for: Egypt is not Britain's, but nobody else will throw him out
         for (int o : at_war_) if (o != n && friends(n, uint8_t(o)) && enemies(uint8_t(o), s.foe) && !nations[size_t(o)].fallen && cabinets.power[size_t(o)] >= 0 && taken[size_t(o)] * 100 >= whole[size_t(o)])
             if (const int v = 200 * std::min(20, st.word(me, cabinets.power[size_t(o)], foe)) / 20; v > q.relief) q.relief = int16_t(v), p.help = uint8_t(o);
         for (size_t k = 0; k < cabinets.data->table; ++k) if (const auto& w = cabinets.data->questions[k]; w.claimant == me && w.target == foe && st.crisis(int(k)).stage != states::States::Settled) q.claim = 80;

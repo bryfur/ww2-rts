@@ -18,6 +18,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <cstdlib>
 #include <functional>
 #include <map>
 #include <memory>
@@ -975,6 +976,7 @@ public:
     // What hangs on 2.5: with the armies of 1936 the Soviet Union beats Finland within sixty days in 2 of 8 wars, with 4 in 8 of 8; Germany and Italy are never that
     // much stronger, so theirs do not change between 1.5 and 4. It is not there to make Finland fall or stand. The third changed nothing between a tenth and two thirds.
     static inline float enough = 2.5f, guard = 0.33f;
+    static inline std::string without = std::getenv("WITHOUT") ? std::getenv("WITHOUT") : "";                          // TRIAL
     static inline bool attacksAll = true;                        // offensive.cpp: false: nobody goes over to the attack in a war that is on, and nobody stops. Set by out/test_offensive alone, to see what hangs on it
     const char* dry(const Unit& u) const;                       // player.cpp: what it has run out of
     // front.cpp
@@ -1476,6 +1478,8 @@ public:
     int stores(const Unit& u) const { const int s = std::min(u.supply, u.ammo); return types[size_t(u.type)].motorised ? std::min<int>(s, u.fuel) : s; }      // the shortest of what it needs
     float shield(const Unit& u) const;                          // what the ground and digging multiply a defender by
     const std::vector<int>& at(int cell) const { static const std::vector<int> none; return slot_[size_t(cell)] < 0 ? none : piles_[size_t(slot_[size_t(cell)])]; }     // units holding ground there
+    bool treeless(int cell) const;                                  // combat.cpp: no cover at all
+    float naked(float tanks, float guns) const;
     int hostileNear(int cell, uint8_t nation) const { return threat_[nation].empty() ? 0 : threat_[nation][size_t(cell)]; }
     float reported(uint8_t nation, int cell, int reach) const { return expected(nation, cell, reach); }        // strength its staffs know of within that reach, from reports alone
     bool against(uint8_t a, uint8_t b) const { return enemies(a, b) || (a < eve_.size() && (eve_[a] >> b & 1)); }      // at war, or about to be
@@ -1767,7 +1771,8 @@ private:
     void underWay(int hq) { if (hq >= 0 && size_t(hq) < under_.size()) for (int i : under_[size_t(hq)]) if (units[size_t(i)].train == Rail::None) underWay(units[size_t(i)]); }
     static constexpr int kUnderWay = 6 * 24;                    // hours for which no staff gives it anything else to do
     // answer.cpp: what a staff does when a front breaks, on either side of the break. A sack is land of one side that hangs on the rest of it by a neck: its squares, those of the neck from the sack outwards, who is in it, their strength, and the first square outside.
-    struct Sack { std::vector<int32_t> cells, neck, units; float inside = 0; int32_t out = -1; };
+    // far, nearer: how many steps each of its squares, and each of the neck, is from there; deep: the farthest division.
+    struct Sack { std::vector<int32_t> cells, neck, units; std::vector<int16_t> far, nearer; float inside = 0; int32_t out = -1; int deep = 0; };
     std::vector<Sack> sacks(int side) const;
     void respond();                                             // four times a day
     Leg lineBehind(int hq, const std::vector<int>& mine) const; // the next line behind an army that will not hold where it is

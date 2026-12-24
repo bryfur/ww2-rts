@@ -25,6 +25,7 @@ static const std::vector<Who>& whos() {
             for (std::string* t : {&w.id, &w.name, &w.start, &w.line, &w.lacks, &w.later}) { const size_t e = std::min(l.find('\t', at), l.size()); *t = at < l.size() ? l.substr(at, e - at) : "", at = e + 1; }
             v.push_back(std::move(w));
         }
+        std::stable_partition(v.begin(), v.end(), [](auto& w) { return w.later.empty(); });          // who cannot be led yet stands pale at the end
         // Everybody else, in the order of the table: src/nation/lands.hpp.
         const std::string folder = nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2") + "/../countries";
         std::ifstream words(folder + "/lands_words.tsv"), front(folder + "/lands_front.tsv");
@@ -148,11 +149,13 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     if (!hot(mx_, my_) && p.v.pick(mx_, my_, at.x, at.y)) if (const uint8_t a = world.areaAt(at.x, at.y); a && a != 255 && a < holders.size()) for (size_t i = 0; i < all.size(); ++i) if (idOf(all[i]->name) == holders[a]) over_ = int(i);
     const float ph = p.v.h, x = std::max(44 * s, W * 0.032f);
     // The six in one column; the others in two, smaller.
-    const float top_ = 0.5f * (ph - 640 * s), high = 27 * s, wide = 158 * s;
+    const float top_ = 0.5f * (ph - 640 * s), wide = 158 * s;
     const int half = (int(all.size()) - first + 1) / 2;
+    const float high = std::min(27.0f, 274.0f / float(std::max(1, half))) * s;
+    // Six stand 45 apart; the more there are, the closer and the smaller, so that the last of them ends above the words below the list.
+    const float step = std::min(45.0f, 274.0f / float(std::max(1, first))), large = std::min(25.0f, step * 0.66f), round = std::min(14.5f, step * 0.4f);
     auto row = [&](size_t i) {
-        const float step = std::min(45.0f, 272.0f / float(std::max(1, first)));          // seven of them stand a little closer than six did
-        if (int(i) < first) return Rect{x - 14 * s, top_ + (262 + step * float(i)) * s, x + 60 * s + p.headWidth(all[i]->name, 25 * z), top_ + (262 + step * float(i + 1)) * s};
+        if (int(i) < first) return Rect{x - 14 * s, top_ + (262 + step * float(i)) * s, x + 60 * s + p.headWidth(all[i]->name, large * z), top_ + (262 + step * float(i + 1)) * s};
         const int k = int(i) - first;
         const float x0 = x - 14 * s + float(k / half) * wide, y0 = top_ + 262 * s + float(k % half) * high;
         return Rect{x0, y0, x0 + wide - 6 * s, y0 + high};
@@ -177,6 +180,7 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     }
     hots_.push_back({{0, 0, W, H}, [this, over_, first] { if (over_ >= 0) who_ = over_, wide_ = over_ >= first, sound::play(sound::Cue::Pencil); }, {}});
     menuShade(p, 0, 1);
+    if (wide_) p.t.shade(0, 0, x + 2 * wide + 150 * s, H, alpha(kNight, 0.62f), alpha(kNight, 0));      // two columns reach further over the map than one
 
     // Their emblems over their capitals.
     for (int pass = 0; pass < 2; ++pass) for (size_t i = 0; i < all.size(); ++i) if (listed(i) || int(i) == who_) for (auto& t : g.war->ground->cities) if (const bool sel = int(i) == who_; sel == (pass == 1) && t.capital && g.war->nations[t.country].name == all[i]->name) {
@@ -227,8 +231,8 @@ void Ui::choosePage(Paint& p, app::Game& g) {
             continue;
         }
         const float in = x + 7 * s * k;
-        p.emblem(in + 15 * s, (r.y0 + r.y1) / 2, 14.5f * s, all[i]->name, live ? 1 : 0.55f);
-        p.head(in + 42 * s, (r.y0 + r.y1) / 2 + 9 * s, all[i]->name, 25 * z, alpha(mix(rgb(0xcfc4ad), kCream, k), live ? 1 : 0.6f));
+        p.emblem(in + 15 * s, (r.y0 + r.y1) / 2, round * s, all[i]->name, live ? 1 : 0.55f);
+        p.head(in + 42 * s, (r.y0 + r.y1) / 2 + large * 0.36f * s, all[i]->name, large * z, alpha(mix(rgb(0xcfc4ad), kCream, k), live ? 1 : 0.6f));
         hots_.push_back({r, [this, &g, i] {
             const bool again = who_ == int(i) && time_ - choseAt_ < 0.45;
             who_ = int(i), choseAt_ = time_, sound::play(sound::Cue::Pencil);

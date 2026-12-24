@@ -199,7 +199,7 @@ std::vector<Article> Table::wants(int p) const {
             const Party* o = party(k.owner);
             if (k.was >= 0 && k.holder != k.was && std::find(free.begin(), free.end(), k.was) == free.end())
                 if (const Party* q = party(k.was); (q && (q->exile || (q->fallen && me->side == side(chair))) && q->side == me->side) || (!q && me->votes && (view.gone & bit(k.was)))) free.push_back(k.was);       // countries that are gone, for whoever has not forgotten them
-            if (o && o->side == me->side && k.owner != p) continue;
+            if (k.owner != p && (!o || o->side == me->side)) continue;          // whose land it is by right has to sit here: nobody signs away what is a third's
             if (k.was == p && k.owner != p) add({Article::Give, k.owner, int8_t(p), k.land});
             else if (k.was >= 0 && k.was != k.owner && !(view.gone & bit(k.was)) && o && o->side != me->side) add({Article::Give, k.owner, k.was, k.land});
             for (auto& w : view.wants) if (w.by == p && w.kind == Want::Some && w.land == k.land && k.owner != p) add({Article::Give, k.owner, int8_t(p), k.land});

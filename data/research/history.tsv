@@ -275,3 +275,7 @@ PL	lightflak	40 mm Bofors gun	under licence from Bofors, Sweden	1935-12	1938-03	
 PL	bomber2	PZL.37 Łoś	the state aircraft works, Warsaw	1935-04	1938-10		speed=412;reach=1000;bombs=2200	enwiki: PZL.37 Łoś	low	
 PL	codes	Enigma read	Rejewski, Różycki and Zygalski, Warsaw	1929-01	1933-01			enwiki: Cryptanalysis of the Enigma	low	
 ES	blood	The blood service of Barcelona	Frederic Duran-Jordà	1936-08	1937-09			enwiki: Blood bank	low	
+ES	light	T-26 and Panzer I	what the civil war left, kept running at Trubia	1936-10	1938-06	t26es	pierce=43/35/28;front=17;road=31	enwiki: Tanks of the Spanish Army	low	
+ES	antitank1	45 mm and 3.7 cm guns	what the Soviet Union and Germany had sent	1936-10	1938-03	at45es	pierce=43/35/28	enwiki: 45 mm anti-tank gun M1937 (53-K)	low	
+ES	allmetal	Messerschmitt Bf 109	left by the Condor Legion	1937-06	1939-04		speed=470;reach=330	enwiki: Condor Legion	low	
+ES	bomber2	Heinkel He 111	left by the Condor Legion	1937-03	1939-04	sm79es	speed=400;reach=1000;bombs=1500	enwiki: Condor Legion	low	

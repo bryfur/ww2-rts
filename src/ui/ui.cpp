@@ -926,7 +926,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     if (!fronts() && begun_ && !g.stage.on && !menu_) scaleBar(p);
     layout(v, g);
     g.veiled = fronts() || !begun_ || menu_ || g.stage.on, g.hushed = menu_ && menu_ != Starts;
-    if (menu_ != Starts && g.bordersOf >= 0) g.bordersOf = -1, g.lands.clear();        // the map of the choice is put away
+    if (menu_ != Starts && g.bordersOf >= 0) g.bordersOf = -1, g.lands.clear(), g.realms.clear();        // the map of the choice is put away
     if (!begun_ || fronts()) {                                  // the front page: only the map behind it
         menu_ == Starts ? choosePage(p, g) : menuSheet(p, g), leaving(p);
         if (g.trace) publish(v, g);

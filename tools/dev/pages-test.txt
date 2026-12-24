@@ -20,3 +20,10 @@ click @story:go
 wait 1.5
 no @story:on
 shot page-gone
+# And another great power six hours later: no lesser news.
+go
+wait 0.3
+meet @story:on
+expect war held: The United Kingdom declares war on Germany
+wait 0.8
+shot page-uk

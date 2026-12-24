@@ -1,5 +1,6 @@
 #!/bin/bash
 # Build on the build host (objects stay on its own disk) and put the programs in out/.
+# ONLY="ww2 test_aims": these programs alone, the others stay as they were.
 # Each working tree has its own build folder; library sources and the compiler cache are shared.
 set -e
 cd "$(dirname "$(readlink -f "$0")")/../.."
@@ -14,4 +15,4 @@ W=OFF; [ -z "$WW2_WEBGPU" ] || W=ON                    # also out/ww2-webgpu: do
 tools/dev/run env CCACHE_BASEDIR="$PWD" CCACHE_NOHASHDIR=1 bash -c "find src shaders CMakeLists.txt -type f -exec cat {} + > /dev/null; [ -f $B/build.ninja ] && [ $W = OFF -o -n \"\$(grep WW2_WEBGPU:BOOL=ON $B/CMakeCache.txt)\" ] || cmake -DWW2_WEBGPU=$W -G Ninja -S . -B $B -Wno-dev $S > $B.log 2>&1 || { tail -20 $B.log; exit 1; }
 # Three trees build at a time on a machine, the others wait: eleven at once took ten minutes each. QUEUE=0: not to be waited for.
 [ "${QUEUE:-3}" = 0 ] || while :; do for i in \$(seq ${QUEUE:-3}); do exec 9> $D/.build.\$i; flock -n 9 && break 2; done; sleep 1; done
-cmake --build $B -j ${JOBS:-20} 2>&1 | grep -avE '^\[[0-9]+/' | grep -aE 'error|warning|Error|undefined|^ +[0-9]+ \||FAILED|CMake' | awk 'NR <= 60'; [ \${PIPESTATUS[0]} = 0 ] && cmake --install $B --prefix out > /dev/null && echo built"
+cmake --build $B -j ${JOBS:-20} ${ONLY:+--target $ONLY} 2>&1 | grep -avE '^\[[0-9]+/' | grep -aE 'error|warning|Error|undefined|^ +[0-9]+ \||FAILED|CMake' | awk 'NR <= 60'; [ \${PIPESTATUS[0]} = 0 ] && if [ -n \"$ONLY\" ]; then for t in $ONLY; do cp $B/\$t out/; done; else cmake --install $B --prefix out > /dev/null; fi && echo built"

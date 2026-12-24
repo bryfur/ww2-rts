@@ -473,7 +473,7 @@ void Navy::submarines(const Shore& s) {
             Ship& a = will(boat);
             const int shots = std::min<int>(a.torpedoes, m.tons > 4000 ? 2 : 1);
             bool hit = false;
-            for (int o = 0; o < shots; ++o) hit |= chance(k, 124, n * 64 + salvo * 8 + o) < kStrikes;
+            for (int o = 0; o < shots; ++o) hit |= chance(k, 124, n * 64 + salvo * 8 + o) < kStrikes * craft[q.nation].strikes;
             a.torpedoes = int16_t(a.torpedoes - shots);
             return hit && chance(k, 127, n * 8 + salvo) < kFatal;
         };
@@ -512,11 +512,11 @@ void Navy::submarines(const Shore& s) {
             for (uint8_t n : r.nations) if (n && s.enemies(q.nation, n)) whose = n;
             if (const auto& files = known[whose]; size_t(k) < files.size() && files[size_t(k)].hour >= 0 && hour - files[size_t(k)].hour < 96 && apart(files[size_t(k)].at, here) < 200000 && chance(k, 129, m.convoy) < 0.5f) continue;
             if (ocean) tell(second, here, q.nation, m.flag, 0, a_.name + " sights a convoy " + place(here), k, boat, true);
-            if (chance(k, 121, m.convoy + m.route * 7) > kConvoy * (under ? kCoast / kOpen : 1) * (1 - std::min(0.6f, 0.12f * float(by)))) continue;
+            if (chance(k, 121, m.convoy + m.route * 7) > kConvoy * (under ? kCoast / kOpen : 1) * (1 - std::min(0.6f, 0.12f * float(by) * craft[whose].guards))) continue;
             // From one place two of its ships can be fired at, seldom more, before it is past.
             int done = 0;
             for (const Merchant& o : near) if (o.route == m.route && o.convoy == m.convoy && o.back == m.back && done < 2 && will(boat).torpedoes > 0 && std::hypot(o.x - now.x, o.y - now.y) < 6000 && chance(k, 128, o.number) < 0.25f) if (fire(o, ++done, o.number)) sink(o, q.nation, Cause::Torpedo, second + done * 40, ships[size_t(boat)].name, k);
-            if (done && by && chance(k, 125, m.convoy) < 0.06f + 0.03f * float(std::min(by, 5))) {
+            if (done && by && chance(k, 125, m.convoy) < (0.06f + 0.03f * float(std::min(by, 5))) * craft[whose].finds) {
                 Ship& a = will(boat);
                 a.hull = int16_t(std::max(80, a.hull - 150 - int(chance(k, 126, m.convoy) * 700)));
                 tell(std::min(3599, second + 300), here, q.nation, m.flag, 1, a.name + " is damaged by depth charges " + place(here), k, boat, true);

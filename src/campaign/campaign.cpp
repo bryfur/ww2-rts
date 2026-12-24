@@ -145,6 +145,8 @@ void Campaign::step() {
     if (player && hour % 24 == 5) noticed();
     history();
     if (!charges.empty() || !bridges.empty()) demolitions();
+    if (lab && hour % 24 == 2) study();
+    if (hour % 24 == 7 && !exercises.empty()) exercisesDay();
     if (hour % 24 == 7) supreme(), offensives(), resolved(), assemblies(), generals();
     if (hour % 12 == 6) garrisons();
     arrivals();
@@ -383,7 +385,7 @@ void Campaign::rest() {
         if (u.broken > 0 && !fighting) { int r = std::min<int>(u.broken, draw(float(u.broken) * 0.014f, int(i), 7)); u.broken = int16_t(u.broken - r), u.tanks = int16_t(u.tanks + r); }
         // Men from the depots join a division that has lain out of the line for some days, not far from a railway; they know less than those they replace.
         if (hour % 24 == 23 && at_war && u.lay >= kLay && haul[size_t(u.cell)] >= 0 && haul[size_t(u.cell)] <= 100 && u.state != State::Mobilising && u.state != State::OnShip && u.cut == 0 && u.supply > 400 && u.men < u.start) {
-            int n = std::min<int>(u.start - u.men, nations[u.nation].replace);
+            int n = std::min<int>(u.start - u.men, nations[u.nation].replace * crafts(u.nation, research::Heal) / 1000);
             if (Country* k = books(u.nation)) {                 // those the depots of his front have sent
                 auto& d = k->depot[k->frontOf(u.cell)];
                 n = int(std::min<int64_t>(n, d.men)), d.men -= n;

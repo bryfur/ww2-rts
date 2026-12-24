@@ -25,7 +25,7 @@ expect squadron Destroyer Flotilla 1: released
 key Escape
 no @sea:paper
 # The navy on the left paper: a harbour, a squadron of it, and an order by the keyboard.
-click @waters
+click @fleets:all
 wait 0.3
 click @sea:harbours
 wait 0.3

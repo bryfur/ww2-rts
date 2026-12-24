@@ -94,7 +94,7 @@ void Economy::arrange() {
 int64_t Economy::weight(size_t i) const {
     int64_t more = 0;
     for (auto& w : works_) if (w.kind == Work::Pieces && w.done < 0 && size_t(w.what) == i) {        // the first alone: as much again as two thirds of its whole shop. Ours
-        for (size_t k = 0; k < data->designs.size(); ++k) if (data->designs[k].shop == data->designs[i].shop && data->designs[k].from <= day_) more += policy.mix[k];
+        for (size_t k = 0; k < data->designs.size(); ++k) if (data->designs[k].shop == data->designs[i].shop && from(k) <= day_) more += policy.mix[k];
         more = std::max<int64_t>(1, more * 2 / 3 * w.part / 1000);
     }
     return policy.mix[i] + more;
@@ -292,9 +292,9 @@ std::vector<Want> wants(const Economy& e) {
         if (m) for (size_t i = 0; i < d.designs.size(); ++i) for (Kind k : kinds) if (d.designs[i].kind == k) kind += m->built[i] / 1000;
         for (Kind k : kinds) for (size_t i = 0; i < d.designs.size(); ++i) {
             auto& g = d.designs[i];
-            if (g.kind != k || g.abroad || g.from > day) continue;
+            if (g.kind != k || g.abroad || e.from(i) > day) continue;
             const int64_t made = m ? m->built[i] / 1000 : 0;
-            if (!e.policy.mix[i] && !made && g.from < d.begins - 200) continue;          // no longer built
+            if (!e.policy.mix[i] && !made && e.from(i) < d.begins - 200) continue;          // no longer built
             Work x;
             x.kind = Work::Pieces, x.what = int32_t(i), x.amount = nice(double(std::max(made, kind / 8)) * months, least) * 1000;
             all.push_back({made, std::find(kinds.begin(), kinds.end(), k) - kinds.begin(), x});

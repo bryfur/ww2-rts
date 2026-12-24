@@ -55,14 +55,21 @@ Directive& Ui::pencil(const app::Game& g, int hq) {
 Ui::Base Ui::base(const app::Game& g, int hq) const {
     Base b;
     double w = 0;
-    std::vector<Spot> at;
+    struct One { Spot s; double m; bool line; };
+    std::vector<One> all;
+    Spot line{};                                                // where those of it are that have the enemy before them
+    int there = 0;
     for (int i : under(g, hq)) {
         const Unit& u = g.war->units[size_t(i)];
         if (!u.inField() || u.held) continue;
         const Spot s = spot(g, u.cell);
-        const double m = std::max(1.0f, g.war->power(u, false));
-        b.at.x += s.x * m, b.at.y += s.y * m, w += m, at.push_back(s), ++b.divisions;
+        const bool faced = g.war->war(g.nation) && g.war->faced(u);
+        all.push_back({s, std::max(1.0f, g.war->power(u, false)), faced});
+        if (faced) line.x += s.x, line.y += s.y, ++there;
     }
+    if (there) line.x /= there, line.y /= there;
+    std::vector<Spot> at;                                       // whoever is still on the way to it from the depots does not draw it back to them
+    for (const One& o : all) if (!there || o.line || std::hypot(o.s.x - line.x, o.s.y - line.y) < 110e3) b.at.x += o.s.x * o.m, b.at.y += o.s.y * o.m, w += o.m, at.push_back(o.s), ++b.divisions;
     if (!w) return b;
     b.at.x /= w, b.at.y /= w;
     double far = 0;
@@ -152,6 +159,8 @@ bool Ui::sign(app::Game& g) {
     sound::play(sound::Cue::Stamp);
     const Base b = base(g, h);
     news_.push_back({c.hour, c.hqs[size_t(h)].name + ": " + what + (begins ? " It begins when war breaks out." : ""), 0, 1, true, b.at});
+    did("order");
+    if (c.hqs[size_t(h)].order.stance == Stance::Attack) did("attack");
     g.report("directive " + c.hqs[size_t(h)].name + ": " + what + " in " + std::to_string(r.arrives));
     return true;
 }
@@ -380,6 +389,13 @@ void Ui::drawWar(Paint& p, app::Game& g) {
             Directive d;
             d.stance = Stance::Attack, d.objective = q.chosen.objective, drawDirective(p, g, int(h), d, 1, c.war(g.nation));
         }
+        // And how it gets on, at the head of each arrow of his.
+        if (dist < 1.3e6) for (size_t h = 0; h < c.hqs.size(); ++h) if (const Hq& q = c.hqs[h]; q.nation == g.nation && q.level <= 2 && (q.held || q.leave == Hq::ByCourse) && !(ask_ && askAt_ == int(h))) {
+            const March m = advance(g, int(h));
+            if (m.line.empty() || m.goal < 0) continue;
+            const Pixel k = p.at(spot(g, m.goal));
+            if (k.ok) label(p, {{k.x, k.y - 26 * p.s, true}, {k.x, k.y + 34 * p.s, true}, {k.x + 60 * p.s, k.y - 10 * p.s, true}}, m.brief.empty() ? m.line : m.brief, m.stuck ? kRed : kBlue, dist < 700e3);
+        }
         if (open >= 0 && course_ >= 0 && courseOf_ == open) {   // the option looked at: one arrow for each corps
             for (auto& a : courseCopy_.arrows) {
                 const int h = a.hq >= 0 ? a.hq : open;
@@ -394,6 +410,11 @@ void Ui::drawWar(Paint& p, app::Game& g) {
         }
     }
     for (size_t h = 0; h < c.hqs.size() && plans_ != 2 && !skies_; ++h) if (const Hq& q = c.hqs[h]; q.prepared && q.held && !pencils_.count(int(h)) && q.nation == g.nation) drawDirective(p, g, int(h), q.plan_, 1, false);         // behind its front, for the war
+    if (ask_ && askAt_ >= 0 && size_t(askAt_) < c.hqs.size()) if (const int32_t beside = c.hqs[size_t(askAt_)].beside; beside >= 0) {         // the flank that he is asked about
+        const Pixel q = p.at(spot(g, beside));
+        p.stroke(p.ring(spot(g, beside), std::max(9e3, 22 * p.s * p.metresPerPixel()), std::max(9e3, 22 * p.s * p.metresPerPixel())), 3 * p.s, 3 * p.s, {kRed, kHalo, 1.6f * p.s, 9 * p.s, true});
+        if (q.ok) label(p, {{q.x, q.y - 30 * p.s, true}, {q.x, q.y + 40 * p.s, true}}, "open flank", kRed, true);
+    }
     drawCourses(p, g), drawDivisions(p, g), drawPosts(p, g), drawLodge(p, g), drawLull(p, g);
     if (dist < 900e3) for (auto& k : clashes_) {                // where they fight now
         const Pixel q = p.at(spot(g, k.cell));

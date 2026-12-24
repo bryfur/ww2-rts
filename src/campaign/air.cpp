@@ -356,7 +356,7 @@ void Campaign::air() {
             d.usedAvgas += need;
         }
         if (w.zone < 0) { w.sortie = Sortie::Rest; continue; }
-        const float f = float(up(w, told)) * float(w.quality) / 100;
+        const float f = float(up(w, told)) * float(w.quality) / 100 * wingCraft(w);
         const size_t k = size_t(w.zone * kSides + s);
         if (told && told->order.night && w.role != Role::Fighter) { dark[k] += f; continue; }
         if (w.sortie == Sortie::Superiority || w.sortie == Sortie::Home) {                  // over their zone, and half as much over the ones around it
@@ -378,7 +378,7 @@ void Campaign::air() {
         const bool night = told && told->order.night && w.role != Role::Fighter;
         const int flown = up(w, told);
         Zone& z = zones_[size_t(w.zone)];
-        const float mine = fighters[size_t(w.zone * kSides + s)];
+        const float mine = fighters[size_t(w.zone * kSides + s)], better = wingCraft(w);
         float theirs = 0;
         for (int o = 0; o < kSides; ++o) if (o != s) {
             bool foes = false;
@@ -386,9 +386,10 @@ void Campaign::air() {
             if (foes) theirs += fighters[size_t(w.zone * kSides + o)];
         }
         if (night) theirs *= 0.12f;
-        const float free = (mine + 20) / (mine + theirs + 20), f = float(flown) * float(w.quality) / 100 * (night ? 0.25f : 1.0f);        // free: how undisturbed they are; by night one in four finds what it looks for [ours]
+        if (w.role != Role::Fighter) theirs /= craft(w.nation, research::Cover);
+        const float free = (mine + 20) / (mine + theirs + 20), f = float(flown) * float(w.quality) / 100 * better * (night ? 0.25f : 1.0f);        // free: how undisturbed they are; by night one in four finds what it looks for [ours]
         if (w.sortie == Sortie::Support) {
-            z.support[s] = int16_t(std::min(kSupportMost, float(z.support[s]) + f * free * (w.role == Role::Dive ? kDive : kLevel)));
+            z.support[s] = int16_t(std::min(kSupportMost, float(z.support[s]) + f * free * (w.role == Role::Dive ? kDive : kLevel) * craft(w.nation, research::Support)));
             z.planes[s] = int16_t(std::min(1000, z.planes[s] + int(f * free)));
         }
         if (w.sortie == Sortie::Interdiction) z.harm[s] = int16_t(std::min(kHarmMost, float(z.harm[s]) + f * free * kHarm));
@@ -397,7 +398,7 @@ void Campaign::air() {
         if (w.sortie == Sortie::Rails) {                        // a junction out of use for a day or two; his railwaymen are at it at once
             int best = -1;
             for (auto& q : g.cities) if (zoneOf(q.cell) == w.zone && g.rail[size_t(q.cell)] && enemies(w.nation, owner[size_t(q.cell)]) && track[size_t(q.cell)] >= 100) if (best < 0 || trains[size_t(q.cell)] > trains[size_t(best)]) best = q.cell;
-            if (best >= 0 && unit(int(i), 23) < 0.02f * f * free) {
+            if (best >= 0 && unit(int(i), 23) < 0.02f * f * free * craft(w.nation, research::Rails)) {
                 track[size_t(best)] = uint8_t(30 + int(40 * unit(int(i), 24))), ++w.today.cuts;
                 say(Event::Raid, w.nation, best, 0, w.name + " knocks out the railway junction at " + place(best)).other = owner[size_t(best)];
             }
@@ -409,7 +410,7 @@ void Campaign::air() {
         // Losses to flak and accidents, more where enemy fighters are: from Germany's 285 of 1,900 in five weeks, of which two thirds flew
         // on a usual day. Several times as many come home with holes or worn engines and stand in the hangar.
         // In a war by companies the battle itself counts whom the guns at the front bring down, shotDown(): half of the two in a thousand is theirs. Ours.
-        const float rate = (companies && w.sortie == Sortie::Support ? 0.001f : 0.002f) + 0.012f * theirs / (mine + theirs + 30) * 100 / float(std::max<int>(30, w.quality));
+        const float rate = (companies && w.sortie == Sortie::Support ? 0.001f : 0.002f) + 0.012f * theirs / (mine + theirs + 30) * 100 / float(std::max<int>(30, w.quality)) / better;
         const int lost = std::min<int>(w.ready, draw(float(flown) * rate, int(i), 21)), hurt = std::min<int>(w.ready - lost, draw(float(flown) * (rate * 5 + 0.05f), int(i), 26));
         w.today.flown += flown, w.today.lost += lost, w.today.hurt += hurt;
         w.planes = int16_t(w.planes - lost), w.ready = int16_t(w.ready - lost - hurt), nations[w.nation].planesLost += lost;

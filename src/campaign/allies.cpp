@@ -375,6 +375,7 @@ bool Campaign::mayBeg(uint8_t ally, Overseas::Plea what, std::string* why) const
     const Overseas* f = force(ally, player);
     if (what == Overseas::Place && (!f || f->hq < 0 || under_[size_t(f->hq)].empty())) return no("They have no troops here.");
     if (cabinets && cabinets.power[ally] < 0) return no("There is no ally to ask.");
+    if (what == Overseas::More && invaded(ally, 0)) return no("It is fighting for its own land.");           // Warsaw has no divisions for France
     if (!f) { const Overseas::Why w = weighAlly(ally, player).why; return w == Overseas::ByLand || w == Overseas::Peace ? no("There is no ally to ask.") : true; }
     if (f->plea) return no(city(ally) + " still has our last request.");
     if (f->leaves || f->over) return no("They are on their way home.");

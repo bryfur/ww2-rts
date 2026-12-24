@@ -216,6 +216,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             std::string why;
             const bool ok = undertake(*g.war, uint8_t(land_), id, &why);
             deedSaid_ = !ok ? why : asks ? "We have asked. The answer comes within a few days." : "Done: " + title + ".";
+            if (ok) did("deed");
             g.report((ok ? "deed " : "no deed ") + id), deed_ = -1, landsAt_ = -1, landTop_ = 0, sound::play(ok ? sound::Cue::Stamp : sound::Cue::Slide);
         }, kRed, "land:do");
         button(p, {e - 90 * s, by, e, by + 24 * s}, "Back", 0, false, [this] { deed_ = -1, landTop_ = 0, sound::play(sound::Cue::Slide); }, kInk, "land:back");

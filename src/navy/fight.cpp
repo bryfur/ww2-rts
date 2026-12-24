@@ -389,7 +389,7 @@ void Navy::meetings(const Shore& s) {
             }
         }
         // Hunters listen: a boat that has just fired is found by half of them.
-        const double heard = std::min(0.6, asw * (o.task.order == Order::Hunt ? 0.022 : 0.008) * (squadrons[size_t(a)].seen == hour ? 6 : 1) * (near < 5000 ? 1 : 0.4));
+        const double heard = std::min(0.6, asw * (o.task.order == Order::Hunt ? 0.022 : 0.008) * (squadrons[size_t(a)].seen == hour ? 6 : 1) * (near < 5000 ? 1 : 0.4) * double(craft[o.nation].finds) * double(o.task.order == Order::Hunt ? craft[o.nation].hunts : 1.0f));
         if (asw > 0 && chance(b, 63, a) < heard) {
             const Pose x = lead(a, when);
             const Point p{int32_t(x.x), int32_t(x.y)};
@@ -397,7 +397,7 @@ void Navy::meetings(const Shore& s) {
             Salvo v;
             v.what = Salvo::Charge, v.by = targets[0], v.at = boat, v.x = p, v.shots = 5, v.calibre = 0;
             for (int k = 0; k < 6; ++k) v.second = int16_t(std::min(3590, when + 120 + k * 90)), v.x = off(p, k, 150 + 60 * k), salvoes.push_back(v);
-            if (luck < 0.012f) t.hurt(boat, 5000, 0, true, o.nation, Cause::Charges, p, std::min(3599, when + 300), 800);
+            if (luck < 0.012f * craft[o.nation].finds * (o.task.order == Order::Hunt ? craft[o.nation].hunts : 1.0f)) t.hurt(boat, 5000, 0, true, o.nation, Cause::Charges, p, std::min(3599, when + 300), 800);
             else if (luck < 0.10f) { Ship& x2 = will(boat); x2.hull = int16_t(std::max(100, x2.hull - 120 - int(chance(b, 65, a) * 350))), x2.engine = int16_t(std::max(200, x2.engine - int(chance(b, 66, a) * 400))); tell(when, p, u.nation, o.nation, 1, ships[size_t(boat)].name + " is damaged by depth charges " + place(p), a, boat, true); }
             if (auto& files = known[o.nation]; size_t(a) < files.size()) files[size_t(a)] = {hour, p, -1, 1, uint8_t(Kind::Submarine), 0};      // none yet in the first hour of its war
         }

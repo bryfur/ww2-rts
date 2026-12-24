@@ -65,6 +65,8 @@ SRC=[
 ('USHMM_ARDEATINE','USHMM, Holocaust Encyclopedia: Ardeatine Caves Massacre','encyclopedia.ushmm.org/content/en/article/ardeatine-caves-massacre','facts only','high'),
 ('USHMM_FORCED','USHMM, Holocaust Encyclopedia: Forced Labor: An Overview','encyclopedia.ushmm.org/content/en/article/forced-labor-an-overview','facts only','high'),
 ('USHMM_DORA','USHMM, Holocaust Encyclopedia: Dora-Mittelbau: Overview','encyclopedia.ushmm.org/content/en/article/dora-mittelbau-overview','facts only','high'),
+('USHMM_EXPERIMENTS','USHMM, Holocaust Encyclopedia: Nazi Medical Experiments','encyclopedia.ushmm.org/content/en/article/nazi-medical-experiments','facts only','high'),
+('WP_DORA','English Wikipedia: Mittelbau-Dora','en.wikipedia.org/wiki/Mittelbau-Dora_concentration_camp','facts only','medium'),
 ('USHMM_BELSEN','USHMM, Holocaust Encyclopedia: Bergen-Belsen','encyclopedia.ushmm.org/content/en/article/bergen-belsen','facts only','high'),
 ('USHMM_1939','USHMM, Holocaust Encyclopedia: 1939: Key Dates','encyclopedia.ushmm.org/content/en/article/1939-key-dates','facts only','high'),
 ('USHMM_1940','USHMM, Holocaust Encyclopedia: 1940: Key Dates','encyclopedia.ushmm.org/content/en/article/1940-key-dates','facts only','high'),

@@ -2,7 +2,10 @@
 # key    the event, seen from the player's side; the code names them all. A key without a headline gives no page
 # part   head: the headline. text: sentences, in this order. brief: the sentence with which a second event of the same hour is added to a page that is there already. means: what it is to the
 #        player. go: the button beside it. Of head, brief, means and go the first row counts that can be said; of text the first four.
-# needs  facts that must be so, "!" before one that must not: attack, truce, border, war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against). "-": none
+# needs  facts that must be so, "!" before one that must not: attack, undeclared (without a declaration of war), truce, border, war (we are at war), foe, friend, alone, pledged (somebody has promised to stand by us), vow (we have promised to stand by whom it is against). "-": none
+# made.KIND: something great has come out of our laboratories (src/ui/research.cpp, labStory). order: our factories can build it today; faults: it was hurried. {model}, {maker}, {foe}: the best tank or aircraft of the
+#        others as far as one has heard, {m}: from how far it goes through its front. What was built by prisoners never comes on the front page
+# division.KIND: the photograph on the page of the divisions
 # paper.WORD: no page, only the photograph that lies half behind a paper of state whose id begins with WORD: (turn: a decision over war and peace; west: the army after Poland)
 # picture: what the photograph may show, the fittest first: the words of the column "shows" in data/pictures/pictures.tsv.
 # [declares|declare]: for one country, and for several who do the same in the same hour.
@@ -11,10 +14,11 @@
 # Sober: the fact first, three to seven words, present tense, no exclamation, no praise. Victory in the tone of defeat, the dead of both sides in one sentence. Persecution and camps never stand
 # here: they have the monthly record, in words alone.
 key	part	needs	text
-war.on_us	picture	-	march guns road fields
+war.on_us	picture	-	march guns airfield road fields
 war.on_us	head	attack	{Who} [attacks|attack] us
 war.on_us	head	-	{Who} [declares|declare] war on us
-war.on_us	text	attack	[Its|Their] troops crossed the border {when}.
+war.on_us	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.on_us	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
 war.on_us	text	-	{why}
 war.on_us	text	-	{Seen} of [its|their] divisions have been seen near the border.
 war.on_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
@@ -30,7 +34,8 @@ war.on_us	go	-	See the map
 war.by_us	picture	-	march tanks road fields
 war.by_us	head	attack	We attack {whom}
 war.by_us	head	-	We are at war with {whom}
-war.by_us	text	attack	Our troops crossed the border {when}.
+war.by_us	text	undeclared	Our troops crossed the border {when}, without a declaration of war.
+war.by_us	text	attack !undeclared	Our troops crossed the border {when}.
 war.by_us	text	-	{why}
 war.by_us	text	-	{Seen} of its divisions have been seen near the border.
 war.by_us	text	-	About {army} men are under arms against us. We have {ourarmy}.
@@ -40,7 +45,7 @@ war.by_us	means	border	Decide where we attack: {ours} divisions stand near the b
 war.by_us	means	-	It has no border with us. Decide whether troops go by sea, or whether we wait.
 war.by_us	go	border	See the border
 war.by_us	go	-	See the map
-war.with_us	picture	-	march tanks road fields
+war.with_us	picture	-	march tanks airfield road fields
 war.with_us	head	-	{Who} [enters|enter] the war on our side
 war.with_us	text	-	[It is|They are] at war with {whom}.
 war.with_us	text	-	{why}
@@ -53,7 +58,8 @@ war.with_us	go	border	See where they meet
 war.with_us	go	-	See the map
 war.on_friend	picture	-	tanks march road fields
 war.on_friend	head	-	{Who} [attacks|attack] {whom}
-war.on_friend	text	attack	[Its|Their] troops crossed the border {when}.
+war.on_friend	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.on_friend	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
 war.on_friend	text	-	{why}
 war.on_friend	text	-	{Whom} fights on our side. Its army counts about {army2} men.
 war.on_friend	text	-	It is the {day} day of the war.
@@ -65,7 +71,8 @@ war.on_friend	go	-	See the map
 war.others	picture	-	tanks march road fields
 war.others	head	attack	{Who} [attacks|attack] {whom}
 war.others	head	-	{Who} [declares|declare] war on {whom}
-war.others	text	attack	[Its|Their] troops crossed the border {when}.
+war.others	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
+war.others	text	attack !undeclared	[Its|Their] troops crossed the border {when}.
 war.others	text	-	{why}
 war.others	text	-	{Who} [has|have] about {army} men under arms, {whom} about {army2}.
 war.others	brief	-	{Who} [is|are] at war with {whom} too.
@@ -163,19 +170,19 @@ falls.us	means	-	The war is over for us. The others fight on, and you can watch 
 falls.us	go	-	The war in review
 lands.friend	picture	-	sea
 lands.friend	head	-	{People} troops land in {whose}
-lands.friend	text	-	The {unit} is ashore at {Town}, the first of them.
+lands.friend	text	-	The {unit} is ashore {place}, the first of them.
 lands.friend	text	-	They come to fight beside our armies.
-lands.friend	means	-	More follow as ships and divisions are ready.
+lands.friend	means	-	More follow as ships and divisions are ready. You can ask them to take over a stretch of our front.
 lands.friend	go	-	See where they are
 lands.ours	picture	-	sea
 lands.ours	head	-	Our troops land in {whose}
-lands.ours	text	-	The {unit} is ashore at {Town}, the first of them.
+lands.ours	text	-	The {unit} is ashore {place}, the first of them.
 lands.ours	means	-	More follow as ships and divisions are ready.
 lands.ours	go	-	See where they are
 leaves.friend	picture	-	sea
 leaves.friend	head	-	{People} troops go home
 leaves.friend	text	-	{why}
-leaves.friend	means	-	Their places in the line will be empty.
+leaves.friend	means	-	Their places in the front will be empty. Decide who fills them.
 leaves.friend	go	-	See where they stand
 shut.ours	picture	-	smoke guns fields
 shut.ours	head	-	{N} of our divisions are cut off
@@ -191,7 +198,7 @@ shut.theirs	text	-	About {men} men stand in it.
 shut.theirs	brief	-	{N} {people} divisions are cut off {place}.
 shut.theirs	means	-	They will try to break out, and others to reach them.
 shut.theirs	go	-	See where they are
-lost.ours	picture	-	smoke empty fields
+lost.ours	picture	-	horses smoke fields
 lost.ours	head	-	We have lost {n} divisions
 lost.ours	text	-	The fighting {place} is over. {names} no longer exist.
 lost.ours	text	-	{taken} men went into captivity in these days.
@@ -203,19 +210,71 @@ lost.theirs	head	-	{N} {people} divisions lay down their arms
 lost.theirs	text	-	The fighting {place} is over.
 lost.theirs	text	-	About {taken} men went into captivity in these days.
 lost.theirs	brief	-	{N} {people} divisions lay down their arms {place}.
-lost.theirs	means	-	Our divisions that held them there are free.
+lost.theirs	means	-	Our divisions that held them there are free. Decide where they go.
 lost.theirs	go	-	See the place
 battle.won	picture	-	smoke guns fields
 battle.won	head	-	The battle {place} is won
 battle.won	text	-	{cost}
 battle.won	brief	-	The battle {place} is won.
-battle.won	means	-	The ground is ours.
+battle.won	means	-	Decide whether we follow them, or let our men rest.
 battle.won	go	-	See the field
 battle.lost	picture	-	smoke guns fields
 battle.lost	head	-	The battle {place} is lost
 battle.lost	text	-	{cost}
 battle.lost	brief	-	The battle {place} is lost.
-battle.lost	means	-	The enemy holds the ground.
+battle.lost	means	-	Decide whether we try again, or hold where we stand now.
 battle.lost	go	-	See the field
 paper.turn	picture	-	march tanks fields
 paper.west	picture	-	march tanks fields
+division.infantry	picture	-	march
+division.mountain	picture	-	march
+division.motor	picture	-	lorries march
+division.panzer	picture	-	tanks
+division.fortress	picture	-	guns
+division.cavalry	picture	-	horses
+made.tank	picture	-	tanks arms
+made.tank	head	-	{Model} is with the troops
+made.tank	text	-	It goes through the front of {foe} at {m}.
+made.tank	text	-	{Was}
+made.tank	text	-	{wrong}
+made.tank	text	-	It comes from {maker}.
+made.tank	brief	-	{Model} is with the troops.
+made.tank	means	order	Decide how many. The factories can build it from today, and only what they build counts.
+made.tank	means	-	All our tank troops will have it within ten months.
+made.tank	go	order	Put it in production
+made.tank	go	-	See what comes after it
+made.gun	picture	-	guns arms
+made.gun	head	-	{Model} is with the troops
+made.gun	text	-	It goes through the front of {foe} at {m}.
+made.gun	text	-	{Was}
+made.gun	text	-	{wrong}
+made.gun	text	-	It comes from {maker}.
+made.gun	brief	-	{Model} is with the troops.
+made.gun	means	order	Decide how many. The factories can build it from today, and only what they build counts.
+made.gun	means	-	All divisions will have it within ten months.
+made.gun	go	order	Put it in production
+made.gun	go	-	See what comes after it
+made.radar	picture	-	sea harbour airfield fields
+made.radar	head	-	Tall masts stand on the coast
+made.radar	text	-	Nobody may go near them, and this paper may not say what they are for.
+made.radar	text	-	People who live there tell of soldiers who sit in huts by day and night.
+made.radar	brief	-	Tall masts stand on the coast, and nobody may go near them.
+made.radar	means	-	They see an aircraft {sees} km away. Until now we heard it at ten. Fighters that are led from the ground, and guns that aim by it, can come next.
+made.radar	go	-	See what comes after it
+made.jet	picture	-	airfield
+made.jet	head	-	An aircraft flies without a propeller
+made.jet	text	-	{Model} makes {speed} km/h.
+made.jet	text	-	The fastest of the others that we know of, {foe}, makes {theirs}.
+made.jet	text	-	{wrong}
+made.jet	brief	-	{Model} makes {speed} km/h, without a propeller.
+made.jet	means	order	Decide how many. The factories can build it from today, and only what they build counts.
+made.jet	means	-	The squadrons will have it within ten months.
+made.jet	go	order	Put it in production
+made.jet	go	-	See what comes after it
+made.penicillin	picture	-	march fields
+made.penicillin	head	-	A mould saves the wounded
+made.penicillin	text	-	Of a hundred men with gas gangrene thirty used to live. With penicillin it is eighty.
+made.penicillin	text	-	It comes from {maker}.
+made.penicillin	brief	-	With penicillin eighty of a hundred men with gas gangrene live, and not thirty.
+made.penicillin	means	-	The hospitals at the front will all have it within ten months. More of the wounded come back.
+made.penicillin	go	-	See what comes after it

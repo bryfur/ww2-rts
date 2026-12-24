@@ -362,6 +362,9 @@ public:
     int32_t voyage_ = 0;                                        // the last id
     std::vector<Gone> gone;                                     // of the last weeks
     int hour = 0;                                               // the one that is laid out
+    // What laboratories and drill make of it, against history: 1 everywhere where nobody says anything (campaign/lab.cpp). Not in a file.
+    struct Craft { float strikes = 1, finds = 1, guards = 1, hunts = 1; };        // a submarine's torpedoes; escorts that find and sink her; what a convoy's escorts keep off; the same of groups that hunt
+    std::array<Craft, kNations> craft{};
     // Of this hour, made by plan():
     std::vector<Salvo> salvoes;                                 // in order of time
     std::vector<Blow> blows;

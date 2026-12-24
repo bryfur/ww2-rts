@@ -88,7 +88,7 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
         if (couldRead_ < end) p.sign(e, bottom + 12 * s, "more below", 12, kFaint, Right);
         ticket(p, {mid, y0 + h - 54 * s, mid + 150 * s, y0 + h - 18 * s}, k.point ? "Choose the place" : "Begin", s * 0.82f, [this, &g, id = k.id, title = k.title, point = k.point] {
             if (point) { pointing_ = id, stretchCell_ = -2, tool_ = Tool::Stretch, couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Pencil); return; }
-            g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Under way: " + title + ".", sound::play(sound::Cue::Stamp);
+            did("decision"), g.answers.push_back({"begin:" + id, 0}), couldDay_ = -1, couldRead_ = 0, couldAt_ = -1, couldSaid_ = "Under way: " + title + ".", sound::play(sound::Cue::Stamp);
         }, "could:begin");
         if (!g.refused.empty()) p.sign(mid + 162 * s, y0 + h - 31 * s, g.refused, 13, kRed);
     }
@@ -99,9 +99,16 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
 void Ui::stretchPoint(app::Game& g, Spot at) {
     if (!g.war || pointing_.empty()) return;
     const int cell = g.war->ground->cellAt(at.x, at.y);
+    if (pointing_.starts_with("drill")) {
+        const size_t n = g.war->exercisers(cell).size();
+        if (n < 2) refusal_ = "Too few divisions can come there", refusedAt_ = -1;
+        else did("drill"), did("decision"), g.answers.push_back({"begin:" + pointing_ + ":" + std::to_string(cell), 0}), couldDay_ = -1, sound::play(sound::Cue::Stamp), call(g, say("%zu divisions set out for the manoeuvres", n), "They train for three weeks once they are there.", at);
+        pointing_.clear();
+        return;
+    }
     const auto ends = g.war->around(uint8_t(std::atoi(pointing_.c_str() + pointing_.find(':') + 1)), cell);
     if (ends.empty()) g.refused = "Choose a place on our border or front.", couldOpen_ = true, couldDay_ = -1;
-    else g.answers.push_back({"begin:" + pointing_ + ":" + std::to_string(cell), 0}), couldDay_ = -1, sound::play(sound::Cue::Stamp), call(g, "We have asked it to hold the front from " + g.war->place(ends[0]) + " to " + g.war->place(ends[1]), "The answer comes in two days.", at);
+    else did("decision"), g.answers.push_back({"begin:" + pointing_ + ":" + std::to_string(cell), 0}), couldDay_ = -1, sound::play(sound::Cue::Stamp), call(g, "We have asked it to hold the front from " + g.war->place(ends[0]) + " to " + g.war->place(ends[1]), "The answer comes in two days.", at);
     pointing_.clear();
 }
 }  // namespace ui

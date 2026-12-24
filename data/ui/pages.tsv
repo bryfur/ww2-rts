@@ -416,12 +416,20 @@ freed	brief	-	{Who} is free.
 freed	means	-	What was found there lies on your desk.
 freed	go	-	See the map
 broken	picture	-	march tanks empty road
+broken	head	march ours	We break the armistice
+broken	head	ours	We no longer keep the treaty
 broken	head	march	{Who} breaks the armistice
 broken	head	-	{Who} no longer keeps the treaty
-broken	text	march	Troops of {who} march into the part of the country that had been left free.
-broken	text	!march	It raises divisions that the treaty forbids, and has stopped paying.
-broken	text	-	Everybody who has a paper from {who} reads it again today.
+broken	text	march ours	Our troops march into the part of the country that had been left free.
+broken	text	!march ours	We raise divisions that the treaty forbids, and have stopped paying.
+broken	text	ours	Everybody who has a paper from us reads it again today.
+broken	text	march !ours	Troops of {who} march into the part of the country that had been left free.
+broken	text	!march !ours	It raises divisions that the treaty forbids, and has stopped paying.
+broken	text	!ours	Everybody who has a paper from {who} reads it again today.
+broken	brief	ours	We have broken a treaty.
 broken	brief	-	{Who} has broken a treaty.
+broken	means	march ours	The whole country has to be held now, and our word is worth less everywhere.
+broken	means	ours	Our army has no limit any more. Those who signed with us will decide whether they march.
 broken	means	foe	Nobody will believe the next paper it signs.
 broken	means	-	It is ours to say what follows: look away, warn it, or march.
 broken	go	-	See the map

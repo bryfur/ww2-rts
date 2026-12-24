@@ -207,7 +207,7 @@ void Campaign::goAbroad(uint8_t n, bool lawful) {
     peace::Exile e;
     e.power = int8_t(p), e.host = int8_t(k.power[host]), e.since = hour / 24, e.lawful = lawful;
     e.men = int32_t(std::min<int64_t>(80000, int64_t(nations[n].start) * (lawful ? 6 : 1) / 100));             // as many as in time come after it: of a million Poles some 80,000 were in France by June 1940, half of them from the mines there. Ours
-    for (auto& q : sea.ships) if (q.nation == n && !q.gone()) e.ships += q.tons / 1000;
+    if (lawful) for (auto& q : sea.ships) if (q.nation == n && !q.gone()) e.ships += q.tons / 1000;            // beside a government that has signed the fleet lies where the armistice has it
     affairs.exiles.push_back(e);
     nations[n].friends |= 1ull << host, nations[host].friends |= 1ull << n;
     say(lawful ? Event::Exile : Event::Note, n, seat(host), lawful ? 3 : 2, lawful && unionOf(n) == host ? "The ministers of " + k.states.the(p) + " go to " + city(host) + ", where one government sits for both countries" : lawful ? "The government of " + k.states.the(p) + " goes to " + city(host) + " and fights on from there" : "Some of the officers of " + k.states.the(p) + " do not accept the armistice and go to " + city(host)).other = host;

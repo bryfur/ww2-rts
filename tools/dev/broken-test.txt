@@ -1,0 +1,45 @@
+# start: WW2_LED=1 WW2_TABLE=France:Germany:46 --front
+# A treaty that is broken (docs/peace.md): Germany signs an armistice with a beaten France, and marches into the rest of it afterwards. The page of the armistice, France's own page with what can be done, and
+# the page of the treaty that is broken. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+expect begins as Germany, 1939
+wait 1
+try @read:away
+wait 0.3
+click @decide:yes
+wait 0.3
+key 4
+go
+until 104:00 later
+wait 1
+meet @table:paper
+expect the table: [0-9]+ sit down, an armistice
+wait 1
+shot broken1
+click @table:lay
+expect laid down, exchange 1
+wait 0.4
+shot broken2
+click @table:sign
+expect the treaty is signed
+meet @story:on
+wait 0.8
+shot broken3
+click @story:on
+wait 0.5
+click @countries
+wait 0.5
+click @country:France
+wait 0.3
+wait 0.5
+click @land:march
+wait 0.3
+shot broken4
+click @land:do
+expect deed march
+meet @story:on
+wait 0.8
+shot broken5

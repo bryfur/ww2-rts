@@ -225,6 +225,7 @@ bool Theatre::read(Game& g, const Opening& o, std::string& error) {
         if (!north_) north_ = readGround(*g.world, error, false, true);
         if (north_) next_ = battlefield::open(*g.world, findFiles("."), *north_, *o.file, all_of_it_.get(), error);
         if (!next_) fprintf(stderr, "the war cannot be opened: %s; on the ground without the south: %s\n", here.c_str(), error.c_str());
+        if (!next_) error = here;                               // the reason he is told is the first one: that it does not fit the older ground either says nothing
         return next_ != nullptr;
     }
     next_ = o.file ? battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error)

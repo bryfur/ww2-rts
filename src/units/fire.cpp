@@ -148,12 +148,12 @@ void Fire::flares(const app::Game& g, Stage& stage, int i) {
     const Track& t = stage.field.tracks[size_t(i)];
     const Moment& m = stage.m;
     if (t.cast->housed || known(stage, g.player, i) < 1) return;
-    constexpr double kEvery = 70;                               // seconds on the screen, for each company
+    constexpr double kEvery = 44;                               // seconds on the screen, for each company
     const double clock = m.reel->now() + kEvery * double(chance(hashOf(t.seed, 5)));
     const auto turn = uint32_t(std::floor(clock / kEvery));
     const auto age = float(clock - double(turn) * kEvery);
     const uint32_t h = hashOf(t.seed, turn, 91);
-    if (age > 24 || chance(hashOf(h, 1)) > 0.55f) return;
+    if (age > 24 || chance(hashOf(h, 1)) > 0.7f) return;
     const auto [cx, cy] = stage.field.middle(i, m.f);
     const float out = 90 + 130 * chance(hashOf(h, 2)), side = 160 * (chance(hashOf(h, 3)) - 0.5f), fx = float(c.faceX) / 1000, fy = float(c.faceY) / 1000;
     const float x = cx + fx * out - fy * side, y = cy + fy * out + fx * side;

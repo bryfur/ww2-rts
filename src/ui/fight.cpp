@@ -528,7 +528,8 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
     std::vector<const Errand*> mine;
     for (auto d = w.errands.rbegin(); d != w.errands.rend() && mine.size() < 2; ++d) if (d->told >= 0 || !d->over) mine.push_back(&*d);
     std::reverse(mine.begin(), mine.end());
-    const Errand* aided = mine.empty() || mine.back()->over || mine.back()->help.empty() ? nullptr : mine.back();
+    const Errand* aided = nullptr;
+    for (const Errand* d : mine) if (!d->over && !d->help.empty()) aided = d;
     const auto words = aided ? p.lines(aided->help, 12.5f, in) : std::vector<std::string>{};
     const bool advised = !q.on && !w.advice.word.empty();
     const bool could = aided && (aided->aid >= 0 || aided->smoke || aided->shells);

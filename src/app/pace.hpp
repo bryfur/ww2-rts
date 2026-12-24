@@ -13,6 +13,7 @@ public:
     // The map's: a day in 2 minutes, 30, 10 and 5 seconds. In the calm years before a war: in 30, 8, 3 and 1 (docs/prewar.md, section 3).
     static constexpr double kWish[3][4] = {{1, 3, 10, 60}, {720, 2880, 8640, 17280}, {2880, 10800, 28800, 86400}};
     static constexpr double kField = 20000, kMap = 30000;       // metres of camera distance: below the one the field's speed, above the other the map's
+    double ease = 1;                                            // above 1: nothing happens where he looks, columns march; then closeness brakes the less. Whoever knows sets it, once a frame
     int notch[3] = {2, 0, 2};                                   // the player's speeds, one for each row
     bool peace = false;                                         // no war of ours and no crisis: whoever knows sets it, once a frame
     int row() const { return map ? peace ? 2 : 1 : 0; }
@@ -37,9 +38,9 @@ public:
         const double gap = std::log(target(dist) / times_);
         if (gap < 0) times_ *= std::exp(std::max(gap, -(4 - 14 * gap) * dt));             // down within three tenths of a second
         else times_ *= std::exp(std::min(gap, std::min(std::log(2.0) / 0.5, 0.15 + 4 * gap) * dt));       // up by no more than double in half a second
-        braked_ = brake(dist) < wish();
+        braked_ = brake(dist) * ease < wish();
     }
-    void snap(double dist) { choose(dist), times_ = target(dist), braked_ = brake(dist) < wish(); }        // for a picture out of the blue
+    void snap(double dist) { choose(dist), times_ = target(dist), braked_ = brake(dist) * ease < wish(); }        // for a picture out of the blue
     double times() const { return times_; }
     // Looking down on the map with nothing to do the days go by, eight of them a second in peace and six in a war, if the machine can. The calendar must
     // still be read, and what was sent for must stop it: ui::Ui::everyHour looks after each hour, not after each picture.
@@ -62,7 +63,7 @@ private:
     double target(double dist) const {
         if (test > 0) return test;
         if (run > 0) return run;
-        const double t = locked ? wish() : std::min(wish(), brake(dist));
+        const double t = locked ? wish() : std::min(wish(), brake(dist) * ease);
         return held_ > 0 && !locked ? std::min(t, most_) : t;
     }
     double times_ = 720, most_ = 0, held_ = 0, rest_ = 0, noon_ = 0;

@@ -141,6 +141,7 @@ void Ui::drawStrikes(Paint& p, app::Game& g) {
         const uint32_t ink = alpha(kBlue, full ? 1.0f : 0.45f);
         const Spot at{g.scene.x + t.x, g.scene.y + t.y};
         const Text::Pen pen{ink, alpha(kHalo, full ? 0.7f : 0.3f), 1.5f * p.s, 0, true};
+        if (p.v.camera.dist < 1700 && !full) { p.stroke(p.ring(at, 300, 300), 1.2f * p.s, 1.2f * p.s, {alpha(kBlue, 0.35f), alpha(kHalo, 0.2f), 1 * p.s, 9 * p.s, false}); continue; }       // down there its cross would lie right through the picture
         p.stroke(p.ring(at, 300, 300), 2 * p.s, 2 * p.s, pen);
         p.stroke({p.at({at.x - 300, at.y}), p.at({at.x + 300, at.y})}, 2 * p.s, 2 * p.s, pen), p.stroke({p.at({at.x, at.y - 300}), p.at({at.x, at.y + 300})}, 2 * p.s, 2 * p.s, pen);
         if (full) label(p, {p.at({at.x, at.y - 300 - 26 * p.s * p.metresPerPixel()})}, clock(t.tick), kBlue, true);

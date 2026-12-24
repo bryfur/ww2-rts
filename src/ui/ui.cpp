@@ -686,10 +686,17 @@ void Ui::update(app::View& v, app::Game& g) {
     focus(v, g);
     if (!g.now() && fought_ && g.fights.empty() && g.war && v.camera.dist < 100000) g.lookAt(v.camera.x, v.camera.y, 160000);       // the battle is over: back up to the war
     fought_ = g.now() != nullptr;
-    if (!g.now()) return;
+    if (!g.now()) { g.pace.ease = 1; return; }
     if (table(g) != battle_ || g.now()->tick < lastTick_) reset(v, g);
     lastTick_ = g.now()->tick;
     fightAway(g), gather(g), land(g), wanted(g);
+    // Where nobody fires within a kilometre or so there is nothing to miss: columns go by at the speed he has set, and it falls as the first shots do.
+    {
+        const Battle& b = *g.before();
+        const double near = std::max(1300.0, 1.5 * v.camera.dist);
+        const bool busy = aloft_ || std::any_of(b.companies.begin(), b.companies.end(), [&](const Company& c) { return !c.gone() && (c.fired || c.lost > 0 || c.suppression > 120) && std::hypot(g.scene.x + c.x / 10.0 - lookX_, g.scene.y + c.y / 10.0 - lookY_) < near; });
+        g.pace.ease = busy ? 1 : 3;
+    }
     if (g.front && !aloft_ && g.war && g.war->hour > g.war->start && !briefed_) briefed_ = briefing_ = true, brief_ = -1;       // the first time one comes down to it
     if (notes_.empty() && heard_ < g.before()->events.size()) watch(g);            // it had begun before we were here
     if (extent(g) != extent_ || tableSize_ != g.now()->companies.size()) moved(v, g);
@@ -762,6 +769,7 @@ bool Ui::event(const SDL_Event& e, app::View& v, app::Game& g) {
 }
 
 bool Ui::tapped(app::Game& g) {
+    if (!aloft_ && g.now()) return false;                         // down at a battle they tilt the picture and nothing else
     if (!g.front || !g.war || !begun_ || g.typing || (modal() && !works_.open) || (mod_ & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT))) return false;
     if (tapped_ != SDLK_R && tapped_ != SDLK_F) return false;
     worksOpen(g, tapped_ == SDLK_R ? Recruitment : Supplies);
@@ -808,6 +816,7 @@ bool Ui::up(float x, float y, int button, int clicks, app::View& v, app::Game& g
         if (moved_) return true;
         if (tool_ != Tool::None) { tool_ = Tool::None; return true; }
         if (bridgeOrder(g, x, y)) return true;
+        if (able(g).empty()) { refusal_ = g.selected.empty() ? "Choose somebody first: a click on a company, or a box round several" : "They can take no order now", refusedAt_ = -1; return true; }
         Spot at;
         auto under = unitsAt(v, g, x, y);
         int on = under.empty() ? -1 : under[0];

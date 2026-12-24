@@ -159,6 +159,7 @@ int main() {
         const int tanks = b.add("light tank company", "tanks", 0, 2000, 3400, 500, 0);
         const auto t = ui::attackOn(b, {tanks}, gun);
         check(t.bites && t.blows.size() == 1 && t.blows[0].metres >= 190 && t.blows[0].metres <= 440, "tanks stop before a gun that goes through their plate");
+        b.companies[size_t(tanks)].seen = 700;
         const auto back = ui::attackOn(b, {0}, tanks);
         check(back.hard && back.blows.size() == 1 && back.blows[0].how != ui::Blow::Storm, "riflemen do not run at tanks");
         double x = 2000, y = 2000;

@@ -70,6 +70,7 @@ inline Assault attackOn(const sim::Battle& b, const std::vector<int>& who, int e
             if (b.ground.coverAt(x, y) != Open) k -= armoured(c) ? 40 : 180;
             if (flank) k += 260 * std::max(0.0f, (float(x - ex) * float(e.faceX) + float(y - ey) * float(e.faceY)) / 1000 / std::max(1.0f, d));
             for (auto [tx, ty] : taken) if (std::hypot(float(tx - x), float(ty - y)) < 130) k += 500;
+            if (k >= best) return k;                            // no better already: the neighbours need no look
             for (size_t j = 0; j < b.companies.size(); ++j) if (const Company& o = b.companies[j]; int(j) != enemy && o.side == e.side && !o.gone() && o.seen >= 300 && std::hypot(float(o.x / 10 - x), float(o.y / 10 - y)) < 700 && b.ground.view(o.x / 10, o.y / 10, x, y) > 0.2f) k += 250;
             return k;
         };

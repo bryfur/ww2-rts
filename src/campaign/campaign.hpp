@@ -1297,7 +1297,7 @@ public:
     uint8_t areaOf(int landRow) const { for (size_t a = 1; a < affairs.land.size(); ++a) if (affairs.land[a] == landRow) return uint8_t(a); return 0; }
     // Help without war: help.cpp.
     struct Lane { int days = 0, safe = 0; bool sea = false; };       // days 0: there is no way; safe: thousandths that come through
-    Lane laneTo(uint8_t from, uint8_t to, bool ship = false) const;           // ship: by sea, whether or not there is a way over land
+    Lane laneTo(uint8_t from, uint8_t to) const;
     std::vector<states::Cause> wouldGive(uint8_t from, uint8_t to, Help::Goods what, Help::Price price) const;       // tenths of points: from 0 on it gives
     bool mayHelp(uint8_t from, uint8_t to, Help::Goods what, std::string* why = nullptr) const;
     bool help(uint8_t from, uint8_t to, Help::Goods what, Help::Price price);            // it is agreed: asks nobody

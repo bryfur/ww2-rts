@@ -94,3 +94,15 @@ The seventh country, since 24 December 2026, in both starts. It has no economy f
 - **The record** keeps apart what the state did itself (Bereza Kartuska, the peasants shot in 1937, the churches of 1938, the Teschen land, the benches for Jews, the marches of September), what crowds and parties did, and what Germany, the Soviet Union and others did to its people. Every line has a source; months without one are named at its head. No letter touches any of it.
 
 Not there: decisions about the army under Soviet rule (Anders), the resistance at home, and questions by quarter (`questions.tsv`): the letters do that work.
+
+## 8. The road to a further country
+
+How Poland was made, for whoever makes the next one (Romania, then Turkey, then Sweden). It takes no code.
+
+1. **Files** in `data/countries/<ID>/`: `words.tsv`, `opening.tsv`, `sources.tsv`, `letters.txt`, `paths.txt`, `papers.tsv`, `aims.tsv`, `record.tsv`. No `economy` folder: the books are made by the rule (`lands_*.tsv`).
+2. **Rows** in `choose.tsv` and `front.tsv` (this makes it one of the main countries, and takes it out of "Another country"; lengths are in the head of front.tsv), `steps.tsv`, `record_needs.tsv`.
+3. **Letters:** `every !war:XX, !beaten:XX` with `post 30-42`, `every war:XX` with `post 3-6`, `every exile:XX` with `post 24-40`. `again 10` to `14` on what can come twice. Some thirty for the years of peace, else `test_letters` finds more than 95 days without a paper.
+4. **Effects** that do something with books made by the rule are those Poland uses: `dial floor.*`, `invest.floor`, `steel.civil`, `mix.<design>` of `lands_arms.tsv`, `goods`, `gold`, `alarm`, `favour`, `will`, `drill`, `staff`, `raise`, `dig`, `troops`, `landmark`.
+5. **Record:** a source for every line, nothing from memory. What the state did, what parties and crowds did, and what others did to its people have a `by` each. What the country does only because of a war gets rows in `record_needs.tsv`. Lines on other states follow `data/nation/facts.tsv` and the record of that state.
+6. **Checks,** seconds each: `out/test_letters XX`, `out/test_letters saves`, `out/test_paths data/states XX 4`, `out/test_aims`, `out/test_lands`, `out/test_powers opens`. Scripts to copy: `tools/dev/pl-test.txt`, `pl36-test.txt`; for a lost war `plsave-test.txt`, then `out/test_lands lose`, then `pllost-test.txt`.
+

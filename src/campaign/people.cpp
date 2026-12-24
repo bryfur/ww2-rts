@@ -61,7 +61,8 @@ void Campaign::setPersons(bool on) {
         q.commander = roll->men[size_t(m)].name;
     }
     seat(), newcomers(), seat();
-    for (size_t h = 0; h < hqs.size(); ++h) chairs[h].seen = seats_[h], chairs[h].seenAt = seats_[h] >= 0 ? hour : -1;         // what the yearbook of the last peace had
+    // What stands in the newspapers of the last peace: who commands an army. Who has a corps, one hears later.
+    for (size_t h = 0; h < hqs.size(); ++h) if (friends(player, hqs[h].nation) || hqs[h].level > 1) chairs[h].seen = seats_[h], chairs[h].seenAt = seats_[h] >= 0 ? hour : -1;
 }
 
 // Divisions and staffs that have come since: the man history gave them, if he is free and nobody has led there yet.
@@ -223,11 +224,13 @@ void Campaign::careers() {
     }
     if (hour % 24 == 12) {                                      // a staff that the enemy has reached, and nobody of its own stands there
         for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; seats_[h] >= 0 && q.level < 3 && q.cell >= 0 && war(q.nation)) {
-            bool foe = false, own = false, near = false;
+            bool foe = false, own = false;
             for (int i : at(q.cell)) foe |= enemies(q.nation, units[size_t(i)].nation), own |= friends(q.nation, units[size_t(i)].nation);
             if (!foe || own) continue;
-            for (int i : under_[h]) near |= ground->apart(units[size_t(i)].cell, q.cell) <= 3;
-            if (near && unit(int(h), 82) < 0.5f) lose(int(h), false);          // half of them get away in time
+            // Only where its own troops near by are beaten: behind an army that advances somebody of theirs is always left standing.
+            int near = 0, beaten = 0;
+            for (int i : under_[h]) if (const Unit& u = units[size_t(i)]; u.inField() && ground->apart(u.cell, q.cell) <= 4) ++near, beaten += u.cut >= 12 || u.cohesion < 450 || u.state == State::Withdrawing || u.state == State::Routed;
+            if (near && beaten * 2 >= near && unit(int(h), 82) < 0.5f) lose(int(h), false);          // half of them get away in time
         }
         seat();
     }
@@ -258,16 +261,16 @@ void Campaign::lose(int h, bool interned) {
     say(Event::Person, q.nation, q.cell, q.level > 1 ? 2 : 1, who + ", commander of " + army + (interned ? ", is interned" : to == Officer::Fallen ? ", has been killed at his headquarters" : to == Officer::Taken ? ", has been taken prisoner" : ", has escaped from his headquarters as it was overrun")).hq = h;
 }
 
-// The player hears who commands on the other side when one of that army's divisions has been identified since; in peace the attachés write it within ten days.
+// The player hears who commands elsewhere when one of that army's divisions has been identified since; in peace the attachés write it, within ten days from an open country and a month from a closed one.
 void Campaign::hearsOfThem() {
     if (!player) return;
     for (size_t h = 0; h < hqs.size(); ++h) if (Chair& k = chairs[h]; !friends(player, hqs[h].nation) && k.seen != seats_[h]) {
-        bool heard = !war(hqs[h].nation) && (hour / 24 + int(h)) % 10 == 0;
+        bool heard = !war(hqs[h].nation) && (hour / 24 + int(h)) % std::max(5, services ? bureau(hqs[h].nation).guard / 10 : 10) == 0;
         if (!heard && !known[player].empty()) for (int i : under_[h]) if (const Report& r = known[player][size_t(i)]; (r.flags & Report::Named) && r.fresh() && hour - r.hour < 48) { heard = true; break; }
         if (!heard) continue;
         const bool first = k.seen < 0 && k.seenAt < 0;
         k.seen = seats_[h], k.seenAt = hour;
-        if (!first && k.seen >= 0 && hqs[h].level > 1 && enemies(player, hqs[h].nation)) say(Event::Person, hqs[h].nation, hqs[h].cell, 1, titled(k.seen) + " now commands " + the(brief(hqs[h].name))).hq = int(h);
+        if (!first && k.seen >= 0 && war(player) && hqs[h].level > 1 && enemies(player, hqs[h].nation)) say(Event::Person, hqs[h].nation, hqs[h].cell, 1, titled(k.seen) + " now commands " + the(brief(hqs[h].name))).hq = int(h);
     }
 }
 
@@ -436,7 +439,7 @@ void Campaign::postings(uint8_t n) {
         if (leader(int(h)) < 0 && chairs[h].had && chairs[h].empty >= 0 && hour >= chairs[h].empty + 24) { if (const auto l = candidates(int(h), 1); !l.empty()) appoint(int(h), l[0]); continue; }
         if (leader(int(h)) >= 0 && hour < officers[size_t(leader(int(h)))].since + 21 * 24 && officers[size_t(leader(int(h)))].since > start) lately = true;
         double v = 0;
-        if (war(n) && q.level > 1 && failing(int(h), &v) && v > most) most = v, worst = int(h);
+        if (war(n) && q.level > 1 && under_[h].size() >= 4 && failing(int(h), &v) && v > most) most = v, worst = int(h);
     }
     if (worst < 0 || lately) return;                            // one at a time: a new man is given three weeks
     const auto l = candidates(worst, 1);

@@ -20,7 +20,7 @@ All of Europe, 25°W–60°E and 34°N–72°N, on one flat equal-area projectio
 | `europe.land` | By 2 km square: building style, how fields lie, hedges or walls, share of conifers | `land.py` | Credits only |
 | `europe.areas` | Which kilometre belongs to which area, for land that changed hands, and the borders between areas | `areas.py` | Credits only |
 | `names-1936.tsv` | Names of 1,576 places as Czechoslovakia and Lithuania wrote them | `vectors.py --areas` | Credits only |
-| `europe.same` | Only in a set whose heights or water have been put right (map47): it counts as the map before it for whoever fights on it, whose `europe.squares` and `europe.sea` lie beside it | `out/squares --data NEW --as OLD --blocks work/made47.json`, which first looks whether anything else differs | |
+| `europe.same` | Only in a set whose heights or water have been put right (map47; map47a is map47 with the files of Asia beside it, all by hard link): it counts as the map before it for whoever fights on it, whose `europe.squares` and `europe.sea` lie beside it | `out/squares --data NEW --as OLD --blocks work/made47.json`, which first looks whether anything else differs | |
 | `europe.squares` | What the campaign finds in the tiles, worked out beforehand; the game does without it, slower | `out/squares` | As `europe.net` |
 | `europe.depth` | How deep the sea is, by square kilometre | `depth.py` | Public domain |
 | `forts.tsv` | Fortified lines and works, with the calibre they stand (a copy of `data/map/forts.tsv`) | by hand | Ours |

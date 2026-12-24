@@ -1,0 +1,49 @@
+province	crop	season	share	sown	transplanted	harvest_from	harvest_to	source	confidence	note
+# When rice and wheat are sown and cut, month-day. share: of the province's rice or wheat in a year, per cent. Winter wheat is cut in the year after it is sown.
+# The days of the six southern and central provinces are those of the farmers' twenty-four terms, as a paper of Hankow gave them in 1951: "clear and bright" is 5 April, "grain in ear" 6 June and so on; the end of a harvest is ours where the paper has one term only. No program reads this yet.
+Honan	rice	one crop	100	04-20		08-23	09-23	cia51	high	
+Hupeh	rice	one crop	100	04-05	05-06	08-08	08-23	cia51	high	
+Hunan	rice	early	10	04-05	05-06	07-23	08-08	cia51; ours (share)	medium	Only small fields of it
+Hunan	rice	middle	80	04-05	05-21	08-23	09-08	cia51; ours (share)	medium	
+Hunan	rice	late	10	04-20	07-23	09-23	10-08	cia51; ours (share)	medium	
+Kiangsi	rice	early	40	04-05	05-06	07-23	08-08	cia51; ours (share)	medium	
+Kiangsi	rice	middle	40	04-20	05-21	08-23	09-08	cia51; ours (share)	medium	
+Kiangsi	rice	late	20	04-20	07-23	10-08	10-23	cia51; ours (share)	medium	
+Kwangtung	rice	early	50	03-21	05-06	07-07	07-23	cia51; ours (share)	medium	By Canton two to three weeks earlier in the field
+Kwangtung	rice	late	50	07-07	07-23	10-08	11-22	cia51; ours (share)	medium	By Canton from the end of November to December
+Kwangsi	rice	early	35	03-21	04-05	07-07	07-23	cia51; ours (share)	medium	
+Kwangsi	rice	middle	35	04-05	05-06	07-23	08-08	cia51; ours (share)	medium	
+Kwangsi	rice	late	30	05-06	07-23	10-23	11-07	cia51; ours (share)	medium	
+Szechwan	rice	one crop	100	03-21	05-06	08-15	09-20	ours; memory	low	
+Kweichow	rice	one crop	100	04-05	06-01	09-10	10-10	ours; memory	low	
+Yunnan	rice	one crop	100	03-21	05-25	09-10	10-20	ours; memory	low	
+Kiangsu	rice	one crop	100	04-20	06-20	10-01	11-05	ours; memory	low	
+Anhwei	rice	one crop	100	04-20	06-10	09-10	10-15	ours; memory	low	
+Chekiang	rice	early and late together	100	04-20	06-05	08-25	10-31	ours; memory	low	
+Fukien	rice	early and late together	100	03-21	05-06	07-15	11-10	ours; memory	low	
+Shensi	rice	one crop	100	04-20	06-10	09-10	10-05	ours; memory	low	
+Hopei	rice	one crop	100	04-20	06-10	09-25	10-15	ours; memory	low	
+Manchuria	rice	one crop	100	05-05		09-20	10-10	ours; memory	low	
+Honan	wheat	winter	100	09-23		05-21	06-06	cia51	high	
+Hunan	wheat	winter	100	09-23		05-21	06-01	cia51	high	Sown until the end of October
+Hupeh	wheat	winter	100	10-08		05-21	06-01	cia51	high	
+Kiangsi	wheat	winter	100	10-23		05-21	06-06	cia51	high	
+Kwangtung	wheat	winter	100	11-22		04-05	04-20	cia51	high	
+Kwangsi	wheat	winter	100	11-07		04-05	04-20	cia51	high	
+Shantung	wheat	winter	100	09-23		06-08	06-20	ours; memory	low	
+Hopei	wheat	winter	100	09-18		06-12	06-25	ours; memory	low	
+Shansi	wheat	winter	100	09-15		06-12	07-05	ours; memory	low	
+Shensi	wheat	winter	100	09-20		06-01	06-18	ours; memory	low	
+Kiangsu	wheat	winter	100	10-15		05-28	06-12	ours; memory	low	
+Anhwei	wheat	winter	100	10-12		05-26	06-10	ours; memory	low	
+Chekiang	wheat	winter	100	11-01		05-18	06-01	ours; memory	low	
+Szechwan	wheat	winter	100	11-01		04-25	05-15	ours; memory	low	
+Kweichow	wheat	winter	100	10-25		05-01	05-25	ours; memory	low	
+Yunnan	wheat	winter	100	10-20		04-05	05-10	ours; memory	low	
+Fukien	wheat	winter	100	11-15		04-20	05-10	ours; memory	low	
+Kansu	wheat	spring	100	03-20		07-15	08-15	ours; memory	low	
+Ningsia	wheat	spring	100	03-20		07-10	07-25	ours; memory	low	
+Tsinghai	wheat	spring	100	04-05		08-10	09-05	ours; memory	low	
+Suiyuan	wheat	spring	100	04-10		07-25	08-20	ours; memory	low	
+Chahar	wheat	spring	100	04-15		08-01	08-25	ours; memory	low	
+Manchuria	wheat	spring	100	04-15		07-20	08-15	ours; memory	low	

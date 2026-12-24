@@ -159,8 +159,6 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         return !names.empty();
     };
     auto place = [&](double lon, double lat) { double x, y; map::project(lon, lat, x, y); return g->cellAt(x, y); };
-    // Of a further chart nobody's number is known yet, and those the picture gave are not ours: settle(), below.
-    if (!g->earth16.empty()) for (size_t q = size_t(g->sheets[1].row) * size_t(g->w); q < g->size(); ++q) g->home[q] = 0;
 
     // Before the war much land was another's: Austria, Bohemia, Memel. The map is that of September 1939.
     if (at.day < calendar::dayOf(1939, 9, 1)) if (const auto by = world.ownersOn(at.day); !by.empty() && !g->area.empty())
@@ -855,7 +853,6 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     c.reports = !std::getenv("WW2_NO_REPORTS");
     if (const char* w = std::getenv("WW2_AFIELD")) c.farAhead(std::atoi(w)), c.events.clear();
     if (const char* on = std::getenv("WW2_RISING")) if (int d = 0; calendar::read(std::string(on).substr(0, 10).c_str(), d)) c.riseOn = d, c.riseId = std::string(on).size() > 11 ? on + 11 : "";       // tests and pictures: 1936-04-20, or 1939-10-20:coup for another row of data/split/splits.tsv than the first
-    if (!g->earth16.empty() && world.globe) if (const int none = settle(*world.globe, at.day, *g, c)) notes.push_back("the other chart: " + std::to_string(none) + " squares of land are nobody's");
     c.begin(), c.eras();
     if (c.lab) c.study();                                       // the first morning: who is whose friend
     return true;

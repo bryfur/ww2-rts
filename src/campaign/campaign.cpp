@@ -26,7 +26,6 @@ void Campaign::begin() {
     known.resize(kNations);
     const size_t n = ground->size();
     owner = ground->home;
-    for (auto [c, n_] : ground->held) owner[size_t(c)] = n_;
     track.assign(n, 100), trains.assign(n, 0), flow.assign(n, 0), haul.assign(n, 0);
     known.assign(kNations, {});
     hour = start;
@@ -46,6 +45,26 @@ void Campaign::begin() {
     if (reports) for (int by = 1; by < here(); ++by) if (pictures(uint8_t(by))) for (int n = 1; n < here(); ++n) if (n != by && !nations[size_t(n)].name.empty() && !friends(uint8_t(by), uint8_t(n))) peacetime(uint8_t(by), uint8_t(n));
     if (reports) rims(), reckon();
     sail(true);
+}
+
+void Campaign::fitTo(const std::shared_ptr<const Ground>& on) {
+    const size_t was = ground->size(), n = on->size(), towns = ground->cities.size();
+    ground = on;
+    for (auto [v, none] : {std::pair{&owner, uint8_t(0)}, {&law, uint8_t(0)}, {&track, uint8_t(100)}}) v->resize(n, none);
+    trains.resize(n), flow.resize(n), haul.resize(n);
+    if (parted.size() == was) parted.resize(n);
+    for (size_t c = was; c < n; ++c) owner[c] = law[c] = ground->home[c];
+    if (n > was) for (auto [c, him] : ground->held) owner[size_t(c)] = him;
+    stock.resize(ground->cities.size());
+    for (size_t i = towns; i < stock.size(); ++i) stock[i] = int16_t(std::min(2400, ground->cities[i].people * 24 / 60));       // as readStart() has it for a town of which nobody has said more
+    zonesHigh_ = ground->h / kZone + 1, zones_.resize(size_t(zonesWide_ * zonesHigh_));
+    edge_.clear(), roads_.clear(), forts_.clear(), skies_.reset(), ++version;                       // what is worked out by the square is worked out anew
+}
+
+void Campaign::wake() {
+    if (!atlas || awake()) return;
+    fitTo(atlas), raiseWorks(), weather(), rebuild();
+    if (reports) rims();
 }
 
 const std::string& adjectiveOf(const std::string& country) {

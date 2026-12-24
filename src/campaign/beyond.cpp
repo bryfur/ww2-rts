@@ -195,4 +195,10 @@ int settle(const map::Globe& globe, int day, Ground& g, const Campaign& c) {
     return none;
 }
 
+int lay(Campaign& c, const Ground& other, const map::Globe& globe, int day, int* lost) {
+    auto g = beside(*c.ground, other, lost);
+    const int none = settle(globe, day, *g, c);
+    c.europe = c.ground, c.atlas = std::move(g);
+    return none;
+}
 }  // namespace campaign

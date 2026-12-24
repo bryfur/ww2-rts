@@ -928,6 +928,11 @@ public:
     float road(const Unit& u) const;                            // what arrives at a division in six hours
     int shellsIn(const Unit& u, int ammo, int hours) const;     // thousandths of its shells that its columns would bring in so many hours if it had `ammo` left
     std::shared_ptr<const Ground> ground;
+    // A further chart sleeps until troops are to stand on it, and while it sleeps the war does not know its squares: `ground` is Europe's alone, and no list is longer and no hour slower for it. Awake, `ground` is
+    // `atlas`, the squares of both in one rectangle (Ground::sheets); it does not go back to sleep. Whose the land there is as long as it sleeps: farHolds, afield.cpp.
+    std::shared_ptr<const Ground> atlas, europe;                // null: there is no further chart. Neither changes
+    bool awake() const { return atlas && ground == atlas; }
+    void wake();                                                // between two hours
     std::vector<Type> types;                                    // never changes either
     std::vector<Passage> passages;                              // nor these two: what is still to come
     std::vector<Change> changes;                                // what became of formations, in order of date
@@ -1839,6 +1844,7 @@ private:
     void holds(Hq& q);
     bool stirred_ = false;                                      // anybody displaced or out: worked out by rebuild()
     // campaign.cpp
+    void fitTo(const std::shared_ptr<const Ground>& on);        // every list by the square, the town and the zone as long as that ground has them; between two hours, and rebuild() after it
     void rebuild();
     void history();
     void govern();                                              // states.cpp: once a day at six
@@ -2168,6 +2174,8 @@ bool writeRoads(const std::string& path, const Ground& g, const std::vector<uint
 // The squares of another chart laid behind Europe's. If it is wider, the columns with the least land at its rims are left out; `lost`: squares of land in them.
 // Whose the land of a further chart is: by the globe's table, on that day, once the countries have their numbers. How many squares belong to nobody who has one.
 int settle(const map::Globe& globe, int day, Ground& g, const Campaign& c);
+// Asia's squares for a war that has begun (readStart()), to lie ready until somebody needs them: Campaign::wake(). `lost` as in beside(). How many squares of its land are nobody's.
+int lay(Campaign& c, const Ground& other, const map::Globe& globe, int day, int* lost = nullptr);
 std::shared_ptr<Ground> beside(const Ground& europe, const Ground& other, int* lost = nullptr);
 std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh = false, bool north = false);       // afresh: not from europe.squares; north: without the land south of 34 N, as it was before south.map: for saves of that time
 bool writeSquares(const map::World& world, const Ground& g);     // that file, beside the map

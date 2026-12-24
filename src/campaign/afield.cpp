@@ -239,10 +239,20 @@ void Campaign::farWar() {
     for (auto& w : farLand->ways) for (auto& o : farLand->ways) if (meets(w.nation, o.nation)) { all.push_back(w.nation); break; }
     std::erase_if(farPushes, [&](auto& p) { return std::find(all.begin(), all.end(), p.by) == all.end() || !foe(p.by, farHolds[size_t(p.piece)]) || (p.over() && day - p.since > kAgain); });
     if (std::none_of(all.begin(), all.end(), [](uint8_t n) { return n >= kFar; })) return;
+    // Land that lies on the squares of a chart that is awake is fought for there. Only what comes over the sea is still reckoned here.
+    std::vector<uint8_t> drawn(P.size());
+    if (awake()) for (int16_t k : ground->pieces) if (k >= 0) drawn[size_t(k)] = 1;
+    auto marched = [&](uint8_t n, size_t k) { return drawn[k] && std::any_of(P[k].beside.begin(), P[k].beside.end(), [&](int16_t o) { const uint8_t h = farHolds[size_t(o)]; return h && (h == n || friends(n, h)); }); };
+    std::erase_if(farPushes, [&](auto& p) { return marched(p.by, size_t(p.piece)); });
     auto name = [&](uint8_t n) { const int p = cabinets.power[n]; return p >= 0 ? s.The(p) : nations[n].name; };
     auto his = [&](uint8_t n, uint8_t h) { return h == n || (h && friends(n, h)) || (h && with(h) && with(n) && (with(h) == with(n) || friends(with(n), with(h)))); };
     // The armies: made when the war comes to them, and growing while it lasts, fast at first and ever slower.
     for (uint8_t n : all) if (!farHost(n)) { FarHost h; h.nation = n, h.men = h.band = wayOf(n)->men, h.calls = since() < 14 * 24 ? 0 : wayOf(n)->called; farHosts.push_back(h); }
+    if (awake()) for (FarHost& h : farHosts) {                  // whoever stands on the squares is counted there
+        int64_t men = 0;
+        for (auto& u : units) if (u.nation == h.nation && !u.gone_() && ground->sheet(u.cell)) men += u.men;
+        if (men) h.men = int32_t(std::min<int64_t>(men, 1 << 30)), h.calls = 0;
+    }
     struct Force { int64_t whole = 0, free = 0, tons = 0, men = 0, holds = 0; const Afield::Way* way = nullptr; int strikes = 100; bool halts = false; };
     std::map<uint8_t, Force> force;
     for (FarHost& h : farHosts) if (const Afield::Way* w = std::find(all.begin(), all.end(), h.nation) != all.end() ? wayOf(h.nation) : nullptr) {
@@ -348,7 +358,7 @@ void Campaign::farWar() {
         // Where to: beside what he or a friend holds, or a coast, if he has the sea.
         int best = -1, top = 0;
         std::vector<uint8_t> goal(P.size());
-        for (uint8_t h : all) if (meets(n, h)) for (int k : farWithin(n, h)) goal[size_t(k)] = 1;
+        for (uint8_t h : all) if (meets(n, h)) for (int k : farWithin(n, h)) if (!marched(n, size_t(k))) goal[size_t(k)] = 1;
         for (size_t k = 0; k < P.size(); ++k) if (const uint8_t h = farHolds[k]; goal[k] && h && meets(n, h) && std::none_of(farPushes.begin(), farPushes.end(), [&](auto& p) { return size_t(p.piece) == k && (p.by == n || !p.over()); })) {
             const bool beside = byLand(n, k), sea_ = abroad_(n, k);
             if (sea_ ? sails >= fleets : mine >= most) continue;
@@ -394,6 +404,7 @@ void Campaign::farWar() {
         const uint8_t by = at->by, from = farHolds[k];
         const bool back = his(by, P[k].owner);
         farHolds[k] = back ? P[k].owner : by;
+        if (drawn[k]) spread(int(k), from);
         for (FarHost& q : farHosts) if (q.nation == by) q.took = day;
         say(Event::Note, by, -1, at->town ? 0 : 1, name(by) + (back ? " takes back " : at->town ? " holds all of " : " takes ") + (at->town || P[k].town.empty() ? P[k].name : P[k].town)).other = from;
     }

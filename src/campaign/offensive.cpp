@@ -83,7 +83,7 @@ std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, Nations with, uint
     std::vector<Place> line;
     std::vector<uint8_t> fronts(g.size());                      // near any front of the two sides
     std::vector<int32_t> edge;
-    for (int c : g.landCells) {
+    for (int c : seams().cells) {
         const uint8_t o = owner[size_t(c)];
         if (!enemies(n, o) || nations[o].fallen || beyond(n, c)) continue;
         int from = -1;
@@ -231,7 +231,8 @@ Campaign::Push Campaign::offensive(uint8_t n, uint8_t only, Nations with, int as
     const auto& st = cabinets.states;
     const int me = cabinets.power[n];
     std::vector<int> whole(kNations), taken(kNations);
-    for (int c : ground->landCells) if (const uint8_t o = law[size_t(c)]; friends(n, o)) ++whole[o], taken[o] += enemies(n, owner[size_t(c)]);
+    const Seams& m = seams();
+    for (int o = 1; o < here(); ++o) if (friends(n, uint8_t(o))) for (int h = 0; h < kHolders; ++h) if (const int32_t k = m.count[size_t(o) * kHolders + size_t(h)]) whole[size_t(o)] += k, taken[size_t(o)] += enemies(n, uint8_t(h)) ? k : 0;
     const Prospect round = prospect(n);
     for (auto& s : stretches(n, with, only)) {
         const int foe = cabinets.power[s.foe];

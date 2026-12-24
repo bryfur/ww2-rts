@@ -221,6 +221,7 @@ void Skies::fill(int strip) const {
     for (int c = first; c < end; ++c, ++x) {
         if (x == g.w) x = 0, ++y;
         if (!g.land[size_t(c)]) continue;
+        if (g.sheet(c)) { soil[size_t(c)] = {}; continue; }       // no weather of ours yet beyond Europe's chart: firm ground all year (docs/asia.md, row F)
         if (great.empty()) { soil[size_t(c)] = lay(g, *season, c, usually(*season, among(g, c), day)); continue; }
         const int tx = place(ox + x), i = tx / (2 * kWide), u = tx % (2 * kWide);
         if (y != row) { const int ty = place(oy + y); j = ty / (2 * kWide), v = ty % (2 * kWide), row = y, column = -1; }
@@ -274,7 +275,7 @@ void Campaign::weather() {
     monthsSet_ = true;
 }
 
-int Campaign::lit(int cell) const { return skies_ ? skies_->light[size_t(nearest(among(*ground, cell)))] : 60; }
+int Campaign::lit(int cell) const { return ground->sheet(cell) ? 52 : skies_ ? skies_->light[size_t(nearest(among(*ground, cell)))] : 60; }
 bool Campaign::dark(int cell) const {
     if (!skies_) return night();
     double lon, lat;
@@ -359,7 +360,7 @@ float Campaign::digs(int cell) const {
 }
 
 // ---- What will be ----------------------------------------------------------------------------------------------------------
-Soil Campaign::usual(int cell, int day) const { return season && season->ready() ? lay(*ground, *season, cell, usually(*season, among(*ground, cell), day)) : Soil{}; }
+Soil Campaign::usual(int cell, int day) const { return season && season->ready() && !ground->sheet(cell) ? lay(*ground, *season, cell, usually(*season, among(*ground, cell), day)) : Soil{}; }
 // A wrong forecast is the right weather a day or two early or late, which is how they mostly went wrong.
 int Campaign::slips(int nearest_, int days) const {
     if (days <= 0) return 0;

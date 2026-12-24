@@ -1,0 +1,148 @@
+// The armies of a further chart. The tables of data/world say how they stood on some days; they lie ready beside its squares (Campaign::atlas) and take the field in the hour in which that chart wakes: whoever is
+// at war there by the account (afield.cpp) then has divisions, staffs and a front, and from there on the account follows the squares for all land that lies on them. docs/asia.md, row G.
+#include "campaign.hpp"
+#include "calendar.hpp"
+#include "map/world.hpp"
+#include "states/table.hpp"
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <map>
+#include <set>
+
+namespace campaign {
+using states::Table;
+
+void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>& notes) {
+    if (!c.atlas || c.atlas->sheets.size() < 2 || !c.afar) return;
+    const Ground& g = *c.atlas;
+    auto out = std::make_shared<Arrays>();
+    std::string why;
+    Table t, u;
+    if (t.read(folder + "/tempers.tsv", why)) for (size_t i = 0; i < t.rows.size(); ++i) for (auto& b : *c.afar) if (b.id == t.at(i, "power") && b.nation)
+        out->tempers.push_back({b.nation, int8_t(t.number(i, "skill")), int8_t(t.number(i, "plan_hours")), int16_t(t.number(i, "boldness")), int16_t(t.number(i, "replace")), int16_t(t.number(i, "experience"))});
+    std::map<std::string, uint8_t> nation;
+    for (size_t n = c.nations.size(); n-- > 1;) if (!c.nations[n].name.empty()) nation[c.nations[n].name] = uint8_t(n);
+    std::map<std::string, int> type;
+    for (size_t k = c.types.size(); k-- > 0;) type[c.types[k].id] = int(k);
+    if (!t.read(folder + "/armies.tsv", why)) { notes.push_back("Asia's armies: " + why); return; }
+    for (size_t i = 0; i < t.rows.size(); ++i) {
+        Arrays::Day d;
+        if (!calendar::read(t.at(i, "day").c_str(), d.day) || !u.read(folder + "/" + t.at(i, "units"), why)) { notes.push_back("Asia's armies: " + why); continue; }
+        std::map<std::string, size_t> row;
+        for (size_t k = 0; k < u.rows.size(); ++k) row[u.at(k, "id")] = k;
+        // A row without a place stands where the staff above it stands.
+        auto place = [&](size_t k) {
+            for (int up = 0; up < 8; ++up) {
+                if (!u.at(k, "lon").empty() && !u.at(k, "lat").empty()) { double x, y; map::project(1, std::atof(u.at(k, "lon").c_str()), std::atof(u.at(k, "lat").c_str()), x, y); return g.cellAt(x, y); }
+                const auto p = row.find(u.at(k, "parent"));
+                if (p == row.end()) return -1;
+                k = p->second;
+            }
+            return -1;
+        };
+        auto who = [&](size_t k) { const auto n = nation.find(u.at(k, "nation")); return n == nation.end() || n->second < kFar ? uint8_t(0) : n->second; };       // of Europe's powers nobody yet: their staffs at home would count them in
+        std::map<std::string, int> staff;
+        for (size_t k = 0; k < u.rows.size(); ++k) if (const std::string& l = u.at(k, "level"); l == "corps" || l == "army" || l == "army_group" || l == "front") if (const uint8_t n = who(k)) if (const int q = place(k); q >= 0) {
+            Hq h;
+            h.id = u.at(k, "id"), h.name = u.at(k, "name"), h.commander = u.at(k, "commander"), h.nation = n, h.level = l == "corps" ? 1 : l == "army" ? 2 : 3, h.cell = q;
+            staff[h.id] = int(d.hqs.size()), d.hqs.push_back(h);
+        }
+        auto above = [&](size_t k) {                            // the nearest staff over it, of its own country
+            const uint8_t n = who(k);
+            for (int up = 0; up < 8; ++up) {
+                const auto p = row.find(u.at(k, "parent"));
+                if (p == row.end()) return -1;
+                k = p->second;
+                if (const auto s = staff.find(u.at(k, "id")); s != staff.end() && d.hqs[size_t(s->second)].nation == n) return s->second;
+            }
+            return -1;
+        };
+        for (auto& [id, s] : staff) d.hqs[size_t(s)].parent = int16_t(above(row[id]));
+        int lost = 0;
+        for (size_t k = 0; k < u.rows.size(); ++k) if (const std::string& l = u.at(k, "level"); l == "division" || l == "brigade" || l == "regiment") if (const uint8_t n = who(k)) {
+            if (const auto p = row.find(u.at(k, "parent")); p != row.end() && u.at(p->second, "level") == "division") continue;      // counted in its division
+            const int q = place(k);
+            if (q < 0 || !g.sheet(q)) continue;                 // it stands on neither chart, or on Europe's, which has it already
+            const auto y = type.find(u.at(k, "type"));
+            if (y == type.end()) { ++lost; continue; }
+            const Type& of = c.types[size_t(y->second)];
+            const double part = u.at(k, "strength_pct").empty() ? 1 : std::atof(u.at(k, "strength_pct").c_str()) / 100;
+            Unit v;
+            v.id = u.at(k, "id"), v.name = u.at(k, "name"), v.nation = n, v.hq = int16_t(above(k)), v.type = int16_t(y->second), v.cell = q;
+            v.start = v.men = int32_t(std::lround(of.men * part)), v.tanks = int16_t(of.tanks * part), v.guns = int16_t(of.guns * part);
+            for (auto& m : out->tempers) if (m.nation == n) v.experience = m.experience;
+            if (int day = 0; calendar::read(u.at(k, "available").c_str(), day)) v.ready = day * 24;
+            if (v.men > 0) d.units.push_back(std::move(v));
+        }
+        if (lost) notes.push_back("Asia's armies, " + t.at(i, "units") + ": " + std::to_string(lost) + " divisions are of a kind no table has");
+        out->days.push_back(std::move(d));
+    }
+    std::stable_sort(out->days.begin(), out->days.end(), [](auto& a, auto& b) { return a.day < b.day; });
+    c.arrays = std::move(out);
+}
+
+// Whose the land is by the account, on the squares: at the hour of waking; and of one piece that has been taken over the sea, what nobody stands on.
+void Campaign::spread(int piece, uint8_t from) {
+    const Ground& g = *ground;
+    if (!farLand || farHolds.size() != farLand->pieces.size()) return;
+    for (size_t c = size_t(g.sheets[1].row) * size_t(g.w); c < g.size(); ++c) if (const int k = g.pieceOf(int(c)); k >= 0 && g.land[c] && (piece < 0 || (k == piece && friends(from, owner[c]) && at(int(c)).empty()))) {
+        const uint8_t now = farHolds[size_t(k)];
+        if (piece < 0 && now == farLand->pieces[size_t(k)].first) continue;
+        owner[c] = now;
+        if (!enemies(now, law[c]) && now != law[c] && !friends(now, law[c])) law[c] = now;          // given away without a war
+    }
+}
+
+// And back: a piece is his who holds more than three fifths of its squares, or of the squares of it that anybody holds. Once a day.
+void Campaign::gather() {
+    if (!awake() || !farLand || farHolds.size() != farLand->pieces.size()) return;
+    const Ground& g = *ground;
+    std::vector<std::array<std::pair<uint8_t, int>, 6>> held(farHolds.size());
+    std::vector<int> all(farHolds.size());
+    for (size_t c = size_t(g.sheets[1].row) * size_t(g.w); c < g.size(); ++c) if (g.land[c]) if (const int k = g.pieceOf(int(c)); k >= 0 && owner[c]) {
+        ++all[size_t(k)];
+        for (auto& [who, n] : held[size_t(k)]) if (who == owner[c] || !n) { who = owner[c], ++n; break; }
+    }
+    for (size_t k = 0; k < held.size(); ++k) for (auto& [who, n] : held[k]) if (n && who != farHolds[k] && n * 5 > all[k] * 3) farHolds[k] = who;
+}
+
+void Campaign::takeField() {
+    if (!awake() || !arrays || arrays->days.empty()) return;
+    const Ground& g = *ground;
+    const Arrays::Day* d = &arrays->days.front();
+    for (auto& q : arrays->days) if (q.day * 24 <= hour) d = &q;
+    for (auto& m : arrays->tempers) { Nation& n = nations[m.nation]; n.skill = m.skill, n.planHours = m.planHours, n.boldness = m.boldness, n.replace = m.replace; }
+    const int base = int(hqs.size());
+    std::vector<int> crowd(g.size());
+    for (Hq h : d->hqs) {
+        if (h.parent >= 0) h.parent = int16_t(h.parent + base);
+        h.until = h.hold = std::max(midnight(), hour);
+        hqs.push_back(std::move(h));
+    }
+    for (Unit u : d->units) {
+        if (nations[u.nation].name.empty() || nations[u.nation].fallen) continue;
+        // The nearest square with room that is its own or a friend's: the front may have moved since the table's day.
+        int best = -1;
+        double far = 1e18;
+        for (int ring = 0; ring < 40 && best < 0; ++ring) for (int dy = -ring; dy <= ring; ++dy) for (int dx = -ring; dx <= ring; ++dx) if (std::max(std::abs(dx), std::abs(dy)) == ring) {
+            const int x = g.x(u.cell) + dx, y = g.y(u.cell) + dy;
+            if (x < 0 || x >= g.w || y < g.sheets[1].row || y >= g.h) continue;
+            const int q = y * g.w + x;
+            if (g.land[size_t(q)] && passes(u.nation, owner[size_t(q)]) && crowd[size_t(q)] < 3) if (const double m = std::hypot(dx, dy); m < far) far = m, best = q;
+        }
+        if (best < 0) continue;
+        ++crowd[size_t(best)];
+        u.cell = u.target = best;
+        if (u.hq >= 0) u.hq = int16_t(u.hq + base);
+        // What the war there has cost so far, by the account: places that nobody has filled yet.
+        if (const FarHost* h = farHost(u.nation); h && h->owed > 0) u.men = std::max(500, int32_t(int64_t(u.men) * h->men / std::max(1, h->men + h->owed)));
+        bool front = false;
+        for (int y = -3; y <= 3 && !front; ++y) for (int x = -3; x <= 3 && !front; ++x) if (const int q = best + y * g.w + x; q >= 0 && size_t(q) < g.size() && g.land[size_t(q)]) front = enemies(u.nation, owner[size_t(q)]);
+        u.dug = front ? 700 : 200;
+        u.state = u.ready > hour ? State::Mobilising : State::Ready;
+        nations[u.nation].start += std::max(u.men, u.start);
+        units.push_back(std::move(u));
+    }
+}
+}  // namespace campaign

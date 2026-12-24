@@ -19,7 +19,7 @@ states::View Campaign::view() const {
     v.day = hour / 24;
     const std::vector<int64_t> soon = soon30();
     int whole[kNations] = {}, taken[kNations] = {};
-    for (int c : ground->landCells) if (const uint8_t n = law[size_t(c)]) ++whole[n], taken[n] += enemies(n, owner[size_t(c)]);
+    { const Seams& m = seams(); for (int n = 1; n < kHolders; ++n) for (int o = 0; o < kHolders; ++o) if (const int32_t k = m.count[size_t(n) * kHolders + size_t(o)]) whole[size_t(n)] += k, taken[size_t(n)] += enemies(uint8_t(n), uint8_t(o)) ? k : 0; }
     for (auto& q : covers) if (const int p = k.power[q.nation]; p >= 0) v.border[p] = int16_t(std::min(q.size, 30000));
     for (size_t p = 0; p < k.nation.size(); ++p) {
         const uint8_t n = k.nation[p];
@@ -167,6 +167,7 @@ void Campaign::govern() {
     Cabinets& k = cabinets;
     const auto& d = *k.data;
     k.states.player = player ? k.power[player] : -1, k.states.books = player && books(player), k.states.tables = bool(affairs);
+    if (awake()) gather();
     if (farLand && !asleep) farSettled();
     if (farLand && hour / 24 % 7 == 3) farWar();
     if (affairs) tables(), abroad(), holds(), guardLands(), helpers(), keep(), weariness(), reckoning();

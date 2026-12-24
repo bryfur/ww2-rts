@@ -83,6 +83,7 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     const int home = seat(n), his = seat(host);
     auto no = [&](Overseas::Why y) { w.why = y; return w; };
     if (!sea || home < 0 || his < 0 || !friends(n, host) || !war(n) || !war(host) || nations[n].fallen || nations[host].fallen || !(nations[n].foes & nations[host].foes)) return no(Overseas::Peace);
+    if (g.sheet(home) || g.sheet(his)) return no(Overseas::ByLand);       // nobody goes to Asia's chart over the sea yet: docs/asia.md, row H
     const std::vector<uint8_t> mine = landOf(n, {home});
     if (mine[size_t(his)]) return no(Overseas::ByLand);
     Nations foes;

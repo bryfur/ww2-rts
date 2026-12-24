@@ -23,4 +23,4 @@ To take new ones: a man's eye is `--stand 1.7`, his lens `--lens 50..85`, no nam
 
 **Music.** `sound::event()` once when the page comes, `sound::eventOver()` when it is put away; an army lost or cut off has only silence.
 
-**Try it:** `HERE=1 tools/dev/plays pages`.
+**Try it:** `HERE=1 tools/dev/plays pages`. To look at pages without waiting for a war to bring them: `WW2_PAGE=shut.ours,lands.friend` (or `all`) before a scripted game; each comes when the last has been put away.

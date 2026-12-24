@@ -138,7 +138,8 @@ void Ui::readSheet(Paint& p, app::Game& g, const app::Paper& q) {
         rows.push_back({"", -1, false, 12 * s}), all += 12 * s;
     }
     const float h = std::min(most, all + 168 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
-    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 60));
+    p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.kind == app::Paper::Record ? 165 : 60));       // the record is read by itself: the map steps back, and no music plays
+    if (static std::string heard; q.kind == app::Paper::Record && heard != q.id) heard = q.id, sound::event(sound::Event::Silence);
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
     const Laid laid = lay(p, 15);
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);

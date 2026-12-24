@@ -419,9 +419,43 @@ static std::string paperTown(const Campaign& c, uint8_t me) {
     return best ? english(best->name) : "";
 }
 
+// To look at the pages one after another, without waiting for a war to bring them: WW2_PAGE=shut.ours,lands.friend or all, in a game that a script plays. The country is the player's, the
+// war as it stands, the figures out of it; only that it happened is not true.
+void Ui::storyTry(app::Game& g) {
+    static std::vector<std::string> keys = [] {
+        const char* w = std::getenv("WW2_PAGE");
+        std::vector<std::string> k = split(w ? w : "", ',');
+        if (k.size() == 1 && k[0] == "all") { k.clear(); for (auto& r : pages()) if (r[1] == "head" && std::find(k.begin(), k.end(), r[0]) == k.end()) k.push_back(r[0]); }
+        return k;
+    }();
+    if (!g.trace || keys.empty() || !stories_.empty() || !g.nation) return;
+    const Campaign& c = *g.war;
+    const uint8_t me = g.nation;
+    int foe = 0, friend_ = 0, other = 0;
+    for (size_t i = 1; i < c.nations.size(); ++i) if (int(i) != me && !c.nations[i].fallen && c.nations[i].start > 50000) (c.enemies(me, uint8_t(i)) ? foe : c.friends(me, uint8_t(i)) ? friend_ : other) = int(i);
+    if (!foe) foe = other;
+    if (!friend_) friend_ = other;
+    Story s;
+    s.key = keys.front(), keys.erase(keys.begin());
+    const std::string what = s.key.substr(s.key.find('.') + 1);
+    const int him = what == "ours" || what == "us" ? me : what == "friend" ? friend_ : what == "others" || what == "free" ? other : foe;
+    int seat = -1;
+    for (auto& k : c.ground->cities) if (k.capital && k.country == him) seat = k.cell, s.townName = english(k.name);
+    if (s.key.starts_with("war.")) s.who = {s.key == "war.with_us" ? friend_ : s.key == "war.others" ? other : foe}, s.whom = s.key == "war.on_us" ? me : s.key == "war.on_friend" ? friend_ : s.key == "war.others" ? friend_ : foe, s.shows = s.key == "war.by_us" || s.key == "war.on_us" ? me : s.who[0], s.facts.insert("attack");
+    else if (s.key.starts_with("capital.")) s.who = {what == "ours" || what == "friend" ? foe : me}, s.whom = him, s.shows = s.who[0], s.town = seat, s.known = {{"Town", s.townName}, {"town", s.townName}, {"Takers", people(c.nations[size_t(s.who[0])].name)}, {"people", people(c.nations[size_t(him)].name)}, {"whose", the(c.nations[size_t(him)].name)}};
+    else {
+        s.who = {s.key.starts_with("lands.") || s.key.starts_with("leaves.") ? what == "ours" ? me : friend_ : him}, s.shows = s.who[0], s.town = seat, s.townName.clear();
+        const std::string at = seat >= 0 ? c.place(seat) : "";
+        s.known = {{"N", "Six"}, {"n", "six"}, {"place", "at " + at}, {"whose", the(c.nations[size_t(what == "ours" ? friend_ : me)].name)}, {"men", "78,000"}, {"taken", "52,000"}, {"names", "The 11th, the 24th and the 45th Infantry Division"}, {"unit", "1st Infantry Division"}};
+        s.review = s.key == "falls.foe" || s.key == "falls.us";
+    }
+    if (tellStory(g, std::move(s))) hush(g);
+}
+
 // ---- How it lies there ------------------------------------------------------------------------------------------------------
 void Ui::storyLay(app::Game& g) {
     std::erase_if(stories_, [&](auto& s) { return !s.open && g.war->hour - s.hour > 48; });         // he was at a battle all the while: the diary has it
+    storyTry(g);
     if (stories_.empty() || stories_[0].open || !aloft_ || !begun_ || fronts() || modal() || lead_.stage == Leading::Coming) return;
     Story& s = stories_[0];
     s.open = true, s.ran = !g.paused || newsAt_ == g.minutes(), g.paused = true, storyAt_ = time_;
@@ -511,6 +545,11 @@ void Ui::storyPage(Paint& p, app::Game& g, Story& it) {
     float size = 47;
     std::vector<std::string> head;
     for (; size > 27; size -= 1) { head = broken(p.t, it.head, {size * s, kPrint, 0, 0, Text::Headline}, wide); if (head.size() == 1 || (head.size() == 2 && size <= 40)) break; }
+    if (head.size() == 2) for (float narrow = wide - 12 * s; narrow > wide / 2; narrow -= 12 * s) {       // two lines of about one length, not one word below
+        auto even = broken(p.t, it.head, {size * s, kPrint, 0, 0, Text::Headline}, narrow);
+        if (even.size() > 2) break;
+        head = std::move(even);
+    }
     const float high = float(head.size()) * size * 1.06f * s;
     const bool picture = !it.picture.empty();
     const float room = p.v.h - 48 * s;

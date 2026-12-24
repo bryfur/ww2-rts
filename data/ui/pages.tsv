@@ -203,7 +203,7 @@ lost.theirs	head	-	{N} {people} divisions lay down their arms
 lost.theirs	text	-	The fighting {place} is over.
 lost.theirs	text	-	About {taken} men went into captivity in these days.
 lost.theirs	brief	-	{N} {people} divisions lay down their arms {place}.
-lost.theirs	means	-	Our divisions that held them there are free.
+lost.theirs	means	-	Our divisions that held them there are free. Decide where they go.
 lost.theirs	go	-	See the place
 battle.won	picture	-	smoke guns fields
 battle.won	head	-	The battle {place} is won

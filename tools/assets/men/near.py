@@ -101,7 +101,7 @@ class Garment:
         fine = tailor.Cage(self.fine_p, self.d['f'], self.d['w'])
         self.fine_n = fine.normals()
         self.p = fine.smooth(self.fine_p, 3, much=0.4)[:len(c.p)].copy()
-        self.f, self.w = c.f, c.w
+        self.f, self.w = c.f, np.array(c.w)
         self.set_in = np.ones(len(self.fine_p))  # how far the folds lean, less where the sleeve is set in
         if name[:4] in ('jack', 'coat', 'sack'):        # where the sleeve is set in, cloth carried back from a raised arm lies in too sharp a fold
             for g in (1, -1):
@@ -226,6 +226,11 @@ class Garment:
             by = np.argsort(a)
             edge = np.interp(np.arctan2(g.p[l, 1] - o[1], g.p[l, 0] - o[0]), a[by], g.p[j[by], 2], period=2 * math.pi)
             g.p[l, 2] = 0.392 + 0.208 * np.clip((g.p[l, 2] - edge) / (0.60 - edge), 0, 1)
+            z, k = g.p[l, 2], smooth(0.60, 0.545, g.p[l, 2])[:, None]           # and are held by the shin as far down as they are now
+            hold = np.zeros((len(l), g.w.shape[1]))
+            hold[:, SHIN + LEG[s]] = smooth(JOINT[SHIN][2] + 0.075, JOINT[SHIN][2] - 0.055, z)
+            hold[:, THIGH + LEG[s]] = 1 - hold[:, SHIN + LEG[s]]
+            g.w[l] = g.w[l] * (1 - k) + hold * k
             g.p[j] = o + np.stack([np.cos(a) * 0.060, np.sin(a) * 0.054, np.full(len(j), 0.392)], 1)
         for s in (0, 1):                        # above it they hang over the edge a little, no wider than wool falls
             o = V(-0.020, ANKLE[1] * (1 - 2 * s), 0)

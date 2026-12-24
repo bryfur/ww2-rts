@@ -239,7 +239,7 @@ std::vector<Deal> States::deals(int by, int to) const {
     if (me.foes & bit(to)) {
         put(Deal::Peace);
         // To give up is the player's to ask for at any time while an enemy stands on his land; for the others it is ends() that decides.
-        if (const int k = by == player && me.land > 0 ? endingOf(by, to) : -1; k >= 0 && data->endings[size_t(k)].kind != Data::Ending::Nothing && last_.day - atWar_[by] >= data->endings[size_t(k)].after && atWar_[by] >= 0) put(Deal::Terms, -1, k);
+        if (const int k = by == player && me.land > 0 && last_.one[by] < 0 ? endingOf(by, to) : -1; k >= 0 && data->endings[size_t(k)].kind != Data::Ending::Nothing && last_.day - atWar_[by] >= data->endings[size_t(k)].after && atWar_[by] >= 0) put(Deal::Terms, -1, k);
         return l;
     }
     const int n = int(data->powers.size());

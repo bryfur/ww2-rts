@@ -194,7 +194,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};
             if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
             p.sign(x, y + 14.5f * s, r.head, 13, kBlue), p.sign(e, y + 14 * s, r.small, 12, kFaint, Right);
-            hots_.push_back({row, [this, g_ = r.head] { deedGroup_ = deedGroup_ == g_ ? "" : g_, sound::play(sound::Cue::Paper); }, [this](int d) { landTop_ -= d * 2; }, "land:group:" + r.head});
+            hots_.push_back({row, [this, g_ = r.head] { deedGroup_ = deedGroup_ == g_ ? "" : g_, landTop_ = deedGroup_.empty() ? landTop_ : 9999, sound::play(sound::Cue::Paper); }, [this](int d) { landTop_ -= d * 2; }, "land:group:" + r.head});
             continue;
         }
         if (r.deed == -2) { p.sign(x, y + 13 * s, r.head, 12, kFaint), p.t.box(x, y + 17 * s, e, y + 17 * s + l, kRule); continue; }

@@ -47,13 +47,17 @@ Kinds of `States::Deal`, weighed and answered like the others: weapons and goods
 | `src/campaign/treaty.cpp` | `tableView()` who sits there and how he stands; `openTable layDraft passTable signTable leaveTable`; `enact()`; `keep()` payments, limits, treaties that are broken; `weariness()` talks after eight months |
 | `src/campaign/occupied.cpp` | `holds()`, `garrison()`, `administer()`, `goAbroad()`, `goOverseas()`, `abroad()` |
 | `src/campaign/help.cpp` | guns, aircraft, volunteers, goods by treaty, embargoes; `laneTo()` the way and what comes through |
-| `src/ui/table.cpp` | the page. On a country's page (Diplomacy): who holds it, why its people resist, its government abroad, its treaties, and what can be done |
+| `src/ui/table.cpp` | the page. A paper asks who governs a land that has come under our troops. On a country's page (Diplomacy): who holds it, why its people resist, its government abroad, its treaties, and what can be done |
 
 **Only where somebody plays.** `Campaign::affairs.on` is set by the front page for every new war and saved with it (part 21, only if there is something in it). Without it, as in `out/same` and the measured wars, everything is what it was: data/states/terms.tsv says by name how a war ends.
 
-**Data** (`data/peace/`): `lands.tsv` who lives where, all with their share, and what became of the minorities; `wants.tsv`; `regimes.tsv` who asks for terms, who answers to a parliament, what it means that he stays; `occupiers.tsv`; `goods.tsv`, `sources.tsv`. All figures from memory of the usual books: they wait for a second reader.
+**One end, one voice.** A state that did what the record tells ends once: by its own people (a path, docs/paths.md) or by a treaty, whichever comes first (`States::ended`). The record then has its last entry and stops, its deeds do not happen any more, and the sheet no longer says that it stays. Two states that have declared themselves one (`unions.tsv`) ask nobody for terms alone, have one voice at the table, and when the land of the one is lost its ministers sit with the other: no second government speaks for it.
 
-**Try it.** `out/test_treaty data show` prints every sheet with everybody's sum, in a second. `out/test_table show` (WW2_DATA) sets five situations up on the real map. Scripts: `tools/dev/plays table armistice held`; `WW2_TABLE=France:Germany:46` in a scripted game sits these two down in the first morning of their war, the first having lost 46 % of its army and its capital.
+**In the save** part 21 begins with its version (2); part 21 of 24 December in the morning is version 1 and is read as well.
+
+**Data** (`data/peace/`): `lands.tsv` who lives where, all with their share, and what became of the minorities; `wants.tsv`; `regimes.tsv` who asks for terms, who answers to a parliament, what it means that he stays; `occupiers.tsv`; `goods.tsv`, `sources.tsv`, `unions.tsv`. All figures from memory of the usual books: they wait for a second reader.
+
+**Try it.** `out/test_treaty data show` prints every sheet with everybody's sum, in a second. `out/test_table show` (WW2_DATA) sets five situations up on the real map. Scripts: `tools/dev/plays table armistice held found after help`; `WW2_TABLE=France:Germany:46` in a scripted game sits these two down in the first morning of their war, the first having lost 46 % of its army and its capital.
 
 **What nobody can do here:** offer, order or be paid for the expulsion of people, reprisals or murder. They are told: on the slip of a land ("As it was"), on the page of a land that is held, and in the record when it is free ("What was found").
 

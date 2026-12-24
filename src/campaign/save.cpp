@@ -389,13 +389,16 @@ template <class A> void Campaign::visit(A& a) {
         a.list(exercises, [&](Exercise& e) { all(e.cell, e.since, e.until), a.list(e.units, [&](int32_t& i) { a.number(i); }), a.list(e.skill, [&](int16_t& i) { a.number(i); }); });
     }
     // The table at which the player sits, what was signed, and who chooses whose government, treaty.cpp: only if there is any of it. It begins with a 21.
-    bool sat = affairs.data && (affairs.on || affairs.table.state != peace::Table::Closed || affairs.signed_ || !affairs.holds.empty() || !affairs.exiles.empty() || !affairs.freed.empty() || !affairs.help.empty() || !affairs.deals.empty() || !affairs.embargoes.empty() || cabinets.states.afterwards());
+    bool sat = affairs.data && affairs.on;
     if constexpr (A::reading) { sat = a.ok && a.p != a.end && *a.p == 21; if (sat && !affairs.data) a.ok = false; if (!sat) affairs.on = false, affairs.table = {}, affairs.treaties.clear(), affairs.signed_ = 0, affairs.holds.clear(), affairs.exiles.clear(), affairs.freed.clear(), affairs.help.clear(), affairs.deals.clear(), affairs.embargoes.clear(), cabinets.states.forgetAfter(); }
     if (sat && a.ok) {
         uint8_t mark = 21;
-        a.number(mark), a.number(affairs.on), a.number(affairs.signed_), peace::visit(a, affairs.table), peace::every(a, affairs.treaties, [&](peace::Treaty& t) { peace::visit(a, t); }), cabinets.states.visitAfter(a);
+        uint8_t version = 2;                                    // of this part: 1 is that of 24 December 2026, in the morning
+        a.number(mark), a.number(version), a.number(affairs.signed_);
+        if (version < 1 || version > 2) a.ok = false;
+        affairs.on = true, peace::visit(a, affairs.table, version), peace::every(a, affairs.treaties, [&](peace::Treaty& t) { peace::visit(a, t); }), cabinets.states.visitAfter(a);
         peace::every(a, affairs.holds, [&](peace::Hold& h) { peace::visit(a, h); }), peace::every(a, affairs.exiles, [&](peace::Exile& e) { peace::visit(a, e); });
-        peace::every(a, affairs.freed, [&](Affairs::Freed& f) { all(f.land, f.from, f.since, f.day); if (f.land >= kNations || f.from >= kNations) a.ok = false; });
+        peace::every(a, affairs.freed, [&](Affairs::Freed& f) { all(f.land, f.from, f.since, f.day); if (version >= 2) all(f.host); if (f.host >= kNations) a.ok = false, f.host = 0; if (f.land >= kNations || f.from >= kNations) a.ok = false; });
         peace::every(a, affairs.help, [&](Help& h) { all(h.what, h.price, h.from, h.to, h.since, h.until, h.sent, h.arrived, h.lost), peace::every(a, h.way, [&](Help::Load& l) { all(l.day, l.n); }); if (h.what >= Help::kGoods || h.price >= Help::kPrices || h.from >= kNations || h.to >= kNations) a.ok = false; });
         peace::every(a, affairs.deals, [&](Bargain& d) { all(d.from, d.to, d.good, d.since, d.brought, d.over); if (d.from >= kNations || d.to >= kNations || d.good < 0 || size_t(d.good) >= affairs.data->goods.size()) a.ok = false; });
         peace::every(a, affairs.embargoes, [&](Embargo& x) { all(x.by, x.on, x.since); if (x.by >= kNations || x.on >= kNations) a.ok = false; });

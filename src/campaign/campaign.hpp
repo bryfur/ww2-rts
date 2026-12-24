@@ -645,7 +645,7 @@ struct Affairs {
     int32_t signed_ = 0;                                        // a number for each
     std::vector<peace::Hold> holds;                             // lands under foreign troops, made anew every day out of those of the day before
     std::vector<peace::Exile> exiles;
-    struct Freed { uint8_t land = 0, from = 0; int32_t since = 0, day = 0; };                             // a land that is its own again, whose troops were there and from when
+    struct Freed { uint8_t land = 0, from = 0, host = 0; int32_t since = 0, day = 0; };                             // a land that is its own again, whose troops were there and from when; host: where its government had been, 0: nowhere
     std::vector<Freed> freed;
     std::vector<Help> help;
     std::vector<Bargain> deals;
@@ -957,6 +957,7 @@ public:
     void leaveTable();                                          // the player gets up: the war goes on
     // Neither sign nor fight on at home: his government and his fleet go to an ally who fights on, the army at home lays down its arms. whoever would shelter it; 0: nobody.
     uint8_t shelter(uint8_t nation) const;
+    uint8_t unionOf(uint8_t nation) const;                      // with whom it has declared itself one state, 0: nobody. data/peace/unions.tsv
     bool goOverseas();
     // Would the two come to a table today? They come if there is a treaty that everybody who has to would sign, as far as each knows himself. open: and there they sit, the player at it.
     bool talks(uint8_t a, uint8_t b, std::string* why = nullptr, bool open = false);
@@ -981,6 +982,7 @@ public:
     const peace::Exile* exileOf(uint8_t nation) const;
     bool administer(uint8_t land, peace::Hold::Rule r);         // the player says who governs there
     int garrison(uint8_t land, int divisions, uint8_t by);      // so many of those that stand at no front go there: how many did
+    int raise(uint8_t nation, const std::string& name, const std::string& mark, int men, int cell);
     void goAbroad(uint8_t nation, bool lawful);
     const peace::Treaty* truce(uint8_t nation) const;           // the armistice it lives under, null
     bool calmDivision(const Unit& u) const { return truce(u.nation) && u.district >= 0; }                 // one of those an armistice leaves it

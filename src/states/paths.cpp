@@ -36,6 +36,7 @@ bool States::soundPaths() const {
 int States::ended(int p) const {
     int day = -1;
     for (auto& s : data->steps) if (s.ends && data->acts[size_t(s.row)].power == p && done_[size_t(s.row)] >= 0) day = std::max(day, int(done_[size_t(s.row)]));
+    if (replaced_[p] >= 0) day = day < 0 ? replaced_[p] : std::min(day, int(replaced_[p]));           // or by a treaty, after.cpp: whichever came first, and once
     return day;
 }
 

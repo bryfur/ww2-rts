@@ -94,7 +94,8 @@ void Campaign::holds() {
         int own = 0;
         for (int c : g.landCells) if (law[size_t(c)] == n) own += owner[size_t(c)] == n || friends(n, owner[size_t(c)]);
         if (!land[n] || own * 10 < land[n] * 6) continue;       // it only has another master
-        affairs.freed.push_back({n, o, h.since, today});
+        const peace::Exile* away = exileOf(n);
+        affairs.freed.push_back({n, o, away && away->host >= 0 ? k.nation[size_t(away->host)] : uint8_t(0), h.since, today});
         say(Event::Freed, n, seat(n), 3, k.states.The(h.of) + " is free, after " + std::to_string(today - h.since) + " days").other = o;
         for (auto& e : affairs.exiles) if (e.power == h.of && nations[n].fallen) { nations[n].fallen = false; break; }         // its government goes home, and who served abroad stands under it again
     }
@@ -150,9 +151,31 @@ void Campaign::guardLands() {
     }
 }
 
+// A division that no calendar knows: infantry of its own kind, half its guns, green. How many men it has; 0: there is no room, or nobody it could be made after.
+int Campaign::raise(uint8_t n, const std::string& name, const std::string& mark, int men, int cell) {
+    int like = -1;
+    for (size_t u = 0; u < units.size() && like < 0; ++u) if (const Type& t = types[size_t(units[u].type)]; units[u].nation == n && t.kind == Type::Infantry && !t.local && t.men >= 6000) like = int(u);
+    if (like < 0 || cell < 0 || men < 6000) return 0;
+    const Type& t = types[size_t(units[size_t(like)].type)];
+    Unit u;
+    u.id = units[size_t(like)].id + mark, u.name = name, u.nation = n, u.type = units[size_t(like)].type, u.start = t.men, u.men = std::min(men, t.men), u.guns = int16_t(t.guns / 2);
+    u.cell = u.target = cell, u.hq = -1, u.state = State::Ready, u.mission = Mission::Hold, u.ready = hour, u.experience = 450;
+    nations[n].start += u.men;
+    units.push_back(u);
+    for (auto& q : known) if (!q.empty()) q.resize(units.size());
+    rebuild();
+    return u.men;
+}
+
 // ---- From abroad -------------------------------------------------------------------------------------------------------------------------------
 // The army has laid down its arms, but not all have: the government goes where a friend still fights, if it had fought itself and there is a way out.
+uint8_t Campaign::unionOf(uint8_t n) const {
+    const int p = cabinets.power[n];
+    if (affairs && p >= 0) for (auto& u : affairs.data->unions) if ((u.a == p || u.b == p) && cabinets.states.holds(u.needs)) return cabinets.nation[size_t(u.a == p ? u.b : u.a)];
+    return 0;
+}
 uint8_t Campaign::shelter(uint8_t n) const {
+    if (const uint8_t o = unionOf(n); o && !nations[o].fallen) return o;
     uint8_t host = 0;
     const int p = cabinets.power[n];
     for (size_t o = 1; o < nations.size(); ++o) if (o != n && cabinets.power[o] >= 0 && !nations[o].fallen && (nations[o].foes & nations[n].foes) && (friends(n, uint8_t(o)) || cabinets.states.pledged(cabinets.power[o], p, -1) >= 12))
@@ -174,7 +197,7 @@ bool Campaign::goOverseas() {
 void Campaign::goAbroad(uint8_t n, bool lawful) {
     const Cabinets& k = cabinets;
     const int p = k.power[n];
-    if (p < 0 || !affairs || exileOf(n)) return;
+    if (p < 0 || !affairs || exileOf(n) || (!lawful && unionOf(n))) return;
     const uint8_t host = shelter(n);
     if (!host || nations[n].dead < 500) return;
     // Out over a coast, or over the border of somebody who lets them pass.
@@ -187,7 +210,7 @@ void Campaign::goAbroad(uint8_t n, bool lawful) {
     for (auto& q : sea.ships) if (q.nation == n && !q.gone()) e.ships += q.tons / 1000;
     affairs.exiles.push_back(e);
     nations[n].friends |= 1ull << host, nations[host].friends |= 1ull << n;
-    say(lawful ? Event::Exile : Event::Note, n, seat(host), lawful ? 3 : 2, lawful ? "The government of " + k.states.the(p) + " goes to " + city(host) + " and fights on from there" : "Some of the officers of " + k.states.the(p) + " do not accept the armistice and go to " + city(host)).other = host;
+    say(lawful ? Event::Exile : Event::Note, n, seat(host), lawful ? 3 : 2, lawful && unionOf(n) == host ? "The ministers of " + k.states.the(p) + " go to " + city(host) + ", where one government sits for both countries" : lawful ? "The government of " + k.states.the(p) + " goes to " + city(host) + " and fights on from there" : "Some of the officers of " + k.states.the(p) + " do not accept the armistice and go to " + city(host)).other = host;
 }
 // Once a day: whose host has fallen moves on, and every quarter those who have come form a division, armed by the host.
 void Campaign::abroad() {
@@ -208,18 +231,10 @@ void Campaign::abroad() {
         const int age = hour / 24 - e.since;
         const bool known_ = std::any_of(later.begin(), later.end(), [&](auto& u) { return u.nation == n; });
         if (!known_ && e.lawful && e.men >= 9000 && age >= 90 && age % 90 == e.power % 90) {
-            int type = -1, like = -1;
-            for (size_t u = 0; u < units.size(); ++u) if (units[u].nation == n && types[size_t(units[u].type)].kind == Type::Infantry && !types[size_t(units[u].type)].local && types[size_t(units[u].type)].men >= 6000) { type = units[u].type, like = int(u); break; }
             const int at_ = seat(host) >= 0 ? room(seat(host), host) : -1;
-            if (type >= 0 && at_ >= 0) {
-                Unit u = units[size_t(like)];
-                const std::string name = std::string(e.raised == 0 ? "1st" : e.raised == 1 ? "2nd" : e.raised == 2 ? "3rd" : std::to_string(e.raised + 1) + "th") + " Division in exile";
-                Unit fresh;
-                fresh.id = u.id + "-exile" + std::to_string(e.raised + 1), fresh.name = name, fresh.nation = n, fresh.type = int16_t(type), fresh.start = types[size_t(type)].men, fresh.men = std::min(e.men, types[size_t(type)].men);
-                fresh.guns = int16_t(types[size_t(type)].guns / 2), fresh.cell = fresh.target = at_, fresh.hq = -1, fresh.state = State::Ready, fresh.mission = Mission::Hold, fresh.ready = hour, fresh.experience = 450;
-                e.men -= fresh.men, ++e.raised, nations[n].start += fresh.men;
-                units.push_back(fresh);
-                for (auto& q : known) if (!q.empty()) q.resize(units.size());
+            const std::string name = std::string(e.raised == 0 ? "1st" : e.raised == 1 ? "2nd" : e.raised == 2 ? "3rd" : std::to_string(e.raised + 1) + "th") + " Division in exile";
+            if (const int men = raise(n, name, "-exile" + std::to_string(e.raised + 1), e.men, at_)) {
+                e.men -= men, ++e.raised;
                 say(Event::Arrives, n, at_, 1, name + " of " + k.states.the(e.power) + " is formed near " + city(host), false).other = host;
                 rebuild();
             }

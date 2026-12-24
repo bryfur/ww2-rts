@@ -48,7 +48,9 @@ struct Regime {                                                 // regimes.tsv: 
 struct Deed { int8_t by = -1, of = -1; int32_t after = 0; int16_t points = 0; std::string text; };        // occupiers.tsv: what an occupier did there, and how much it made the people resist
 struct Good { int8_t from = -1; uint8_t mat = 0; int32_t tons = 0, price = 0; std::string text; };        // goods.tsv: what one can buy of whom by treaty, a month. mat: as nation::Mat
 struct Source { int8_t power = -1; std::string books, route; };                                               // sources.tsv: where a route of an economy comes from
+struct Union { int8_t a = -1, b = -1; states::Facts needs; };         // unions.tsv: two states that have declared themselves one
 struct Data {
+    std::vector<Union> unions;
     std::vector<Good> goods;
     std::vector<Source> sources;
     std::vector<Land> lands;
@@ -78,6 +80,7 @@ struct Party {
     int16_t captive = 0;                                        // thousandths of its army that are prisoners of the other side
     int16_t fears[kPowers] = {};                                // alarm, tenths
     Bits word = 0;                                              // whom it has promised to help
+    int8_t with = -1;                                           // one state with this one, whose land is not lost: that one speaks for both
 };
 struct Piece {                                                  // a land that is spoken of at this table
     int16_t land = -1;
@@ -251,10 +254,10 @@ template <class A> void visit(A& a, Treaty& t) {
     every(a, t.draft, [&](Article& x) { visit(a, x); });
     every(a, t.lines, [&](std::string& l) { a.text(l); });
 }
-template <class A> void visit(A& a, Table& t) {
+template <class A> void visit(A& a, Table& t, int version) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     all(t.state, t.id, t.until, t.chair, t.last, t.round, t.away, t.view.day, t.view.armistice);
-    every(a, t.view.parties, [&](Party& p) { all(p.power, p.side, p.fallen, p.exile, p.capital, p.votes, p.hunts, p.busy, p.rival, p.sea, p.firm, p.odds, p.lost, p.land, p.taken, p.strength, p.before, p.days, p.ships, p.captive, p.word); for (auto& f : p.fears) all(f); if (p.power < 0 || p.power >= kPowers) a.ok = false, p.power = 0; });
+    every(a, t.view.parties, [&](Party& p) { all(p.power, p.side, p.fallen, p.exile, p.capital, p.votes, p.hunts, p.busy, p.rival, p.sea, p.firm, p.odds, p.lost, p.land, p.taken, p.strength, p.before, p.days, p.ships, p.captive, p.word); if (version >= 2) all(p.with); for (auto& f : p.fears) all(f); if (p.power < 0 || p.power >= kPowers) a.ok = false, p.power = 0; });
     every(a, t.view.pieces, [&](Piece& k) { all(k.land, k.owner, k.holder, k.was, k.seat, k.near); });
     every(a, t.view.wants, [&](Want& w) { all(w.kind, w.by, w.of, w.land, w.size); });
     every(a, t.draft, [&](Article& x) { visit(a, x); });

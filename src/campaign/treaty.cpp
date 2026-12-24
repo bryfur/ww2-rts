@@ -91,6 +91,12 @@ peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
         if (s.replaced(p) >= 0) q.votes = s.heldBy(p) < 0, q.hunts = false;
         v.parties.push_back(q);
     }
+    // Two that have declared themselves one state have one voice: the player's, else that of the one whose land is not lost, else of the stronger.
+    for (auto& q : v.parties) if (const uint8_t o = unionOf(k.nation[size_t(q.power)])) for (auto& r : v.parties) if (r.power == k.power[o] && r.side == q.side && q.with < 0 && r.with < 0) {
+        const int me = player ? k.power[player] : -1;
+        const bool he = r.power == me || (q.power != me && (q.fallen != r.fallen ? q.fallen : r.strength > q.strength));
+        (he ? q.with : r.with) = he ? r.power : q.power;
+    }
     // The lands: whose by right, who stands there, whose before. Those of a party, or taken by one of them.
     const size_t areas = affairs.land.size();
     std::vector<int32_t> right(areas * kNations), hold(areas * kNations);
@@ -244,6 +250,13 @@ void Campaign::keep() {
             if (Country* b = books(land(x.to))) b->economy.gain(much);
             if (Country* b = books(land(x.by))) b->economy.gain(-much);
         }
+        // Whoever does not keep it any more raises what it forbade: in two years as many as it could have.
+        if (t.broke >= 0 && today % 30 == 17) if (const uint8_t n = land(t.broke); n && n != player && !nations[n].fallen) {
+            int many = 0;
+            for (auto& u : units) many += u.nation == n && !u.gone_() && u.men >= 6000;
+            const int full = nations[n].start / 15000 * 4 / 10;            // those it raises count again in `start`: with that it comes to a little over half
+            for (int k = 0; k < std::max(1, full / 24) && many + k < full; ++k) if (const int at_ = seat(n) >= 0 ? room(seat(n), n) : -1; at_ < 0 || !raise(n, std::to_string(400 + many + k) + "th Division", "-raised" + std::to_string(many + k), 9000, at_)) break;
+        }
         // An army has a limit as long as the paper is kept: what is raised beyond it is counted by the other side.
         if (t.broke < 0 && today % 7 == 3 && !t.armistice) for (auto& x : t.draft) if (x.kind == peace::Article::Army && land(x.by) && !war(land(x.by))) {
             const uint8_t n = land(x.by);
@@ -254,11 +267,13 @@ void Campaign::keep() {
         }
         for (int p = 0; p < states::kPowers; ++p) if ((t.second & bit(p)) && land(p) && p != me && (today + p) % 7 == 0) {
             const uint8_t n = land(p);
-            if (t.armistice || t.cost[p] < 200 || today - t.day < 300 || nations[n].fallen || war(n)) continue;
+            if (t.armistice || t.cost[p] < 200 || today - t.day < 300 || nations[n].fallen) continue;
             const auto& v = cabinets.states.view();
-            const int back = odds(v.side[p].day30, std::max(1, v.side[t.chair].day30));
+            // What it could have under arms if nobody forbade it: six in ten of those who served in its war. A paper that leaves it ten divisions does not take the others' memory of the drill away.
+            const int could_ = std::max(v.side[p].day30, nations[n].start / 1500 * 6 / 10), his = std::max(1, v.side[t.chair].day30);
             const bool busy = nations[chair].foes != 0;
-            const int strain = t.cost[p] / 4 + back + (busy ? 80 : 0) + std::min(100, (today - t.day) / 15) - 100;           // tenths of points: hard, strong again, the other busy, long ago
+            // Hardness, what it could be, the other busy, and the years: a hard peace (55 points) holds some three to four years beside a neighbour as strong as itself, a year if he has a war; the mildest that is remembered at all (20 points) six.
+            const int strain = t.cost[p] / 4 + std::clamp(odds(could_, his), -150, 150) / 2 + (busy ? 80 : 0) + std::min(250, (today - t.day) / 10) - 200, back = odds(v.side[p].day30, his);
             peace::Treaty& mine = affairs.treaties[i];
             if (strain > 60 && mine.broke < 0) {
                 mine.broke = int8_t(p);
@@ -465,7 +480,7 @@ void Campaign::enact(const peace::Table& t) {
     r.day = hour / 24;
     affairs.treaties.push_back(r);
     if (affairs.table.id == t.id) affairs.table.state = peace::Table::Signed;
-    auto& e = say(Event::Treaty, head, seat(beaten), 3, k.states.The(r.chair) + " and " + whom + (r.armistice ? " sign an armistice" : " sign a peace treaty"));
+    auto& e = say(Event::Treaty, head, seat(beaten), 3, k.states.The(r.chair) + (r.armistice ? " signs an armistice with " : " signs a peace treaty with ") + whom);
     e.other = beaten, e.squadron = r.id;
     ++version, rebuild();
 }

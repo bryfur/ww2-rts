@@ -57,7 +57,8 @@ states::View Campaign::view() const {
         v.ruled = true;
         for (auto& w : affairs.data->wants) if (w.kind == peace::Want::Whole && w.size >= 35 && k.states.holds(w.needs)) v.whole[w.by] |= states::Bits(1) << w.of;      // from 35 points on it is the country itself that is to go
         states::Bits seen = 0;
-        for (auto& r : affairs.data->regimes) if (!(seen >> r.power & 1) && k.states.holds(r.needs)) { seen |= states::Bits(1) << r.power; if (!r.asks) v.silent |= states::Bits(1) << r.power; }
+        for (auto& r : affairs.data->regimes) if (!(seen >> r.power & 1) && k.states.holds(r.needs)) { seen |= states::Bits(1) << r.power; if (!r.asks && k.states.replaced(r.power) < 0) v.silent |= states::Bits(1) << r.power; }
+        for (auto& u : affairs.data->unions) if (k.states.holds(u.needs)) v.one[u.a] = u.b, v.one[u.b] = u.a;
         int64_t tons[kNations] = {};
         for (auto& s : sea.ships) if (!s.gone()) tons[s.nation] += s.tons;
         for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && tons[n] >= 200000) v.overseas |= states::Bits(1) << p;

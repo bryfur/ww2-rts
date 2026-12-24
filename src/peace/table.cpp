@@ -308,6 +308,7 @@ void Table::strike(Draft& d, const Article& a) { std::erase_if(d, [&](auto& x) {
 
 Answer Table::reply(int p, const Draft& d) const {
     Answer r;
+    if (const Party* q = party(p); q && q->with >= 0 && party(q->with)) { r = reply(q->with, d), r.power = int8_t(p); return r; }           // two states that are one have one voice
     r.power = int8_t(p), r.terms = weigh(p, d);
     int sum = 0;
     for (auto& c : r.terms) sum += c.weight;
@@ -375,6 +376,7 @@ Draft Table::meet(int p, const Draft& mine, const Draft& asked) const {
 
 bool Table::must(int p) const {
     if (p == chair) return true;
+    if (const Party* q = party(p); q && q->with >= 0) return false;
     const Party* c = party(chair);
     int best = -1, size = -1;
     for (auto& q : view.parties) if (c && q.side != c->side && !q.exile && !(away & bit(q.power))) if (const int s = q.fallen ? 0 : 1 + q.strength; s > size) size = s, best = q.power;

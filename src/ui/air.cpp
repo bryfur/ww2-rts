@@ -1,5 +1,6 @@
 // The air force on the same table: which commands there are, what each has fit to fly, what it is told to do from the next
 // morning on, and what its aircraft do today. An order is made as for a corps: choose, point, approve.
+#include "campaign/bombs.hpp"
 #include "sound/cue.hpp"
 #include "ui.hpp"
 #include <SDL3/SDL.h>
@@ -255,6 +256,12 @@ void Ui::airThink(const app::Game& g) {
         return found;
     };
     auto offer = [&](int hq, AirOrder o, std::string why) { if (hq < 0 || airIdea_.hq >= 0) return; if (auto it = notNow_.find(why); it != notNow_.end() && c.hour - it->second < 24 * 5) return; airIdea_ = {hq, o, std::move(why)}; };
+    if (c.war(g.nation)) if (const auto* s = campaign::bombs::bled(c.bombings, g.nation, c.hour)) for (size_t i = 0; i < c.airHqs.size(); ++i) if (const AirHq& q = c.airHqs[i]; q.nation == g.nation && q.held && q.order.what == Sortie::Works && !q.order.night) {
+        AirOrder o = q.order;
+        o.night = true;
+        offer(int(i), o, say("%d of %d aircraft did not come back from ", int(s->lost), int(s->planes)) + c.place(s->cell) + ". The groups are made up again and stay on their fields for five days.");
+        break;
+    }
     if (c.war(g.nation) && side >= 0) {
         struct Army { int hq = -1, bad = 0, help = 0, fights = 0, cell = -1; };
         std::map<int, Army> armies;

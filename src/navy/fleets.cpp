@@ -409,9 +409,10 @@ bool Navy::serve(const Shore& s, int k, const Fleet& f, int hull, int engine, bo
     }
     case Charge::Raid: {
         if (boat && ships[size_t(q.ships[0])].torpedoes <= 0) return stay(Why::Fuel);
-        // He knows about where the lanes run, not where today's ships are: up to 90 km beside them.
+        // He knows about where the lanes run, not where today's ships are, and these keep off the lanes of peace: in the ocean he looks for them up to 180 km to either side. Ours: with 90 km the boats of
+        // September 1939, all sent to one lane, sank 71 ships in a month where history's sank 41.
         Point at = post(o.where, lanes(o.where, me, true, s), k, 24 * (boat ? 5 : 2));
-        const double a = lot(k, 166, hour / 120) * 2 * kPi, r = lot(k, 167, hour / 120) * 90000;
+        const double a = lot(k, 166, hour / 120) * 2 * kPi, r = lot(k, 167, hour / 120) * std::clamp(o.where.reach * 0.6, 40000.0, 180000.0);
         if (const Point off{int32_t(at.x + std::cos(a) * r), int32_t(at.y + std::sin(a) * r)}; book->water.open(off)) at = off;
         return go(Order::Raid, at, 40000, Why::Trade);
     }

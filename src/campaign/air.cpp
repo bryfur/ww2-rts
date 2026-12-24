@@ -328,7 +328,7 @@ void Campaign::air() {
         // Long raids are not flown every day: by day half of the groups in turn; by night only in fit weather, every second night or so and in winter every third, and then half of the groups, the others on the next. In 1940
         // Bomber Command had some fifty over Germany on an average night, of two hundred and fifty that were fit [the shares are ours].
         const bool winter = calendar::monthOf(hour / 24) % 12 >= 10 || calendar::monthOf(hour / 24) % 12 <= 1;
-        if (told && w.role == Role::Bomber && only == Sortie::Works) if ((hour / 24 + int(i)) % 2 || (told->order.night && unit(w.nation, 49) > (winter ? 0.35f : 0.55f))) continue;
+        if (told && w.role == Role::Bomber && only == Sortie::Works) if ((hour / 24 + int(i)) % 2 || (told->order.night && unit(w.nation, 49) > (winter ? 0.35f : 0.55f)) || (!told->order.night && bombs::bled(bombings, w.nation, hour))) continue;
         if (told && only == Sortie::Rest) continue;             // to be rested and repaired
         if (!told && w.role == Role::Bomber && answers_[w.nation] && unit(int(i), 47, hour / 72) < 0.35f && (hour / 24 + int(i)) % 2 == 0) {
             float most = 0;

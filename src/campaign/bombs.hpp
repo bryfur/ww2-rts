@@ -14,6 +14,7 @@
 #pragma once
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 namespace campaign::bombs {
 struct Raid {
@@ -41,6 +42,12 @@ inline double near(const Raid& r) { return r.tons * (r.night ? within(r, 1.6) : 
 inline double lost(bool night, double km, double fighters, double escort, double planes) {
     if (night) return std::clamp(km / 480, 0.4, 1.8) * (0.019 + 0.019);
     return 0.02 + std::min(0.6 * fighters / (fighters + 1.5 * escort + 25), 0.2 * fighters / std::max(1.0, planes));
+}
+// The last raid of that country by day, no older than five days, from which more than a fifth did not come back: its groups are made up again before they fly another. No air force went on after such a
+// day: the RAF gave up raids by day without fighters after 18 December 1939. `all`: campaign::Strike in order; the days and the fifth are ours.
+template <class S> const S* bled(const std::vector<S>& all, int by, int hour) {
+    for (size_t i = all.size(); i-- > 0 && hour - all[i].hour < 5 * 24;) if (const S& s = all[i]; s.by == by && !s.night && s.lost >= 4 && s.lost * 5 > s.planes) return &s;
+    return nullptr;
 }
 // How much of the moon is lit on a day of the calendar (src/calendar.hpp): new on 6 January 2000, and every 29.53 days before and after.
 inline double moon(double day) { constexpr double kNew = 23381.76; double p = std::fmod(day - kNew, 29.530589) / 29.530589; if (p < 0) p += 1; return (1 - std::cos(p * 6.2831853)) / 2; }

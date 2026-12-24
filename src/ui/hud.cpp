@@ -70,6 +70,22 @@ void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground)
         p.t.disc(x - 4.4f * s, y + 2.6f * s, 4.2f * s, ink, 0), p.t.disc(x + 4.4f * s, y + 2.6f * s, 4.2f * s, ink, 0), p.t.disc(x - 4.4f * s, y + 2.6f * s, 2.1f * s, ground, 0), p.t.disc(x + 4.4f * s, y + 2.6f * s, 2.1f * s, ground, 0);
         box(-6.4f, -6.6f, -2.4f, 0, ink), box(2.4f, -6.6f, 6.4f, 0, ink), box(-2.6f, -3.4f, 2.6f, -1, ink);
         break;
+    case Sign::Recruit:                                         // a man in a helmet
+        p.t.disc(x, y - 3.6f * s, 3.7f * s, ink, 0), p.t.disc(x, y - 5 * s, 4.6f * s, ink, 0), box(-6.4f, -5, 6.4f, -3.3f, ink), box(-1.7f, -1, 1.7f, 3, ink);
+        for (float k = 0; k < 6; k += 0.7f) box(-3.6f - std::min(3.6f, k * 1.5f), 1.8f + k, 3.6f + std::min(3.6f, k * 1.5f), 2.6f + k, ink);
+        break;
+    case Sign::Barrel:
+        box(-5.2f, -7.6f, 5.2f, 7.6f, ink), box(-6.2f, -5.2f, 6.2f, 5.2f, ink), box(-6.2f, -3, 6.2f, -1.9f, ground), box(-6.2f, 1.9f, 6.2f, 3, ground);
+        break;
+    case Sign::Swap:                                            // goods against goods
+        line(-7.5f, -3.4f, 5.4f, -3.4f, 2.3f), line(7.4f, -3.4f, 3, -7.2f, 2.1f), line(7.4f, -3.4f, 3, 0.2f, 2.1f);
+        line(7.5f, 4, -5.4f, 4, 2.3f), line(-7.4f, 4, -3, 0.4f, 2.1f), line(-7.4f, 4, -3, 7.6f, 2.1f);
+        break;
+    case Sign::Hall:                                            // columns under a gable
+        for (float k = 0; k < 4.2f; k += 0.6f) box(-1 - k * 1.75f, -8 + k, 1 + k * 1.75f, -7.2f + k, ink);
+        for (float a : {-6.6f, -2.6f, 1.0f, 5.0f}) box(a, -2.6f, a + 1.8f, 4.4f, ink);
+        box(-8.4f, 5.2f, 8.4f, 7.4f, ink);
+        break;
     case Sign::Spade: line(0, -8, 0, 1, 1.8f), line(-3, -8, 3, -8, 1.8f), box(-4, 1, 4, 5, ink), line(-3.4f, 5, 0, 8, 2), line(3.4f, 5, 0, 8, 2); break;
     case Sign::Papers: p.t.frame(x - 7 * s, y - 7 * s, x + 3 * s, y + 4 * s, 1.4f * s, ink), box(-3, -3, 7.4f, 7.4f, ground), p.t.frame(x - 3 * s, y - 3 * s, x + 7 * s, y + 7 * s, 1.4f * s, ink); break;
     }
@@ -81,6 +97,31 @@ static std::string keyName(const app::Game& g, SDL_Keycode usual) {
     for (int i = 0; i < app::Keys::kAll; ++i) if (app::Keys::of(i).usual == usual) k = g.keys.now[i];
     const char* n = SDL_GetKeyName(k);
     return n ? n : "";
+}
+
+float Ui::clockLeft(const Paint& p) const { return std::floor(std::max(p.v.w / 2 - kClock / 2 * p.s, barEnd_ + 8 * p.s)); }
+Rect Ui::skyStrip(const Paint& p) const { return {p.v.w - (kEdge + 280) * p.s, 6 * p.s, p.v.w - kEdge * p.s, 50 * p.s}; }
+// Paths and Decisions: two sheets of one office. The one that lies on top has the other's name beside its own.
+void Ui::governmentOpen(app::Game& g) {
+    if (pathsOpen_ || couldOpen_) { pathsOpen_ = couldOpen_ = false, g.refused.clear(), sound::play(sound::Cue::Slide); return; }
+    const auto& c = g.war->cabinets;
+    const bool any = c && g.nation && c.power[g.nation] >= 0 && std::any_of(c.data->paths.begin(), c.data->paths.end(), [&](auto& q) { return q.here && q.power == c.power[g.nation]; });
+    g.press.push_back(any && turn_.key != "could" ? SDLK_F2 : SDLK_U);
+}
+void Ui::governmentHead(Paint& p, app::Game& g, float x, float y, bool paths) {
+    const float s = p.s;
+    const auto& c = g.war->cabinets;
+    const bool any = c && g.nation && c.power[g.nation] >= 0 && std::any_of(c.data->paths.begin(), c.data->paths.end(), [&](auto& q) { return q.here && q.power == c.power[g.nation]; });
+    for (int i = any ? 0 : 1; i < 2; ++i) {
+        const char* const word = i ? "Decisions" : "Paths";
+        const bool here = paths == !i;
+        const float w = p.headWidth(word, 32);
+        const Rect r{x - 6 * s, y - 28 * s, x + w + 6 * s, y + 8 * s};
+        p.title(x, y, word, 32, here ? kInk : over(r) ? kBlue : alpha(kInk, 0.32f));
+        if (here) p.t.box(x, y + 8 * s, x + w, y + 11 * s, kTicket);
+        else hots_.push_back({r, [this, &g, i] { pathsOpen_ = couldOpen_ = false, g.refused.clear(), g.press.push_back(i ? SDLK_U : SDLK_F2); }, {}, i ? "government:decisions" : "government:paths"});
+        x += w + 30 * s;
+    }
 }
 
 void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
@@ -100,6 +141,7 @@ void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
     if (over(r)) hint_ = b.live || b.why.empty() ? b.hint + (b.key ? " (" + keyName(g, b.key) + ")" : "") : b.hint + ": " + b.why;
     std::function<void()> click;
     if (b.live) click = b.click ? b.click : [&g, key = b.key] { g.press.push_back(key); };
+    if (b.live && works_.open && b.sign != Sign::Works && b.sign != Sign::Recruit && b.sign != Sign::Barrel && b.sign != Sign::Swap) click = [this, go = click] { works_.open = false, go(); };        // the bar stays in sight over a menu of the economy
     hots_.push_back({r, std::move(click), {}, b.name});
 }
 
@@ -134,6 +176,7 @@ void Ui::deskRow(Paint& p, app::Game& g, Rect r) {
 
 // The pages. On the map of the war all of them, at a battle those that make sense there. What belongs to one button is not a button of its own: orders, quiet fronts, readiness and objectives stand on the paper of the army.
 void Ui::hudBar(Paint& p, app::Game& g) {
+    barEnd_ = 0;
     if (!papers_) return;
     std::vector<Button> all;
     const bool war = g.war != nullptr, front = war && g.front;
@@ -148,24 +191,29 @@ void Ui::hudBar(Paint& p, app::Game& g) {
         const bool wings = std::any_of(c.airHqs.begin(), c.airHqs.end(), [&](auto& q) { return q.nation == g.nation; });
         const int waits = armyWaits(g);
         coulds(g);
-        add(Sign::Troops, "Army", waits ? "Your armies: some of them wait for an answer" : "Your armies, their orders and quiet fronts", "hud:army", 0, true, "", !skies_ && !waters_ && !countries_, [this, &g] { putDown(g), skies_ = waters_ = countries_ = false; }, waits ? std::to_string(waits) : "");
-        add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "we have none on the map", skies_, [this, &g] { putDown(g), skies_ = !skies_, countries_ = waters_ = false; if (skies_) g.formations.clear(); }, aloft_ && turn_.key == "air" ? "." : "");
-        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { putDown(g), waters_ = !waters_, countries_ = skies_ = false, seaTop_ = 0; if (waters_) g.formations.clear(); }, aloft_ && turn_.key == "sea" ? "." : "");
+        add(Sign::Troops, "Army", waits ? "Your armies: some of them wait for an answer" : "Your armies, their orders and quiet fronts", "hud:army", 0, true, "", !skies_ && !waters_ && !countries_ && !pageLies(), [this, &g] { putDown(g), skies_ = waters_ = countries_ = false; }, waits ? std::to_string(waits) : "");
+        add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "we have none on the map", skies_ && !pageLies(), [this, &g] { putDown(g), skies_ = !skies_, countries_ = waters_ = false; if (skies_) g.formations.clear(); }, aloft_ && turn_.key == "air" ? "." : "");
+        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_ && !pageLies(), [this, &g] { putDown(g), waters_ = !waters_, countries_ = skies_ = false, seaTop_ = 0; if (waters_) g.formations.clear(); }, aloft_ && turn_.key == "sea" ? "." : "");
     }
     const std::string lit = aloft_ ? turn_.key : "";         // one of them at the most: propose.cpp
     auto point = [&](const char* key) { return std::string(lit == key ? "." : ""); };
-    if (war) add(Sign::Works, "Economy", lit == "books" ? "Economy: nothing new is being built" : "Economy: production, manpower, divisions, supplies", "hud:books", SDLK_E, true, "", works_.open, {}, point("books"));
+    if (war && front) {
+        auto page = [&](Sign sign, const char* word, const char* hint, const char* name, SDL_Keycode key, EcoPage at) { add(sign, word, hint, name, key, true, "", works_.open && works_.page == at, [this, &g, at] { worksOpen(g, at); }, lit == "books" && turn_.page == at ? "." : ""); };
+        page(Sign::Works, "Production", "Production: what our factories make", "hud:production", SDLK_E, Production);
+        page(Sign::Recruit, "Recruitment", "Recruitment: men and divisions", "hud:recruitment", SDLK_R, Recruitment);
+        page(Sign::Barrel, "Supply", "Supply: how long fuel, shells and bread will last", "hud:supply", SDLK_F, Supplies);
+        page(Sign::Swap, "Trade", "Trade: what we buy, and from whom", "hud:trade", SDLK_F7, Trade);
+    }
     if (const int n = labFree(g); war && n >= 0) add(Sign::Flask, "Research", lit == "lab" ? n == 1 ? "Research: a team without work" : "Research: teams without work" : "Research: new weapons, and how we fight", "hud:lab", SDLK_Y, true, "", lab_.open, [this, &g] { labOpen(g); }, point("lab"));
     if (aloft_) {
-        add(Sign::Flag, "Diplomacy", "Diplomacy: allies, enemies, treaties and offers", "countries", 0, true, "", countries_, [this, &g] { putDown(g), countries_ = !countries_, skies_ = waters_ = false; });
+        add(Sign::Flag, "Diplomacy", "Diplomacy: allies, enemies, treaties and offers", "countries", 0, true, "", countries_ && !pageLies(), [this, &g] { putDown(g), countries_ = !countries_, skies_ = waters_ = false; });
         if (front) add(Sign::Eye, "Intelligence", "Intelligence: what we know of the others, agents, photographs, ciphers", "hud:intel", SDLK_F9, true, "", intel_.open, [this, &g] { intelOpen(g); }, point("intel"));
-        const bool any = g.war->cabinets && g.nation && g.war->cabinets.power[g.nation] >= 0 && std::any_of(g.war->cabinets.data->paths.begin(), g.war->cabinets.data->paths.end(), [&](auto& q) { return q.here && q.power == g.war->cabinets.power[g.nation]; });
-        if (any) add(Sign::Stones, "Paths", lit == "paths" ? "Paths: the next step can begin" : "The long aims of our country, step by step", "hud:paths", SDLK_F2, front, "your government decides in this war", pathsOpen_, [this, &g] { pathsOpen(g); }, point("paths"));
-        add(Sign::Ways, "Decisions", could_.empty() ? "Decisions of state: none can be taken now" : say("Decisions of state: %zu you can take now", could_.size()), "hud:could", SDLK_U, front, "your government decides in this war", couldOpen_, {}, point("could"));
+        add(Sign::Hall, "Government", lit == "paths" ? "Government: the next step on our path can begin" : could_.empty() ? "Government: our long aims, and decisions of state" : say("Government: our long aims, and %zu decisions you can take now", could_.size()), "hud:government", SDLK_F2, front, "your government decides in this war", pathsOpen_ || couldOpen_, [this, &g] { governmentOpen(g); }, lit == "paths" || lit == "could" ? "." : "");
     }
     if (war && !aloft_) add(Sign::Page, "Report", "The latest morning report", "hud:report", 0, mornings_.size() > 1, "the first comes tomorrow morning", false, [this] { morning_ = true, sound::play(sound::Cue::Paper); });
     // Every button as wide as its word, and all of them left of the clock.
-    const float s = p.s, y0 = 6 * s, y1 = kHud * s, room = p.v.w / 2 - (231 + kEdge) * s;
+    // As wide as the middle of the screen leaves it, or, on a narrow one, as wide as the clock can move to the right for it: up to the diary.
+    const float s = p.s, y0 = 6 * s, y1 = kHud * s, room = std::max(p.v.w / 2 - (kClock / 2 + 8 + kEdge) * s, p.v.w - (kEdge + 280 + 6 + kClock + 8 + kEdge) * s);
     std::vector<float> wide;
     float sum = 0;
     for (float size = kWord; size >= 8; size -= 0.25f) {        // smaller letters rather than under the clock's papers
@@ -175,10 +223,11 @@ void Ui::hudBar(Paint& p, app::Game& g) {
     }
     const float more = std::clamp((room - sum) / float(all.size()), 0.0f, 7 * s), x1 = kEdge * s + sum + more * float(all.size());
     float x = kEdge * s;
+    barEnd_ = x1;
     p.t.paper(x, y0, x1, y1, kPaper, 7 * s, s, 41);
     hots_.push_back({{x, y0, x1, y1}, {}, {}});
     for (size_t i = 0; i < all.size(); ++i) {
-        if (i && (all[i].sign == Sign::Works || all[i].sign == Sign::Flag || i == 1)) p.t.box(x, y0 + 9 * s, x + std::max(1.0f, s), y1 - 9 * s, alpha(kInk, 0.22f));     // the menu, the war, our country, the world
+        if (i && (all[i].sign == Sign::Works || all[i].sign == Sign::Flask || all[i].sign == Sign::Flag || i == 1)) p.t.box(x, y0 + 9 * s, x + std::max(1.0f, s), y1 - 9 * s, alpha(kInk, 0.22f));     // the menu, the war, our economy, research, the world
         hudButton(p, g, {x, y0, x + wide[i] + more, y1}, all[i]), x += wide[i] + more;
     }
 }

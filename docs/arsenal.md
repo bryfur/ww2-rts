@@ -18,7 +18,7 @@ touches a yard is byte for byte the war without all this.
 a ship a row of `data/navy/classes.tsv`. What is reckoned is reckoned from real models: each hull carries the weight, the engine and the speed it had, and only the difference is ours.
 
 **It has to be developed.** A signed tank or aircraft is a programme of `src/research`, with one of his teams, a drawing board, a prototype and trials that can fail; the more is changed and the more a hull is asked to bear, the longer and the riskier. In a hurry it goes to the front with its faults.
-Then it is a model of the economy like any other: ordered on the page Equipment, or built instead of an old one with the two idle months and the dear first pieces every model has.
+Then it is a model of the economy like any other: ordered on Production, or built instead of an old one with the two idle months and the dear first pieces every model has.
 
 **Yards are slips.** A ship of 35,000 tons needs a slip of 250 metres for a year and a half and a quay for two years more. The page Yards has a line for each slip with what really lay on it, from which day, and when it is to be done. He may stop, scrap, convert and lay down.
 The yards do as much work as the yards of history did: whoever adds a ship slows all others, whoever stops one hastens them. So escorts come within the year and a battleship after the war it was meant for.

@@ -1378,8 +1378,8 @@ void Ui::warTag(Paint& p, app::Game& g) {
     if (a.empty()) return;
     const float wa = p.t.width(a, {14 * s, 0, 0, 0.012f, Text::Sign}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     const float wide = wa + wb + 14 * s, y = std::min(my_ + 18 * s, p.v.h - 30 * s), right = std::min(mx_ + 16 * s, p.v.w - wide - 6 * s);
-    if (papers_ && my_ < kHud * s && mx_ < p.v.w / 2 - 231 * s) {           // of the bar: under it, and not over the clock
-        const float bx = std::clamp(mx_ - 20 * s, kEdge * s, std::max(kEdge * s, p.v.w / 2 - 237 * s - wide)), by = (kHud + 4) * s;
+    if (papers_ && my_ < kHud * s && mx_ < barEnd_) {           // of the bar: under it, and not over the clock
+        const float bx = std::clamp(mx_ - 20 * s, kEdge * s, std::max(kEdge * s, barEnd_ - 6 * s - wide)), by = (kHud + 4) * s;
         p.t.paper(std::floor(bx), std::floor(by), std::floor(bx + wide), std::floor(by + 22 * s), kPaper, 8 * s, s, 7), p.sign(bx + 7 * s, by + 15.5f * s, a, 14, ink);
         if (!b.empty()) p.sign(bx + 15 * s + wa, by + 15.5f * s, b, 12, kFaint);
         return;

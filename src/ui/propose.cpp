@@ -55,13 +55,13 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         if (!c.war(g.nation) && k->files->data->get("grain_spread", 0)) then = breadAhead(g, *k, year);
         if ((ration > 0 && ration < 900) || then < 800) {       // bread before guns, and before it is gone
             q.who = ration < 900 ? "The country goes hungry" : "The barns will not last", q.text = (ration < 900 ? say("The bread ration is %d %% of what people need.", ration / 10) : "There is bread now.") + (then < std::min(ration, 800) ? say(" In June %d it will be %d %%.", year, then / 10) : ""), q.what = "More grain can be bought abroad, for gold or by treaty.", q.id = "bread";
-            q.go = [this, &g] { worksOpen(g), turnTo(Supplies); };
+            q.page = Trade, q.go = [this, &g] { worksOpen(g, Trade), works_.good = "grain"; };
             return q;
         }
         if (k->economy.running()) return q;
         const int64_t men = k->economy.trained();
         q.who = "The factories have room", q.text = men >= 20000 ? thousands(men / 10000 * 10000) + " trained men are waiting for a division, and nothing new is being built." : "Nothing new is being built.", q.id = "idle";
-        q.go = [this, &g] { worksOpen(g); };
+        q.page = men >= 20000 ? Recruitment : Production, q.go = [this, &g, page = EcoPage(q.page)] { worksOpen(g, page); };
     } else if (key == "lab") {
         int programme = -1;
         if (labFree(g) <= 0 || !labIdea(g, q.text, q.what, programme)) return q;

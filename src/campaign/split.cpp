@@ -384,7 +384,7 @@ void Campaign::unite(size_t k, bool won) {
     s.over = hour / 24, s.won = won, renamed(s), eras();
     std::erase_if(lifts, [&](auto& l) { return units[size_t(l.unit)].nation == a || units[size_t(l.unit)].nation == b; });
     for (Hq& q : hqs) if (q.nation == a && !q.held) q.stance = Stance::Hold, q.legs.clear(), q.plan = Hq::None, q.objective = -1, q.options.clear(), q.until = hour;
-    if (nations[a].foes == 0) for (Unit& u : units) if (u.nation == a && !u.gone_()) u.assault = -1, u.path.clear(), u.nextTarget = -1, u.mission = Mission::Hold, u.target = u.cell;
+    if (!nations[a].foes) for (Unit& u : units) if (u.nation == a && !u.gone_()) u.assault = -1, u.path.clear(), u.nextTarget = -1, u.mission = Mission::Hold, u.target = u.cell;
     rebuild();
     auto& e = say(Event::Fallen, a, seat(a), 3, "The war in " + nations[a].name + " is over after " + std::to_string((s.over - s.since) / 30) + " months: " + (won ? victor + " has won" : "the rising is beaten"));
     e.other = 0;

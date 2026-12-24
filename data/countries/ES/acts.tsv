@@ -1,8 +1,8 @@
 # Acts of this state beside those of data/states/acts.tsv, in the same columns: out of new_acts.tsv those that change something the war is reckoned with (docs/questions.md, section 5). The papers are in papers.tsv under the same id, what the answers do in effects.tsv.
 # mark: its government comes to it by itself, like to the others, and the player who leads it is asked. own: nobody comes to it by himself; only a player can take it up.
 id	power	do	about	size	against	needs	like	month	aim	lead	desk	text	reason
-esneutral	ES	mark		0		war:DE-PL,war:DE-FR|war:DE-GB,!war:ES,from:1939-08-01	war:DE-PL	1939-09	85	0	5	Spain declares itself neutral	4 September 1939 (GENERALSTAB; FRUS40)
-esdemob	ES	mark		0		from:1939-08-01,!war:ES		1939-09	52	0	14	Spain sends its war army home	WP_ESWW2
+esneutral	ES	mark		0		war:DE-PL,war:DE-FR|war:DE-GB,!war:ES,from:1939-08-01,anew:ES	war:DE-PL	1939-09	85	0	5	Spain declares itself neutral	4 September 1939 (GENERALSTAB; FRUS40)
+esdemob	ES	mark		0		anew:ES|from:1939-08-01,!war:ES,!within:ES		1939-09	52	0	14	Spain sends its war army home	WP_ESWW2
 estrade	ES	mark		0		war:DE-GB,!war:ES,from:1939-11-01	war:DE-GB	1940-03	52	0	14	Spain signs for trade and a loan with London	18 March 1940 (HANSARD_ES40)
 esnonbelligerent	ES	mark		0		war:IT-GB,war:DE-GB,!war:ES,from:1939-08-01,anew:ES	losing:FR	1940-06	75	0	4	Spain calls itself non-belligerent	12 June 1940 (FRUS40)
 estangier	ES	mark		0		losing:FR,!war:ES,from:1939-08-01,anew:ES	losing:FR	1940-06	75	0	3	Spanish troops occupy Tangier	14 June 1940 (HANSARD_TANGIER)

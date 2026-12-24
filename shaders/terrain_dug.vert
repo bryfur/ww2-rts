@@ -36,7 +36,7 @@ void main() {
     pos.z += dugBy(pos.xy) * frame.exag;
     if (any(notEqual(c, g))) pos.z -= 0.25;
     vPos = pos; vTile = which;
-    vFar = frame.globe.y > 0.0 ? uvOf(ofChart(vec2(t.world) + vP * t.size)) : vec2(0.5, 0.79);
+    vFar = frame.globe.y > 0.0 ? uvOf(ofChart(vec2(t.world - EAST) + vP * t.size)) : vec2(0.5, 0.79);
 #ifndef SHADOW
     vWide = wideAt(t, vP, pos, vSky);
 #endif

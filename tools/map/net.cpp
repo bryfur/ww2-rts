@@ -87,6 +87,16 @@ std::vector<W> ways;
 std::vector<std::pair<uint32_t, uint32_t>> joins;               // nodes that became one place
 std::vector<uint8_t> roundabout;                                // bit per node
 map::World world;
+// Everything here is in the chart's own metres, whichever it is; the game has its charts side by side on one table.
+void project(double lon, double lat, double& x, double& y) { map::project(map::chart(), lon, lat, x, y), x -= map::east(map::chart()); }
+void unproject(double x, double y, double& lon, double& lat) { map::unproject(x + map::east(map::chart()), y, lon, lat); }
+float height(double x, double y) { return world.height(x + map::east(map::chart()), y); }
+map::Cover cover(double x, double y) { return world.cover(x + map::east(map::chart()), y); }
+std::vector<map::Line> rails() {
+    auto all = world.rails();
+    for (auto& l : all) for (size_t i = 0; i < l.xy.size(); i += 2) l.xy[i] -= map::east(map::chart());
+    return all;
+}
 auto t0 = std::chrono::steady_clock::now();
 void say(const char* f, auto... a) {
     long pages = 0, held = 0, shared = 0;                       // what is ours alone, not the files we have open
@@ -110,7 +120,7 @@ void load(const std::string& dir) {
     auto* q = reinterpret_cast<const osm::Node*>(nodes.p);
     parallel(n, 65536, [&](size_t i, int) {
         double x = 0, y = 0;
-        if (q[i].lon != INT32_MAX) map::project(q[i].lon / 1e7, q[i].lat / 1e7, x, y);
+        if (q[i].lon != INT32_MAX) project(q[i].lon / 1e7, q[i].lat / 1e7, x, y);
         pos[i] = {int32_t(std::lround(x * 10)), int32_t(std::lround(y * 10))};
     });
     size_t km[osm::kClasses] = {}, late = 0;
@@ -426,7 +436,7 @@ void places(const std::string& dir, const char* towns) {
             if (l.empty() || l[0] == '#' || l[0] == 'l') continue;
             std::istringstream s(l);
             double lon, lat, n, x, y;
-            if (s >> lon >> lat >> n) map::project(lon, lat, x, y), known.push_back({x, y, n});
+            if (s >> lon >> lat >> n) project(lon, lat, x, y), known.push_back({x, y, n});
         }
         say("%zu towns with their people in 1939", known.size());
     }
@@ -439,7 +449,7 @@ void places(const std::string& dir, const char* towns) {
     for (size_t i = 0; i < f.n / sizeof *s; ++i) {
         if (s[i].cls > osm::Castle) continue;
         Spot o{0, 0, s[i].people, s[i].cls, 0};
-        map::project(s[i].lon / 1e7, s[i].lat / 1e7, o.x, o.y);
+        project(s[i].lon / 1e7, s[i].lat / 1e7, o.x, o.y);
         if (o.cls <= osm::Hamlet) {
             double p = o.people ? o.people * 0.9 : 0, best = o.cls <= osm::Town ? 4000 : 1500;
             bool later = false;                                     // founded after the war: not on the map
@@ -654,7 +664,7 @@ void bypasses(const char* log) {
             bool yes = evidence >= 2.6;
             if (log) {
                 double lon, lat;
-                map::unproject(s.x, s.y, lon, lat);
+                unproject(s.x, s.y, lon, lat);
                 logs[size_t(t)] << (yes ? "gone\t" : "kept\t") << lon << '\t' << lat << '\t' << s.people << '\t' << int(length) << '\t' << ratio << '\t' << evidence << '\t' << sep << '\t' << fast << '\t'
                     << dual << '\t' << byName << '\t' << named << '\t' << lit << '\t' << built << '\t' << circles << '\t' << straight << '\t' << int(gr.cls) << '\n';
             }
@@ -735,7 +745,7 @@ void railTrails() {
     struct Seg { float x0, y0, x1, y1; };
     std::unordered_map<uint64_t, std::vector<Seg>> cells;
     auto key = [](double x, double y) { return uint64_t(uint32_t(int(std::floor(x / 200)))) << 32 | uint32_t(int(std::floor(y / 200))); };
-    for (auto& l : world.rails()) for (size_t i = 0; i + 1 < l.size(); ++i) {
+    for (auto& l : rails()) for (size_t i = 0; i + 1 < l.size(); ++i) {
         double x = l.xy[2 * i], y = l.xy[2 * i + 1], u = l.xy[2 * i + 2], v = l.xy[2 * i + 3];
         int n = int(std::hypot(u - x, v - y) / 90) + 1;
         uint64_t last = 0;
@@ -879,7 +889,7 @@ void greatRoads(const char* path) {
         for (std::string one; std::getline(points, one, ';');) {
             double lon, lat, x, y, best = 90000;
             if (std::sscanf(one.c_str(), "%lf %lf", &lon, &lat) != 2) continue;
-            map::project(lon, lat, x, y);
+            project(lon, lat, x, y);
             if (std::fabs(x) > 4.09e6 || y < map::kY0 || y > map::kY0 + map::kRoot) break;
             uint32_t v = ~0u;
             g.near(x * 10, y * 10, 90000, [&](uint32_t w, uint32_t i) {
@@ -930,7 +940,7 @@ void bridges(const std::string& path) {
             River r{{}, num(2), num(3), num(5), num(6), {}, {}, {}, {}};
             for (size_t a = 0, b; a <= c[1].size(); a = b + 1) { b = std::min(c[1].find('|', a), c[1].size()); r.names.push_back(hashOf(sv(c[1]).substr(a, b - a))); }
             rivers.push_back(r);
-        } else if (c[0] == "bridge" && !rivers.empty()) { double x, y; map::project(num(2), num(3), x, y), rivers.back().stood.push_back({x, y, num(4) * 1000}), rivers.back().called.push_back(c[1]), rivers.back().found.emplace_back(); }
+        } else if (c[0] == "bridge" && !rivers.empty()) { double x, y; project(num(2), num(3), x, y), rivers.back().stood.push_back({x, y, num(4) * 1000}), rivers.back().called.push_back(c[1]), rivers.back().found.emplace_back(); }
     }
     if (rivers.empty()) { printf("no rivers in %s\n", path.c_str()); exit(1); }
     auto which = [&](const W& w) { for (size_t i = 0; i < rivers.size(); ++i) if (std::find(rivers[i].names.begin(), rivers[i].names.end(), w.name) != rivers[i].names.end()) return int(i); return -1; };
@@ -951,7 +961,7 @@ void bridges(const std::string& path) {
                 if (k < 0 || k > 1 || m < 0 || m > 1) return;
                 const double x = (p.x + rx * k) / 10, y = (p.y + ry * k) / 10;
                 double lon, lat;
-                map::unproject(x, y, lon, lat);
+                unproject(x, y, lon, lat);
                 const auto at = std::find_if(rivers.begin(), rivers.end(), [&](const River& o) { return std::find(o.names.begin(), o.names.end(), ways[v].name) != o.names.end() && lon >= o.w && lon <= o.e && lat >= o.s && lat <= o.n; });
                 if (at == rivers.end()) return;                 // a river may have several rows, each with a box of its own
                 River& r = *at;
@@ -1103,7 +1113,7 @@ std::vector<Line> railGaps;                                    // see railMend
 // The height of each railway's bed: the ground along it, smoothed as builders do with banks and cuttings.
 void railBeds() {
     // Join the pieces first, or every joint would show a step.
-    auto pieces = world.rails();
+    auto pieces = rails();
     pieces.insert(pieces.end(), railGaps.begin(), railGaps.end());
     std::unordered_map<uint64_t, std::vector<uint32_t>> ends;
     auto key = [](double x, double y) { return uint64_t(uint32_t(int32_t(std::lround(x * 2)))) << 32 | uint32_t(int32_t(std::lround(y * 2))); };
@@ -1144,7 +1154,7 @@ void railBeds() {
         const size_t n = xy.size() / 2;
         std::vector<double> g(n), z(n), s(n);
         std::vector<uint8_t> water(n);
-        for (size_t i = 0; i < n; ++i) g[i] = world.height(xy[2 * i], xy[2 * i + 1]), water[i] = world.cover(xy[2 * i], xy[2 * i + 1]) == map::Water;
+        for (size_t i = 0; i < n; ++i) g[i] = height(xy[2 * i], xy[2 * i + 1]), water[i] = cover(xy[2 * i], xy[2 * i + 1]) == map::Water;
         // Over a river the line keeps to the height of the banks: the lower of the two, or what lies between.
         for (size_t i = 0; i < n; ++i) if (water[i]) {
             size_t e = i;
@@ -1159,7 +1169,7 @@ void railBeds() {
         }
         auto level = [&](size_t i) {                            // at the ends: the mean of the ground around, the same for every line that meets here
             double m = 0;
-            for (int k = 0; k < 8; ++k) m += world.height(xy[2 * i] + 70 * std::cos(k * 0.785398), xy[2 * i + 1] + 70 * std::sin(k * 0.785398));
+            for (int k = 0; k < 8; ++k) m += height(xy[2 * i] + 70 * std::cos(k * 0.785398), xy[2 * i + 1] + 70 * std::sin(k * 0.785398));
             return (m + 2 * g[i]) / 10;
         };
         z = g, z[0] = level(0), z[n - 1] = level(n - 1);
@@ -1248,7 +1258,7 @@ void roads(const char* motorways) {
         l.kind = map::Road, l.cls = uint8_t(RoadClass::Highway), l.surface = uint8_t(map::Surface::Concrete), l.width = 24;
         if (in.peek() == '=') { int q = 0; in.get(), in >> q; l.town = uint8_t(std::clamp(q, 0, 255)); }        // the quarter it was opened in: World::chunk() makes Line::opened of it
         double lon, lat, x, y, px = 0, py = 0;
-        while (in >> lon >> lat) { map::project(lon, lat, x, y); if (l.size()) km[0] += std::hypot(x - px, y - py) / 1000; l.xy.push_back(x), l.xy.push_back(y), px = x, py = y; }
+        while (in >> lon >> lat) { project(lon, lat, x, y); if (l.size()) km[0] += std::hypot(x - px, y - py) / 1000; l.xy.push_back(x), l.xy.push_back(y), px = x, py = y; }
         if (l.size() > 1) thin(l, 2), lines.add(l);
     }
     const char* names[] = {"motorway", "main", "secondary", "minor", "street", "track"};
@@ -1260,14 +1270,14 @@ void roads(const char* motorways) {
 // from there to another dated line within three kilometres, that stretch is added. It goes to a file of its own, rail-gaps.lin (ODbL).
 void railMend(const std::string& out) {
     graph(osm::Rail);
-    const auto rails = world.rails();
+    const auto laid = rails();
     struct Seg { double x0, y0, x1, y1; uint32_t line; };
     std::unordered_map<uint64_t, std::vector<Seg>> cells;
     auto key = [](double x, double y) { return uint64_t(uint32_t(int(std::floor(x / 250)))) << 32 | uint32_t(int(std::floor(y / 250))); };
     std::unordered_map<uint64_t, std::vector<std::pair<uint32_t, bool>>> ends;        // to half a metre: line, whether it is its last point
     auto joint = [](double x, double y) { return uint64_t(uint32_t(int32_t(std::lround(x * 2)))) << 32 | uint32_t(int32_t(std::lround(y * 2))); };
-    for (uint32_t i = 0; i < rails.size(); ++i) {
-        auto& q = rails[i].xy;
+    for (uint32_t i = 0; i < laid.size(); ++i) {
+        auto& q = laid[i].xy;
         for (size_t k = 0; k + 3 < q.size(); k += 2) {
             const int n = int(std::hypot(q[k + 2] - q[k], q[k + 3] - q[k + 1]) / 100) + 1;
             uint64_t last = 0;
@@ -1291,7 +1301,7 @@ void railMend(const std::string& out) {
     double km = 0;
     for (auto& [_, list] : ends) {
         if (list.size() != 1) continue;
-        auto& q = rails[list[0].first].xy;
+        auto& q = laid[list[0].first].xy;
         const size_t n = q.size(), e = list[0].second ? n - 2 : 0, b = list[0].second ? n - 4 : 2;
         const double x = q[e], y = q[e + 1], hx = x - q[b], hy = y - q[b + 1], h = std::hypot(hx, hy) + 1e-9;
         if (away(x, y, x, y, nullptr) < 25) continue;           // it does meet another line, only not in the same point
@@ -1446,9 +1456,9 @@ void rivers(const char* drainedSquares) {
             std::vector<double> seen;
             for (size_t k = 0; k + 1 < l.size(); k += std::max<size_t>(1, l.size() / 12)) {
                 double x = (l.xy[2 * k] + l.xy[2 * k + 2]) / 2, y = (l.xy[2 * k + 1] + l.xy[2 * k + 3]) / 2, dx = l.xy[2 * k + 2] - l.xy[2 * k], dy = l.xy[2 * k + 3] - l.xy[2 * k + 1], m = std::hypot(dx, dy) + 1e-9;
-                if (world.cover(x, y) != map::Water) { seen.push_back(0); continue; }
+                if (cover(x, y) != map::Water) { seen.push_back(0); continue; }
                 double s[2];
-                for (int side : {0, 1}) { double q = 8; for (; q < 800 && world.cover(x - dy / m * q * (side ? 1 : -1), y + dx / m * q * (side ? 1 : -1)) == map::Water; q += 8); s[side] = q; }
+                for (int side : {0, 1}) { double q = 8; for (; q < 800 && cover(x - dy / m * q * (side ? 1 : -1), y + dx / m * q * (side ? 1 : -1)) == map::Water; q += 8); s[side] = q; }
                 seen.push_back(2 * std::min(s[0], s[1]));        // the line may run off centre: what surely is water
             }
             if (!seen.empty()) { std::nth_element(seen.begin(), seen.begin() + ptrdiff_t(seen.size() / 2), seen.end()); double m = seen[seen.size() / 2]; if (m > 16) width = std::clamp(m, 14.0, 1200.0), how[j] = 1; else if (!under || guess < 70) width = std::min(width, 22.0); }     
@@ -1463,8 +1473,8 @@ void rivers(const char* drainedSquares) {
             auto sea = [&](size_t k) {
                 const size_t a = std::min(k, l.size() - 2);
                 const double dx = l.xy[2 * a + 2] - l.xy[2 * a], dy = l.xy[2 * a + 3] - l.xy[2 * a + 1], m = std::hypot(dx, dy) + 1e-9, x = l.xy[2 * k], y = l.xy[2 * k + 1];
-                if (world.height(x, y) > 0.6f) return false;
-                for (int side : {-1, 1}) for (int q = 100; q <= 600; q += 100) if (world.cover(x - dy / m * q * side, y + dx / m * q * side) != map::Water) return false;
+                if (height(x, y) > 0.6f) return false;
+                for (int side : {-1, 1}) for (int q = 100; q <= 600; q += 100) if (cover(x - dy / m * q * side, y + dx / m * q * side) != map::Water) return false;
                 return true;
             };
             size_t from = 0, to = l.size();
@@ -1609,7 +1619,7 @@ void crossings(map::Chunk& c, double x0, double y0, double side, const std::vect
         if (edge(0) || edge(2 * l.size() - 2)) continue;        // cut in two by the square's edge: the crossing may be in the next one
         const double full = length(l), x = (l.xy[0] + l.xy[2 * l.size() - 2]) / 2, y = (l.xy[1] + l.xy.back()) / 2;
         const double ex = (l.xy[2 * l.size() - 2] - l.xy[0]) / full, ey = (l.xy.back() - l.xy[1]) / full;
-        auto wet = [&](double d) { return world.cover(x - ey * d, y + ex * d) == map::Water; };
+        auto wet = [&](double d) { return cover(x - ey * d, y + ex * d) == map::Water; };
         if (full < 60 || full > 4000 || !(wet(0) || (wet(60) && wet(-60)))) continue;           // the land cover may see the deck
         if (std::any_of(all.begin(), all.end(), [&](auto& o) { return o.kind == map::CrossingKind::RoadBridge && std::hypot(o.x - x, o.y - y) < (full + double(o.length)) / 2 + 30; })) continue;
         map::Crossing o{};
@@ -1683,7 +1693,7 @@ void write(const std::string& path) {
             const int i = std::clamp(int((s.x - map::kX0) / 1000), 0, int(world.ownerSide) - 1), j = std::clamp(int((s.y - map::kY0) / 1000), 0, int(world.ownerSide) - 1);
             const uint8_t reg = region[world.owner[size_t(j) * world.ownerSide + size_t(i)]];
             double lon, lat;
-            map::unproject(s.x, s.y, lon, lat);
+            unproject(s.x, s.y, lon, lat);
             if (reg == West || reg == North || (lon < 15.5 && lat > 36.5)) continue;
         }
         map::SiteKind k;
@@ -1753,7 +1763,7 @@ void look(const char* when) {
     if (!at) return;
     double lon, lat, r, x, y;
     if (sscanf(at, "%lf %lf %lf", &lon, &lat, &r) != 3) return;
-    map::project(lon, lat, x, y);
+    project(lon, lat, x, y);
     std::unordered_map<uint32_t, std::array<int, 2>> n;
     for (size_t e = 0; e < edges.size(); ++e) if (edges[e].way != kJoin) ++n[edges[e].way][off[e]];
     printf("--- %s\n", when);
@@ -1776,6 +1786,7 @@ int main(int argc, char** argv) {
     std::string error;
     const char* chart = std::getenv("WW2_CHART");                // asia: the second chart. Its rail-gaps are called asia-gaps.lin
     if (chart && !map::useChart(chart)) return puts("no such chart"), 2;
+    world.chart = map::chart();
     if (!world.open(argv[2], argv[3], error)) return puts(error.c_str()), 1;
     region.fill(South);
     for (auto& c : world.countries) {

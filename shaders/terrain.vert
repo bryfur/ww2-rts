@@ -25,7 +25,7 @@ void main() {
     vec3 pos = corner(t, c, p, blend);
     if (skirt) pos.z -= t.size * 0.03;
     vP = p; vPos = pos; vMorph = blend; vTile = gl_InstanceIndex;
-    vFar = frame.globe.y > 0.0 ? uvOf(ofChart(vec2(t.world) + p * t.size)) : vec2(0.0);
+    vFar = frame.globe.y > 0.0 ? uvOf(ofChart(vec2(t.world - EAST) + p * t.size)) : vec2(0.0);
 #ifndef SHADOW
     vWide = wideAt(t, vP, pos, vSky);
 #endif

@@ -276,6 +276,7 @@ Sky Weather::look(double hours, double x, double y, int slip, bool bands) const 
     Sky s;
     double lon, lat;
     unproject(x, y, lon, lat);
+    x -= east(chartOf(x));                                      // a table is of one chart, and counts within it
     sunAt(hours, lon, lat, s.sun, s.sunTurn);
     if (!ready()) return s;
     const int day = int(std::floor(hours / 24));
@@ -312,7 +313,7 @@ Sky Weather::forecast(double now, double then, double x, double y) const {
     // A wrong forecast is the right weather a day or two early or late, which is how they mostly went wrong.
     const int lead = std::max(0, int(std::ceil((then - now) / 24)));
     const auto issued = int(std::floor(now / 24)) - begin_;
-    const int region = int((x - kX0) / kRoot * 8) * 8 + int((y - kY0) / kRoot * 8);
+    const int region = int((x - east(chartOf(x)) - kX0) / kRoot * 8) * 8 + int((y - kY0) / kRoot * 8);
     const uint32_t h = mix32(issued * 16 + lead, region, seed_ + 501);
     static constexpr float right[] = {1, 0.8f, 0.65f, 0.5f, 0.4f, 0.33f};
     if (unit32(h) < right[std::min(lead, 5)]) return look(then, x, y, 0);

@@ -27,11 +27,13 @@ void Ui::takeFleet(app::Game& g, int fleet) {
 }
 // Worked out once an hour, and when something was ordered.
 void Ui::seaNow(const app::Game& g) {
-    if (fleetsAt_ == g.war->hour && fleetsWar_ == g.wars) return;
+    const bool open = waters_ && papers_;                       // with the page shut only what the map needs
+    if (fleetsAt_ == g.war->hour && fleetsWar_ == g.wars && (seaWhole_ || !open)) return;
     if (fleetsWar_ != g.wars) fleet_ = -1, standings_.clear(), seaPick_.clear(), notNow_.clear();
     fleetsAt_ = g.war->hour, fleetsWar_ = g.wars;
-    fleetRows_ = app::fleetRows(g), seaBooks_ = app::seaBooks(g), seaLanes_ = app::seaLanes(g), seaConvoys_ = app::seaConvoys(g);
-    seaIdeas_ = app::fleetIdeas(g);
+    fleetRows_ = app::fleetRows(g), seaConvoys_ = app::seaConvoys(g);
+    if (seaWhole_ = open || seaPage_; !seaWhole_) return;
+    seaBooks_ = app::seaBooks(g), seaLanes_ = app::seaLanes(g), seaIdeas_ = app::fleetIdeas(g);
     std::erase_if(seaIdeas_, [&](auto& i) { auto it = notNow_.find(i.why); return it != notNow_.end() && g.war->hour - it->second < 24 * 7; });
     // Where merchant ships went down in the last ten days, as far as the diary of both sides says.
     sunkAt_.clear();

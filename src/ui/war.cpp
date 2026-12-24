@@ -390,7 +390,7 @@ bool Ui::warDown(float x, float y, int button, app::View& v, app::Game& g) {
     }
     if (button == SDL_BUTTON_RIGHT) return rightDown_ = true;
     if (int n; countries_ && papers_ && tool_ == Tool::None && landAt(v, g, x, y, n)) { openLand(g, n), onPaper_ = true; return true; }       // the map is a picture of countries now
-    if (tool_ == Tool::Air) { airPoint(g, x, y, airWhat_), tool_ = Tool::None, onPaper_ = true; return true; }
+    if (tool_ == Tool::Air) { Spot at; if (v.pick(x, y, at.x, at.y)) seaBegin(at); return true; }
     if (tool_ == Tool::Sea) { Spot at; if (v.pick(x, y, at.x, at.y)) seaBegin(at); return true; }
     Spot at;
     const bool land = v.pick(x, y, at.x, at.y);
@@ -408,6 +408,12 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
     Campaign& c = *g.war;
     const int on = counterAt(g, x, y);
     if (drawing_) { paintEnd(g); return true; }
+    if (seaDraws_ && tool_ == Tool::Air) {                      // a click, or a stroke round some land
+        seaDraws_ = false;
+        if (moved_ && length(seaStroke_) > 25000) airStroke(g, seaStroke_); else airPoint(g, x, y, airWhat_);
+        seaStroke_.clear(), tool_ = Tool::None;
+        return true;
+    }
     if (seaDraws_) { seaEnd(g); return true; }
     if (button == SDL_BUTTON_RIGHT) {
         if (!rightDown_) {                                      // on the paper of the armies: divisions in hand go to that one
@@ -558,10 +564,10 @@ bool Ui::warKey(int code, int k, app::View& v, app::Game& g) {
         else if (band_.open) bandClose(g);
         else if (course_ >= 0) course_ = -1;
         else if (dropHand(g)) {}
-        else if (seaPage_) seaPage_ = false;
+        else if (seaPage_ || airPage_) seaPage_ = airPage_ = false;
         else if (openSea(g) >= 0) { if (offers_.empty()) chooseSea(g, -1); else offers_.clear(); }
         else if (const int f = openFleet(g); f >= 0) { if (giving_) giving_ = false; else if (!standings_.erase(f)) takeFleet(g, -1); }
-        else if (const int a = openAir(g); a >= 0) { if (!flights_.erase(a)) airHq_ = -1; }
+        else if (const int a = openAir(g); a >= 0) { if (giving_) giving_ = false; else if (!flights_.erase(a)) airHq_ = -1, airPick_.clear(); }
         else if (!g.formations.empty()) g.formations.clear();
         else if (raidAt_ >= 0) slips_.close(kRaid, around(g));
         else if (lull_) lullClose(g);
@@ -644,7 +650,7 @@ void Ui::warOverlay(Paint& p, app::Game& g) {
         else if (hand.size() > 1 && !(single >= 0 && pencils_.count(single)) && (drawing_ || g.formations.size() > 1 || std::any_of(hand.begin(), hand.end(), [&](auto& w) { return pencils_.count(w.hq) || paintedFor(g, w.hq) || (w.hq != single && g.war->hqs[size_t(w.hq)].held && g.war->hqs[size_t(w.hq)].order.against); }))) handSheet(p, g);
         else if (single >= 0) orderSheet(p, g);
         brushStrip(p, g), askSheet(p, g), poolSheet(p, g), lullSheet(p, g), raidSheet(p, g), foundSheet(p, g);
-        airSheet(p, g), flightSheet(p, g);
+        flightSheet(p, g);
         seaSheet(p, g), seaOrderSheet(p, g), fleetSlip(p, g), seaFightSlip(p, g);
         if (aims_) aimsSheet(p, g);
     }
@@ -668,6 +674,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (couldOpen_) couldSheet(p, g);
     if (works_.open) worksSheet(p, g);
     if (seaPage_) seaBooksSheet(p, g);
+    if (airPage_) airBillSheet(p, g);
     if (ordersOpen_) ordersPage(p, g);
     if (!open_.empty()) paperSheet(p, g);
     if (attack_ > 0) attackSheet(p, g);
@@ -721,7 +728,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         tall = layFleets(p, g, kWide * s, p.v.h * (g.squadron >= 0 ? 0.55f : 0.9f) - (kHud + 6) * s);
         if (harbours_ && openFleet(g) < 0) tall = float(std::clamp<size_t>(seaList(g).size(), 1, most)) * 22 * s + 24 * s;
     }
-    if (skies_ && !countries_) tall = float(std::min(airRows(g).size(), most)) * 22 * s;
+    if (skies_ && !countries_) tall = layAir(p, g, kWide * s, p.v.h * 0.9f - (kHud + 6) * s);
     const float top = (kHud + 6) * s;                           // under the buttons: hud.cpp
     army_ = {e, top, e + kWide * s, top + 46 * s + tall};
     const Laid laid = lay(p, 2);
@@ -745,7 +752,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
         hots_.push_back({{x - 4 * s, army_.y0 + 8 * s, r.x0, army_.y0 + 33 * s}, [this] { tonight_ = true, sound::play(sound::Cue::Paper); }, {}, "tonight"});
     }
     if (countries_) return countriesPage(p, g, army_);
-    if (skies_) return airList(p, g, army_);
+    if (skies_) return drawFleetItems(p, army_);
     if (waters_) {
         drawFleetItems(p, army_);
         if (harbours_ && openFleet(g) < 0) seaRowsPage(p, g, {army_.x0, army_.y0 + 22 * s, army_.x1, army_.y1});

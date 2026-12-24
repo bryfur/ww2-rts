@@ -525,7 +525,7 @@ private:
     int fleet_ = -1, fleetsAt_ = -1, fleetsWar_ = -1, seaTab_ = 0;
     std::map<int, navy::Standing> standings_;                   // [fleet]: in pencil
     std::set<int> seaPick_;                                     // squadrons ticked, to be given away
-    bool giving_ = false, harbours_ = false, seaPage_ = false, seaDraws_ = false, seaBad_ = false;
+    bool giving_ = false, harbours_ = false, seaPage_ = false, seaDraws_ = false, seaBad_ = false, seaWhole_ = false;
     navy::Charge seaWhat_ = navy::Charge::None;                 // what is being pointed for
     std::vector<Spot> seaStroke_, seaWay_;
     std::string seaMeans_, seaMeansFor_;
@@ -551,8 +551,21 @@ private:
     bool aim(const app::Game&, int hq, float x, float y, campaign::Sortie, campaign::AirOrder&) const;       // Rest: whatever makes sense there
     bool airPoint(app::Game&, float x, float y, campaign::Sortie);
     bool signAir(app::Game&);
-    void airList(Paint&, app::Game&, Rect);
-    void airSheet(Paint&, app::Game&);
+    float layAir(Paint&, app::Game&, float width, float most);  // the left paper; its lines are drawn by drawFleetItems()
+    void airNow(const app::Game&), takeAir(app::Game&, int hq, double view), giveWings(app::Game&, int to), airStroke(app::Game&, const std::vector<Spot>& raw);
+    std::string airDoing(const app::Game&, int hq) const;
+    void airBillSheet(Paint&, app::Game&);                      // the page: aircraft and crews, and what the bombs did
+    struct AirBill {
+        struct Kind { int start = 0, now = 0, ready = 0, lost = 0; double men = 0; } kinds[5];       // [campaign::Role]
+        struct Week { int day, ours, theirs; };
+        std::vector<Week> weeks;
+        std::vector<std::pair<Spot, int>> sky;                  // stretches of 128 km that somebody holds: 1 ours, 2 theirs, 3 fought for
+        int ours = 0, theirs = 0, open = 0, flown = 0;
+        int64_t killed = 0, suffered = 0;                       // people of towns
+    } airBill_;
+    int airAt_ = -1, airWar_ = -1, airTop_ = 0, airTab_ = 0;
+    bool airPage_ = false;
+    std::set<int> airPick_;                                     // groups ticked, to be given away
     void flightSheet(Paint&, app::Game&);
     void drawAir(Paint&, app::Game&);
     void airTag(const app::Game&, std::string& a, std::string& b) const;
@@ -871,7 +884,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || seaPage_ || (!stories_.empty() && stories_[0].open) || works_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || seaPage_ || airPage_ || (!stories_.empty() && stories_[0].open) || works_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written
     bool parting(app::Game&), leave(app::Game&);                // false: not yet, he is told why

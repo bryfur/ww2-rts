@@ -263,7 +263,7 @@ std::vector<SeaFight> seaFights(const Game& g) {
         if (f.his.who.empty()) f.his.who = air ? "enemy aircraft" : c.batteries.empty() ? "" : n.batteries[size_t(c.batteries[0])].name;
         // What is seen, blow by blow. Hits on one ship within a few minutes are one line.
         auto name = [&](int ship) { return n.ships[size_t(ship)].name; };
-        auto stamp = [&](int second) { char b[8]; std::snprintf(b, sizeof b, "%02d:%02d", n.hour % 24, second / 60); return std::string(b) + "  "; };
+        auto stamp = [&](int second) { char b[24]; std::snprintf(b, sizeof b, "%02d:%02d", n.hour % 24, second / 60); return std::string(b) + "  "; };
         if (!air) f.told.push_back(stamp(c.from) + (f.his.who + (f.his.fit > 1 || f.his.who.find(',') != std::string::npos ? " come" : " comes") + " in sight " + f.place));
         std::map<int, std::pair<int, size_t>> last;             // [ship]: second of its last line, and which
         std::map<int, int> hits;

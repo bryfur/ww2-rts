@@ -138,6 +138,13 @@ int Navy::detach(const std::vector<int>& list) {
     return made;
 }
 
+// Whether a route can come near a stretch of sea at all: its box against the other's.
+static bool beside(const Route& r, const Waters& w) {
+    Point lo = w.line[0], hi = lo;
+    for (Point p : w.line) lo = {std::min(lo.x, p.x), std::min(lo.y, p.y)}, hi = {std::max(hi.x, p.x), std::max(hi.y, p.y)};
+    return r.hi.x >= lo.x - w.reach && r.lo.x <= hi.x + w.reach && r.hi.y >= lo.y - w.reach && r.lo.y <= hi.y + w.reach;
+}
+
 // ---- The order ------------------------------------------------------------------------------------------------
 bool Navy::suits(const Squadron& q, Charge c) const {
     int asw = 0, mines = 0, guns = 0;
@@ -162,7 +169,7 @@ std::vector<Navy::Lane> Navy::lanes(const Waters& w, uint8_t nation, bool his, c
     if (!w) return out;
     for (size_t k = 0; k < book->routes.size() && k < traffic.size(); ++k) {
         const Route& r = book->routes[k];
-        if (r.ships <= 0 || r.way.size() < 2 || r.kind == Route::Ferry || traffic[k].why == uint8_t(Stop::War) || traffic[k].why == uint8_t(Stop::Lost)) continue;
+        if (r.ships <= 0 || r.way.size() < 2 || r.kind == Route::Ferry || !beside(r, w) || traffic[k].why == uint8_t(Stop::War) || traffic[k].why == uint8_t(Stop::Lost)) continue;
         bool counts = false;
         for (int e = 0; e < 2; ++e) if (const uint8_t n = r.ends[e] >= 0 ? holder(s, book->ports[size_t(r.ends[e])]) : r.nations[e]) counts |= his ? s.enemies(nation, n) : s.allied(nation, n);
         if (his) for (uint8_t f : r.flags) counts |= s.enemies(nation, f);
@@ -183,7 +190,7 @@ int Navy::trade(const Waters& w, uint8_t nation, bool his, const Shore& s) const
     int all = 0;
     if (w) for (size_t k = 0; k < book->routes.size() && k < traffic.size(); ++k) {
         const Route& r = book->routes[k];
-        if (r.ships <= 0 || r.kind == Route::Ferry || traffic[k].why == uint8_t(Stop::War) || traffic[k].why == uint8_t(Stop::Lost)) continue;
+        if (r.ships <= 0 || r.kind == Route::Ferry || !beside(r, w) || traffic[k].why == uint8_t(Stop::War) || traffic[k].why == uint8_t(Stop::Lost)) continue;
         bool counts = false, there = false;
         for (int e = 0; e < 2; ++e) if (const uint8_t n = r.ends[e] >= 0 ? holder(s, book->ports[size_t(r.ends[e])]) : r.nations[e]) counts |= his ? s.enemies(nation, n) : s.allied(nation, n);
         for (size_t i = 0; counts && i + 1 < r.way.size() && !there; ++i) { const int parts = std::max(1, int(apart(r.way[i], r.way[i + 1]) / 25000)); for (int j = 0; j <= parts && !there; ++j) there = w.has({int32_t(r.way[i].x + (double(r.way[i + 1].x) - r.way[i].x) * j / parts), int32_t(r.way[i].y + (double(r.way[i + 1].y) - r.way[i].y) * j / parts)}); }

@@ -11,7 +11,7 @@ layout(location = 2) out float vMorph;
 layout(location = 3) flat out uint vTile;
 layout(location = 4) out vec2 vFar;
 #ifndef SHADOW
-layout(location = 5) out vec3 vWide;                                // wideAt()
+layout(location = 5) out vec4 vWide;                                // wideAt()
 layout(location = 6) out vec4 vSky;
 #endif
 
@@ -27,7 +27,7 @@ void main() {
     vP = p; vPos = pos; vMorph = blend; vTile = gl_InstanceIndex;
     vFar = frame.globe.y > 0.0 ? uvOf(ofChart(vec2(t.world) + p * t.size)) : vec2(0.0);
 #ifndef SHADOW
-    vWide = wideAt(t, vP, vSky).xyz;
+    vWide = wideAt(t, vP, pos, vSky);
 #endif
 #ifdef SHADOW
     gl_Position = frame.sunView * vec4(pos, 1.0);

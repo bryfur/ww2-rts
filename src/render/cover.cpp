@@ -38,7 +38,7 @@ Plant tilled(const map::Field& f, map::Style style, float month, float lot) {
     float m = month + t.shift;
     if (m >= 13) m -= 12;
     const Colour earth = style == map::Style::Russian ? mix({.285f, .24f, .20f}, {.355f, .30f, .245f}, v) : style == map::Style::South ? mix({.515f, .40f, .30f}, {.585f, .475f, .36f}, v) : mix({.41f, .355f, .285f}, {.505f, .45f, .37f}, v);
-    const Colour straw = mix({.66f, .59f, .425f}, {.59f, .535f, .395f}, v), young = mix({.315f, .385f, .185f}, {.36f, .42f, .215f}, v);
+    const Colour straw = mix({.65f, .58f, .44f}, {.585f, .53f, .41f}, v), young = mix({.315f, .385f, .185f}, {.36f, .42f, .215f}, v);
     const Plant clod{Lump, 0.04f + 0.20f * lot * lot * lot, times(earth, 0.76f + 0.30f * lot)};
     if (f.edge < 0.55f) return {Tuft, 0.26f + 0.34f * lot, mix({.36f, .39f, .21f}, {.55f, .50f, .34f}, lot * (1 - 0.8f * smooth(4.2f, 5.0f, m) * (1 - smooth(6.3f, 7.8f, m))))};          // the baulk, fresh in May
     if (t.crop <= map::Crop_::SummerCorn) {

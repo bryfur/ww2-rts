@@ -11,7 +11,7 @@ layout(location = 1) in vec3 vPos;
 layout(location = 2) in float vMorph;
 layout(location = 3) flat in uint vTile;
 layout(location = 4) in vec2 vFar;                                  // the place in the globe's pictures; near the ground only roughly
-layout(location = 5) in vec3 vWide;                                 // wideAt() in ground.glsl: good enough near by
+layout(location = 5) in vec4 vWide;                                 // wideAt() in ground.glsl: good enough near by
 layout(location = 6) in vec4 vSky;
 layout(location = 0) out vec4 outColour;
 
@@ -47,12 +47,13 @@ void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
 }
 // Smooth noise 0..1 with knots `cell` metres apart, anywhere on the map: whole metres plus a fraction.
 // Fades to its mean by itself when a pixel (`foot` metres) covers several knots.
+float wide2 = 0.0;                                                  // log2(foot), once for all
 float noise(ivec2 w, vec2 f, int cell, uint s, float foot) {
     int period = cell * 256;
     ivec2 q = w + int(s) * ivec2(7919, 4241);
     float one = 1.0 / float(period);                                // whole periods go, about: the texture repeats, and whole numbers are slow to divide
     vec2 uv = (vec2(q - ivec2(floor(vec2(q) * one)) * period) + f) * one;
-    return textureLod(sampler2D(noises, REPEAT), uv, log2(max(foot * 4.0 / float(cell), 1.0))).r;
+    return textureLod(sampler2D(noises, REPEAT), uv, max(wide2 + 2.0 - log2(float(cell)), 0.0)).r;
 }
 vec2 slope(uint layer, vec2 p, float size) {                        // metres of rise per metre east and north
     vec2 uv = (p * 256.0 + 1.5) / 259.0;
@@ -80,7 +81,7 @@ vec3 sheaves(vec3 col, Field field, float foot) {                    // sheaves 
 // Noise with knots some four points of the picture apart, whatever the distance: the ground is as crisp from a kilometre as at one's feet, and nothing swims. Two grids that lie
 // askew to one another, or one would see their squares.
 float crisp(ivec2 w, vec2 f, float foot) {
-    float l = clamp(log2(foot * 56.0), 0.0, 14.0);                  // from a hand's breadth on
+    float l = clamp(wide2 + 5.807, 0.0, 14.0);                  // from a hand's breadth on
     int k = int(l);
     ivec2 q = ivec2(5 * w.x + 3 * w.y, 5 * w.y - 3 * w.x);
     vec2 p = vec2(5.0 * f.x + 3.0 * f.y, 5.0 * f.y - 3.0 * f.x);
@@ -89,7 +90,7 @@ float crisp(ivec2 w, vec2 f, float foot) {
     return 0.5 + 0.62 * (mix(KNOTS(k) + ASKEW(k), KNOTS(k + 1) + ASKEW(k + 1), l - float(k)) - 1.0);
 }
 // And drawn out along a field's rows: `cell` metres across and along.
-float drawn(Field q, vec2 cell, float foot) { return textureLod(sampler2D(noises, REPEAT), q.at / (cell * 256.0) + vec2(q.id & 255u, q.id >> 8 & 255u) / 256.0, log2(max(foot * 4.0 / min(cell.x, cell.y), 1.0))).r; }
+float drawn(Field q, vec2 cell, float foot) { return textureLod(sampler2D(noises, REPEAT), q.at / (cell * 256.0) + vec2(q.id & 255u, q.id >> 8 & 255u) / 256.0, max(wide2 + 2.0 - log2(min(cell.x, cell.y)), 0.0)).r; }
 float comb(float x, float every, float half_, float foot) {         // 1 on a line every so many metres, as much of it as a pixel shows
     float wide = max(half_, 0.6 * foot);
     return exp(-square((fract(x / every) - 0.5) * every / wide)) * half_ / wide;
@@ -105,12 +106,12 @@ vec3 tilled(Field q, Grown g, float foot, int style, float n2, float n3, float g
     if (g.kind != F_CORN && g.kind != F_CLOVER && g.kind != F_FALLOW && min(q.to.z, q.to.w) < 5.0 + 2.0 * u) q.at = q.at.yx + 0.3;       // the headland, where the plough turns, is worked across
     float fine = 1.0 - smoothstep(0.10, 0.34, foot), streak = drawn(q, vec2(1.3, 48.0), foot), band = drawn(q, vec2(6.0, 210.0), foot), patch_ = 0.6 * n2 + 0.4 * n3;
     vec3 soil = earthOf(style, v), earth = soil * (0.80 + 0.28 * grit + 0.20 * (streak - 0.5)) * mix(1.0, 0.86, smoothstep(0.42, 0.66, patch_)), col;
-    vec3 straw = mix(vec3(0.672, 0.588, 0.420), vec3(0.602, 0.535, 0.395), v);
+    vec3 straw = mix(vec3(0.645, 0.576, 0.436), vec3(0.582, 0.527, 0.408), v);
+    #define TURNED comb(q.at.x + 40.0 * u, 7.0 + 3.0 * floor(3.0 * u), 0.30, foot)                             // the open furrow between two lands
     vec3 young = mix(vec3(0.315, 0.385, 0.185), vec3(0.360, 0.420, 0.215), v);
-    float turned_ = comb(q.at.x + 40.0 * u, 7.0 + 3.0 * floor(3.0 * u), 0.30, foot);                             // the open furrow between two lands
     if (g.kind == F_EARTH) {
         float row = q.at.x * 6.2832 / 0.85 + 2.0 * (streak - 0.5), deep = (1.0 - smoothstep(0.08, 0.26, foot)) * (0.25 + 1.0 * grit) * (0.5 + streak);
-        col = earth * (1.0 + 0.10 * sin(row) * deep) * (1.0 - 0.42 * turned_) * (0.94 + 0.16 * band), slope = 0.42 * cos(row) * deep;
+        col = earth * (1.0 + 0.10 * sin(row) * deep) * (1.0 - 0.42 * TURNED) * (0.94 + 0.16 * band), slope = 0.42 * cos(row) * deep;
     } else if (g.kind == F_YOUNG) {
         float row = 0.5 + 0.5 * sin(q.at.x * 6.2832 / 0.4);
         col = mix(earth, young * (0.85 + 0.3 * grit), (0.35 + 0.35 * smoothstep(3.6, 4.8, g.m)) * mix(1.0, 0.5 + row, 1.0 - smoothstep(0.05, 0.14, foot)) * (0.75 + 0.5 * streak));
@@ -127,7 +128,7 @@ vec3 tilled(Field q, Grown g, float foot, int style, float n2, float n3, float g
         col = mix(col, vec3(0.415, 0.430, 0.255) * (0.8 + 0.4 * grit), weeds);
         col = mix(col, soil * 0.86, 0.22 * near2 * (0.5 - 0.5 * sin(row))), slope = 0.16 * cos(row) * near2 + 0.10 * (grit - 0.5) * fine;
     } else if (g.kind == F_SKIMMED) {
-        col = mix(earth * 0.93, straw * 0.88, clamp(0.10 + 0.75 * smoothstep(0.35, 0.75, 0.5 * streak + 0.5 * grit), 0.0, 1.0) * 0.62) * (1.0 - 0.30 * turned_);
+        col = mix(earth * 0.93, straw * 0.88, clamp(0.10 + 0.75 * smoothstep(0.35, 0.75, 0.5 * streak + 0.5 * grit), 0.0, 1.0) * 0.62) * (1.0 - 0.30 * TURNED);
         slope = 0.30 * cos(q.at.x * 6.2832 / 0.6 + 2.0 * streak) * fine;
     } else if (g.kind == F_POTATOES || g.kind == F_BEET) {              // in rows, earthed up
         bool beet = g.kind == F_BEET;
@@ -147,6 +148,7 @@ vec3 tilled(Field q, Grown g, float foot, int style, float n2, float n3, float g
         slope = 0.22 * (grit - 0.5) * fine;
     }
     if ((g.kind == F_STUBBLE) && g.m < g.cut + 0.5 + 0.9 * unit(q.id * 53u) && foot < 2.0) col = sheaves(col, q, foot);
+    col = mix(col, vec3(0.480, 0.450, 0.335), 0.17 * smoothstep(0.35, 1.3, foot));                 // from higher up one light lies over them all
     return srgb(max(col, vec3(0.02)));
 }
 const float BAULK = 0.55;                                           // metres of rank grass between two fields, on either side
@@ -210,6 +212,7 @@ void main() {
 #endif
     float d = length(vPos);
     float foot = d * frame.pixel;                                   // metres across a pixel, seen square on
+    wide2 = log2(max(foot, 1e-3));
     float m = clamp(vMorph, 0.0, 1.0);
     vec2 local = vP * t.size;
     ivec2 w = t.world + ivec2(floor(local));
@@ -244,21 +247,20 @@ void main() {
     float needles = float(land.g) / 255.0;
     float grit = BEYOND(60.0) ? 0.5 : crisp(w, f, foot);
     Field field;
-    bool known = foot < 2.8 && m < 0.99, fields = a.z + b.x > 0.01;
-    if (known && fields) field = fieldAt(w, f, fieldKind);
+    bool known = !BEYOND(2.8);
+    if (known && a.x < 0.99) field = fieldAt(w, f, fieldKind);
     if (known) {                                                    // no edge of a wood or a field runs along the squares of the land cover: look a few metres aside. Water stays where it is. As in cover.vert
         vec4 c = vec4(0), d_ = vec4(0);
         float paved = city, mown = turf;
         city = turf = 0.0;
         cover(t.layer, vP + (vec2(n3, noise(w, f, 5, 53u, foot)) - 0.5) * 15.0 * astray(foot) / t.size, c, d_, 1.0);
         float both = c.z + d_.x;
-        if (fields && both > 0.01) {                                // but a strip is a meadow or a field as its middle line is, all across: the borders between them are the borders of strips
+        if (both > 0.01) {                                // but a strip is a meadow or a field as its middle line is, all across: the borders between them are the borders of strips
             uint q = texelFetch(covers, ivec3(clamp(ivec2((vP + (field.lie * clamp(0.5 * (field.to.y - field.to.x), -40.0, 40.0) + 4.0 * (vec2(n3, grit) - 0.5)) / t.size) * 256.0 + 1.0), ivec2(0), ivec2(257)), t.layer), 0).r & 15u;
             float k = mix(c.z / both, q == 4u ? 1.0 : q == 3u || q == 11u ? 0.0 : c.z / both, astray(foot));
             c.z = both * k, d_.x = both - c.z;
         }
         if (c.x < 0.01) { float dry = 1.0 - a.x; a = vec4(a.x, c.yzw * dry), b = d_ * dry, city *= dry, turf *= dry; } else city = paved, turf = mown;
-        if (!fields && a.z + b.x > 0.01) field = fieldAt(w, f, fieldKind);
     }
     float open_ = a.x;                                               // water by the cover alone: fades within a cell of the bank
     if (!BEYOND(60.0)) {                                            // rivers and brooks, with an even edge
@@ -297,27 +299,33 @@ void main() {
         if (a.z > 0.5 && foot < 2.2) {
             float far_ = max(length(vPos.xy), 0.1), at_ = 0.0;
             vec2 go = -vPos.xy / far_;
-            float fall = max(-vPos.z / far_ - dot(g, go), 0.10), out_ = wayOut(field, go);
+            float fall = max(-vPos.z / far_ - dot(g, go), 0.10);
             bool baulk_ = field.edge < BAULK;
-            if (tall > 0.0) {
-                Field there = field; Grown n; bool hid = false;
-                if (baulk_ && out_ > 1.6 * BAULK) n = grown, hid = grown.high * tall > 0.6 * BAULK * fall;            // behind its own corn
-                else if ((out_ + BAULK) * fall < 1.15 * tall) {
-                    there = beyond(field, go * (out_ + 1.2), fieldKind), n = grownOn(there.id, frame.season, style);
-                    hid = n.high * tall > (out_ + BAULK) * fall, there = field;
-                }
-                if (hid) field = beyond(field, go * (n.high * tall / fall), fieldKind), grown = n, at_ = n.high, baulk_ = false, field.edge = max(field.edge, BAULK + 0.05);
+            if (tall > 0.0 && field.edge * fall < 1.2) {
+                float out_ = wayOut(field, go);
+                Field there = field; Grown n = grown; bool hid = false;
+                float gone = 0.0;                                   // metres towards the eye at which `there` lies
+                if (baulk_ && out_ > 1.6 * BAULK) hid = grown.high * tall > 0.6 * BAULK * fall;            // behind its own corn
+                else if ((out_ + BAULK) * fall < 1.15 * tall) gone = out_ + 1.2, there = beyond(field, go * gone, fieldKind), n = grownOn(there.id, frame.season, style), hid = n.high * tall > (out_ + BAULK) * fall;
+                if (hid) field = slid(there, go * (n.high * tall / fall - gone)), grown = n, at_ = n.high, baulk_ = false, field.edge = max(field.edge, BAULK + 0.05);
                 else if (!baulk_ && grown.high > 0.15) {
                     float hit = (out_ - BAULK) * fall;
                     if (hit < grown.high * tall) side_ = max(hit, 0.0) / (grown.high * tall), at_ = side_ * grown.high;
                     else field = slid(field, go * (grown.high * tall / fall)), at_ = grown.high, field.edge = max(field.edge, BAULK + 0.05);
                 }
-            } else if (!baulk_) at_ = 0.7 * grown.high;
+            } else if (!baulk_) {                                   // far from its edges only the rows move, by as much as there
+                at_ = (tall > 0.0 ? 1.0 : 0.7) * grown.high;
+                vec2 by = go * (grown.high * tall / fall);
+                field.at += vec2(dot(field.lie, by), dot(vec2(-field.lie.y, field.lie.x), by));
+            }
             float flat_ = max(length(frame.sun.xy), 1e-3);
             vec2 up = frame.sun.xy / flat_;
-            float climbs = max(frame.sun.z / flat_ - dot(g, up), 0.06), off = wayOut(field, up), low_ = at_ + (off + BAULK) * climbs;
-            if (field.edge < BAULK && off > 1.6 * BAULK) reached = 1.0 - smoothstep(0.05, 0.30, grown.high - (BAULK - field.edge) * climbs);
-            if (low_ < 1.1) reached = min(reached, 1.0 - smoothstep(-0.05, 0.12 + 0.05 * off, grownOn(beyond(field, up * (off + 1.2), fieldKind).id, frame.season, style).high - low_));
+            float climbs = max(frame.sun.z / flat_ - dot(g, up), 0.06);
+            if (at_ + field.edge * climbs < 1.1) {
+                float off = wayOut(field, up), low_ = at_ + (off + BAULK) * climbs;
+                if (field.edge < BAULK && off > 1.6 * BAULK) reached = 1.0 - smoothstep(0.05, 0.30, grown.high - (BAULK - field.edge) * climbs);
+                if (low_ < 1.1) reached = min(reached, 1.0 - smoothstep(-0.05, 0.12 + 0.05 * off, grownOn(beyond(field, up * (off + 1.2), fieldKind).id, frame.season, style).high - low_));
+            }
             reached = mix(1.0, reached, 0.85 * (1.0 - smoothstep(1.4, 2.2, foot)));
         }
         if (a.z > 0.01) {
@@ -511,7 +519,7 @@ void main() {
     float high = BEYOND(2.7) ? smoothstep(1.0, 5.5, log(max(foot, 0.1))) : 0.0;
     vec3 sun = BEYOND(2.7) ? normalize(mix(frame.sun, normalize(vec3(-0.55, 0.55, 0.62)), high)) : frame.sun;
     float lit = max(dot(nrm, sun), 0.0) / max(sun.z, 0.2);
-    lit *= sunlight(vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade) * cloudShade(vPos) * mix(1.0, reached, a.z);
+    lit *= sunlight(vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade) * (by_ ? vWide.w : cloudShade(vPos)) * mix(1.0, reached, a.z);
     vec3 light = frame.sunlit * vec3(0.62, 0.64, 0.69) * lit + frame.skylit * (0.55 + 0.45 * nrm.z) / (1.0 + 0.7 * max(-deep_, 0.0));
     // Further off the mesh has no walls that could shade a trench: little light gets into it all the same.
     if (deep_ < -0.15) light *= 1.0 - 0.55 * smoothstep(0.15, 0.8, -deep_) * smoothstep(90.0, 190.0, d);

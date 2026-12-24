@@ -70,7 +70,7 @@ vec3 skyColour(vec3 d) {
     return c + frame.sunlit * clear * (0.10 * pow(s, 8.0) + mix(4.5, 2.6, low) * smoothstep(0.9995, 0.9999, s));
 }
 // Shadows of clouds passing over the land: 1 in the sun.
-float cloudKnot(ivec2 q) { return unit(hash(q & 31, 88u)); }        // 32 knots of 2,048 m go round in 65,536 m
+float cloudKnot(ivec2 q) { q &= 31; return fract(sin(float(q.x + q.y * 32) * 12.9898 + 1.7) * 43758.547); }        // 32 knots of 2,048 m go round in 65,536 m. Not hash(): eight of these for every pixel, and that is slow at whole numbers
 float cloudNoise(vec2 p) {
     ivec2 i = ivec2(floor(p)); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(cloudKnot(i), cloudKnot(i + ivec2(1, 0)), f.x), mix(cloudKnot(i + ivec2(0, 1)), cloudKnot(i + ivec2(1, 1)), f.x), f.y);

@@ -164,6 +164,8 @@ static bool concerns(const Campaign& c, uint8_t me, const Event& e) {
     const bool foe = c.enemies(me, e.nation), third = e.other && !c.enemies(me, e.other);          // an enemy of ours, busy with somebody else
     // Of the wars that the governors of China's provinces declare on Manchukuo, one after the other, no paper in Europe has a line.
     if (e.what == Event::War && c.cabinets && e.nation && e.other && c.cabinets.power[e.nation] < 0 && c.cabinets.power[e.other] < 0) return foe || c.friends(me, e.nation);
+    // Whoever is at war with London is at war with Canberra: Italy had one line for each dominion.
+    if (e.what == Event::War && e.nation != me && e.other != me && e.other) if (const uint8_t lead = c.leader(e.other); lead && lead != e.nation && c.enemies(lead, e.nation)) return false;
     switch (e.what) {
     case Event::War: case Event::Fallen: case Event::Demand: case Event::Treaty: case Event::Exile: case Event::Freed: case Event::Broken: return true;
     case Event::TownFalls: return e.weight >= 2 || (e.other && c.enemies(me, e.other));

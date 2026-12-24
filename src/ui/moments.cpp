@@ -282,7 +282,7 @@ void Ui::pictureFor(app::Game& g, Story& s, const std::string& wants, uint8_t sh
 
 // By the words of who writes such an event: states.cpp, data/states/acts.tsv, data/world/states/acts.tsv.
 static bool declared(const Event& e) {
-    for (const char* w : {"eclares war", "oes to war with ", "nto the war with "}) if (e.text.find(w) != e.text.npos) return true;
+    for (const char* w : {"eclares war", "oes to war with ", "nto the war with ", "s now at war with "}) if (e.text.find(w) != e.text.npos) return true;
     return false;
 }
 // A small country without an army on this map declares itself for a war that is on already: a line in the diary, no front page, and the clock goes on.

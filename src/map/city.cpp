@@ -91,11 +91,24 @@ const World::Core* World::coreAt(const std::vector<const Core*>& near, double x,
 void World::pave(int level, double X, double Y, Tile& t, Cover as) const {
     const double size = tileSize(level), c = size / kCells;
     if (level < 6) return;
-    const double wide = as == City ? 2500 : c;                    // for the picture the paved heart runs out in patches along its rim, not at an ellipse
-    const auto near = coresIn(X - wide, Y - wide, X + size + wide, Y + size + wide);
+    const auto near = coresIn(X - c, Y - c, X + size + c, Y + size + c);
     bool port = false;
     if (as == City && level >= 12) for (auto& s : shores_) port |= s.quay && s.x1 + 40 > X && s.y1 + 40 > Y && s.x0 - 40 < X + size && s.y0 - 40 < Y + size;
-    if (near.empty() && !port) return;
+    // For the picture the paved heart runs out in patches along its rim, not at an ellipse.
+    const auto about = as == City ? coresIn(X - 4000, Y - 4000, X + size + 4000, Y + size + 4000) : near;
+    if (near.empty() && about.empty() && !port) return;
+    std::vector<float> rim;                                     // by cell: 1 at the rim of the nearest heart, 0 in its middle; each heart looks at its own cells only
+    if (as == City) for (auto* q : about) if (q->kind <= Core::Inner) {
+        const double r = 1.6 * std::max(q->length, q->width), cs = std::cos(q->turn), sn = std::sin(q->turn);
+        const int u0 = std::max(0, int((q->x - r - X) / c)), u1 = std::min(kCoverN - 1, int((q->x + r - X) / c) + 1), v0 = std::max(0, int((q->y - r - Y) / c)), v1 = std::min(kCoverN - 1, int((q->y + r - Y) / c) + 1);
+        if (u0 > u1 || v0 > v1) continue;
+        if (rim.empty()) rim.assign(size_t(kCoverN) * kCoverN, 9.0f);
+        for (int v = v0; v <= v1; ++v) for (int u = u0; u <= u1; ++u) {
+            const double dx = X + (u - 0.5) * c - q->x, dy = Y + (v - 0.5) * c - q->y;
+            float& in = rim[size_t(v) * kCoverN + size_t(u)];
+            in = std::min(in, float(std::hypot((dx * cs + dy * sn) / q->length, (dy * cs - dx * sn) / q->width)));
+        }
+    }
     for (int v = 0; v < kCoverN; ++v) for (int u = 0; u < kCoverN; ++u) {
         uint8_t* o = &t.cover[(size_t(v) * kCoverN + size_t(u)) * 2];
         const int main = o[0] & 15;
@@ -103,14 +116,11 @@ void World::pave(int level, double X, double Y, Tile& t, Cover as) const {
         const double x = X + (u - 0.5) * c, y = Y + (v - 0.5) * c;
         if (as == City && main != Built) continue;
         if (port && fromQuay(x, y, 34) < 34) { o[0] = City | City << 4, o[1] = 0; continue; }
-        const Core* k = coreAt(near, x, y);
+        const float in = rim.empty() ? 9.0f : rim[size_t(v) * kCoverN + size_t(u)];
+        const Core* k = near.empty() ? nullptr : coreAt(near, x, y);
         if (as == City && (!k || k->kind <= Core::Rows)) {
-            float in = 9;                                       // 1 at the rim of the nearest heart, 0 in its middle
-            for (auto* q : near) if (q->kind <= Core::Inner) {
-                const double dx = x - q->x, dy = y - q->y, a = (dx * std::cos(q->turn) + dy * std::sin(q->turn)) / q->length, b = (dy * std::cos(q->turn) - dx * std::sin(q->turn)) / q->width;
-                in = std::min(in, float(std::sqrt(a * a + b * b)));
-            }
-            if (in < 1.6f && in + 0.16f * noise(x / 700, y / 700, 88) + 0.13f * noise(x / 210, y / 210, 89) + 0.06f * noise(x / 60, y / 60, 90) < 1.06f) o[0] = City | City << 4, o[1] = 0;
+            if (in >= 1.6f) continue;
+            if (in + 0.16f * noise(x / 700, y / 700, 88) + 0.13f * noise(x / 210, y / 210, 89) + 0.06f * noise(x / 60, y / 60, 90) < 1.06f) o[0] = City | City << 4, o[1] = 0;
             continue;
         }
         if (!k || k->kind == Core::Rows || k->kind == Core::Villas) continue;

@@ -18,10 +18,12 @@
 #include "states/states.hpp"
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 #include <vector>
 
@@ -116,9 +118,16 @@ struct Season {                                                 // the tables: d
     int marsh = 25, column = 2, lorry = 5, tank = 12, ice = 12, flowing = 60, warming = 2, colder = 5, whiter = 160, hard = 10, stone = 40, deep = 40, soft = 15;         // those of the rules that are asked for at every step: readSeason() has them out of `rule`
     int get(const char* name, int otherwise) const { const auto i = rule.find(name); return i == rule.end() ? otherwise : i->second; }
 };
-struct Skies {                                                  // of one day
+struct Skies {                                                  // of one day. A square is worked out when somebody asks for it, with those beside it: in peace, and in most of a war, nobody asks for most of Europe. Any thread
     int32_t day = -1000000;
-    std::vector<Soil> soil;                                     // [square]
+    const Soil& at(int cell) const { if (!there[size_t(cell) >> 6].load(std::memory_order_acquire)) fill(cell >> 6); return soil[size_t(cell)]; }
+    void fill(int strip) const;                                 // 64 squares of a row
+    mutable std::vector<Soil> soil;                             // [square]; at() alone may read it
+    mutable std::unique_ptr<std::atomic<uint8_t>[]> there;      // [strip]
+    mutable std::mutex one;
+    std::shared_ptr<const Ground> ground;
+    std::shared_ptr<const Season> season;
+    std::vector<int16_t> great;                                 // [what][square of 256 km], as map::Weather::Whole has them; empty: there is no table of days
     std::vector<uint8_t> low;                                   // [square of 256 km]: map::Weather::Whole::low
     std::vector<uint8_t> light;                                 // [square of 256 km]: quarters of an hour of daylight
     std::vector<const Season::Kit*> kits;                       // [nation]: what it wears that day
@@ -1184,8 +1193,8 @@ public:
     static inline int32_t skyShift = 0;                            // days: for pictures and scripts alone, the sky of another day over the war of today
     int heaven() const { return hour / 24 + skyShift; }            // the day whose sky it is
     void weather();                                             // that of today, unless it is there already; begin(), step() and load() call it
-    const Soil& soil(int cell) const { static const Soil fair; return skies_ ? skies_->soil[size_t(cell)] : fair; }       // today
-    int pace(const Unit& u, int cell) const { return skies_ ? pace(u, skies_->soil[size_t(cell)]) : 100; }        // per cent of its dry march
+    const Soil& soil(int cell) const { static const Soil fair; return skies_ ? skies_->at(cell) : fair; }       // today
+    int pace(const Unit& u, int cell) const { return skies_ ? pace(u, skies_->at(cell)) : 100; }        // per cent of its dry march
     int pace(const Unit& u, const Soil& s) const;
     int afield(int cell, bool tracks, int skis) const;          // across country, where they fight: of tanks, or of men with so many thousandths on skis
     std::vector<int32_t> worksOf(int hq) const;                 // command.cpp: the works of its own country that an army which holds has to man, from one end to the other. Empty: there are none, or somebody mans them
@@ -1209,7 +1218,7 @@ public:
     int fair(int cell, bool high) const;                        // per cent of today's daylight in which aircraft fly there; high: those that bomb from above
     int lit(int cell) const;                                    // quarters of an hour of daylight there today
     bool dark(int cell) const;                                  // now
-    bool frozenOver(const Unit& u, int cell, bool great) const { return skies_ && skies_->soil[size_t(cell)].ice >= 10 && bears(cell, types[size_t(u.type)].armoured ? season->tank : types[size_t(u.type)].motorised ? season->lorry : season->column, great); }        // the river beside that square carries it
+    bool frozenOver(const Unit& u, int cell, bool great) const { return skies_ && skies_->at(cell).ice >= 10 && bears(cell, types[size_t(u.type)].armoured ? season->tank : types[size_t(u.type)].motorised ? season->lorry : season->column, great); }        // the river beside that square carries it
     int64_t wants(const Unit& u) const;                         // supply.cpp: tonnes a day that go to it
     std::vector<uint8_t> carried(std::vector<int32_t>* load = nullptr) const;       // [unit]: per cent of what its supply is that the roads behind it bring, with all others who want the same; load: [square] tonnes a day asked of it
     int64_t roadTons(int cell) const;                           // what the roads of a square carry in a day, tonnes, as the ground is today

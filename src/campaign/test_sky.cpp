@@ -106,7 +106,7 @@ int finland(const Files& files, map::World& world, std::shared_ptr<const Ground>
     if (!readStart(files, world, g, c, error, notes, "1939-11-30", "Finland")) return printf("FAIL  %s\n", error.c_str()), 1;
     if (log) for (auto& n : notes) printf("note: %s\n", n.c_str());
     const uint8_t fi = id(c, "Finland"), su = id(c, "Soviet Union");
-    c.seed = seed, c.player = 0;
+    c.seed = seed, c.player = log ? fi : 0;                      // --log: with what is told to who leads Finland
     if (fair) c.season = nullptr, c.sky = nullptr;
     // What came to the Isthmus for the second attack in February 1940: some fourteen more divisions by the first of that month. They are not in the files; copies of those of the first day.
     if (wave > 0) {
@@ -228,6 +228,14 @@ int main(int argc, char** argv) {
     on(1940, 1, 20);
     check(was.bears(cellOf(g, 28.8, 61.2), 12, false), "lakes of Karelia, 20 January 1940: the ice carries a light tank, cm", was.soil(cellOf(g, 28.8, 61.2)).ice);
     check(was.lit(cellOf(g, 25, 65)) < 28 && was.lit(cellOf(g, 12, 42)) > 38, "    short days in the north, hours of light", was.lit(cellOf(g, 25, 65)) / 4.0);
+    // Aircraft and cold.
+    on(1941, 7, 10);
+    const double summer = mean(35, 55.4, [&](int q) { return double(was.fair(q, false)); });
+    double winter = 0;
+    int night = 0;
+    for (int d = 5; d <= 25; d += 4) { on(1941, 12, d); winter += mean(35, 55.4, [&](int q) { return double(was.fair(q, false)); }) / 6, night = std::min<int>(night, was.soil(cellOf(g, 35, 55.4)).night); }
+    check(summer > 60 && winter < 0.7 * summer, "    of a full day's sorties dive bombers fly over Vyazma in December, per cent, and in July " + std::to_string(int(summer)), winter);
+    check(night < -15 && was.kit(id(was, "Germany")).coat > night + 5 && was.kit(id(was, "Finland")).coat < was.kit(id(was, "Germany")).coat - 10, "    and the coldest of those nights, for men dressed down to " + std::to_string(was.kit(id(was, "Germany")).coat), night);
     // Marching and supply by it: the same division, the same way.
     {
         const Unit *foot = nullptr, *panzer = nullptr;
@@ -272,6 +280,17 @@ int main(int argc, char** argv) {
             break;
         }
         check(a.hash() == b.hash(), "    and goes on the same", 0);
+        {   // A war saved before there was a weather: it has that of its seed from the hour it is opened.
+            Campaign old = c, now = c;
+            old.season = nullptr, old.sky = nullptr;
+            for (int h = 0; h < 30; ++h) old.step();
+            const bool opens = now.load(old.save());
+            const int there = cellOf(g, 28.8, 61.2);
+            Campaign same = c;
+            same.hour = now.hour, same.weather();
+            check(opens && now.hour == old.hour && now.soil(there).night == same.soil(there).night, "a war saved without a weather opens, and has its seed's from then on: degrees by night", now.soil(there).night);
+            now.step();
+        }
         Campaign n = c;
         n.sky = nullptr, n.hour = calendar::dayOf(1940, 1, 20) * 24, n.weather();
         const int q = cellOf(g, 28.8, 61.2), cold = n.soil(q).snow;
@@ -302,8 +321,13 @@ int main(int argc, char** argv) {
         }
         printf("      an hour of the war: %.2f ms with weather, %.2f without: %+.1f %%\n", 1000 * with / CLOCKS_PER_SEC / 96, 1000 * without / CLOCKS_PER_SEC / 96, 100 * (with / without - 1));
         const auto t = std::clock();
-        for (int k = 1; k <= 20; ++k) was.hour += 24, was.weather();
-        printf("      a day's weather by itself: %.2f ms\n", 1000.0 * double(std::clock() - t) / CLOCKS_PER_SEC / 20);
+        int many = 0;
+        for (int k = 1; k <= 20; ++k) { was.hour += 24, was.weather(); for (int q : g.landCells) many += was.soil(q).mud; }
+        printf("      a day's weather for every square there is: %.2f ms (%d)\n", 1000.0 * double(std::clock() - t) / CLOCKS_PER_SEC / 20, many % 10);
+        const auto w = was.sky->another();
+        const auto t2 = std::clock();
+        for (int k = 1; k <= 20; ++k) w->whole(was.hour / 24 + 30 + k);
+        printf("      of it the squares of 256 km: %.2f ms; %zu squares of 8 km\n", 1000.0 * double(std::clock() - t2) / CLOCKS_PER_SEC / 20, g.landCells.size());
     }
     printf("%d failures\n", failures);
     return failures != 0;

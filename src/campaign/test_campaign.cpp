@@ -752,6 +752,7 @@ int main(int, char** argv) {
         auto sky = [&] {
             Campaign c = war();
             c.wings.clear();
+            c.player = 1;                                       // who gives orders to these commands: those of everybody else get theirs from their own staffs each morning, purposes.cpp
             c.airHqs = {{"fleet", "Fleet", "", 1, -1, false, {}}, {"division", "Division", "", 1, 0, false, {}}};
             auto wing = [&](const char* name, uint8_t n, Role r, int planes, int ready, int x, int air) { Wing w; w.name = name, w.nation = n, w.role = r, w.planes = w.start = int16_t(planes), w.ready = int16_t(ready), w.cell = 25 * 90 + x, w.air = int16_t(air), w.reach = 500; c.wings.push_back(w); };
             wing("bombers", 1, Role::Bomber, 120, 90, 25, 1), wing("dive bombers", 1, Role::Dive, 60, 50, 25, 1), wing("fighters", 1, Role::Fighter, 40, 40, 25, 0), wing("transports", 1, Role::Transport, 60, 60, 25, 0), wing("theirs", 2, Role::Fighter, 30, 25, 65, -1);

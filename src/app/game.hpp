@@ -172,6 +172,7 @@ public:
     bool supplyShown = false, landsShown = true, groundShown = false;                // what the map shows, as its layers last said
     std::vector<uint32_t> lands;                                // colours for the countries in place of their own, by id, 0xAABBGGRR; empty: their own
     std::vector<uint32_t> realms;                               // the same for all lands of the world, by map::Globe::realms; then the globe's sheet alone is drawn, from edge to edge, and no chart. Empty: their own
+    std::vector<std::pair<uint16_t, uint16_t>> taken;           // Campaign::farTaken: land beyond the chart that another holds than on the first day
     std::vector<uint32_t> beyond;                               // colours for the lands beyond the chart alone, by map::Globe::realms: the chart keeps its own. Empty: their own
     int askedLand = 0;                                          // the page of this country is wanted: whoever draws the globe asks, the interface opens it and empties this
     int bordersOf = -1;                                         // the map shows whose land was whose on this day, and nothing of the war; -1: as it stands in the war

@@ -850,6 +850,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     }
     if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed), c.dawn();
     c.reports = !std::getenv("WW2_NO_REPORTS");
+    if (const char* w = std::getenv("WW2_AFIELD")) c.farAhead(std::atoi(w)), c.events.clear();
     if (const char* on = std::getenv("WW2_RISING")) if (int d = 0; calendar::read(on, d)) c.riseOn = d;            // tests and pictures: the first country of data/split splits on that day
     c.begin(), c.eras();
     if (c.lab) c.study();                                       // the first morning: who is whose friend

@@ -774,18 +774,18 @@ struct Piece {                                                  // one of the gl
     uint8_t owner = 0, first = 0;                               // whose it is by right, and who held it on the first day: country numbers
     int32_t people = 0;                                         // thousands
     int16_t rough = 100;                                        // how much harder to take than a plain, per cent
-    bool hub = false, coast = false, line = false;              // line: a railway or a river for steamers
+    bool hub = false, coast = false, line = false, oil = false;       // line: a railway or a river for steamers. oil: wells enough for a power
     int8_t wet[2] = {};                                         // months of the rains, first and last; 0: none
     float lon = 0, lat = 0;
 };
 struct Afield {
-    struct Way { uint8_t nation = 0; int16_t worth = 0, hold = 0, strikes = 0; int32_t called = 0, grows = 0, most = 0, men = 0; bool bands = false; };       // data/world/states/war.tsv; men: out there on the first day
+    struct Way { uint8_t nation = 0; int16_t worth = 0, hold = 0, strikes = 0; int32_t called = 0, grows = 0, most = 0, men = 0; bool bands = false; int16_t store = 0; std::string stop; };       // data/world/states/war.tsv; men: out there on the first day; store: days its oil lasts once the event `stop` has cut it off, 0: it has its own
     std::vector<Piece> pieces;
     std::vector<Way> ways;
     std::vector<uint16_t> realm;                                // [country]: which of map::Globe::realms it is; 0: none
 };
-struct FarHost { uint8_t nation = 0; int32_t men = 0, start = 0, lost = 0, owed = 0, band = 0, raid = -10000; };      // an army in such a war; lost: since it began; owed: places that are to be filled again; band: its men when its partisans last struck; raid: until which day they strike
-struct FarPush { int16_t piece = 0; uint8_t by = 0; bool town = false; int32_t since = 0, done = 0; };      // an attack on a piece: whether its town has fallen; from which day; thousandths
+struct FarHost { uint8_t nation = 0; int32_t men = 0, start = 0, lost = 0, owed = 0, band = 0, raid = -10000, took = -10000; };      // an army in such a war; lost: since it began; owed: places that are to be filled again; band: its men when its partisans last struck; raid: until which day they strike; took: day of its last gain
+struct FarPush { int16_t piece = 0; uint8_t by = 0; bool town = false; int32_t since = 0, done = 0; static constexpr int kOver = -10000; bool over() const { return done == kOver; } };      // an attack on a piece: whether its town has fallen; from which day; thousandths. over: beaten back on that day, and remembered for a while
 
 // Governments that decide, src/states, and how their powers lie on this map. Without `data` there are none: then the timeline and `answers` do.
 struct Cabinets {
@@ -1685,6 +1685,10 @@ public:
     std::vector<FarHost> farHosts;
     std::vector<FarPush> farPushes;
     void farWar();                                              // a week of them
+    void farAhead(int weeks);                                   // tests and pictures
+    std::vector<int> farWithin(uint8_t by, uint8_t of) const;   // pieces held by the one that an army of the other could march or sail to
+    void governed() { hour = hour / 24 * 24 + 30, history(); }  // tests: a day of the governments alone, while the armies stand
+    std::vector<std::pair<uint16_t, uint16_t>> farTaken() const;       // for the globe: areas that have changed hands since the first day, in order, and which of its realms holds them now
     const Afield::Way* wayOf(uint8_t n) const;
     const FarHost* farHost(uint8_t n) const;
     int64_t farPeople(uint8_t of, uint8_t by = 0) const;        // thousands on its land that are held by that one; 0: by itself and its friends

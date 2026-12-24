@@ -47,8 +47,8 @@ static int alone(int argc, char** argv) {
     const uint8_t jp = id("Japan"), cn = id("China");
     printf("%zu pieces\n", c.farLand->pieces.size());
     if (argc > 5) for (auto& p : c.farLand->pieces) printf("  %-28s %-34s %6d th  %3d %s %s  of %s held by %s, beside %zu  %.1f %.1f\n", p.name.c_str(), p.key.c_str(), p.people, p.rough, p.hub ? "hub" : "   ", p.coast ? "coast" : "     ", c.nations[p.owner].name.c_str(), c.nations[p.first].name.c_str(), p.beside.size(), double(p.lon), double(p.lat));
-    if (start < "1937") c.hour = calendar::dayOf(1937, 7, 9) * 24;
-    if (start < "1937") for (const char* n : {"China", "Kwangsi", "Kwangtung", "Shansi and Suiyuan", "Szechwan", "Yunnan", "Communist China", "Hopei-Chahar", "Shensi and Kansu", "Tsinghai"}) if (const uint8_t o = id(n)) { c.nations[jp].foes.add(o), c.nations[o].foes.add(jp); if (o != cn) c.nations[cn].friends.add(o), c.nations[o].friends.add(cn); for (const char* m : {"China", "Kwangsi", "Kwangtung", "Shansi and Suiyuan", "Szechwan", "Yunnan", "Communist China", "Hopei-Chahar", "Shensi and Kansu", "Tsinghai"}) if (id(m) != o) c.nations[o].friends.add(id(m)); }
+    c.farAhead(0);
+    if (start < "1937") c.start = c.hour = 0, c.hour = calendar::dayOf(1937, 7, 9) * 24;
     size_t told = c.events.size();
     for (int w = 0; w < weeks; ++w) {
         c.hour += 7 * 24, c.farWar();
@@ -64,9 +64,49 @@ static int alone(int argc, char** argv) {
     return 0;
 }
 
+// out/test_powers diary [START] [DAYS] [SEED, or FROM-TO] [WORD, or -] [ACT@DAY,war:A-B@DAY,fallen:A@DAY]: what is laid down to happen beside; only the governments, day by day, and the wars beyond the chart; the chart's armies stand where they stood. What of it is theirs, or has WORD in it. Seconds.
+static int diary(int argc, char** argv) {
+    const std::string start = argc > 2 ? argv[2] : "1936-01-01", data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", word = argc > 5 && std::strcmp(argv[5], "-") ? argv[5] : "", given = argc > 6 ? argv[6] : "";
+    const int days = argc > 3 ? std::atoi(argv[3]) : 1000;
+    map::World world;
+    std::string error;
+    if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
+    auto ground = readGround(world, error);
+    if (!ground) return printf("FAIL  %s\n", error.c_str()), 1;
+    const std::string seeds = argc > 4 ? argv[4] : "1";
+    for (uint64_t seed = std::strtoull(seeds.c_str(), nullptr, 10), last = seeds.find('-') == seeds.npos ? seed : std::strtoull(seeds.c_str() + seeds.find('-') + 1, nullptr, 10); seed <= last; ++seed) {
+        Campaign c;
+        std::vector<std::string> notes;
+        if (!readStart(findFiles(argv[0]), world, ground, c, error, notes, start, "Switzerland")) return printf("FAIL  %s\n", error.c_str()), 1;
+        c.seed = seed, c.cabinets.states.begin(c.cabinets.data, c.hour / 24, seed);
+        const auto& d = *c.cabinets.data;
+        printf("==== seed %llu\n", static_cast<unsigned long long>(seed));
+        size_t told = c.events.size();
+        for (int i = 0; i < days; ++i) {
+            for (size_t at = 0; at < given.size();) {
+                const size_t e = std::min(given.find(',', at), given.size()), m = given.find('@', at);
+                const std::string what = given.substr(at, m - at);
+                at = e + 1;
+                if (m == given.npos || std::atoi(given.c_str() + m + 1) != i) continue;
+                auto who = [&](const std::string& id) { const int p = d.power(id); return p >= 0 ? c.cabinets.nation[size_t(p)] : uint8_t(0); };
+                if (what.starts_with("war:")) { const size_t dash = what.find('-'); const uint8_t a = who(what.substr(4, dash - 4)), b = who(what.substr(dash + 1)); c.nations[a].foes.add(b), c.nations[b].foes.add(a); }
+                else if (what.starts_with("fallen:")) c.nations[who(what.substr(7))].fallen = true;
+                else if (const int r = d.row(what); r >= 0) c.cabinets.states.begun(r);
+                else printf("FAIL  no act %s\n", what.c_str());
+                printf("%-18s   given: %s\n", dateOf(c.hour / 24).c_str(), what.c_str());
+            }
+            c.acts.clear(), c.governed();
+            for (auto& a : c.acts) if (a.by >= 0 && !a.text.empty() && (word.empty() ? d.far(a.by) || (a.about >= 0 && d.far(a.about)) : a.text.find(word) != a.text.npos)) printf("%-18s %s\n", dateOf(c.hour / 24).c_str(), a.text.c_str());
+            for (; told < c.events.size(); ++told) if (word.empty() && c.events[told].nation >= kFar && c.events[told].weight > 0) printf("%-18s   %s\n", dateOf(c.hour / 24).c_str(), c.events[told].text.c_str());
+        }
+    }
+    return 0;
+}
+
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IOLBF, 0);
     if (argc > 1 && !std::strcmp(argv[1], "afield")) return alone(argc, argv);
+    if (argc > 1 && !std::strcmp(argv[1], "diary")) return diary(argc, argv);
     Nations a{3, 70, 191}, b{70, 5};
     std::vector<int> order;
     for (int n : a | b) order.push_back(n);
@@ -170,6 +210,7 @@ int main(int argc, char** argv) {
         // Tables grow: a war of today opens where there is one power, one question and one act more, and goes on; one of there is refused here, with a sentence.
         {
             Campaign was = n, wide = n;
+            was.load(n.save());
             for (int h = 0; h < 30; ++h) was.step();
             auto more = std::make_shared<states::Data>(*n.cabinets.data);
             const uint8_t new_ = uint8_t(kFar + n.afar->size());
@@ -187,7 +228,7 @@ int main(int argc, char** argv) {
             wide.cabinets.data = wide.cabinets.plain = more, wide.cabinets.gives.resize(more->questions.size()), wide.cabinets.states.begin(more, wide.hour / 24, wide.seed);
             const auto bytes = was.save();
             const bool opens = wide.load(bytes);
-            check(opens && wide.cabinets.data->power("NEW") == seat && wide.cabinets.states.crisis(quarrel).stage == states::Quiet, "a war saved today opens where there is a power, a question and an act more", seat);
+            check(opens && wide.cabinets.data->power("NEW") == seat && wide.cabinets.states.crisis(quarrel).stage == states::States::Quiet, "a war saved today opens where there is a power, a question and an act more", seat);
             if (opens) {
                 auto apart = [&] {
                     int v = was.owner != wide.owner;
@@ -198,7 +239,7 @@ int main(int argc, char** argv) {
                 };
                 check(!apart(), "and everything in it is as it was", apart());
                 for (int h = 0; h < 48; ++h) was.step(), wide.step();
-                check(wide.cabinets.states.before().day == was.cabinets.states.before().day, "and it goes on, the new government with it", wide.hour);
+                check(wide.cabinets.states.view().day == was.cabinets.states.view().day, "and it goes on, the new government with it", wide.hour);
                 const auto later = wide.save();
                 Campaign third = wide;
                 check(third.load(later) && third.save() == later, "what that program writes it opens again");

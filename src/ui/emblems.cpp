@@ -12,7 +12,7 @@ namespace {
 enum Cut { Plain, Upright, Lying, Halves, North, Union, Broad, Short, Wedge, Cross, Narrow, Shield };       // as in shaders/text.frag, kind 10
 constexpr uint32_t kWhite = rgb(0xece5d3), kBlack = rgb(0x2b2825), kGold = rgb(0xd9a531), kScarlet = rgb(0xb52f2a), kNavy = rgb(0x27416f), kSky = rgb(0x4f7fb0), kGreen = rgb(0x3f6f47), kRim = rgb(0x2b2520);
 struct Emblem { const char* name; Cut cut; uint32_t a, b, c; const char* device; uint32_t ink; float size, dy; };
-constexpr const char *kEagle = "\ue000", *kStar = "\ue001", *kCrescent = "\ue002", *kHarp = "\ue003", *kCrown = "\ue004";
+constexpr const char *kEagle = "\ue000", *kStar = "\ue001", *kCrescent = "\ue002", *kHarp = "\ue003", *kCrown = "\ue004", *kLeaves = "\ue005", *kSeven = "\ue006", *kSunStar = "\ue007";
 const Emblem kAll[] = {
     {"Germany", Plain, rgb(0xe9e0c8), 0, 0, kEagle, kBlack, 1.42f, 0},
     {"France", Upright, kNavy, kWhite, kScarlet},
@@ -58,6 +58,10 @@ const Emblem kAll[] = {
     {"Peru", Upright, kScarlet, kWhite, kScarlet},
     {"Colombia", Lying, kGold, kNavy, kScarlet},
     {"Bolivia", Lying, kScarlet, kGold, kGreen},
+    {"Canada", Plain, kScarlet, 0, 0, kLeaves, kGreen, 0.96f, 0.02f},       // the Red Ensign, and on silver the three green leaves of the arms of 1921
+    {"Australia", Plain, kNavy, 0, 0},                          // the star of the Commonwealth and the Southern Cross, below
+    {"New Zealand", Plain, kNavy, 0, 0},                        // its four stars, red on white
+    {"British India", Plain, rgb(0x35588a), 0, 0, kSunStar, kGold, 1.30f, 0},          // the Star of India on the Viceroy's blue
     {"South Africa", Lying, rgb(0xc9822f), kWhite, kNavy},
 };
 const Emblem* find(const std::string& name) { for (auto& e : kAll) if (name == e.name) return &e; return nullptr; }
@@ -78,6 +82,11 @@ void Paint::emblem(float x, float y, float r, const std::string& country, float 
     if (country == "China") t.disc(x, y, r * 0.60f, alpha(kWhite, a), 0), t.disc(x, y, r * 0.48f, alpha(kNavy, a), 0), t.disc(x, y, r * 0.40f, alpha(kWhite, a), 0);
     if (country == "Brazil") t.disc(x, y, r * 0.66f, alpha(kGold, a), 0), t.disc(x, y, r * 0.38f, alpha(kNavy, a), 0);
     if (country == "Argentina") t.disc(x, y, r * 0.24f, alpha(kGold, a), 0);
+    if (country == "Canada") t.disc(x, y, r * 0.72f, alpha(kWhite, a), 0);
+    auto star = [&](float dx, float dy, float size, const char* what, uint32_t ink) { size *= r, t.add(x + dx * r - size / 2, y + dy * r + size * 0.35f, what, {size, alpha(ink, a), 0, 0, Text::Title}); };
+    static constexpr float kCross[4][2] = {{0.34f, 0.56f}, {0.10f, -0.06f}, {0.34f, -0.58f}, {0.62f, -0.18f}};
+    if (country == "Australia") { star(-0.36f, 0.06f, 0.86f, kSeven, kWhite), star(0.47f, 0.18f, 0.20f, kStar, kWhite); for (auto& c : kCross) star(c[0], c[1], 0.36f, kSeven, kWhite); }
+    if (country == "New Zealand") for (auto& c : kCross) star(c[0] * 1.15f - 0.38f, c[1], 0.62f, kStar, kWhite), star(c[0] * 1.15f - 0.38f, c[1], 0.38f, kStar, kScarlet);
     if (e->device) {
         const float size = r * e->size;
         t.add(x - size / 2, y + size * 0.35f + e->dy * r, e->device, {size, alpha(e->ink, a), 0, 0, Text::Title});

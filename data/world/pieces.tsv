@@ -1,94 +1,118 @@
 # Land beyond the chart that is fought over piece by piece, by the names of its time: src/campaign/afield.cpp. A piece is one of the globe's areas (a unit of today, cut where fronts ran: cuts.tsv).
-# Land that has no row here is one piece as a whole, colony by colony.
+# Land that has no row here is one piece as a whole, colony by colony; a colony's row bears its id of countries.tsv and leaves its people to that file.
 # adm1: a whole province; or, with cuts behind it as cuts.tsv calls them, one part of it, which takes from its province what is left empty here
 # people: thousands, about 1936; the parts share what a province has by their size, but for those that have a figure of their own. After the Ministry of the Interior's figures of 1936 as they are usually given: from memory, good to a tenth; of the parts by reckoning
 # rough: how much harder it is to take than a plain, per cent. Ours. hub: a place for which more is staked: a capital, a port, a crossing of railways. Ours. line: a railway or a river for steamers runs through it
 # wet: months of the rains, first and last, in which roads are mud and rivers are lakes. From the climate as it is
+# oil: 1: wells that could feed a power's army and fleet
+# coast: 1: ships can lie off it, though the globe's picture shows no sea there
 # town: falls before the whole does, when the attacker is halfway. Empty: none
-adm1	name	town	people	rough	hub	line	wet	note
-CHN-1155	Peiping		1700	100	1	1	7-8	
-CHN-1155/east_hopei/front_north	the country east of Peiping				0			
-CHN-1155/front_north/front_mengkiang	the pass of Nankow			220	0			The Great Wall and the railway to Kalgan
-CHN-1816	Tientsin		2400	90	1	1	7-8	The port of the north
-CHN-1816/east_hopei/front_north	the coast beyond Tientsin				0			
-CHN-1811	Hopei		25500	100	0	1	7-8	
-CHN-1811/front_north	central and southern Hopei	Paoting						
-CHN-1811/east_hopei/front_north	eastern Hopei	Tangshan						
-CHN-1811/jehol	Jehol	Chengteh		180				
-CHN-1811/jehol/front_north	the Great Wall's passes			180				
-CHN-1811/front_mengkiang	the grassland beyond Kalgan							
-CHN-1811/silingol/front_mengkiang	Chahar north of Kalgan					0		
-CHN-1811/silingol/jehol/front_mengkiang	the grassland of Dolonor					0		
-CHN-1811/front_north/front_mengkiang	Kalgan			150	1			
-CHN-1814	Shantung	Tsinan	38100	110	0	1	7-8	
-CHN-1805	Shansi		11600	200	0	1	7-8	Coal, and passes that ten men can hold
-CHN-1805/front_north	Shansi	Taiyuan			1			
-CHN-1805/front_north/front_mengkiang	Tatung							
-CHN-1805/	southern and western Shansi	Yuanku		230		0		The Chungtiao hills
-CHN-1812	Honan		34300	100	0	1	7-9	
-CHN-1812/front_north	eastern Honan	Kaifeng						
-CHN-1812/front_north/front_hankow	Sinyang							
-CHN-1812/	central and western Honan	Chengchow		130	1			Two railways cross at Chengchow
-CHN-1838	Suiyuan		4100	150	0	0		
-CHN-1838/	western Suiyuan	Wuyuan						
-CHN-1838/front_mengkiang	Suiyuan	Kweisui				1		
-CHN-1838/silingol/front_mengkiang	Silingol							
-CHN-1838/silingol/jehol/front_mengkiang	the edge of the Khingan							
-CHN-1838/jehol	western Manchuria	Hailar						
-CHN-1838/alashan	Alashan			250				
-CHN-1838/front_north/front_mengkiang	Fengchen							
-CHN-1818	Kiangsu		32500	90	0	1	6-7	
-CHN-1818/front_north	northern Kiangsu	Hsuchow			1			Two railways cross at Hsuchow
-CHN-1818/front_north/front_yangtze	Nanking and the lower Yangtze	Nanking			1			The capital
-CHN-1819	Shanghai		3700	210	1	1	6-7	Half of China's industry; street by street
-CHN-1820	Chekiang		21200	140	0	0	5-6	
-CHN-1820/	southern Chekiang	Kinhwa		150		1		
-CHN-1820/front_north/front_yangtze	Hangchow		6500			1		
-CHN-1820/front_chusan	the Chusan islands		500					
-CHN-1179	Anhwei		23300	110	0	1	6-7	
-CHN-1179/	the hills of Anhwei	Tunki		170		0		
-CHN-1179/front_north	northern Anhwei	Pochow	4500					
-CHN-1179/front_north/front_yangtze	eastern Anhwei	Hofei						
-CHN-1179/front_north/front_hankow	Anking							
-CHN-1817	Kiangsi		15800	150	0	1	4-6	
-CHN-1817/	Kiangsi	Kian		160		0		
-CHN-1817/front_north/front_hankow	Nanchang		3200	130				
-CHN-1807	Hupeh		25500	130	0	1	6-8	
-CHN-1807/	western Hupeh	Ichang		190		1		The last port before the gorges
-CHN-1807/front_north/front_hankow	Hankow		12500	150	1			Where the Yangtze meets the railway
-CHN-1808	Hunan		28300	150	0	1	4-6	
-CHN-1808/	Hunan	Changsha		170	1			The rice of the armies
-CHN-1808/front_north/front_hankow	Yochow							
-CHN-1178	Fukien	Foochow	11800	190	0	0	5-6	
-CHN-1178/front_amoy	Amoy		230	130				
-CHN-1180	Kwangtung		30200	140	0	1	4-8	
-CHN-1180/	Kwangtung	Shaokwan		180		0		
-CHN-1180/front_canton	Canton		6500	130	1			The way for arms from Hong Kong
-CHN-1180/front_swatow	Swatow		1500	130				
-CHN-1180/kwangchowwan	Kwangchowwan		250					
-CHN-1775	Hainan	Hoihow	2200	150	0	0	5-10	
-CHN-1152	Kwangsi	Nanning	13400	200	0	0	5-8	
-CHN-1152/limchow	Pakhoi		600	150				
-CHN-1153	Kweichow	Kweiyang	9900	280	0	0	5-8	
-CHN-1810	Yunnan	Kunming	12000	280	1	1	5-9	The railway from Hanoi, and the road to Burma
-CHN-1809	Szechwan	Chengtu	47700	280	0	0	6-9	Behind the gorges of the Yangtze
-CHN-1809/sikang_1939	southern Sikang		900	400				
-CHN-1809/sikang_1936/sikang_1939	Sikang	Kangting	1500	400				
-CHN-1154	Chungking		5000	300	1	1	6-9	
-CHN-1804	Shensi	Sian	9800	180	0	1	7-9	
-CHN-1804/border_region	Yenan			230				
-CHN-1804/soviet_shensi/border_region	the hills north of Yenan			230				
-CHN-1150	Kansu	Lanchow	6700	220	0	0		
-CHN-1150/border_region	the hills of eastern Kansu							
-CHN-1150/hexi	the Kansu corridor	Suchow						
-CHN-1803	Ningsia		1000	200	0	0		
-CHN-1803/border_region	the salt lakes of Ningsia							
-CHN-1151	Tsinghai		1200	300	0	0		
-CHN-1756	Sinkiang	Urumchi	4400	300	0	0		
-CHN-1756/khotan	Khotan							
-CHN-1662	Tibet		1200	500	0	0		
-CHN-1813	Liaoning	Mukden	15000	110	1	1	7-8	
-CHN-1813/kwantung	Dairen		1700		1			
-CHN-1828	Kirin		9000	130	0	1	7-8	
-CHN-1839	Heilungkiang	Harbin	7000	140	0	1	7-8	
-TWN-3415	Quemoy		50	120	0	0	5-6	
+adm1	name	town	people	rough	hub	line	wet	coast	oil	note
+CHN-1155	Peiping		1700	100	1	1	7-8			
+CHN-1155/east_hopei/front_north	the country east of Peiping				0					
+CHN-1155/front_north/front_mengkiang	the pass of Nankow			220	0					The Great Wall and the railway to Kalgan
+CHN-1816	Tientsin		2400	90	1	1	7-8			The port of the north
+CHN-1816/east_hopei/front_north	the coast beyond Tientsin				0					
+CHN-1811	Hopei		25500	100	0	1	7-8			
+CHN-1811/front_north	central and southern Hopei	Paoting								
+CHN-1811/east_hopei/front_north	eastern Hopei	Tangshan								
+CHN-1811/jehol	Jehol	Chengteh		180						
+CHN-1811/jehol/front_north	the Great Wall's passes			180						
+CHN-1811/front_mengkiang	the grassland beyond Kalgan									
+CHN-1811/silingol/front_mengkiang	Chahar north of Kalgan					0				
+CHN-1811/silingol/jehol/front_mengkiang	the grassland of Dolonor					0				
+CHN-1811/front_north/front_mengkiang	Kalgan			150	1					
+CHN-1814	Shantung	Tsinan	38100	110	0	1	7-8			
+CHN-1805	Shansi		11600	200	0	1	7-8			Coal, and passes that ten men can hold
+CHN-1805/front_north	Shansi	Taiyuan			1					
+CHN-1805/front_north/front_mengkiang	Tatung									
+CHN-1805/	southern and western Shansi	Yuanku		230		0				The Chungtiao hills
+CHN-1812	Honan		34300	100	0	1	7-9			
+CHN-1812/front_north	eastern Honan	Kaifeng								
+CHN-1812/front_north/front_hankow	Sinyang									
+CHN-1812/	central and western Honan	Chengchow		170	1					Two railways cross at Chengchow; the Yellow River lies before it
+CHN-1838	Suiyuan		4100	150	0	0				
+CHN-1838/	western Suiyuan	Wuyuan								
+CHN-1838/front_mengkiang	Suiyuan	Kweisui				1				
+CHN-1838/silingol/front_mengkiang	Silingol									
+CHN-1838/silingol/jehol/front_mengkiang	the edge of the Khingan									
+CHN-1838/jehol	western Manchuria	Hailar								
+CHN-1838/alashan	Alashan			250						
+CHN-1838/front_north/front_mengkiang	Fengchen									
+CHN-1818	Kiangsu		32500	90	0	1	6-7			
+CHN-1818/front_north	northern Kiangsu	Hsuchow			1					Two railways cross at Hsuchow
+CHN-1818/front_north/front_yangtze	Nanking and the lower Yangtze	Nanking			1					The capital
+CHN-1819	Shanghai		3700	210	1	1	6-7	1		Half of China's industry; street by street
+CHN-1820	Chekiang		21200	140	0	0	5-6			
+CHN-1820/	southern Chekiang	Kinhwa		175		1				
+CHN-1820/front_north/front_yangtze	Hangchow		6500			1		1		
+CHN-1820/front_chusan	the Chusan islands		500							
+CHN-1179	Anhwei		23300	110	0	1	6-7			
+CHN-1179/	the hills of Anhwei	Tunki		170		0				
+CHN-1179/front_north	northern Anhwei	Pochow	4500							
+CHN-1179/front_north/front_yangtze	eastern Anhwei	Hofei								
+CHN-1179/front_north/front_hankow	Anking									
+CHN-1817	Kiangsi		15800	150	0	1	4-6			
+CHN-1817/	Kiangsi	Kian		160		0				
+CHN-1817/front_north/front_hankow	Nanchang		3200	130						
+CHN-1807	Hupeh		25500	130	0	1	6-8			
+CHN-1807/	western Hupeh	Ichang		190		1				The last port before the gorges
+CHN-1807/front_north/front_hankow	Hankow		12500	150	1					Where the Yangtze meets the railway
+CHN-1808	Hunan		28300	150	0	1	4-6			
+CHN-1808/	Hunan	Changsha		170	1					The rice of the armies
+CHN-1808/front_north/front_hankow	Yochow									
+CHN-1178	Fukien	Foochow	11800	190	0	0	5-6			
+CHN-1178/front_amoy	Amoy		230	130				1		
+CHN-1180	Kwangtung		30200	140	0	1	4-8			
+CHN-1180/	Kwangtung	Shaokwan		180		0				
+CHN-1180/front_canton	Canton		6500	130	1			1		The way for arms from Hong Kong
+CHN-1180/front_swatow	Swatow		1500	130				1		
+CHN-1180/kwangchowwan	Kwangchowwan		250					1		
+CHN-1775	Hainan	Hoihow	2200	150	0	0	5-10			
+CHN-1152	Kwangsi	Nanning	13400	200	0	0	5-8			
+CHN-1152/limchow	Pakhoi		600	150				1		
+CHN-1153	Kweichow	Kweiyang	9900	280	0	0	5-8			
+CHN-1810	Yunnan	Kunming	12000	280	1	1	5-9			The railway from Hanoi, and the road to Burma
+CHN-1809	Szechwan	Chengtu	47700	280	0	0	6-9			Behind the gorges of the Yangtze
+CHN-1809/sikang_1939	southern Sikang		900	400						
+CHN-1809/sikang_1936/sikang_1939	Sikang	Kangting	1500	400						
+CHN-1154	Chungking		5000	300	1	1	6-9			
+CHN-1804	Shensi	Sian	9800	180	0	1	7-9			
+CHN-1804/border_region	Yenan			230						
+CHN-1804/soviet_shensi/border_region	the hills north of Yenan			230						
+CHN-1150	Kansu	Lanchow	6700	220	0	0				
+CHN-1150/border_region	the hills of eastern Kansu									
+CHN-1150/hexi	the Kansu corridor	Suchow								
+CHN-1803	Ningsia		1000	200	0	0				
+CHN-1803/border_region	the salt lakes of Ningsia									
+CHN-1151	Tsinghai		1200	300	0	0				
+CHN-1756	Sinkiang	Urumchi	4400	300	0	0				
+CHN-1756/khotan	Khotan									
+CHN-1662	Tibet		1200	500	0	0				
+CHN-1813	Liaoning	Mukden	15000	110	1	1	7-8			
+CHN-1813/kwantung	Dairen		1700		1					
+CHN-1828	Kirin		9000	130	0	1	7-8			
+CHN-1839	Heilungkiang	Harbin	7000	140	0	1	7-8			
+TWN-3415	Quemoy		50	120	0	0	5-6			
+HKG	Hong Kong			150	1	1				No water of its own but what reservoirs on the island hold
+TON	Tonkin	Hanoi		140	1	1	5-10			
+ANN	Annam	Hue		150	0	1	9-12			
+COC	Cochinchina	Saigon		110	1	1	5-10			Rice, rubber and a harbour within reach of Malaya
+CAM	Cambodia	Phnom Penh		130	0	1	5-10			
+LAO	Laos	Vientiane		220	0	0	5-10			
+TH	Thailand	Bangkok		130	1	1	5-10			
+BUR	Burma	Rangoon		190	1	1	5-10			The road to China begins there
+STS	the Straits Settlements	Singapore		230	1	1				Guns that look to the sea, and a causeway behind them
+FMS	the Federated Malay States	Kuala Lumpur		170	0	1				Half of the world's rubber and a third of its tin
+UMS	the Unfederated Malay States	Johore Bahru		160	0	1				
+SAR	Sarawak	Kuching		120	0	0			1	Oil at Miri
+BRU	Brunei			120	0	0				
+NBO	British North Borneo	Sandakan		120	0	0				
+NEI	the Netherlands Indies	Batavia		150	1	1	12-3		1	Oil at Palembang, Balikpapan and Tarakan
+PHI	the Philippines	Manila		190	1	1	6-10			
+GUM	Guam			100	0	0				
+HAW	Hawaii	Honolulu		300	1	0				
+NGM	New Guinea	Rabaul		220	0	0	12-3			
+PPA	Papua	Port Moresby		300	0	0	12-3			
+IND	British India	Calcutta		260	1	1	6-9			
+CEY	Ceylon	Colombo		220	1	1	5-6			

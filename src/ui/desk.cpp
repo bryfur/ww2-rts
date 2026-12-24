@@ -683,7 +683,24 @@ void Ui::attackSheet(Paint& p, app::Game& g) {
     int theirs = 0, men = 0;
     for (auto& k : c.sightings(g.nation)) if (k.nation == attack_) ++theirs, men += k.men;
     const int whole = (c.reckoned(g.nation, uint8_t(attack_)).divisions + 5) / 10;
-    add(theirs ? say("We know of %d divisions there, about %s men", theirs, thousands(men).c_str()) + (whole > theirs + 2 ? say(", and reckon with about %d.", whole < 12 ? whole : (whole + 2) / 5 * 5) : ".") : "We know little of its army.");
+    // Beyond the chart: what such a war is and what it is not, before he signs.
+    if (const campaign::Beyond* far = c.beyondOf(uint8_t(attack_))) {
+        add("No army, ship or aircraft that you lead can go there yet: it lies beyond the map. What such a war changes is this:");
+        add("- What we have agreed with it ends, and it sells us nothing more.");
+        add("- We can arm whoever fights it, and it can arm whoever fights us.");
+        // The greatest of our lands that its army can come for, and what stands out there.
+        auto named = [&](std::vector<int> l) {
+            std::sort(l.begin(), l.end(), [&](int x, int y) { const auto &a = c.farLand->pieces[size_t(x)], &b = c.farLand->pieces[size_t(y)]; return a.people != b.people ? a.people > b.people : x < y; });
+            std::string t;
+            for (size_t i = 0; i < l.size() && i < 4; ++i) t += (i ? i + 1 == std::min<size_t>(4, l.size()) ? " and " : ", " : "") + c.farLand->pieces[size_t(l[i])].name;
+            return t;
+        };
+        const campaign::Afield::Way *ours = c.wayOf(g.nation), *his = c.wayOf(uint8_t(attack_));
+        if (const auto l = c.farWithin(uint8_t(attack_), g.nation); his && !l.empty()) add("- Its army can come for " + named(l) + ". " + (ours && ours->men >= 5000 ? "Some " + thousands((ours->men + 5000) / 10000 * 10000) + " men of ours out there would have to hold them." : "Nobody of ours is there to hold them."));
+        if (const auto l = c.farWithin(g.nation, uint8_t(attack_)); ours && ours->men >= 30000 && !l.empty()) add("- Our own men out there may march into " + named(l) + ", if their staffs think themselves strong enough.");
+        body.push_back("");
+        if (far->divisions + far->brigades > 0) add("It has some " + thousands(std::max(1, (far->men + 5000) / 10000) * 10000) + " men under arms, by the yearbooks.");
+    } else add(theirs ? say("We know of %d divisions there, about %s men", theirs, thousands(men).c_str()) + (whole > theirs + 2 ? say(", and reckon with about %d.", whole < 12 ? whole : (whole + 2) / 5 * 5) : ".") : "We know little of its army.");
     body.push_back("");
     bool any = false;
     if (c.cabinets) { for (uint8_t n : c.wouldFight(g.nation, uint8_t(attack_))) add("Our embassies expect war with " + the(c.nations[n].name) + " within days."), any = true; }

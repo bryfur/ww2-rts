@@ -36,6 +36,12 @@ states::View Campaign::view() const {
                 for (size_t i = 0; i < farHolds.size(); ++i) if (const campaign::Piece& q = farLand->pieces[i]; q.owner == n) all += q.people, gone += enemies(n, farHolds[i]) ? q.people : 0;
                 s.land = int16_t(all ? gone * 1000 / all : 0), s.capital = gone * 5 < all;          // it has moved when a fifth of the people are under the enemy
             }
+            // Days of oil in store, for whoever has to buy it and is sold none: until he holds wells.
+            if (const Afield::Way* q = wayOf(n); q && q->store) if (const int cut = k.states.since(q->stop); cut >= 0) {
+                bool wells = false;
+                for (size_t i = 0; i < farHolds.size(); ++i) wells |= farHolds[i] == n && farLand->pieces[i].oil;
+                s.petrol = int16_t(wells ? 999 : std::max(0, q->store - (hour / 24 - cut)));
+            }
             v.near[p] |= w->near;
             for (int o : w->near) v.near[o] |= states::bit(int(p));
             continue;

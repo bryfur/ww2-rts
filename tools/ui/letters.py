@@ -181,6 +181,14 @@ q = device(0xE003)                                                              
 for a in ((330, 20, 30, 300, 560, 26), (300, 560, 26, 420, 640, 30), (420, 640, 30, 560, 560, 26), (560, 560, 26, 700, 600, 30), (700, 600, 30, 690, 440, 26), (690, 440, 26, 600, 200, 28), (600, 200, 28, 330, 20, 34)): q.limb(*a)
 for i in range(6): q.limb(372 + i * 50, 112 + i * 44, 8, 372 + i * 50, 580 - (i % 5) * 6, 8)
 q = device(0xE004); q.rect(250, 90, 750, 180).poly([(250, 210), (750, 210), (820, 560), (650, 400), (500, 640), (350, 400), (180, 560)]).disc(180, 580, 42).disc(820, 580, 42).disc(500, 670, 46)      # E004: a crown
+def leaf(q, x, y, r, turn):                                                                                                # a maple's leaf: x, y where its stem begins
+    half = [(0.045, -0.02), (0.05, 0.34), (0.46, 0.27), (0.42, 0.39), (0.78, 0.66), (0.67, 0.73), (0.74, 0.95), (0.50, 0.90), (0.44, 1.00), (0.27, 0.80), (0.34, 1.20), (0.15, 1.12), (0, 1.40)]
+    c, s = np.cos(turn), np.sin(turn)
+    q.poly([(x + r * (a * c + b * s), y + r * (b * c - a * s)) for a, b in half + [(-a, b) for a, b in half[-2::-1]]])
+q = device(0xE005); leaf(q, 500, 250, 395, 0); leaf(q, 478, 236, 310, -1.32); leaf(q, 522, 236, 310, 1.32); q.limb(500, 300, 16, 508, -60, 13)      # E005: three leaves on one stem, of Canada's arms of 1921
+def rays(q, x, y, n, out, into): q.poly([(x + (into if k & 1 else out) * np.sin(np.pi * k / n), y + (into if k & 1 else out) * np.cos(np.pi * k / n)) for k in range(2 * n)])
+rays(device(0xE006), 500, 350, 7, 430, 190)                                                                                # E006: the star of seven points of Australia's flag, one for each state and one for the lands beside
+q = device(0xE007); rays(q, 500, 350, 16, 460, 270); q.disc(500, 350, 215, 0); star(q, 500, 350, 190)                      # E007: the Star of India: a sun with a star of five points in it
 
 cells = [(32, 0.215, None, None)]
 W, x, y, row = WIDE, 0, 0, 0
@@ -225,5 +233,5 @@ if len(sys.argv) > 2:                                           # to be looked a
                     if X >= 0 and X + ww < im.shape[1] and Y >= 0 and Y + hh < im.shape[0]: im[Y:Y + hh, X:X + ww] = np.minimum(im[Y:Y + hh, X:X + ww], 1 - ink)
                 px += adv * size
         return im
-    im = np.concatenate([write(["THE WAR IN EUROPE"], 230), write(["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789 1939 .,:-–'’!?/", "SOVIET UNION  FRANCE  UNITED KINGDOM", "GERMANY  SPAIN  ITALY  POLAND  JUGOSLAVIA", "TAKE SAARBRÜCKEN  POZNAŃ  ŁÓDŹ  LWÓW  BIAŁYSTOK", "ÄÖÜËÏÁÉÍÓÚĆŚŹÀÈÌÒÂÊÎÔÛČĎĚŇŘŠŤŽÅŮŻĖ", "ÃÑÕĀĒĪŌŪŐŰĂĞĄĘĮŲÇŞȚȘĢĶĻŁØĐÆŒÞ “A” (B) & +"], 120), write(["\ue000 \ue001 \ue002 \ue003 \ue004"], 300), write(["\ue000 \ue001 \ue002 \ue003 \ue004"], 40)])
+    im = np.concatenate([write(["THE WAR IN EUROPE"], 230), write(["ABCDEFGHIJKLMNOPQRSTUVWXYZ", "0123456789 1939 .,:-–'’!?/", "SOVIET UNION  FRANCE  UNITED KINGDOM", "GERMANY  SPAIN  ITALY  POLAND  JUGOSLAVIA", "TAKE SAARBRÜCKEN  POZNAŃ  ŁÓDŹ  LWÓW  BIAŁYSTOK", "ÄÖÜËÏÁÉÍÓÚĆŚŹÀÈÌÒÂÊÎÔÛČĎĚŇŘŠŤŽÅŮŻĖ", "ÃÑÕĀĒĪŌŪŐŰĂĞĄĘĮŲÇŞȚȘĢĶĻŁØĐÆŒÞ “A” (B) & +"], 120), write(["\ue000 \ue001 \ue002 \ue003 \ue004"], 300), write(["\ue005 \ue006 \ue007"], 300), write(["\ue000 \ue001 \ue002 \ue003 \ue004 \ue005 \ue006 \ue007"], 40)])
     Image.fromarray((im * 255).astype(np.uint8)).save(sys.argv[2])

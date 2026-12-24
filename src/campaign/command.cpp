@@ -855,7 +855,9 @@ void Campaign::drill(int i) {
 
     // Cut off: hold a town with stores in it, or try to get out.
     const int town = g.city[size_t(u.cell)] >= 0 ? g.cities[size_t(g.city[size_t(u.cell)])].people : 0;
-    if (u.cut >= 24 && !u.held && u.mission != Mission::Refuge && u.nation == law[size_t(u.cell)]) {
+    // In a country at war with itself the way home leads through villages of the other side, and not through a foreign land.
+    const bool own = u.nation == law[size_t(u.cell)] || (!splits.empty() && otherHalf(u.nation) && otherHalf(u.nation) == law[size_t(u.cell)]);
+    if (u.cut >= 24 && !u.held && u.mission != Mission::Refuge && own) {
         if (town >= 80 || stronghold(u.cell)) { u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(); return; }
         int c = breakout(u);
         if (c >= 0 && u.mission != Mission::Attack) u.mission = Mission::Attack, u.target = c, u.path.clear(), u.told = false;

@@ -316,7 +316,11 @@ Campaign::Reckoning Campaign::reckon(int h, const Directive& d, const std::vecto
     if (hard > 1) r.odds = std::clamp(int(100 * strength / hard), 1, 999);      // all of them against the strongest place on the way
     r.needs = int(float(me == player ? std::min<int>(nations[me].boldness, kSigned) : nations[me].boldness) * (d.price == Directive::Careful ? 1.0f : d.price == Directive::Steady ? 0.67f : 0.0f));
     r.men = std::min(int(lose), int(men / 4));                  // and up to two and a half times that: of 10th Army's attacks on Kielce it knew two to four divisions, met more, and lost one to three times this
-    r.days = std::max(1, int(std::ceil(squares / (fast > strength * 0.3f ? 4.5 : 3.0) + double(hours) / 14)));
+    // As the ground is where they stand and where they are to go, and by the light there is to fight in: sky.cpp.
+    double gets = 0, all = 0;
+    for (int i : go) { const Unit& u = units[size_t(i)]; const double k = double(power(u, true)) + 0.1; gets += k * (pace(u, u.cell) + pace(u, d.objective)) / 200.0, all += k; }
+    gets = std::clamp(gets / std::max(0.1, all), 0.1, 1.0);
+    r.days = std::max(1, int(std::ceil(squares / ((fast > strength * 0.3f ? 4.5 : 3.0) * gets) + double(hours) / (skies_ ? std::clamp(lit(d.objective) / 4.0, 5.0, 14.0) : 14.0))));
     return r;
 }
 

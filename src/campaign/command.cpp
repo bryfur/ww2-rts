@@ -868,8 +868,8 @@ void Campaign::drill(int i) {
             for (int e = 0; e < 8; ++e) if (int q = g.step(c, e); q >= 0) for (int j : at(q)) {
                 const Unit& o = units[size_t(j)];
                 if (friends(u.nation, o.nation) && (o.state == State::Ready || (companies && o.state == State::Away)) && o.cohesion > 600 && (o.mission == Mission::Attack || j == i) && types[size_t(o.type)].kind != Type::Fortress) {
-                    float p = power(o, true);
-                    with += g.great[size_t(c)] >> e & 1 ? 0.5f * p : g.river[size_t(c)] >> e & 1 ? 0.75f * p : p;
+                    float p = power(o, true) * room(o, c);
+                    with += !((g.great[size_t(c)] | g.river[size_t(c)]) >> e & 1) || frozenOver(o, c, g.great[size_t(c)] >> e & 1) ? p : g.great[size_t(c)] >> e & 1 ? 0.5f * p : 0.75f * p;
                 }
             }
             float odds = with / std::max(1.0f, worth(u.nation, c));

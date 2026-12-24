@@ -308,7 +308,12 @@ void Campaign::air() {
     std::sort(towns.begin(), towns.end()), towns.erase(std::unique(towns.begin(), towns.end()), towns.end());
     // Bombers choose first, then fighters go where bombers of either side will be. Sides choose without knowing the other's orders.
     std::vector<float> bombers(all), fighters(all), scouts(all), railmen(all), raiders(all), dark(all);        // dark: bombers by night, which fighters hardly find
-    auto up = [](const Wing& w, const AirHq* told) { return told && told->order.keep ? w.ready * (100 - told->order.keep) / 100 : int(w.ready); };        // what of it flies
+    // What of it flies: as its order says, and as the sky over the target and the length of the day let it. Fighters go up where there is anything to see.
+    std::vector<int8_t> clear[2];                               // [zone] per cent of the day, for dive bombers and fighters, and for those that bomb from above; -1: not asked yet
+    for (auto& c : clear) c.assign(size_t(n), int8_t(-1));
+    auto middle = [&](int z) { return std::min(g.h - 1, z / zonesWide_ * kZone + kZone / 2) * g.w + std::min(g.w - 1, z % zonesWide_ * kZone + kZone / 2); };
+    auto open_ = [&](const Wing& w, int z) { if (!skies_ || z < 0) return 100; const bool high = w.role == Role::Bomber; int8_t& v = clear[high][size_t(z)]; if (v < 0) v = int8_t(fair(middle(z), high)); return int(v); };
+    auto up = [&](const Wing& w, const AirHq* told) { const int all = told && told->order.keep ? w.ready * (100 - told->order.keep) / 100 : int(w.ready); return told && told->order.night && w.role != Role::Fighter ? all : all * open_(w, w.zone) / 100; };
     for (int pass = 0; pass < 2; ++pass) for (size_t i = 0; i < wings.size(); ++i) {
         Wing& w = wings[i];
         const int s = side(w.nation);
@@ -327,7 +332,7 @@ void Campaign::air() {
         const Sortie only = told ? told->order.what : Sortie::Rest;
         // Long raids are not flown every day: by day half of the groups in turn; by night only in fit weather, every second night or so and in winter every third, and then half of the groups, the others on the next. In 1940
         // Bomber Command had some fifty over Germany on an average night, of two hundred and fifty that were fit [the shares are ours].
-        const bool winter = calendar::monthOf(hour / 24) % 12 >= 10 || calendar::monthOf(hour / 24) % 12 <= 1;
+        const bool winter = skies_ ? lit(w.cell) < 42 : calendar::monthOf(hour / 24) % 12 >= 10 || calendar::monthOf(hour / 24) % 12 <= 1;         // the days shorter than ten and a half hours
         if (told && w.role == Role::Bomber && only == Sortie::Works) if ((hour / 24 + int(i)) % 2 || (told->order.night && unit(w.nation, 49) > (winter ? 0.35f : 0.55f)) || (!told->order.night && bombs::bled(bombings, w.nation, hour))) continue;
         if (told && only == Sortie::Rest) continue;             // to be rested and repaired
         if (!told && w.role == Role::Bomber && answers_[w.nation] && unit(int(i), 47, hour / 72) < 0.35f && (hour / 24 + int(i)) % 2 == 0) {
@@ -380,6 +385,7 @@ void Campaign::air() {
             }
             v *= 1 - 0.4f * d / float(w.reach + 64);
             v *= 0.85f + 0.3f * unit(int(i), 20, ground->zoneName(z, zonesWide_));
+            if (skies_ && !(told && told->order.night && w.role != Role::Fighter)) v *= float(open_(w, z)) / 100;       // where there is no sky for it nobody goes
             if (v > best + 0.2f) best = v, w.zone = int32_t(z), w.sortie = what;
         }
         if (Country* own = books(w.nation); w.zone >= 0 && own) {    // without spirit on its field a group stays there

@@ -25,6 +25,11 @@ A file of roads is read by place: another map with another corner uses it as far
 - **One road, many divisions** (`carried()`). Everybody's supply goes back along the same way to the railway. What the squares on it carry in a day (`roadTons()`: 1,500 t for a made road, 350 t for an earth road, less by mud and snow) is shared by all who want it. In the west nobody notices; in a forest of Karelia the second division starves the first.
 - **Digging.** Frozen ground halves the day's work, ground like stone quarters it, and trenches run full in deep mud. This holds for divisions, for field works on quiet fronts and for every month; `frost()` in quiet.cpp is gone.
 
+- **Battle** (combat.cpp, and the odds in `drill()`). It is dark when the sun is down there, not from eight to five: a December day before Leningrad has six hours for a fight. Tanks that stick across country do not fight. Of a division that attacks into a wood with fewer than 25 km of road in the square, only as many come to fight as get through the snow or mud under the trees (`room()`): the head of the column on foot, nearly all of it on skis. This holds for who attacks; who stands and defends is where he is. Men in the open longer lose more. A frozen river costs the attacker nothing if its ice bears him.
+- **Company battles** have the daylight of their day and place, and dive bombers only under a sky that lets them fly.
+- **Cold** (`cold()`, each morning). For each degree of the night below what the men are dressed for, 200 in a million of those in the open are lost to frostbite, half as many of those who are well dug in, 15 per cent of that behind the front, fewer in a town, more where bread is short; it also wears a division like some hours of battle, and tanks do not start. Lorries lose time to warming engines. `winter.tsv` says who wears what since when: the Finns are dressed for -28 and four of five have skis, the Red Army of 1939 for -15, the German army of 1941 for -8. The morning report counts "of them by frost".
+- **Aircraft** (air.cpp). What flies over a target is cut by the share of its daylight that low cloud or rain leaves open, dive bombers sooner than those that bomb from above, and by days shorter than ten hours. Groups look for a place with a sky; by night nothing of this holds.
+
 ## What the staffs make of it
 
 - **Governments** ask what is usual at the place: from which day on it is dry there and when the autumn's mud or snow begins (`marchDays()`: from the end of April to the middle of October in the west, from May in Poland, from late May to the second week of October before Moscow, to the second half of it in White Russia; not the mean of the mud, which shows none of its bad days, but how often columns stick, and of a campaign the whole way from the border to where half of the enemy's townspeople live, with a week to spare). `kMud`, `kThaw` and `kDry` in states.cpp and supreme.cpp are gone. Where columns stick today nobody opens an offensive, whatever the calendar says (`bog()`); over ground that is frozen hard, and usually stays so for as long as the blow needs, one can be struck in winter (`hardened()`), dearer the less the men are dressed for it.
@@ -41,8 +46,8 @@ A file of roads is read by place: another map with another corner uses it as far
 
 | 105 days, seeds 1, 2, 3 | Before | After | History |
 |---|---|---|---|
-| Finland | no army left by 4 January (seed 1) | holds in all three; 63,000 to 66,000 men fewer | about 70,000 dead and wounded, peace on 13 March |
-| Soviet Union | | 175,000 to 270,000 lost; six to twelve divisions of the first 31 lay down their arms, most in the forests of the north | 126,875 dead and missing, 264,908 wounded, frozen and sick |
+| Finland | no army left by 4 January (seed 1) | holds in all three; 55,000, 80,000 and 125,000 men lost | about 70,000 dead and wounded, peace on 13 March |
+| Soviet Union | | 99,000 to 190,000 lost, some 5,700 of them to frost; five to ten divisions lay down their arms, most in the forests of the north | 126,875 dead and missing, 264,908 wounded, frozen and sick |
 
 It is a theatre without the rest of the world, with invented second-wave divisions: it shows the causes, not the odds of a real war.
 
@@ -57,6 +62,6 @@ It is a theatre without the rest of the world, with invented second-wave divisio
 
 `out/test_sky` (half a minute): the numbers against what is known of those years, saving and loading, a war without the table of days, and what an hour costs. `tools/dev/weather-test.txt`: pictures of October, December, March and July; its command `sky 1941-10-22` lays the sky of another day over the war as it stands.
 
-**Poland in September 1939**, a dry month (`out/campaign --days 30`, one war each): seed 3000 without weather Warsaw not by day 30, 32,000 Germans lost, 150 tanks; with it day 26, 34,000, 244. Seed 3001: day 19, 39,000, 253; with it day 22, 40,000, 239. The scatter between two seeds is larger than what the weather does.
+**Poland in September 1939**, a dry month (`out/campaign --days 40`, one war each, seeds 3000 and 3001, joined state of 24 December): Warsaw falls on day 32 and 27 (history 28), resistance ends on day 35 and 32 (36), Germany loses 46,000 and 48,000 dead and wounded (45,000), 225 and 294 tanks (227), 322 and 284 aircraft (285). Without weather the same seeds took Warsaw on day 27 and 20. Two seeds lie further apart than what the weather does.
 
 **A war without anybody playing changes by this**, on purpose: nobody marches, feeds or digs in January as in June any more. `WW2_NO_WEATHER=1` gives the old war, for comparisons.

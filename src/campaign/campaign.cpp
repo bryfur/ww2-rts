@@ -185,6 +185,7 @@ void Campaign::step() {
     remember();
     spend();
     rest();
+    if (hour % 24 == 5) cold();
     if (player && hour % 24 == 7) turns();
     if (waits && hour % 24 == 7) pooled();
     if (home && hour % 24 == 23) account(home);

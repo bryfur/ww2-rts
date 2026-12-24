@@ -121,7 +121,7 @@ private:
 
     // war.cpp: the war above the battles. The same table, other papers.
     struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; int country = 0; bool others = false, day = false; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely
-    struct Morning { int hour; std::vector<campaign::Nation> nations; };                        // the books as they stood
+    struct Morning { int hour; std::vector<campaign::Nation> nations; std::vector<int32_t> frozen; };                        // the books as they stood
     enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, OrderDone, StaffAsks, MorningReport, kWarHappenings };
     void warBegin(app::Game&);
     void warUpdate(app::Game&);

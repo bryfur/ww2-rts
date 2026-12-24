@@ -228,6 +228,14 @@ int main(int argc, char** argv) {
     on(1940, 1, 20);
     check(was.bears(cellOf(g, 28.8, 61.2), 12, false), "lakes of Karelia, 20 January 1940: the ice carries a light tank, cm", was.soil(cellOf(g, 28.8, 61.2)).ice);
     check(was.lit(cellOf(g, 25, 65)) < 28 && was.lit(cellOf(g, 12, 42)) > 38, "    short days in the north, hours of light", was.lit(cellOf(g, 25, 65)) / 4.0);
+    // Aircraft and cold.
+    on(1941, 7, 10);
+    const double summer = mean(35, 55.4, [&](int q) { return double(was.fair(q, false)); });
+    double winter = 0;
+    int night = 0;
+    for (int d = 5; d <= 25; d += 4) { on(1941, 12, d); winter += mean(35, 55.4, [&](int q) { return double(was.fair(q, false)); }) / 6, night = std::min<int>(night, was.soil(cellOf(g, 35, 55.4)).night); }
+    check(summer > 60 && winter < 0.7 * summer, "    of a full day's sorties dive bombers fly over Vyazma in December, per cent, and in July " + std::to_string(int(summer)), winter);
+    check(night < -15 && was.kit(id(was, "Germany")).coat > night + 5 && was.kit(id(was, "Finland")).coat < was.kit(id(was, "Germany")).coat - 10, "    and the coldest of those nights, for men dressed down to " + std::to_string(was.kit(id(was, "Germany")).coat), night);
     // Marching and supply by it: the same division, the same way.
     {
         const Unit *foot = nullptr, *panzer = nullptr;

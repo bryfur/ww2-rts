@@ -214,7 +214,13 @@ def check_forces():
                 wrong(f"ships {y}: {r['id']}", r["nation"], r["state"], r["tons"], r["commissioned"])
             if r["state"] in ("ready", "reserve", "refit", "school") and r["commissioned"] > DAYS[y] and r["id"] != "chn_s_pinghai":
                 wrong(f"ships {y}: {r['id']} is in service before it was commissioned:", r["commissioned"])
-        print(y, len(afloat), "ships")
+        sisters = {}
+        for r in afloat:
+            sisters.setdefault((r["nation"], r["kind"], r["class"]), []).append((int(r["tons"]), r["name"]))
+        for c, s in sisters.items():
+            if max(s)[0] > 1.1 * min(s)[0]:
+                wrong(f"ships {y}: sisters of {c[2]} ({c[0]}) more than a tenth apart:", *min(s), *max(s))
+        print(y, len(afloat), "ships of", len(sisters), "classes")
     ports = {r["base"] for r in table("bases.tsv")}
     for r in table("bases.tsv"):
         place("bases", r)

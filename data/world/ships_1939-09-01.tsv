@@ -1,7 +1,7 @@
 id	nation	name	kind	class	tons	launched	commissioned	group	base	lat	lon	state	note	lost	fate	source	confidence
 # Warships of Japan and the United States from destroyers up, and the great ships of Latin America, Siam and China, all that were in service on 1 September 1939 or commissioned by the end of 1941; columns and words as in data/oob/ships.tsv. Britain's, France's, Italy's, the Netherlands' and the Soviet Union's stand there with their stations all over the world; harbours: bases.tsv.
 # group, base: Japan's by home port, those of the destroyers ours by class; America's by fleet as on that day, from memory. American dates of old ships are years only: HyperWar gives no more. Old American destroyers in reserve are those HyperWar shows as commissioned again in 1939 or 1940.
-# lost, fate: what history made of them, to measure by.
+# tons: standard displacement by the treaty's rule, without fuel, as the ship was by the end of 1939; Mogami's class was announced with 8,500. lost, fate: what history made of them, to measure by.
 jpn_s_kongo	Japan	Kongō	battleship	Kongō	36600	1912-05-18	1913-08-16	Combined Fleet	Sasebo	33.16	129.71	ready		1944-11-21	Sunk in the Formosa Strait, 21 November 1944 ( )	enwiki,memory (base)	high
 jpn_s_haruna	Japan	Haruna	battleship	Kongō	36600	1913-12-14	1915-04-19	Combined Fleet	Sasebo	33.16	129.71	ready		1945-07-28	Sunk at her moorings on 28 July 1945; raised and scrapped in 1946	enwiki,memory (base)	high
 jpn_s_kirishima	Japan	Kirishima	battleship	Kongō	36600	1913-12-01	1915-04-19	Combined Fleet	Sasebo	33.16	129.71	ready		1942-11-15	Sunk by following the Naval Battle of Guadalcanal, 15 November 1942	enwiki,memory (base)	high
@@ -20,10 +20,10 @@ jpn_s_ryujo	Japan	Ryūjō	aircraft carrier	Ryūjō	8000	1931-04-02	1933-05-09	Co
 jpn_s_soryu	Japan	Sōryū	aircraft carrier	Sōryū	16200	1935-12-23	1937-12-29	Combined Fleet	Kure	34.24	132.55	ready		1942-06-04	Scuttled during the Battle of Midway, 4 June 1942	enwiki,memory (base)	high
 jpn_s_hiryu	Japan	Hiryū	aircraft carrier	Hiryū	17300	1937-11-16	1939-07-05	Combined Fleet	Yokosuka	35.29	139.67	ready		1942-06-05	Scuttled after the Battle of Midway, 5 June 1942	enwiki,memory (base)	high
 jpn_s_shokaku	Japan	Shōkaku	aircraft carrier	Shōkaku	25675	1939-06-01	1941-08-08		Kure	34.24	132.55	building		1944-06-19	Torpedoed and sunk, 19 June 1944	enwiki,memory (base)	high
-jpn_s_zuikaku	Japan	Zuikaku	aircraft carrier	Shōkaku	32105	1939-11-27	1941-09-25		Kure	34.24	132.55	building		1944-10-25	Sunk by air attack in the Battle of Leyte Gulf, 25 October 1944	enwiki,memory (base)	high
+jpn_s_zuikaku	Japan	Zuikaku	aircraft carrier	Shōkaku	25675	1939-11-27	1941-09-25		Kure	34.24	132.55	building		1944-10-25	Sunk by air attack in the Battle of Leyte Gulf, 25 October 1944	enwiki,memory (base)	high
 jpn_s_zuiho	Japan	Zuihō	aircraft carrier	Zuihō	11262	1936-06-19	1940-12-27		Yokosuka	35.29	139.67	building		1944-10-25	Sunk by air attack during the Battle off Cape Engaño, 25 October 1944	enwiki,memory (base)	high
-jpn_s_furutaka	Japan	Furutaka	heavy cruiser	Furutaka	7950	1925-02-25	1926-03-31	Combined Fleet	Kure	34.24	132.55	ready		1942-10-12	Sunk 12 October 1942 at the Battle of Cape Esperance	enwiki,memory (base)	high
-jpn_s_kako	Japan	Kako	heavy cruiser	Furutaka	7100	1925-04-10	1926-07-20	Combined Fleet	Kure	34.24	132.55	ready		1942-08-10	Sunk 10 August 1942	enwiki,memory (base)	high
+jpn_s_furutaka	Japan	Furutaka	heavy cruiser	Furutaka	8700	1925-02-25	1926-03-31	Combined Fleet	Kure	34.24	132.55	ready		1942-10-12	Sunk 12 October 1942 at the Battle of Cape Esperance	enwiki,memory (base)	high
+jpn_s_kako	Japan	Kako	heavy cruiser	Furutaka	8700	1925-04-10	1926-07-20	Combined Fleet	Kure	34.24	132.55	ready		1942-08-10	Sunk 10 August 1942	enwiki,memory (base)	high
 jpn_s_aoba	Japan	Aoba	heavy cruiser	Aoba	8300	1926-09-25	1927-09-20	Combined Fleet	Kure	34.24	132.55	ready		1945-07-24	Sunk 24 July 1945 by US aircraft, raised and scrapped in 1946–47	enwiki,memory (base)	high
 jpn_s_kinugasa	Japan	Kinugasa	heavy cruiser	Aoba	8300	1926-10-24	1927-09-30	Combined Fleet	Kure	34.24	132.55	ready		1942-11-13	Sunk 13 November 1942 by American aircraft during the Naval Battle of Guadalcanal	enwiki,memory (base)	high
 jpn_s_myoko	Japan	Myōkō	heavy cruiser	Myōkō	13500	1927-04-16	1929-07-31	Combined Fleet	Kure	34.24	132.55	ready			Scuttled in the Strait of Malacca, 8 July 1946;	enwiki,memory (base)	high
@@ -33,11 +33,11 @@ jpn_s_ashigara	Japan	Ashigara	heavy cruiser	Myōkō	13000	1928-04-22	1929-08-20	
 jpn_s_takao	Japan	Takao	heavy cruiser	Takao	9850	1930-05-12	1932-05-31	Combined Fleet	Yokosuka	35.29	139.67	ready		1945-07-31	crippled at Singapore by midget submarines	enwiki,memory (base)	high
 jpn_s_atago	Japan	Atago	heavy cruiser	Takao	9850	1930-06-16	1932-03-30	Combined Fleet	Yokosuka	35.29	139.67	ready		1944-10-23	Torpedoed and sunk, 23 October 1944	enwiki,memory (base)	high
 jpn_s_maya	Japan	Maya	heavy cruiser	Takao	9850	1930-11-08	1932-06-20	Combined Fleet	Yokosuka	35.29	139.67	ready		1944-10-23	Torpedoed and sunk, 23 October 1944	enwiki,memory (base)	high
-jpn_s_chokai	Japan	Chōkai	heavy cruiser	Takao	15781	1931-04-05	1932-06-30	Combined Fleet	Yokosuka	35.29	139.67	ready		1944-10-25	Scuttled after gunfire/bomb damage in Battle off Samar, 25 October 1944	enwiki,memory (base)	high
-jpn_s_mogami	Japan	Mogami	heavy cruiser	Mogami	8500	1934-03-14	1935-07-28	Combined Fleet	Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1944-10-25	Scuttled, 25 October 1944, after Battle of the Surigao Strait	enwiki,memory (base)	high
-jpn_s_mikuma	Japan	Mikuma	heavy cruiser	Mogami	8500	1934-05-31	1935-08-29	Combined Fleet	Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1942-06-06	Sunk by American aircraft during Battle of Midway, 6 June 1942	enwiki,memory (base)	high
-jpn_s_suzuya	Japan	Suzuya	heavy cruiser	Mogami	8500	1934-11-20	1937-10-31	Combined Fleet	Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1944-10-25	Sunk during the Battle off Samar, 25 October 1944	enwiki,memory (base)	high
-jpn_s_kumano	Japan	Kumano	heavy cruiser	Mogami	13440	1936-10-15	1937-10-31	Combined Fleet	Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1944-11-25	Sunk by aircraft, 25 November 1944	enwiki,memory (base)	high
+jpn_s_chokai	Japan	Chōkai	heavy cruiser	Takao	9850	1931-04-05	1932-06-30	Combined Fleet	Yokosuka	35.29	139.67	ready		1944-10-25	Scuttled after gunfire/bomb damage in Battle off Samar, 25 October 1944	enwiki,memory (base)	high
+jpn_s_mogami	Japan	Mogami	heavy cruiser	Mogami	11200	1934-03-14	1935-07-28	Combined Fleet	Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1944-10-25	Scuttled, 25 October 1944, after Battle of the Surigao Strait	enwiki,memory (base)	high
+jpn_s_mikuma	Japan	Mikuma	heavy cruiser	Mogami	11200	1934-05-31	1935-08-29	Combined Fleet	Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1942-06-06	Sunk by American aircraft during Battle of Midway, 6 June 1942	enwiki,memory (base)	high
+jpn_s_suzuya	Japan	Suzuya	heavy cruiser	Mogami	11200	1934-11-20	1937-10-31	Combined Fleet	Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1944-10-25	Sunk during the Battle off Samar, 25 October 1944	enwiki,memory (base)	high
+jpn_s_kumano	Japan	Kumano	heavy cruiser	Mogami	11200	1936-10-15	1937-10-31	Combined Fleet	Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1944-11-25	Sunk by aircraft, 25 November 1944	enwiki,memory (base)	high
 jpn_s_tone	Japan	Tone	heavy cruiser	Tone	11213	1937-11-21	1938-11-20	Combined Fleet	Maizuru	35.48	135.38	ready		1945-07-24	Sunk 24 July 1945 by USN aircraft at Kure, Hiroshima . Raised postwar and broken up at Kure in 1948	enwiki,memory (base)	high
 jpn_s_chikuma	Japan	Chikuma	heavy cruiser	Tone	11213	1938-03-19	1939-05-20	Combined Fleet	Maizuru	35.48	135.38	ready		1944-10-25	Sank 25 October 1944	enwiki,memory (base)	high
 jpn_s_tenryu	Japan	Tenryū	light cruiser	Tenryū	3948	1918-03-11	1919-11-20	Combined Fleet	Yokosuka	35.29	139.67	ready		1942-12-19	Sunk 19 December 1942 off Madang, New Guinea	enwiki,memory (base)	high
@@ -66,7 +66,7 @@ jpn_s_yakumo	Japan	Yakumo	armoured cruiser	Yakumo	9646	1899-07-08	1900-06-20		Ku
 jpn_s_azuma	Japan	Azuma	armoured cruiser	Azuma	9278	1899-06-24	1900-07-28		Maizuru	35.48	135.38	school	Hulk for training		Scrapped, 1946	enwiki,memory (base)	high
 jpn_s_tokiwa	Japan	Tokiwa	armoured cruiser	Asama	9667	1898-07-06	1899-05-19	Combined Fleet	Sasebo	33.16	129.71	ready		1945-08-09	Sunk by air attack, 9 August 1945	enwiki,memory (base)	high
 jpn_s_kamoi	Japan	Kamoi	seaplane carrier	Kamoi	17000	1922-06-08	1922-09-12	Combined Fleet	Yokosuka	35.29	139.67	ready			Scrapped post war	enwiki,memory (base)	high
-jpn_s_notoro	Japan	Notoro	seaplane carrier	Notoro	15400	1920-05-03	1920-08-10	Combined Fleet	Sasebo	33.16	129.71	ready			Scrapped, 1947	enwiki,memory (base)	high
+jpn_s_notoro	Japan	Notoro	seaplane carrier	Notoro	14050	1920-05-03	1920-08-10	Combined Fleet	Sasebo	33.16	129.71	ready			Scrapped, 1947	enwiki,memory (base)	high
 jpn_s_chitose	Japan	Chitose	seaplane carrier	Chitose	11200	1936-11-29	1938-07-25	Combined Fleet	Sasebo	33.16	129.71	ready		1944-10-25	Sunk 25 October 1944	enwiki,memory (base)	high
 jpn_s_chiyoda	Japan	Chiyoda	seaplane carrier	Chitose	11200	1937-11-19	1938-12-15	Combined Fleet	Yokosuka	35.29	139.67	ready		1944-10-25	Sunk during the Battle of Leyte Gulf, 25 October 1944	enwiki,memory (base)	high
 jpn_s_mizuho	Japan	Mizuho	seaplane carrier	Mizuho	10930	1938-05-16	1939-02-25	Combined Fleet	Yokosuka	35.29	139.67	ready		1942-05-02	Torpedoed and sunk, 2 May 1942	enwiki,memory (base)	high
@@ -225,14 +225,14 @@ usa_s_tennessee	United States	Tennessee	battleship	Tennessee	32300		1920-06-03	B
 usa_s_colorado	United States	Colorado	battleship	Colorado	32600		1923-08-30	Battle Force	San Pedro	33.73	-118.26	ready				hyperwar,memory (group and base)	high
 usa_s_maryland	United States	Maryland	battleship	Colorado	32600		1921-07-21	Battle Force	San Pedro	33.73	-118.26	ready				hyperwar,memory (group and base)	high
 usa_s_westvirginia	United States	West Virginia	battleship	Colorado	32600		1923-12-01	Battle Force	San Pedro	33.73	-118.26	ready				hyperwar,memory (group and base)	high
-usa_s_northcarolina	United States	North Carolina	battleship	North Carolina	37484		1941-04-09					building				hyperwar,memory (group and base)	medium
-usa_s_washington	United States	Washington	battleship	North Carolina	37484		1941-05-15					building				hyperwar,memory (group and base)	medium
+usa_s_northcarolina	United States	North Carolina	battleship	North Carolina	36600		1941-04-09					building				hyperwar,memory (group and base)	medium
+usa_s_washington	United States	Washington	battleship	North Carolina	36600		1941-05-15					building				hyperwar,memory (group and base)	medium
 usa_s_lexington	United States	Lexington	aircraft carrier	Lexington	33000		1927-12-14	Battle Force	San Pedro	33.73	-118.26	ready		1942-05-08	8 May 42; aerial torpedo at Battle of Coral Sea	hyperwar,memory (group and base)	high
 usa_s_saratoga	United States	Saratoga	aircraft carrier	Lexington	33000		1927-11-16	Battle Force	San Pedro	33.73	-118.26	ready				hyperwar,memory (group and base)	high
-usa_s_ranger	United States	Ranger	aircraft carrier	Lexington	14500		1934-06-04	Atlantic Squadron	Norfolk	36.95	-76.33	ready				hyperwar,memory (group and base)	high
+usa_s_ranger	United States	Ranger	aircraft carrier	Ranger	14500		1934-06-04	Atlantic Squadron	Norfolk	36.95	-76.33	ready				hyperwar,memory (group and base)	high
 usa_s_enterprise	United States	Enterprise	aircraft carrier	Yorktown	19800		1938-05-12	Battle Force	San Pedro	33.73	-118.26	ready				hyperwar,memory (group and base)	high
 usa_s_yorktown	United States	Yorktown	aircraft carrier	Yorktown	19800		1937-09-30	Battle Force	San Pedro	33.73	-118.26	ready			7Jun 42; aerial & submarine torpedoes ( I-168 ) at Battle of Midway	hyperwar,memory (group and base)	high
-usa_s_wasp	United States	Wasp	aircraft carrier	Yorktown	14700		1940-04-25					building		1942-09-15	15 Sep 42; torpedo, with convoy to Guadalcanal	hyperwar,memory (group and base)	medium
+usa_s_wasp	United States	Wasp	aircraft carrier	Wasp	14700		1940-04-25					building		1942-09-15	15 Sep 42; torpedo, with convoy to Guadalcanal	hyperwar,memory (group and base)	medium
 usa_s_hornet	United States	Hornet	aircraft carrier	Yorktown	20000		1941-10-20					building		1942-10-26	Launched 16 B-25s on Tokyo raid, 18 Apr 42 / 26 Oct 42; torpedoed by IJN destroyers after damage at Battle	hyperwar,memory (group and base)	medium
 usa_s_pensacola	United States	Pensacola	heavy cruiser	Pensacola	9100		1930-02-06	Scouting Force	San Pedro	33.73	-118.26	ready				hyperwar,memory (group and base)	high
 usa_s_saltlakecity	United States	Salt Lake City	heavy cruiser	Pensacola	9100		1929-12-11	Scouting Force	San Pedro	33.73	-118.26	ready				hyperwar,memory (group and base)	high

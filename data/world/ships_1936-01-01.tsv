@@ -14,8 +14,8 @@ jpn_s_hosho	Japan	Hōshō	aircraft carrier	Hōshō	7470	1921-11-13	1922-12-27		K
 jpn_s_akagi	Japan	Akagi	aircraft carrier	Akagi	36500	1925-04-22	1927-03-25		Yokosuka	35.29	139.67	ready		1942-06-05	Damaged by aircraft during the Battle of Midway and scuttled, 5 June 1942	enwiki,memory (base)	medium
 jpn_s_kaga	Japan	Kaga	aircraft carrier	Kaga	38200	1921-11-17	1929-11-30		Sasebo	33.16	129.71	ready	Sent the first bombs on Hangchow in August 1937	1942-06-04	Sunk by dive bombers from the during the Battle of Midway, 4 June 1942	enwiki,memory (base)	medium
 jpn_s_ryujo	Japan	Ryūjō	aircraft carrier	Ryūjō	8000	1931-04-02	1933-05-09		Kure	34.24	132.55	ready		1942-08-24	Sunk during the Battle of the Eastern Solomons, 24 August 1942	enwiki,memory (base)	medium
-jpn_s_furutaka	Japan	Furutaka	heavy cruiser	Furutaka	7950	1925-02-25	1926-03-31		Kure	34.24	132.55	ready		1942-10-12	Sunk 12 October 1942 at the Battle of Cape Esperance	enwiki,memory (base)	medium
-jpn_s_kako	Japan	Kako	heavy cruiser	Furutaka	7100	1925-04-10	1926-07-20		Kure	34.24	132.55	ready		1942-08-10	Sunk 10 August 1942	enwiki,memory (base)	medium
+jpn_s_furutaka	Japan	Furutaka	heavy cruiser	Furutaka	8700	1925-02-25	1926-03-31		Kure	34.24	132.55	ready		1942-10-12	Sunk 12 October 1942 at the Battle of Cape Esperance	enwiki,memory (base)	medium
+jpn_s_kako	Japan	Kako	heavy cruiser	Furutaka	8700	1925-04-10	1926-07-20		Kure	34.24	132.55	ready		1942-08-10	Sunk 10 August 1942	enwiki,memory (base)	medium
 jpn_s_aoba	Japan	Aoba	heavy cruiser	Aoba	8300	1926-09-25	1927-09-20		Kure	34.24	132.55	ready		1945-07-24	Sunk 24 July 1945 by US aircraft, raised and scrapped in 1946–47	enwiki,memory (base)	medium
 jpn_s_kinugasa	Japan	Kinugasa	heavy cruiser	Aoba	8300	1926-10-24	1927-09-30		Kure	34.24	132.55	ready		1942-11-13	Sunk 13 November 1942 by American aircraft during the Naval Battle of Guadalcanal	enwiki,memory (base)	medium
 jpn_s_myoko	Japan	Myōkō	heavy cruiser	Myōkō	13500	1927-04-16	1929-07-31		Kure	34.24	132.55	ready			Scuttled in the Strait of Malacca, 8 July 1946;	enwiki,memory (base)	medium
@@ -25,9 +25,9 @@ jpn_s_ashigara	Japan	Ashigara	heavy cruiser	Myōkō	13000	1928-04-22	1929-08-20	
 jpn_s_takao	Japan	Takao	heavy cruiser	Takao	9850	1930-05-12	1932-05-31		Yokosuka	35.29	139.67	ready		1945-07-31	crippled at Singapore by midget submarines	enwiki,memory (base)	medium
 jpn_s_atago	Japan	Atago	heavy cruiser	Takao	9850	1930-06-16	1932-03-30		Yokosuka	35.29	139.67	ready		1944-10-23	Torpedoed and sunk, 23 October 1944	enwiki,memory (base)	medium
 jpn_s_maya	Japan	Maya	heavy cruiser	Takao	9850	1930-11-08	1932-06-20		Yokosuka	35.29	139.67	ready		1944-10-23	Torpedoed and sunk, 23 October 1944	enwiki,memory (base)	medium
-jpn_s_chokai	Japan	Chōkai	heavy cruiser	Takao	15781	1931-04-05	1932-06-30		Yokosuka	35.29	139.67	ready		1944-10-25	Scuttled after gunfire/bomb damage in Battle off Samar, 25 October 1944	enwiki,memory (base)	medium
-jpn_s_mogami	Japan	Mogami	heavy cruiser	Mogami	8500	1934-03-14	1935-07-28		Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1944-10-25	Scuttled, 25 October 1944, after Battle of the Surigao Strait	enwiki,memory (base)	medium
-jpn_s_mikuma	Japan	Mikuma	heavy cruiser	Mogami	8500	1934-05-31	1935-08-29		Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1942-06-06	Sunk by American aircraft during Battle of Midway, 6 June 1942	enwiki,memory (base)	medium
+jpn_s_chokai	Japan	Chōkai	heavy cruiser	Takao	9850	1931-04-05	1932-06-30		Yokosuka	35.29	139.67	ready		1944-10-25	Scuttled after gunfire/bomb damage in Battle off Samar, 25 October 1944	enwiki,memory (base)	medium
+jpn_s_mogami	Japan	Mogami	heavy cruiser	Mogami	11200	1934-03-14	1935-07-28		Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1944-10-25	Scuttled, 25 October 1944, after Battle of the Surigao Strait	enwiki,memory (base)	medium
+jpn_s_mikuma	Japan	Mikuma	heavy cruiser	Mogami	11200	1934-05-31	1935-08-29		Kure	34.24	132.55	ready	Built with fifteen 155 mm guns as a light cruiser; 203 mm guns in 1939 and 1940	1942-06-06	Sunk by American aircraft during Battle of Midway, 6 June 1942	enwiki,memory (base)	medium
 jpn_s_tenryu	Japan	Tenryū	light cruiser	Tenryū	3948	1918-03-11	1919-11-20		Yokosuka	35.29	139.67	ready		1942-12-19	Sunk 19 December 1942 off Madang, New Guinea	enwiki,memory (base)	medium
 jpn_s_tatsuta	Japan	Tatsuta	light cruiser	Tenryū	3948	1918-05-29	1919-05-31		Yokosuka	35.29	139.67	ready		1944-03-13	torpedoed by USS Sand Lance	enwiki,memory (base)	medium
 jpn_s_kuma	Japan	Kuma	light cruiser	Kuma	5100	1919-07-14	1920-08-31		Kure	34.24	132.55	ready		1944-01-11	torpedoed by HMS Tally-Ho	enwiki,memory (base)	medium
@@ -52,7 +52,7 @@ jpn_s_yakumo	Japan	Yakumo	armoured cruiser	Yakumo	9646	1899-07-08	1900-06-20		Ku
 jpn_s_azuma	Japan	Azuma	armoured cruiser	Azuma	9278	1899-06-24	1900-07-28		Maizuru	35.48	135.38	school	Hulk for training		Scrapped, 1946	enwiki,memory (base)	medium
 jpn_s_tokiwa	Japan	Tokiwa	armoured cruiser	Asama	9667	1898-07-06	1899-05-19		Sasebo	33.16	129.71	ready		1945-08-09	Sunk by air attack, 9 August 1945	enwiki,memory (base)	medium
 jpn_s_kamoi	Japan	Kamoi	seaplane carrier	Kamoi	17000	1922-06-08	1922-09-12		Yokosuka	35.29	139.67	ready			Scrapped post war	enwiki,memory (base)	medium
-jpn_s_notoro	Japan	Notoro	seaplane carrier	Notoro	15400	1920-05-03	1920-08-10		Sasebo	33.16	129.71	ready			Scrapped, 1947	enwiki,memory (base)	medium
+jpn_s_notoro	Japan	Notoro	seaplane carrier	Notoro	14050	1920-05-03	1920-08-10		Sasebo	33.16	129.71	ready			Scrapped, 1947	enwiki,memory (base)	medium
 jpn_s_nashi	Japan	Nashi	destroyer	Momi	850	1919-08-26	1919-12-10		Yokosuka	35.29	139.67	ready	Second class destroyer; most of the class became patrol boats in 1939 and 1940	1940-02-01	Decommissioned 1 February 1940 and scrapped	enwiki,ours (base)	medium
 jpn_s_take	Japan	Take	destroyer	Momi	850	1919-08-26	1919-12-05		Yokosuka	35.29	139.67	ready	Second class destroyer; most of the class became patrol boats in 1939 and 1940	1940-02-01	Decommissioned 1 February 1940; converted to training ship; scuttled as breakwater at Akita port in 1948	enwiki,ours (base)	medium
 jpn_s_kaya	Japan	Kaya	destroyer	Momi	850	1919-06-10	1920-03-28		Yokosuka	35.29	139.67	ready	Second class destroyer; most of the class became patrol boats in 1939 and 1940	1940-02-01	Decommissioned 1 February 1940 and scrapped	enwiki,ours (base)	medium
@@ -163,7 +163,7 @@ usa_s_maryland	United States	Maryland	battleship	Colorado	32600		1921-07-21		San
 usa_s_westvirginia	United States	West Virginia	battleship	Colorado	32600		1923-12-01		San Pedro	33.73	-118.26	ready				hyperwar,memory (group and base)	medium
 usa_s_lexington	United States	Lexington	aircraft carrier	Lexington	33000		1927-12-14		San Pedro	33.73	-118.26	ready		1942-05-08	8 May 42; aerial torpedo at Battle of Coral Sea	hyperwar,memory (group and base)	medium
 usa_s_saratoga	United States	Saratoga	aircraft carrier	Lexington	33000		1927-11-16		San Pedro	33.73	-118.26	ready				hyperwar,memory (group and base)	medium
-usa_s_ranger	United States	Ranger	aircraft carrier	Lexington	14500		1934-06-04		Norfolk	36.95	-76.33	ready				hyperwar,memory (group and base)	medium
+usa_s_ranger	United States	Ranger	aircraft carrier	Ranger	14500		1934-06-04		Norfolk	36.95	-76.33	ready				hyperwar,memory (group and base)	medium
 usa_s_pensacola	United States	Pensacola	heavy cruiser	Pensacola	9100		1930-02-06		San Pedro	33.73	-118.26	ready				hyperwar,memory (group and base)	medium
 usa_s_saltlakecity	United States	Salt Lake City	heavy cruiser	Pensacola	9100		1929-12-11		San Pedro	33.73	-118.26	ready				hyperwar,memory (group and base)	medium
 usa_s_augusta	United States	Augusta	heavy cruiser	Northampton	9050		1931-01-30		Manila	14.58	120.96	ready				hyperwar,memory (group and base)	medium

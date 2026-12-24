@@ -107,13 +107,16 @@ war.within.ours	means	regime	Whoever has a quarrel with Germany will not wait un
 war.within.ours	means	-	Three things cannot wait: the strait, the roads to the capital, and who gets rifles.
 war.within.ours	go	-	See the map
 within.over	picture	-	fields road empty
-within.over	head	state	The rising in {who} is beaten
+within.over	head	state !regime	The rising in {who} is beaten
+within.over	head	state regime	Nobody in {who} obeys the old state any more
 within.over	head	-	The war in {who} is over
-within.over	text	other	{Victor} has won, after {long} months. Those who fought beside it will want to be paid.
-within.over	text	state	The government has won, after {long} months.
+within.over	text	other	{Victor} has won, after {long}. Those who fought beside it will want to be paid.
+within.over	text	state	The government has won, after {long}.
 within.over	text	-	Its army has about {army} men under arms, more than the country can feed. The fields, the railways and the towns are worn out.
 within.over	brief	-	The war in {who} is over.
+within.over	means	other regime	The old state is back, and those who overthrew it are dead or abroad.
 within.over	means	other	Another state governs there now: it is bound by nothing that the old one signed.
+within.over	means	regime	The new government rules the whole country now. Its other wars are not over.
 within.over	means	-	The same government has to begin again with an empty treasury.
 within.over	go	-	See the map
 war.turns	picture	-	march road fields

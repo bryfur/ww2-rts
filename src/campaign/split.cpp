@@ -405,7 +405,8 @@ void Campaign::unite(size_t k, bool won) {
     for (Hq& q : hqs) if (q.nation == a && !q.held) q.stance = Stance::Hold, q.legs.clear(), q.plan = Hq::None, q.objective = -1, q.options.clear(), q.until = hour;
     if (!nations[a].foes) for (Unit& u : units) if (u.nation == a && !u.gone_()) u.assault = -1, u.path.clear(), u.nextTarget = -1, u.mission = Mission::Hold, u.target = u.cell;
     rebuild();
-    auto& e = say(Event::Fallen, a, seat(a), 3, "The war in " + nations[a].name + " is over after " + std::to_string((s.over - s.since) / 30) + " months: " + (won ? victor + " has won" : "the rising is beaten"));
+    const Schism* row_ = rowOf(s);
+    auto& e = say(Event::Fallen, a, seat(a), 3, "The war in " + nations[a].name + " is over after " + (s.over - s.since < 60 ? std::to_string(std::max(1, (s.over - s.since) / 7)) + (s.over - s.since < 14 ? " week: " : " weeks: ") : std::to_string((s.over - s.since) / 30) + " months: ") + (won ? victor + " has won" : row_ && row_->regime ? s.name + " is beaten" : "the rising is beaten"));
     e.other = 0;
 }
 }  // namespace campaign

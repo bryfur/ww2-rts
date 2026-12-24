@@ -155,9 +155,9 @@ def gas_bag(angle=100, z=0.985):
 
 # ---- Germany ----
 BLACK_BOOT = tone('#2b2622')
-GERMAN = dict(hat=('stahlhelm', tone('#4b5044')), coat=tone('#6d6f5a'), upper='german_upper', skirt='german_skirt', collar=(tone('#33473a'), 'collar'), straps=(tone('#33473a'), 'straps'), legs=tone('#74736c'),
+GERMAN = dict(hat=('stahlhelm', tone('#4b5044')), coat=tone('#676d61'), upper='german_upper', skirt='german_skirt', collar=(tone('#33473a'), 'collar'), straps=(tone('#33473a'), 'straps'), legs=tone('#74736c'),
               boots=('tall', BLACK_BOOT, None), belt=(BLACK_BOOT, '#8e8f88'), leather=BLACK_BOOT, canvas=tone('#77755a'), tin=tone('#5d6250'), felt=tone('#5b4634'))
-G_CAP = ('side_cap', tone('#6d6f5a'))
+G_CAP = ('side_cap', tone('#676d61'))
 G_OFFICER = dict(GERMAN, coat=tone('#70735f'), legs=tone('#777870'), flare=0.030, hat=('peaked_cap', tone('#70735f'), tone('#33473a'), tone('#1d1b1a')))
 G_TANK = dict(GERMAN, hat=('beret', tone('#2d2c2c')), coat=tone('#343333'), upper='tank_upper', skirt=None, collar=(tone('#343333'), 'cloth'), straps=(tone('#343333'), 'straps'), legs=tone('#343333'), boots=('low', BLACK_BOOT, None))
 G_COAT = dict(GERMAN, coat=tone('#676a58'), upper='coat_upper', skirt='coat_skirt', cut=dict(hem=0.36, z0=0.34, flare=0.045, thick=0.012), sleeve=1.12)
@@ -245,7 +245,9 @@ I_GUNNER = (tools, pistol_l, neck_strap, bread, i_mask)
 
 
 def look(d, weapon=None, gear=(), hat=None, skin=0, build=None):
-    return lambda q: soldier(q, d, weapon, hat, gear, skin, skin if build is None else build)
+    f = lambda q: soldier(q, d, weapon, hat, gear, skin, skin if build is None else build)
+    f.how = dict(d=d, weapon=weapon, gear=gear, hat=hat, skin=skin, build=skin if build is None else build)         # for near.py, which dresses the same man anew
+    return f
 
 
 def armed(name, d, rifle, lmg, sets, gunner, bare_sets=None, hats=None):
@@ -305,5 +307,3 @@ import civil, services, early, corps, five, special      # noqa: E402  people wi
 LOOKS.update({**civil.LOOKS, **services.LOOKS, **early.LOOKS, **corps.LOOKS, **five.LOOKS, **special.LOOKS})
 LANDS5 = {**five.LOOKS, **special.LOOKS}           # a job of their own in men.py
 SIZE = {**civil.SIZE, **services.SIZE}                             # how large the game draws a model, where it is not 1
-
-NEAR = {'German': ('GermanRifle',)}                # made by near.py, a file and a page of textures for each army: men.py --near German

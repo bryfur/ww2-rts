@@ -349,4 +349,10 @@ for land in ('Polish', 'German', 'French', 'Eastern'):
             PEOPLE[f'{land}{who}Winter'] = [cold(d, who, '#%02x%02x%02x' % tuple(min(255, int(int(tones[i % len(tones)][n:n + 2], 16) * SHADE[land])) for n in (1, 3, 5)), i) for i, d in enumerate(some)]
 for name in PEOPLE:                             # size of the figure as the game draws it; the skeleton is that of a man of 1.75 m
     SIZE[name] = 0.98 if 'OldMan' in name else 0.90 if 'OldWoman' in name else 0.93 if 'Woman' in name else 0.72 if 'Boy' in name else 0.70 if 'Girl' in name else 1.0
-LOOKS = {name: [lambda q, d=d: person(q, d) for d in v] for name, v in PEOPLE.items()}
+def one(d):
+    f = lambda q: person(q, d)
+    f.who = d                                   # for wardrobe.py
+    return f
+
+
+LOOKS = {name: [one(d) for d in v] for name, v in PEOPLE.items()}

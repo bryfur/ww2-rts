@@ -207,7 +207,7 @@ def adrian(m, q, tint, plate=None):
     comb(m, q, tint, -0.105, 0.085, 1.715, 1.803, 0.020)
     if plate is not None and q == 0:            # the badge in front, without its drawing
         m.kind = 'helmet'
-        box(m, V(-0.004, -0.022, -0.024), V(0.004, 0.022, 0.024), C['plain'], plate, ON, r=rot(pitch=-18), t=V(0.128, 0, 1.728), taper=(1, 0.7), skip='bd')
+        box(m, V(-0.004, -0.017, -0.019), V(0.003, 0.017, 0.019), C['plain'], plate, ON, r=rot(pitch=-22), t=V(0.1225, 0, 1.732), taper=(1, 0.7), skip='bd')
 
 
 def ssh36(m, q, tint):

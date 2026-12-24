@@ -81,8 +81,9 @@ projects their small far texture from the near model, checks everything, writes 
 ## Men from near by
 
     tools/assets/blender tools/assets/men/men.py --near German       # out/assets/men/near_german.wm and the page of textures its men share, atlas_men_german.wm
-    tools/assets/blender tools/assets/men/try_near.py out/x 0 3 Run@0.4     # one man by himself: level, face, movement and moment
-    tools/assets/blender tools/assets/men/tailor.py                  # sews the clothes again, some two minutes each, into tools/assets/men/sewn
+    tools/assets/blender tools/assets/men/try_near.py out/near/x German GermanRifle,GermanLmg.1 0 Run@0.4     # some men side by side: page, names, level, movement and moment
+    tools/assets/blender tools/assets/men/tailor.py -- jacket        # sews a garment again, one to four minutes, into tools/assets/men/sewn
+    tools/assets/blender tools/assets/men/stud.py                    # moulds the horses again
 
 Such a man has five levels instead of four, 10,000, 2,800, 730, 160 and 40 triangles; the finest is for less than 45 m (`Models::kClose`, times `fine`). That there are five
 (`Pack::Model::fine()`) also says how his textures are read: the surface map holds which way folds and seams face, x in red, y in opacity (BC7 mode 5), and the opacity
@@ -94,7 +95,14 @@ of the colours what stuff it is: below 0.45 steel, to 0.6 skin, 0.68 leather, 0.
 | `tailor.py` | cuts a garment from the suit round that body, lets it fall while he bends elbows and knees half way, carries it back into the pose everything is built in |
 | `faces.py` | twelve heads after nobody, three skins |
 | `page.py` | one picture of 2048 x 2048 an army: painting in metres and millimetres |
-| `near.py` | an army's wardrobe: what is painted, what a man wears; `ARMIES` |
+| `near.py` | garments on the page, bodies, boots, collars: the shapes of a man |
+| `cuts.py` | how a garment is cut: seams, pockets, buttons, wear; one function for each `upper` and `skirt` of `dress.py` |
+| `wardrobe.py` | dresses the men of `dress.py` and `civil.py` anew: while a man is built, the functions of `body.py` and `gear.py` are changed for finer ones |
+| `armies.py`, `folk.py` | which men share a page, and what each army or people has for itself |
+| `stud.py` | horses and mules: one skin with muscles over the animal of `horse.py` |
+
+Who wears what still stands in `dress.py`, `corps.py`, `civil.py` and the rest: a new man there is dressed for a near look by himself, if his name begins as one of `armies.NATIONS`.
+The painted pages are kept in `out/near` until something they are painted from changes; `Wardrobe.PAINT` goes up when a painter in `wardrobe.py` or `armies.py` does.
 
 A model in a file `near_*` takes the place of one of the same name in the older files when they are packed, and its movements those of all men.
 

@@ -30,7 +30,9 @@ def shape(name, much=1.0, out=None):
 def macro(sex, people, age, muscle, weight, out, proportions=0.4):
     """people: {'caucasian': 1}; age 0 (young) to 1 (old); muscle and weight 0 to 1, 0.5 is average."""
     low = lambda t: {'min': max(0.0, 1 - 2 * t), 'average': 1 - abs(2 * t - 1), 'max': max(0.0, 2 * t - 1)}
-    for a, ka in (('young', 1 - age), ('old', age)):
+    if sex == 'female' or age < 0:
+        muscle = 0.5                            # the base has no others of them
+    for a, ka in (('young', 1 - age), ('old', age)) if age >= 0 else (('child', 1.0),):         # below 0: a child of some ten years
         if ka <= 0:
             continue
         for q, kq in people.items():
@@ -39,7 +41,8 @@ def macro(sex, people, age, muscle, weight, out, proportions=0.4):
             for w, kw in low(weight).items():
                 if km * kw > 0:
                     shape(f'macrodetails/universal-{sex}-{a}-{m}muscle-{w}weight', ka * km * kw, out)
-        shape(f'macrodetails/proportions/{sex}-{a}-averagemuscle-averageweight-idealproportions', ka * proportions, out)
+        if a != 'child':
+            shape(f'macrodetails/proportions/{sex}-{a}-averagemuscle-averageweight-idealproportions', ka * proportions, out)
     return out
 
 
@@ -68,6 +71,7 @@ def turnto(a, b, near_a, near_b):
 
 class Man:
     def __init__(self, sex='male', people=None, age=0.12, muscle=0.47, weight=0.33, shapes=None, tall=1.75, curl=(66, 74, 48), lift=0.028):
+        self.sex = sex
         d = np.zeros((N, 3))
         macro(sex, people or {'caucasian': 1.0}, age, muscle, weight, d)
         usual = BASE + d                        # his features change neither his height nor where his eyes are

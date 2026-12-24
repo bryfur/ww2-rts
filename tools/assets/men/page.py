@@ -129,6 +129,7 @@ class Page:
     def __init__(self):
         n = SIDE * FINE
         self.n, self.charts, self.sheets = n, {}, {}
+        self.nominal = {}                       # the colour each chart has as it is painted; what is to look otherwise gets a tint against that
         self.rows, self.low = [], 0
 
     def want(self, name, w, h):
@@ -156,12 +157,12 @@ class Page:
                 c.x, c.y = 0, low
                 low += c.h + gap
         self.used = low - gap
-        if low - gap > self.n:
-            raise SystemExit(f'the page is full: {low - gap} of {self.n} rows')
+        return low - gap <= self.n
 
     def sheet(self, name, wide, high, **more):
         c = self.charts[name]
         self.sheets[name] = Sheet(c.w, c.h, wide, high, **more)
+        self.nominal.setdefault(name, np.asarray(more.get('rgb', (0.3, 0.3, 0.3)), float))
         return self.sheets[name]
 
     def pictures(self):

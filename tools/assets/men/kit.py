@@ -97,19 +97,23 @@ def corner_normals(a):
     p, f = a['p'], a['f']
     fn = np.cross(p[f[:, 1]] - p[f[:, 0]], p[f[:, 2]] - p[f[:, 0]])
     area, un = np.linalg.norm(fn, axis=1), unit(fn)
-    key, q = {}, np.round(p * 2e4).astype(int)
-    for i, t in enumerate(f):
-        for c in t:
-            key.setdefault((a['group'][i], *q[c]), []).append(i)
-    key = {k: np.array(v) for k, v in key.items()}
-    out = np.zeros((len(f), 3, 3))
-    for i, t in enumerate(f):
-        lim = math.cos(math.radians(a['crease'][i]))
-        for k, c in enumerate(t):
-            near = key[(a['group'][i], *q[c])]
-            near = near[un[near] @ un[i] >= lim - 1e-6]
-            out[i, k] = unit((un[near] * area[near, None]).sum(0) + 1e-9 * un[i])
-    return out
+    q = np.round(p * 2e4).astype(np.int64)[f.ravel()]
+    where = np.c_[np.repeat(a['group'], 3), q]
+    _, at = np.unique(where, axis=0, return_inverse=True)       # corners that share a place in the same part
+    at = at.ravel()
+    order = np.argsort(at, kind='stable')
+    first = np.searchsorted(at[order], np.arange(at.max() + 1))
+    many = np.diff(np.append(first, len(at)))
+    n = many[at]                                # with how many each corner is averaged: all pairs of them
+    me = np.repeat(np.arange(len(at)), n)
+    start = np.repeat(np.append(0, np.cumsum(n)[:-1]), n)
+    other = order[first[at[me]] + np.arange(len(me)) - start] // 3
+    mine = me // 3
+    lim = np.cos(np.radians(np.asarray(a['crease'], float)))
+    good = np.einsum('ij,ij->i', un[mine], un[other]) >= lim[mine] - 1e-6
+    out = np.zeros((len(at), 3))
+    np.add.at(out, me[good], un[other[good]] * area[other[good], None])
+    return unit(out + 1e-9 * np.repeat(un, 3, 0)).reshape(-1, 3, 3)
 
 
 # ---- Charts: rectangles of the picture, in texels ----
@@ -232,7 +236,7 @@ def ribbon(m, pts, normals, width, chart, tint, weight, thick=0.004, sides=True)
 
 
 # ---- Towards Blender ----
-def occlusion(a, normals, rays=28, reach=0.45, bias=0.45):
+def occlusion(a, normals, rays=24, reach=0.45, bias=0.45):
     """How open every corner lies to its surroundings, in the pose the mesh is built in; more light comes from above."""
     import hashlib, os, tempfile
     from mathutils.bvhtree import BVHTree

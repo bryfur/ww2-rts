@@ -120,7 +120,7 @@ void main() {
     gl_SampleMask[0] = seen;
 #endif
     float mask = kind == HOUSE ? vTone.a : s.a;
-    vec3 c = b.rgb * (kind < 2u && !man ? mix(vec3(1.0), vTone.rgb, mask) : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex
+    vec3 c = b.rgb * (kind < 2u && !man ? mix(vec3(1.0), vTone.rgb, mask) : man ? vTone.rgb * 1.5 : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex
     c = mix(c, dyed(c, unpackUnorm4x8(vWhat.z)), mask);
     // The game's picture is brighter than the light they are painted in. Men and things are lifted out of the ground a little as they
     // grow small, or they would be dark specks from 250 m on; near by they have the colours of their cloth and paint.
@@ -168,6 +168,7 @@ void main() {
     col += frame.sunlit * reached * l * f * min(a2 / (d * d) * g, 4.0);
     vec3 mirror = reflect(-v, n);
     vec3 above = mix(frame.skylit * 1.1, mix(frame.horizon, frame.zenith, 0.5 * max(mirror.z, 0.0)), 0.7 - 0.7 * rough) * mix(0.35, 1.0, smoothstep(-0.3, 0.3, mirror.z));
+    if (man) above *= 1.0 - 0.6 * smoothstep(0.50, 0.75, rough);         // cloth, skin and worn leather give hardly anything of the sky back
     if (kind != TREE) col += above * (f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(max(1.0 - nv, 0.0), 5.0)) * corner * 0.8;
 #ifdef CUT
     if (kind == TREE) col += c * vec3(0.34, 0.36, 0.14) * pow(max(dot(-v, frame.sun), 0.0), 3.0) * lit;     // sun through leaves

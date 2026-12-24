@@ -4,7 +4,7 @@
 A garment is a cage (the faces of the suit, a skirt hung on it) with its pattern on a flat sheet. Every face is parted in sixteen, the cloth is made a
 little larger than the man, he bends elbows and knees to half of what he does in the field, it falls and comes to rest; then it is carried back
 into the pose everything is built in, by the same two bones a vertex the game moves it with. So the folds lie right when he moves."""
-import os, sys
+import functools, math, os, sys
 import numpy as np
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, here)
@@ -238,7 +238,7 @@ def hang_skirt(cage, z1, rows, table, waist):
         P.append(q)
         side = (q[:, 1] < 0).astype(int)
         ww = np.zeros((k, NB))
-        leg = 0.62 * smooth(0.99, 0.78, z) * smooth(0.0, 0.17, np.abs(q[:, 1]))
+        leg = (0.62 + 0.18 * smooth(0.74, 0.50, z)) * smooth(0.99, 0.78, z) * smooth(0.0, 0.17, np.abs(q[:, 1]))
         ww[np.arange(k), THIGH + 3 * side], ww[:, HIPS] = leg, 1 - leg
         W.append(ww)
         now = n + np.arange(k)
@@ -268,20 +268,40 @@ def by_neck(c):
     return np.linalg.norm(q - np.outer(q @ d, d), axis=1)
 
 
-def jacket(man, hem=0.735, ease=(0.019, 0.017), waist=1.045, rows=5):
+def figure(man, ease=0.014):
+    """How wide a skirt has to be to go over these hips: a table like SKIRT."""
+    p = man.p[np.unique(anatomy.FACES[man.faces('helper-tights')])]
+    p = p[np.abs(p[:, 1]) < 0.26]
+    out, most = [], np.zeros(3)
+    for z in (1.05, 1.0, 0.95, 0.90, 0.85, 0.80, 0.70, 0.55, 0.36):
+        q = p[np.abs(p[:, 2] - z) < 0.018]
+        now = np.array([q[:, 0].max(), -q[:, 0].min(), np.abs(q[:, 1]).max()]) + ease if z > 0.75 else most + 0.006
+        most = np.maximum(most, now) if z < 1.0 else now
+        out.append((z, *most))
+    return np.array(out)
+
+
+def jacket(man, hem=0.735, ease=(0.019, 0.017), waist=1.045, rows=5, table=None, belted=True):
     """A belted jacket to below the seat, sleeves to the wrist, open at the neck for a collar."""
     neck = lambda c: (c[:, 2] < np.where(c[:, 0] < -0.03, 1.476, 1.44)) | (by_neck(c) > 0.077) & (c[:, 2] < 1.535)
     arm = [UPPER, FORE, HAND, UPPER + 4, FORE + 4, HAND + 4]
     c = cut(man, lambda m, w: (w[:, arm].sum(1) > 0.5) | (m[:, 2] > 1.0) & neck(m))
     c = even(c)
-    c, first = hang_skirt(c, hem, rows, SKIRT, 1.0)
+    she = man.sex == 'female'
+    c, first = hang_skirt(c, hem, rows, figure(man) if she else SKIRT if table is None else table, 1.0)
     onarm = np.clip(c.w[:, arm].sum(1) * 1.3, 0, 1)
+    if she or not belted:                       # nothing hides the waist: no edge is to be seen there
+        near = np.exp(-((c.p[:, 2] - 1.0) / 0.045) ** 2) * (onarm < 0.2)
+        for _ in range(14):
+            c.p = c.p + (c.smooth(c.p, 1) - c.p) * near[:, None]
     n = c.normals()
     p = c.smooth(c.p + n * 0.006, 3, keep=None)
     n = c.normals(p)
     keep_z = p[:, 2]
     # Fitted closely, as he starts; and as wide as it is cut
     full = np.where(p[:, 2] > waist, ease[0] * smooth(1.03, 1.16, p[:, 2]) * (1 - 0.72 * smooth(1.38, 1.47, p[:, 2])) + 0.004, 0.006) * (1 - onarm) + ease[1] * onarm
+    if not belted:                              # it hangs from the shoulders, as wide at the waist as at the breast
+        full = full + (0.030 * np.exp(-((p[:, 2] - 1.06) / 0.11) ** 2) + 0.006 * (p[:, 2] < 1.2)) * (1 - onarm)
     start = p + n * (0.35 * full)[:, None]
     rest = p + n * full[:, None]
     for s in (0, 1):                            # sleeves longer than the arm
@@ -297,7 +317,7 @@ def jacket(man, hem=0.735, ease=(0.019, 0.017), waist=1.045, rows=5):
     rest[:, 2] += 0.035 * up                     # and the body longer than the back, so that it lies over the belt
     pin = np.zeros(len(p))
     pin[np.abs(p[:, 2] - waist) < 0.018] = 1.0
-    pin = np.where(onarm < 0.3, pin, 0)
+    pin = np.where(onarm < 0.3, pin, 0) if belted else np.zeros(len(p))
     e, k = c.edges()
     rim = np.unique(e[k == 1])
     rim = rim[p[rim, 2] > 1.40]
@@ -320,7 +340,66 @@ def trousers(man, low=0.37, ease=0.020):
     return c, p + n * (0.4 * full)[:, None], rest, pin
 
 
-GARMENTS = {'jacket': (jacket, 0.35), 'trousers': (trousers, 1.0)}
+LONG = np.array([(1.05, 0.136, 0.106, 0.166), (0.95, 0.166, 0.140, 0.198), (0.80, 0.190, 0.182, 0.232), (0.60, 0.212, 0.212, 0.262), (0.34, 0.236, 0.244, 0.292)])
+
+
+def coat(man):
+    """A greatcoat, belted: heavy, wide enough to go over the blouse, to the middle of the shin."""
+    return jacket(man, 0.37, (0.030, 0.027), rows=11, table=LONG)
+
+
+def sack(man):
+    """A man's jacket, worn open or buttoned, without a belt."""
+    return jacket(man, belted=False)
+
+
+def sackcoat(man):
+    return jacket(man, 0.37, (0.030, 0.027), rows=11, table=LONG, belted=False)
+
+
+def long(man, ease=0.021):
+    """Trousers that hang over the ankle boots."""
+    c = even(cut(man, lambda m, w: (m[:, 2] < 1.06) & (m[:, 2] > 0.105) & (np.abs(m[:, 1]) < 0.3)), 25)
+    p = c.smooth(c.p + c.normals() * 0.004, 3)
+    n = c.normals(p)
+    z = p[:, 2]
+    full = ease * smooth(1.02, 0.92, z) + 0.016 * smooth(0.55, 0.22, z) + 0.002
+    rest = p + n * full[:, None]
+    rest[:, 2] = z - 0.055 * (z < 0.55) * (0.55 - z) / 0.45
+    pin = (z > 1.02).astype(float)
+    return c, p + n * (0.6 * full)[:, None], rest, pin
+
+
+def skirt(man):
+    """A woman's skirt, gathered at the waist, to the middle of the shin: wide cloth that falls in folds."""
+    t, k = figure(man, 0.010), 44
+    a, zs = -math.pi + (np.arange(k) + 0.5) * 2 * math.pi / k, np.concatenate([[1.06, 1.02], np.linspace(0.97, 0.36, 13)])
+    P = []
+    for z in zs:
+        f, b, w = (np.interp(-z, -t[:, 0], t[:, j]) for j in (1, 2, 3))
+        x, y = np.cos(a), np.sin(a)
+        P.append(np.stack([np.where(x > 0, f, b) * np.sign(x) * np.abs(x) ** 0.92, w * np.sign(y) * np.abs(y) ** 0.92, np.full(k, z)], 1))
+    F = [(i * k + j, (i + 1) * k + j, (i + 1) * k + (j + 1) % k, i * k + (j + 1) % k) for i in range(len(zs) - 1) for j in range(k)]
+    c, first = Cage(np.concatenate(P), np.array(F), np.zeros((len(zs) * k, NB))), 0
+    p = c.p + c.normals() * 0.004
+    z = p[:, 2]
+    k = 1 + 0.24 * smooth(0.98, 0.45, z)
+    rest = p * np.stack([k, k, np.ones(len(p))], 1)
+    side, on = (p[:, 1] < 0).astype(int), np.arange(len(p)) >= first         # it goes with the thighs, and below the knee a little with the shins
+    out = smooth(0.0, 0.12, np.abs(p[:, 1]))
+    w, i = np.zeros((len(p), NB)), np.arange(len(p))
+    leg, shin = 0.72 * out * smooth(1.0, 0.72, z), 0.45 * out * smooth(0.62, 0.40, z)
+    w[i, THIGH + 3 * side] = leg * (1 - shin)
+    w[i, SHIN + 3 * side] = shin
+    w[:, HIPS] = 1 - w.sum(1)
+    c.w[on] = w[on]
+    pin = (z > 0.985).astype(float)
+    return c, p, rest, pin
+
+
+WOMAN = dict(sex='female', age=0.2, weight=0.45, muscle=0.5)
+GARMENTS = {'jacket': (jacket, 0.35), 'trousers': (trousers, 1.0), 'coat': (coat, 0.30), 'long': (long, 0.8), 'jacket_w': (jacket, 0.15, WOMAN), 'skirt_w': (skirt, 0.0, WOMAN), 'coat_w': (coat, 0.10, WOMAN),
+            'sack': (sack, 0.20), 'sackcoat': (sackcoat, 0.15)}
 
 
 def sew(name, man, steps=6, **more):
@@ -432,10 +511,12 @@ def pieces_(name, cage):
     m, w = cage.p[cage.f].mean(1), cage.w[cage.f].mean(1)
     n = np.cross(cage.p[cage.f[:, 2]] - cage.p[cage.f[:, 0]], cage.p[cage.f[:, 3]] - cage.p[cage.f[:, 1]])
     front, back = (V(0, 0, 1), V(0, 1, 0), V(0, 0, 0)), (V(0, 0, 1), V(0, -1, 0), V(0, 0, 0))
-    if name == 'trousers':                      # left leg before and behind, right leg before and behind
+    if name in ('trousers', 'long'):                      # left leg before and behind, right leg before and behind
         x = np.interp(m[:, 2], [0.4, 0.5, 0.95, 1.05], [-0.02, -0.005, 0.0, 0.02])
         k = (m[:, 1] < 0) * 2 + (m[:, 0] < x)
         return k, [front, back, front, back]
+    if name == 'skirt_w':
+        return (m[:, 0] < 0.0).astype(int), [front, back]
     out = np.zeros(len(m), int)
     ways = [front, back, None, None, None, None, front, back]        # breast, back, left sleeve outside and inside, right sleeve, skirt before and behind
     out[:] = m[:, 0] < np.interp(m[:, 2], [1.0, 1.2, 1.40, 1.45, 1.50], [0.02, 0.0, -0.02, -0.035, -0.035])
@@ -462,6 +543,7 @@ def keep(file, d):
                         lo=lo, hi=hi, p=np.round((d['p'] - lo) / (hi - lo) * 65535).astype(np.uint16))
 
 
+@functools.lru_cache(None)
 def sewn(name):
     """A garment as keep() left it, with the fine faces and what holds them."""
     d = np.load(os.path.join(os.environ.get('SEWN', SEWN), name + '.npz'))
@@ -480,8 +562,9 @@ if __name__ == '__main__':
     if args and args[0].startswith('/'):
         to = args.pop(0)
     os.makedirs(to, exist_ok=True)
-    man = anatomy.Man()
+    usual = anatomy.Man()
     for n in args or GARMENTS:
+        man = anatomy.Man(**GARMENTS[n][2]) if len(GARMENTS[n]) > 2 else usual
         f = os.path.join(to, n + '.npz')
         d = sewn(n) if flats else sew(n, man)
         c = Cage(d['cage_p'], d['cage_f'], d['cage_w'])

@@ -500,6 +500,27 @@ void september() {
     mark("p", "French dead and wounded, all of it", "2,000 (under 10,000)", 0, 10000, c.nations[fr].dead);
 }
 
+// ---- m: a map in letters of the rivers about a place, by the squares: = a great one between two, - another; : and | likewise side by side
+void rivers() {
+    const Ground& g = *base;
+    struct Spot { const char* name; double lon, lat; } spots[] = {{"Warsaw", 21.01, 52.23}, {"Sedan", 4.94, 49.70}, {"Lowicz (Bzura)", 19.95, 52.1}, {"Taipale (Vuoksi)", 30.3, 60.75}};
+    for (auto& s : spots) {
+        const int c = at(g, s.lon, s.lat);
+        printf("%s\n", s.name);
+        for (int y = g.y(c) + 5; y >= g.y(c) - 5; --y) {
+            std::string l = "   ", b = "   ";
+            for (int x = g.x(c) - 8; x <= g.x(c) + 8; ++x) {
+                const int q = y * g.w + x;
+                l += !g.land[size_t(q)] ? "~~" : q == c ? "@@" : g.city[size_t(q)] >= 0 ? "oo" : ". ";
+                l += g.great[size_t(q)] & 1 ? "#" : g.river[size_t(q)] & 1 ? "|" : " ";          // to the east
+                int down = -1; for (int d = 0; d < 8; ++d) if (g.step(q, d) == q - g.w) down = d;
+                b += down >= 0 && g.great[size_t(q)] >> down & 1 ? "== " : down >= 0 && g.river[size_t(q)] >> down & 1 ? "-- " : "   ";
+            }
+            printf("%s\n%s\n", l.c_str(), b.c_str());
+        }
+    }
+}
+
 // ---- slips: what the pointer says of an attack, and what comes of it ------------------------------------------------------
 // Ten attacks by two to four divisions on somebody who stands next to them, each in a war of its own: the odds on the slip, whether the place was theirs within three days, and what they lost
 // on the first against what the slip had said.
@@ -581,7 +602,7 @@ int main(int argc, char** argv) {
     files = findFiles(argv[0]);
     for (char k : which) {
         const auto t = std::chrono::steady_clock::now();
-        if (k == 'a') west39(); else if (k == 'b') west40(); else if (k == 'c') desert(); else if (k == 'd') poland(); else if (k == 'e') balkans(); else if (k == 'f') winter(); else if (k == 's') slips(); else if (k == 'p') september(); else if (k == 'h') asks();
+        if (k == 'a') west39(); else if (k == 'b') west40(); else if (k == 'c') desert(); else if (k == 'd') poland(); else if (k == 'e') balkans(); else if (k == 'f') winter(); else if (k == 'm') rivers(); else if (k == 's') slips(); else if (k == 'p') september(); else if (k == 'h') asks();
         printf("   %.0f s\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count()), fflush(stdout);
     }
     printf("%d off the mark\n", off);

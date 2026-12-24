@@ -129,6 +129,8 @@ bool Campaign::besieged(const Unit& u) const {
     int closed = 0;
     for (int d = 0; d < 8; ++d) {
         bool foe = false;
+        // A great river closes a side when the other bank is his: nobody brings a garrison out over a bridge that ends there.
+        if (const int c = ground->step(u.cell, d); c >= 0 && ground->great[size_t(u.cell)] >> d & 1 && enemies(u.nation, owner[size_t(c)]) && !frozenOver(u, u.cell, true)) foe = true;
         for (int c = ground->step(u.cell, d), k = 0; c >= 0 && k < 2 && !foe; c = ground->step(c, d), ++k) {
             foe = !ground->land[size_t(c)];                     // the sea closes a side as well
             for (int j : at(c)) foe |= enemies(u.nation, units[size_t(j)].nation);
@@ -421,7 +423,7 @@ void Campaign::supplies() {
             if (const int k = a ? larder(u, a) : -1; k >= 0) feed(u, 60), eaten[size_t(k)] += 6;
             else if (g.south() && g.desert[size_t(u.cell)]) feed(u, carted(u, 0));
         }
-        u.siege = int16_t(u.cut && besieged(u) ? std::min(9999, u.siege + 6) : u.cut ? std::max(0, u.siege - 6) : 0);
+        u.siege = int16_t(u.cut && besieged(u) ? std::min(9999, u.siege + 6) : u.cut ? u.siege : 0);              // a post of the ring that is changed for a night does not begin the siege anew
         // Bread, oats and cattle from the land; in a pocket that is eaten bare in some days.
         // A post of some companies lives by its oasis, however far from everybody it is.
         const bool post = g.south() && u.men < 3500 && g.road[size_t(u.cell)] <= 80 && g.oasis(u.cell);

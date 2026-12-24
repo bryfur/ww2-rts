@@ -6,6 +6,9 @@
 #include <cmath>
 
 namespace campaign {
+namespace {
+constexpr float kLoose = 0.35f, kBank = 400;                    // across(): the part that is always there; Unit::dug with which a bank is held: two days' work. Ours
+}
 
 
 float Campaign::power(const Unit& u, bool attacking) const {
@@ -46,6 +49,13 @@ bool Campaign::treeless(int cell) const { return ground->south() && ground->dese
 // There a tank is stopped by a gun that goes through it and by nothing else. How much more those tanks are worth who meet too few: up to twice, one gun for four of them is enough.
 float Campaign::naked(float tanks, float guns) const { return tanks < 20 ? 0 : std::clamp(1 - 4 * guns / tanks, 0.0f, 1.0f); }
 
+// What is left of an attack that comes over water. All of that costs a great river half and any other a quarter, a third and an eighth with bridge builders, where somebody has dug in on the other bank; where
+// he has only just come, or his trenches are lost, the crossings are not all watched, and bridges are built: little more than a third of it.
+float Campaign::across(bool great, bool builders, float dug) {
+    const float most = great ? builders ? 0.35f : 0.5f : builders ? 0.12f : 0.25f;
+    return 1 - most * (kLoose + (1 - kLoose) * std::clamp(dug / kBank, 0.0f, 1.0f));
+}
+
 void Campaign::fight() {
     const Ground& g = *ground;
     std::vector<std::pair<int, int>> attacks;                   // square attacked, by whom
@@ -83,6 +93,8 @@ void Campaign::fight() {
         // The attack. Three divisions fill 8 km; more add little. Coming from several sides helps.
         float stops = 0;                                        // what they have that stops a tank
         for (int j : defenders) stops += aid(j).antiTank + float(types[size_t(units[size_t(j)].type)].antiTank) * float(units[size_t(j)].men) / float(std::max(1, units[size_t(j)].start)) + 0.4f * float(units[size_t(j)].guns);
+        float bank = 0;                                         // how long they have been digging behind the water that lies before them
+        for (int j : defenders) bank += float(units[size_t(j)].dug) / float(defenders.size());
         std::vector<float> each;
         int sides = 0;
         float armour = 0, all = 0, heavy = 0, sappers = 0;
@@ -103,8 +115,7 @@ void Campaign::fight() {
             const Aid& help = aid(attacks[k].second);
             heavy += help.heavy, sappers += help.engineers;
             const bool great = g.great[size_t(u.cell)] >> d & 1, over = (great || (g.river[size_t(u.cell)] >> d & 1)) && !frozenOver(u, u.cell, great);
-            if (over && great) p *= help.engineers > 0.3f ? 0.65f : 0.5f;                                           // boats and bridges
-            else if (over) p *= help.engineers > 0.3f ? 0.88f : 0.75f;
+            if (over) p *= across(great, help.engineers > 0.3f, bank);                                              // boats and bridges
             if (over) p *= std::min(1.5f, craft(u.nation, research::Bridge));
             each.push_back(p), sides |= 1 << d;
         }

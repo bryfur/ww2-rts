@@ -2008,6 +2008,7 @@ private:
     bool provided(int hq, int cell) const;                      // other armies of ours are after it already, and strong enough
     // combat.cpp
     void fight();
+    static float across(bool great, bool builders, float dug);  // combat.cpp: what is left of an attack over water
     void patrols();                                             // patrols.cpp: what a front costs where nobody attacks
     // people.cpp
     std::vector<int32_t> seats_, unitSeats_;                    // [hqs], [units]: who leads there. Follows from `officers`

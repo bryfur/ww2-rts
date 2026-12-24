@@ -521,7 +521,7 @@ need held:austria|from:1938-05-20, !beaten:RO, !beaten:CZ, !held:sudetenland, !h
 weight 61
 text Our aircraft have to get to Prague somehow, if they are to be of use to anybody there. Between us lies Romania, and Romania has an agreement with Poland not to let us through. The Minister has thought about it. Romanian guns, he says, shoot up to three thousand metres. What flies higher they cannot see, especially at night.
 text Forty bombers have flown over already, painted in Czech colours. He mentions Bessarabia, quite in passing, as people mention a relative who is not well.
-source memory: Romania's tolerance of overflights in 1938 and the SB bombers delivered to Prague. The relative is ours
+source WP_B71: sixty SB bombers to be flown to Czechoslovakia by the middle of 1938; memory: Romania's tolerance of the flights. The relative is ours
 answer Bessarabia is well where it is. Fly
 costs He has it put into the minutes, and asks for a copy. In Prague sixty more aircraft land by moonlight.
 gives alarm RO -10;favour RO 8 let Bessarabia rest;stake bessarabia -10;pace CZ 14 for 3;favour CZ 6 sent it aircraft by night;alarm CZ -7;alarm DE 3;alarm PL 3;offer alliance 4
@@ -571,7 +571,7 @@ need from:1938-11-20, !held:polandeast
 weight 52
 text The army's heaviest tank has five turrets, and needs a crew of eleven, who shout. The next one is to have three. Engineer Kotin has brought a model of it to the Council, in wood. Somebody took one turret off and put it into his pocket, and asked how much that saved.
 text It saved three tonnes. He asks whether he may use them for armour, and whether anybody would mind if there were only one turret left in the end.
-source memory: Zhozef Kotin and the SMK, December 1938, and the KV that came of it
+source WP_SMK: from three turrets to two, and Kotin's own draft with one, the KV; memory: the wooden model
 answer One turret, and all of it into armour
 costs He names it after the People's Commissar. It breaks bridges, and nothing breaks it.
 gives gold -14;study heavy 300;dial floor.tanks 91% for 4;dial floor.tanks 108% for 8 in 5
@@ -594,10 +594,10 @@ place 37.62 55.75 Moscow
 sign crowd
 need settled:sudetenland, !pactberlin, !held:polandeast, !beaten:FR
 weight 77
-text Monsieur Coulondre had the unpleasant task of telling us what had been signed at Munich. The Deputy Commissar received him standing. He said: "My poor friend, what have you done?" Then he said, more to the window: "For us I see no other way out now than a fourth partition of Poland."
-text The Ambassador has written that sentence down. He asks whether he should send it to Paris, or whether it had only been said to the window.
-source memory: Potemkin to Coulondre, 4 October 1938, as the Ambassador told it after the war
-answer To the window. Our pact with Paris holds
+text Monsieur Coulondre had the unpleasant task of telling us what had been signed at Munich. The Deputy Commissar was cold and formal, and read him a sentence. Then he laid a hand on his shoulder. "My poor fellow, what have you done?" he said. "For us I see no other way out now than a fourth partition of Poland."
+text The Ambassador has written that sentence down. He asks whether he should send it to Paris, or whether a tired man had said it, late in the day.
+source WP_COULONDRE: Potemkin to him on 4 October 1938
+answer A tired man. Our pact with Paris holds
 costs He puts his pencil away. In Paris they believe him that it had been a bad day.
 gives alarm FR -6;offer alliance 5;offer pactberlin -4;alarm PL -2
 told Moscow tells Paris that its pact still holds
@@ -821,7 +821,7 @@ weight 80
 days 6
 text They have come after all, the Admiral by steamer and the General with him, and have been given a banquet with seven toasts. Next morning the Marshal asked how many divisions they bring. The French General said a hundred and ten. The Admiral said five, and one more. He then said that this was in confidence.
 text The Marshal's own question is a different one. May our army march through Poland and Romania, if it is to help them? Nobody at the table has asked Warsaw.
-source memory: the military talks of 12 to 21 August 1939
+source WP_DRAX; memory: the military talks of 12 to 21 August 1939
 answer Ask Warsaw ourselves
 costs Marshal Śmigły-Rydz replies that with the Germans Poland would lose its freedom, and with us its soul. But he replies, and it is the first time in a year.
 gives offer alliance 9;offer pactberlin -5;alarm PL -3;alarm FR -5;alarm GB -3;alarm DE 2

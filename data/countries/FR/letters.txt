@@ -629,7 +629,7 @@ weight 56
 text Mr Hore-Belisha has come to see the manoeuvres, and has asked to see the Line. He would go down ninety metres in a lift and ride in a small electric train past kitchens, power plants and a dentist. Few guests have been shown that.
 text In London he has to choose between an army for the continent and none at all. What he sees under the hill will be at the table when he does.
 recall said:fr_maubeuge-1 = He has asked for Maubeuge as well. It has been said in London that one can walk past it.
-source memory: his visit in September 1937; WP_MAGINOT on the great works. The dentist is ours
+source PP_BELISHA37; memory: his visit in September 1937; WP_MAGINOT on the great works. The dentist is ours
 answer Show him where it ends, too
 costs He stands in a field of beet and looks at Belgium. He asks for how long it goes on like this.
 gives firm GB 5;pace GB 10 for 6;alarm GB -4;will -1
@@ -655,7 +655,7 @@ weight 57
 days 7
 text This morning no Métro ran, no bus and no dustcart. The people who keep Paris going earn what was a good wage two years ago. Since then the franc has fallen twice, and bread, coal and rent have not.
 text By four it was dark, and candles were sold at the price of cigars. They want a hundred francs more a month. So do the postmen, who have not said anything yet.
-source memory: the strike of the public services of Paris on 29 December 1937; WP_DEVALUATIONS; WP_FRONTPOP. The candles are ours
+source PP_STRIKE37; memory: the strike of the public services of Paris on 29 December 1937; WP_DEVALUATIONS; WP_FRONTPOP. The candles are ours
 answer Give it to them, and to the postmen
 costs Prices follow within the year. They always know the way.
 gives gold -20;will 3
@@ -680,7 +680,7 @@ need from:1938-01-10, held:rhineland, !held:prague, !beaten:DE
 weight 44
 text The mast at Brumath near Strasbourg sends news in German every evening. It can be heard as far as Berlin, and people there turn it down before they listen. The Ambassador calls that an unfriendly act.
 text He proposes that each country should be spared the other's voice. Stuttgart would stop its broadcasts in French, about which nobody here had complained yet.
-source memory: the transmitter of Strasbourg at Brumath, 1930, and its news in German; French broadcasts from Stuttgart. The proposal is ours, after what Berlin agreed with others over the press
+source WP_BRUMATH; memory: its news in German; French broadcasts from Stuttgart. The proposal is ours, after what Berlin agreed with others over the press
 answer More hours, and a stronger current
 costs The news is read by a man who used to read it in Frankfurt. In some houses beyond the river it can be heard through the wall.
 gives gold -2;alarm DE 5;alarm AT -3;alarm CZ -2;will 2
@@ -830,7 +830,7 @@ need from:1938-05-15|held:austria, !held:prague
 weight 47
 text Every Thursday at noon the sirens are tried. Dogs howl, children laugh and people look at their watches. The mayors ask where people should go when it is not Thursday.
 text A law of three years ago says that every city protects itself. It does not say with what. Lyon has cellars for one in nine, writes its mayor, and Monsieur Herriot adds that he is no small man himself.
-source memory: the law on passive defence of 8 April 1935, and Édouard Herriot, mayor of Lyon; the cellars are ours
+source SPEC_SIRENS38; memory: Édouard Herriot, mayor of Lyon; the cellars are ours
 answer The State pays for shelters
 costs The Métro gets steel doors. In the schools people learn to go down stairs in the dark without talking.
 gives gold -16;will 4;dial floor.tanks 90% for 3

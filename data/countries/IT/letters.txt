@@ -519,7 +519,7 @@ need since:axis-15|from:1938-02-01, !held:prague
 weight 57
 text From now on the army is to march with the leg stretched out in front, as high as the belt. It is called the Roman step, and has nothing to do with the German one, which came from somewhere else. The King, who is a small man, has asked how high.
 text Generals over a certain weight ask to be excused. The Chief of Staff reports that a recruit needs six weeks for it, and has eighteen months.
-source memory: the passo romano, brought in on 1 February 1938, and what the King and the generals thought of it
+source WP_PASSO: brought in in 1938 against the King's wish; memory: 1 February, and the generals
 answer Everybody, every day
 costs It looks splendid in the newsreel. A battalion from Bari has not fired a shot since Epiphany.
 gives will 2;drill -10;alarm GB 1
@@ -546,7 +546,7 @@ weight 70
 text Germany stands on the Brenner. Hitler has sent a telegram that he will never forget this. German customs men and ours now drink from the same spring.
 text The Ambassador has heard that we have been pouring concrete up there, and at night. He assumes that it is an old order that has been forgotten. Our workmen have a name for that line. They call it "I don't trust you".
 recall said:it_schuschnigg-1 = Our two divisions still stand below the pass. The Germans have brought them wine.
-source memory: the "linea non mi fido" and Hitler's telegram of March 1938
+source WP_VALLO: small works at the Brenner from 1934 to 1938 and many more from 1939 on, when people gave them that name; memory: Hitler's telegram of March 1938
 answer It is an old order. Double it
 costs Germans who come for the skiing count the lorries. The guest book of the inn at Colle Isarco has never been so full.
 gives works DE 520;gold -26;alarm DE 5;guard DE 4;alarm FR -4;alarm GB -3;urge italyenters -8

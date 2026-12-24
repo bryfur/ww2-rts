@@ -957,7 +957,7 @@ need war:DE-GB, beaten:NO, !war:DE-SE, !beaten:SE
 weight 66
 text Our troops in Norway go on leave by train, straight across Sweden, unarmed and in locked carriages. Stockholm agreed to it when it saw no other way. The Minister has the figures with him. There have been more men on the way back than on the way home.
 text He asks whether people in Germany do not come back from their leave. He does not smile. In Stockholm the figure has been read out behind closed doors.
-source memory: the transit of German soldiers on leave through Sweden from July 1940 on, some two million journeys by 1943. The figures of the Minister are ours
+source WP_TRANSIT: 1,004,158 men to Germany and 1,037,158 to Norway by August 1943; the division Engelbrecht of June 1941. What the Minister says is ours
 answer As many there as back, and he may count
 costs He counts. The regiments at Narvik wait for their men by sea, and some of them wait for good.
 gives alarm SE -7;favour SE 4 let it count the men on leave;drill -3;goods fueloil -8

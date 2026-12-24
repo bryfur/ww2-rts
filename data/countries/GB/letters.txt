@@ -268,9 +268,9 @@ place -2.48 53.75 Blackburn
 sign factory
 need from:1937-01-15, !held:sudetenland
 weight 49
-text In a mill at Blackburn half a million gas masks are being made every week, of rubber, tin and celluloid. The Home Office asks for how many people. It has a list: men, women, children over four, postmen with beards.
+text In a mill at Blackburn that had stood idle for three years half a million gas masks are going to be made every week, of rubber, tin and celluloid. The Home Office asks for how many people. It has a list: men, women, children over four, postmen with beards.
 text For infants there is nothing yet. An official has written beside it: "to be considered".
-source memory: the respirator factory at Blackburn, opened in January 1937; COLLIER; TITMUSS. The beards are ours
+source PP_MASKS37: the factory opened on 12 January 1937; COLLIER; TITMUSS. The beards are ours
 answer For everybody, and for the infants first
 costs It is the largest order for rubber that there has ever been. Mothers are shown how to pump.
 gives gold -40;will 4;goods rubber -4;dial floor.guns 92% for 4
@@ -470,7 +470,7 @@ need held:austria|from:1937-08-15, !beaten:TR, !held:prague
 weight 46
 text Turkey has its Straits back, and wants to put guns on them. It has asked in Essen, where they were very friendly and wanted chrome. It has asked in Pilsen. Now it asks at Barrow, where the man at the desk wanted to be paid.
 text The Ambassador would pay as well, he says, over ten years and with figs and tobacco. He mentions that whoever gives him the guns also gives him the shells.
-source memory: Montreux, July 1936; the British credits to Turkey of May 1938. The man at the desk is ours
+source HC_TURKEY38: the agreements of 27 May 1938, six million pounds for arms and ten for other goods; WP_MONTREUX_GB. The man at the desk is ours
 answer Sixteen million pounds, and no hurry about the figs
 costs Coastal guns meant for Dover are fired in at Gallipoli, by people who were there last time.
 gives gold -60;dial floor.guns 90% for 4;favour TR 10 lent it the money for its Straits;alarm TR -8;alarm IT 3;alarm DE 2;pace TR 14 for 6
@@ -563,15 +563,15 @@ told Britain's army promotes its young officers
 
 letter gb_greys
 from GB
-writer The Colonel of the Royal Scots Greys
+writer An officer of the Royal Scots Greys
 title Grey horses
 place -3.19 55.95 Edinburgh
 sign tents
-need from:1938-01-10, !held:prague
+need from:1937-10-15, !held:prague
 weight 45
-text The cavalry is to give up its horses. The Colonel of the Scots Greys has therefore written to every Member of Parliament from Scotland, and asked how many of them would like to tell their constituents.
+text The cavalry is to give up its horses. An officer of the Scots Greys has therefore written to every Member of Parliament from Scotland, and asked how many of them would like to tell their constituents.
 text He encloses a painting of Waterloo. The horses in it are grey, he points out, and so is the paint on a tank.
-source memory: the Colonel's letter to the Scottish Members in 1938. The painting is ours
+source HC_GREYS37: the circular of a serving officer, the protest of the Scottish Members, and the Royals and the Greys left as they were, November 1937. The painting is ours
 answer Tanks for all of them, Greys too
 costs There is a last parade at Redford. Nobody mentions what happens to the horses, so everybody asks.
 gives drill 9;dial floor.tanks 108% for 4;gold -8;will -1
@@ -982,7 +982,7 @@ need held:prague|from:1939-04-05, !beaten:DE
 weight 64
 text On a Wednesday the Territorial Army was doubled, by a sentence in a speech. By Saturday eight hundred clerks and hop-pickers stood in the drill hall, and more in the street. The Colonel has eleven rifles, one Bren gun made of wood, and a gramophone.
 text He does not complain. He would only like to know whether he should tell them to come back, or teach them something with the gramophone.
-source ELLIS chapter 1; POSTAN; memory: the doubling of 29 March 1939. The gramophone is ours
+source WP_TA39; ELLIS chapter 1; POSTAN; memory: the doubling of 29 March 1939. The gramophone is ours
 answer Teach them. The rifles come later
 stands
 costs They drill with broomsticks, and learn to march very well.
@@ -1032,7 +1032,7 @@ need held:prague|from:1939-04-25, !from:1939-12-01, !beaten:DE
 weight 53
 text Half of England is grass. It is beautiful, and it feeds cattle that eat maize from the Plate. A farmer who ploughs it up this summer is to get two pounds an acre, from the State, which last had such an idea in 1917.
 text The Minister asks how many. The farmers of Norfolk say that they have heard good things of the State before, and that it was in 1917.
-source memory: the ploughing grant of 3 May 1939; HANCOCK chapter 6. The answer of Norfolk is ours
+source HC_PLOUGH39; memory: the ploughing grant of 3 May 1939; HANCOCK chapter 6. The answer of Norfolk is ours
 answer Two pounds, for whoever does it by autumn
 stands
 costs Tractors run by lamplight over grass that has been grass since the Conquest.
@@ -1082,7 +1082,7 @@ weight 73
 text We have given Poland our word. Colonel Koc has come to fetch what it is made of: sixty million pounds, half of it in gold, with which Warsaw would buy guns wherever there are any.
 text The Treasury would lend eight million, for goods, from British works. The works have written on the edge that they can deliver from the spring of 1941 on.
 recall said:gb_ankara-1 = The Colonel knows what Turkey got. He asks whether one has to have straits.
-source memory: the Polish loan talks of June and July 1939, sixty million asked and some eight granted; HC_GUARANTEE. The Colonel's question is ours
+source HC_POLAND39: the talks of June and July 1939 on credits and on a loan in cash; memory: sixty million asked and some eight granted; HC_GUARANTEE. The Colonel's question is ours
 answer The gold, and at once
 costs It goes to Gdynia in a destroyer. Trains with Swedish and Belgian guns begin to roll the week after.
 gives gold -150;pace PL 28 for 4;favour PL 12 gave it gold when it asked for guns;alarm PL -9;alarm DE 3;alarm FR -2

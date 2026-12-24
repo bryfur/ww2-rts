@@ -46,8 +46,8 @@ A file of roads is read by place: another map with another corner uses it as far
 
 | 105 days, seeds 1, 2, 3 | Before | After | History |
 |---|---|---|---|
-| Finland | no army left by 4 January (seed 1) | holds in all three; 55,000, 80,000 and 125,000 men lost | about 70,000 dead and wounded, peace on 13 March |
-| Soviet Union | | 99,000 to 190,000 lost, some 5,700 of them to frost; five to ten divisions lay down their arms, most in the forests of the north | 126,875 dead and missing, 264,908 wounded, frozen and sick |
+| Finland | no army left by 4 January (seed 1) | holds in all three; 35,000, 91,000 and 35,000 men lost | about 70,000 dead and wounded, peace on 13 March |
+| Soviet Union | | 94,000, 268,000 and 109,000 lost, some 6,000 of them to frost; nine to twenty-five of 45 divisions gone, most in the forests of the north | 126,875 dead and missing, 264,908 wounded, frozen and sick |
 
 It is a theatre without the rest of the world, with invented second-wave divisions: it shows the causes, not the odds of a real war.
 

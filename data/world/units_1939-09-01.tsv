@@ -331,7 +331,7 @@ chn_d106	chn_c40	China	division	Chinese division of the old North-eastern Army, 
 chn_c27	chn_ag24	China	corps		27th Corps	Fan Hanjie	35.770	113.280			zhwiki: 國民革命軍第二十七軍	high	第二十七軍	Lingchwan	In the Taihang mountains	Lingchuan, Shanxi
 chn_d45	chn_c27	China	division	Chinese central division, 1938	45th Division	Liu Jin	35.770	113.280	56	1939-09-01	zhwiki: 國民革命軍第二十七軍; generalsdk: Liu Jin; ours (strength)	medium	第四十五師	Lingchwan		Lingchuan, Shanxi
 chn_d46	chn_c27	China	division	Chinese central division, 1938	46th Division	Huang Zuxun	35.770	113.280	52	1939-09-01	zhwiki: 國民革命軍第二十七軍; generalsdk: Huang Zuxun; ours (strength)	medium	第四十六師	Lingchwan	Out of the rest of the Training Division, that had been destroyed at Nanking	Lingchuan, Shanxi
-chn_dr8	chn_c27	China	division	Chinese central division, 1938	8th Reserve Division	Chen Sunong	35.770	113.280	52	1939-09-01	zhwiki: 國民革命軍第二十七軍; memory (commander); ours (strength)	medium	預備第八師	Lingchwan		Lingchuan, Shanxi
+chn_dr8	chn_c27	China	division	Chinese central division, 1938	8th Reserve Division	Chen Sunong	35.770	113.280	52	1939-09-01	zhwiki: 國民革命軍第二十七軍; generalsdk: Chen Sunong; ours (strength)	medium	預備第八師	Lingchwan		Lingchuan, Shanxi
 chn_cn5	chn_ag24	China	corps		New 5th Corps	Sun Dianying	35.800	113.890			zhwiki: 國民革命軍新編第五軍; generalsdk: Sun Dianying; memory (note)	medium	新編第五軍	Linchi	Sun had robbed the tombs of the Manchu emperors in 1928. In 1943 he went over to the Japanese	Linqi, Qixian
 chn_dp3	chn_cn5	China	division	Chinese provincial division, 1938	3rd Provisional Division	Sun Dianying	35.800	113.890	40	1939-09-01	zhwiki: 國民革命軍新編第五軍; memory (note); generalsdk: Sun Dianying; ours (strength)	low	暫編第三師	Linchi		Linqi, Qixian
 chn_dp4	chn_cn5	China	division	Chinese provincial division, 1938	4th Provisional Division	Kang Qiang	35.800	113.890	40	1939-09-01	zhwiki: 國民革命軍新編第五軍; memory (note); ours (strength)	low	暫編第四師	Linchi		Linqi, Qixian
@@ -346,7 +346,7 @@ chn_wa2	chn_hq	China	front		2nd War Area	Yan Xishan	36.100	110.680			enwiki,memo
 chn_ag14	chn_wa2	China	army		14th Army Group	Wei Lihuang	35.490	112.400			zhwiki: 國民革命軍第十四軍; enwiki: Army groups of the National Revolutionary Army	high	第十四集團軍	Yangcheng	Wei led it beside his war area	Yangcheng
 chn_c14	chn_ag14	China	corps		14th Corps	Chen Tie	35.480	112.410			zhwiki: 國民革命軍第十四軍	high	第十四軍	Yangcheng	On its establishment of 1939 28,009 men; the page gives the arms of both divisions	Yangcheng
 chn_d83	chn_c14	China	division	Chinese central division, 1938	83rd Division	Chen Wu	35.480	112.410	60	1939-09-01	zhwiki: 國民革命軍第十四軍; generalsdk: Chen Wu; ours (strength)	medium	第八十三師	Yangcheng	9,216 men by its establishment, 2,707 rifles, 232 light and 64 heavy machine guns in 1939	Yangcheng
-chn_d85	chn_c14	China	division	Chinese central division, 1938	85th Division	Chen Hongyuan	35.480	112.410	60	1939-09-01	zhwiki: 國民革命軍第十四軍; ours (strength)	medium	第八十五師	Yangcheng	8,694 men by its establishment, 3,024 rifles, 221 light and 59 heavy machine guns in 1939	Yangcheng
+chn_d85	chn_c14	China	division	Chinese central division, 1938	85th Division	Chen Hongyuan	35.480	112.410	60	1939-09-01	zhwiki: 國民革命軍第十四軍; generalsdk: Chen Hongyuan; ours (strength)	medium	第八十五師	Yangcheng	8,694 men by its establishment, 3,024 rifles, 221 light and 59 heavy machine guns in 1939	Yangcheng
 chn_c93	chn_ag14	China	corps		93rd Corps	Liu Kan	35.690	112.190			zhwiki: 國民革命軍第九十三軍	high	第九十三軍	Tsinshui		Qinshui
 chn_d10	chn_c93	China	division	Chinese central division, 1938	10th Division	Wang Jinxiu	35.690	112.190	60	1939-09-01	zhwiki: 國民革命軍第九十三軍; generalsdk: Wang Jingxiu; ours (strength)	medium	第十師	Tsinshui		Qinshui
 chn_dn8	chn_c93	China	division	Chinese provincial division, 1938	New 8th Division	Jiang Zaizhen	35.690	112.190	48	1939-09-01	zhwiki: 國民革命軍第九十三軍; generalsdk: Jiang Zaizhen; ours (strength)	medium	新編第八師	Tsinshui	Men of Kweichow. Under Jiang it broke the dykes at Huayuankou in June 1938 by order	Qinshui
@@ -358,7 +358,7 @@ chn_c4g	chn_ag4	China	corps		38th Corps	Zhao Shoushan	34.840	111.220			zhwiki: �
 chn_d17	chn_c4g	China	division	Chinese division of the old 17th Route Army, 1938	17th Division	Geng Zhijie	34.840	111.220	52	1939-09-01	zhwiki: 國民革命軍第三十八軍; generalsdk: Geng Zhijie; ours (strength)	medium	第十七師	Pinglu		Pinglu
 chn_b46	chn_c4g	China	brigade	Chinese independent brigade, 1938	46th Independent Brigade	Kong Congzhou	34.840	111.220	64	1939-09-01	zhwiki: 國民革命軍第三十八軍; generalsdk: Kong Congzhou; ours (strength)	medium	獨立第四十六旅	Pinglu		Pinglu
 chn_c96	chn_ag4	China	corps		96th Corps	Li Xingzhong	34.700	110.690			zhwiki: 國民革命軍第九十六軍; memory (note)	medium	第九十六軍	Juicheng	Driven against the river in June 1939; hundreds drowned	Ruicheng
-chn_d177	chn_c96	China	division	Chinese division of the old 17th Route Army, 1938	177th Division	Chen Shuoru	34.700	110.690	44	1939-09-01	zhwiki: 國民革命軍第九十六軍; memory (note); ours (strength)	low	第一百七十七師	Juicheng		Ruicheng
+chn_d177	chn_c96	China	division	Chinese division of the old 17th Route Army, 1938	177th Division	Chen Shuoru	34.700	110.690	44	1939-09-01	zhwiki: 國民革命軍第九十六軍; memory (note); generalsdk: Chen Shuoru; ours (strength)	low	第一百七十七師	Juicheng		Ruicheng
 chn_b47	chn_c96	China	brigade	Chinese independent brigade, 1938	47th Independent Brigade	Wang Zhenhua	34.700	110.690	56	1939-09-01	zhwiki: 國民革命軍第九十六軍; memory (note); ours (strength)	low	獨立第四十七旅	Juicheng		Ruicheng
 chn_c47	chn_ag4	China	corps		47th Corps	Li Jiayu	34.840	111.200			zhwiki: 國民革命軍第四十七軍; ours (place)	low	第四十七軍	Pinglu	Szechwan men who came to Shansi in December 1937	Pinglu
 chn_d104	chn_c47	China	division	Chinese division of Szechwan, 1938	104th Division	Yang Xianming	34.840	111.200	44	1939-09-01	zhwiki: 國民革命軍第四十七軍; memory (commander); ours (strength)	low	第一百〇四師	Pinglu		Pinglu
@@ -387,9 +387,9 @@ shn_d68	shn_c19	Shansi and Suiyuan	division	Shansi division, 1938	68th Division	
 shn_b2	shn_c19	Shansi and Suiyuan	brigade	Chinese independent brigade, 1938	2nd Independent Brigade	Ai Ziqian	36.100	110.680	72	1939-09-01	zhwiki: 國民革命軍第十九軍; generalsdk: Ai Ziqian; ours (strength)	low	獨立第二旅	Tsihsien		Jixian
 shn_cp1	chn_wa2	Shansi and Suiyuan	corps		1st Provisional Corps	Fu Cunhuai	36.050	110.170			zhwiki: 國民革命軍暫編第一軍	medium	暫編第一軍	Ichwan	Yan's guards; his headquarters lay at Chiulin beside Ichwan, west of the river	Yichuan
 shn_d66	shn_cp1	Shansi and Suiyuan	division	Shansi division, 1938	66th Division	Du Chunyi	36.050	110.170	56	1939-09-01	zhwiki: 國民革命軍暫編第一軍; generalsdk: Du Chunyi; ours (strength)	low	第六十六師	Ichwan		Yichuan
-shn_d70	shn_cp1	Shansi and Suiyuan	division	Shansi division, 1938	70th Division	Ma Fenggang	36.050	110.170	56	1939-09-01	zhwiki: 國民革命軍暫編第一軍; ours (strength)	low	第七十師	Ichwan		Yichuan
+shn_d70	shn_cp1	Shansi and Suiyuan	division	Shansi division, 1938	70th Division	Ma Fenggang	36.050	110.170	56	1939-09-01	zhwiki: 國民革命軍暫編第一軍; generalsdk: Ma Fenggang; ours (strength)	low	第七十師	Ichwan		Yichuan
 shn_c33	chn_wa2	Shansi and Suiyuan	corps		33rd Corps	Guo Zongfen	36.990	110.830			zhwiki: 國民革命軍第三十三軍	medium	第三十三軍	Shihlow	Under the 8th Army Group of Sun Chu	Shilou
-shn_d71	shn_c33	Shansi and Suiyuan	division	Shansi division, 1938	71st Division	Zhao Jin	36.990	110.830	56	1939-09-01	zhwiki: 國民革命軍第三十三軍; ours (strength)	low	第七十一師	Shihlow		Shilou
+shn_d71	shn_c33	Shansi and Suiyuan	division	Shansi division, 1938	71st Division	Zhao Jin	36.990	110.830	56	1939-09-01	zhwiki: 國民革命軍第三十三軍; generalsdk: Zhao Jin; ours (strength)	low	第七十一師	Shihlow		Shilou
 shn_b200	shn_c33	Shansi and Suiyuan	brigade	Chinese independent brigade, 1938	200th Independent Brigade		36.990	110.830	72	1939-09-01	zhwiki: 國民革命軍第三十三軍; ours (strength)	low	獨立第二百旅	Shihlow		Shilou
 shn_b202	shn_c33	Shansi and Suiyuan	brigade	Chinese independent brigade, 1938	202nd Independent Brigade		36.990	110.830	72	1939-09-01	zhwiki: 國民革命軍第三十三軍; ours (strength)	low	獨立第二百〇二旅	Shihlow		Shilou
 shn_c34	chn_wa2	Shansi and Suiyuan	corps		34th Corps	Peng Yubin	36.760	110.630			zhwiki: 國民革命軍第三十四軍	medium	第三十四軍	Yungho		Yonghe
@@ -407,17 +407,17 @@ chn_c22	chn_wa2	China	corps		22nd Corps, Yulin	Gao Shuangcheng	38.290	109.740			
 chn_d86	chn_c22	China	division	Chinese provincial division, 1938	86th Division	Gao Shuangcheng	38.290	109.740	56	1939-09-01	zhwiki: 國民革命軍第二十二軍; generalsdk: Gao Shuangcheng; ours (strength)	low	第八十六師	Yulin		Yulin
 chn_cn1	chn_wa2	China	corps		New 1st Corps	Deng Baoshan	38.290	109.740			zhwiki: 國民革命軍新編第一軍	medium	新編第一軍	Yulin (Shensi)	Dissolved in May 1940 into the staff of the Shansi-Shensi-Suiyuan border	Yulin
 chn_cdn10	chn_cn1	China	division	Chinese cavalry division, 1938	New 10th Cavalry Division		38.290	109.740	32	1939-09-01	memory; ours (strength)	low	新編騎兵第十師	Yulin (Shensi)	Cavalry of Yulin	Yulin
-chn_bn11	chn_cn1	China	brigade	Chinese independent brigade, 1938	New 11th Brigade	Liu Baotang	38.290	109.740	56	1939-09-01	memory; ours (strength)	low	新編第十一旅	Yulin (Shensi)		Yulin
+chn_bn11	chn_cn1	China	brigade	Chinese independent brigade, 1938	New 11th Brigade	Liu Baotang	38.290	109.740	56	1939-09-01	memory; generalsdk: Liu Baotang; ours (strength)	low	新編第十一旅	Yulin (Shensi)		Yulin
 chn_wa3	chn_hq	China	front		3rd War Area	Gu Zhutong	28.450	117.970			enwiki,memory	high	第三戰區	Shangjao	Southern Kiangsu, Chekiang, southern Anhwei, Fukien	Shangrao
 chn_ag10	chn_wa3	China	army		10th Army Group	Liu Jianxu	29.107	119.644			zhwiki: 1939年國民革命軍戰鬥序列; 國民革命軍第九十一軍	high	第十集團軍	Kinhwa	Chekiang	Jinhua
 chn_c28	chn_ag10	China	corps		28th Corps	Tao Guang	30.180	119.400			zhwiki: 國民革命軍第二十八軍; 抗日战争第三战区	medium	第二十八軍	Yutsien	Men of Hunan	Lin'an
 chn_d62	chn_c28	China	division	Chinese provincial division, 1938	62nd Division	Tao Liu	30.180	119.400	48	1939-09-01	zhwiki: 國民革命軍第二十八軍; 抗日战争第三战区; ours (strength)	low	第六十二師	Yutsien	Among the guerrillas between Hangchow and the Tai lake	Lin'an
 chn_d192	chn_c28	China	division	Chinese provincial division, 1938	192nd Division	Hu Daxian	30.180	119.400	48	1939-09-01	zhwiki: 國民革命軍第二十八軍; 抗日战争第三战区; memory (commander); ours (strength)	low	第一百九十二師	Yutsien		Lin'an
 chn_c91	chn_ag10	China	corps		91st Corps	Xuan Tiewu	29.719	120.242			zhwiki: 國民革命軍第九十一軍	medium	第九十一軍	Chuki	The coast of Chekiang	Zhuji
-chn_d63	chn_c91	China	division	Chinese provincial division, 1938	63rd Division	Tan Jingguo	29.719	120.242	48	1939-09-01	zhwiki: 國民革命軍第九十一軍; ours (strength)	low	第六十三師	Chuki		Zhuji
+chn_d63	chn_c91	China	division	Chinese provincial division, 1938	63rd Division	Tan Jingguo	29.719	120.242	48	1939-09-01	zhwiki: 國民革命軍第九十一軍; generalsdk: Tan Jingguo; ours (strength)	low	第六十三師	Chuki		Zhuji
 chn_d194	chn_c91	China	division	Chinese central division, 1938	194th Division	Chen Defa	29.719	120.242	52	1939-09-01	zhwiki: 國民革命軍第九十一軍; generalsdk: Chen Defa; ours (strength)	low	第一百九十四師	Chuki		Zhuji
 chn_c88	chn_ag10	China	corps		88th Corps	Fan Shaozeng	29.216	119.472			zhwiki: 國民革命軍第八十八軍; ours (place); memory (note)	low	第八十八軍	Lanki	Fan, a general of Szechwan's secret societies, raised it with his own followers	Lanxi
-chn_dn21	chn_c88	China	division	Chinese division of Szechwan, 1938	New 21st Division	Ma Kunshan	29.216	119.472	48	1939-09-01	zhwiki: 國民革命軍第八十八軍; memory (note); ours (strength)	low	新編第二十一師	Lanki		Lanxi
+chn_dn21	chn_c88	China	division	Chinese division of Szechwan, 1938	New 21st Division	Ma Kunshan	29.216	119.472	48	1939-09-01	zhwiki: 國民革命軍第八十八軍; memory (note); generalsdk: Ma Kunshan; ours (strength)	low	新編第二十一師	Lanki		Lanxi
 chn_ag23	chn_wa3	China	army		23rd Army Group	Tang Shizun	30.643	117.835			zhwiki: 國民革命軍第二十一軍	medium	第二十三集團軍	Tsingyang	The late Liu Xiang's Szechwan men, on the Yangtze's south bank, whose ships they mined	Qingyang
 chn_c50	chn_ag23	China	corps		50th Corps	Guo Xunqi	30.950	117.780			zhwiki: 國民革命軍第五十軍; generalsdk: Guo Xunqi; memory (note)	medium	第五十軍	Tungling	Guo was put out in 1939 for being too friendly with the New Fourth Army	Tongling
 chn_d144	chn_c50	China	division	Chinese division of Szechwan, 1938	144th Division	Fan Ziying	30.950	117.780	48	1939-09-01	zhwiki: 國民革命軍第五十軍; memory (note); ours (strength)	low	第一百四十四師	Tungling		Tongling
@@ -444,7 +444,7 @@ chn_dn20	chn_c100	China	division	Chinese provincial division, 1938	New 20th Divi
 chn_c86	chn_wa3	China	corps		86th Corps	Yu Jishi	29.867	118.430			zhwiki: 國民革命軍第八十六軍	high	第八十六軍	Huichow (Anhwei)	Set up in June 1939 as the war area's own reserve	Shexian, Huangshan
 chn_d16	chn_c86	China	division	Chinese central division, 1938	16th Division	Du Daozhou	29.867	118.430	52	1939-09-01	zhwiki: 國民革命軍第八十六軍; generalsdk: Du Daozhou; ours (strength)	medium	第十六師	Huichow (Anhwei)		Shexian, Huangshan
 chn_d67	chn_c86	China	division	Chinese central division, 1938	67th Division	Mo Yushuo	29.867	118.430	52	1939-09-01	zhwiki: 國民革命軍第八十六軍; generalsdk: Mo Yushuo; ours (strength)	medium	第六十七師	Huichow (Anhwei)		Shexian, Huangshan
-chn_dr10	chn_c86	China	division	Chinese central division, 1938	10th Reserve Division	Jiang Chaoxiong	29.867	118.430	48	1939-09-01	zhwiki: 國民革命軍第八十六軍; ours (strength)	medium	預備第十師	Huichow (Anhwei)		Shexian, Huangshan
+chn_dr10	chn_c86	China	division	Chinese central division, 1938	10th Reserve Division	Jiang Chaoxiong	29.867	118.430	48	1939-09-01	zhwiki: 國民革命軍第八十六軍; generalsdk: Jiang Chaoxiong; ours (strength)	medium	預備第十師	Huichow (Anhwei)		Shexian, Huangshan
 chn_g2	chn_wa3	China	brigade	Chinese guerrilla force	Loyal and Patriotic Army	Dai Li	30.890	119.420	100	1939-09-01	memory,ours	low	忠義救國軍	Kwangteh	The secret service's guerrillas round Shanghai	Guangde
 chn_wa4	chn_hq	China	front		4th War Area	Zhang Fakui	24.810	113.600			enwiki,memory	high	第四戰區	Kükong	Kwangtung and Kwangsi	Shaoguan
 chn_ag12	chn_wa4	China	army		12th Army Group	Yu Hanmou	24.800	113.583			zhwiki: 國民革命軍第六十二軍; 國民革命軍第六十五軍	high	第十二集團軍	Kükong	The army of Kwangtung, that lost Canton in October 1938	Shaoguan
@@ -475,11 +475,11 @@ kws_d188	kws_c31	Kwangsi	division	Kwangsi division, 1938	188th Division	Wei Zhen
 kws_c46	kws_ag16	Kwangsi	corps		46th Corps	He Xuan	21.980	108.650			zhwiki: 國民革命軍第四十六軍; nafziger	high	第四十六軍	Yamchow	The Japanese landed on its coast on 15 November 1939 and it could not hold them	Qinzhou
 kws_d170	kws_c46	Kwangsi	division	Kwangsi division, 1938	170th Division	Li Xingshu	22.420	109.290	56	1939-09-01	zhwiki: 國民革命軍第四十六軍; nafziger; generalsdk: Li Xingshu; ours (strength)	medium	第一百七十師	Lingshan		Lingshan
 kws_d175	kws_c46	Kwangsi	division	Kwangsi division, 1938	175th Division	Feng Huang	21.660	109.200	56	1939-09-01	zhwiki: 國民革命軍第四十六軍; nafziger; generalsdk: Feng Huang; ours (strength)	medium	第一百七十五師	Limchow		Hepu
-kws_dn19	kws_c46	Kwangsi	division	Kwangsi division, 1938	New 19th Division	Huang Gu	21.770	108.360	52	1939-09-01	zhwiki: 國民革命軍第四十六軍; nafziger; ours (strength)	medium	新編第十九師	Fangcheng		Fangchenggang
+kws_dn19	kws_c46	Kwangsi	division	Kwangsi division, 1938	New 19th Division	Huang Gu	21.770	108.360	52	1939-09-01	zhwiki: 國民革命軍第四十六軍; nafziger; generalsdk: Huang Gu; ours (strength)	medium	新編第十九師	Fangcheng		Fangchenggang
 chn_wa5	chn_hq	China	front		5th War Area	Li Zongren	32.390	111.670			nafziger,enwiki	high	第五戰區	Laohokow	Northern Hupeh, southern Honan, western Anhwei	Laohekou
 chn_ag2	chn_wa5	China	army		2nd Army Group	Sun Lianzhong	33.005	112.547			zhwiki: 國民革命軍第三十軍; 國民革命軍第六十八軍	high	第二集團軍	Nanyang	Feng Yuxiang's men of old	
 chn_c30	chn_ag2	China	corps		30th Corps	Chi Fengcheng	32.990	112.530			zhwiki: 國民革命軍第三十軍; nafziger; memory (note)	high	第三十軍	Nanyang	Its 31st Division held Taierhchwang in 1938	
-chn_d27	chn_c30	China	division	Chinese division of the old North-western Army, 1938	27th Division	Huang Qiaosong	32.990	112.530	52	1939-09-01	zhwiki: 國民革命軍第三十軍; nafziger; memory (note); ours (strength)	medium	第二十七師	Nanyang		
+chn_d27	chn_c30	China	division	Chinese division of the old North-western Army, 1938	27th Division	Huang Qiaosong	32.990	112.530	52	1939-09-01	zhwiki: 國民革命軍第三十軍; nafziger; memory (note); generalsdk: Huang Qiaosong; ours (strength)	medium	第二十七師	Nanyang		
 chn_d30	chn_c30	China	division	Chinese division of the old North-western Army, 1938	30th Division	Zhang Huatang	32.990	112.530	52	1939-09-01	zhwiki: 國民革命軍第三十軍; nafziger; memory (note); ours (strength)	medium	第三十師	Nanyang		
 chn_d31	chn_c30	China	division	Chinese division of the old North-western Army, 1938	31st Division	Nie Zibin	32.990	112.530	52	1939-09-01	zhwiki: 國民革命軍第三十軍; nafziger; memory (note); ours (strength)	medium	第三十一師	Nanyang		
 chn_c68	chn_ag2	China	corps		68th Corps	Liu Ruming	32.380	113.400			zhwiki: 國民革命軍第六十八軍; nafziger	high	第六十八軍	Tungpai		Tongbai
@@ -550,7 +550,7 @@ chn_c94	chn_rd	China	corps		94th Corps	Guo Chan	30.714	111.285			zhwiki: 國民�
 chn_d55	chn_c94	China	division	Chinese central division, 1938	55th Division	Li Jilan	30.714	111.285	52	1939-09-01	zhwiki: 國民革命軍第九十四軍; generalsdk: Li Jilan; ours (strength)	low	第五十五師	Ichang		Yichang
 chn_d121	chn_c94	China	division	Chinese central division, 1938	121st Division	Mou Tingfang	30.714	111.285	52	1939-09-01	zhwiki: 國民革命軍第九十四軍; generalsdk: Mou Tingfang; ours (strength)	low	第一百二十一師	Ichang		Yichang
 chn_d185	chn_c94	China	division	Chinese central division, 1938	185th Division	Fang Tian	30.714	111.285	52	1939-09-01	zhwiki: 國民革命軍第九十四軍; generalsdk: Fang Tian; ours (strength)	low	第一百八十五師	Ichang		Yichang
-chn_d128	chn_wa5	China	division	Chinese provincial division, 1938	128th Division	Wang Jinzhai	30.200	113.400	72	1939-09-01	zhwiki: 國民革命軍第五十軍; ours (strength); memory (note)	medium	第一百二十八師	Mienyang	A state of his own in the marshes west of Hankow, between Japanese, Communists and Chungking; the Japanese destroyed it in February 1943	Xiantao
+chn_d128	chn_wa5	China	division	Chinese provincial division, 1938	128th Division	Wang Jinzhai	30.200	113.400	72	1939-09-01	zhwiki: 國民革命軍第五十軍; generalsdk: Wang Jingzai; ours (strength); memory (note)	medium	第一百二十八師	Mienyang	A state of his own in the marshes west of Hankow, between Japanese, Communists and Chungking; the Japanese destroyed it in February 1943	Xiantao
 chn_c92	chn_wa5	China	corps		92nd Corps	Li Xianzhou	32.890	115.810			zhwiki: 國民革命軍第九十二軍; ours (place)	low	第九十二軍	Fowyang		Fuyang
 chn_d21	chn_c92	China	division	Chinese central division, 1938	21st Division	Hou Jingru	32.890	115.810	52	1939-09-01	zhwiki: 國民革命軍第九十二軍; generalsdk: Hou Jingru; ours (strength)	low	第二十一師	Fowyang		Fuyang
 chn_d142	chn_c92	China	division	Chinese central division, 1938	142nd Division	Fu Liping	32.890	115.810	48	1939-09-01	zhwiki: 國民革命軍第九十二軍; generalsdk: Fu Liping; ours (strength)	low	第一百四十二師	Fowyang		Fuyang
@@ -577,7 +577,7 @@ chn_dn26	chn_c80	China	division	Chinese central division, 1938	New 26th Division
 chn_d165	chn_wa8	China	division	Chinese provincial division, 1938	165th Division	Wang Zhiqi	35.380	103.860	48	1939-09-01	generalsdk: Lu Dachang; ours (place)	medium	第一百六十五師	Lintao	Lu Dachang's New 2nd Corps, men of southern Kansu	Lintao
 mns_ag17	chn_wa8	Ningsia	army		17th Army Group	Ma Hongkui	38.468	106.273			zhwiki: 國民革命軍第八十一軍; 國民革命軍第十一軍	high	第十七集團軍	Ningsia	Governor of Ningsia, who ruled it as his family's own	Yinchuan
 mns_c81	mns_ag17	Ningsia	corps		81st Corps	Ma Hongbin	40.750	107.390			zhwiki: 國民革命軍第八十一軍	high	第八十一軍	Linho	Lost a thousand dead of its 35th Division at Wuyuan in the winter, 700 men of it by frost	Linhe, Bayannur
-mns_35	mns_c81	Ningsia	division	Division of the Ma family, 1938	35th Division	Ma Tengjiao	40.750	107.390	52	1939-09-01	zhwiki: 國民革命軍第八十一軍; memory (commander); ours (strength)	medium	第三十五師	Linho		Linhe, Bayannur
+mns_35	mns_c81	Ningsia	division	Division of the Ma family, 1938	35th Division	Ma Tengjiao	40.750	107.390	52	1939-09-01	zhwiki: 國民革命軍第八十一軍; ours (strength)	medium	第三十五師	Linho		Linhe, Bayannur
 mns_c11	mns_ag17	Ningsia	corps		11th Corps	Ma Hongkui	38.470	106.270			zhwiki: 國民革命軍第十一軍; memory	medium	第十一軍	Ningsia		Yinchuan
 mns_d168	mns_c11	Ningsia	division	Division of the Ma family, 1938	168th Division	Ma Hongkui	38.470	106.270	64	1939-09-01	zhwiki: 國民革命軍第十一軍; memory; generalsdk: Ma Hongkui; ours (strength)	low	第一百六十八師	Ningsia		Yinchuan
 mns_b10	mns_c11	Ningsia	brigade	Chinese independent brigade, 1938	10th Independent Brigade		38.470	106.270	64	1939-09-01	zhwiki: 國民革命軍第十一軍; memory; ours (strength)	low	獨立第十旅	Ningsia		Yinchuan
@@ -596,19 +596,19 @@ yun_c60	yun_ag1	Yunnan	corps		60th Corps	An Enpu	28.550	115.100			nafziger; zhwi
 yun_d183	yun_c60	Yunnan	division	Yunnan division, 1938	183rd Division	Yang Hongguang	28.550	115.100	56	1939-09-01	nafziger; zhwiki: 國民革命軍第六十軍; generalsdk: Yang Hongguang; ours (strength)	medium	第一百八十三師	Fengsin, south-west		Fengxin
 yun_d184	yun_c60	Yunnan	division	Yunnan division, 1938	184th Division	Wan Baobang	28.550	115.100	56	1939-09-01	nafziger; zhwiki: 國民革命軍第六十軍; generalsdk: Wan Baobang; ours (strength)	medium	第一百八十四師	Fengsin, south-west	Under the New 3rd Corps on the page of that corps	Fengxin
 yun_c58	yun_ag1	Yunnan	corps		58th Corps	Sun Du	28.390	114.790			nafziger; zhwiki: 國民革命軍第五十八軍	high	第五十八軍	Yifeng		Yifeng
-yun_dn10	yun_c58	Yunnan	division	Yunnan division, 1938	New 10th Division	Liu Zhengfu	28.390	114.790	56	1939-09-01	nafziger; zhwiki: 國民革命軍第五十八軍; ours (strength)	medium	新編第十師	Yifeng		Yifeng
+yun_dn10	yun_c58	Yunnan	division	Yunnan division, 1938	New 10th Division	Liu Zhengfu	28.390	114.790	56	1939-09-01	nafziger; zhwiki: 國民革命軍第五十八軍; generalsdk: Liu Zhengfu; ours (strength)	medium	新編第十師	Yifeng		Yifeng
 yun_dn11	yun_c58	Yunnan	division	Yunnan division, 1938	New 11th Division	Lu Daoyuan	28.390	114.790	56	1939-09-01	nafziger; zhwiki: 國民革命軍第五十八軍; ours (strength)	medium	新編第十一師	Yifeng		Yifeng
 yun_cn3	yun_ag1	Yunnan	corps		New 3rd Corps	Gao Yinhuai	28.390	114.790			zhwiki: 國民革命軍新編第三軍; memory (note)	medium	新編第三軍	Yifeng	Zhang Chong, who had asked the Communists for advisers, was put out in July 1939	Yifeng
 yun_dn12	yun_cn3	Yunnan	division	Yunnan division, 1938	New 12th Division	Gong Shunbi	28.390	114.790	56	1939-09-01	zhwiki: 國民革命軍新編第三軍; memory (note); generalsdk: Gong Xunbi; ours (strength)	low	新編第十二師	Yifeng		Yifeng
 chn_ag19	chn_wa9	China	army		19th Army Group	Luo Zhuoying	28.230	114.920			nafziger; zhwiki: 1939年國民革命軍戰鬥序列	high	第十九集團軍	Shangkao		Shanggao
 chn_c32	chn_ag19	China	corps		32nd Corps	Song Kentang	28.710	115.250			nafziger; zhwiki: 國民革命軍第三十二軍	high	第三十二軍	Fengsin, west		Fengxin
 chn_d139	chn_c32	China	division	Chinese central division, 1938	139th Division	Li Zhaoying	28.710	115.250	52	1939-09-01	nafziger; zhwiki: 國民革命軍第三十二軍; generalsdk: Li Zhaoying; ours (strength)	medium	第一百三十九師	Fengsin, west		Fengxin
-chn_d141	chn_c32	China	division	Chinese central division, 1938	141st Division	Tang Yongliang	28.710	115.250	52	1939-09-01	nafziger; zhwiki: 國民革命軍第三十二軍; ours (strength)	medium	第一百四十一師	Fengsin, west		Fengxin
+chn_d141	chn_c32	China	division	Chinese central division, 1938	141st Division	Tang Yongliang	28.710	115.250	52	1939-09-01	nafziger; zhwiki: 國民革命軍第三十二軍; generalsdk: Tang Yongliang; ours (strength)	medium	第一百四十一師	Fengsin, west		Fengxin
 chn_c49	chn_ag19	China	corps		49th Corps	Liu Duoquan	28.190	115.780			nafziger; zhwiki: 國民革命軍第四十九軍	high	第四十九軍	Fengcheng		Fengcheng
 chn_d105	chn_c49	China	division	Chinese division of the old North-eastern Army, 1938	105th Division	Wang Tiehan	28.190	115.780	56	1939-09-01	nafziger; zhwiki: 國民革命軍第四十九軍; generalsdk: Wang Tiehan; ours (strength)	medium	第一百〇五師	Fengcheng		Fengcheng
-chn_dr9	chn_c49	China	division	Chinese central division, 1938	9th Reserve Division	Zhang Yanchuan	28.190	115.780	52	1939-09-01	nafziger; zhwiki: 國民革命軍第四十九軍; enwiki: Battle of Changsha (1939) order of battle; ours (strength)	medium	預備第九師	Fengcheng		Fengcheng
+chn_dr9	chn_c49	China	division	Chinese central division, 1938	9th Reserve Division	Zhang Yanchuan	28.190	115.780	52	1939-09-01	nafziger; zhwiki: 國民革命軍第四十九軍; generalsdk: Zhang Yanzhuan; ours (strength)	medium	預備第九師	Fengcheng		Fengcheng
 chn_c70	chn_wa9	China	corps		70th Corps	Li Jue	28.200	113.020			nafziger; zhwiki: 國民革命軍第七十軍	high	第七十軍	Changsha		
-chn_d19	chn_c70	China	division	Chinese provincial division, 1938	19th Division	Tang Boyin	28.200	113.020	52	1939-09-01	nafziger; zhwiki: 國民革命軍第七十軍; ours (strength)	medium	第十九師	Changsha		
+chn_d19	chn_c70	China	division	Chinese provincial division, 1938	19th Division	Tang Boyin	28.200	113.020	52	1939-09-01	nafziger; zhwiki: 國民革命軍第七十軍; generalsdk: Tang Boyin; ours (strength)	medium	第十九師	Changsha		
 chn_d107	chn_c70	China	division	Chinese provincial division, 1938	107th Division	Duan Heng	28.200	113.020	48	1939-09-01	nafziger; zhwiki: 國民革命軍第七十軍; generalsdk: Duan Heng; ours (strength)	medium	第一百〇七師	Changsha		
 chn_c10	chn_wa9	China	corps		10th Corps	Liang Huasheng	28.420	115.380			zhwiki: 國民革命軍第十軍	medium	第十軍	Kaoan	Set up in July 1939. Held Hengyang for forty-seven days in 1944	Gao'an
 chn_d190	chn_c10	China	division	Chinese central division, 1938	190th Division	Zhu Yue	28.420	115.380	52	1939-09-01	zhwiki: 國民革命軍第十軍; ours (strength)	low	第一百九十師	Kaoan		Gao'an
@@ -618,13 +618,13 @@ chn_d57	chn_c74	China	division	Chinese central division, 1938	57th Division	Shi 
 chn_d58	chn_c74	China	division	Chinese central division, 1938	58th Division	Chen Shizheng	28.420	115.380	64	1939-09-01	nafziger; zhwiki: 國民革命軍第七十四軍; generalsdk: Chen Shizheng; ours (strength)	medium	第五十八師	Kaoan		Gao'an
 chn_ag30	chn_wa9	China	army		30th Army Group	Wang Lingji	29.030	114.550			nafziger; zhwiki: 國民革命軍第七十八軍	high	第三十集團軍	Siushui	Szechwan men	Xiushui
 chn_c78	chn_ag30	China	corps		78th Corps	Xia Shouxun	29.030	114.550			nafziger; zhwiki: 國民革命軍第七十八軍	high	第七十八軍	Siushui		Xiushui
-chn_dn13	chn_c78	China	division	Chinese division of Szechwan, 1938	New 13th Division	Liu Ruobi	29.030	114.550	48	1939-09-01	nafziger; zhwiki: 國民革命軍第七十八軍; ours (strength)	medium	新編第十三師	Siushui		Xiushui
+chn_dn13	chn_c78	China	division	Chinese division of Szechwan, 1938	New 13th Division	Liu Ruobi	29.030	114.550	48	1939-09-01	nafziger; zhwiki: 國民革命軍第七十八軍; generalsdk: Liu Ruobi; ours (strength)	medium	新編第十三師	Siushui		Xiushui
 chn_dn16	chn_c78	China	division	Chinese division of Szechwan, 1938	New 16th Division	Wu Shouquan	29.030	114.550	48	1939-09-01	nafziger; zhwiki: 國民革命軍第七十八軍; generalsdk: Wu Shouquan; ours (strength)	medium	新編第十六師	Siushui		Xiushui
 chn_c72	chn_ag30	China	corps		72nd Corps	Han Quanpu	29.030	114.550			nafziger; zhwiki: 國民革命軍第七十八軍	high	第七十二軍	Siushui		Xiushui
 chn_dn14	chn_c72	China	division	Chinese division of Szechwan, 1938	New 14th Division	Chen Liangji	29.030	114.550	48	1939-09-01	nafziger; zhwiki: 國民革命軍第七十八軍; enwiki: Battle of Changsha (1939) order of battle; ours (strength)	medium	新編第十四師	Siushui		Xiushui
 chn_dn15	chn_c72	China	division	Chinese division of Szechwan, 1938	New 15th Division	Fu Yi	29.030	114.550	48	1939-09-01	nafziger; zhwiki: 國民革命軍第七十八軍; generalsdk: Fu Yi; ours (strength)	medium	新編第十五師	Siushui		Xiushui
 chn_c8	chn_wa9	China	corps		8th Corps	Li Yutang	29.200	114.850			nafziger; zhwiki: 國民革命軍第八軍	high	第八軍	Wuning, west	Under Fan Songfu's command of the border of Hunan, Hupeh and Kiangsi	Wuning
-chn_d3	chn_c8	China	division	Chinese central division, 1938	3rd Division	Zhao Xitian	29.200	114.850	60	1939-09-01	nafziger; zhwiki: 國民革命軍第八軍; enwiki: Battle of Changsha (1939) order of battle; ours (strength)	medium	第三師	Wuning, west		Wuning
+chn_d3	chn_c8	China	division	Chinese central division, 1938	3rd Division	Zhao Xitian	29.200	114.850	60	1939-09-01	nafziger; zhwiki: 國民革命軍第八軍; generalsdk: Zhao Xitian; ours (strength)	medium	第三師	Wuning, west		Wuning
 chn_d197	chn_c8	China	division	Chinese provincial division, 1938	197th Division	Ding Bingquan	29.200	114.850	48	1939-09-01	nafziger; zhwiki: 國民革命軍第八軍; generalsdk: Ding Bingquan; ours (strength)	medium	第一百九十七師	Wuning, west		Wuning
 chn_ag27	chn_wa9	China	army		27th Army Group	Yang Sen	29.250	113.820			nafziger; zhwiki: 1939年國民革命軍戰鬥序列; memory (note)	high	第二十七集團軍	Tungcheng	His men murdered the staff of the New Fourth Army's office at Pingkiang on 12 June 1939	Tongcheng
 chn_c20	chn_ag27	China	corps		20th Corps	Yang Hanyu	29.250	113.820			nafziger; zhwiki: 冬季攻势	high	第二十軍	Tungcheng		Tongcheng
@@ -632,19 +632,19 @@ chn_d133	chn_c20	China	division	Chinese division of Szechwan, 1938	133rd Divisio
 chn_d134	chn_c20	China	division	Chinese division of Szechwan, 1938	134th Division	Yang Gancai	29.250	113.820	52	1939-09-01	nafziger; zhwiki: 冬季攻势; generalsdk: Yang Gancai; ours (strength)	medium	第一百三十四師	Tungcheng		Tongcheng
 chn_ag15	chn_wa9	China	army		15th Army Group	Guan Linzheng	28.700	113.580			nafziger; zhwiki: 國民革命軍第五十二軍	high	第十五集團軍	Pingkiang	The line of the Sintsiang river, on which the Japanese fell on 18 September	Pingjiang
 chn_c52	chn_ag15	China	corps		52nd Corps	Zhang Yaoming	29.020	113.200			nafziger; zhwiki: 國民革命軍第五十二軍	high	第五十二軍	Sintsiang river		Yueyang, Xinqiang river
-chn_d2	chn_c52	China	division	Chinese central division, 1938	2nd Division	Zhao Gongwu	29.020	113.200	64	1939-09-01	nafziger; zhwiki: 國民革命軍第五十二軍; ours (strength)	medium	第二師	Sintsiang river		Yueyang, Xinqiang river
+chn_d2	chn_c52	China	division	Chinese central division, 1938	2nd Division	Zhao Gongwu	29.020	113.200	64	1939-09-01	nafziger; zhwiki: 國民革命軍第五十二軍; generalsdk: Zhao Gongwu; ours (strength)	medium	第二師	Sintsiang river		Yueyang, Xinqiang river
 chn_d25	chn_c52	China	division	Chinese central division, 1938	25th Division	Zhang Hanchu	29.020	113.200	64	1939-09-01	nafziger; zhwiki: 國民革命軍第五十二軍; generalsdk: Zhang Hanchu; ours (strength)	medium	第二十五師	Sintsiang river		Yueyang, Xinqiang river
 chn_d195	chn_c52	China	division	Chinese central division, 1938	195th Division	Qin Yizhi	29.020	113.200	60	1939-09-01	nafziger; zhwiki: 國民革命軍第五十二軍; generalsdk: Qin Yizhi; ours (strength)	medium	第一百九十五師	Sintsiang river		Yueyang, Xinqiang river
 chn_c37	chn_ag15	China	corps		37th Corps	Chen Pei	28.680	112.880			nafziger; zhwiki: 國民革命軍第三十七軍	high	第三十七軍	Siangyin		Xiangyin
-chn_d60	chn_c37	China	division	Chinese central division, 1938	60th Division	Liang Zhongjiang	28.680	112.880	56	1939-09-01	nafziger; zhwiki: 國民革命軍第三十七軍; ours (strength)	medium	第六十師	Siangyin		Xiangyin
-chn_d95	chn_c37	China	division	Chinese central division, 1938	95th Division	Luo Qi	28.680	112.880	56	1939-09-01	nafziger; zhwiki: 國民革命軍第三十七軍; ours (strength)	medium	第九十五師	Siangyin		Xiangyin
+chn_d60	chn_c37	China	division	Chinese central division, 1938	60th Division	Liang Zhongjiang	28.680	112.880	56	1939-09-01	nafziger; zhwiki: 國民革命軍第三十七軍; generalsdk: Liang Zhongjiang; ours (strength)	medium	第六十師	Siangyin		Xiangyin
+chn_d95	chn_c37	China	division	Chinese central division, 1938	95th Division	Luo Qi	28.680	112.880	56	1939-09-01	nafziger; zhwiki: 國民革命軍第三十七軍; generalsdk: Luo Qi; ours (strength)	medium	第九十五師	Siangyin		Xiangyin
 chn_c79	chn_ag15	China	corps		79th Corps	Xia Chuzhong	28.700	113.580			nafziger; zhwiki: 國民革命軍第七十九軍	high	第七十九軍	Pingkiang		Pingjiang
 chn_d98	chn_c79	China	division	Chinese central division, 1938	98th Division	Wang Jiaben	28.700	113.580	60	1939-09-01	nafziger; zhwiki: 國民革命軍第七十九軍; generalsdk: Wang Jiaben; ours (strength)	medium	第九十八師	Pingkiang		Pingjiang
 chn_d82	chn_c79	China	division	Chinese provincial division, 1938	82nd Division	Luo Qijiang	28.700	113.580	52	1939-09-01	nafziger; zhwiki: 國民革命軍第七十九軍; generalsdk: Luo Qijiang; ours (strength)	medium	第八十二師	Pingkiang		Pingjiang
 chn_d140	chn_c79	China	division	Chinese provincial division, 1938	140th Division	Li Tang	28.700	113.580	52	1939-09-01	nafziger; zhwiki: 國民革命軍第七十九軍; generalsdk: Li Tang; ours (strength)	medium	第一百四十師	Pingkiang		Pingjiang
 chn_ag20	chn_wa9	China	army		20th Army Group	Shang Zhen	29.032	111.698			nafziger; zhwiki: 1939年國民革命軍戰鬥序列	high	第二十集團軍	Changteh	West of the Tungting lake	Changde
 chn_c53	chn_ag20	China	corps		53rd Corps	Zhou Fucheng	29.530	112.540			nafziger; zhwiki: 國民革命軍第五十三軍	high	第五十三軍	Hwajung		Huarong
-chn_d116	chn_c53	China	division	Chinese division of the old North-eastern Army, 1938	116th Division	Zhao Shaozong	29.530	112.540	56	1939-09-01	nafziger; zhwiki: 國民革命軍第五十三軍; ours (strength)	medium	第一百一十六師	Hwajung		Huarong
+chn_d116	chn_c53	China	division	Chinese division of the old North-eastern Army, 1938	116th Division	Zhao Shaozong	29.530	112.540	56	1939-09-01	nafziger; zhwiki: 國民革命軍第五十三軍; generalsdk: Zhao Shaozong; ours (strength)	medium	第一百一十六師	Hwajung		Huarong
 chn_d130	chn_c53	China	division	Chinese division of the old North-eastern Army, 1938	130th Division	Zhu Hongxun	29.530	112.540	56	1939-09-01	nafziger; zhwiki: 國民革命軍第五十三軍; generalsdk: Zhu Hongxun; ours (strength)	medium	第一百三十師	Hwajung		Huarong
 chn_c54	chn_ag20	China	corps		54th Corps	Chen Lie	29.350	112.200			nafziger; zhwiki: 國民革命軍第五十四軍	high	第五十四軍	Tungting lake, west		Anxiang
 chn_d14	chn_c54	China	division	Chinese central division, 1938	14th Division	Que Hanqian	29.350	112.200	64	1939-09-01	nafziger; zhwiki: 國民革命軍第五十四軍; generalsdk: Que Hanqian; ours (strength)	medium	第十四師	Tungting lake, west		Anxiang
@@ -652,19 +652,19 @@ chn_d50	chn_c54	China	division	Chinese central division, 1938	50th Division	Zhan
 chn_dn23	chn_c54	China	division	Chinese central division, 1938	New 23rd Division	Sheng Fengyao	29.350	112.200	52	1939-09-01	nafziger; zhwiki: 國民革命軍第五十四軍; generalsdk: Sheng Fengyao; ours (strength)	medium	新編第二十三師	Tungting lake, west	nafziger has "23rd"; zhwiki's page of the 18th Corps gives the New 23rd to this corps in June 1939	Anxiang
 chn_c87	chn_ag20	China	corps		87th Corps	Zhou Xiangchu	29.410	112.170			nafziger; zhwiki: 國民革命軍第八十七軍	high	第八十七軍	Ansiang		Anxiang
 chn_d43	chn_c87	China	division	Chinese central division, 1938	43rd Division	Jin Deyang	29.410	112.170	52	1939-09-01	nafziger; zhwiki: 國民革命軍第八十七軍; generalsdk: Jin Deyang; ours (strength)	medium	第四十三師	Ansiang		Anxiang
-chn_d198	chn_c87	China	division	Chinese provincial division, 1938	198th Division	Wang Yuying	29.410	112.170	44	1939-09-01	nafziger; zhwiki: 國民革命軍第八十七軍; ours (strength)	medium	第一百九十八師	Ansiang	Local guards of western Hunan	Anxiang
+chn_d198	chn_c87	China	division	Chinese provincial division, 1938	198th Division	Wang Yuying	29.410	112.170	44	1939-09-01	nafziger; zhwiki: 國民革命軍第八十七軍; generalsdk: Wang Yuying; ours (strength)	medium	第一百九十八師	Ansiang	Local guards of western Hunan	Anxiang
 chn_c73	chn_wa9	China	corps		73rd Corps	Peng Weiren	28.150	113.630			nafziger; zhwiki: 國民革命軍第七十三軍	high	第七十三軍	Liuyang		Liuyang
-chn_d15	chn_c73	China	division	Chinese provincial division, 1938	15th Division	Wang Zhibin	28.150	113.630	52	1939-09-01	nafziger; zhwiki: 國民革命軍第七十三軍; generalsdk: Wang Zhibin; ours (strength)	medium	第十五師	Liuyang		Liuyang
+chn_d15	chn_c73	China	division	Chinese provincial division, 1938	15th Division	Wang Zhibin	28.150	113.630	52	1939-09-01	nafziger; zhwiki: 國民革命軍第七十三軍; generalsdk: Wang Chibin; ours (strength)	medium	第十五師	Liuyang		Liuyang
 chn_d77	chn_c73	China	division	Chinese provincial division, 1938	77th Division	Liu Jiming	28.150	113.630	52	1939-09-01	nafziger; zhwiki: 國民革命軍第七十三軍; generalsdk: Liu Jiming; ours (strength)	medium	第七十七師	Liuyang		Liuyang
 chn_c4	chn_wa9	China	corps		4th Corps	Ou Zhen	27.830	113.140			nafziger; zhwiki: 國民革命軍第四軍	high	第四軍	Chuchow		Zhuzhou
-chn_d59	chn_c4	China	division	Chinese division of Kwangtung, 1938	59th Division	Zhang Deneng	27.830	113.140	60	1939-09-01	nafziger; zhwiki: 國民革命軍第四軍; memory (commander); ours (strength)	medium	第五十九師	Chuchow		Zhuzhou
-chn_d90	chn_c4	China	division	Chinese division of Kwangtung, 1938	90th Division	Chen Kan	27.830	113.140	60	1939-09-01	nafziger; zhwiki: 國民革命軍第四軍; memory (commander); ours (strength)	medium	第九十師	Chuchow		Zhuzhou
+chn_d59	chn_c4	China	division	Chinese division of Kwangtung, 1938	59th Division	Zhang Deneng	27.830	113.140	60	1939-09-01	nafziger; zhwiki: 國民革命軍第四軍; generalsdk: Zhang Denang; ours (strength)	medium	第五十九師	Chuchow		Zhuzhou
+chn_d90	chn_c4	China	division	Chinese division of Kwangtung, 1938	90th Division	Chen Rongji	27.830	113.140	60	1939-09-01	nafziger; zhwiki: 國民革命軍第四軍; generalsdk: Chen Rongji; ours (strength)	medium	第九十師	Chuchow		Zhuzhou
 chn_d102	chn_c4	China	division	Chinese provincial division, 1938	102nd Division	Bai Huizhang	27.830	113.140	56	1939-09-01	nafziger; zhwiki: 國民革命軍第四軍; generalsdk: Bai Huizhang; ours (strength)	medium	第一百〇二師	Chuchow	Men of Kweichow	Zhuzhou
 chn_cn6	chn_wa9	China	corps		New 6th Corps	Chen Quzhen	28.450	110.390			nafziger; zhwiki: 國民革命軍新編第六軍	medium	新編第六軍	Yuanling	Miao and men of western Hunan. By zhwiki Xue Yue led it himself	Yuanling
 chn_dp5	chn_cn6	China	division	Chinese provincial division, 1938	5th Provisional Division	Dai Jitao	28.450	110.390	40	1939-09-01	nafziger; zhwiki: 國民革命軍新編第六軍; generalsdk: Dai Jitao; ours (strength)	low	暫編第五師	Yuanling		Yuanling
 chn_dp6	chn_cn6	China	division	Chinese provincial division, 1938	6th Provisional Division	Long Yunfei	28.450	110.390	40	1939-09-01	nafziger; zhwiki: 國民革命軍新編第六軍; generalsdk: Long Yunfei; ours (strength); memory (note)	low	暫編第六師	Yuanling	Long was called the king of the Green Scarves among the Miao	Yuanling
 chn_c71	chn_wa9	China	corps		71st Corps	Song Xilian	27.667	113.500			zhwiki: 國民革命軍第七十一軍; ours (place)	low	第七十一軍	Liling	With the 9th War Area from July to October 1939, then with the 10th	Liling
-chn_36	chn_c71	China	division	Chinese central division, 1938	36th Division	Chen Ruihe	27.667	113.500	60	1939-09-01	zhwiki: 國民革命軍第七十一軍; ours (strength)	low	第三十六師	Liling		Liling
+chn_36	chn_c71	China	division	Chinese central division, 1938	36th Division	Chen Ruihe	27.667	113.500	60	1939-09-01	zhwiki: 國民革命軍第七十一軍; generalsdk: Chen Ruihe; ours (strength)	low	第三十六師	Liling		Liling
 chn_87	chn_c71	China	division	Chinese central division, 1938	87th Division	Xiang Fengwu	27.667	113.500	60	1939-09-01	zhwiki: 國民革命軍第七十一軍; generalsdk: Xiang Fengwu; ours (strength)	low	第八十七師	Liling		Liling
 chn_88	chn_c71	China	division	Chinese central division, 1938	88th Division	Yang Bin	27.667	113.500	60	1939-09-01	zhwiki: 國民革命軍第七十一軍; generalsdk: Yang Bin; ours (strength)	low	第八十八師	Liling		Liling
 chn_c99	chn_wa9	China	corps		99th Corps	Fu Zhongfang	26.890	112.600			nafziger; zhwiki: 國民革命軍第九十九軍	medium	第九十九軍	Hengyang	Went to Kwangsi in November	
@@ -676,7 +676,7 @@ chn_wa10	chn_hq	China	front		10th War Area	Jiang Dingwen	34.270	108.940			memory
 chn_ag34	chn_wa10	China	army		34th Army Group	Hu Zongnan	34.260	108.930			zhwiki: 國民革命軍第一軍; 國民革命軍第九十軍	high	第三十四集團軍	Sian	Hu Zongnan's men, among the best armed, kept back to watch Yenan	Xi'an
 chn_c1	chn_ag34	China	corps		1st Corps	Tao Zhiyue	34.230	108.950			zhwiki: 國民革命軍第一軍	high	第一軍	Sian	Hu Zongnan's 34th Army Group, with the 90th Corps: the best armed troops, kept to watch Yenan	Xi'an
 chn_d1	chn_c1	China	division	Chinese central division, 1938	1st Division	Li Zhengxian	34.230	108.950	64	1939-09-01	zhwiki: 國民革命軍第一軍; generalsdk: Li Zhengxian; ours (strength)	medium	第一師	Sian		Xi'an
-chn_d78	chn_c1	China	division	Chinese central division, 1938	78th Division	Liu Anqi	34.230	108.950	64	1939-09-01	zhwiki: 國民革命軍第一軍; ours (strength)	medium	第七十八師	Sian		Xi'an
+chn_d78	chn_c1	China	division	Chinese central division, 1938	78th Division	Liu Anqi	34.230	108.950	64	1939-09-01	zhwiki: 國民革命軍第一軍; generalsdk: Liu Anqi; ours (strength)	medium	第七十八師	Sian		Xi'an
 chn_d167	chn_c1	China	division	Chinese central division, 1938	167th Division	Zhao Xiguang	34.230	108.950	60	1939-09-01	zhwiki: 國民革命軍第一軍; generalsdk: Zhao Xiguang; ours (strength)	medium	第一百六十七師	Sian		Xi'an
 chn_c90	chn_ag34	China	corps		90th Corps	Li Wen	35.760	109.440			zhwiki: 國民革命軍第九十軍	high	第九十軍	Yichwan, Lochwan	Around the border region	Luochuan
 chn_d61	chn_c90	China	division	Chinese central division, 1938	61st Division	Zhong Song	35.760	109.440	60	1939-09-01	zhwiki: 國民革命軍第九十軍; generalsdk: Zhong Song; ours (strength)	medium	第六十一師	Yichwan, Lochwan		Luochuan
@@ -707,7 +707,7 @@ chn_cd9	chn_c69	China	division	Chinese cavalry division, 1938	9th Cavalry Divisi
 chn_c5	chn_hq	China	corps		5th Corps	Du Yuming	25.930	111.070			zhwiki: 國民革命軍第五軍; nafziger	high	第五軍	Chuanchow, Kwangsi	China's only corps with tanks, at the disposal of Chungking. Took the Kunlun Pass in December 1939 and lost half its men	Quanzhou, Guangxi
 chn_d200	chn_c5	China	division	Chinese mechanised division, 1939	200th Division	Dai Anlan	25.930	111.070	90	1939-09-01	zhwiki: 國民革命軍第五軍; nafziger; generalsdk: Dai Anlan; ours (strength)	medium	第二百師	Chuanchow, Kwangsi		Quanzhou, Guangxi
 chn_dh1	chn_c5	China	division	Chinese central division, 1938	1st Honour Division	Zheng Dongguo	26.220	111.620	64	1939-09-01	zhwiki: 國民革命軍第五軍; nafziger; generalsdk: Zheng Dongguo; ours (strength); memory (note)	medium	榮譽第一師	Lingling	Of wounded men who had come back	
-chn_dn22	chn_c5	China	division	Chinese central division, 1938	New 22nd Division	Qiu Qingquan	26.400	111.310	64	1939-09-01	zhwiki: 國民革命軍第五軍; nafziger; ours (strength)	medium	新編第二十二師	Tungan		Dong'an, Hunan
+chn_dn22	chn_c5	China	division	Chinese central division, 1938	New 22nd Division	Qiu Qingquan	26.400	111.310	64	1939-09-01	zhwiki: 國民革命軍第五軍; nafziger; generalsdk: Qiu Qingquan; ours (strength)	medium	新編第二十二師	Tungan		Dong'an, Hunan
 chn_rtk5	chn_c5	China	brigade	Chinese armoured regiment, 1939	Armoured Regiment of the 5th Corps	Hu Xianqun	25.930	111.070	100	1939-09-01	zhwiki: 國民革命軍第五軍; nafziger; ours (strength)	medium	第五軍裝甲兵團	Chuanchow, Kwangsi	Four battalions of tanks: T-26 of the Soviet Union, Italian tankettes; armoured cars	Quanzhou, Guangxi
 chn_c2	chn_hq	China	corps		2nd Corps	Li Yannian	29.030	106.650			zhwiki: 國民革命軍第二軍; ours (place)	low	第二軍	Kikiang	Against bandits in Szechwan and being given new arms; marched to Kwangsi in the autumn	Qijiang
 chn_d9	chn_c2	China	division	Chinese central division, 1938	9th Division	Zheng Zuomin	29.030	106.650	60	1939-09-01	zhwiki: 國民革命軍第二軍; generalsdk: Zheng Zuomin; ours (strength); memory (note)	low	第九師	Kikiang	Zheng was killed by a bomb after the fight for the Kunlun Pass	Qijiang
@@ -718,11 +718,11 @@ chn_d93	chn_c6	China	division	Chinese central division, 1938	93rd Division	Lü G
 chn_dr2	chn_c6	China	division	Chinese central division, 1938	2nd Reserve Division	Chen Mingren	24.324	109.407	56	1939-09-01	zhwiki: 國民革命軍第六軍; ours (strength)	low	預備第二師	Liuchow		Liuzhou
 chn_c36	chn_hq	China	corps		36th Corps	Yao Chun	29.560	106.558			zhwiki: 國民革命軍第三十六軍; nafziger	high	第三十六軍	Chungking	Garrison of the capital; dissolved after its defeat in Kwangsi	Chongqing
 chn_d5	chn_c36	China	division	Chinese central division, 1938	5th Division	Liu Caiting	29.560	106.558	56	1939-09-01	zhwiki: 國民革命軍第三十六軍; nafziger; generalsdk: Liu Caiting; ours (strength)	medium	第五師	Chungking		Chongqing
-chn_d96	chn_c36	China	division	Chinese central division, 1938	96th Division	Yu Shao	29.560	106.558	56	1939-09-01	zhwiki: 國民革命軍第三十六軍; nafziger; memory (commander); ours (strength)	medium	第九十六師	Chungking		Chongqing
+chn_d96	chn_c36	China	division	Chinese central division, 1938	96th Division	Yu Shao	29.560	106.558	56	1939-09-01	zhwiki: 國民革命軍第三十六軍; nafziger; generalsdk: Yu Shao; ours (strength)	medium	第九十六師	Chungking		Chongqing
 chn_c11	chn_hq	China	corps		18th Corps	Peng Shan	30.810	108.380			zhwiki: 國民革命軍第十八軍	high	第十八軍	Wanhsien	Chen Cheng's own, moved up the Yangtze in July 1939 to guard Chungking; before Ichang in June 1940	Wanxian
 chn_d11	chn_c11	China	division	Chinese central division, 1938	11th Division	Ye Peigao	30.810	108.380	64	1939-09-01	zhwiki: 國民革命軍第十八軍; generalsdk: Ye Peigao; ours (strength)	medium	第十一師	Wanhsien		Wanxian
 chn_d18	chn_c11	China	division	Chinese central division, 1938	18th Division	Luo Guangwen	30.810	108.380	60	1939-09-01	zhwiki: 國民革命軍第十八軍; generalsdk: Luo Guangwen; ours (strength)	medium	第十八師	Wanhsien		Wanxian
-chn_d199	chn_c11	China	division	Chinese provincial division, 1938	199th Division	Luo Shujia	30.810	108.380	52	1939-09-01	zhwiki: 國民革命軍第十八軍; ours (strength)	medium	第一百九十九師	Wanhsien		Wanxian
+chn_d199	chn_c11	China	division	Chinese provincial division, 1938	199th Division	Luo Shujia	30.810	108.380	52	1939-09-01	zhwiki: 國民革命軍第十八軍; generalsdk: Luo Shujia; ours (strength)	medium	第一百九十九師	Wanhsien		Wanxian
 chn_dn28	chn_hq	China	division	Chinese central division, 1938	New 28th Division	Liu Bolong	29.560	106.558	48	1939-09-01	zhwiki: 國民革命軍第六十六軍; generalsdk: Liu Bolong; ours (strength)	medium	新編第二十八師	Chungking	Of the armed detachments of the secret service, set up on 16 June 1939	Chongqing
 chn_dn29	chn_hq	China	division	Chinese central division, 1938	New 29th Division	Ma Weiji	29.560	106.558	48	1939-09-01	zhwiki: 國民革命軍第六十六軍; ours (strength)	medium	新編第二十九師	Chungking		Chongqing
 chn_sz	chn_hq	China	army		Pacification Office of Szechwan and Sikang	Deng Xihou	30.660	104.070			zhwiki: 川康绥靖公署; 國民革命軍第九十五軍	medium	川康綏靖公署	Chengtu	The provinces' own troops, who never went to the front	Chengdu

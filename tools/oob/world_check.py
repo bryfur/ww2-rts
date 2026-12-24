@@ -242,8 +242,65 @@ def check_forces():
     if set(ours) - used:
         print("types nobody has:", *sorted(set(ours) - used), sep="\n  ")
     check_books(kept)
+    check_companies(types)
     for y in ("1939", "1941"):
         sides(y)
+
+
+def check_companies(types):
+    """What the divisions of Asia are made of: every company known, its weapons known, and the sums near what division_types.tsv says."""
+    companies = {r["company_type"]: r for f in (OOB + "company_types.tsv", "company_types.tsv") for r in table(f)}
+    arms = {r["name"] for f in (OOB + "weapons.tsv", "weapons.tsv") for r in table(f)}
+    cars = {r["name"] for f in (OOB + "vehicles.tsv", "vehicles.tsv") for r in table(f)}
+    things = {r["id"]: r for r in table("equipment.tsv")}
+    lists = lambda t: [(x.rsplit(":", 1)[0], int(x.rsplit(":", 1)[1])) for x in t.split(",") if x]
+    ours, had = table("company_types.tsv"), set()
+    for r in things.values():
+        if r["battle_name"] and r["battle_name"] not in arms | cars or r["made"] and not r["made"].isdigit():
+            wrong("equipment:", r["id"], r["battle_name"], r["made"])
+    for r in ours:
+        w, own, wheels = "company_types: " + r["company_type"], lists(r["weapons"]), lists(r["vehicles"])
+        for n, _ in own:
+            if n not in arms:
+                wrong(w, "no such weapon:", n)
+        for n, _ in wheels:
+            if n not in cars:
+                wrong(w, "no such vehicle:", n)
+        if len(own) > 4 or len(wheels) > 3 or bool(own) == bool(wheels) or (r["branch"] in ("Tank", "Tankette", "ArmouredCar")) != bool(wheels):
+            wrong(w, "at most four weapons or three vehicles, one or the other, and by its branch")
+        if r["branch"] == "Artillery" and own[0][0] == "rifles" or r["branch"] == "AntiTank" and own[0][0] != "rifles":
+            wrong(w, "the guns are not where the battle looks for them")
+        if not int(r["men"]) <= int(r["establishment"]) or not r["source"]:
+            wrong(w, "more men in the field than on paper, or no source")
+        for x in r["equipment"].split():
+            had.add(x.split(":")[0])
+            if x.split(":")[0] not in things:
+                wrong(w, "no such equipment:", x)
+    if set(things) - had:
+        print("equipment no company has:", *sorted(set(things) - had))
+    made, used = {}, set()
+    for r in table("company_layout.tsv"):
+        if r["type"] not in types or r["company_type"] not in companies or not r["count"].isdigit():
+            wrong("company_layout:", r["type"], r["company_type"], r["count"])
+            continue
+        q, n, m = companies[r["company_type"]], int(r["count"]), made.setdefault(r["type"], dict(men=0, guns=0, at_guns=0, tanks=0))
+        used.add(r["company_type"])
+        m["men"] += n * int(q["men"])
+        m["tanks"] += n * sum(c for _, c in lists(q["vehicles"]))
+        for g, c in lists(q["weapons"]):
+            if re.search("Pak|anti-tank guns|Bofors|Type 94 guns", g):
+                m["at_guns"] += n * c
+            elif g[0].isdigit() and not re.search("mortar|discharger|anti-", g):
+                m["guns"] += n * c
+    for t, m in made.items():
+        if not (0.15 if types[t]["armoured"] == "1" else 0.3) * int(types[t]["men"]) <= m["men"] <= int(types[t]["men"]):
+            wrong("company_layout:", t, f"its companies have {m['men']} men, the division {types[t]['men']}")
+        for k in ("guns", "at_guns", "tanks"):
+            if abs(m[k] - int(types[t][k])) > max(6, int(types[t][k]) // 4):
+                wrong("company_layout:", t, f"its companies bring {m[k]} {k}, division_types.tsv says {types[t][k]}")
+    print(len(ours), "companies of Asia,", len(made), "divisions taken apart,", len(things), "weapons and vehicles by name")
+    if {r["company_type"] for r in ours} - used:
+        print("companies nobody has:", *sorted({r["company_type"] for r in ours} - used), sep="\n  ")
 
 
 def nobody_twice(y, rows):
@@ -488,11 +545,12 @@ def on_land(args):
     cut = [(c, Polygon(ring(c["points"])).buffer(0) if c["form"] == "area" else LineString(ring(c["points"])).buffer(float(c["width_km"]) / 111)) for c in table("cuts.tsv")]
     outline = [(s.record["adm1_code"], s.shape.bbox, s.shape) for s in shapefile.Reader(os.path.join(args.ne, "ne_10m_admin_1_states_provinces.shp"), encoding="utf-8").iterShapeRecords()]
     shapes = {}
-    for y in DAYS:
+    for y in ARMIES:
+        e = ERA[y]
         def chain(i):
             out = [i]
-            while lands[i]["under_" + y]:
-                i = lands[i]["under_" + y]
+            while lands[i]["under_" + e]:
+                i = lands[i]["under_" + e]
                 out.append(i)
             return out
         for r in forces(y):
@@ -508,11 +566,13 @@ def on_land(args):
                 wrong(f"units {y}: {r['id']} stands in the sea at", r["lon"], r["lat"])
                 continue
             o = owner[best[1]]
-            who, held = o["owner_" + y], o["holder_" + y]
+            who, held = o["owner_" + e], o["holder_" + e]
             for c, area in cut:
-                if any(u == best[1] or u[-1] == "*" and best[1].startswith(u[:-1]) for u in c["adm1"].split(";")) and area.contains(Point(x, z)) and (c["owner_" + y] or c["holder_" + y]):
-                    who, held = c["owner_" + y] or who, c["holder_" + y] or ("" if c["owner_" + y] else held)
+                if any(u == best[1] or u[-1] == "*" and best[1].startswith(u[:-1]) for u in c["adm1"].split(";")) and area.contains(Point(x, z)) and (c["owner_" + e] or c["holder_" + e]):
+                    who, held = c["owner_" + e] or who, c["holder_" + e] or ("" if c["owner_" + e] else held)
             me = name[r["nation"]]
+            if "CN" == (lands[who]["group"] or who) == (lands[me]["group"] or me) and not held:
+                continue                                       # China's powers let each other in, or marched in
             if me not in chain(who) + chain(held or who) and who not in chain(me) and not (chain(who)[-1] == chain(me)[-1]):
                 print(f"note: units {y}: {r['id']} ({r['nation']}) stands on land of {lands[who]['name']}", f"held by {held}" if held else "")
     supply_on_land(outline, shapes)

@@ -1,6 +1,13 @@
 # What books say of an army as a whole on one of our days, and between which shares of it the rows of units_* must come out; tools/oob/world_check.py does the sums. Rows of units_* are divisions and brigades: staffs, schools, depots, hospitals, navies and airmen are in the books' men and not in ours.
 # nations: names of countries.tsv, separated by ;   under: only what stands under one of these ids   what: men, or divisions (infantry; no cavalry, no guerrillas)   least, most: per cent of `number`
 year	nations	under	what	number	least	most	source	confidence	note
+1937	China;Hopei-Chahar;Shantung;Shansi and Suiyuan;Kwangsi;Szechwan;Sikang;Yunnan;Ningsia;Tsinghai		divisions	182	88	104	zhwiki: 1937年國民革命軍戰鬥序列 (after Ho Ying-chin)	high	With the troops being reorganised and those that were not. Beside them 46 brigades
+1937	China;Hopei-Chahar;Shantung;Shansi and Suiyuan;Kwangsi;Szechwan;Sikang;Yunnan;Ningsia;Tsinghai		men	1700000	65	90	zhwiki: 1937年國民革命軍戰鬥序列 (more than 1.7 million on the rolls in the middle of the year)	high	Ours without staffs, schools, the artillery and the engineers of the ministry
+1937	Japan		divisions	17	100	100	jawiki: 大日本帝国陸軍師団一覧	high	The standing divisions of peace
+1937	Japan	jpn_cga	men	5600	95	105	jawiki: 盧溝橋事件	high	The China Garrison Army
+1937	Hopei-Chahar		men	78350	95	105	jawiki: 盧溝橋事件 (the 29th Army unit by unit)	high	Four divisions, three brigades, horse and guards
+1937	Manchukuo		men	72165	90	110	zhwiki: 滿洲國軍 (six army districts)	medium	Without the Mongols of Hsingan
+1937	Communist China	ccp_8	men	45000	95	105	zhwiki: 八路军	medium	What Nanking agreed to pay for; the party's own count was higher
 1939	China;Kwangsi;Shansi and Suiyuan;Yunnan;Ningsia;Tsinghai		divisions	264	84	102	su2024 (table 1, after the General Staff's returns of 1946)	high	Missing here are mostly divisions being raised, Shansi's weakest, the provinces' at home
 1939	China;Kwangsi;Shansi and Suiyuan;Yunnan;Ningsia;Tsinghai		men	2685000	40	62	su2024 (table 1; before the winter offensive the ministry had 3,114,704 on its rolls)	high	Su holds that about half of those on the rolls stood in the ranks (note 60); an average division had five to six thousand men (enwiki: National Revolutionary Army)
 1939	China;Kwangsi	chn_wa3	divisions	27	80	105	su2024 (table 5, November 1939)	high	22 in February (zhwiki: 1939年國民革命軍戰鬥序列)

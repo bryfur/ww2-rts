@@ -52,9 +52,9 @@ French colonial brigade, Africa	France	Brigade de tirailleurs sénégalais	5000	
 French garrison of Djibouti	France	Troupes de la Côte française des Somalis	7000	400	150	15	36	8	7	25	0	0	enwiki (the span of 5,000 to 15,000); ours	FT and H 35 tanks 15; field and coast guns 36
 Force Publique group	Belgium	Groupement de la Force Publique	5000	0	40	0	6	0	6	25	0	0	ours (15,000 men in three groups)	70 mm guns 6; machine guns 60; carriers
 Portuguese colonial garrison	Portugal	Tropas coloniais	3500	100	20	0	8	0	6	22	0	0	ours	old 7 cm guns 8; machine guns 40
-Japanese square division, 1937	Japan	師団（四単位）	25400	5800	250	7	48	8	14	28	0	0	memory (25,375 men, 5,849 horses in 1937); nafziger (regiments, guns); ours. In peace 11,000 to 12,000	Type 38 rifles 9,500; light machine guns 540; heavy ones 100; 70 mm infantry guns 24; 75 mm regimental guns 16; 75 mm guns 36 to 48; tankettes in some
-Japanese triangular division, 1939	Japan	師団（三単位）	14600	3500	250	8	44	8	10	28	0	0	nafziger (regiments, guns); ours (men)	light machine guns 340; heavy ones 78; 70 mm infantry guns 18; 75 mm regimental guns 12; 75 mm mountain guns 36
-Japanese independent mixed brigade	Japan	独立混成旅団	5000	700	40	0	12	2	5	25	0	0	nafziger (five battalions, guns, engineers); ours. Made to guard railways	light machine guns 120; heavy ones 40; 75 mm guns 12
+Japanese square division, 1937	Japan	師団（四単位）	25200	8150	250	0	76	16	12	28	0	0	su2024 (table 1: men, horses, arms of a standing division; 92 guns are 36 field, 16 regimental, 24 battalion and 16 anti-tank); ours (lorries). In peace 11,000 to 12,000	Type 38 rifles and carbines 7,686; light machine guns 440; heavy ones 100; grenade dischargers 288; 70 mm battalion guns 24; 75 mm regimental guns 16; 75 mm field guns 36; 37 mm guns 16; tankettes in some
+Japanese triangular division, 1939	Japan	師団（三単位）	14600	3500	250	8	66	8	9	28	0	0	nafziger (regiments, guns); ours (men). guns: with those of the battalions and regiments	light machine guns 340; heavy ones 78; 70 mm infantry guns 18; 75 mm regimental guns 12; 75 mm mountain guns 36
+Japanese independent mixed brigade	Japan	独立混成旅団	5000	700	40	0	28	0	5	25	0	0	niehorster41 (4,900 men, five battalions of 800, two batteries, engineers). Made to guard railways	light machine guns 120; heavy ones 20; 70 mm battalion guns 10; 75 mm regimental guns 10; 75 mm guns 8
 Japanese garrison unit	Japan	独立守備隊	4000	300	60	0	4	0	6	20	0	0	nafziger (six battalions); ours	light machine guns 90; heavy ones 30
 Japanese frontier garrison	Japan	国境守備隊	3500	100	20	0	40	8	3	8	0	0	ours	guns 75 to 150 mm 40 in works of concrete; machine guns 120
 Japanese cavalry brigade	Japan	騎兵旅団	3000	3000	60	8	8	4	4	50	0	0	nafziger (regiments); ours	light machine guns 60; 75 mm horse guns 8; tankettes 8
@@ -85,7 +85,7 @@ Chinese corps of Yunnan, 1939	Yunnan	滇軍	15000	1200	10	0	8	0	12	26	0	0	ours	F
 Chinese corps of Yunnan, 1936	Yunnan	滇軍	15000	1500	10	0	16	0	12	24	0	0	ours	Lebel and Belgian rifles 9,000; machine guns 350; Schneider mountain guns 16
 Shansi corps, 1939	Shansi and Suiyuan	晉綏軍	10000	1000	10	0	12	0	10	22	0	0	ours	rifles 5,000; light machine guns 200; heavy ones 50; mortars 40; guns 12
 Shansi corps, 1936	Shansi and Suiyuan	晉綏軍	18000	2000	30	0	48	0	18	22	0	0	ours. More guns than any other army of China	rifles and Taiyuan's sub-machine guns 10,000; heavy machine guns 100; mortars 60; guns of 75 and 88 mm 48
-Chinese reorganised division, 1936	China	調整師	10900	2400	60	0	16	4	12	28	0	0	enwiki (German-trained divisions); memory (10,923 men on paper); ours	Mauser rifles 4,800; ZB-26 light machine guns 270; Maxim machine guns 54; 82 mm mortars 30; 75 mm guns 16; 37 mm guns 4; steel helmets
+Chinese reorganised division, 1936	China	調整師	11423	2350	60	0	12	2	12	28	0	0	zhwiki: 国军德械师 (establishment of 1936: 11,423 men, 2,381 animals; small guns came to six divisions only); ours (lorries)	rifles 3,000; light machine guns 336; heavy ones 74; 82 mm mortars 24; 75 mm guns 12; in the 2nd, 4th, 25th, 36th, 87th and 88th 24 guns of 20 and 37 mm; steel helmets
 Chinese guerrilla force	China	游擊隊	8000	300	0	0	0	0	10	25	0	0	ours	rifles 4,000; machine guns 40
 Eighth Route Army division	Communist China	八路軍的師	22000	1500	0	0	2	0	18	32	0	0	enwiki (45,000 men in three divisions in 1937, 270,000 in 1940 by its own count); ours	rifles 11,000, few rounds each; machine guns 350; mortars 20; Japanese guns 2
 Communist guerrilla detachment	Communist China	抗日游擊隊	7000	200	0	0	0	0	9	30	0	0	ours	rifles 4,000; machine guns 60
@@ -98,9 +98,9 @@ Indian frontier brigade	British India	Frontier Brigade	5200	2200	100	14	12	0	6	2
 Nepalese army	Nepal	नेपाली सेना	28000	800	10	0	40	0	30	22	0	0	ours	rifles of Britain's gift 25,000; old guns 40
 Afghan division	Afghanistan	فرقه	9000	2500	10	0	24	0	9	22	0	0	ours	rifles; machine guns 80; old mountain guns 24
 British colonial brigade, Asia	United Kingdom	Colonial brigade	3200	50	120	0	8	0	4	32	0	0	nafziger (battalions); ours	Bren and Lewis guns 120; Vickers guns 24; coast guns beside
-French colonial division, Indochina	France	Division de l'Indochine	12000	1500	200	10	36	4	14	25	0	0	memory (regiments); ours	75 mm guns 36; FM 24/29 350; Hotchkiss 100; FT tanks 10
-Siamese division	Siam	กองพล	10000	1200	120	10	24	8	9	27	0	0	ours	Bofors and Krupp 75 mm guns 24; Madsen guns 150; Vickers tanks and tankettes 10
-Dutch colonial division	Netherlands	Divisie K.N.I.L.	10500	2200	350	10	36	8	9	32	0	0	memory; ours	75 mm mountain and field guns 36; Madsen guns 200; Vickers guns 60; light tanks and armoured cars 10
+French colonial division, Indochina	France	Division de l'Indochine	12000	1500	200	21	36	4	14	25	0	0	memory (regiments); ours	75 mm guns 36; FM 24/29 350; Hotchkiss 100; FT tanks 21
+Siamese division	Siam	กองพล	10000	1200	120	10	24	0	9	27	0	0	ours	Bofors and Krupp 75 mm guns 24; Madsen guns 150; Vickers tanks and tankettes 10
+Dutch colonial division	Netherlands	Divisie K.N.I.L.	10500	2200	350	17	36	8	9	32	0	0	memory; ours	75 mm mountain and field guns 36; Madsen guns 200; Vickers guns 60; light tanks and armoured cars 10
 Dutch colonial garrison	Netherlands	Garnizoen K.N.I.L.	4500	200	60	2	6	0	6	22	0	0	ours	Madsen guns 60; Vickers guns 24; coast guns; carbines and klewangs
 Australian militia division	Australia	Militia division	16000	3500	250	0	48	0	12	30	0	0	ours	18-pounders and 4.5 inch howitzers 48; Lewis and Vickers guns 300
 Australian militia brigade	Australia	Militia brigade	4000	300	60	0	12	0	4	30	0	0	ours	18-pounders 12; Lewis and Vickers guns 90
@@ -134,3 +134,25 @@ Chinese cavalry division, 1938	China	騎兵師	3200	3000	2	0	0	0	3	45	0	0	zhwiki
 Cavalry division of the Ma family, 1938	Tsinghai	馬家軍騎兵師	4500	4700	2	0	0	0	4	50	0	0	zhwiki: 國民革命軍騎兵第五軍; ours	carbines 3,000; swords; light machine guns 70; heavy ones 16; mortars 8
 Chinese independent brigade, 1938	China	獨立旅	4800	300	1	0	0	0	6	24	0	0	ours. Two or three regiments	rifles 1,700; light machine guns 70; heavy ones 18; mortars 8
 Chinese cavalry brigade, 1938	China	騎兵旅	1800	1900	0	0	0	0	2	45	0	0	ours	carbines 1,100; light machine guns 24; heavy ones 6
+# China before the war, July 1937, and Japan's landing party at Shanghai
+Chinese second-line division, 1937	China	整理師	8500	900	0	0	4	2	12	25	0	0	zhwiki: 国军德械师 (two brigades of two regiments, guns and engineers as there were); 國民革命軍第九十三軍 (the 94th Division's arms); ours (men)	rifles 2,500; light machine guns 60 to 150; heavy ones 30; mortars 12; 37 mm guns 2; mountain guns 4
+Chinese division of the old pattern, 1937	China	未整理的師	6500	500	0	0	0	0	9	23	0	0	zhwiki: 国军德械师 (the pattern of 1930); ours	rifles of many makes 2,500; light machine guns 40; heavy ones 16; mortars 8
+Chinese division of the North-eastern Army, 1937	China	東北軍的師	9500	1400	10	0	12	0	12	25	0	0	zhwiki: 国军德械师 (four regiments since spring 1937, their other arms nearly as a reorganised division's); ours	Mukden rifles 3,500; light machine guns 150; heavy ones 50; mortars 24; field guns 12
+Chinese division of the 17th Route Army, 1937	China	第十七路軍的師	8500	900	0	0	4	0	12	24	0	0	zhwiki: 國民革命軍第三十八軍; ours	rifles 3,000; light machine guns 80; heavy ones 30; mortars 16; guns 4
+Shantung division, 1937	Shantung	第三路軍的師	10500	1200	15	0	10	0	12	26	0	0	ours	rifles 5,000; light machine guns 250; heavy ones 60; mortars 30; guns 10
+Shansi division, 1937	Shansi and Suiyuan	晉綏軍的師	8500	900	5	0	16	0	12	22	0	0	zhwiki: 國民革命軍第十九軍 (two brigades of two regiments); ours	rifles and sub-machine guns of Taiyuan's arsenal 3,500; light machine guns 150; heavy ones 40; mortars 36; guns of 75 and 88 mm 16
+Kwangtung division, 1937	China	粵軍的師	8800	350	10	0	6	0	12	25	0	0	zhwiki: 国军德械师 (cut from six regiments to four in 1937); ours	rifles 4,000; light machine guns 220; heavy ones 48; mortars 24; guns 6
+Kwangsi division, 1937	Kwangsi	桂軍的師	8500	400	4	0	4	0	12	28	0	0	zhwiki: 國民革命軍第七軍 (some 50,000 men in the two corps); ours	rifles 4,000; light machine guns 250; heavy ones 50; mortars 24; guns 4
+Szechwan division, 1937	Szechwan	川軍的師	7800	400	0	0	2	0	12	22	0	0	zhwiki: 国军德械师 (113 regiments left in July 1937); ours	rifles of poor make 3,500; light machine guns 60; heavy ones 24; mortars 16
+Yunnan brigades, two, 1937	Yunnan	滇軍兩旅	8000	700	3	0	6	0	12	26	0	0	zhwiki: 國民革命軍第六十軍 (six brigades of two regiments); ours	French and Belgian rifles 4,500; light machine guns 250; heavy ones 40; mountain guns 6
+Red Army division, 1937	Communist China	紅軍改編的師	15000	1200	0	0	2	0	15	32	0	0	zhwiki: 八路军 (45,000 men in three divisions and the guard of the border region); ours	rifles 6,000, for each some twenty rounds; machine guns 200; mortars 10; captured guns 2
+Chinese Training Division, 1937	China	中央陸軍軍官學校教導總隊	13517	3655	60	0	32	20	9	28	0	0	zhwiki: 国军德械师 (the whole establishment); ours (lorries)	75 mm mountain guns 12; 75 mm infantry guns 20; 37 mm guns 20; 20 mm guns 20; 82 mm mortars 42; heavy machine guns 80; light ones 278; steel helmets
+Chinese Tax Police, 1937	China	財政部稅警總團	16000	800	80	0	0	8	18	28	0	0	zhwiki: 国军德械师; memory; ours	German and Czech rifles 9,000; light machine guns 400; heavy ones 100; mortars 40; 37 mm guns 8
+Chinese armoured regiment, 1937	China	陸軍裝甲兵團	1500	0	250	128	0	18	5	110	1	1	enwiki: Tanks in China (what was bought); zhwiki: 國民革命軍第五軍 (its parts); ours	Vickers 6 ton tanks 20; Vickers amphibious tanks 29; Carden-Loyd tankettes 29; Panzer I 15; CV 35 tankettes 20; German scout cars 15; 37 mm guns 18
+Japanese naval landing force, 1937	Japan	海軍特別陸戦隊	2500	0	60	12	12	0	4	60	1	0	enwiki: Battle of Shanghai order of battle; memory; ours	rifles Type 38; Bergmann sub-machine guns; armoured cars and light tanks 20; mortars and howitzers 12
+# December 1941
+Japanese division, regular, 1941	Japan	師団（甲）	19500	7000	250	0	66	12	9	28	0	0	niehorster41 (19,000 to 21,000 men on paper, 14,000 to 28,000 in fact; companies by his charts)	Type 38 rifles 9,000; light machine guns 380; heavy ones 112; grenade dischargers 340; 70 mm battalion guns 18; 75 mm regimental guns 12; 37 mm guns 12; field guns and howitzers 36
+Japanese division, security, 1941	Japan	師団（乙、丙）	14500	3500	200	0	66	0	9	27	0	0	niehorster41 (regiments); ours (men)	light machine guns 340; heavy ones 76; 70 mm battalion guns 18; 75 mm regimental guns 12; mountain guns 36
+Japanese motor division, 1941	Japan	自動車化師団	15500	0	860	8	66	12	9	80	1	0	jawiki: 第5師団 (日本軍) (859 motor vehicles, no horses); niehorster41; ours (men)	light machine guns 340; heavy ones 112; 70 mm battalion guns 18; 75 mm regimental guns 12; 37 mm guns 12; 75 mm guns 36; bicycles by the thousand
+Japanese tank regiment, 1941	Japan	戦車連隊	650	0	90	58	0	0	1	110	1	1	niehorster41	Type 97 or Type 89 medium tanks 40; Type 95 light tanks 18
+Philippine Army division, 1941	Philippines	Philippine Army Division	7500	0	40	0	16	0	9	25	0	0	niehorster41 (divisions, regiments); memory; ours	Enfield rifles of 1917; Browning automatic rifles 80; machine guns 72; 75 mm guns 16, in some divisions none

@@ -48,6 +48,8 @@ states::View Campaign::view() const {
     }
     if (home && k.power[home.nation] >= 0) v.side[k.power[home.nation]].purse = int16_t(home.economy.currency());
     for (auto& q : lands) if (k.power[q.nation] >= 0) v.side[k.power[q.nation]].purse = int16_t(q.economy.currency());       // the others tell nobody how theirs stands
+    // What their supreme commands say of the wars they think of: supreme.cpp.
+    for (auto& b : ledger) if (const int p = k.power[b.nation]; p >= 0) v.can[p] = b.cans;
     // Who has a border with whom, as the land is by right.
     for (int c : ground->landCells) if (const int p = k.power[law[size_t(c)]]; p >= 0) for (int d : {0, 2, 4, 6}) if (const int o = ground->step(c, d); o >= 0 && law[size_t(o)] != law[size_t(c)]) if (const int q = k.power[law[size_t(o)]]; q >= 0) v.near[p] |= states::Bits(1) << q, v.near[q] |= states::Bits(1) << p;
     // Limited wars: one asked for so much land and has it.

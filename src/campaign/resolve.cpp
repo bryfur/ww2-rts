@@ -252,6 +252,7 @@ bool Campaign::gather(const Resolve& r) {
     std::vector<int16_t> behind;
     const std::vector<int> border = borderWith(n, r.against, behind);
     if (border.empty()) return false;                           // over the sea: nobody here does that yet
+    if (commanded) plan(n, true, &r);                           // what it takes, and who can be missed elsewhere: supreme.cpp
     auto busy = [&](int32_t h) { return std::any_of(deployments.begin(), deployments.end(), [&](const Deployment& d) { return d.nation == n && d.hour >= 0 && std::find(d.hqs.begin(), d.hqs.end(), h) != d.hqs.end(); }); };
     auto far = [&](int32_t h) { int m = 9999; for (int c : border) m = std::min(m, ground->apart(c, hqs[size_t(h)].cell)); return m; };
     std::vector<int32_t> pool;
@@ -263,6 +264,10 @@ bool Campaign::gather(const Resolve& r) {
         std::stable_sort(pool.begin(), pool.end(), [&](int32_t a, int32_t b) { return far(a) < far(b); });
         pool.resize((pool.size() + 1) / 2);
     }
+    uint64_t him = r.against | (r.foe ? 1ull << r.foe : 0);
+    for (int o : at_war_) if (r.foe && friends(r.foe, uint8_t(o))) him |= 1ull << o;
+    std::map<int, int32_t> gone;
+    std::erase_if(pool, [&](int32_t h) { return !lets(n, h, him, gone); });
     if (!r.foe) {
         float need = 0, own = 0;
         for (auto& u : units) if (!u.gone_() && (r.against >> u.nation & 1)) need += 2.5f * power(u, false);
@@ -287,6 +292,7 @@ bool Campaign::gather(const Resolve& r) {
     std::erase_if(deployments, [](const Deployment& e) { return e.hqs.empty(); });
     for (int32_t h : pool) for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int32_t(c) == h || q.parent == h) && !q.held)
         q.stance = Stance::Hold, q.legs.clear(), q.leg = 0, q.plan = Hq::Line, q.objective = -1, q.options.clear(), q.until = hour;
+    for (size_t k = 0; k < all.hqs.size(); ++k) told(under_[size_t(all.hqs[k])], all.place[k]);
     for (size_t k = 0; k < all.hqs.size(); ++k) if (faces[k]) say(Event::Note, n, hqs[size_t(all.hqs[k])].cell, 1, hqs[size_t(all.hqs[k])].name + " moves by rail to the border with " + nations[faces[k]].name, true).hq = all.hqs[k];
     deployments.push_back(std::move(d));
     if (!guard.hqs.empty()) deployments.push_back(std::move(guard));

@@ -1,0 +1,44 @@
+# The roads that armies went by, from Tunisia to Tehran and Mogadishu, 1939. points: lon lat through towns and turning points; between them the road follows the ground (OpenStreetMap has most of them where they run today).
+# surface: metalled, gravel, track (no made road: hard ground that lorries can cross), sand. width_m: 0 where nothing was made. tons_day: what lorries can bring along it in a day over a hundred kilometres or so, ours: the road, not the lorries, sets it.
+id	name	points	surface	width_m	opened	tons_day	note	source	confidence
+balbia_t	Via Balbia, Tripolitania	11.5700 33.1400;12.0820 32.9312;12.7276 32.7571;13.1873 32.8874;14.2619 32.6486;15.0925 32.3753;15.2500 31.9000;15.7258 31.3994;16.5887 31.2089;17.4900 30.7700;18.5700 30.5200;19.2010 30.2571	metalled	7	1937	3000	Opened by Mussolini in March 1937; 1,822 km from Tunisia to Egypt. A lorry of Tripoli's burned more than it brought by the time it stood before Alexandria	enwiki: Libyan Coastal Highway; ours (tonnes)	high
+balbia_c	Via Balbia, Cyrenaica	19.2010 30.2571;19.5739 30.4062;20.2263 30.7554;20.0170 31.6576;20.0686 32.1149;20.5700 32.5300;20.8291 32.4926;21.4700 32.6000;21.8622 32.8278;22.6367 32.7670;22.9800 32.5200;23.3333 32.1667;23.9538 32.0896;24.5000 31.9000;24.8000 31.8400;25.0200 31.6600;25.1579 31.5537	metalled	7	1937	3000	Over the Jebel by Barce and Beda Littoria; ends at the wire near Fort Capuzzo	enwiki: Libyan Coastal Highway; ours	high
+sollum_barrani	Sollum - Sidi Barrani	25.1579 31.5537;25.3000 31.5000;25.5500 31.5000;25.9254 31.6117	track	0		400	A very poor road. The Italians made it into the Via della Vittoria in autumn 1940	memory,ours	medium
+barrani_matruh	Sidi Barrani - Mersa Matruh	25.9254 31.6117;26.5000 31.4500;27.2372 31.3529	gravel	5	1938	800	Metalled in part	memory,ours	low
+matruh_alex	Mersa Matruh - Alexandria	27.2372 31.3529;27.6000 31.1400;27.9150 31.0733;28.4450 31.0282;28.9550 30.8301;29.3882 30.8453;29.9158 31.2018	metalled	6	1937	2500		memory,ours	medium
+alex_cairo_desert	Desert road Alexandria - Cairo	29.9158 31.2018;29.8500 30.9000;30.3500 30.3700;31.1300 29.9900;31.2497 30.0626	metalled	6	1936	2500	By Wadi Natrun; built by Shell	memory,ours	medium
+alex_cairo_delta	Delta road	29.9158 31.2018;30.4682 31.0341;31.0019 30.7885;31.1800 30.4700;31.2497 30.0626	gravel	6		2000		memory,ours	medium
+cairo_suez	Cairo - Suez	31.2497 30.0626;31.7500 30.0800;32.5263 29.9737	metalled	6	1930	2000		memory,ours	medium
+cairo_ismailia	Cairo - Ismailia - Port Said	31.2497 30.0626;31.6000 30.4000;32.2722 30.6043;32.3118 30.8571;32.3019 31.2653	metalled	6		2000	The treaty of 1936 bound Egypt to build roads for Britain's army	memory,ours	medium
+sinai	Sinai road	32.2722 30.6043;33.0000 30.5500;33.7000 30.6200;34.2500 30.8000;34.7913 31.2518	metalled	5	1935	500	By Bir Gifgafa and Auja	memory,ours	medium
+matruh_siwa	Mersa Matruh - Siwa	27.2372 31.3529;26.5000 30.3500;25.5196 29.2032	track	0		100	300 km without water	memory,ours	medium
+trigh_capuzzo	Trigh Capuzzo	25.0500 31.5800;24.5500 31.7500;24.0500 31.8300;23.6000 31.9500;23.3000 32.0200;22.2784 32.1600	track	0		300	Caravan road south of the escarpment, by Sidi Azeiz, Gambut, Sidi Rezegh, El Adem	memory,ours	medium
+trigh_abd	Trigh el Abd	25.0000 31.0500;24.1000 31.5500;23.4800 31.6000;22.6000 31.6500;21.0000 31.5800;20.2263 30.7554	track	0		200	By Bir el Gubi, Bir Hacheim, Msus: how O'Connor came to Beda Fomm in February 1941	memory,ours	medium
+jarabub	Bardia - Jarabub	25.0500 31.5800;24.8500 30.6000;24.5168 29.7426	track	0		100	Along the wire, 270 km of fence built in 1931	memory,ours	medium
+jebel_c	Southern road of the Jebel	20.8291 32.4926;21.4200 32.4800;22.1800 32.7700	metalled	5	1937	800	By Maraua to Lamluda, 143 km	enwiki: Libyan Coastal Highway; ours	medium
+jalo_kufra	Agedabia - Jalo - Kufra	20.2263 30.7554;21.2000 30.1000;21.5500 29.0333;22.5000 26.5000;23.2909 24.1989	track	0		50		memory,ours	low
+hon_road	Buerat - Hon - Sebha - Murzuk	15.7258 31.3994;15.8000 30.2000;15.9477 29.1268;14.6000 28.0000;14.4283 27.0377;13.9184 25.9155	gravel	4	1938	150		memory,ours	low
+jebel_t	Tripoli - Garian - Nalut	13.1873 32.8874;13.0500 32.4500;13.0203 32.1722;12.5286 32.0633;11.8000 31.9500;10.9812 31.8685	metalled	5	1935	700		memory,ours	low
+nalut_ghadames	Nalut - Ghadames	10.9812 31.8685;10.4000 31.0000;9.5007 30.1337	track	0		80		memory,ours	low
+tunisia_s	Gabès - Libyan frontier	10.0982 33.8815;10.2854 33.6179;10.5055 33.3550;11.2196 33.1378;11.5700 33.1400	gravel	5		800	Blocked by the Mareth works	memory,ours	medium
+pal_coast	Coast road of Palestine	34.7913 31.2518;34.4667 31.5016;34.6600 31.8000;34.8917 31.9526;34.8600 32.3300;34.9993 32.8130;35.0765 32.9281;35.1000 33.0900;35.1939 33.2733;35.3715 33.5575;35.5016 33.8933;35.8441 34.4335;35.8866 34.8890;35.7909 35.5312;36.1700 36.5900	metalled	6	1937	2000		memory,ours	medium
+pal_hills	Hill road	34.7913 31.2518;35.0938 31.5294;35.2163 31.7690;35.2544 32.2211;35.3000 32.4600;35.2972 32.7009;35.5315 32.7940;35.6300 33.0300;35.8246 33.1260;36.2913 33.5102	metalled	5		1000		memory,ours	medium
+amman	Jerusalem - Amman - Ma'an - Akaba	35.2163 31.7690;35.4500 31.8700;35.7272 32.0392;35.9450 31.9552;35.7000 31.1800;35.7341 30.1962;35.0078 29.5267	gravel	4		300		memory,ours	low
+beirut_damascus	Beirut - Damascus	35.5016 33.8933;35.7500 33.8000;35.9500 33.7200;36.2913 33.5102	metalled	6		1500	Pass at 1,542 m	memory,ours	medium
+damascus_aleppo	Damascus - Homs - Aleppo	36.2913 33.5102;36.7300 34.0200;36.7256 34.7240;36.7578 35.1318;37.1612 36.2012	metalled	6		1500		memory,ours	medium
+nairn	Damascus - Rutbah - Baghdad	36.2913 33.5102;37.5000 33.5500;38.8000 33.3000;40.2859 33.0372;41.6000 33.4000;43.3078 33.4206;43.7860 33.3491;44.4009 33.3406	track	0	1923	300	The Nairn brothers' desert buses since 1923: hard gravel, no made road, 880 km	enwiki: Nairn Transport Company; ours	high
+haifa_baghdad	Haifa - Mafraq - Rutbah road	34.9993 32.8130;35.5700 32.6300;36.2080 32.3429;37.1300 32.2000;38.6000 32.5000;39.6000 32.9000;40.2859 33.0372	metalled	5	1941	700	Being built along the pipeline by the stations H5, H4, H3; in September 1939 ready across the lava as far as H5 or a little farther	memory,ours	low
+palmyra	Homs - Palmyra - Deir ez-Zor	36.7256 34.7240;38.2840 34.5624;39.5000 35.0500;40.1408 35.3359	track	0		200		memory,ours	low
+euphrates	Aleppo - Deir ez-Zor - Ramadi	37.1612 36.2012;39.0079 35.9528;40.1408 35.3359;40.9200 34.4500;42.4000 34.1000;43.3078 33.4206	track	0		250		memory,ours	low
+baghdad_mosul	Baghdad - Mosul	44.4009 33.3406;43.8857 34.1959;43.4888 34.9291;43.2500 35.5000;43.1189 36.3350	gravel	5		500		memory,ours	low
+baghdad_kirkuk	Baghdad - Kirkuk - Erbil - Mosul	44.4009 33.3406;44.9300 33.9800;44.6300 34.8900;44.3922 35.4681;44.0094 36.1912;43.1189 36.3350	gravel	5		500		memory,ours	low
+baghdad_basra	Baghdad - Kut - Amara - Basra	44.4009 33.3406;45.8182 32.5128;47.1448 31.8356;47.7804 30.5085	track	0		200	Under water in spring	memory,ours	low
+baghdad_tehran	Baghdad - Kermanshah - Tehran	44.4009 33.3406;45.3907 34.3482;45.8600 34.4600;47.0700 34.3100;48.5100 34.8000;50.0000 36.2700;51.4200 35.6900	gravel	5		600	By the Paitak pass	memory,ours	medium
+tehran_tabriz	Tehran - Tabriz - Julfa	51.4200 35.6900;50.0000 36.2700;48.5000 36.6800;46.2900 38.0800;45.6300 38.9500	gravel	5		400		memory,ours	low
+tehran_resht	Tehran - Resht - Pahlevi	51.4200 35.6900;50.0000 36.2700;49.5800 37.2800;49.4600 37.4700	gravel	5		400		memory,ours	low
+massawa_asmara	Massawa - Asmara - Addis Ababa	39.4746 15.6081;38.9318 15.3381;38.8200 14.8800;39.4600 14.2800;39.4700 13.4900;39.5400 12.7800;39.6000 12.0000;39.6300 11.1300;39.9000 10.0000;38.7500 9.0300	metalled	7	1937	900	"Strada della Vittoria" and "Imperiale", 1,100 km built in two years by 60,000 Italians and as many Africans	memory,ours	medium
+assab_dessie	Assab - Dessie	42.7394 13.0092;41.9000 12.4000;41.0000 11.7500;39.9000 11.1000;39.6300 11.1300	metalled	7	1939	700		memory,ours	medium
+asmara_gondar	Asmara - Gondar	38.9318 15.3381;38.8200 14.8900;38.7200 14.1200;38.2800 14.1000;37.8900 13.1800;37.4700 12.6000	metalled	6	1938	500	Over the Wolkefit pass	memory,ours	medium
+asmara_kassala	Asmara - Keren - Agordat - Tessenei - Kassala	38.9318 15.3381;38.4511 15.7779;37.8829 15.5480;37.5907 15.1058;36.6600 15.1100;36.4000 15.4510	gravel	5	1936	400	Through the gorge of Keren, where the war of 1941 was decided	memory,ours	medium
+addis_mogadishu	Addis Ababa - Diredawa - Jijiga - Mogadishu	38.7500 9.0300;39.2700 8.5400;40.1700 9.0200;41.8600 9.6000;42.1300 9.3100;42.8000 9.3500;43.5600 8.2200;44.2700 6.6200;45.2000 4.7400;45.5000 2.7800;45.3400 2.0400	gravel	5	1938	250		memory,ours	low
+khartoum_atbara	Nile road	32.5324 15.5518;33.4300 16.6900;33.9864 17.7022	track	0		50	The Sudan had almost no made roads	memory,ours	low

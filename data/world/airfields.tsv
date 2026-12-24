@@ -1,0 +1,94 @@
+# Airfields of 1939 beyond Europe's chart, columns as in data/map/bases.tsv, and how sure. Where the field is still one, or its site is known as one, the place is GeoNames' (CC BY 4.0); else it is ours from memory of the campaign histories, to three kilometres or so.
+# size: 1 small to 5 greatest (ours). Hundreds of landing grounds were scraped in the war itself; only the known ones stand here, and the note says so.
+kind	name	nation	lon	lat	size	note	source	confidence
+airfield	Castel Benito	Libya	13.159	32.664	4	Tripoli	geonames: Tripoli International Airport (the place); memory (its use in 1939)	medium
+airfield	Mellaha	Libya	13.276	32.894	3	Tripoli	geonames: Mitiga International Airport (the place); memory (its use in 1939)	medium
+airfield	Sorman	Libya	12.570	32.760	2		memory	low
+airfield	Tarhuna	Libya	13.630	32.430	2		memory	low
+airfield	Bir el Bhera	Libya	12.500	32.100	1		memory	low
+airfield	Zuara	Libya	12.015	32.952	1		geonames: Zuwarah Airport (the place); memory (its use in 1939)	medium
+airfield	Misurata	Libya	15.061	32.325	2		geonames: Misratah Airport (the place); memory (its use in 1939)	medium
+airfield	Tamet	Libya	16.050	31.240	1	Laid out in the war	memory	low
+airfield	Sirte	Libya	16.600	31.060	1		memory	low
+airfield	Marble Arch (Arae Philaenorum)	Libya	18.620	30.440	1	Laid out in the war	memory	low
+airfield	El Agheila	Libya	19.180	30.260	1		memory	low
+airfield	Agedabia	Libya	20.170	30.730	1		memory	low
+airfield	Benina	Libya	20.269	32.097	4	Benghazi	geonames: Benina International Airport (the place); memory (its use in 1939)	medium
+airfield	Berka	Libya	20.080	32.060	3	Benghazi	memory	low
+airfield	Soluch	Libya	20.270	31.670	1		memory	low
+airfield	Barce	Libya	20.875	32.525	2		geonames: El Marj (the place); memory (its use in 1939)	medium
+airfield	Maraua	Libya	21.420	32.480	1		memory	low
+airfield	Martuba	Libya	22.745	32.542	2		geonames: Martubah Airport (the place); memory (its use in 1939)	medium
+airfield	Derna (El Ftehah)	Libya	22.700	32.720	2		memory	low
+airfield	El Mechili	Libya	22.300	32.160	1		memory	low
+airfield	Tmimi	Libya	23.050	32.330	1		memory	low
+airfield	Ain el Gazala	Libya	23.300	32.170	2		memory	low
+airfield	Tobruk T2	Libya	23.930	31.970	2		memory	low
+airfield	El Adem	Libya	23.907	31.861	4		geonames: Tobruk International Airport (the place); memory (its use in 1939)	medium
+airfield	Gambut	Libya	24.500	31.870	1		memory	low
+airfield	Menastir	Libya	24.950	31.800	1		memory	low
+airfield	Hon	Libya	15.966	29.110	2		geonames: Hon Airport (the place); memory (its use in 1939)	medium
+airfield	Sebha	Libya	14.473	26.987	1		geonames: Sebha (the place); memory (its use in 1939)	medium
+airfield	Jarabub	Libya	24.550	29.750	1		memory	low
+airfield	Jalo	Libya	21.550	29.040	1		memory	low
+airfield	Kufra	Libya	23.314	24.179	2	On the way to East Africa	geonames: Kufra Airport (the place); memory (its use in 1939)	medium
+airfield	Uweinat	Libya	25.000	21.900	1		memory	low
+airfield	Sollum	Egypt	25.130	31.550	1		memory	low
+airfield	Sidi Barrani	Egypt	25.930	31.600	1		geonames: Sidi Barrani (the place); memory (its use in 1939)	medium
+airfield	Mersa Matruh	Egypt	27.222	31.325	2		geonames: Mersa Matruh Airport (the place); memory (its use in 1939)	medium
+airfield	Maaten Bagush	Egypt	27.620	31.160	2		memory	low
+airfield	Qasaba	Egypt	27.550	31.160	2		memory	low
+airfield	Fuka	Egypt	27.920	31.080	2		memory	low
+airfield	El Daba	Egypt	28.450	31.030	2		memory	low
+airfield	Amriya	Egypt	29.800	31.020	2		memory	low
+airfield	Dekheila	Egypt	29.810	31.140	2	Alexandria	memory	low
+airfield	Aboukir	Egypt	30.060	31.310	4	Alexandria; workshops of the RAF	memory	low
+airfield	Heliopolis	Egypt	31.320	30.090	4	Cairo	memory	low
+airfield	Almaza	Egypt	31.361	30.094	3	Cairo; Egyptian Air Force	geonames: Almaza Air Force Base (the place); memory (its use in 1939)	medium
+airfield	Helwan	Egypt	31.331	29.823	3	Cairo	geonames: Helwan (the place); memory (its use in 1939)	medium
+airfield	Ismailia	Egypt	32.242	30.595	4		geonames: Airfield Al Ismailiyah (the place); memory (its use in 1939)	medium
+airfield	Abu Sueir	Egypt	32.100	30.566	4	Flying school	geonames: Abu Suwayr Air Base (the place); memory (its use in 1939)	medium
+airfield	Suez	Egypt	32.500	30.020	1		memory	low
+airfield	Aswan	Egypt	32.820	23.964	1		geonames: Aswan International Airport (the place); memory (its use in 1939)	medium
+airfield	Lydda	Palestine	34.887	32.014	3		geonames: Ben Gurion Airport (the place); memory (its use in 1939)	medium
+airfield	Ramleh	Palestine	34.886	31.885	3		geonames: Ramla (the place); memory (its use in 1939)	medium
+airfield	Haifa	Palestine	35.043	32.809	2		geonames: Haifa International Airport (the place); memory (its use in 1939)	medium
+airfield	Aqir	Palestine	34.826	31.837	1	Being laid out	geonames: Tel Nof (the place); memory (its use in 1939)	medium
+airfield	Gaza	Palestine	34.450	31.540	1		memory	low
+airfield	Amman	Transjordan	35.992	31.973	3		geonames: Amman Civil Airport (the place); memory (its use in 1939)	medium
+airfield	Ma'an	Transjordan	35.780	30.170	1		memory	low
+airfield	H4	Transjordan	38.195	32.539	1		geonames: H-4'Irwaished (the place); memory (its use in 1939)	medium
+airfield	Rayak	Lebanon	35.992	33.853	4	Park and workshops of the French air force	geonames: Rayak Air Base (the place); memory (its use in 1939)	medium
+airfield	Beirut (Bir Hassan)	Lebanon	35.490	33.860	2		memory	low
+airfield	Mezze	Syria	36.220	33.478	3	Damascus	geonames: Mezzeh Military Airport (the place); memory (its use in 1939)	medium
+airfield	Aleppo (Nerab)	Syria	37.224	36.181	3		geonames: Aleppo International Airport (the place); memory (its use in 1939)	medium
+airfield	Homs	Syria	36.680	34.720	1		memory	low
+airfield	Palmyra	Syria	38.317	34.557	2		geonames: Palmyra (the place); memory (its use in 1939)	medium
+airfield	Deir ez-Zor	Syria	40.176	35.285	2		geonames: Deir ez-Zor Airport (the place); memory (its use in 1939)	medium
+airfield	Hinaidi	Iraq	44.494	33.279	3	Baghdad; given up for Habbaniya in 1937	geonames: Rasheed (the place); memory (its use in 1939)	medium
+airfield	Baghdad West	Iraq	44.360	33.330	3		memory	low
+airfield	Habbaniya	Iraq	43.563	33.375	5	The RAF's town in the desert, opened in 1937	geonames: Habbaniyah (the place); memory (its use in 1939)	medium
+airfield	Shaibah	Iraq	47.650	30.420	3		memory	low
+airfield	Basra	Iraq	47.771	30.569	3	Land and water	geonames: Maţār al Başrah al Qadīm (the place); memory (its use in 1939)	medium
+airfield	Mosul	Iraq	43.147	36.306	3		geonames: Mosul International Airport (the place); memory (its use in 1939)	medium
+airfield	Kirkuk	Iraq	44.349	35.469	2		geonames: Kirkuk Air Base (the place); memory (its use in 1939)	medium
+airfield	Rutbah	Iraq	40.290	33.030	1		memory	low
+airfield	H3	Iraq	39.746	32.929	1		geonames: H3 (the place); memory (its use in 1939)	medium
+airfield	Tehran (Mehrabad)	Iran	51.310	35.690	3		memory	low
+airfield	Ghale Morghi	Iran	51.380	35.640	3	Tehran; the air force's works	memory	low
+airfield	Ahwaz	Iran	48.760	31.340	2		memory	low
+airfield	Tabriz	Iran	46.240	38.130	2		memory	low
+airfield	Khartoum	Anglo-Egyptian Sudan	32.553	15.589	3		geonames: Khartoum International Airport (the place); memory (its use in 1939)	medium
+airfield	Wadi Halfa	Anglo-Egyptian Sudan	31.517	21.800	2	On Britain's way to the south	geonames: Wadi Halfa Airport (the place); memory (its use in 1939)	medium
+airfield	Port Sudan	Anglo-Egyptian Sudan	37.216	19.576	2		geonames: Port Sudan Air Base (the place); memory (its use in 1939)	medium
+airfield	Atbara	Anglo-Egyptian Sudan	34.057	17.710	1		geonames: Atbara Airport (the place); memory (its use in 1939)	medium
+airfield	Kassala	Anglo-Egyptian Sudan	36.329	15.387	1		geonames: Kassala Airport (the place); memory (its use in 1939)	medium
+airfield	Asmara	Eritrea	38.911	15.292	4	Workshops of Caproni	geonames: Asmara Airport (the place); memory (its use in 1939)	medium
+airfield	Gura	Eritrea	39.050	14.970	4		memory	low
+airfield	Massawa (Otumlo)	Eritrea	39.430	15.610	3		memory	low
+airfield	Agordat	Eritrea	37.900	15.550	1		memory	low
+airfield	Assab	Eritrea	42.645	13.072	2		geonames: Assab International Airport (the place); memory (its use in 1939)	medium
+airfield	Gabès	Tunisia	10.103	33.877	2		geonames: Gabes Old Military Airport (the place); memory (its use in 1939)	medium
+airfield	Medenine	Tunisia	10.480	33.350	1		memory	low
+airfield	Khormaksar	Aden	45.030	12.830	3		memory	low
+airfield	Sheikh Othman	Aden	44.980	12.870	2		memory	low

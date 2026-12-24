@@ -183,6 +183,7 @@ Campaign::Push Campaign::offensive(uint8_t n, uint8_t only, uint64_t with, int a
             if (const int v = 200 * std::min(20, st.word(me, cabinets.power[size_t(o)], foe)) / 20; v > q.relief) q.relief = int16_t(v), p.help = uint8_t(o);
         for (size_t k = 0; k < cabinets.data->table; ++k) if (const auto& w = cabinets.data->questions[k]; w.claimant == me && w.target == foe && st.crisis(int(k)).stage != states::States::Settled) q.claim = 80;
         for (auto& r : resolves) if (r.nation == n && r.foe != s.foe && !(r.against >> s.foe & 1)) q.elsewhere = 150;
+        std::tie(q.bare, p.strips) = cost(n, s.place, double(s.meets) / kMass);           // what it would lay bare elsewhere: supreme.cpp
         q.around = round.foe == s.foe && round.neutrals && round.around > s.odds;
         p.u = st.offensive(q);
         if (!best || p.u.all() > best.u.all()) best = p;
@@ -215,6 +216,7 @@ std::string Campaign::because(const Push& p, bool attacks) const {
         add(p.p.stormed, "it has to stop the enemy's own attack first"), add(p.p.elsewhere, "another attack of its own comes first");
         if (p.s.goal >= 0) add((p.p.needs - p.p.lasts) * 10, "its divisions are too weak to get as far as " + place(p.s.goal));
         add(p.p.time, "it grows stronger by waiting");
+        if (!p.strips.empty()) add(p.p.bare, "it would strip " + p.strips);
         if (p.p.around) add(400, "it sees a better way");
         if (l.empty()) add(30, "it would rather wait");
     }
@@ -275,14 +277,16 @@ bool Campaign::gatherHere(Resolve& r, bool settled) {
     double own = 0, need = 0;
     for (auto& u : units) if (u.inField() && enemies(n, u.nation) && g.apart(u.cell, r.place) <= kStretch / 2) need += 1.5 * double(power(u, false) * shield(u));
     int rides = 0;
+    std::map<int, int32_t> gone;
     std::vector<int> taken(border.size());
     for (auto [far, h] : pool) {
         if (!d.hqs.empty() && (own >= need || own + strong[size_t(h)] > 0.8 * all)) break;
+        if (!lets(n, h, 1ull << r.foe, gone)) continue;
         size_t at_ = 0;                                         // where it stands already, or the nearest place beside the others
         auto v = [&](size_t k) { return g.metres(border[k], far <= kNear ? hqs[size_t(h)].cell : int(r.place)) + 40e3 * taken[k]; };
         for (size_t k = 1; k < border.size(); ++k) if (v(k) < v(at_)) at_ = k;
         for (size_t k = 0; k < border.size(); ++k) taken[k] += g.apart(border[k], border[at_]) <= 2;
-        d.hqs.push_back(h), d.place.push_back(border[at_]), own += strong[size_t(h)];
+        d.hqs.push_back(h), d.place.push_back(border[at_]), own += strong[size_t(h)], told(under_[size_t(h)], border[at_]);
         if (far > kNear) for (int i : under_[size_t(h)]) rides += big(units[size_t(i)]);
     }
     if (d.hqs.empty()) return false;

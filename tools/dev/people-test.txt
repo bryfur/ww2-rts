@@ -14,6 +14,8 @@ click @army:10th_Army
 wait 0.4
 click @plate
 wait 0.4
+mousemove 470 603
+wait 0.3
 shot people1
 click @person:replace
 wait 0.3

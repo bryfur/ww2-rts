@@ -710,7 +710,7 @@ void Ui::modals(Paint& p, app::Game& g) {
     if (tonight_) tonightSheet(p, g);
     if (couldOpen_) couldSheet(p, g);
     if (abroad_.ally) abroadSheet(p, g);
-    if (person_.open) personSheet(p, g);
+    if (person_.open) { personSheet(p, g); if (person_.open && !hint_.empty()) warTag(p, g); }           // what a line of it means, over the sheet and not under it
     if (pathsOpen_) pathsSheet(p, g);
     if (works_.open) worksSheet(p, g);
     if (seaPage_) seaBooksSheet(p, g);

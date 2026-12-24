@@ -1,6 +1,6 @@
+nation	grade	rank	post
 # The ranks of each army in order, in its own words (the Red Army's in Latin letters), as commanders.tsv has them; several of one grade are divided by |, the first is the one given on promotion.
 # post: which posts usually begin at this grade. In 1939 many stood a grade above or below: the game asks for one grade less, and says so. Order after the armies' own regulations as their encyclopaedia articles have them; the posts are read off the posts and ranks in commanders.tsv, the choice is ours.
-nation	grade	rank	post
 Germany	1	Oberst|SS-Standartenführer|SS-Oberführer	
 Germany	2	Generalmajor|SS-Brigadeführer	division
 Germany	3	Generalleutnant|SS-Gruppenführer	

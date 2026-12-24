@@ -79,3 +79,8 @@ wait 0.3
 shot guderian3
 click @button:Stop
 expect stopped: 10th Army
+# Six days of war on the page of all of them.
+click @army:commanders
+wait 0.4
+shot guderian4
+click @person:close

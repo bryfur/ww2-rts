@@ -35,6 +35,24 @@ static std::string dialDoes(int d, int v) {
     static const char* const does[] = {"Prefers no kind of plan", "Prefers the drive and the pocket, where he has the tanks for it", "Prefers to bring up guns and supplies, and to attack along the whole front", "Prefers to strike back, and to step back before he has to", "Attacks in high ground where others wait"};
     return does[v];
 }
+// Where it is told, for whoever rests the pointer on it: "enwiki (Frieser 2005)" of the tables in words.
+static std::string sourceWords(const std::string& keys) {
+    static const std::map<std::string, const char*> known = {{"enwiki", "English Wikipedia"}, {"dewiki", "German Wikipedia"}, {"frwiki", "French Wikipedia"}, {"itwiki", "Italian Wikipedia"}, {"eswiki", "Spanish Wikipedia"}, {"ruwiki", "Russian Wikipedia"}, {"plwiki", "Polish Wikipedia"},
+        {"fiwiki", "Finnish Wikipedia"}, {"skwiki", "Slovak Wikipedia"}, {"wikidata", "Wikidata"}, {"niehorster", "Niehorster"}, {"niehorster_org", "Niehorster"}, {"generalsdk", "generals.dk"}, {"memory", "partly from memory, not checked against a page"}};
+    std::string out;
+    for (size_t a = 0, depth = 0, i = 0; i <= keys.size(); ++i) {
+        if (i < keys.size() && keys[i] == '(') ++depth;
+        if (i < keys.size() && keys[i] == ')') --depth;
+        if (i < keys.size() && (keys[i] != ',' || depth)) continue;
+        const std::string one = keys.substr(a, i - a), key = one.substr(0, one.find(' '));
+        const auto it = known.find(key);
+        a = i + 1;
+        const std::string word = it == known.end() ? key : it->second;
+        if (word.empty() || out.find(word) != std::string::npos) continue;
+        out += (out.empty() ? "" : ", ") + word + (one.size() > key.size() + 3 ? ", after " + one.substr(key.size() + 2, one.size() - key.size() - 3) : "");
+    }
+    return out.empty() ? "" : "Source: " + out;
+}
 static std::string inShort(const Man& m) {                      // "bold, quick, tanks": for a list
     static const char* const obeys[] = {"goes his own way", "self-willed", "", "obedient", "obeys to the letter"};
     std::string s;
@@ -123,8 +141,10 @@ static std::vector<PersonLine> personLines(Paint& p, const Campaign& c, int m, b
         head("War crimes"), body((it == verdicts.end() ? "" : it->second) + crime, kRed);
     }
     head("In history");
+    const size_t from = all.size();
     if (!note.empty()) body(note);
     else if (k.verdict.empty()) body(k.known ? "He is in the lists of his army with his posts and dates, and we have found no more about him." : "We know his name and his post, and no more.", kFaint);
+    if (!note.empty()) for (size_t i = from; i < all.size(); ++i) all[i].dial = -3;
     if (friendly) {
         head("In this war");
         for (auto& t : deeds) body(t);
@@ -140,7 +160,7 @@ static std::vector<PersonLine> personLines(Paint& p, const Campaign& c, int m, b
         const auto& q = k.dial[d];
         if (d == 3 && !q.value) continue;
         all.push_back({kDial[d], 13, 19, kInk, false, false, d});
-        if (!q.why.empty()) for (auto& t : p.lines(q.why, 12.5f, inner - 14 * p.s)) all.push_back({t, 12.5f, 15.5f, kFaint, false, false, -2});
+        if (!q.why.empty()) for (auto& t : p.lines(q.why, 12.5f, inner - 14 * p.s)) all.push_back({t, 12.5f, 15.5f, kFaint, false, false, -10 - d});
     }
     return all;
 }
@@ -183,8 +203,10 @@ void Ui::personBody(Paint& p, app::Game& g, Rect paper, int m, int post) {
                 if (j == v) p.t.disc(cx, cy + l / 2, 4 * s, v ? kBlue : kFaint, v ? kBlue : kFaint); else p.t.box(cx - l / 2, cy - 3 * s, cx + l / 2, cy + 3 * s, kRule);
             }
             if (over(row)) hint_ = dialDoes(t.dial, v);
-        } else if (t.type) p.type(x, y - 4 * s, t.text, t.size, t.ink);
-        else p.sign(x + (t.dial == -2 ? 14 * s : 0), y - 4 * s, t.text, t.size, t.ink);
+        } else {
+            if (t.type) p.type(x, y - 4 * s, t.text, t.size, t.ink); else p.sign(x + (t.dial <= -10 ? 14 * s : 0), y - 4 * s, t.text, t.size, t.ink);
+            if (t.dial < -1 && over({x, y - t.step * s, r, y})) hint_ = sourceWords(t.dial == -3 ? k.source : k.dial[-10 - t.dial].source);
+        }
     }
     y = y1 - 38 * s;
     float a = x;
@@ -228,6 +250,16 @@ void Ui::personSheet(Paint& p, app::Game& g) {
 
 // ---- All of them ---------------------------------------------------------------------------------------------------------
 void Ui::rollOpen(app::Game& g) { person_ = {}, person_.open = person_.roll = true, g.report("commanders"), sound::play(sound::Cue::Paper); }
+// Whom to look at: a staff of which a third is cut off, beaten or on the run. "" where all is well.
+static std::string crisis(const Campaign& c, const std::vector<int>& divisions) {
+    int n = 0, cut = 0, beaten = 0;
+    for (int i : divisions) if (const Unit& u = c.units[size_t(i)]; u.inField()) {
+        ++n;
+        if (u.cut >= 24) ++cut; else beaten += u.state == State::Withdrawing || u.state == State::Routed || u.cohesion < 450;
+    }
+    if (!n || (cut + beaten) * 3 < n) return "";
+    return (cut ? say("%d of %d divisions are cut off", cut, n) : std::string()) + (cut && beaten ? say(", %d beaten", beaten) : beaten ? say("%d of %d divisions are beaten or falling back", beaten, n) : "");
+}
 void Ui::rollSheet(Paint& p, app::Game& g) {
     Campaign& c = *g.war;
     const float s = p.s, l = std::max(1.0f, s), w = std::min(1180 * s, p.v.w - 24 * s), h = std::min(694 * s, p.v.h - 16 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
@@ -279,6 +311,10 @@ void Ui::rollSheet(Paint& p, app::Game& g) {
         const Rect row{x - 6 * s, y, end + 6 * s, y + step};
         if (q.man >= 0 && q.man == person_.man) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash); else if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         if (q.hq >= 0) { const Hq& u = c.hqs[size_t(q.hq)]; const float ix = x + float(std::min(q.depth, 3)) * 12 * s; p.sign(ix, y + 16 * s, fitting(p, bare(u.name), u.level > 2 ? 13.5f : 13, name - ix - 8 * s), u.level > 2 ? 13.5f : 13, u.level > 2 ? kInk : u.level > 1 ? kInk : kFaint); }
+        if (q.hq >= 0 && c.war(g.nation)) if (const std::string t = crisis(c, under(g, q.hq)); !t.empty()) {
+            p.t.disc(name - 9 * s, y + 12 * s, 4 * s, kRed, kRed);
+            if (over(row)) hint_ = t;
+        }
         if (q.man >= 0) {
             const Officer& o = c.officers[size_t(q.man)];
             const std::string who = c.roll->men[size_t(q.man)].name;

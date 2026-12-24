@@ -325,13 +325,16 @@ void Campaign::hold() {
         if (nations[who].warSince < 0 || nations[who].fallen) continue;              // there is nobody left to come back: in the winter of 1939 Lodz and Cracow went to a Poland without a single soldier
         const bool back = friends(who, law[size_t(c)]) && n >= 2 && !(offensive >> o & 1);                // its own land, given up again
         if (!(offensive >> who & 1) && n < 6 && !back && !over) continue;          // the defender does not send police into the enemy's rear
-        bool army = n >= 5 || nations[o].fallen || back;
-        for (int y = -6; y <= 6 && !army; ++y) for (int x = -6; x <= 6 && !army; ++x) {
+        // In a country at war with itself every village has people of its own side with rifles: it changes hands when a column comes by, not because the next one has.
+        const bool own = !splits.empty() && !over && otherHalf(o) == who;
+        bool army = own ? n >= 7 : n >= 5 || nations[o].fallen || back;
+        const int near_ = own ? 3 : 6;
+        for (int y = -near_; y <= near_ && !army; ++y) for (int x = -near_; x <= near_ && !army; ++x) {
             int qx = ground->x(c) + x, qy = ground->y(c) + y;
             if (qx < 0 || qy < 0 || qx >= ground->w || qy >= ground->h) continue;
             for (int j : at(qy * ground->w + qx)) army |= enemies(o, units[size_t(j)].nation) && units[size_t(j)].mission == Mission::Attack;
         }
-        if (!army && n >= 3) {                                  // nobody at all for 80 km: the border guard walks in
+        if (!army && n >= 3 && !own) {                          // nobody at all for 80 km: the border guard walks in
             army = true;
             for (int y = -10; y <= 10 && army; ++y) for (int x = -10; x <= 10 && army; ++x) {
                 int qx = ground->x(c) + x, qy = ground->y(c) + y;
@@ -361,6 +364,7 @@ int Campaign::heart(const Unit& u) const { return std::max(150, spirit_[u.nation
 constexpr int kSpends = 6;                                      // thousandths an hour of battle leaves behind: half of it is off the most cohesion a division can have
 constexpr int kSpent = 900;                                     // and no more than this
 constexpr int kMends = 1;                                       // an hour out of the line gives back, from the second day on; twice that where its army rests
+constexpr int kVillages = 200;                                  // of Unit::supply, what the country about it gives a small column: a day and a half. Ours
 constexpr int kLay = 72;                                        // hours out of the line until men from the depots join it
 constexpr int kGreen = 350;                                     // what those know, as in economy.cpp
 // ---- Rest, wear and supply used ------------------------------------------------------------------------------
@@ -408,6 +412,8 @@ void Campaign::rest() {
             if (u.cut > 24) back *= 0.5f;
             u.cohesion = int16_t(std::min(most, u.cohesion + draw(back, int(i), 6)));
         }
+        // A column of two or three thousand in its own country eats in the villages, shut in or not: Huesca, Oviedo and Teruel held out for months. It has no shells from there.
+        if (!splits.empty() && u.supply < kVillages && !big(u) && splitOf(u.nation) && splitOf(law[size_t(u.cell)]) == splitOf(u.nation)) u.supply = kVillages;
         if (u.supply == 0 && at_war) u.cohesion = int16_t(std::max(0, u.cohesion - 4));
         if (u.inField() && u.next < 0 && u.assault < 0) u.dug = int16_t(std::min(1000, u.dug + (skies_ ? draw(float(touched ? 10 : 6) * digs(u.cell), int(i), 93) : touched ? 10 : 6)));
         else if (moving) u.dug = 0;

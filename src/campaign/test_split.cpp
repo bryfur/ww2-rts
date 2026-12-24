@@ -17,7 +17,7 @@ void check(bool ok, const char* what, double got = 0) { printf("%s  %-96s %.0f\n
 struct Of { int squares = 0, units = 0, men = 0, guns = 0, big = 0, planes = 0, ships = 0; };
 Of of(const Campaign& c, uint8_t n) {
     Of o;
-    for (int q : c.ground->landCells) o.squares += c.owner[size_t(q)] == n;
+    for (int q : c.ground->landCells) o.squares += c.owner[size_t(q)] == n && !(c.ground->south() && c.ground->desert[size_t(q)]);
     for (auto& u : c.units) if (u.nation == n && !u.gone_()) ++o.units, o.men += u.men, o.guns += u.guns, o.big += c.types[size_t(u.type)].men >= 7000;
     for (auto& w : c.wings) if (w.nation == n) o.planes += w.planes;
     for (auto& s : c.sea.ships) o.ships += s.nation == n && !s.gone() && s.state != navy::State::Building && s.state != navy::State::Refit;
@@ -72,7 +72,7 @@ int main(int argc, char** argv) {
             const Ground& g = *c.ground;
             int x0 = g.w, x1 = 0, y0 = g.h, y1 = 0;
             const uint8_t a = c.splits[0].half[0], b = c.splits[0].half[1];
-            for (int q : g.landCells) if (c.law[size_t(q)] == a || c.law[size_t(q)] == b) x0 = std::min(x0, g.x(q)), x1 = std::max(x1, g.x(q)), y0 = std::min(y0, g.y(q)), y1 = std::max(y1, g.y(q));
+            for (int q : g.landCells) if ((c.law[size_t(q)] == a || c.law[size_t(q)] == b) && !(g.south() && g.desert[size_t(q)])) x0 = std::min(x0, g.x(q)), x1 = std::max(x1, g.x(q)), y0 = std::min(y0, g.y(q)), y1 = std::max(y1, g.y(q));
             x0 = std::max(0, x0 - 4), y0 = std::max(0, y0 - 4), x1 = std::min(g.w - 1, x1 + 4), y1 = std::min(g.h - 1, y1 + 4);
             const int z = 6, w = (x1 - x0 + 1) * z, h = (y1 - y0 + 1) * z;
             std::vector<uint8_t> px(size_t(w * h * 3));
@@ -117,7 +117,20 @@ int main(int argc, char** argv) {
     const bool there = d.load(bytes);
     check(there && d.hash() == c.hash(), "opened from a file it is the same");
     if (const auto again = d.save(); there && again != bytes) { size_t k = 0; while (k < again.size() && k < bytes.size() && again[k] == bytes[k]) ++k; printf("      %zu and %zu bytes, apart from byte %zu on: %d and %d\n", bytes.size(), again.size(), k, bytes[k], again[k]); }
-    for (int h = 0; h < 72; ++h) { c.step(); if (there) d.step(); }
+    for (int h = 0, apart = -1; h < 72; ++h) {
+        c.step(); if (there) d.step();
+        if (there && apart < 0 && d.hash() != c.hash()) {       // where they part, for whoever has to look for it
+            apart = h;
+            printf("      apart after %d hours", h + 1);
+            for (size_t i = 0; i < c.units.size() && i < d.units.size(); ++i) if (const Unit &x = c.units[i], &y = d.units[i]; x.men != y.men || x.cell != y.cell || x.target != y.target || x.nextTarget != y.nextTarget || x.cohesion != y.cohesion || x.supply != y.supply || x.theatre != y.theatre || x.hq != y.hq) { printf(": %s, men %d %d, cell %d %d, target %d %d, next %d %d, cohesion %d %d, supply %d %d, theatre %d %d", x.name.c_str(), x.men, y.men, x.cell, y.cell, x.target, y.target, x.nextTarget, y.nextTarget, x.cohesion, y.cohesion, x.supply, y.supply, x.theatre, y.theatre); break; }
+            for (size_t i = 0; i < c.officers.size() && i < d.officers.size(); ++i) if (const Officer &x = c.officers[i], &y = d.officers[i]; x.state != y.state || x.hq != y.hq || x.unit != y.unit || x.other != y.other || x.nation != y.nation || x.since != y.since || x.past.size() != y.past.size()) printf(": %s, state %d %d, staff %d %d, unit %d %d, other %d %d, nation %d %d, since %d %d", c.roll->men[i].id.c_str(), int(x.state), int(y.state), x.hq, y.hq, x.unit, y.unit, x.other, y.other, x.nation, y.nation, x.since, y.since);
+            const auto p = c.save(), q = d.save();
+            if (const char* f = std::getenv("SPLIT_SAVE")) for (auto* b : {&p, &q}) std::ofstream(std::string(f) + (b == &p ? ".1" : ".2"), std::ios::binary).write(reinterpret_cast<const char*>(b->data()), long(b->size()));
+            size_t k = 0;
+            while (k < p.size() && k < q.size() && p[k] == q[k]) ++k;
+            printf("; %zu and %zu bytes, from byte %zu on\n", p.size(), q.size(), k);
+        }
+    }
     check(there && d.hash() == c.hash(), "and three days later still");
     // A file from before anybody split opens onto a war in which somebody has.
     const auto early = start.save();

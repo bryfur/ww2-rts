@@ -54,6 +54,15 @@ int Campaign::leash(const Unit& u) const {
     const int own = row && s->kinds >= 0 ? types[size_t(u.type)].own - s->kinds : -1;
     return own >= 0 && size_t(own) < row->kinds.size() ? row->kinds[size_t(own)].reach : 0;
 }
+// Where whoever lives on the town behind him goes when he is sent to `cell`: there, or, if his column has lorries, as near to it as he gets, from town to town. -1: he stays.
+int Campaign::asFar(const Unit& u, int cell) const {
+    const int far = leash(u);
+    if (!far || ground->apart(cell, u.camp) <= std::max(far, ground->apart(u.cell, u.camp))) return cell;
+    if (types[size_t(u.type)].speed < Schism::kLorries) return -1;      // on foot nobody leaves his province
+    int to = -1, best = ground->apart(u.cell, cell) - 2;
+    for (auto& t : rowOf(*splitOf(u.nation))->towns) if (ground->apart(t.cell, u.camp) <= far && ground->byLand(t.cell, u.cell)) if (const int d = ground->apart(t.cell, cell); d < best) best = d, to = t.cell;
+    return to;
+}
 void Campaign::sways(uint8_t n, const std::string& what, int size) {
     Split* s = nullptr;
     for (auto& k : splits) if (k.runs() && k.side(n) >= 0) s = &k;
@@ -158,11 +167,11 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
     }
     if (parted.size() != g.size()) parted.assign(g.size(), 0);
     int have[2] = {};
-    for (int c : g.landCells) if (law[size_t(c)] == a) {
+    for (int c = 0; c < int(g.size()); ++c) if (owner[size_t(c)] == a || (g.land[size_t(c)] && law[size_t(c)] == a)) {        // the water off a coast has an owner too: whoever has the coast walks ashore from it otherwise
         double near = 1e18;
         int side = 0;
         for (auto& t : pulls) { const double m = (g.metres(c, t.cell) + 2000) / t.reach + (g.byLand(c, t.cell) ? 0 : 1e6); if (m < near) near = m, side = t.side; }
-        parted[size_t(c)] = s.half[side], ++have[side];
+        if (g.land[size_t(c)] && (law[size_t(c)] == a || !law[size_t(c)])) parted[size_t(c)] = s.half[side], ++have[side];       // what it holds of others is not its own on either side
         if (owner[size_t(c)] == a) owner[size_t(c)] = s.half[side];
     }
     ++version, rights();
@@ -210,6 +219,11 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
             if (f.holds || t.kind == Type::Fortress) u.detached = hour + (f.holds ? f.holds : 3650) * 24;
             nations[n].start += u.start;
             units.push_back(std::move(u)), put(int(units.size()) - 1, cell);
+        }
+        // Who led there, by the tables of the commanders (people.cpp), where men lead at all in this war.
+        if (persons) {
+            for (auto& t : row->staffs) if (const auto k = at_.find({t.side, t.id}); !t.commander.empty() && k != at_.end()) installs(t.commander, k->second);
+            for (size_t k = 0; k < row->forces.size(); ++k) if (const auto& f = row->forces[k]; !f.commander.empty() && !turned(f.place)) for (size_t i = units.size(); i--;) if (units[i].id == "split:" + s.id + ":" + std::to_string(k)) { installs(f.commander, -1, int(i)); break; }
         }
         s.chest[0].militia = eve.militia;
         A.planHours = int8_t(std::clamp(A.planHours + eve.hours, 6, 100)), A.skill = int8_t(std::clamp(A.skill + eve.skill, -60, 60));
@@ -305,7 +319,7 @@ int64_t Campaign::peopleOf(uint8_t n) const {
     for (size_t k = 1; k < affairs.land.size(); ++k) if (affairs.land[k] >= 0 && affairs.data) for (int c : ground->landCells) if (ground->area[size_t(c)] == k) { if (const uint8_t o = ground->home[size_t(c)]; o == a || o == b) all += affairs.data->lands[size_t(affairs.land[k])].people; break; }
     auto his = [&](int c) { const uint8_t o = law[size_t(c)]; return o == a || o == b; };
     for (auto& q : ground->cities) if (his(q.cell)) towns += q.people, mine += owner[size_t(q.cell)] == n ? q.people : 0;
-    for (int c : ground->landCells) if (his(c)) ++land, own += owner[size_t(c)] == n;
+    for (int c : ground->landCells) if (his(c) && !(ground->south() && ground->desert[size_t(c)])) ++land, own += owner[size_t(c)] == n;      // the Sahara has no recruits
     if (!all) all = towns * 3;
     return all * (mine * 1000 / std::max<int64_t>(1, towns) + own * 1000 / std::max<int64_t>(1, land)) / 2000;
 }
@@ -347,6 +361,7 @@ void Campaign::unite(size_t k, bool won) {
         if (!parted.empty() && (parted[size_t(c)] == a || parted[size_t(c)] == b)) parted[size_t(c)] = 0;
         if (owner[size_t(c)] == b || (won && owner[size_t(c)] == a)) owner[size_t(c)] = a;
     }
+    for (uint8_t& o : owner) if (o == b) o = a;                 // the water too
     if (std::all_of(parted.begin(), parted.end(), [](uint8_t o) { return !o; })) parted.clear();
     ++version, rights();
     for (uint8_t n : {a, b}) {

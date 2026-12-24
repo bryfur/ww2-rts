@@ -48,7 +48,10 @@ struct Ground {                                                 // never changes
     std::vector<uint8_t> rail;                                  // bit d: a line runs to the neighbour d
     std::vector<uint8_t> home;                                  // country at the start; 0 is sea. Whose it is by right now: Campaign::law
     std::vector<uint16_t> mass;                                 // which squares of land hang together: an island is one of its own. Empty: everything does
-    bool byLand(int a, int b) const { return mass.empty() || mass[size_t(a)] == mass[size_t(b)]; }
+    // Europe, Asia and Africa are one land on this map, by the Caucasus, the Bosphorus and Suez: nobody marches from Spain to Morocco that way. 1: Europe, 2: Africa, 0: what lies between, from which one walks to both. Empty: a map without the south.
+    std::vector<uint8_t> part;
+    bool byLand(int a, int b) const { return mass.empty() || (mass[size_t(a)] == mass[size_t(b)] && (part.empty() || !part[size_t(a)] || !part[size_t(b)] || part[size_t(a)] == part[size_t(b)])); }
+    int piece(int c) const { return mass.empty() ? 0 : mass[size_t(c)] * 3 + (part.empty() ? 0 : part[size_t(c)]); }        // a number for each
     std::vector<uint8_t> area;                                  // of map::World::areas: land that changes hands as a whole; 0: none
     std::vector<uint8_t> fort;                                  // works, 0..100, when all of them are built. What stands today: Campaign::fort()
     struct Works { int from = -1000000, to = -1000000; uint8_t strength = 0; std::vector<int32_t> cells; };       // days of the calendar
@@ -777,6 +780,7 @@ struct Affairs {
 // ---- A country at war with itself: split.cpp, levy.cpp, load_split.cpp, docs/civil-war.md -------------------------
 // What data/split says of one that may come. Never changes. Side 0 is the state that was there, side 1 the one that rises.
 struct Schism {
+    static constexpr int kLorries = 45;                         // km a day: a column that does more rides, on whatever lorries and buses it has found. Ours
     std::string id, act, country, other, adjective, power, like, seat, seatState, text, leader;
     int32_t likeFrom = 0;                                       // from which day on `like` has what this one wears
     uint32_t colour = 0;
@@ -845,6 +849,8 @@ public:
     void eras() const;                                          // the same for whoever draws: kin.hpp
     void unite(size_t k, bool won);                             // one is left; won: the one that rose
     void goesHome(const Split& s);                              // its war is over: the war army goes, week by week, until as many are left as a poor country feeds
+    void feeds(const Split& s, int side);                       // which town each of its columns lives on
+    int highest(uint8_t n, int cell) const;                     // the staff whoever is new at `cell` belongs to
     int64_t peopleOf(uint8_t n) const;                          // on the land it holds: towns count half, squares half
     int64_t aloft(uint8_t n) const;                             // men its transport aircraft carry in a day
     struct Loads { int food, ammo, fuel; };
@@ -1637,6 +1643,7 @@ private:
     int placeFor(const Split& s, int side) const;
     int theatreMass(const Split& s) const;
     int leash(const Unit& u) const;                             // squares; 0: none
+    int asFar(const Unit& u, int cell) const;
     void sways(uint8_t n, const std::string& what, int size);   // paths.cpp: an answer of its government
     int32_t safeField(uint8_t n, int from, bool front) const;
     // supreme.cpp

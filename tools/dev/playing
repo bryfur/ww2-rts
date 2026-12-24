@@ -1,6 +1,7 @@
 #!/bin/bash
 # Is the owner of bryan-ld at a game there? Ends with 0 and says which if so, else with 1. Our own programs do not count: what runs from out/, and the
 # installed copy while tools/dev/release tries it (WW2_TRIAL is set then). Every script that starts something there asks this first.
+[ "$(hostname)" = bryan-ld ] || [ "$ASKED" = 1 ] || { echo "bryan-ld is closed (its owner, 23 December 2026): only what he has asked for, ASKED=1" >&2; exit 0; }       # 0: as if he were playing, so that nobody begins there
 [ "$(hostname)" = bryan-ld ] || exec ssh -o ControlMaster=no -o ControlPath=none bryan-ld bash -s < "$(readlink -f "$0")"
 [ ! -e /mnt/games/ww2-data/HANDS-OFF ] || { echo "its owner wants it alone: $(cat /mnt/games/ww2-data/HANDS-OFF)"; exit 0; }      # laid there when they say so, taken away only on their word
 for p in $(pgrep -x Wow.exe) $(ps -eo pid=,comm=,args= | awk '$2 !~ /^(bash|sh|ssh|sshd|sshd-session|pgrep|timeout|nice|awk|ps|grep)$/ && index($0, "Warcraft\\") {print $1}'); do echo "World of Warcraft ($p)"; exit 0; done

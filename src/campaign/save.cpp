@@ -379,7 +379,7 @@ template <class A> void Campaign::visit(A& a) {
         if constexpr (A::reading) a.ok = a.ok && cabinets.states.soundPaths() && std::all_of(sends_.begin(), sends_.end(), [](auto& s) { return s.nation < kNations && s.host < kNations; });
     }
     // Fleets in somebody's hand, src/navy/fleets.cpp, air fleets with an order for a stretch of land, and raids on towns, air.cpp: only if there are any. It begins with a 17.
-    bool fleets_ = (sea && sea.commanded()) || aired();
+    bool fleets_ = (sea && (sea.commanded() || !splits.empty())) || aired();         // a state in two: whose fleet lies where came out of the first day, and not again
     if constexpr (A::reading) {
         fleets_ = a.ok && a.p != a.end && *a.p == 17;
         bombings.clear();

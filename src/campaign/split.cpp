@@ -141,7 +141,7 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
         r.id = row ? row->power : old.id + "2", r.name = s.name, r.leader = row ? row->leader : "", r.since = today, r.of = cabinets.power[a], r.will = row ? row->will[1] : std::max(40, old.will), r.stays = row ? row->will[0] : std::max(40, old.will), r.price = row ? row->price : 25;
         for (int n = 2; cabinets.data->power(r.id) >= 0; ++n) r.id = old.id + std::to_string(n);
         if ((s.power = int8_t(cabinets.states.divide(r))) < 0) return no("there is no room for another government");
-        cabinets.data = cabinets.states.data, cabinets.nation.push_back(b), cabinets.power[b] = s.power, cabinets.gives.emplace_back();
+        cabinets.data = cabinets.states.data, cabinets.nation.resize(cabinets.data->powers.size(), 0), cabinets.nation[size_t(s.power)] = b, cabinets.power[b] = s.power, cabinets.gives.resize(cabinets.data->questions.size());
     }
     Nation &A = nations[a], &B = nations[b];
     B = Nation{};

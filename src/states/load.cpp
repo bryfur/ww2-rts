@@ -27,6 +27,14 @@ int Data::add(Power p) {
     powers.push_back(std::move(p)), fill(*this, size_t(on(n)) + 1), questions[size_t(on(n))] = attackOn(powers.back(), n);
     return n;
 }
+int Data::half(Power p) {
+    const int n = rifted(rifts.size());
+    if (n >= kPowers || own() > kHalf) return -1;
+    if (rifts.empty()) tabled = powers.size();
+    powers.resize(size_t(n) + 1);
+    powers[size_t(n)] = std::move(p), fill(*this, size_t(on(n)) + 1), questions[size_t(on(n))] = attackOn(powers[size_t(n)], n);
+    return n;
+}
 bool Data::add(Question q) {
     fill(*this, size_t(kLater));
     if (questions.size() >= size_t(kQuestions)) return false;
@@ -162,7 +170,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         p.id = t.at(i, "id"), p.name = t.at(i, "name"), p.will = t.number(i, "will"), p.abroad = t.number(i, "abroad"), p.dread = t.number(i, "dread"), p.weight = t.number(i, "weight") * 10, p.sees = t.number(i, "sees"), p.bold = t.number(i, "bold"), p.haste = t.number(i, "haste"), p.attack = t.number(i, "attack");
         d.powers.push_back(p);
     }
-    if (d.powers.size() > size_t(kPowers)) { error = "more powers than there is room for"; return false; }
+    if (d.powers.size() > size_t(kHalf)) { error = "more powers than there is room for"; return false; }
     for (size_t i = 0; i < t.rows.size(); ++i) {                // these name each other
         for (auto& w : split(t.at(i, "leans"), ' ')) { const int p = d.power(w); if (p < 0) return fail(i, "no power " + w); d.powers[i].leans.push_back(p); }
         for (auto& w : split(t.at(i, "alarm"), ' ')) { const size_t c = w.find(':'); const int p = d.power(w.substr(0, c)); if (p < 0 || c == std::string::npos) return fail(i, "alarm of whom: " + w); d.powers[i].wary.push_back({p, std::atoi(w.c_str() + c + 1)}); }

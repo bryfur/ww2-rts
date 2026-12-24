@@ -27,6 +27,15 @@ using Held = Set<kQuestions, struct OfQuestions>;
 constexpr Bits bit(int p) { return Bits{p}; }                    // -1: nobody
 
 // ---- What never changes: data/states --------------------------------------------------------------------------------
+// The governments that a saved war speaks of: the first so many, and the halves of split states, whose places are kept from kHalf on. So a half stays where it is however many powers the tables come to have.
+constexpr int kHalf = kPowers - 8;
+struct Seats {
+    int table = 32, halves = 0;
+    bool wide() const { return table > 32 || halves; }          // else it is written as it was when there was room for 32
+    struct Each { const Seats* s; int n; int operator*() const { return n; } Each& operator++() { if (++n == s->table) n = s->halves ? kHalf : kPowers; else if (n == kHalf + s->halves) n = kPowers; return *this; } bool operator!=(const Each& o) const { return n != o.n; } };
+    Each begin() const { return {this, 0}; }
+    Each end() const { return {this, kPowers}; }
+};
 struct Power {
     std::string id, name;                                       // "FR"; the country's name on the map
     int will = 0, abroad = 0, dread = 0;                        // points: ready to fight for its own land, and for another's; fears a general war
@@ -181,13 +190,15 @@ struct Data {
     std::vector<Begun> done;                                    // what has happened already on the first day
     std::string start;                                          // "1936-01-01"
     std::string countries;                                      // the folder data/countries, where each state's own words lie
-    // States that have split in two, rift.cpp: the powers behind those of the table, in this order. `of`: the one it broke away from; will, stays: points of readiness to fight, its own and the old one's;
+    // States that have split in two, rift.cpp: the powers from kHalf on, in this order; what lies between the table and them has no id and no country. `of`: the one it broke away from; will, stays: points of readiness to fight, its own and the old one's;
     // leader: "0 one|75 another", days after `since`. price: how far the firmness of either has to fall before it lays down its arms. Saved with the governments.
     struct Rift { std::string id, name, leader; int of = -1, since = 0, will = 0, stays = 0, price = 0, ended = 0; bool over = false, won = false; };
     std::vector<Rift> rifts;
     const Rift* rift(int a, int b) const;                       // whether these two are the halves of one, and still fight
     const std::string& home(int p) const;                       // whose folder of data/countries speaks for that power: its own, or that of the state it broke away from
-    int rifted(size_t i) const;                                 // the power that belongs to rifts[i]
+    static int rifted(size_t i) { return kHalf + int(i); }      // the power that belongs to rifts[i]
+    size_t tabled = 0;                                          // powers of the tables, once some state has split
+    int own() const { return int(rifts.empty() ? powers.size() : tabled); }
     // Where a question stands never changes, because wars are saved with these numbers: first those of data/states and an open attack on each of its powers; from kOn on an attack on each power that came
     // later, by its number; from kLater on the questions that came later. What lies between has no id, no claimant and no target.
     static constexpr int kOn = 64, kLater = kOn + kPowers;
@@ -195,8 +206,9 @@ struct Data {
     std::vector<size_t> asked;                                  // all but the open attacks, in order
     bool attack(int question) const { return questions[size_t(question)].form == Question::Attack; }
     int on(int power) const { return size_t(power) < first ? int(table) + power : kOn + power; }
-    bool room() const { return powers.size() < size_t(kPowers); }
+    bool room() const { return own() < kHalf; }
     int add(Power p);                                           // one more behind the others, with the attack on it: its number, -1: there is no room
+    int half(Power p);                                          // the same for one that breaks away
     bool add(Question q);                                       // one more behind those of the tables
     int power(const std::string& id) const, question(const std::string& id) const, row(const std::string& id) const, offer(const std::string& id) const, letter(const std::string& id) const;
 };
@@ -492,7 +504,7 @@ public:
     int32_t warSince(int p) const { return atWar_[p]; }
     int32_t replaced(int p) const { return replaced_[p]; }      // the day a treaty put another government in the place of its old one, -1: never. That one claims nothing and commits none of its deeds
     bool afterwards() const { return std::any_of(std::begin(governs_), std::end(governs_), [](int8_t g) { return g >= 0; }) || std::any_of(std::begin(replaced_), std::end(replaced_), [](int32_t d) { return d >= 0; }); }
-    template <class A> void visitAfter(A& a) { for (int p = 0; p < a.powers; ++p) if (auto& g = governs_[p]; true) { a.number(g); if (g < -1 || g >= kPowers) a.ok = false, g = -1; } for (int p = 0; p < a.powers; ++p) a.number(replaced_[p]); }
+    template <class A> void visitAfter(A& a) { for (int p : a.powers) if (auto& g = governs_[p]; true) { a.number(g); if (g < -1 || g >= kPowers) a.ok = false, g = -1; } for (int p : a.powers) a.number(replaced_[p]); }
     void forgetAfter() { std::fill(std::begin(governs_), std::end(governs_), int8_t(-1)), std::fill(std::begin(replaced_), std::end(replaced_), int32_t(-1)); }
     bool bound(int p, int to) const;                            // by a pact not to act against him, whatever he does to others
     int trusts(int by, int of) const;                           // below 0: how little the word of `of` counts with it, for what it has done
@@ -533,8 +545,8 @@ public:
     std::string our(int p) const { return p == player ? "our" : "its"; }
 
     // For how many powers there is room in what is written: 32 as long as there are no more, else as many as there are. had: of the war that was opened last.
-    int width() const { return data && (data->powers.size() > 32 || !data->rifts.empty()) ? int(data->powers.size()) : 32; }
-    int had = 32;
+    Seats width() const { return !data || (data->own() <= 32 && data->rifts.empty()) ? Seats{} : Seats{data->own(), int(data->rifts.size())}; }
+    Seats had;
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);        // also of a program whose tables had fewer rows, or others
     int standsNow(int row) const { return row < 0 || size_t(row) >= moved_.size() ? row < 0 ? row : -1 : moved_[size_t(row)]; }
@@ -665,7 +677,7 @@ template <class A> void States::visitPaths(A& a, bool reads) {
         for (size_t i = 0; i < toStep.size(); ++i) if (toStep[i] >= 0) t[size_t(toStep[i])] = strides_[i];
         walks_ = std::move(w), strides_ = std::move(t);
     } else a.ok = false;
-    for (int p = 0; p < a.powers; ++p) if (auto& c = course_[p]; true) { all(c); if (c >= 0) c = int8_t(size_t(c) < toPath.size() ? toPath[size_t(c)] : -1); }
+    for (int p : a.powers) if (auto& c = course_[p]; true) { all(c); if (c >= 0) c = int8_t(size_t(c) < toPath.size() ? toPath[size_t(c)] : -1); }
     for (auto* l : {&stakes_, &urges_, &favours_}) list(*l, [&](Weight& w) {
         all(w.of, w.to, w.what, w.size);
         if (l == &urges_ && !moved_.empty() && reads) w.what = int16_t(standsNow(w.what));
@@ -681,7 +693,7 @@ template <class A> void States::visitDealings(A& a) {
     auto list = [&](auto& v, auto each) { auto n = uint32_t(v.size()); a.number(n); if (n > 100000) { a.ok = false; return; } v.resize(n); for (auto& e : v) each(e); };
     auto all = [&](auto&... v) { (a.number(v), ...); };
     all(talked_);
-    for (int p = 0; p < a.powers; ++p) all(hollow_[p]);
+    for (int p : a.powers) all(hollow_[p]);
     list(talks_, [&](Talk& t) { all(t.deal.kind, t.deal.by, t.deal.to, t.deal.about, t.deal.question, t.id, t.day, t.due, t.sum, t.said); });
     list(treaties_, [&](Treaty& t) { all(t.kind, t.a, t.b, t.day); });
     list(warnings_, [&](Warning& w) { all(w.by, w.to, w.about, w.over, w.day, w.due); });

@@ -10,13 +10,13 @@ namespace {
 constexpr int kHatred = 800, kHelped = 120;                     // tenths: what the two think of each other; what a government thinks better of whoever helped it to win. Ours
 }
 void heir(Data& d, size_t rift);
-bool roomFor(const Data& d) { return d.room(); }
+bool roomFor(const Data& d) { return d.rifts.size() < size_t(kPowers - kHalf) && d.own() <= kHalf; }
 std::shared_ptr<const Data> divided(const Data& d, const Data::Rift& r) {
     if (!roomFor(d) || r.of < 0 || size_t(r.of) >= d.powers.size()) return nullptr;
     auto out = std::make_shared<Data>(d);
     Power p = d.powers[size_t(r.of)];
     p.id = r.id, p.name = r.name, p.will = r.will, p.wary.clear(), p.leans.clear();
-    const int number = out->add(std::move(p));                  // with an open attack on it
+    const int number = out->half(std::move(p));                 // with an open attack on it
     for (size_t at = 0; at < r.leader.size();) {                // who speaks for it
         const size_t end = std::min(r.leader.find('|', at), r.leader.size()), gap = r.leader.find(' ', at);
         if (gap != r.leader.npos && gap < end) {
@@ -41,11 +41,10 @@ void heir(Data& d, size_t rift) {
     d.leaders.insert(d.leaders.end(), own.begin(), own.end());
 }
 const Data::Rift* Data::rift(int a, int b) const {
-    for (size_t i = 0; i < rifts.size(); ++i) if (const int p = int(powers.size() - rifts.size() + i); !rifts[i].over && ((a == p && b == rifts[i].of) || (b == p && a == rifts[i].of))) return &rifts[i];
+    for (size_t i = 0; i < rifts.size(); ++i) if (const int p = rifted(i); !rifts[i].over && ((a == p && b == rifts[i].of) || (b == p && a == rifts[i].of))) return &rifts[i];
     return nullptr;
 }
 const std::string& Data::home(int p) const { for (size_t i = 0; i < rifts.size(); ++i) if (rifted(i) == p) return powers[size_t(rifts[i].of)].id; return powers[size_t(p)].id; }
-int Data::rifted(size_t i) const { return int(powers.size() - rifts.size() + i); }
 
 int States::divide(const Data::Rift& r) {
     const auto d = divided(*data, r);
@@ -53,6 +52,7 @@ int States::divide(const Data::Rift& r) {
     data = d;
     const int p = int(d->powers.size()) - 1, of = r.of;
     crises_.resize(d->questions.size());
+    for (int o = d->own(); o < kHalf; ++o) last_.side[o] = {}, last_.side[o].beaten = true;         // nobody sits there
     dread_[p] = dread_[of], will_[p] = int16_t(r.will * 10), will_[of] = int16_t(r.stays * 10);
     for (int o = 0; o < kPowers; ++o) {
         alarm_[p][o] = alarm_[of][o], alarm_[o][p] = int16_t(o < p ? calm(o, p) : 0);

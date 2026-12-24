@@ -8,7 +8,7 @@ More than 64 countries: who is counted how, and what that costs. Code: `src/bits
 |---|---|---|
 | Countries of the chart, and the other half of one that has split | 1 to 63 | the map; `docs/civil-war.md` |
 | The powers beyond the chart | 64 to 191, in the order of `data/world/states/powers.tsv` | `kFar`, `kNations` in `src/bits.hpp` |
-| Governments | at most 128: first those of `data/states`, then the world's, then the halves of split states | `states::kPowers` |
+| Governments | first those of `data/states`, then the world's, up to 119; from 120 on the halves of split states, eight at most | `states::kPowers`, `kHalf` |
 | Questions between them | first those of `data/states` and the attack on each of its powers; from 64 on the attack on every later power, by its number; from 192 on the later questions | `states::Data::kOn`, `kLater`, `add()`, `on()` |
 
 **New rows go at the end.** A saved war is full of these numbers. It opens in a program that has more of them, and not in one that has others.
@@ -33,3 +33,5 @@ In old code that is merged: `uint64_t` of countries becomes `Nations`, `1ull << 
 
 The mark stays `WW2CAMR1`. A set that fits in 64 bits has the eight bytes it always had; one that does not has both ends of the first word set, and the rest follows (`visitSet`). Lists with a place for each country have 64 places until somebody stands beyond them (`visitCountries`).
 The governments are written as before (`WW2STATC`, room for 32) as long as there are no more, else as `WW2STATE`, with the names of powers and questions and just as much room as there are powers.
+A state that has split has its own row in front (`WW2STATD`), and its place does not move when the tables get more powers: a loop over what is written goes over `a.powers` (`states::Seats`), never up to a number. Between the tables' powers and the halves nobody sits: no id, no country, beaten.
+A place in the saved list of questions that was empty may be taken today, by the attack on a power that has come since.

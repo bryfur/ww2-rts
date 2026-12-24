@@ -402,7 +402,7 @@ void Terrain::light(const Camera& cam, double dt) {
     frame.fog *= 1 + (hazy * (1 - 0.35f * low * day) - 1) * (1 - map_);
     frame.fog *= 1 - 0.72f * std::min(1.0f, sky.rain / 2.5f) * (1 - map_);
     // On a still, clear morning mist lies in the hollows until the sun has some strength. Thin: what the battle says of sight is another matter (units.cpp).
-    if (hazy == 1 && rises && cam.dist < 26000) {
+    if (hazy == 1 && rises && cam.dist < 11000) {
         const float dawn = step(-0.12f, -0.02f, up) * (1 - step(0.20f, 0.40f, up)) * (1 - step(4, 8, std::hypot(sky.windX, sky.windY))) * (1 - step(0.5f, 0.9f, cloud)) * (1 - std::min(1.0f, sky.rain * 2));
         if (dawn > 0) {
             float low_ = 1e9f, sum = 0;                                                 // the lower ground round about, by whole squares so that it does not wander with the camera
@@ -411,7 +411,7 @@ void Terrain::light(const Camera& cam, double dt) {
             const float floor = low_ + 0.25f * (sum - low_);
             hollow_ = hollow_ < -400 || std::fabs(hollow_ - floor) > 60 ? floor : hollow_ + (floor - hollow_) * std::min(1.0f, float(dt) * 0.6f);
             frame.mistZ = mist.much > 0 ? frame.mistZ : float(hollow_ * cam.exaggeration() - camZ_), frame.mistDeep = mist.much > 0 ? frame.mistDeep : 11 * float(cam.exaggeration());
-            frame.mist = std::max(frame.mist, 0.17f * dawn * (1 - step(9000, 26000, float(cam.dist))));
+            frame.mist = std::max(frame.mist, 0.17f * dawn * (1 - step(3500, 11000, float(cam.dist))));
         }
     }
     // Over a battlefield the air has depth: from dust and smoke of the day, and thicker while the sun is low and the ground still damp.

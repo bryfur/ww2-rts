@@ -109,6 +109,10 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
         else if (t[0] == "firm") e.kind = E::Firm, ok = power() && value(2);
         else if (t[0] == "renounce") e.kind = E::Renounce, ok = t.size() == 2 && power();
         else if (t[0] == "war") e.kind = E::War, ok = t.size() == 2 && power();
+        else if (t[0] == "troops") {                            // "troops 2 -5.45 36.13 Algeciras"
+            e.kind = E::Troops, ok = t.size() >= 5 && value(1) && e.value > 0;
+            for (size_t k = 2; ok && k < t.size(); ++k) e.key += (k > 2 ? " " : "") + t[k];
+        }
         else if (t[0] == "gold") e.kind = E::Gold, ok = t.size() == 2 && value(1);
         else if (t[0] == "goods") {                             // "goods grain 30 in 60d"
             static const char* const known[] = {"coal", "ore", "steel", "copper", "aluminium", "rubber", "avgas", "petrol", "diesel", "fueloil", "grain"};

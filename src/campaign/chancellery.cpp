@@ -102,6 +102,13 @@ struct Desk {
         return l.empty() ? "" : " It will cost us the trust of " + listed(l) + ".";
     }
     std::string the(int p) const { const std::string& n = d.powers[size_t(p)].name; return n.starts_with("United ") || n.starts_with("Soviet ") || n == "Netherlands" ? "the " + n : n; }
+    // The books reckon in millions of Reichsmark; he reads his own money: "34 million pesetas".
+    std::string coin(int millions) const {
+        const nation::Names& n = books()->files->data->names;
+        const double v = std::abs(millions) * (n.german ? 1.0 : n.rate);
+        const int whole = v >= 20 ? int(v / 5 + 0.5) * 5 : std::max(1, int(v + 0.5));
+        return std::to_string(whole) + " million " + (n.german ? "Reichsmark" : n.money);
+    }
     // What an answer does, in the words of his staffs: the paper names whatever the program reckons with.
     std::string does(const std::vector<states::Effect>& effects) const {
         using E = states::Effect;
@@ -147,7 +154,8 @@ struct Desk {
             t += (all > 0 ? " " : " We deliver ") + thousands(std::abs(all) * 1000) + " tonnes of " + name + (all > 0 ? ships > 1 ? " come, the last of it in " + std::to_string(last) + " days." : last ? " come in " + std::to_string(last) + " days." : " come at once." : last ? ", the last of it in " + std::to_string(last) + " days." : " at once.");
             continue;
         }
-        case E::Gold: t += e.value > 0 ? " We gain " + std::to_string(e.value) + " million Reichsmark in gold and currency." : " It costs " + std::to_string(-e.value) + " million Reichsmark in gold and currency."; break;
+        case E::Gold: t += std::string(e.value > 0 ? " We gain " : " It costs ") + coin(e.value) + " in gold and foreign currency."; break;
+        case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; t += " " + std::to_string(e.value) + (e.value > 1 ? " divisions go to " : " division goes to ") + e.key.substr(at) + " and" + (e.value > 1 ? " have their" : " has its") + " garrison there."; break; }
         case E::Again: case E::kKinds: break;
         case E::Will: t += e.value > 0 ? " The country will be more resolute in a crisis." : " The country will be less resolute in a crisis."; break;
         case E::Offer: if (d.acts[size_t(d.offers[size_t(e.a)].row)].power == me) { t += (e.value > 0 ? " Our government leans more towards this: " : " Our government leans less towards this: ") + low(d.offers[size_t(e.a)].text) + "."; break; } t += e.value > 0 ? " Moscow will be more inclined to choose us." : " Moscow will be less inclined to choose us."; break;
@@ -181,7 +189,7 @@ struct Desk {
     Memo::Answer answer(const std::string& word, std::string price, const std::vector<states::Effect>& effects) const {
         using E = states::Effect;
         Memo::Answer a{word, "", {}};
-        auto points = [](int n) { return std::string(n > 0 ? "+" : "\u2212") + std::to_string(std::abs(n)); };
+        auto points = [](int n) { return std::string(n > 0 ? "+" : "-") + std::to_string(std::abs(n)); };
         const bool tap = std::any_of(effects.begin(), effects.end(), [](auto& e) { return e.kind == E::Dial && e.key == "route.oil_america"; });
         auto time = [](const E& e) { return e.quarters < 0 ? std::to_string(-e.quarters) + " days" : e.quarters == 4 ? std::string("a year") : e.quarters == 8 ? std::string("two years") : e.quarters ? std::to_string(e.quarters * 3) + " months" : std::string(); };
         for (auto& e : effects) {
@@ -199,7 +207,8 @@ struct Desk {
             case E::Will: s.text = "Resolve " + points(e.value) + later; break;
             case E::Drill: s.text = "Divisions " + std::to_string(std::max(1, (std::abs(e.value) + 5) / 10)) + (e.value > 0 ? " % better" : " % worse"); break;
             case E::Staff: s.text = "Orders " + std::to_string(std::abs(e.value - 100)) + (e.value > 100 ? " % slower" : " % faster"), s.good = e.value < 100; break;
-            case E::Gold: s.text = points(e.value) + " million Reichsmark"; break;
+            case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; s.text = std::to_string(e.value) + (e.value > 1 ? " divisions to " : " division to ") + e.key.substr(at); break; }
+            case E::Gold: s.text = (e.value > 0 ? "+" : "-") + coin(e.value); break;
             case E::Goods: {
                 int all = 0;
                 bool first = true;
@@ -210,7 +219,7 @@ struct Desk {
                 s.hint = does(same).substr(1);
                 static const std::map<std::string, const char*> names{{"grain", "wheat"}, {"avgas", "aviation spirit"}, {"fueloil", "fuel oil"}, {"ore", "iron ore"}};
                 const auto it = names.find(e.key);
-                s.text = (all > 0 ? "+" : "\u2212") + thousands(std::abs(all) * 1000) + " t " + (it == names.end() ? e.key : it->second);
+                s.text = (all > 0 ? "+" : "-") + thousands(std::abs(all) * 1000) + " t " + (it == names.end() ? e.key : it->second);
                 break;
             }
             case E::Dial: {                                     // "Ore sold to Germany: 70 % more for a year."

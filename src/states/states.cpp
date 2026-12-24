@@ -827,6 +827,7 @@ void States::effect(const Effect& e, int by) {
     case E::Anew: broken_[by] = hollow_[by] = 0, backed_[by] = slow_[by] = -1; break;
     case E::Goods: act(What::Order, by, -1, -1, e.value, "goods:" + e.key); break;
     case E::Gold: act(What::Order, by, -1, -1, e.value, "gold"); break;
+    case E::Troops: act(What::Order, by, -1, -1, e.value, "troops:" + e.key); break;
     case E::Again: if (const int m = data->letter(e.key); m >= 0 && settled_[size_t(m)] && settled_[size_t(m)] != kLeft) settled_[size_t(m)] |= kAgain; break;
     case E::Wait: case E::Instead: case E::kKinds: break;
     }
@@ -851,6 +852,7 @@ void States::settle(int m, int answer) {
     for (auto& e : a.effects) effect(e, player);
     if (q.letter && q.again) { Effect e; e.kind = Effect::Again, e.key = q.id, e.a = 0, e.in = -30 * q.again, effect(e, player); }
 }
+constexpr int kHurries = 85, kHurry = 2;                        // points from which a letter does not wait its turn, and the days between two of these. Ours
 constexpr int kPresses = 70;                                    // points from which a letter goes before a question of the cabinet, always; below them six times in ten. Ours
 bool States::askable(int m) const {                             // without books the answers that turn dials are not there: is a question left?
     const auto& l = data->matters[size_t(m)].answers;
@@ -870,12 +872,12 @@ void States::matters() {
     int best = -1;
     if (since >= 14) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; !m.letter && m.power == player && m.from + 91 > begins_ && !settled_[i] && today >= m.from - (since >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_) && askable(int(i)))
         if (best < 0 || m.from < data->matters[size_t(best)].from) best = int(i);
-    // Whoever is courted has letters between the questions of his own cabinet: one paper at a time, the next after eight to sixteen days, and of the letters the one that presses most.
+    // Whoever is courted has letters between the questions of his own cabinet: one paper at a time, the next after eight to sixteen days, in a great week after two, and of the letters the one that presses most.
     int letter = -1, presses = 0;
-    if (since >= 8 + luck % 9) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && m.power == player && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && holds(m.needs, last_) && askable(int(i))) {
+    if (since >= kHurry) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && m.power == player && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && holds(m.needs, last_) && askable(int(i))) {
         int w = m.weight + int(roll(player, 931 + int(i), lastAsked_) % 10);
         for (auto& [when, points] : m.more) if (holds(when, last_)) w += points;
-        if (letter < 0 || w > presses) letter = int(i), presses = w;
+        if ((since >= 8 + luck % 9 || w >= kHurries) && (letter < 0 || w > presses)) letter = int(i), presses = w;
     }
     if (letter >= 0 && (best < 0 || presses >= kPresses || luck < 60)) best = letter;
     if (best < 0) return;

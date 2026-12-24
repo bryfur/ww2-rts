@@ -27,6 +27,11 @@ void bread(Paint& p, float x, float y, uint32_t ink) {
     p.t.box(x - 8 * s, y + 1.6f * s, x + 8 * s, y + 4.4f * s, ink);
     for (float dx : {-3.6f, 0.0f, 3.6f}) p.t.line(x + (dx - 1) * s, y + 0.2f * s, x + (dx + 1) * s, y - 2.6f * s, 1.1f * s, kPaper);
 }
+void tents(Paint& p, float x, float y, uint32_t ink) {
+    const float s = p.s, w = 1.5f * s;
+    for (float dx : {-4.0f, 4.0f}) p.t.line(x + (dx - 4) * s, y + 5 * s, x + dx * s, y - 5 * s, w, ink), p.t.line(x + dx * s, y - 5 * s, x + (dx + 4) * s, y + 5 * s, w, ink);
+    p.t.box(x - 9 * s, y + 4.6f * s, x + 9 * s, y + 5.8f * s, ink);
+}
 }  // namespace
 
 void Ui::drawLetters(Paint& p, app::Game& g) {
@@ -40,7 +45,7 @@ void Ui::drawLetters(Paint& p, app::Game& g) {
         const bool on = over(box) && !hot(mx_, my_);
         p.t.line(at.x, y + 10 * s, at.x, at.y - 3 * s, 1.8f * s, 1.8f * s, {kRed, kHalo, 1.2f * s, 0, false});
         p.t.disc(at.x, at.y, 3.2f * s, kRed, 0), p.t.disc(at.x, y, (on ? 13.0f : 12.0f) * s, kPaper, kRed);
-        (q.sign == "train" ? train : q.sign == "pit" ? pit : bread)(p, at.x, y, kInk);
+        (q.sign == "train" ? train : q.sign == "pit" ? pit : q.sign == "tents" ? tents : bread)(p, at.x, y, kInk);
         label(p, {{at.x, at.y + 17 * s, true}, {at.x, y - 19 * s, true}}, q.title, kRed, true);
         if (on) hint_ = q.from + ": " + q.title;
         hots_.push_back({box, [this, id = q.id] { open_ = id, choice_ = -1, readTop_ = 0, sound::play(sound::Cue::Paper); }, {}, "letter:" + q.sign});

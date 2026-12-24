@@ -245,6 +245,23 @@ std::vector<Memo> memos(const Campaign& c) {
     std::vector<Memo> out;
     if (!c.cabinets || !c.player || c.cabinets.power[c.player] < 0) return out;
     if (Campaign::playerDecides) for (auto& f : c.overseas) if (f.nation == c.player && f.wants > 0) out.push_back(plea(c, f));
+    // A land has come under our troops: who governs there is for him to say. What each of them means is said at once; nothing else is his to order there.
+    if (Campaign::playerDecides && c.affairs) for (auto& h : c.affairs.holds) if (h.by == c.cabinets.power[c.player] && !h.asked && c.hour / 24 - h.since >= Campaign::kAskHold) {
+        states::States s = c.cabinets.states;
+        s.player = c.cabinets.power[c.player];
+        Memo m;
+        const std::string land = s.the(h.of);
+        m.id = "hold:" + std::to_string(int(h.of)) + ":" + std::to_string(h.since), m.due = (h.since + Campaign::kAskHold + 14) * 24, m.title = "Who governs " + land + "?", m.standing = int(h.rule), m.calm = m.waits = true;
+        int people = 0;
+        for (size_t a = 1; a < c.affairs.land.size(); ++a) if (c.affairs.land[a] >= 0) for (int q : c.ground->landCells) if (c.ground->area[size_t(q)] == a) { if (c.law[size_t(q)] == c.cabinets.nation[size_t(h.of)]) people += c.affairs.data->lands[size_t(c.affairs.land[a])].people; break; }
+        m.text = "Our troops hold " + (h.of >= 0 ? land : std::string("the country")) + ". " + (people >= 1000 ? "Some " + std::to_string((people + 500) / 1000) + " million people live there. " : std::string()) + "It takes " + std::to_string((h.need + 9) / 10) + (h.need <= 10 ? " division" : " divisions") + " to hold it as things are, and " + std::to_string(h.there / 10) + " are there.";
+        m.text += "\nHow many will be needed in a year depends on what is done there, on the war, and on who governs.";
+        m.answers = {{"The army", "Orders are carried out, and nobody has to be found for it. The works stand still oftener."},
+                     {"A commissioner of ours", "He answers to us alone. More comes out of the works, and more people will hate him than an army that is only there."},
+                     {"Its own offices, watched", "Its mayors and its police go on, and know everybody. Fewer resist, as long as they are not asked for what no mayor of theirs can sign."},
+                     {"A government of our choice", "Those who take office under us are traitors to the rest. It signs what we lay before it, and resistance grows."}};
+        out.push_back(std::move(m));
+    }
     const auto asks = c.asks();
     const auto choices = c.cabinets.states.choices();
     const auto before = c.cabinets.states.before();
@@ -509,6 +526,14 @@ bool sign(Campaign& c, const std::string& id, int answer) {
     if (const auto b = c.cabinets.states.before(); b.matter >= 0 && "matter:" + d.matters[size_t(b.matter)].id + ":" + std::to_string(b.due) == id) {
         c.cabinets.states.settle(b.matter, answer < int(d.matters[size_t(b.matter)].answers.size()) ? answer : -1);
         return true;
+    }
+    if (id.starts_with("hold:")) {
+        for (auto& h : c.affairs.holds) if (h.by == c.cabinets.power[c.player] && !h.asked && "hold:" + std::to_string(int(h.of)) + ":" + std::to_string(h.since) == id) {
+            if (answer < 0 || answer > 3) return false;
+            if (int(h.rule) == answer) h.asked = true; else c.administer(c.cabinets.nation[size_t(h.of)], peace::Hold::Rule(answer));
+            return true;
+        }
+        return false;
     }
     if (id.starts_with("deal:")) {
         for (auto& t : c.cabinets.states.talks()) if (!t.said && t.deal.to == c.cabinets.power[c.player] && "deal:" + std::to_string(t.id) + ":" + std::to_string(t.due) == id) {

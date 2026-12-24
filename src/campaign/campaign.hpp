@@ -905,7 +905,7 @@ public:
     void strays();
     // The peace table (treaty.cpp). Somebody has asked somebody for terms: they sit down. Nobody of the player's: it is over within the hour. Else it lies open for some days, and silence leaves it to his staff.
     Affairs affairs;
-    static constexpr int kTable = 5;                            // days
+    static constexpr int kTable = 5, kAskHold = 3;              // days: that a table stands open; after which the player is asked who governs a land that his troops hold
     bool openTable(uint8_t loser, uint8_t victor);
     bool layDraft(const peace::Draft& d);                       // by the player: one exchange. True: everybody who has to would sign it
     bool passTable();                                           // the player says nothing, and the others go on: one exchange

@@ -120,7 +120,7 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
         p.t.box(x, y + 6 * s, x + 10 * s, y + 16 * s, i == who ? kSelf : kBond[int(bond)]);
         if (i == who) p.t.frame(x, y + 6 * s, x + 10 * s, y + 16 * s, l, kInk);
         p.emblem(x + 25 * s, y + 11 * s, 7.5f * s, n.name);
-        p.sign(x + 39 * s, y + 15.5f * s, n.name, 14), p.sign(r.x1 - 12 * s, y + 15.5f * s, i == who ? "" : n.fallen ? "beaten" : bond == Bond::None ? "" : words(bond), 12, kFaint, Right);
+        p.sign(x + 39 * s, y + 15.5f * s, n.name, 14), p.sign(r.x1 - 12 * s, y + 15.5f * s, i == who ? "" : c.affairs && c.holdOf(uint8_t(i), g.nation) ? std::string("held, ") + peace::mood(*c.holdOf(uint8_t(i), g.nation)) : n.fallen ? "beaten" : bond == Bond::None ? "" : words(bond), 12, kFaint, Right);
         hots_.push_back({row, [this, &g, i = i] { openLand(g, i == land_ ? 0 : i); }, [this](int d) { countryTop_ -= d * 3; }, "country:" + n.name});
         y += 22 * s;
         p.t.box(x, y - l, r.x1 - 12 * s, y, alpha(kRule, 0.6f));

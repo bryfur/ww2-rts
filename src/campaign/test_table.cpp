@@ -127,6 +127,30 @@ int main(int argc, char** argv) {
         check(again(a, start, 2), "out of a file it goes on the same");
         tell(a, from);
     }
+    {   // A hard peace, two years on: whoever had to sign it is strong again and the other is busy elsewhere. First he does what it forbids, then he tears it up.
+        Campaign a = c;
+        const size_t from = a.events.size();
+        a.player = 0, a.cabinets.states.player = -1;
+        lose(a, de, fr, 60, 200), a.openTable(de, fr), days(a, 1);
+        auto& t = a.affairs.treaties.back();
+        const bool was = !t.armistice && t.broke < 0 && t.cost[a.cabinets.power[de]] >= 200;
+        t.day -= 700;
+        for (auto& u : a.units) if (u.nation == fr) u.men = u.men * 3 / 10;
+        a.nations[fr].foes |= 1ull << id("Italy"), a.nations[id("Italy")].foes |= 1ull << fr;
+        days(a, 9);
+        const auto& now = a.affairs.treaties.back();
+        check(was && now.broke == a.cabinets.power[de], "a hard peace is broken when he is strong again and the other is busy; it cost him, tenths of points", now.cost[a.cabinets.power[de]]);
+        check(std::none_of(now.draft.begin(), now.draft.end(), [&](auto& x) { return x.kind == peace::Article::Army; }), "and his army has no limit any more");
+        // The victor breaks an armistice.
+        Campaign b = c;
+        lose(b, fr, de, 45, 330), b.openTable(fr, de), days(b, 1);
+        const bool free = b.truce(fr) != nullptr;
+        b.breakTruce(fr, de);
+        int own = 0;
+        for (int q : b.ground->landCells) own += c.law[size_t(q)] == fr && b.owner[size_t(q)] == fr;
+        check(free && !b.truce(fr) && !own, "an armistice is broken: nothing of the country is left free, squares", own);
+        tell(a, from);
+    }
     {   // Poland falls: its government goes to its ally, its land has a commissioner, resistance grows and binds divisions.
         Campaign a = c;
         const size_t from = a.events.size();

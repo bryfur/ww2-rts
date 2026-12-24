@@ -84,7 +84,7 @@ void Campaign::holds() {
             const bool worse = h.anger > was->anger || h.order < was->order;
             say(Event::Note, o, -1, 2, the + " is " + peace::mood(h) + (worse ? ". There are " + std::to_string(h.there / 10) + " divisions to hold it, and it would take " + std::to_string(h.need / 10 + 1) : std::string(" again"))).other = n;
         }
-        if (o == player && !h.asked && today - h.since >= 3) h.asked = true, say(Event::Note, o, -1, 2, k.states.The(p) + " is under our troops, and it is yours to say who governs there. " + (h.rule == peace::Hold::Army ? "Until then the army does" : h.rule == peace::Hold::Offices ? "Until then its own offices go on" : "Until then a commissioner does")).other = n;
+        if (o == player && !h.asked && today - h.since >= kAskHold + 14) h.asked = true;            // he has let the paper lie: it stays as it is
         now.push_back(h);
     }
     // Who is free again: those that were held yesterday and stand in their own hands, or a friend's.

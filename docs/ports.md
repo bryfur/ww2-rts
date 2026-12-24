@@ -19,13 +19,13 @@ every byte against the list `files.tsv` in the folder, in a minute or two. Wars 
 | `europe.map`, the finest tiles (heights every 32 m, what grows there every 16 m) | 10.9 | Everything close up at half the sharpness, and another war: battles are fought on these tiles |
 | `europe.map`, all coarser tiles | 6.1 | No land |
 | `south.map`, below 34° N | 3.0 | The land ends with Europe |
-| `europe.net`, roads, railways, rivers | 1.8 | No roads, no supply |
+| `europe.net`, roads, railways, rivers | 1.8 | No roads and no rivers |
 | `models.pack` | 0.8 | Simple shapes |
 | weather, places, letters, the globe, the music and the rest | 0.1 | |
 
 So all of it. The finest tiles are spread over all of Europe, no thousand kilometres hold more than a twelfth of them, and there is no corner that no war reaches. It could be smaller without anybody seeing it, but
 that is a new map, with new hashes, for whoever has the map in hand. Measured on some hundred of the finest tiles: the plants packed harder, nothing lost, a fifth of them less (some 0.6 GB); heights kept to
-half a metre instead of a tenth, 38 % less (2.9 GB), to a metre 52 % (4.0 GB). With the coarser tiles and the south done alike some 17 GB instead of 22.7.
+half a metre instead of a tenth, 38 % less (2.9 GB), to a metre 52 % (4.0 GB). With the coarser tiles and the south done alike perhaps 17 GB instead of 22.7; that sum is worked out, not made.
 
 ## Making it on a Mac
 

@@ -200,14 +200,18 @@ jobs:
         if: success() || failure()
         with:
           name: WW2-windows
-      - name: The game over the small map, drawn by Chrome's SwiftShader, since this machine has no graphics card
+      - name: The game over the small map, drawn by Mesa on the processor, since this machine has no graphics card
         if: success() || failure()
+        env:
+          MESA: mesa3d-26.3.3-release-msvc.7z
+          MESA_SUM: 13e1eac06eae95235d9fc539479e76249aae620073db2a9f3724c25a4d92f48c
         run: |
           7z x -y WW2.zip > /dev/null; rm -rf WW2/map
-          chrome=$(ls -d "/c/Program Files/Google/Chrome/Application"/*/ | head -1); ls "$chrome" | grep -i -E 'vulkan|swift'
-          cp "$chrome/vulkan-1.dll" WW2/
-          export VK_DRIVER_FILES; VK_DRIVER_FILES=$(cygpath -w "$chrome/vk_swiftshader_icd.json")
-          LIMIT=90 tools/ports/look WW2/ww2.exe
+          curl -sSfLO https://github.com/pal1000/mesa-dist-win/releases/download/26.3.3/$MESA
+          echo "$MESA_SUM  $MESA" | sha256sum -c && 7z x -y -omesa $MESA > /dev/null; ls mesa/x64 | grep -i -E 'lvp|vulkan'
+          cp "$(ls "/c/Program Files/Google/Chrome/Application"/*/vulkan-1.dll | head -1)" WW2/          # the loader, which every driver brings along
+          export VK_DRIVER_FILES; VK_DRIVER_FILES=$(cygpath -w "$PWD/mesa/x64/lvp_icd.x86_64.json")
+          LIMIT=100 tools/ports/look WW2/ww2.exe
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
         if: success() || failure()
         with:

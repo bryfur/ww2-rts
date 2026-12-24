@@ -56,8 +56,8 @@ bool askForMap(std::string& data) {
         if (const std::string inner = at + "/map"; !fs::exists(at + "/europe.map", e) && fs::exists(inner + "/europe.map", e)) at = inner;     // the folder around it
         const std::string why = map::lacks(at);
         if (why.empty()) { data = at, std::ofstream(ours() + "map.txt") << at << "\n"; return true; }
-        const std::string text = fs::exists(at + "/europe.map", e) ? "The map in\n" + at + "\nis not whole.\n\n" + why : "The map is not here yet. It is a folder named \"map\" that comes apart from the game: put it beside the program, or show me where it is.";
-        if (!pressed(text, "Show me the folder", "Quit")) return false;
+        const std::string text = fs::exists(at + "/europe.map", e) ? "The map in\n" + at + "\nis not whole.\n\n" + why : "The map is not here yet.\n\nIt is a folder named \"map\" that comes apart from the game.\nPut it beside the program, or choose the folder where it is.";
+        if (!pressed(text, "Choose...", "Quit")) return false;
     }
 }
 }  // namespace app

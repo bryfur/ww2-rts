@@ -168,6 +168,11 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
             e.kind = E::Goods, ok = t.size() == 3 && value(2) && std::any_of(std::begin(known), std::end(known), [&](const char* k) { return t[1] == k; });
             if (ok) e.key = t[1];
         }
+        else if (t[0] == "afield") {                            // "afield strikes 60 for 120d", "afield called 130 for 2", "afield halt for 90d", "afield oil 60 in 90d"
+            e.kind = E::Afield, e.value = 100;
+            ok = t.size() == 2 && t[1] == "halt" ? e.quarters != 0 : t.size() == 3 && ((t[1] == "oil" && !e.quarters && value(2) && e.value) || ((t[1] == "strikes" || t[1] == "called") && e.quarters && value(2) && e.value > 0 && e.value <= 300));
+            if (ok) e.key = t[1];
+        }
         else if (t[0] == "anew") e.kind = E::Anew, ok = t.size() == 1;
         else if (t[0] == "dial") { e.kind = E::Dial; ok = t.size() == 3 && (t[2][0] == '=' || t[2].back() == '%'); if (ok) e.key = (t[2][0] == '=' ? "=" : "") + t[1], e.value = std::atoi(t[2].c_str() + (t[2][0] == '=')); }
         if (!ok) return bad("nobody knows this effect: " + w);

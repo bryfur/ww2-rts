@@ -217,6 +217,12 @@ struct Desk {
         case E::Raise: { const auto [place, name] = founds(e.key); t += " " + name + " is raised at " + place + "."; break; }
         case E::Landmark: { const auto [what, where] = landmark(e.key); t += " " + upper(what) + (what.ends_with('s') && !what.ends_with("works") ? " stand" : " stands") + " at " + where + "."; break; }
         case E::Study: t += " " + programme(e.key) + ": " + std::to_string(std::abs(e.value) / 10) + " % " + (e.value > 0 ? "less" : "more") + " work is left for our laboratories."; break;
+        case E::Afield:
+            t += e.key == "strikes" ? " Overseas we attack with " + std::to_string(e.value) + " % of what we could" + time(e) + "."
+               : e.key == "called" ? " We call up " + std::to_string(e.value) + " % of the men we would for the war overseas" + time(e) + "."
+               : e.key == "halt" ? " Our armies overseas stop where they stand and attack nowhere" + time(e) + "."
+               : " There is oil in store for " + std::to_string(std::abs(e.value)) + (e.value > 0 ? " days more." : " days less.");
+            break;
         case E::Strength: t += " Our divisions keep " + std::to_string(e.value) + " % of their men with the colours."; break;
         case E::Again: case E::kKinds: break;
         case E::Will: t += e.value > 0 ? " The country will be more resolute in a crisis." : " The country will be less resolute in a crisis."; break;
@@ -269,6 +275,10 @@ struct Desk {
             case E::Will: s.text = "Resolve " + points(e.value) + later; break;
             case E::Drill: s.text = "Divisions " + std::to_string(std::max(1, (std::abs(e.value) + 5) / 10)) + (e.value > 0 ? " % better" : " % worse"); break;
             case E::Staff: s.text = "Orders " + std::to_string(std::abs(e.value - 100)) + (e.value > 100 ? " % slower" : " % faster"), s.good = e.value < 100; break;
+            case E::Afield:
+                s.text = (e.key == "strikes" ? "Attacks overseas " + std::to_string(e.value) + " %" : e.key == "called" ? "Men for overseas " + std::to_string(e.value) + " %" : e.key == "halt" ? std::string("No attacks overseas") : "Oil " + std::string(e.value > 0 ? "+" : "-") + std::to_string(std::abs(e.value)) + " days") + later;
+                s.good = e.key == "oil" ? e.value > 0 : e.key != "halt" && e.value >= 100;
+                break;
             case E::Strength: s.text = "Divisions at " + std::to_string(e.value) + " % of their men", s.good = e.value >= 60; break;
             case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; s.text = std::to_string(e.value) + (e.value > 1 ? " divisions to " : " division to ") + e.key.substr(at); break; }
             case E::Offer: { const auto& o = d.offers[size_t(e.a)]; const bool own = d.acts[size_t(o.row)].power == me; s.text = std::string(own ? "Towards " : "Moscow towards ") + char(o.text[0] | 32) + o.text.substr(1, o.text.find(", which") - 1) + " " + points(e.value); break; }

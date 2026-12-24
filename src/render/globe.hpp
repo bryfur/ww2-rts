@@ -16,7 +16,7 @@ class Globe {
 public:
     // `owners`, `noise`, `countries`: the chart's own, of Terrain. Without the file there is no globe, and near() has empty pictures.
     void init(Gpu& gpu, const map::World& world, Format colour, Format depth, int samples, const Image& owners, const Image& noise);
-    void start(const std::string& file);        // before init(): opens the file and begins to read
+    void start(const std::string& file, map::World& world);     // before init() and before anybody asks for colours: opens the file; the chart's countries take their colours from it
     void shutdown();
     ~Globe() { shutdown(); }
     bool there() const { return there_; }

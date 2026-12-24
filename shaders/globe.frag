@@ -58,7 +58,8 @@ void main() {
     float month = b.look.y, there = s.lat < 0.0 ? month + 6.0 : month;             // south of the line it is winter in July
     if (there >= 13.0) there -= 12.0;
     vec3 ground = landOf(c, g, metres, there, n);
-    float at = month - 1.5, m0 = floor(at), white = mix(texture(sampler2DArray(snows, SMOOTH), vec3(s.uv, mod(m0 + 12.0, 12.0) + 0.01)).r, texture(sampler2DArray(snows, SMOOTH), vec3(s.uv, mod(m0 + 13.0, 12.0) + 0.01)).r, at - m0);
+    float at = month - 1.5, m0 = floor(at), white = 0.0;
+    if (abs(s.lat) > 0.30) white = mix(textureLod(sampler2DArray(snows, SMOOTH), vec3(s.uv, mod(m0 + 12.0, 12.0) + 0.01), 0.0).r, textureLod(sampler2DArray(snows, SMOOTH), vec3(s.uv, mod(m0 + 13.0, 12.0) + 0.01), 0.0).r, at - m0);
     white *= smoothstep(0.35, 0.50, abs(s.lat) + 0.15 * step(0.0, metres) * smoothstep(1500.0, 4000.0, metres));
     float lying = smoothstep(0.10, 0.42, white + 0.10 * (n - 0.5) + 0.05 * smoothstep(500.0, 2500.0, metres) * step(0.05, white));
     ground = mix(ground, vec3(0.80, 0.83, 0.88), lying * (0.95 - 0.55 * c.r));
@@ -71,9 +72,10 @@ void main() {
     vec3 col = ground * light;
     vec3 seaLight = frame.sunlit * vec3(0.62, 0.64, 0.69) + frame.skylit;
     seaLight *= mix(1.0, clamp(0.34 + 0.66 * max(dot(up, to), 0.0) / to.z, 0.0, 1.12), ball);
-    vec3 sea = seaOf(g.r, km, relief) * (0.45 + 0.55 * seaLight) * mix(1.0, clamp(0.34 + 0.66 * max(dot(up, to), 0.0) / to.z, 0.0, 1.12), ball * 0.6);
+    vec3 sea = seaOf(g.r, relief) * (0.45 + 0.55 * seaLight) * mix(1.0, clamp(0.34 + 0.66 * max(dot(up, to), 0.0) / to.z, 0.0, 1.12), ball * 0.6);
     // Pack ice: floes that close up to the north.
-    float floes = texture(sampler2D(noises, REPEAT), s.uv * vec2(2.0, 1.0) * 41.0).r;
+    float floes = 0.5;
+    if (white > 0.1 && metres < 0.0) floes = textureLod(sampler2D(noises, REPEAT), s.uv * vec2(2.0, 1.0) * 41.0, max(log2(foot * 0.0021), 0.0)).r;
     float ice = smoothstep(0.0, 0.30, white - 0.30 + 0.35 * (floes - 0.5)) * smoothstep(1.00, 1.16, abs(s.lat)) * step(metres, 0.0);
     sea = mix(sea, vec3(0.62, 0.68, 0.74) * light, ice * 0.80);
 

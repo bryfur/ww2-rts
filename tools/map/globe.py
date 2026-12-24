@@ -178,10 +178,11 @@ def shade(a):
 
 
 def in_chart(w, h):
-    """Where a square of the globe lies on Europe's chart (map metres), and how far it is inside it: 0 at its edge, 1 from a degree on."""
+    """Where a square of the globe lies on Europe's chart (map metres), and how far it is inside it: 0 at its edge, 1 from some 300 km on."""
     from pyproj import Transformer
     lon, lat = np.meshgrid(-180 + (np.arange(w) + 0.5) * 360 / w, rows_of(h))
-    deep = np.clip(np.minimum.reduce([lon + 25, 60 - lon, lat - 34, 72 - lat]), 0, 1).astype(np.float32)
+    deep = np.clip(np.minimum.reduce([(lon + 25) * 0.62, (60 - lon) * 0.62, lat - 34, 72 - lat]) / 2.7, 0, 1).astype(np.float32)
+    deep = deep * deep * (3 - 2 * deep)
     x, y = Transformer.from_crs(4326, "+proj=laea +lat_0=52 +lon_0=20 +datum=WGS84 +units=m", always_xy=True).transform(np.where(deep > 0, lon, 20), np.where(deep > 0, lat, 52))
     return deep, x, y
 
@@ -251,7 +252,20 @@ def cover(a):
     far = nd.distance_transform_edt(~ok, return_distances=False, return_indices=True)
     here = lambda *q: np.clip(sum(at[c] for c in q) / dry_land, 0, 1)[far[0], far[1]]
     mix = lambda v, u: v * (1 - deep) + u * deep
-    wood, corn, bare = mix(k["wood"], here(1)), mix(k["corn"], here(2, 3)), mix(k["bare"], here(5))
+    # The two sources do not count alike: what one calls grass is half wood to the other. Within the chart's rim the difference is measured, broadly, and
+    # taken along beyond it, less and less over a thousand kilometres, so that no forest ends along the edge of the chart.
+    rim = np.where(ok & (deep > 0), 1.0, 0.0).astype(np.float32) * np.exp(-3 * deep)
+    out_km = nd.distance_transform_edt(~ok) * 180 / h * 60 * KM * np.maximum(np.cos(np.radians(rows_of(h)))[:, None], 0.3)
+    fade = np.exp(-(out_km / 650) ** 2).astype(np.float32)
+    weight = spread(rim, 260) + 1e-6
+
+    def like(name, *there):
+        off = spread((here(*there) - k[name]) * rim, 260) / weight * fade
+        # More of it grows where there is some already; less takes away in the same measure.
+        return np.clip(np.where(off > 0, k[name] + off * np.clip(0.35 + 1.3 * k[name], 0, 1), k[name] * (1 + off / np.maximum(spread(k[name], 260), 0.05))), 0, 1)
+    w2, c2, b2 = like("wood", 1), like("corn", 2, 3), like("bare", 5)
+    over = np.maximum(w2 + c2 + b2, 1)
+    wood, corn, bare = mix(w2 / over, here(1)), mix(c2 / over, here(2, 3)), mix(b2 / over, here(5))
     ice = mix(ice, here(6))
     # How dry: from the water in the soil, and in Europe the chart's own kinds of land (south, Russia).
     soil = np.clip((0.27 - means(a, "soilw")) / 0.13, 0, 1).astype(np.float32)
@@ -260,7 +274,8 @@ def cover(a):
     lj, li = np.clip((j * 2000 // int(root / ls)), 0, ls - 1), np.clip((i * 2000 // int(root / ls)), 0, ls - 1)
     kind = look[lj, li, 0] & 7
     style = np.where(kind == 3, 1.0, np.where(kind == 7, 0.45, 0.0)).astype(np.float32)
-    dry = mix(dry, nd.gaussian_filter(style, 1.5))
+    style = nd.gaussian_filter(style, 14)               # the chart's kinds of land end along lines; seen from afar that would be a stripe
+    dry = mix(np.clip(dry + spread((style - dry) * rim, 260) / weight * fade, 0, 1), style)
     needles = np.where(k["wood"] > 0.02, (k["needles"] + 0.5 * k["mixed"]) / np.maximum(k["wood"], 0.02), 0)
     lat = np.abs(rows_of(h))[:, None]
     needles = np.where(k["wood"] > 0.02, needles, np.clip((lat - 45) / 15, 0, 1))

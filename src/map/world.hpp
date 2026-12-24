@@ -276,7 +276,7 @@ public:
     std::vector<std::string> fixtureModels;
     std::vector<Landmark> landmarks;
     std::vector<Region> regions;                                            // in the file's order; the first that fits a place is its region
-    std::vector<Country> countries;
+    std::vector<Country> countries;             // their colours: main() takes those of data/world/countries.tsv, if the globe is there
     std::vector<Place> places;                  // most important first
     std::vector<uint8_t> owner;                 // country id per kilometre
     uint32_t ownerSide = 0;

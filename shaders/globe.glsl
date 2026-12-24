@@ -39,12 +39,11 @@ vec2 uvOf(vec3 u) {
 
 float heightOf(float v) { float h = (v * 255.0 - 128.0) / 127.0; return h * abs(h) * 9000.0; }      // metres
 // The sea from far up: pale over the shelves, dark over the deeps, with a little of the relief under it. The same on the chart and on the ball.
-vec3 seaOf(float height, float km, float lit) {
+vec3 seaOf(float height, float lit) {
     float deep = clamp((128.0 / 255.0 - height) * 255.0 / 127.0, 0.0, 1.0);                         // the root of its share of 9,000 m
     vec3 c = mix(srgb(vec3(0.300, 0.455, 0.520)), srgb(vec3(0.225, 0.355, 0.435)), smoothstep(0.08, 0.22, deep));
     c = mix(c, srgb(vec3(0.155, 0.270, 0.365)), smoothstep(0.22, 0.72, deep));
     c = mix(c, srgb(vec3(0.110, 0.200, 0.290)), smoothstep(0.78, 0.98, deep));
-    c *= 1.0 + 0.10 * exp(min(km, 0.0) / 14.0);
     return c * mix(1.0, lit, 0.60);
 }
 float chartShare(vec2 uv) {                                         // 1 on Europe's chart, 0 from its edge on; in between some 220 km. As Terrain::prepare() has it

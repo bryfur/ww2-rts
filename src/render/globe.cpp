@@ -14,11 +14,13 @@ namespace {
 const char* const kNames[6] = {"ground", "coast", "shade", "cover", "area", "snow"};
 }
 
-void Globe::start(const std::string& file) {
+void Globe::start(const std::string& file, map::World& world) {
     if (std::getenv("WW2_NO_GLOBE")) return;
     there_ = map_.open(file);
     for (const char* n : kNames) there_ = there_ && std::any_of(map_.pictures.begin(), map_.pictures.end(), [&](auto& p) { return p.name == n; });
     Camera::world = there_;
+    if (!there_) return;
+    for (auto& c : world.countries) for (auto& r : map_.realms) if (c.name == r.name[0] || c.name == r.name[1]) { c.r = uint8_t(r.colour), c.g = uint8_t(r.colour >> 8), c.b = uint8_t(r.colour >> 16); break; }
 }
 
 void Globe::init(Gpu& gpu, const map::World& world, Format colour, Format depth, int samples, const Image& owners, const Image& noise) {
@@ -53,18 +55,6 @@ void Globe::init(Gpu& gpu, const map::World& world, Format colour, Format depth,
     plane_ = gpu.pipeline(p);                           // flat it lies behind whatever is there; round it covers itself, in the order of its rings
     p.compare = Compare::Always, ball_ = gpu.pipeline(p);
     line_ = gpu.pipeline({.vert = globe_line_vert, .frag = globe_line_frag, .buffers = 2, .colour = colour, .depth = depth, .samples = samples, .write = false, .blend = true, .compare = Compare::Greater});
-    // The same state has the same colour here and on the chart; its colonies are paler.
-    for (auto& r : map_.realms) if (r.holder[1]) for (auto& c : world.countries) {
-        const auto& top = map_.realms[r.holder[1]];
-        if (c.name != top.name[0] && c.name != top.name[1]) continue;
-        const uint32_t own = 0xff000000u | uint32_t(c.b) << 16 | uint32_t(c.g) << 8 | c.r;
-        const bool itself = &top == &r;
-        if (!itself && (r.kind[1] == "puppet" || r.kind[1] == "warlord" || r.kind[1] == "rebel")) break;
-        r.colour = 0xff000000u;
-        const int paper[3] = {214, 204, 180};
-        for (int i = 0; i < 3; ++i) { const int v = int(own >> 8 * i & 255); r.colour |= uint32_t(itself ? v : v + (paper[i] - v) * 42 / 100) << 8 * i; }
-        break;
-    }
     colours();
     for (auto& c : map_.chunks) for (int k = 0; k < 6; ++k) if (map_.pictures[c.picture].name == kNames[k] && c.level >= uint32_t(skip_[k])) ++wanted_;
     thread_ = std::thread([this] { work(); });

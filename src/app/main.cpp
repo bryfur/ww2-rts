@@ -495,7 +495,7 @@ int App::run(const Options& o) {
     const std::string models = other ? other : o.data + "/models.pack";
     auto loaded = std::async(std::launch::async, [&] { return models_.load(models, why); });
     if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
-    terrain_.globe.start(o.data + "/world.globe");
+    terrain_.globe.start(o.data + "/world.globe", world_);
     if (!weather_.open(o.data + "/europe.sky", error)) fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
     bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {

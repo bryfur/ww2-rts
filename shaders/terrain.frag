@@ -379,8 +379,8 @@ void main() {
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
         if (frame.globe.y > 0.0 && foot > 500.0) {                      // from high up its depths, as on the globe
             float lod = log2(foot * 2.5e-8 / sqrt(max(cos((vFar.y - 0.5) * 3.14159265), 0.05)));
-            float lit_ = NEAR(farShade, vFar, lod, frame.globe.z).r * 255.0 / 128.0, km = (NEAR(farCoast, vFar, lod, frame.globe.z).r * 255.0 - 128.0) * 40.0 / 127.0;
-            deep = mix(deep, seaOf(NEAR(farGround, vFar, lod, frame.globe.z).r, km, lit_) * (0.96 + 0.08 * n0), smoothstep(500.0, 1700.0, foot));
+            float lit_ = NEAR(farShade, vFar, lod, frame.globe.z).r * 255.0 / 128.0;
+            deep = mix(deep, seaOf(NEAR(farGround, vFar, lod, frame.globe.z).r, lit_) * (0.96 + 0.08 * n0), smoothstep(500.0, 1700.0, foot));
         }
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));

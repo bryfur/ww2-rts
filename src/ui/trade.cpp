@@ -48,10 +48,10 @@ const Behind& behind(const std::string& books, const std::string& route) {
 bool overland(const campaign::Campaign& c, uint8_t from, uint8_t to) {
     static struct { const void* war = nullptr; int day = -1; std::vector<std::set<int>> beside; } map;
     if (map.war != &c || map.day != c.hour / 24) {
-        map.war = &c, map.day = c.hour / 24, map.beside.assign(size_t(campaign::kFar), {});
-        for (int q : c.ground->landCells) for (int e : {0, 2}) if (const int o = c.ground->step(q, e); o >= 0 && c.ground->land[size_t(o)]) if (const int a = c.owner[size_t(q)], b = c.owner[size_t(o)]; a != b && a && b && a < campaign::kFar && b < campaign::kFar) map.beside[size_t(a)].insert(b), map.beside[size_t(b)].insert(a);
+        map.war = &c, map.day = c.hour / 24, map.beside.assign(size_t(kFar), {});
+        for (int q : c.ground->landCells) for (int e : {0, 2}) if (const int o = c.ground->step(q, e); o >= 0 && c.ground->land[size_t(o)]) if (const int a = c.owner[size_t(q)], b = c.owner[size_t(o)]; a != b && a && b && a < kFar && b < kFar) map.beside[size_t(a)].insert(b), map.beside[size_t(b)].insert(a);
     }
-    if (from >= campaign::kFar || to >= campaign::kFar) return false;
+    if (from >= kFar || to >= kFar) return false;
     const auto mine = campaign::ties(c, to), his = campaign::ties(c, from);
     auto shut = [&](int n) {
         for (auto* l : {&mine, &his}) if (size_t(n) < l->size()) if (const auto b = (*l)[size_t(n)].bond; b == states::Bond::War || b == states::Bond::Hostile) return true;

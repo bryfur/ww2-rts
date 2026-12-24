@@ -150,3 +150,12 @@ WP_FORCEZ	English Wikipedia: Sinking of Prince of Wales and Repulse	en.wikipedia
 # ==== For paths.txt, 24 December 2026
 ALLIANCE38	Churchill in the Commons on 14 March 1938 for a Grand Alliance; Eden, Lloyd George and Labour on Moscow in 1939: from memory, to be looked up in Hansard	memory	facts only	medium
 WP_PATHS	Encyclopaedia articles on the people and pacts of the aims: Lord Beaverbrook, the Imperial Conference of 1937, the War Cabinet crisis of May 1940; read 24 December 2026	en.wikipedia.org	CC BY-SA text, facts only	medium
+# ==== For letters.txt, 24 December 2026
+HANSARD_LOAN36	House of Commons, 25 February 1936, columns 243-244: a loan of 40,000,000 pounds to France, recently arranged	api.parliament.uk/historic-hansard/commons/1936/feb/25/france-british-loan	Open Parliament Licence	high
+WP_BAWDSEY	English Wikipedia: Bawdsey Manor: bought for 24,000 pounds, the scientists moved in in February 1936, the first station of the chain in 1937	en.wikipedia.org	CC BY-SA text, facts only	medium
+HC_NDC37	House of Commons, 20 April to 21 June 1937, on the National Defence Contribution: first a levy on the growth of profits, then a new version (seen as extracts); The Spectator, 28 May 1937, on the City	api.parliament.uk/historic-hansard; archive.spectator.co.uk	Open Parliament Licence; facts only	medium
+WP_HOBART	English Wikipedia: Percy Hobart: the first tank brigade from 1934, Egypt in 1938	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_FRENCH	English Wikipedia: Wilfred French; Finest Hour 169, on Scapa Flow: Kirk Sound found open in 1938, and his warning of June 1939 (seen as extracts)	en.wikipedia.org; winstonchurchill.org	facts only	medium
+WP_NORMAN	English Wikipedia: Montagu Norman: the Czech gold of March 1939	en.wikipedia.org	CC BY-SA text, facts only	medium
+WP_TOUR39	English Wikipedia: 1939 royal tour of Canada: the United States from 7 to 12 June, Hyde Park on 11 June, hot dogs	en.wikipedia.org	CC BY-SA text, facts only	medium
+memory	From memory: widely known, not looked up for this file. Waits for a second reader		ours	low

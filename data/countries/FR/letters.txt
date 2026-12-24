@@ -269,6 +269,8 @@ letter fr_belgrade
 from YU
 writer The Yugoslav Minister
 title Who buys the plums
+place 20.46 44.81 Belgrade
+sign bread
 need since:neutrality-1|from:1936-11-10, !held:prague, !beaten:YU
 weight 46
 text Dr Schacht has been to Belgrade. Germany now buys whatever a Serbian farmer has to sell: wheat, pigs, plums and plum brandy. It has no money, and sends cameras and aspirin.
@@ -292,6 +294,8 @@ letter fr_bucharest
 from RO
 writer The Romanian Minister
 title Oil from Ploiești
+place 26.02 44.95 Ploiești
+sign factory
 need since:frenchprogramme-8|from:1937-05-01, !held:prague, !beaten:RO, !broken:RO
 weight 45
 text Monsieur Titulescu, who knew half of Paris by its first name, is no longer minister. The King has shown him the door while he was at a conference. The new people are friendly, and count.
@@ -315,6 +319,8 @@ letter fr_warsaw
 from PL
 writer The Polish Ambassador
 title Where are the guns?
+place 21.01 52.23 Warsaw
+sign bunker
 need since:frenchprogramme-5|from:1937-01-10, !held:prague, !beaten:PL, !war:PL
 weight 50
 text When Marshal Śmigły-Rydz was in France he was shown the Line, and he signed for two thousand million francs, part of it in weapons. The Ambassador has read the paper again. He has also counted what has arrived.
@@ -347,7 +353,7 @@ text Since Rome and Berlin speak of an axis, the sea has two sides. Beside Oran 
 source WP_MERSKEBIR: the base took shape from 1936 on and was unfinished in 1940; KIRKLAND; memory. The letter is ours
 answer Build it: the mole, the oil and the guns
 costs Five thousand men blast a hill. The yards at Brest and Lorient lay down one destroyer fewer.
-gives dig 600 -0.72 35.73 26 Mers el-Kébir in 300d;goods fueloil 60 in 200d;dial floor.ships 92% for 6;gold -10;alarm IT 4;alarm GB -2
+gives dig 600 -0.72 35.73 26 Mers el-Kébir in 300d;goods fueloil 60 in 210d;dial floor.ships 92% for 6;gold -10;alarm IT 4;alarm GB -2
 told France builds a harbour for battleships beside Oran
 answer Destroyers, and no harbour
 costs They can be seen from everywhere, and need somewhere to sleep.
@@ -439,6 +445,8 @@ letter fr_attache
 from FR
 writer The Military Attaché in Moscow
 title Names that are missing
+place 37.62 55.75 Moscow
+sign crowd
 need purge, chamber, !pactberlin, !alliance, !beaten:SU
 weight 70
 text On 12 June the Soviet newspapers reported that Marshal Tukhachevsky and seven other commanders have been shot as traitors. The trial had lasted a day, behind closed doors. The attaché knew four of them, and believes none of it.
@@ -486,7 +494,7 @@ gives will 2;alarm IT 6;alarm DE 2;alarm GB 2
 told France says in public that arms for a rising came from Italy and Germany
 
 letter fr_debt
-from United States
+from US
 writer The American Ambassador
 title What we owe since the last war
 need since:frenchprogramme-10|from:1937-06-10, !held:prague
@@ -496,12 +504,12 @@ text The instalment that we left lying then was nineteen million dollars. If a w
 source memory: the instalment of 15 December 1932 and the Johnson Act of 13 April 1934; FRUS_DALADIER38 for Mr Bullitt. The dinner is ours
 answer Pay that one instalment
 costs It is remembered in Washington for a year, and in the Chamber for longer.
-gives gold -48;dial route.curtiss 160% for 10;dial route.martin 130% for 10;will -2
+gives gold -48;dial route.curtiss 160% for 10;dial route.martin 130% for 10;alarm US -6;favour US 5 paid what it had given up asking for;will -2
 told France pays Washington one instalment of its war debt
 answer Germany stopped paying us first
 stands
 costs He knows the sentence by heart, and says it along with us.
-gives will 1
+gives will 1;alarm US 1
 told France explains to Washington why it does not pay
 answer Buy for cash, through a man whom nobody knows
 costs He is a brandy merchant from Cognac. He has never owed anybody anything.
@@ -521,7 +529,7 @@ text The Inspector would like a set in every tank. They cost as much as an engin
 source memory: flags and the want of wireless sets in French tanks; SENAT_SECRET on tanks. The knock is ours
 answer A set in every tank
 costs It takes two years and a school for operators. The engineers find that the sets are too large for the turret, and make the sets smaller.
-gives gold -8;dial floor.tanks 88% for 4;staff 93;drill 10
+gives gold -8;dial floor.tanks 88% for 4;study armyradio 300;staff 94;drill 8
 told Every French tank is to have a wireless set
 answer Flags will do
 stands
@@ -534,6 +542,31 @@ else He has nobody who could teach it. There was to be a division of tanks at Mo
 costs They come back after a winter with forty officers' names, and say that the rest should be given bicycles.
 gives drill 18;staff 96;dial floor.tanks 95% for 2
 told Officers from Mourmelon teach the other tank battalions
+
+letter fr_david
+from FR
+writer Professor David, National Radio Laboratory
+title The aircraft in the loudspeaker
+place 2.20 48.80 Meudon
+sign mast
+need from:1937-08-25, !held:prague
+weight 50
+text Professor David has set up two aerials, some kilometres apart, and a loudspeaker. When an aircraft flies between them, it hums. He has invited the Air Staff to listen. It came, it listened, and it asked how many aircraft that had been. He does not know. It hums for one as for twenty.
+text On the liner Normandie a firm in Paris has something else, that looks for icebergs by night and has found a buoy. The Staff would like to give money to one of the two.
+source WP_RADARFR: David's barrier and the detector on the Normandie; data/research/history.tsv. That one of the two had to be chosen is ours
+answer The one that finds buoys
+costs It takes longer, and it can tell one from twenty. The sailors are sorry: they had grown fond of it.
+gives gold -14;study chain 300;landmark mast 0.07 49.51 Le Havre in 210d;dial floor.guns 94% for 4
+told France pays for a device that sees ships and aircraft in the dark
+answer The one that hums, along the whole frontier
+costs One hears that somebody is coming. Who, how many and how high is left to conversation.
+gives gold -6;study chain 80;landmark mast 6.18 49.12 Metz in 150d;landmark mast 2.20 48.80 Meudon in 150d
+told France puts up aerials that hum when an aircraft passes
+answer Let both of them go on trying
+stands
+costs They do, on alternate days, in the same building.
+gives study chain -60
+told French laboratories go on with their experiments
 
 letter fr_creusot
 from FR
@@ -729,7 +762,7 @@ gives raise 4.03 49.25 Reims = 2nd Armoured Division = French armoured division 
 told France raises a second armoured division
 answer Lorries for its petrol first
 costs It never stands still again. The infantry asks when its petrol comes.
-gives dial floor.trucks 114% for 4;drill 8;staff 97;dial floor.guns 88% for 4
+gives dial floor.trucks 114% for 4;drill 8;staff 97;dial floor.guns 86% for 5
 told France gives its armoured division lorries for petrol
 answer It stays a sample
 stands

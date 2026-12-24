@@ -184,7 +184,7 @@ struct Fallen {
     int placed = -100;
 };
 constexpr float kThrown = 0.7f;                 // seconds on screen that it takes
-constexpr float kSmokeLife = 6.7f;              // seconds on screen that shell smoke hangs
+constexpr float kSmokeLife = 10.5f;              // seconds on screen that shell smoke hangs
 // A shot of src/sound's list, tied to who is seen to fire it. The muzzle is at (s.x + ox * size, s.y + oy * size), `up * size`
 // above the ground; what it strikes at (s.tx, s.ty).
 struct Round {

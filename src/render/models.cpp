@@ -401,7 +401,7 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
             if (whole) { runs_.push_back({uint32_t(k), g.model, m.levels - 1u, g.first, g.at[Planted::kSquares], g.fit, covers(m, g.fit, apart(t.x, t.y, t.size) + t.size / 2) * float(g.at[Planted::kSquares])}); continue; }
             const float* reach = m.kind == Pack::Tree ? kTree : kHouse;
             // A landmark reaches far beyond its square; fern and reeds end where nobody can tell them any more.
-            const float wide = std::max({-m.foot[0], -m.foot[1], m.foot[3], m.foot[4]}) * 1.45f * g.fit, last = low ? 560.0f : hay ? 700.0f : m.kind == Pack::Tree && m.foot[5] * g.fit < 3.4f ? 3200.0f : 1e9f;       // bushes: two pixels high
+            const float wide = std::max({-m.foot[0], -m.foot[1], m.foot[3], m.foot[4]}) * 1.45f * g.fit, last = low ? 560.0f : hay ? 700.0f : m.kind == Pack::Tree && m.foot[5] * g.fit < 3.4f ? (v.sun ? 1600.0f : 3200.0f) : 1e9f;       // bushes: two pixels high
             int open = -1;                                              // the level of the run being gathered
             uint32_t from = 0;
             float pixels = 0;

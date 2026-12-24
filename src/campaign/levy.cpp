@@ -28,7 +28,7 @@ int part(int32_t& rest, int64_t thousandths) { const int64_t v = rest + thousand
 void Campaign::rifts() {
     if (schisms && hour % 24 == 6 && cabinets) for (auto& r : *schisms) if (std::none_of(splits.begin(), splits.end(), [&](auto& s) { return s.id == r.id; })) {
         const int row = cabinets.data->row(r.act);
-        if (riseOn >= 0 && hour / 24 >= riseOn && row >= 0) cabinets.states.befall(row);
+        if (riseOn >= 0 && hour / 24 >= riseOn && row >= 0 && (riseId.empty() ? &r == schisms->data() : r.id == riseId)) cabinets.states.befall(row);
         // Before it comes its government hears of it: reports without a proof, each once and each on a day of its own.
         if (row >= 0 && cabinets.states.doneOn(row) < 0) for (size_t k = 0; k < r.signs.size(); ++k) if (hour / 24 >= r.signs[k].from && hour / 24 < r.signs[k].from + 60 && unit(int(k), 284) < 0.2f) {
             uint8_t n = 0;
@@ -41,6 +41,7 @@ void Campaign::rifts() {
         uint8_t n = 0;
         for (int i = 1; i < kFar; ++i) if (nations[size_t(i)].name == r.country) n = uint8_t(i);
         std::string why;
+        if (riseOn < 0 && r.chance < 100 && unit(int(&r - schisms->data()), 285) * 100 >= float(r.chance)) continue;        // in this one everybody obeys whoever gives the orders
         if (n && split(n, &r, r.text, &why) < 0 && cabinets.states.doneOn(row) == hour / 24) say(Event::Note, n, -1, 1, nations[n].name + " stays one country in this war: " + why);
     }
     for (size_t k = 0; k < splits.size(); ++k) if (splits[k].runs() && hour % 6 == 0) {

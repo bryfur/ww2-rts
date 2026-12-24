@@ -125,6 +125,14 @@ struct Desk {
         if (many > 1000) out.push_back({"-" + thousands(many / 1000 * 1000) + " men at work", "", thousands(many / 1000 * 1000) + " men leave their work, most of them within two weeks.", false});
     }
     // The books reckon in millions of Reichsmark; he reads his own money: "34 million pesetas".
+    // Of "mast 1.40 51.99 Bawdsey": what it is, and where.
+    static std::pair<std::string, std::string> landmark(const std::string& key) {
+        const std::string sign = key.substr(0, key.find(' '));
+        size_t at = 0;
+        for (int k = 0; k < 3; ++k) at = key.find(' ', at) + 1;
+        return {sign == "mast" ? "masts" : sign == "factory" ? "a works" : sign == "anchor" ? "a harbour" : sign == "train" ? "a railway" : sign, key.substr(at)};
+    }
+    std::string programme(const std::string& id) const { const int p = c.lab ? c.lab.data->programme(id) : -1; return p < 0 ? id : c.lab.data->programmes[size_t(p)].name; }
     // Of "4.36 49.13 Mourmelon = 1st Armoured Division = French armoured division": where, and its name.
     static std::pair<std::string, std::string> founds(const std::string& key) {
         const size_t is = key.find(" = "), then = key.find(" = ", is + 3);
@@ -135,6 +143,7 @@ struct Desk {
     std::string coin(int millions) const {
         const nation::Names& n = books()->files->data->names;
         const double v = std::abs(millions) * (n.german ? 1.0 : n.rate);
+        if (v < 0.95) return thousands(std::max(1, int(v * 100 + 0.5)) * 10) + ",000 " + (n.german ? "Reichsmark" : n.money);        // "80,000 pounds"
         const int whole = v >= 20 ? int(v / 5 + 0.5) * 5 : std::max(1, int(v + 0.5));
         return thousands(whole) + " million " + (n.german ? "Reichsmark" : n.money);
     }
@@ -206,10 +215,12 @@ struct Desk {
         case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; t += " " + std::to_string(e.value) + (e.value > 1 ? " divisions go to " : " division goes to ") + e.key.substr(at) + " and" + (e.value > 1 ? " have their" : " has its") + " garrison there."; break; }
         case E::Dig: { size_t at = 0; for (int k = 0; k < 3; ++k) at = e.key.find(' ', at) + 1; t += std::string(e.value >= 700 ? " Wire, mines and concrete" : e.value >= 400 ? " Trenches, wire and small works of concrete" : " Trenches and wire") + " go up around " + e.key.substr(at) + ". They stay there."; break; }
         case E::Raise: { const auto [place, name] = founds(e.key); t += " " + name + " is raised at " + place + "."; break; }
+        case E::Landmark: { const auto [what, where] = landmark(e.key); t += " " + upper(what) + (what.ends_with('s') && !what.ends_with("works") ? " stand" : " stands") + " at " + where + "."; break; }
+        case E::Study: t += " " + programme(e.key) + ": " + std::to_string(std::abs(e.value) / 10) + " % " + (e.value > 0 ? "less" : "more") + " work is left for our laboratories."; break;
         case E::Strength: t += " Our divisions keep " + std::to_string(e.value) + " % of their men with the colours."; break;
         case E::Again: case E::kKinds: break;
         case E::Will: t += e.value > 0 ? " The country will be more resolute in a crisis." : " The country will be less resolute in a crisis."; break;
-        case E::Offer: if (d.acts[size_t(d.offers[size_t(e.a)].row)].power == me) { t += (e.value > 0 ? " Our government leans more towards this: " : " Our government leans less towards this: ") + low(d.offers[size_t(e.a)].text) + "."; break; } t += e.value > 0 ? " Moscow will be more inclined to choose us." : " Moscow will be less inclined to choose us."; break;
+        case E::Offer: if (d.acts[size_t(d.offers[size_t(e.a)].row)].power == me) { t += (e.value > 0 ? " Our government leans more towards this: " : " Our government leans less towards this: ") + low(d.offers[size_t(e.a)].text.substr(0, d.offers[size_t(e.a)].text.find(", which"))) + "."; break; } t += e.value > 0 ? " Moscow will be more inclined to choose us." : " Moscow will be less inclined to choose us."; break;
         case E::Done: t += " " + d.acts[size_t(e.a)].text + "."; break;
         case E::Call: t += e.value >= 3 ? " The whole army is mobilised." : e.value == 2 ? " Some of the reservists are called up." : " The border is manned."; break;
         case E::Dial: {
@@ -222,7 +233,7 @@ struct Desk {
                 {"route.china_fighters", "Fighters for China"}, {"route.china_bombers", "Bombers for China"}, {"route.coal_britain", "Coal from Britain"}, {"route.coal_ruhr_rail", "Coal from the Ruhr"}, {"route.coal_ruhr", "Coke from the Ruhr"}, {"route.curtiss", "Fighters from America"}, {"route.martin", "Bombers from America"}, {"route.fueloil", "Fuel oil from abroad"}, {"route.aircraft_out", "Aircraft sold abroad"},
                 {"route.oil_america", "Oil and petrol from America"}, {"route.avgas_america", "Aviation spirit from America"}, {"route.gasoil_america", "Diesel from America"}, {"route.fueloil_america", "Fuel oil from America"}, {"route.grain_plate", "Wheat from the River Plate"}, {"route.ore_britain", "Ore sold to Britain"}, {"route.ore_germany", "Ore sold to Germany"},
                 {"route.rubber", "Rubber from abroad"}, {"rail.food", "Wagons for food"}, {"rail.coal", "Wagons for coal"}, {"rail.industry", "Wagons for the factories"}, {"rail.army", "Wagons for the army"}, {"fuel.petrol.civil", "Petrol for farms and towns"}, {"fuel.petrol.army", "Petrol for the army"}, {"route.trucks_in", "Lorries from abroad"}, {"freeexport", "Exports sold for foreign currency"}, {"route.hudsons", "Aircraft bought in America"}, {"floor.rail", "Railway works"},
-                {"route.scrap", "Scrap iron from abroad"}, {"route.petrol", "Petrol from abroad"}, {"route.trucks_out", "Lorries for farms and trade"}, {"route.china_bombers", "Bombers for China"}, {"mix.hurricane", "Fighters"}, {"mix.wellington", "Bombers"}, {"mix.trainer", "Training aircraft"}, {"abroad.rest", "Other goods bought abroad"}, {"abroad.food", "Food bought abroad"}};
+                {"route.scrap", "Scrap iron from abroad"}, {"route.petrol", "Petrol from abroad"}, {"route.trucks_out", "Lorries for farms and trade"}, {"route.china_bombers", "Bombers for China"}, {"mix.hurricane", "Fighters"}, {"mix.wellington", "Bombers"}, {"mix.sousmarin", "Submarines"}, {"mix.sommergibile", "Submarines"}, {"mix.c200", "Modern fighters"}, {"mix.l3", "Tankettes"}, {"mix.trainer", "Training aircraft"}, {"abroad.rest", "Other goods bought abroad"}, {"abroad.food", "Food bought abroad"}};
             const std::string key = e.key.substr(e.key[0] == '=');
             std::string name = key;
             for (auto& [id, word] : names) if (key == id) name = word;
@@ -260,6 +271,9 @@ struct Desk {
             case E::Staff: s.text = "Orders " + std::to_string(std::abs(e.value - 100)) + (e.value > 100 ? " % slower" : " % faster"), s.good = e.value < 100; break;
             case E::Strength: s.text = "Divisions at " + std::to_string(e.value) + " % of their men", s.good = e.value >= 60; break;
             case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; s.text = std::to_string(e.value) + (e.value > 1 ? " divisions to " : " division to ") + e.key.substr(at); break; }
+            case E::Offer: { const auto& o = d.offers[size_t(e.a)]; const bool own = d.acts[size_t(o.row)].power == me; s.text = std::string(own ? "Leaning towards " : "Moscow towards ") + low(o.text.substr(0, o.text.find(", which"))) + " " + points(e.value); break; }
+            case E::Landmark: { const auto [what, where] = landmark(e.key); s.text = upper(what) + " at " + where + later; break; }
+            case E::Study: s.text = programme(e.key) + (e.value > 0 ? ", " + std::to_string(e.value / 10) + " % sooner" : ", " + std::to_string(-e.value / 10) + " % later") + later; break;
             case E::Dig: { size_t at = 0; for (int k = 0; k < 3; ++k) at = e.key.find(' ', at) + 1; s.text = "Works around " + e.key.substr(at) + later; break; }
             case E::Raise: s.text = "+1 division at " + founds(e.key).first + later; break;
             case E::Gold: s.text = (e.value > 0 ? "+" : "-") + coin(e.value) + later; break;
@@ -300,7 +314,8 @@ struct Desk {
         return a;
     }
     // How the country stands, for a letter: what its people eat, now and before the next harvest, and what it runs on.
-    std::vector<Memo::Sign> stands(bool army) const {
+    std::vector<Memo::Sign> stands(const states::Data::Matter& m) const {
+        const bool army = m.weight >= 80, oil = std::any_of(m.answers.begin(), m.answers.end(), [](auto& a) { return std::any_of(a.effects.begin(), a.effects.end(), [](auto& e) { return e.key.find("petrol") != e.key.npos || e.key.find("oil") != e.key.npos; }); });
         std::vector<Memo::Sign> l;
         if (!books()) return l;
         const nation::Economy& e = books()->economy;
@@ -310,7 +325,7 @@ struct Desk {
             const int year = t.year + (t.month > 5), then = nation::foresee(*books()->files, e, books()->following != 0, nation::dayOf({year, 7, 1}) - e.today(), nation::usual(e, books()->asked)).ration / 10;
             l.push_back({"Bread " + std::to_string(s.bread) + (year > t.year ? " %, in June " + std::to_string(year) + ": " : " %, in June: ") + std::to_string(then) + " %", "", "Of what the people need. In June as things stand today, before the next harvest is in.", s.bread >= 80});
         }
-        if (s.petrol < 365) l.push_back({"Petrol for " + std::to_string(s.petrol) + " days", "", "At the rate of last month.", s.petrol >= 90});
+        if (s.petrol < 90 || (s.petrol < 365 && (oil || s.bread < 95))) l.push_back({"Petrol for " + std::to_string(s.petrol) + " days", "", "At the rate of last month.", s.petrol >= 90});
         if (s.trains < 90) l.push_back({"Trains for " + std::to_string(s.trains) + " % of the loads", "", "What the railway moved last month of what waited.", false});
         if (army) {
             int64_t full = 0;
@@ -517,7 +532,7 @@ std::vector<Memo> memos(const Campaign& c) {
             for (auto& [when, said] : q.recalls) if (k.s.holds(when)) m.text += "\n" + said;
             m.from = q.writer, m.flag = q.by == k.me ? "" : q.by >= 0 ? k.d.powers[size_t(q.by)].name : q.land, m.place = q.place, m.sign = q.sign, m.placed = !q.place.empty();
             if (m.placed) map::project(q.lon, q.lat, m.x, m.y);
-            m.stands = k.stands(q.weight >= 80);
+            m.stands = k.stands(q);
             for (size_t i = 0; i < q.answers.size(); ++i) if (!q.answers[i].missing.empty() && !k.s.offered(before.matter, int(i))) m.text += "\n" + q.answers[i].missing;
         }
         int star = -1;

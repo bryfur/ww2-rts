@@ -191,12 +191,14 @@ void Ui::withoutBooks(Paint& p, app::Game& g, Rect r) {
     const float s = p.s;
     const std::string land = the(g.war->nations[g.nation].name);
     static const char* const who[] = {"run its factories", "call up its men and raise its divisions", "share out its fuel and shells", "buy and sell for it"};
-    static const char* const what[] = {"No new tanks, guns or aircraft reach its divisions.", "Divisions that are at rest and in supply receive a steady flow of new men.", "Shells and fuel reach the divisions as far as roads and railways can carry.", "What it can ask of other countries stands on Diplomacy."};
+    const auto lies = g.war->inStore(g.nation);                // a side of a civil war lives out of its depots
+    static const char* const what[][4] = {{"No new tanks, guns or aircraft reach its divisions.", "Divisions that are at rest and in supply receive a steady flow of new men.", "Shells and fuel reach the divisions as far as roads and railways can carry.", "What it can ask of other countries stands on Diplomacy."},
+        {"Whoever is at rest and in supply gets guns out of the depots: Supply says what lies there.", "Whoever is at rest and in supply gets men out of the depots, and what is left over is raised anew.", "Shells and bread reach the divisions as far as roads and railways can carry.", "What it can ask of other countries stands on Diplomacy."}};
     p.sign(r.x0, r.y0 + 26 * s, "The ministries of " + land + " " + who[works_.page] + ". You command its forces.", 16);
-    p.sign(r.x0, r.y0 + 52 * s, what[works_.page], 14.5f, kFaint);
+    p.sign(r.x0, r.y0 + 52 * s, what[!lies.empty()][works_.page], 14.5f, kFaint);
     if (works_.page != Supplies) return;
     float y = r.y0 + 98 * s;
-    if (const auto lies = g.war->inStore(g.nation); !lies.empty()) {
+    if (!lies.empty()) {
         p.title(r.x0, y, "Our depots", 22), y += 26 * s;
         for (auto& t : lies) { for (auto& q : p.lines(t, 15, 760 * s)) p.sign(r.x0, y, q, 15), y += 21 * s; y += 6 * s; }
     }

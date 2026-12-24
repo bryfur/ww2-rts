@@ -1,0 +1,836 @@
+# Who writes to Moscow from January 1936 to the autumn of 1939, and what each letter brings and takes. The words: src/states/load_letters.cpp; how it works: docs/questions.md, sections 6 and 7.
+# need, stands, from:, since: as in data/countries/FR/letters.txt. Through it runs one question that every neighbour asks in his own way: what would come through the door if one opened it.
+# The demands and quarrels are of the time, by the sources named; the wording, the third course and all sizes are ours, and so is a detail that nobody has written down. Sources: keys of sources.tsv and sources_more.tsv of this folder; memory: from the general histories, waits for a second reader.
+# On no paper here: the terror and whom it killed, camps and the labour of prisoners, deportation, the farms and their hunger, the gold of the Kolyma, the trials, Mongolia's dead. They are told in record.tsv, and nobody can order, stop, sell or buy them. Where a letter comes from somebody whose predecessor was arrested, it says so in one sentence and asks nothing about it. No answer speaks of building with prisoners. Spain itself: its own papers.
+
+every !war:SU
+post 18-30
+
+# ==== 1936
+letter su_schacht
+from SU
+writer David Kandelaki, Trade Mission in Berlin
+title Lathes for manganese
+place 13.40 52.52 Berlin
+sign factory
+need !held:austria, !beaten:DE, !war:DE
+weight 52
+text Our trade envoy has been to see Dr Schacht. Berlin would lend us two hundred million marks, for lathes, presses and optical glass, and would take manganese, timber and oil for it. In the newspapers of the two countries one calls the other the enemy of mankind. In the office of the Reichsbank coffee was served.
+text Dr Schacht even spoke of five hundred millions, over ten years. Paris will hear of it. Paris hears of everything that is said in that office.
+source memory: David Kandelaki's talks with Schacht from 1935 to 1937, and the credit of 200 million marks of April 1935. The coffee is ours
+answer Take the five hundred
+costs The first lathes stand in Leningrad by autumn. They have German plates on them, which are unscrewed.
+gives dial floor.guns 112% for 6;dial floor.tanks 110% for 6;goods diesel -90;alarm DE -5;alarm FR 6;alarm CZ 5;offer pactberlin 4;offer alliance -4
+told Moscow borrows from Berlin to buy machines
+answer The two hundred that are signed, and no more
+stands
+costs One order after the other, and each quarrelled over.
+gives goods diesel -20;alarm FR 1
+told Moscow buys machines in Germany on an old credit
+answer Buy them in America, for cash
+costs It costs twice as much and takes three weeks longer. In Paris they are very pleased with us.
+gives gold -70;dial floor.guns 108% for 6;alarm US -5;alarm FR -3;alarm DE 2;offer alliance 2
+told Moscow buys machines in America
+
+letter su_geneva
+from GB
+writer Mr Eden, Geneva
+title Who turns off the tap?
+place 6.15 46.20 Geneva
+sign gold
+need !ethiopia, !beaten:IT
+weight 60
+text Italy is waging war in Ethiopia, against the pact that it has signed, and with weapons that it has sworn not to use. The League has forbidden everybody to sell it rubber, tin and mules. Oil has been left out. Without oil, says the Committee of Experts, the war would be over in three and a half months.
+text A fifth of what Italy burns comes from us. Romania would turn off its tap if we did, and we have said that we should if everybody did. Mr Eden asks whether that is a yes.
+source WP_ZET; memory: the oil sanction discussed at Geneva from November 1935 to March 1936, and the experts' report of 12 February. What Italy did in Ethiopia stands in Italy's record
+answer Turn it off, whoever else does not
+costs Tankers lie at Batum with steam up. Texas sends its own. Even so, every evening in Rome somebody measures what is left.
+gives gold -12;alarm IT 8;alarm GB -5;alarm FR -2;alarm RO 1;will 2;offer alliance 2
+told Moscow sells Italy no more oil
+answer When everybody does
+stands
+costs Everybody says that. It is the only sentence at Geneva on which all are agreed.
+gives gold 6;alarm GB 1
+told Moscow waits for the others with an oil embargo
+answer It is trade
+costs Rome pays in advance, and Mr Eden closes his folder. The delegate from Addis Ababa had been sitting behind him.
+gives gold 16;alarm IT -5;alarm GB 5;alarm FR 1;will -1
+told Moscow goes on selling Italy oil
+
+letter su_guests
+from CZ
+writer The Czechoslovak Minister
+title Airfields for guests
+place 19.16 48.58 Zvolen
+sign plane
+need from:1936-02-10, !beaten:CZ, !held:sudetenland, !settled:sudetenland
+weight 55
+text In Slovakia Prague has laid out meadows, very long and quite level, with drains and with a shed for petrol beside them. There are no aircraft on them. The Minister says that one keeps a room like that for guests.
+text Berlin has already photographed the empty meadows, and has printed that Soviet bombers stand there. The Minister would find it easier to be scolded for something if it were true.
+source memory: the pact of 16 May 1935, the airfields and the campaign of the German press against them. The room is ours
+answer Thirty bombers, with crews, to stay for a year
+costs They like the beer. In Berlin the picture is printed again, and this time there is something on it.
+gives word CZ 16 DE;pace CZ 14 for 6;alarm CZ -9;alarm DE 7;alarm PL 6;alarm RO 3;alarm FR -3;offer alliance 4
+told Soviet bombers stand on Czechoslovak airfields
+answer Sell Prague the drawings, and send a mission
+stands
+costs Skoda in Pilsen builds our bomber under licence, and finds that one could close the door better.
+gives gold 9;alarm CZ -3;alarm DE 2
+told Moscow sells Prague the drawings of a bomber
+answer A treaty that begins with France is a treaty that begins with France
+costs He says that he knows the wording. He had helped to write it.
+gives alarm CZ 6;alarm DE -2;offer alliance -3
+told Moscow reminds Prague that France has to march first
+
+letter su_straits
+from TR
+writer The Turkish Ambassador
+title Who passes, and when
+place 29.05 41.12 The Bosphorus
+sign anchor
+need from:1936-05-10, !beaten:TR, !held:austria
+weight 56
+text Turkey wants to put guns on the Straits again, and has invited everybody to Montreux who has ships. We want our warships to be able to leave the Black Sea at any time, and others not to come in at any time. London finds that this is asking for two things at once.
+text The Ambassador has a draft that contains both, in different articles. He asks how good a friend we would like to be.
+source memory: the Convention of Montreux, 20 July 1936
+answer A friend with guns: we help him to fortify
+costs He is moved, and thinks about it overnight. In the morning he prefers to buy them elsewhere.
+gives alarm TR 5;alarm GB 5;alarm RO 3;pace TR 10 for 6
+told Moscow offers Turkey help with the guns on the Straits
+answer Take his draft, both articles
+stands
+costs London signs too, with a sigh. For once everybody has what he had asked for, somewhere in the text.
+gives alarm TR -5;alarm GB 1
+told Moscow signs for the Straits at Montreux
+answer Free passage for our fleet, or no signature
+costs One signs without us. From the shore of Büyükdere one can count our ships, and it is done.
+gives alarm TR 9;alarm GB 3;alarm IT -2
+told Moscow does not sign at Montreux
+
+letter su_diesel
+from SU
+writer Works No. 75, Kharkov
+title An engine that does not burn
+place 36.25 49.99 Kharkov
+sign factory
+need from:1936-06-25, !held:prague
+weight 49
+text Our tanks have aircraft engines, and aircraft engines drink the best petrol there is. If one hits them, they burn. In Kharkov somebody has built one that drinks what is left over at Baku. He has thrown a burning torch into a bucket of it, before the commission. The torch went out.
+text The engine lasts ten hours, and then its shaft breaks. It ought to last a hundred.
+source memory: the V-2 diesel engine of Works No. 183 and No. 75 at Kharkov, 1931 to 1939, and the torch in the bucket, which is told of a later year
+answer Give them the best steel, and three years
+costs It breaks after twenty hours, after sixty, and then not any more.
+gives gold -16;study medium 250;study sloped 120;dial floor.planes 95% for 4
+told Kharkov gets steel for a diesel engine for tanks
+answer Let them go on
+stands
+costs They go on. In the next hall the shafts lie side by side, each broken a little farther along.
+gives gold -3;study sloped 40
+told Kharkov goes on trying its diesel engine
+answer Petrol, as everybody does
+costs It is easier to start in the morning. It is easier altogether.
+gives dial floor.tanks 107% for 6;study sloped -150
+told Soviet tanks go on running on petrol
+
+letter su_gorky
+from SU
+writer The Automobile Works at Gorky
+title The driver sits on a box
+place 43.95 56.25 Gorky
+sign factory
+need from:1936-07-20, !held:prague
+weight 47
+text Every four minutes a lorry runs off the line at Gorky. It is Mr Ford's of 1930, with a cab of plywood, and the driver sits on a wooden box in which he keeps his spanner. It carries a tonne and a half where there is a road.
+text Where there is none, writes the director, one needs a third axle, or a second one that is driven. He has built such a lorry. It has climbed the stairs of the House of Culture. He could make it in place of every third one from now on.
+source memory: the GAZ-AA and the GAZ-AAA of Gorky, and the engineer Grachev. The stairs are ours
+answer Every third one
+costs There are fewer of them, and the kolkhozes write letters. The gunners write too, but other letters.
+gives dial floor.trucks 93% for 4;drill 7;staff 97;study lorry 250
+told Gorky builds lorries that need no road
+answer As many as possible, as they are
+stands
+costs A lorry every three and a half minutes. In April they stand along the road from Smolensk to Minsk up to their boxes.
+gives dial floor.trucks 104% for 4
+told Gorky builds more lorries
+answer Tractors. They pull guns as well
+costs They come on tracks, at walking pace, and are never stuck. The horses look round at them.
+gives dial floor.trucks 88% for 5;dial floor.guns 107% for 5;drill 3
+told Gorky builds tractors for the guns
+
+letter su_wavell
+from GB
+writer The British Military Attaché
+title Twelve hundred parachutes
+place 27.55 53.90 Minsk
+sign plane
+need from:1936-08-20, season:8-10, !purge
+weight 64
+text General Wavell and some French and Czech officers have been invited to the autumn manoeuvres near Minsk. In a single hour twelve hundred men with machine-guns jumped out of heavy aircraft, formed up and took a river crossing. The guests did not say much at lunch.
+text The Attaché has a request. General Wavell would like to look at one of the tanks from inside. He is told that it can swim.
+source memory: the manoeuvres of September 1936 in the Belorussian district, and General Wavell's report. That he wished to look inside is ours
+answer Let him look inside, and tell him how many there are
+costs He writes home that one would have to see it to believe it. At home nobody has seen it.
+gives alarm GB -4;alarm FR -5;alarm PL 4;alarm DE 5;offer alliance 4;favour FR 3 showed its officers what we have
+told Moscow shows foreign officers its tanks from inside
+answer A good lunch, and a film
+stands
+costs He has the film stopped once and asks what that was. It was a cow.
+gives alarm GB -1;alarm DE 2
+told Foreign officers see the Red Army's manoeuvres
+answer Send the guests home, and do it all again without lunch
+costs The river is taken in half the time, and in the dark. Nobody knows of it but the Poles.
+gives drill 12;staff 97;alarm PL 3;alarm FR 2
+told The Red Army exercises without guests
+
+letter su_douglas
+from US
+writer The Amtorg Trading Corporation, New York
+title Twenty-one seats
+place 37.44 55.89 Khimki
+sign plane
+need from:1936-10-05, !held:prague
+weight 48
+text In Santa Monica one builds an airliner that holds together with two rows of rivets fewer than anybody else's, and can be flown by a man with a cold. The firm would sell the drawings, eighteen aircraft and a year of advice to our engineers, for three hundred and forty thousand dollars.
+text Our engineers have counted. In inches there are a hundred and two thousand dimensions. All of them have to be turned into millimetres, by somebody who does not make a mistake.
+source memory: the licence for the DC-3 of July 1936 and Boris Lisunov's stay at Santa Monica
+answer Buy it, and turn it into millimetres
+stands
+costs It takes two years. A hundred and one thousand nine hundred and ninety are right.
+gives gold -8;study line 80
+told Moscow buys an American airliner, with its drawings
+answer Buy the machines too that press the sheets
+costs The hall at Khimki is laid out as in California, down to the drinking fountains. Other halls come to look.
+gives gold -34;study line 300;dial floor.planes 112% for 8 in 4;alarm US -4;landmark factory 37.44 55.89 Khimki in 300d
+told Moscow buys an American aircraft works
+answer We have our own airliners
+costs They need two mechanics, and a good ear.
+gives will 1;study line -100
+told Moscow needs no American airliners
+
+letter su_line
+from SU
+writer The Inspector of Engineers
+title The gaps in the line
+place 27.55 53.90 Minsk
+sign bunker
+need from:1936-12-01, !held:polandeast
+weight 55
+text Along the western border stand thirteen fortified districts. Between them lie gaps, of which the longest is as wide as Belgium. The Inspector has walked one of them, in felt boots. On the second day a farmer asked him whether he had lost something.
+text He asks for cement for two more districts, at Slutsk and Ostropol. The tank works ask for the same cement, for their floors.
+source WP_STALINLINE; memory: the districts of 1931 to 1937, and those begun in 1938 at Slutsk and Ostropol. The farmer is ours
+answer Slutsk, and close the road to Minsk
+costs Low grey roofs come up in the potato fields. In Warsaw one colours them in on a map.
+gives dig 600 27.40 53.05 52 Slutsk in 270d;dial floor.tanks 90% for 4;alarm PL 4
+told The Red Army fortifies the road to Minsk
+answer Mines, and people who know the marsh
+costs It costs little and stands nowhere. The people have to be asked, and to be kept in practice.
+gives drill 8;staff 98;dig 260 28.60 52.05 60 Mozyr in 150d
+told The Red Army learns to fight in the marshes
+answer We shall fight on the other side of the border
+stands
+costs So it says in the regulations. The Inspector takes off his felt boots.
+gives will 1;alarm PL 1
+told The Red Army relies on attack
+
+# ==== 1937
+letter su_tashkent
+from IT
+writer The Yard of Orlando, Leghorn
+title The blue cruiser
+place 10.31 43.54 Leghorn
+sign anchor
+need from:1937-01-20, !beaten:IT, !war:IT, !held:prague
+weight 47
+text In the yard at Leghorn a very long, very narrow ship is being built for us, the fastest of its size in the world. The Italians build it well, and are paid in oil. They also send submarines against our steamers, and do not tell the yard.
+text Signor Orlando asks whether he should go on. He has already mixed the paint, a light blue. He would be sorry.
+source WP_NYON; memory: the flotilla leader Tashkent, ordered in 1935, launched in December 1937
+answer Go on, and lay down two more
+costs In Rome a Minister asks who here is at war with whom. The oil burns as well as any other.
+gives gold -14;goods fueloil -40;dial floor.ships 108% for 6;alarm IT -6;alarm FR 3;alarm GB 2
+told Moscow orders more ships in Leghorn
+answer Go on with the one
+stands
+costs She does forty-two knots on her trials. The Italians cheer, and then remember.
+gives goods fueloil -12;alarm IT -1
+told Leghorn builds a fast ship for Moscow
+answer Send the men home, and the bill to Rome
+costs Signor Orlando sells her to nobody. She lies in the basin for years, and is painted every spring.
+gives alarm IT 5;alarm GB -2;alarm FR -2;will 1
+told Moscow leaves its ship in Leghorn
+
+letter su_chkalov
+from US
+writer The Consulate at San Francisco
+title Three men in the general's pyjamas
+place 37.90 55.88 Shchyolkovo
+sign plane
+need from:1937-06-05, !from:1937-12-01
+weight 66
+days 8
+text Three airmen want to fly from Moscow over the North Pole to America, in an aircraft with one engine and a red wing, and with a tin of caviar. There is no weather report for the last six thousand kilometres. If they come down anywhere, nobody will look for them there except bears.
+text Our Consul has asked the airfield at Vancouver on the Columbia river what is there. A General Marshall lives there, he hears, and grows apples.
+source memory: Chkalov, Baidukov and Belyakov, 18 to 20 June 1937, 63 hours; George Marshall received them at Vancouver Barracks. The caviar is ours
+answer Let them fly
+stands
+costs They land after sixty-three hours, in the rain. The General lends them his pyjamas, and two million Americans learn to pronounce a name.
+gives will 3;alarm US -7;goods avgas -1
+told Soviet airmen fly over the Pole to America
+answer Bombers do not belong in Hollywood
+costs The red wing stays in its shed. The three go on drinking tea there every morning, by the map.
+gives will -1;gold 1
+told The flight over the Pole is called off
+answer Three aircraft, one after the other
+costs One comes, one turns back, and of the third nobody hears again. For weeks fishermen in Alaska are asked.
+gives will 1;alarm US -8;goods avgas -4;study bomber5 150
+told Soviet aircraft fly over the Pole. One does not come back
+
+letter su_amur
+from JP
+writer The Japanese Ambassador
+title Two islands in the Amur
+place 37.62 55.75 Moscow
+sign bunker
+need from:1937-06-20, !beaten:JP, !war:JP
+weight 58
+text In the Amur lie two islands with willows on them and a few people who wash for gold. By the map of 1860 they are ours. By the main channel, which has moved, they are Manchuria's. Our men have landed there, and a Japanese gun has sunk one of our boats. There were thirty-seven men on it.
+text Mr Shigemitsu says that it had been an over-zealous lieutenant. He asks whether both sides could go home. He speaks as a man who does not know what his lieutenants will do next.
+source memory: the incident of Kanchazu, 19 June to 2 July 1937
+answer Let both go home
+stands
+costs Ours go. A week later theirs are there. In Tokyo a Colonel draws a conclusion.
+gives alarm JP -2;will -1
+told Moscow and Tokyo draw back from two islands in the Amur
+answer Take the islands, and show the lieutenant a regiment
+costs It is over in an afternoon. The Colonel in Tokyo draws a different conclusion, and turns to China all the sooner.
+gives drill 6;alarm JP 5;alarm CN -4;will 3
+told Soviet troops hold two islands in the Amur
+answer Both go home, and somebody marks the border with posts
+costs It takes two winters. The posts are carried off for firewood, by both sides alike.
+gives alarm JP -6;alarm DE 2;staff 99;gold -2
+told Moscow and Tokyo mark their border on the Amur
+
+letter su_boat
+from US
+writer Gibbs and Cox, New York
+title A battleship with a runway
+place 30.27 59.92 Leningrad
+sign anchor
+need from:1937-08-10, !beaten:GB
+weight 49
+text In Leningrad and Nikolayev battleships are to be laid down that will be larger than anything afloat. Nobody there has ever built one. A firm in New York has therefore been asked to draw one for us, and it has drawn seventy-four thousand tonnes, with guns in front and behind and aircraft in between.
+text The American Navy has asked its own President whether that is a joke. He has said no, and that it should be sold.
+source WP_BATTLESHIP; memory: the designs of Gibbs and Cox for Moscow, 1937 to 1939, and Roosevelt's leave
+answer Order it
+costs Three Admirals in Washington fall ill in the same week. It is paid for, and argued about, and paid for.
+gives gold -48;alarm US -2;alarm GB 4;dial floor.ships 112% for 8 in 3;study battleship 250;will -1
+told Moscow orders a battleship in New York
+answer Lay down our own, as they are drawn
+stands
+costs The keel is so long that it is begun at both ends. In the middle there is a discussion.
+gives gold -8;alarm GB 1;alarm DE 1
+told Moscow lays down battleships
+answer Submarines and torpedo boats
+costs They are small and wet, and there are a great many of them. The Swedes stop swimming at night.
+gives dial floor.ships 92% for 6;dial floor.tanks 108% for 6;alarm GB -2;alarm SE 3;alarm FI 2
+told Moscow builds small ships
+
+letter su_chiang
+from CN
+writer Marshal Chiang Kai-shek
+title When will he come in?
+need war:JP-CN|open:northchina|tried:northchina, from:1937-09-01, !beaten:CN
+weight 62
+text Japan has taken Shanghai, and is on its way to Nanking. Our pilots are flying there already, in Chinese leather jackets. Marshal Chiang thanks us for the aircraft and asks a question that he has asked in three telegrams: when will the Red Army march into Manchuria?
+text He has heard from one of our own Marshals that it would be soon, if only Nanking held out. It had been said after dinner. The road by which the lorries come to him is three thousand kilometres long, and leads through a desert.
+source memory: Chiang's telegram of 26 November 1937 and Stalin's answer of 5 December. What Japanese troops did in Nanking is told by others than this letter
+answer Not before he is attacked. But lorries, guns and more pilots
+stands
+costs He reads the first sentence twice. Then he has the crates counted.
+gives alarm CN -4;alarm JP 3;gold 12;goods petrol -8
+told Moscow sends China arms, and no army
+answer Twice as much of everything, on credit, for tungsten
+costs The road through the desert gets wells, and names for its bends. Our own regiments in the west wait for their new guns.
+gives alarm CN -10;favour CN 8 armed it when nobody else did;alarm JP 7;alarm US -3;dial floor.guns 90% for 5;dial floor.planes 94% for 4;gold 26
+told Moscow arms China on credit
+answer Six divisions on the border make a noise
+costs They dig, drive up and down, and cook for twice their number. Tokyo leaves four divisions standing there that it had wanted elsewhere.
+gives drill 5;goods petrol -14;alarm JP 6;alarm CN -7;pace SU 5 for 4
+told The Red Army exercises on the border of Manchuria
+
+letter su_horses
+from SU
+writer Marshal Budyonny
+title The horse will still show us
+place 39.72 47.23 Rostov
+sign tents
+need from:1937-10-15, !held:polandeast
+weight 50
+text Marshal Budyonny has read the regulations for motorised troops. He has nothing against them, he writes, in summer. In spring, when a tank goes down to its lamps, a horse goes round. It needs no petrol, it warms itself, and it comes when one whistles.
+text He asks for five more cavalry divisions. Those who had shaped the tank corps were shot in June, and nobody at the table speaks for it.
+source memory: Budyonny's defence of cavalry in the autumn of 1937 and 1938; Tukhachevsky and those who had shaped the tank corps were killed that summer: record.tsv
+answer Horses and tanks in one corps
+costs They cannot keep pace with one another in either direction. All the same, somebody has begun to try.
+gives drill 9;staff 98;gold -6
+told The Red Army puts horses and tanks into one corps
+answer As many as he has, and no more
+stands
+costs He gives the horses names out of the works of Pushkin.
+gives will 1
+told The Red Army keeps its cavalry
+answer Lorries for half of them
+costs For the first time in his life he drives in a lorry, and sits on the bonnet.
+gives dial floor.trucks 116% for 6;drill 5;will -1;dial floor.guns 94% for 4
+told Half of the Red Army's cavalry gets lorries
+
+letter su_floe
+from SU
+writer Four men on a floe
+title The ice is getting smaller
+place -19.80 71.50 The Greenland Sea
+sign tents
+need from:1938-01-28, !from:1938-04-01
+weight 74
+days 7
+text Nine months ago an aircraft set four men and a dog down at the North Pole, to measure the depth of the sea. Since then their floe has drifted to Greenland. It was four kilometres long. Their wireless gives the length every evening. Yesterday it was fifty metres.
+text They write that they are working as planned. The dog, whose name is Jolly, sleeps on the wireless. Two icebreakers could be there in twelve days, if they left the convoy route to Murmansk open for nobody.
+source memory: Papanin, Shirshov, Fyodorov and Krenkel, taken off on 19 February 1938 by the Taimyr and the Murman
+answer Everything that floats
+stands
+costs Two ships' crews walk the last two kilometres over the ice, and argue about who may carry the dog. In all of Russia children play at floes.
+gives will 4;goods fueloil -8
+told Four Soviet scientists are taken off an ice floe
+answer Aircraft, too, and a submarine beneath the ice
+costs One airship flies into a hill, with thirteen men. The dog is flown home.
+gives will 2;goods avgas -2;goods fueloil -10;study airborne 60
+told Four Soviet scientists are rescued. Thirteen men die on the way to them
+answer They are working as planned
+costs On the fourth evening the wireless says a number, and then it does not say anything.
+gives will -6
+told Four Soviet scientists are lost on the ice
+
+letter su_kaunas
+from LT
+writer The Lithuanian Minister
+title Forty-eight hours
+place 23.90 54.90 Kaunas
+sign tents
+need from:1938-03-17, !from:1938-09-01, !beaten:LT, !war:LT, !beaten:PL
+weight 82
+days 4
+text On the night of 11 March a Polish soldier was shot at the border. Warsaw has now given Kaunas forty-eight hours to accept an Ambassador, whom it has refused to have for eighteen years. Four Polish divisions stand on the line, and in Wilno students are singing.
+text The Minister does not ask whether we should help. He asks what we should say if somebody asked us.
+source memory: the Polish ultimatum of 17 March 1938
+answer Tell Warsaw that Lithuania's independence matters to us
+costs It is said on the telephone, at night. In the morning the students are told to go to their lectures.
+gives alarm LT -10;favour LT 9 spoke to Warsaw at night;alarm PL 7;alarm LV -3;alarm EE -2;alarm DE 2;will 1
+told Moscow warns Warsaw off Lithuania
+answer Advise him to give way
+stands
+costs He had thought so. An Ambassador is, after all, only an Ambassador.
+gives alarm LT 1;alarm PL -1
+told Moscow advises Kaunas to accept a Polish Ambassador
+answer Offer him a garrison
+costs He becomes very pale. By noon he has accepted the Polish Ambassador, and asks whether he could come today.
+gives alarm LT 9;alarm LV 8;alarm EE 7;alarm FI 4;alarm PL 5
+told Moscow offers Lithuania troops for its protection
+
+letter su_koshkin
+from SU
+writer Engineer Koshkin, Works No. 183
+title Wheels, or tracks
+place 36.25 49.99 Kharkov
+sign factory
+need from:1938-02-20, !held:polandeast
+weight 58
+text The order says: a tank that can run on wheels when it has lost its tracks, as the American had it. Engineer Koshkin of Kharkov has drawn it, and says that it is ready when somebody wants it. His predecessor was arrested last year.
+text He has drawn another. It has no wheels to run on. For their weight he has made the armour thicker, and has laid it at a slant, so that what hits it slides off. Nobody has ordered it. He asks whether he may build one all the same, if he pays for it with the first.
+source WP_T34; memory: the A-20 and the A-32, 1938 and 1939; Afanasy Firsov, arrested in 1937, died in prison
+answer Tracks. Build the second
+costs Three generals write that the order says wheels. He has a cough, and no time for it.
+gives gold -12;study sloped 350;dial floor.tanks 92% for 4;dial floor.tanks 112% for 8 in 5
+told A works in Kharkov builds a tank that nobody has ordered
+answer Build both, and let them race
+stands
+costs They race in the mud at Kubinka. The one on wheels is still standing there in the evening.
+gives gold -4;study sloped 60
+told Two new tanks are tried against each other
+answer The order says wheels
+costs It runs at seventy-four kilometres an hour, on the road from Kharkov to Belgorod. There is one road.
+gives study sloped -300;dial floor.tanks 106% for 4
+told The Red Army wants tanks that run on wheels
+
+letter su_ioffe
+from SU
+writer Academician Ioffe, Leningrad
+title Something in the beam
+place 30.36 60.00 Leningrad
+sign mast
+need from:1938-04-15, !held:polandeast
+weight 49
+text In a yard in Leningrad stand two lorries with aerials, seventy kilometres apart from two others. When an aircraft flies between them, the pen jumps. It is the same thing that they have in Paris and in London, one hears, and nobody has told us how they do it.
+text Academician Ioffe asks for a hundred valves of one kind from one works. Now he gets one of each kind. The engineer who had begun with all this for the air defence is in a camp.
+source memory: the experiments of the Leningrad Physico-Technical Institute, RUS-1 and RUS-2; Pavel Oshchepkov, arrested in 1937: record.tsv for what was done to such men
+answer A hundred, and a thousand, and a works of their own
+costs The wireless works stop making gramophones. It is hardly noticed, for there were few.
+gives gold -20;study chain 320;landmark mast 30.36 60.00 Leningrad in 180d;landmark mast 33.40 44.55 Sevastopol in 300d;dial floor.planes 95% for 4
+told Leningrad's physicists get a works for their aerials
+answer Let him have what is there
+stands
+costs The pen jumps, when all the valves are of one mind.
+gives gold -2;study chain 40
+told Leningrad's physicists go on with their aerials
+answer Searchlights and good ears have proved themselves
+costs The lorries are wanted for the harvest.
+gives study chain -300;dial floor.guns 104% for 4
+told The air defence of Leningrad relies on searchlights
+
+# ==== After Vienna: 1938
+letter su_yartsev
+from FI
+writer The Finnish Foreign Minister
+title A second secretary with a first question
+place 24.94 60.17 Helsinki
+sign crowd
+need held:austria|from:1938-04-20, !beaten:FI, !war:FI, !karelia, !held:karelia
+weight 60
+text A second secretary of our Legation in Helsinki, a Mr Yartsev, has asked the Foreign Minister for an hour alone. What would Finland do, he wished to know, if Germany landed there? If it fought, we should help. If it did not, we should come in any case.
+text The Minister writes that Mr Yartsev's own Ambassador knows nothing of this talk. He asks who Mr Yartsev is, and what he costs.
+source memory: Boris Yartsev's talks with Holsti and Cajander from April 1938 on
+answer Trade, and a friendly word about the Åland islands
+costs He may fortify them if he likes. In Helsinki one turns the paper over, to see what stands on the back.
+gives alarm FI -9;alarm SE -5;favour FI 5 asked for nothing;alarm DE 2;will -1
+told Moscow offers Finland trade, and leave to fortify Åland
+answer Ask for an island in the Gulf, on lease
+stands
+costs He has five to choose from, on which nobody lives but fishermen in summer. The Minister replies that Finland is not large enough to lease any of itself.
+gives alarm FI 4;alarm SE 1
+told Moscow asks Finland about an island
+answer Mr Yartsev was not there
+costs He was, however. The Minister has the cup that he drank from washed twice.
+gives alarm FI 2;stake karelia -4
+told Moscow knows nothing of a talk in Helsinki
+
+letter su_overfly
+from RO
+writer The Romanian Minister
+title At three thousand metres
+place 27.92 48.30 The Dniester
+sign plane
+need held:austria|from:1938-05-20, !beaten:RO, !beaten:CZ, !held:sudetenland, !held:prague
+weight 61
+text Our aircraft have to get to Prague somehow, if they are to be of use to anybody there. Between us lies Romania, and Romania has an agreement with Poland not to let us through. The Minister has thought about it. Romanian guns, he says, shoot up to three thousand metres. What flies higher they cannot see, especially at night.
+text Forty bombers have flown over already, painted in Czech colours. He mentions Bessarabia, quite in passing, as one mentions a relative who is not well.
+source memory: Romania's tolerance of overflights in 1938 and the SB bombers delivered to Prague. The relative is ours
+answer Bessarabia is well where it is. Fly
+costs He has it put into the minutes, and asks for a copy. In Prague sixty more aircraft land by moonlight.
+gives alarm RO -10;favour RO 8 let Bessarabia rest;stake bessarabia -10;pace CZ 14 for 3;favour CZ 6 sent it aircraft by night;alarm CZ -7;alarm DE 3;alarm PL 3;offer alliance 4
+told Moscow leaves Bessarabia in peace, and its aircraft fly to Prague
+answer Fly high, and say nothing about Bessarabia
+stands
+costs He had heard that we were good at that.
+gives alarm CZ -3;alarm RO 1;pace CZ 5 for 3
+told Soviet aircraft fly to Prague at a great height
+answer Let France go first
+costs That is what the treaty says. It is also what everybody says.
+gives alarm CZ 6;alarm FR 3;offer alliance -4;alarm RO -1
+told Moscow waits for France
+
+letter su_baku
+from SU
+writer The Oil Trust, Baku
+title All of it from one street
+place 49.87 40.41 Baku
+sign factory
+need from:1938-08-20, !held:polandeast
+weight 54
+text Of ten tonnes of our oil seven come from Baku, much of it from one suburb where the towers stand so close that one can walk from platform to platform. If somebody dropped a match there, writes the Trust, the war would be over. It does not say which.
+text Between the Volga and the Urals there is oil too, under salt and hard rock. One needs drills for it such as they have in Oklahoma, and people who have done it before.
+source NARKHOZ_FUEL; memory: the "Second Baku", in the plans since 1937
+answer Forty American drills, and their foremen
+costs In Bashkiria one now chews tobacco. In the third winter the fourth hole comes in, and the whole street turns out to see it.
+gives gold -44;goods diesel 160 in 330d;goods petrol 90 in 360d;landmark factory 53.95 54.47 Tuymazy in 300d;alarm US -4
+told Moscow drills for oil beyond the Volga with American machines
+answer Balloons and guns round Baku
+costs They stand on roofs, on rafts and on the old Shah's palace. Nobody smokes any more, and nobody would dare to come by day.
+gives dig 520 49.87 40.41 22 Baku in 180d;dial floor.guns 93% for 4
+told Baku gets guns against aircraft
+answer It has gone well for sixty years
+stands
+costs The Trust fulfils its plan in November. It is the same street.
+gives goods petrol 30 in 60d
+told Baku fulfils its plan
+
+letter su_kotin
+from SU
+writer Engineer Kotin, Kirov Works
+title A house with too many towers
+place 30.26 59.88 Leningrad
+sign factory
+need from:1938-11-20, !held:polandeast
+weight 52
+text The army's heaviest tank has five turrets, and needs a crew of eleven, who shout. The next one is to have three. Engineer Kotin has brought a model of it to the Council, in wood. Somebody took one turret off and put it into his pocket, and asked how much that saved.
+text It saved three tonnes. He asks whether he may use them for armour, and whether anybody would mind if there were only one turret left in the end.
+source memory: Zhozef Kotin and the SMK, December 1938, and the KV that came of it
+answer One turret, and all of it into armour
+costs He names it after the People's Commissar, his father-in-law. It breaks bridges, and nothing breaks it.
+gives gold -14;study heavy 300;dial floor.tanks 91% for 4;dial floor.tanks 108% for 8 in 5
+told The Kirov Works build a tank with one turret and thick armour
+answer Build it with two, and see
+stands
+costs Two commanders give the driver two orders. He goes straight on.
+gives gold -5;study heavy 60
+told The Kirov Works build a heavy tank with two turrets
+answer Five look better on the Square
+costs They do. One can hear the crew over the band.
+gives will 1;study heavy -250;alarm DE 1
+told The Red Army keeps its tanks with five turrets
+
+letter su_coulondre
+from FR
+writer The French Ambassador
+title What have you done?
+place 37.62 55.75 Moscow
+sign crowd
+need settled:sudetenland, !pactberlin, !held:polandeast, !beaten:FR
+weight 77
+text Monsieur Coulondre had the unpleasant task of telling us what had been signed at Munich. The Deputy Commissar received him standing. He said: "My poor friend, what have you done?" Then he said, more to the window: "For us I see no other way out now than a fourth partition of Poland."
+text The Ambassador has written that sentence down. He asks whether he should send it to Paris, or whether it had only been said to the window.
+source memory: Potemkin to Coulondre, 4 October 1938, as the Ambassador told it after the war
+answer To the window. Our pact with Paris holds
+costs He puts his pencil away. In Paris they believe him that it had been a bad day.
+gives alarm FR -6;offer alliance 5;offer pactberlin -4;alarm PL -2
+told Moscow tells Paris that its pact still holds
+answer Let him send it
+stands
+costs It arrives in Paris, is deciphered, and is filed under "Moods".
+gives alarm FR 4;alarm PL 2;offer pactberlin 3
+told Paris learns what Moscow thinks of Munich
+answer Let him send it, and let Berlin read it too
+costs In Berlin it is not filed under "Moods".
+gives alarm FR 7;alarm PL 8;alarm GB 3;alarm DE -5;offer pactberlin 7;offer alliance -4
+told Moscow lets Berlin know what it thinks of Poland
+
+letter su_grzybowski
+from PL
+writer The Polish Ambassador
+title Two neighbours who are not asked
+place 21.01 52.23 Warsaw
+sign crowd
+need settled:sudetenland, !held:polandeast, !beaten:PL, !war:PL
+weight 72
+text Neither of us was asked to Munich. Warsaw used the week to take Teschen, and is a little ashamed. Now Berlin has begun to speak of Danzig. Ambassador Grzybowski would like it to be said aloud that the pact of 1932 is still in force, that there will be more trade, and that border incidents will be looked into.
+text He asks for nothing else. He says that he knows what one may ask of a neighbour whom one has beaten in 1920.
+source memory: the joint declaration of 26 November 1938
+answer Say it, and offer him arms on credit
+costs He has to ask in Warsaw whether that is meant well. It takes three weeks, and he comes back with a small list.
+gives alarm PL -10;favour PL 8 offered it arms when it was alone;pace PL 10 for 4;alarm DE 4;offer pactberlin -5;offer alliance 4;dial floor.guns 94% for 4
+told Moscow and Warsaw renew their pact, and speak of arms
+answer Say it
+stands
+costs It fills half a column. In Berlin somebody reads it with a ruler.
+gives alarm PL -4;alarm DE 1
+told Moscow and Warsaw declare that their pact holds
+answer Ask what he paid for Teschen
+costs He puts on his gloves. In our newspapers there is a cartoon with a hyena.
+gives alarm PL 8;alarm CZ -3;stake polandeast 5;offer pactberlin 3
+told Moscow reminds Warsaw of Teschen
+
+# ==== 1939
+letter su_frost
+from SU
+writer The Research Range at Kubinka
+title Oil like butter
+place 36.70 55.58 Kubinka
+sign tents
+need from:1938-12-20, !held:polandeast
+weight 48
+text At thirty-five degrees of frost the Range has tried what the army would take into a winter war. Eleven lorries out of forty started. In the machine-guns the oil stood like butter, and one could have spread it. In felt boots nobody lost a toe. In leather boots, the doctor writes, he does not want to say it by numbers.
+text The Range proposes another oil, another grease, and felt boots for a million men. It knows that it is January in the south as well, and quite mild there.
+source memory: the want of winter gear in the war with Finland a year later. The trial and its numbers are ours
+answer Oil, grease and boots, this winter
+costs Everybody who can beat felt beats felt. In June three hundred thousand pairs lie in Kiev, and people smile at them.
+gives gold -12;drill 14;staff 98;dial floor.trucks 95% for 3
+told The Red Army gets felt boots and winter oil
+answer For the divisions in the north
+stands
+costs The list of what is the north is drawn up in Moscow, by a man from Sochi.
+gives drill 3;gold -2
+told Some Soviet divisions are fitted out for the winter
+answer A Russian does not freeze
+costs It is printed on a poster. In the hospital at Kubinka it hangs in the corridor.
+gives will 1;drill -5
+told The Red Army relies on its winter
+
+letter su_yakovlev
+from SU
+writer The Defence Committee
+title Whoever is under thirty-five
+place 37.55 55.80 Moscow
+sign plane
+need from:1939-01-20, !held:polandeast
+weight 59
+text Over Spain our fighters were the best for one winter and then no longer. The Committee has sent for everybody who can draw an aircraft, twenty names, some of whom had to be looked up first. The best known designer of all could not come. He has been in prison since 1937, and draws there.
+text One of those who came is thirty-two and builds sports aircraft. He says that he could do it. The others look out of the window.
+source memory: the meeting of January 1939 and Alexander Yakovlev; Andrei Tupolev, arrested in October 1937: record.tsv
+answer All twenty, each his own, and the best is built
+costs Twelve fly by autumn. Four of them fly well, each of them with an engine that another one needs.
+gives gold -30;study fighter2 280;dial floor.planes 88% for 4;dial floor.planes 114% for 8 in 5
+told Twenty Soviet designers are to build a new fighter
+answer Three of them, and a deadline
+stands
+costs They sleep at their boards. The sports aircraft grows a cannon.
+gives gold -8;study fighter2 60
+told Three Soviet designers are to build a new fighter
+answer Better engines for the ones we have
+costs The little biplane flies thirty kilometres faster. Over Mongolia that is enough, for one summer.
+gives dial floor.planes 106% for 6;study fighter2 -200;drill 4
+told The Red Air Force improves the fighters that it has
+
+letter su_degtyarev
+from SU
+writer The Arms Works at Kovrov
+title A weapon for policemen
+place 41.32 56.36 Kovrov
+sign factory
+need from:1939-02-10, !held:polandeast
+weight 46
+text In Kovrov Comrade Degtyarev builds a weapon that fires pistol cartridges very fast and hits something up to two hundred metres away. The Main Artillery Administration calls it a thing for American gangsters, and would like to have the last two hundred of them collected and locked up.
+text He writes that in a wood, in a trench or on a staircase one never sees anybody who is farther off than two hundred metres.
+source memory: the PPD withdrawn in February 1939, and brought back in the war with Finland
+answer A hundred thousand, and simpler
+costs The barrel is stamped out of an old rifle barrel, which gives two. He is not quite happy with it, and it always works.
+gives gold -10;study submachine 350;drill 5;dial floor.guns 96% for 3
+told Kovrov makes submachine guns by the hundred thousand
+answer Collect them
+stands
+costs They are greased, numbered, and put into a cellar. The number of the cellar is noted.
+gives gold 1;study submachine -60
+told The Red Army collects its submachine guns
+answer One for every sergeant
+costs The sergeants are very proud. In every company one now hears where the sergeant is.
+gives gold -4;study submachine 100;drill 2
+told Soviet sergeants get submachine guns
+
+letter su_steel
+from US
+writer The Pavilion in New York
+title A worker of stainless steel
+need from:1939-03-25, !from:1939-11-01
+weight 45
+text At the World's Fair in New York our house will be the tallest, but for one that the Americans have built quickly when they heard of it. On top stands a worker of stainless steel, twenty-four metres high, with a star in his hand that lights up. Beneath him there will be a whole station of the Moscow Metro, in marble and mirrors.
+text Our Commissioner asks whether one may answer questions. The Americans ask what such a worker earns, and whether he may change his place of work.
+source memory: the Soviet pavilion of 1939 at Flushing Meadows. What it did not show stands in record.tsv. The questions are ours
+answer Marble, mirrors, and ice cream
+stands
+costs Sixteen million people walk through it. The mirrors show them to themselves.
+gives gold -7;alarm US -3;will 1
+told Moscow shows a palace at the World's Fair in New York
+answer Show them tractors, and an order book
+costs It is a smaller hall, and people come out of it with contracts. The ones with moustaches buy furs.
+gives gold 14;alarm US -5;study mass 60
+told Moscow trades at the World's Fair in New York
+answer Call it off, and melt down the worker
+costs There is a park there now, with a swing.
+gives gold 6;goods steel 1 in 60d;alarm US 4;will -1
+told Moscow has no house at the World's Fair in New York
+
+letter su_aland
+from SE
+writer The Swedish Foreign Minister
+title Guns on Åland
+place 19.94 60.10 Mariehamn
+sign bunker
+need from:1939-04-20, !beaten:SE, !beaten:FI, !war:FI, !held:karelia
+weight 52
+text Åland may not be fortified, by a treaty of 1921. Finland and Sweden would like to put guns there all the same, together, so that nobody gets it into his head to land. They ask everybody who had signed, and also us, who had not.
+text Mr Sandler says that the guns would point in all directions. We have asked for a list of the directions.
+source memory: the Stockholm plan of January 1939 and the Council of the League in May. The directions are ours
+answer Agree
+costs The islanders get two batteries and a dentist. In Helsinki they put off a decision that had been intended for the autumn.
+gives alarm FI -8;alarm SE -8;alarm DE 3;favour FI 4 let it put guns on its islands;stake karelia -4
+told Moscow agrees to guns on Åland
+answer Ask on, and agree to nothing
+stands
+costs How many guns, of what calibre, and who else has seen the plan? Stockholm loses heart and withdraws.
+gives alarm FI 4;alarm SE 5
+told Moscow does not agree to guns on Åland
+answer Offer to help with the guns
+costs Mr Sandler thanks us. He puts so much feeling into it that it takes a while until one has noticed the no.
+gives alarm FI 8;alarm SE 8;alarm DE 1;alarm GB 1
+told Moscow offers Finland guns for Åland
+
+letter su_strang
+from GB
+writer The British Ambassador
+title What is an indirect attack?
+place 27.55 53.90 Minsk
+sign crowd
+need broken:DE|open:danzig, !pactberlin, !alliance, !moscow, !beaten:GB
+weight 71
+text For six weeks Sir William Seeds and a Mr Strang from London have been sitting on low chairs, with Mr Molotov behind a desk on a platform. They have agreed that one should help one another. They do not agree when. If Germany marches into Estonia, that is an attack. If Estonia lets Germany in, what is that?
+text We have proposed a word for it: indirect. London asks who decides what it means. It had looked at who was sitting on the platform.
+source WP_PACT; memory: the talks of June and July 1939, the platform and the "indirect aggression"
+answer The three of us decide, together, each time
+costs It is a sentence in which everybody finds himself. In Riga and Helsinki they read it to the end, and then sit down.
+gives offer alliance 10;alarm GB -6;alarm FR -7;alarm PL 3;alarm EE 4;alarm LV 4;alarm FI 4;alarm DE 3
+told Moscow, London and Paris agree on what an indirect attack is
+answer We decide
+stands
+costs Mr Strang writes home that it is an humiliating business. He asks for a cushion.
+gives offer alliance -2;alarm GB 3;alarm EE 2;alarm LV 2
+told Moscow's talks with London and Paris go on
+answer Leave the small ones out. Germany, and nothing else
+costs They had not expected to be done by Thursday. The paper is short, and has no holes that one could see through.
+gives offer alliance 14;alarm GB -8;alarm FR -8;alarm PL -2;alarm EE -4;alarm LV -4;alarm FI -4;will -1
+told Moscow offers London and Paris a treaty against Germany alone
+
+letter su_ewest
+from DE
+writer Our Chargé d'Affaires in Berlin
+title Dinner for four
+place 13.39 52.52 Berlin
+sign gold
+need broken:DE|open:danzig, !pactberlin, !alliance, !moscow, !beaten:DE, !war:DE
+weight 73
+text Herr Schnurre of the German Foreign Ministry has invited Mr Astakhov to Ewest's, in a private room, for the evening. With the fish he spoke of credits. With the roast he said that from the Baltic to the Black Sea there is no question that Berlin and Moscow could not settle. With the coffee he said that one thing all of them had in common: none of them liked capitalists.
+text Until yesterday Berlin had called us sub-humans in every newspaper. Mr Astakhov asks what he should say when the bill comes.
+source NSR; memory: the dinner of 26 July 1939, and Schnurre's words as he reported them
+answer Listen, and tell London and Paris
+costs It has an effect. In London somebody looks for a faster ship. In Berlin Herr Schnurre is told to dine at home.
+gives offer pactberlin -9;offer alliance 5;alarm GB -4;alarm FR -5;alarm DE 6
+told Moscow tells London and Paris what Berlin has offered it
+answer Listen, and say that it had been interesting
+stands
+costs He pays for his own wine.
+gives offer pactberlin 3;alarm DE -1
+told A Soviet diplomat dines in Berlin
+answer Ask him what exactly he means by the Baltic
+costs He draws on the tablecloth. The waiter is asked to leave it lying.
+gives offer pactberlin 13;offer alliance -6;alarm DE -8;alarm PL 4;alarm FI 3;alarm EE 3;alarm LV 3;alarm LT 3
+told Moscow asks Berlin what it has to offer
+
+letter su_drax
+from GB
+writer Marshal Voroshilov
+title Seven toasts and one question
+place 37.62 55.75 Moscow
+sign tents
+need open:danzig, broken:DE, !pactberlin, !alliance, !moscow, !beaten:GB, !beaten:FR
+weight 80
+days 6
+text They have come after all, the Admiral by steamer and the General with him, and have been given a banquet with seven toasts. Next morning the Marshal asked how many divisions they bring. The French General said a hundred and ten. The Admiral said five, and one more. He then said that this was in confidence.
+text The Marshal's own question is a different one. May our army march through Poland and Romania, if it is to help them? Nobody at the table has asked Warsaw.
+source memory: the military talks of 12 to 21 August 1939
+answer Ask Warsaw ourselves
+costs Marshal Śmigły-Rydz replies that with the Germans Poland would lose its freedom, and with us its soul. But he replies, and it is the first time in a year.
+gives offer alliance 9;offer pactberlin -5;alarm PL -3;alarm FR -5;alarm GB -3;alarm DE 2
+told Moscow asks Warsaw itself about a way through
+answer No answer, no talks
+stands
+costs The Marshal goes duck-shooting. The Admiral is shown the Metro.
+gives offer pactberlin 3;alarm FR 2;alarm GB 2
+told The military talks in Moscow are broken off
+answer Then without Poland: aircraft and guns, and a fleet in the Baltic
+costs The General kisses the Marshal on both cheeks. It is not what he had come for, but one can put it into a telegram.
+gives offer alliance 12;offer pactberlin -4;alarm PL -7;alarm FR -8;alarm GB -6;alarm DE 4;favour PL 6 offered it help without marching in
+told Moscow offers its aircraft and guns without a way through Poland

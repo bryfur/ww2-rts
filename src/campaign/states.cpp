@@ -9,6 +9,7 @@
 
 namespace campaign {
 namespace {
+constexpr int kSiege = 2;                                       // squares: an enemy who is no farther than this from the middle of a town is in its suburbs or before them. Ours
 constexpr int kDivision = 15000;                                // men that count as one, so that brigades and thin divisions do not count as much
 }
 
@@ -42,6 +43,10 @@ states::View Campaign::view() const {
         const int64_t gone = int64_t(a.dead) + a.prisoners + a.interned + a.scattered;
         s.lost = a.foes ? int16_t(std::clamp<int64_t>(gone * 1000 / std::max<int64_t>(1, a.start), 0, 1000)) : int16_t(0);
         for (auto& q : ground->cities) if (q.capital && country(q) == n) s.capital = friends(n, owner[size_t(q.cell)]);
+        if (a.foes) if (const int at_ = seat(n); at_ >= 0) {
+            if (!splits.empty() && splitOf(n)) s.capital = friends(n, owner[size_t(at_)]);                    // where it sits today
+            for (auto& e : seen_[n]) s.siege |= ground->apart(e.first, at_) <= kSiege;
+        }
         const int wave = called(n);
         int most = -1;
         for (auto& w : waves) most += w.nation == n;

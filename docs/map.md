@@ -223,6 +223,8 @@ The second chart: India to Japan, 60 N to Java, whose land is made and can be lo
 | `asia.areas` | Whose land each kilometre is, by the rows of `world.globe`'s list of areas: owners, cuts and occupied land stay those of `data/world`. Carries a checksum of that list; after `globe.py --again area` it must be made again, and the game says so | `chart_vectors.py --areas` |
 | `asia.land` | Tints of the ground (dry, Russian earth, green), how fields lie, needles in the woods, by squares of 2 km; Europe's kinds still | `chart_vectors.py --look` |
 | `asia.sky` | The weather of every day from 1937 to 1945, by squares of 256 km, form of `europe.sky`: the monsoon is in it | `weather.py --chart asia` |
+| `asia.wet` | The flood of 1938 to 1947, by cells of 250 m | `chart_flood.py` |
+| `asia.net`, `asia-gaps.lin` | Roads, small rivers, villages, bridges out of OpenStreetMap (ODbL), as `europe.net`; the great roads of the time (`data/world/roads.tsv`: 74 from the Burma Road to the Tokaido) followed on today's and made main roads, those of the war with the quarter they were opened in; bridges over the great rivers only where `bridges_asia.tsv` has them | `osm`, `net` with `WW2_CHART=asia` |
 | `asia.depth` | How deep the sea is, from ETOPO 2022 at a mile | `chart_vectors.py --depth` |
 | `asia.vec`, `asia-odbl.vec` | Towns with their names of then and now; rivers and railways with a first and a last day. The second holds the 62 lines whose terms ask for sharing alike (ODbL) | `chart_vectors.py --lines` |
 
@@ -237,7 +239,12 @@ The sources themselves are never downloaded as files: each block reads what it n
     tools/map/chart.py asia --work A/work --raw                                                          # the cuts, 40 minutes for the fine blocks
     tools/map/chart.py asia --work A/work --hist A/hist [--fine] [--place W,S,E,N]                       # the blocks; may be stopped and taken up again
     tools/map/chart.py asia --work A/work --out SET/asia.map --assemble
-    tools/map/chart_vectors.py asia --src S --chart-src A/src --globe SET/world.globe --out SET
+    tools/map/chart_flood.py asia --map SET/asia.map --out SET --work A/work
+    tools/map/chart_vectors.py asia --src S --chart-src A/src --globe SET/world.globe --out SET            # after the flood: the river's line is its bed
+    tools/map/chart_vectors.py ... --look ~/ww2-data/world/src/hilda1939_world.tif ; ... --depth ETOPO60.nc STEPS/land.npy ; tools/map/weather.py --chart asia ...
+    tools/map/fetch.py A/src osm-asia                                       # 12 GB, can go after the next line
+    A/net/osm A/net/eu 2 A/src/osm-asia/*.osm.pbf ; tools/map/drained.py A/hist/res A/net/drained.bin asia       # the programs: tools/map/tools.sh A/net
+    WW2_CHART=asia A/net/net A/net/eu SET/asia.map SET/asia.vec EMPTY SET/asia.net 2 A/hist/towns39.tsv data/world/bridges_asia.tsv A/net/drained.bin
 
 ### How today becomes 1937
 
@@ -245,15 +252,17 @@ The sources themselves are never downloaded as files: each block reads what it n
   HILDA+, by which Europe goes back, is not used: in China it gives 1939 the woods of today (Fukien 82 %, Hunan 52 %), and Formosa it leaves out. The shares are ours after what the reconstructions of China's woods say; good for the look of a province, not for a single wood.
 - **Towns** as circles sized by their people (`data/world/towns.tsv`: 626 rows from the censuses of the time, from memory; else Wikidata; else a share of today's), denser than in Europe: 210 people to the hectare in a town of 100,000. Of the houses in the country about two thirds go unless a village of GeoNames stands there.
 - **Reservoirs** filled after 1937 are valleys again by the same rule as in Europe: Three Gorges, Sanmenxia, Danjiangkou, and those of the war itself (Supung 1943, Fengman 1942) as well.
-- **Coasts** (`data/world/shores_asia.tsv`): what was won from the sea since, drawn by hand to a kilometre or two: Tokyo, Osaka, Kiangsu, Shanghai, Tientsin, the mouth of the Yellow River, Saemangeum, Singapore; the lakes Hachirogata and Lop Nor; ponds of today that were salt marsh or mangrove.
-- **The Yellow River** has two beds (`data/world/rivers_dated.tsv`): past Tsinan to the sea, and from 9 June 1938 to 15 March 1947 by the Kialu, the Ying and the Kwo into the Hwai. On a day between them `World::turnRivers` shows the old bed as sand and the new one with its water, pools and marsh over the fields.
+- **Coasts** (`data/world/shores_asia.tsv`): what was won from the sea since, drawn by hand to a kilometre or two: Tokyo, Osaka, Kiangsu, Shanghai, Tientsin, the mouth of the Yellow River, Saemangeum, Singapore; the lakes Hachirogata and Lop Nor; Tungting and Poyang as large as about 1940 (4,350 and 5,050 km2: all ground in the ring below the level that gives this size); ponds of today that were salt marsh or mangrove.
+- **The Yellow River** has two beds (`data/world/rivers_dated.tsv`): past Tsinan to the sea, and from 9 June 1938 to 15 March 1947 by the Kialu, the Ying and the Kwo into the Hwai. On a day between them `World::turnRivers` shows the old bed as sand, and over the fields
+  the flood out of `asia.wet`: `chart_flood.py` lets the water find its bed down the ground of the map, near the lines of the table, and lays a shallow sheet over whatever is low on both sides, 10 to 50 km wide, 8,700 km2 of water and 15,800 km2 of marsh in summer (what is told: 30,000 to
+  54,000 km2 touched in nine years), a third less from November to May. Villages stand out of it on their mounds; Kaifeng and the Japanese side stay dry.
   What it was, stands in `data/world/facts.tsv` (June 1938).
 - **Railways**: OpenHistoricalMap's dated lines (81,000 km, good in Japan, Korea and Manchuria), and 187 lines of `data/world/rail.tsv` followed on Natural Earth's railways where it has none. Those that are on neither (the Burma-Siam railway, Hainan, Pakan Baroe) are drawn softly from place to place, good to ten kilometres.
 - **Names**: `towns.tsv`, then `names.tsv`; Chinese towns in neither are spelled the Post Office's way by a rule (`post_office` in `chart_vectors.py`), Indonesian ones in Dutch spelling. The name of today goes along in the file for the pointer.
 
 ### Still not 1937, or not sure
 
-- **Lakes**: Tungting and Poyang were half as large again before their polders; the map has today's shores. Hungtze is as the dyke of 1953 holds it. Hupeh's many small lakes are fish ponds of today.
+- **Lakes**: Tungting and Poyang stand at high water all the year; in winter two thirds of them were meadow. Hungtze is as the dyke of 1953 holds it. Hupeh's many small lakes are fish ponds of today.
 - **Fields**: only their share is of then, and only where the table says so; canals of today water Sinkiang, the Punjab and Rajputana (the great canals of the Punjab were there, Rajasthan's was not).
 - **Coasts** outside the rings of `shores_asia.tsv`: harbours and airports of today stand in the water in many places.
 - **Pinatubo's** valleys of ash of 1991 lie grey west of Clark Field.

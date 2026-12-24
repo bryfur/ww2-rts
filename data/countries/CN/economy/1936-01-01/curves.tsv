@@ -1,0 +1,69 @@
+# Columns as in data/nation/curves.tsv.
+id	month	value	unit	source	note
+copper_arms	1936-01	21.4		borrowed	
+foreign	1936-01	0	million	ours	Nobody is brought by force in these books
+camps	1936-01	0	thousand	ours	
+steel_shell	1936-01	1300		ours	Grenades and mortar bombs of cast iron, and cartridges: far less steel to a tonne than in the shells of others
+copper_shell	1936-01	130		ours	
+productivity	1936-01	1000		ours	
+money	1936-01	1000		CN_FAPI	29.75 cents to the yuan until March 1938
+power	1936-01	1000		ours	
+power	1937-06	1120		ours	
+harvest	1935-10	1000		CN_HANDBOOK	
+harvest	1936-10	1060		memory	The best for years; how good is ours
+harvest	1937-10	960		ours	
+income	1936-01	33	MRM	memory	555 million yuan for the forces in the year to June 1937 (A. N. Young)
+income	1937-01	38	MRM	memory	
+exports	1936-01	40	MRM	memory	706 million yuan in 1936, 838 in 1937 (Maritime Customs)
+exports	1936-11	50	MRM	memory	
+exports	1937-06	60	MRM	memory	
+invisibles	1936-01	1	MRM	ours	What Germany lends for arms
+invisibles_free	1936-01	26	MRM	memory	What Chinese abroad send home, some 320 million yuan in 1936, silver sold to America, less interest
+invisibles_free	1936-07	34	MRM	ours	So that the reserve is there that there was. Put in, not found
+invisibles_free	1937-06	38	MRM	ours	
+route.ore_japan	1936-01	1000		JP_USSBS36	
+route.ore_japan	1937-06	700		JP_USSBS36	
+route.rice	1936-01	1300		memory	
+route.rice	1936-09	700		memory	
+route.rice	1937-06	1500		memory	
+rail_weather	1936-01	940		borrowed	
+rail_weather	1936-03	980		borrowed	
+rail_weather	1936-04	1000		borrowed	
+rail_weather	1936-11	1000		borrowed	
+rail_weather	1936-12	960		borrowed	
+rail_weather	1937-01	940		borrowed	
+rail_weather	1937-03	980		borrowed	
+rail_weather	1937-04	1000		borrowed	
+rail_weather	1937-11	1000		borrowed	
+rail_weather	1937-12	960		borrowed	
+rail_weather	1938-01	940		borrowed	
+rail_weather	1938-03	980		borrowed	
+rail_weather	1938-04	1000		borrowed	
+rail_weather	1938-11	1000		borrowed	
+rail_weather	1938-12	960		borrowed	
+rail_weather	1939-01	940		borrowed	
+rail_weather	1939-03	980		borrowed	
+rail_weather	1939-04	1000		borrowed	
+rail_weather	1939-09	1000		borrowed	
+rail_weather	1939-12	950		borrowed	
+rail_weather	1940-01	830		borrowed	
+rail_weather	1940-02	830		borrowed	
+rail_weather	1940-03	930		borrowed	
+rail_weather	1940-04	1000		borrowed	
+rail_weather	1940-11	1000		borrowed	
+rail_weather	1941-01	930		borrowed	
+rail_weather	1941-02	950		borrowed	
+rail_weather	1941-03	1000		borrowed	
+rail_weather	1941-11	980		borrowed	
+rail_weather	1942-01	860		borrowed	
+rail_weather	1942-02	870		borrowed	
+rail_weather	1942-03	950		borrowed	
+rail_weather	1942-04	1000		borrowed	
+rail_weather	1942-11	1000		borrowed	
+rail_weather	1943-01	960		borrowed	
+rail_weather	1943-03	1000		borrowed	
+rail_weather	1943-11	1000		borrowed	
+rail_weather	1944-01	960		borrowed	
+rail_weather	1944-03	1000		borrowed	
+rail_weather	1944-08	1000		borrowed	
+rail_weather	1944-12	950		borrowed	

@@ -1,0 +1,54 @@
+# What the war did, for running the economy alone.
+date	key	value	unit	source	note	needs	from	war
+1939-09-01	war	1		CN_WAR	It is war since 7 July 1937			Japan
+1939-09-01	need.east.part_small	330		ours				
+1939-09-01	need.east.part_light	610		ours				
+1939-09-01	need.east.part_heavy	25		ours				
+1939-09-01	need.east.part_armour	5		ours				
+1939-09-01	need.east.part_flak	5		ours				
+1939-09-01	need.east.part_bombs	25		ours				
+1939-09-01	need.east.shells	24		ours	For the run without a map: the front			
+1939-09-01	need.east.petrol	42		ours				
+1939-09-01	need.east.diesel	5		ours				
+1939-09-01	need.east.avgas	11		ours				
+1939-09-01	need.east.dead	15000		ours				
+1939-09-01	need.east.hurt	22000		ours				
+1939-09-01	need.east.trucks	40		ours				
+1939-09-01	need.east.planes	13		ours				
+1939-09-01	need.east.guns	6		ours				
+1940-02-01	need.east.shells	20		ours	For the run without a map: the front			
+1940-02-01	need.east.petrol	38		ours				
+1940-02-01	need.east.diesel	4		ours				
+1940-02-01	need.east.avgas	9		ours				
+1940-02-01	need.east.dead	10000		ours				
+1940-02-01	need.east.hurt	15000		ours				
+1940-02-01	need.east.trucks	35		ours				
+1940-02-01	need.east.planes	9		ours				
+1940-02-01	need.east.guns	5		ours				
+1940-05-01	need.east.shells	27		ours	For the run without a map: the front			
+1940-05-01	need.east.petrol	42		ours				
+1940-05-01	need.east.diesel	5		ours				
+1940-05-01	need.east.avgas	11		ours				
+1940-05-01	need.east.dead	15000		ours				
+1940-05-01	need.east.hurt	22000		ours				
+1940-05-01	need.east.trucks	40		ours				
+1940-05-01	need.east.planes	14		ours				
+1940-05-01	need.east.guns	7		ours				
+1940-11-01	need.east.shells	20		ours	For the run without a map: the front			
+1940-11-01	need.east.petrol	30		ours				
+1940-11-01	need.east.diesel	4		ours				
+1940-11-01	need.east.avgas	6		ours				
+1940-11-01	need.east.dead	9000		ours				
+1940-11-01	need.east.hurt	14000		ours				
+1940-11-01	need.east.trucks	30		ours				
+1940-11-01	need.east.planes	7		ours				
+1940-11-01	need.east.guns	5		ours				
+1941-09-01	need.east.shells	26		ours	For the run without a map: the front			
+1941-09-01	need.east.petrol	40		ours				
+1941-09-01	need.east.diesel	4		ours				
+1941-09-01	need.east.avgas	8		ours				
+1941-09-01	need.east.dead	13000		ours				
+1941-09-01	need.east.hurt	19000		ours				
+1941-09-01	need.east.trucks	35		ours				
+1941-09-01	need.east.planes	9		ours				
+1941-09-01	need.east.guns	6		ours				

@@ -126,7 +126,7 @@ void Ui::propose(app::Game& g) {
     if (turnHour_ == c.hour) return;
     turnHour_ = c.hour, abroadHour(g);
     struct Staff { const char* key; int first; };               // not before this day of the war
-    static const Staff war[] = {{"send", 0}, {"men", 0}, {"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"men", 1}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
+    static const Staff war[] = {{"send", 0}, {"men", 0}, {"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"men", 1}, {"intel", 3}, {"lab", 6}, {"could", 8}, {"aims", 12}, {"paths", 18}, {"sea", 40}};
     const int day = (c.hour - c.start) / 24, rest = peace ? 30 * 24 : 7 * 24;
     // An army without a commander does not wait until another staff's four days are over.
     if (!peace && turn_.key != "men") if (Bid q = proposalOf(g, "men"); q.go && !q.id.empty()) turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);
@@ -144,7 +144,11 @@ void Ui::propose(app::Game& g) {
     auto each = [&](const Staff& k) {
         if (!turn_.key.empty() || day < k.first) return;
         if (const auto it = heardOut_.find(k.key); it != heardOut_.end() && c.hour < it->second + rest) return;
-        if (Bid q = proposalOf(g, k.key); q.go && !q.id.empty()) turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);
+        Bid q = proposalOf(g, k.key);
+        if (!q.go || q.id.empty()) return;
+        // Whoever has said no to the very same thing hears of it after twice the time, then after four times: the ships off Northumberland came every week of a winter.
+        if (const auto no = noes_.find(q.id); no != noes_.end() && c.hour < notNow_[q.id] + (rest << std::min(no->second, peace ? 2 : 4))) return;
+        turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);
     };
     std::vector<Staff> line(peace ? std::begin(calm) : std::begin(war), peace ? std::end(calm) : std::end(war));
     std::stable_sort(line.begin(), line.end(), [&](auto& a, auto& b) { auto at = [&](auto& k) { const auto it = heardOut_.find(k.key); return it == heardOut_.end() ? -1000000 : it->second; }; return at(a) < at(b); });          // whoever has been silent longest
@@ -175,6 +179,6 @@ void Ui::proposeSheet(Paint& p, app::Game& g) {
     for (auto& t : what) p.sign(x, y, t, 13.5f, kBlue), y += 16.5f * s;
     const float wide = p.t.width(word, {13 * s, 0, 0, 0.012f, Text::Sign}) + 26 * s;
     button(p, {x, y - 6 * s, x + wide, y + 15 * s}, word.c_str(), 0, false, [this, &g, go = turn_.go, key = turn_.key] { heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + 24, sound::play(sound::Cue::Paper), go(); }, kBlue, "proposal:go");
-    button(p, {x + wide + 6 * s, y - 6 * s, x + wide + 76 * s, y + 15 * s}, "Not now", 0, false, [this, &g, key = turn_.key, id = turn_.id] { notNow_[id] = heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + (g.war->war(g.nation) ? 24 : 72), fleetsAt_ = airAt_ = -1, sound::play(sound::Cue::Slide); }, alpha(kInk, 0.6f), "proposal:no");
+    button(p, {x + wide + 6 * s, y - 6 * s, x + wide + 76 * s, y + 15 * s}, "Not now", 0, false, [this, &g, key = turn_.key, id = turn_.id] { ++noes_[id], notNow_[id] = heardOut_[key] = g.war->hour, turn_ = {}, turnFrom_ = g.war->hour + (g.war->war(g.nation) ? 24 : 72), fleetsAt_ = airAt_ = -1, sound::play(sound::Cue::Slide); }, alpha(kInk, 0.6f), "proposal:no");
 }
 }  // namespace ui

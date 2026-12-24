@@ -695,7 +695,9 @@ int main(int, char** argv) {
     for (const Land& l : std::vector<Land>{{"SU", "1936-01-01", "1941-06-01", "Germany", {"steel", "made.coal", "tanks", "aircraft", "ammo", "kind.truck", "kind.heavy_howitzer"}}, {"SU", "1939-09-01", "1941-06-01", "Germany", {"steel", "made.coal", "tanks", "aircraft", "ammo", "kind.truck", "kind.heavy_howitzer"}},
             {"GB", "1936-01-01", "1939-09-01", "Germany", {"steel", "made.coal", "exports", "kind.truck"}},
             {"IT", "1936-01-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}}, {"ES", "1939-09-01", "1941-12-31", "United Kingdom", {"made.coal", "steel", "exports", "imported.petrol", "ammo"}},
-            {"IT", "1939-09-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}}}) {
+            {"IT", "1939-09-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}},
+            {"JP", "1936-01-01", "1941-12-01", "United Kingdom", {"steel", "made.coal", "imported.coal", "tanks", "aircraft", "ammo", "kind.truck"}}, {"JP", "1939-09-01", "1941-12-01", "United Kingdom", {"steel", "imported.coal", "aircraft", "ammo", "kind.truck"}},
+            {"CN", "1936-01-01", "1937-07-01", "Japan", {"steel", "made.coal", "exports", "ammo"}}}) {
         Files c;
         std::string why;
         const std::string id = std::string(l.id) + " " + std::string(l.start, 4);
@@ -879,8 +881,27 @@ int main(int, char** argv) {
         std::printf("%d figures, each with a source or marked as ours.\n", figures);
     }
 
+    // China builds no tank and no gun, and has books all the same: what it can want is short, and what is promised comes.
+    for (const char* start : {"1936-01-01", "1939-09-01"}) {
+        Files g;
+        const std::string id = std::string("CN ") + start;
+        check(load(folder + "/../countries/CN/economy", g, error, start), id + ": " + error);
+        Economy e;
+        e.policy = g.start, e.begin(g.data);
+        Replay replay(g);
+        Demand last;
+        int day = 0;
+        for (readDate(start, day), day += 90; e.today() < day;) last = replay.day(e), e.day(last);
+        const auto all = wants(e);
+        check(all.size() >= 5 && std::none_of(all.begin(), all.end(), [](auto& w) { return std::string(w.group) == "Tanks"; }), id + ": there is something to want, and no tanks");
+        for (auto& w : all) if (std::string(w.group) == "Shell reserves" || std::string(w.group) == "Infantry division") check(e.start(w.of[0]) > 0, id + ": " + title(*g.data, w.of[0]) + " is begun");
+        const Outlook o = foresee(g, e, true, 365, last);
+        for (int i = 0; i < 365; ++i) decide(g, e), e.day(usual(e, last));
+        for (auto& w : e.works()) check(w.done == o.day(w.id), id + ": " + title(*g.data, w) + " comes on the day it was promised for");
+    }
+
     // Programmes of the player: the day they are promised for is the day they are finished, the order counts, nothing comes from nowhere, and without one nothing is different.
-    for (const char* land : {"DE", "FR", "GB", "SU", "IT", "ES", "DE36", "FR36", "GB36", "SU36", "IT36"}) {
+    for (const char* land : {"DE", "FR", "GB", "SU", "IT", "ES", "DE36", "FR36", "GB36", "SU36", "IT36", "JP", "JP36"}) {
         const std::string id = land;
         const bool early = id.size() > 2;
         Files g;
@@ -903,7 +924,7 @@ int main(int, char** argv) {
         const int tanks = a.start(pick("Tanks")), division = a.start(pick("Armoured division")), shells = a.start(pick("Shell reserves"));
         check(tanks > 0 && division > 0 && shells > 0 && a.running() == 3, id + ": three programmes run");
         const Outlook o = foresee(g, a, true, 365, last);
-        const bool poor = id == "GB36" || id == "ES";           // three tanks a month, and none at all: an armoured division is not to be had in a year
+        const bool poor = id == "GB36" || id == "ES" || id == "JP36";           // three tanks a month, none at all, a dozen tankettes: an armoured division is not to be had in a year
         check((o.day(tanks) > day || poor) && (o.day(division) > day || poor) && (early || poor || o.day(shells) > day), id + say(": each has its day: %.0f, %.0f, %.0f", o.day(tanks), o.day(division), o.day(shells)));
         Economy run = a, half;
         for (int i = 0; i < 365; ++i) {

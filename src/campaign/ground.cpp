@@ -28,18 +28,18 @@ int Ground::cellAt(double mx, double my) const {
     int cx = int(std::floor((mx - x0) / kCell)), cy = int(std::floor((my - y0) / kCell));
     return cx < 0 || cy < 0 || cx >= w || cy >= h ? -1 : cy * w + cx;
 }
-int Ground::step(int c, int d) const {
-    int nx = x(c) + kDx[d], ny = y(c) + kDy[d];
-    if (!sheets.empty()) if (const Sheet& q = sheets[size_t(sheet(c))]; ny < q.row || ny >= q.row + q.h) return -1;
-    return nx < 0 || ny < 0 || nx >= w || ny >= h ? -1 : ny * w + nx;
+void Ground::round() {
+    inner.assign(size(), 0);
+    for (int c = 0; c < int(size()); ++c) { bool all = true; for (int d = 0; d < 8 && all; ++d) all = rimStep(c, d) >= 0; inner[size_t(c)] = all; }
 }
-int Ground::apart(int a, int b) const { return !sheets.empty() && sheet(a) != sheet(b) ? kAcross : std::max(std::abs(x(a) - x(b)), std::abs(y(a) - y(b))); }
+int Ground::rimStep(int c, int d) const {
+    const int row = c / w, nx = c - row * w + kDx[d], ny = row + kDy[d];
+    if (nx < 0 || nx >= w || ny < 0 || ny >= h) return -1;
+    if (sheets.size() > 1) if (const Sheet& q = sheets[row >= sheets[1].row]; ny < q.row || ny >= q.row + q.h) return -1;
+    return ny * w + nx;
+}
 double Ground::metres(int a, int b) const {
-    if (!sheets.empty() && sheet(a) != sheet(b)) {              // over the ball
-        double lon[2], lat[2];
-        map::unproject(mapX(a), mapY(a), lon[0], lat[0]), map::unproject(mapX(b), mapY(b), lon[1], lat[1]);
-        return map::ball::metres(map::ball::at(lon[0], lat[0]), map::ball::at(lon[1], lat[1]));
-    }
+    if (!sheets.empty() && sheet(a) != sheet(b)) return kAcross * kCell;
     return std::hypot(x(a) - x(b), y(a) - y(b)) * kCell;
 }
 int Ground::direction(int from, int to) const {
@@ -374,6 +374,7 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
 
     if (afresh || !stored(world, *g)) survey(world, *g, bx, by);
     for (int c = 0; c < int(n); ++c) if (g->land[size_t(c)]) g->landCells.push_back(c);
+    g->round();
 
     layRails(world, *g, bx, by);
     g->mass.assign(n, 0);
@@ -402,6 +403,7 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
     }
 
     // Towns of more than 40,000 people today. Where the size in 1939 matters it is set in data/campaign/cities.tsv.
+    std::vector<const std::remove_reference_t<decltype(world.places[0])>*> towns;
     for (auto& p : world.places) {
         if (p.people < 40000 && !p.capital) continue;
         int c = g->cellAt(p.x, p.y);
@@ -418,7 +420,10 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         if (p.owner && g->home[size_t(c)] != p.owner) for (int d = 0; d < 8; ++d) if (int o = g->step(c, d); o >= 0 && g->home[size_t(o)] == p.owner) { g->home[size_t(c)] = p.owner; break; }
         g->city[size_t(c)] = int16_t(g->cities.size());
         // The map gives every place within 4 km of a town that town's people (people39 in tools/map/vectors.py): Ougrée has as many as Liège to the last man. The greater name comes first in the list.
-        const bool twin = std::any_of(g->cities.begin(), g->cities.end(), [&](const City& o) { return !o.suburb && o.people == int(p.people / 1000) && g->apart(o.cell, c) <= 1; });
+        // Not always to the last man, for the town itself may have its number from another table: "Cut off the enemy at Amby" was Maastricht.
+        const bool twin = std::any_of(g->cities.begin(), g->cities.end(), [&](const City& o) { return !o.suburb && o.people == int(p.people / 1000) && g->apart(o.cell, c) <= 1; })
+            || std::any_of(towns.begin(), towns.end(), [&](const auto* o) { return std::hypot(o->x - p.x, o->y - p.y) < 4200 && std::abs(int64_t(o->people) - int64_t(p.people)) * 10 <= int64_t(o->people); });
+        if (!twin) towns.push_back(&p);
         g->cities.push_back({p.name, c, int(p.people / 1000), p.owner, p.capital != 0});
         g->cities.back().suburb = twin;
     }
@@ -486,6 +491,7 @@ std::shared_ptr<Ground> beside(const Ground& e, const Ground& o, int* lost) {
     for (Field q : o.fields) if ((q.cell = at(q.cell)) >= 0) g->fields.push_back(std::move(q));
     for (Ground::Works q : o.works) { for (int32_t& c : q.cells) c = at(c); std::erase(q.cells, -1); if (!q.cells.empty()) g->works.push_back(std::move(q)); }
     g->sheets = {{0, e.h, e.x0, e.y0}, {first, o.h, o.x0 + from * double(kCell), o.y0}};
+    g->round();
     return g;
 }
 

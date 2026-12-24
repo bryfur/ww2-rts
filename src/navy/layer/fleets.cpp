@@ -199,10 +199,9 @@ SeaBooks seaBooks(const Game& g) {
         const nation::Data& d = *k->files->data;
         const auto now = k->economy.now();
         const auto* last = k->economy.months().empty() ? nullptr : &k->economy.months().back();
-        const int month = calendar::monthOf(g.war->hour / 24) % 12;
-        std::map<int, std::pair<int64_t, int64_t>> bySea;       // [Mat]: kilograms a month as planned, and as they come
-        for (auto& r : d.routes) if (!r.sea.empty() && r.design < 0 && (r.open || r.blockade)) if (const int f = n.flow(r.sea); f >= 0) bySea[r.mat].first += r.month[month], bySea[r.mat].second += r.month[month] * std::min(f, 1000) / 1000;
-        for (auto& [m, v] : bySea) if (v.first > 0) {
+        const campaign::Cargo cargo = g.war->cargo(g.nation);   // the one sum of what is bought and comes by ship: the page Trade has the same
+        b.buys = cargo.plan, b.gets = cargo.comes;
+        for (int m = 0; m < nation::kMats; ++m) if (const auto& v = cargo.goods[size_t(m)]; v.first > 0) {
             SeaGood q;
             q.name = nation::kMatName[m], q.vital = m != nation::Copper && m != nation::Aluminium, q.comes = v.second / 1000, q.share = int(v.second * 1000 / v.first);
             // What the store has to stand in for if nothing more came over the sea: what is used less what is made at home and comes by land.
@@ -273,6 +272,7 @@ std::vector<SeaFight> seaFights(const Game& g) {
             side.strong += n.strength(q), side.fit += n.fit(q);
             std::map<Kind, int> kinds;
             for (int i : q.ships) if (n.ships[size_t(i)].fit()) ++kinds[n.ships[size_t(i)].kind], (friendly ? mine : foes).insert(i);
+            if (q.ships.size() == 1 && n.ships[size_t(q.ships[0])].name == q.name) kinds.clear();       // a ship that sails alone is named already: "Schlesien, Schlesien"
             for (auto& [kind, m] : kinds) side.ships += (side.ships.empty() ? "" : ", ") + (q.ships.size() == 1 || (m == 1 && kind <= Kind::Cruiser) ? n.ships[size_t(q.ships[0])].name : many(m, kind));
             if (q.nation == g.nation) f.ours = true, f.squadrons.push_back(k);
         }

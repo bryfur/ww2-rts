@@ -89,8 +89,7 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
     // Which of them will be gone first: what is used and neither made nor bought comes out of the store, and is missing if the store will not last the year.
     int worst = -1, first = 1 << 30;
     auto gap = [](const Line& q) { return q.good->mat == kMats ? int64_t(0) : std::max<int64_t>(0, q.need - q.own - q.bought - q.taken); };
-    // The month in which its store is gone, -1: the same as on Supply. Ore and steel are used as they come, and their heaps are always small by spring: they count only for whoever buys them.
-    auto gone = [&](const Line& q) { const Mat m = q.good->mat; return m == kMats || q.need <= 0 || ((m == Ore || m == Steel) && q.bought * 20 < q.need) ? -1 : runsOut(w.course, m); };
+    auto gone = [&](const Line& q) { return q.good->mat == kMats ? -1 : runsOut(last, w.course, q.good->mat); };        // the month in which its store is gone, -1
     auto missing = [&](const Line& q) { return gap(q) * 20 > q.need && gone(q) >= 0; };
     for (size_t i = 0; i < lines.size(); ++i) if (const int m = gone(lines[i]); m >= 0 && m < first) first = m, worst = int(i);
     if (std::none_of(lines.begin(), lines.end(), [&](auto& q) { return q.good->id == w.good; })) {
@@ -110,11 +109,8 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
     };
     const int purse = eco.trades() ? eco.currency() : 99;
     if (eco.trades()) head("Gold and foreign money", about(std::llround(double(last.exchange) / 1000 * d.names.rate)) + " million " + d.names.money, purse >= 60 ? "enough" : say("for %d months at this rate", purse), purse < 9);
-    int64_t plan = 0, comes = 0;
-    bool spoken = false;                                        // before the first night nobody has reckoned yet what the seas are like
-    for (size_t i = 0; i < d.routes.size(); ++i) spoken |= !d.routes[i].sea.empty() && eco.sailed(int(i));
-    for (auto& q : kGoods) for (auto& v : ways(q.mat, false)) if (q.mat != kMats && !d.routes[v.route].sea.empty()) plan += v.amount, comes += v.amount * v.share / 1000;
-    if (plan > 0) head("Comes by sea", tonnes(comes) + " t a month", !spoken ? "" : comes * 100 >= plan * 97 ? "all of it arrives" : say("%d %% of what is bought arrives", int(comes * 100 / plan)), comes * 100 < plan * 70);
+    const campaign::Cargo cargo = c.cargo(g.nation);
+    if (cargo.plan > 0) head("Comes by sea", tonnes(cargo.comes) + " t a month", !cargo.spoken ? "" : cargo.percent() >= 97 ? "all that is bought arrives" : say("%d %% of what is bought; ", cargo.percent()) + cargo.why(), cargo.percent() < 70);
     float y = r.y0 + 46 * s;
     p.t.box(r.x0, y, r.x1, y + l, alpha(kRule, 0.9f));
     // The key to the bars.
@@ -181,7 +177,7 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
             const std::string much = q.design >= 0 ? about(v.amount / 1000) + " a month" : tonnes(v.amount) + " t";
             const float right = q.dial ? e - 82 * s : e;
             p.sign(tx, y + 16 * s, fits(p, q.name, 14.5f, right - 96 * s - tx), 14.5f), p.sign(right, y + 16 * s, much, 14.5f, kInk, Right);
-            p.sign(tx, y + 31 * s, way + (q.sea.empty() || !eco.sailed(int(v.route)) ? "" : v.share >= 985 ? ", safe" : say(", %d %% comes through", v.share / 10)), 12, v.share < 700 ? kRed : kFaint);
+            p.sign(tx, y + 31 * s, way + (q.sea.empty() || !eco.sailed(int(v.route)) ? "" : v.share >= 985 ? ", safe" : say(", %d %% comes through", v.share / 10) + [&] { const auto w_ = c.sea.missing(q.sea); return w_.waits >= w_.stopped && w_.waits >= w_.sunk ? ", others wait for convoys" : w_.stopped >= w_.sunk ? ", others are stopped" : ", others are sunk"; }()), 12, v.share < 700 ? kRed : kFaint);
             if (q.price > 0) { const double cost = double(v.amount) * double(q.price) / (q.design >= 0 ? 1e3 : 1e6) / 1e6* d.names.rate; if (eco.trades() && cost >= 0.5) p.sign(right, y + 31 * s, about(std::llround(cost)) + " million " + d.names.money, 12, kFaint, Right); }
             if (q.dial) stepper(p, g, e - 73 * s, y + 19 * s, leverOf("trade:" + q.id, q.name, {"route." + q.id}, good.mat >= Avgas && good.mat <= FuelOil ? 17 : -1), true, "");
             y += 40 * s, ++shown;

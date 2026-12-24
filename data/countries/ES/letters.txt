@@ -1,4 +1,4 @@
-# Who writes to Madrid from September 1939 on, and what each letter brings and takes. The words: src/states/load_letters.cpp; how it works, and how any other courted neutral gets such a file: docs/questions.md, section 6.
+# Who writes to Madrid from September 1939 on, further down to the Republic in the spring of 1936 and to those who rose against it, and what each letter brings and takes. The words: src/states/load_letters.cpp; how it works, and how any other courted neutral gets such a file: docs/questions.md, section 6.
 # from: a power of data/states, the state itself (one of its offices writes), or a country without a government in those tables. need: what has to be so; no dates where there is a reason. stands: what silence means.
 # The offers and complaints are of the time, by the sources named; the wording, the third course and all sizes are ours. Sources: keys of sources.tsv and sources_more.tsv of this folder.
 # On no paper here: prisons, shootings, the labour of prisoners, refugees, and the German submarines that take on oil in the bays at night. They are told in record.tsv and nobody can order, stop, sell or buy them here.
@@ -943,3 +943,600 @@ stands
 costs The province has what it had before the fire, less Santander.
 gives will -2
 told The Governor of Santander is told to help himself
+
+# ==== The Republic in the spring of 1936, before anybody has risen
+# On no paper here: who was shot in the streets and by whom, the prisons, the dead of Yeste and of Asturias. They are told in record.tsv. What was asked about the generals, the land and the Army of Africa lies in questions.tsv.
+every !rising, !within:ES, !anew:ES, !from:1936-08-15
+opening 1936 200 8-13
+
+letter es36_mercury
+from IT
+writer The Ministry of State
+title What a thermometer needs
+place -4.84 38.77 Almadén
+sign pit
+need !ethiopia, !from:1936-05-15
+weight 58
+text Four fifths of all the mercury in the world come from Italy and from Almadén. The two have shared the market and the price since 1928, like brothers. Now the League has forbidden us to buy from Italy, and Rome asks whether brothers count the days as well.
+text Mercury is wanted for thermometers, and for the caps of shells. London has already asked how much of it we have, and what we would like for it.
+source MINERALS36: 43 and 36 per cent of the world's mercury in fifteen years, and the cartel Mercurio Europeo of 1928, prolonged at the end of 1934; memory: Spain's part in the sanctions from 18 November 1935; the brothers are ours
+answer The League first. We sell to London
+costs Rome lowers its price. By summer both of us sell cheaply, and the thermometers of the world are full.
+gives alarm GB -5;alarm FR -2;alarm IT 6;within gold 4
+told Spain sells its mercury to London
+answer A letter to Rome that says nothing
+stands
+costs The answer from Rome says nothing either. The price stays where it is.
+gives alarm IT 1
+told Madrid keeps to the sanctions, and to its brother's price
+answer The cartel is older than the League
+costs In Geneva our delegate is asked about it by a journalist. The money comes punctually.
+gives within gold 9;alarm IT -5;alarm GB 5;alarm FR 3
+told Spain and Italy go on selling mercury together
+
+letter es36_cruisers
+from ES
+writer The Naval Dockyard of El Ferrol
+title Two cruisers without guns
+place -8.23 43.48 El Ferrol
+sign anchor
+need !from:1936-06-30
+weight 54
+text In the basin of El Ferrol lie the Canarias and the Baleares. They are the newest ships that we have, and they have been nearly finished for four years. Of the guns some are there. The instruments that aim them have been ordered in England, and not been paid for.
+text The Dockyard could deliver one of them in autumn. Its director asks where the ship will then be based, so that he can send the mattresses there.
+source WP_CANARIAS: Canarias, launched in 1931, commissioned in September 1936, her fire control only in the winter, and Baleares, commissioned on 28 December without her fourth turret; memory: the order in England; the mattresses are ours
+answer Finish them, and base them at Cartagena
+costs The money for it had been meant for the rifles of the Assault Guards. The ship is moved in tow, with half her guns and all her mattresses.
+gives within gold -16;within loyal 5;within guns -10
+told Spain's newest cruiser is towed to Cartagena
+answer One this year, at El Ferrol
+stands
+costs The director has the brass polished.
+gives within gold -4
+told The dockyard at El Ferrol works on one cruiser
+answer Not this year. Bring the guns ashore
+costs They stand at the coast near Cartagena and in the Retiro park, where children climb on them. In the officers' mess at El Ferrol people have stopped talking politics when somebody comes in.
+gives within guns 28;within loyal -5;within gold 5
+told The guns of two cruisers are brought ashore
+
+letter es36_count
+from ES
+writer Mr Portela Valladares, Prime Minister
+title Who counts the votes
+place -3.70 40.42 Madrid
+sign crowd
+need from:1936-02-16, !from:1936-03-20
+weight 96
+days 4
+text On Sunday Spain voted. The Popular Front has won, not by much in votes, and by a great deal in seats. Mr Portela had been made Prime Minister in December so that somebody in the middle would win. He would like to go home, and today rather than tomorrow.
+text In the night the Chief of the General Staff rang up twice, General Franco. He proposed to declare a state of war before the crowds came into the streets. Mr Portela answered that he would sleep on it. He has not slept.
+source WP_ELECTION36_ES: the election of 16 February 1936, that Franco proposed martial law to Portela, and that Portela went before all was counted, on the 19th; memory: that he would sleep on it
+answer Mr Azaña, at once
+stands
+costs He had expected to have a week to find his ministers. He finds them in an evening.
+gives will 1
+told The Popular Front has won the election of 16 February. Manuel Azaña forms a government
+answer Mr Portela stays until every vote is counted
+costs It takes until March. Nobody can say afterwards that it was not counted. In the prisons and in the villages nobody has waited for it.
+gives within loyal 5;within militia -3;will -2
+told The Popular Front has won the election of 16 February. The Prime Minister stays until every vote is counted
+answer Mr Azaña, and a new Chief of the General Staff this evening
+costs General Franco is given a ticket to the Canary Islands, and says that they will be needing him. Two of his friends write to a third.
+gives within loyal 3;within hours 2;urge rising 8;within militia 2
+told The Popular Front has won the election of 16 February. Azaña forms a government, and the Chief of the General Staff goes
+
+letter es36_party
+from ES
+writer The Ministry of the Interior
+title A party that is a few weeks old
+place -3.69 40.42 Madrid
+sign crowd
+need !from:1936-02-10
+weight 60
+days 9
+text There will be elections in February. Mr Portela, who is Prime Minister and Minister of the Interior, has founded a party for them, of the centre. It is a few weeks old, and has governors in all fifty provinces, since he has appointed them. What it does not have yet is voters.
+text On one wall in the Puerta del Sol there hangs a picture of Mr Gil-Robles as high as four houses. The left has painted on every railway bridge that thirty thousand people are in prison since Asturias. The Ministry asks how much of a government belongs in an election.
+source WP_PORTELA36: Portela's party of the centre, made for this election, twenty seats in the first round and seventeen after the second; memory: the giant poster, and the amnesty that the Popular Front promised. The Ministry's question is ours
+answer None. The Civil Guard before every polling station, and the same for all
+costs His candidates lose, and very nearly he himself. But whoever wins has won, and the officers have seen that it can be done.
+gives within loyal 5;within gold -1;will 1
+told The Spanish government keeps out of the election
+answer What the governors can do without being seen
+stands
+costs They are seen. It gives seventeen seats.
+gives will -1
+told Portela's governors look for voters
+answer Let all of them speak on the wireless, an evening each
+costs For six evenings the cafés are full and nobody plays dominoes. Some people hear for the first time what the others really say, and buy a rifle.
+gives within militia 5;within loyal 2;alarm GB -1;alarm FR -1
+told All of Spain's parties speak on the wireless
+
+letter es36_radio
+from ES
+writer Petty Officer Balboa, Naval Wireless Station
+title Whoever hears it first
+place -3.64 40.45 Ciudad Lineal
+sign mast
+need from:1936-03-10
+weight 59
+text Everything that the fleet says goes through a small house in Ciudad Lineal, in the east of Madrid. The operators sit there day and night. They are petty officers. What they hear they hand to an officer, and what he thinks they do not hear.
+text Petty Officer Balboa has written, by the ordinary post and with his name. If one evening something were to come that is not meant for the government, he says, it would be good to know to whom he may ring up.
+source BALBOA16: Benjamín Balboa on duty at Ciudad Lineal on 18 July 1936, when Franco's telegram came; memory: that he rang up the Ministry and not his superior. That he had asked before is ours
+answer Give him a number
+costs He learns it by heart. On most of the ships somebody else learns it from him. The admirals find out that something is being whispered, and by whom.
+gives within loyal 8;within hours -2;urge rising 5
+told Somebody in the Ministry of Marine can be rung up at night
+answer Thank him, and refer him to his superior
+stands
+costs His superior thanks him too, and makes a note.
+gives will 1
+told A petty officer is referred to his superior
+answer Officers at the instruments
+costs They hear badly, as they have not learnt it, and quite well what interests them.
+gives within loyal -7;within skill 1;urge rising -4
+told Officers take over the navy's wireless station
+
+letter es36_bolts
+from ES
+writer The Artillery Park of Madrid
+title Forty-five thousand bolts
+place -3.72 40.42 The Montaña barracks
+sign bunker
+need from:1936-04-10
+weight 61
+text In the Artillery Park of Madrid there are some fifty thousand rifles. They cannot fire. Their bolts lie two kilometres away in the Montaña barracks. It was arranged like that so that nobody could take both on one day.
+text The Colonel in the Park is for the Republic. The Colonel in the barracks is asked about it now and then, and talks about the weather. The unions have asked us, since they will not be asking either Colonel.
+source VSCW_MONTANA: the bolts in the Montaña barracks, there given as 60,000; memory: the 45,000 of most accounts, and that they were not given up on 18 and 19 July 1936. The two Colonels' talk is ours
+answer Bring the bolts to the rifles, in one night
+costs Eleven lorries of the Assault Guards. Next morning it is an insult to the army, and by the evening it is one in Pamplona too.
+gives within militia 7;within loyal 3;within guns 6;urge rising 12
+told Assault Guards fetch forty-five thousand rifle bolts
+answer Leave it as it is
+stands
+costs It has always been like that.
+gives will 1
+told The rifles of Madrid and their bolts stay two kilometres apart
+answer Bring the rifles to the bolts
+costs Now they are together, behind thick walls. The unions count the walls.
+gives within loyal 4;within militia -8;urge rising -5
+told The rifles of Madrid are locked up in a barracks
+
+letter es36_basques
+from ES
+writer Mr Aguirre, Bilbao
+title A statute that lacks a signature
+place -2.93 43.26 Bilbao
+sign factory
+need from:1936-04-20
+weight 56
+text The Basque provinces voted for a statute of their own in 1933, and the paper has been lying in a committee of the Cortes ever since. Catalonia has one. Mr Aguirre is thirty-two, a Catholic, and used to play football for Bilbao. He does not know, he says, why his people should have to be of the left to be allowed to speak Basque at the post office.
+text If he had his statute, Bilbao's iron, its yards and its young men would belong to the Republic whatever happened. In Navarre they would say that Spain is being cut into slices.
+source WP_EUSKO36: the statute voted on 5 November 1933 and passed on 1 October 1936, in the war; memory: that Aguirre had played for Athletic
+answer Sign it before the summer
+costs At the post office of Guernica people queue in order to be served in Basque. In Pamplona General Mola has visitors.
+gives within men 9000;within loyal 4;within guns 10;urge rising 9
+told The Basque provinces have their statute
+answer In autumn, when the Cortes comes to it
+stands
+costs He says that he has been patient since 1933, and shakes hands with everybody.
+gives will 1
+told The Cortes puts off the Basque statute
+answer Not for provinces that vote for bishops
+costs He goes home. The industrialists of Bilbao do not know whether to be pleased.
+gives within men -7000;within militia 2;urge rising -3
+told The Cortes rejects a statute for the Basque provinces
+
+letter es36_guards
+from ES
+writer The Director General of Security, Mr Alonso Mallol
+title People in blue who can be relied on
+place -3.68 40.43 Madrid
+sign tents
+need from:1936-03-05
+weight 57
+text The Assault Guards were made for the Republic, by the Republic: tall, in blue, with lorries, and with officers who had been asked beforehand. There are not many of them. The Civil Guard is much larger and very old, and nobody has asked it anything since 1844.
+text Mr Alonso Mallol would have thirty companies more by summer. For that he needs lorries, pay, and rifles which the army has, and of which it says that it needs them itself.
+source memory: the Guardia de Asalto of 1931 and 1932, and Alonso Mallol in the spring of 1936; the thirty companies are ours
+answer Thirty companies, and the army's rifles
+costs In the barracks they count what has been fetched. The new ones learn to jump from a moving lorry in the Casa de Campo.
+gives within men 3500;within loyal 6;within gold -7;urge rising 6
+told Spain raises thirty companies of Assault Guards
+answer Ten, out of the budget
+stands
+costs It is done by July.
+gives within men 600;within gold -2
+told Spain raises ten companies of Assault Guards
+answer Better pay for the Civil Guard
+costs Its Inspector General thanks for it, and means it. In Barcelona it will be remembered. In Burgos it had only been the money.
+gives within loyal 7;within gold -9;within militia -4
+told The Civil Guard is paid better
+
+letter es36_names
+from ES
+writer The Director General of Security, Mr Alonso Mallol
+title Five hundred names
+place -3.71 40.41 Madrid
+sign crowd
+need from:1936-05-20
+weight 78
+days 7
+text Mr Alonso Mallol has had telephones listened to since March, and somebody has been counting who visits whom in Pamplona. He has a list of more than five hundred officers and others who, he believes, mean to rise. It is in alphabetical order. He would like to begin with A tomorrow morning.
+text Among them are generals who have given the government their word of honour. If the list is right, it is late. If it is wrong, there will be five hundred who have a reason afterwards.
+source PLAZA_MALLOL: the list of more than five hundred that Mallol gave to Azaña and Casares Quiroga after May 1936, and that nothing came of it
+answer Begin tomorrow, with the generals
+costs Thirty are in the military prison by noon, and Mola is not at home. In many garrisons nobody is left who would give the order. In others they do not wait for one.
+gives within loyal 14;urge rising 14;within skill -4;will 2;alarm IT 2;alarm DE 1
+told The Spanish government arrests generals on suspicion of a plot
+answer Transfer the first hundred, as far away as possible
+costs They take the train to Pontevedra, Teruel and Las Palmas, and get to know people there.
+gives within loyal 5;urge rising 5;within hours 2
+told A hundred Spanish officers are transferred
+answer Into the drawer
+stands
+costs Mr Casares Quiroga says that he is not afraid of a rising. He would welcome it, since then it would be over with.
+gives will -1
+told The Spanish government does not believe in a plot
+
+letter es36_games
+from ES
+writer The Organising Committee, Barcelona
+title Games for those who do not go to Berlin
+place 2.15 41.36 Montjuïc
+sign crowd
+need from:1936-05-10, !beaten:DE
+weight 53
+text In August there are Olympic Games in Berlin, and a good many people would rather not run there. Barcelona has invited them for 19 July: six thousand athletes from twenty-two countries, workers' clubs mostly, some champions, exiles from Germany and Italy, and a team of Palestinian Jews. They sleep in schools and at the Hotel Olímpico.
+text The Committee would like to have three hundred thousand pesetas, and somebody from the government on the platform. The Germans have sent their Consul to ask for the programme.
+source WP_OLIMPIADA: the People's Olympiad of Barcelona, 19 July 1936, some six thousand athletes, money from Madrid and Paris; the number of countries differs, 22 or 23. The Consul is ours
+answer The money, and the President himself
+costs In the evenings all of them march through the Ramblas and sing, each in his own language. Berlin calls our Ambassador in. Some of them will want to stay.
+gives within gold -2;within militia 5;alarm DE 4;alarm IT 3;alarm FR -3
+told Barcelona prepares games of its own
+answer The money, and nobody on the platform
+stands
+costs The mayor opens them. He would have done it anyway.
+gives alarm DE 1
+told Barcelona invites athletes from twenty-two countries
+answer Our team goes to Berlin
+costs The Committee writes to all twenty-two. In the trains from Paris there are seats.
+gives within militia -4;alarm DE -3;alarm FR 2;within loyal 1
+told Spain sends its team to Berlin
+
+letter es36_plain
+from ES
+writer The High Commissioner in Morocco
+title Manoeuvres in the yellow plain
+place -4.60 34.96 Llano Amarillo
+sign tents
+need from:1936-06-15
+weight 79
+days 6
+text From 5 July on the whole Army of Africa is to be on manoeuvres in a high valley beyond Ketama, called Llano Amarillo for its flowers: the Legion, the Moroccan regiments, the guns, eighteen thousand men, all their officers, and a banquet at the end.
+text The High Commissioner notes that so many officers have not sat at one table for years. He has been told that they will talk about mules. He would like to know whether anybody in Madrid would rather that they did not.
+source VSCW_LLANO: the manoeuvres of 5 to 12 July 1936, 15,000 to 18,000 men, the banquet, and the last orders for the rising; the mules are ours
+answer No manoeuvres. Everybody stays in his garrison
+costs The mules stay where they are. The cancellation is discussed in every garrison, at smaller tables.
+gives urge rising -14;within hours 2;within skill -3
+told Madrid cancels the manoeuvres in Morocco
+answer Let them, and invite yourself to the banquet
+costs It is a cold evening for July. Two colonels have been transferred by the morning, and not all of them were the right ones.
+gives within loyal 5;urge rising 4;within skill 2
+told The government sits at the banquet of the Army of Africa
+answer Let them
+stands
+costs They talk about mules.
+gives will 1
+told The Army of Africa goes on manoeuvres
+
+# ==== The other side: whoever has risen against the Republic, July 1936 to the end of the war
+# Written to the generals at Burgos and Salamanca, and only if somebody leads them. The government's own papers are in questions.tsv and data/states/acts.tsv.
+# On no paper here, for they are no matter of choice: the shootings behind the front from the first day on, Badajoz, Málaga, the prisons and camps, the labour of prisoners, Durango and Guernica, the bombs on Barcelona, the hundreds of thousands who fled, the teachers and the names. They are told in record.tsv, with number and source.
+# These letters are plain, and no answer is a success.
+half other
+every within:ES
+post 14-24
+
+letter esn_strait
+from ES
+writer General Kindelán, Air Force
+title A regiment in a day
+place -5.35 35.89 Ceuta
+sign plane
+need from:1936-07-29, !from:1936-10-20
+weight 90
+days 5
+text The Army of Africa stands on the wrong side of the Strait, and the fleet has stayed with Madrid. What those of it who are across do in the villages round Seville stands in the record. Ten German transport aircraft have come. General Kindelán reckons with some hundreds of men a day, with their rifles. Guns, lorries and mules would have to go by sea.
+text The crews of the ships have locked up or shot their officers, and sail badly. A small convoy could try it, on a hazy afternoon, under everything that can fly.
+source WP_AIRLIFT36; WP_CONVOY36: the airlift from the end of July 1936, some 12,000 to 16,000 men according to the source, and the convoy of 5 August with 1,600 to 3,000; WP_NONINT
+answer By air, a few hundred each day
+stands
+costs It takes until autumn.
+gives within men 500
+told The Army of Africa is flown over the Strait
+answer A convoy, tomorrow
+costs It gets through with three thousand men and the batteries. Tangier, Gibraltar and every newspaper have watched it. Paris and London have fewer doubts about who is helping us.
+gives within men 3000;within guns 24;alarm FR 4;alarm GB 3;within militia 1
+told A convoy crosses the Strait with the Army of Africa
+answer Ask Berlin for twenty more aircraft
+costs They come, in crates, by way of Lisbon. So does a gentleman from Hamburg with a folder, who has time.
+gives within men 5000;within hours -2;within gold -9;alarm DE -4;alarm FR 5;alarm GB 3
+told More German aircraft fly the Army of Africa across the Strait
+
+letter esn_command
+from ES
+writer General Kindelán, for the Junta
+title Eight generals at one table
+place -5.66 40.96 Salamanca
+sign crowd
+need since:rising-2
+weight 88
+days 7
+text Burgos has a Junta, of generals and two colonels, with the oldest of them in the chair. Mola commands in the north, Franco in the south, and Queipo de Llano commands Seville and does not ask anybody. Berlin and Rome would like to know to whom they are delivering.
+text General Kindelán has a paper with one sentence about one supreme commander for the time of the war. Whether he would give it back afterwards is not in it. One of the generals has asked.
+source VSCW_MATILLA: the meetings near Salamanca of 21 and 28 September 1936, Kindelán's proposal, and Cabanellas alone against it; memory: the warning; WP_ESWAR
+answer One commander
+stands
+costs From now on there is somebody who decides, and nobody who may ask him why.
+gives within hours -3
+told One general commands all who have risen
+answer One for the war, and the Junta above him
+costs The Junta meets on Tuesdays. Its questions are good ones, and the orders lie until Wednesday.
+gives within hours 4;will 3;alarm GB -3;alarm FR -2;alarm DE 3
+told The Junta keeps the last word over its commander
+answer As it is: the north, the south, and Seville
+costs Each asks for the same aircraft.
+gives within hours 6;within men 4000;alarm DE 4;alarm IT 3
+told The generals share the command
+
+letter esn_oil
+from US
+writer The Texas Company, New York
+title Do not worry about payments
+place -16.25 28.47 Tenerife
+sign ship
+need from:1936-08-01, !from:1937-05-01, !beaten:US
+weight 74
+text Since last year the Texas Company has had a contract with the Republic, whose tanks it fills. Captain Rieber, who runs it from New York, would rather fill ours. We have cabled him that we have no money. "Do not worry about payments", he has cabled back. The Republic would get nothing more. No law in Washington speaks of a civil war so far.
+text Royal Dutch would sell as well, for cash and a little cheaper. The lorries of a whole army depend on it.
+source WP_RIEBER: Torkild Rieber and three and a half million tons on credit; HOCHSCHILD16: the contract of 1935, the telegram, and that he cut the Republic off; CAMPSA41; memory: that Royal Dutch sold as well
+answer Texas, on credit
+stands
+costs The debt grows quietly, and in dollars.
+gives within gold -2
+told American oil comes to Burgos on credit
+answer Both. As much as the tanks will hold
+costs Two companies wait for the end of the war with interest. The lorries drive.
+gives within gold -14;within hours -3;alarm US 1;alarm GB -1
+told Two oil companies deliver to Burgos
+answer Cash only, and drive less
+costs Mules eat what grows here. They are also slower.
+gives within hours 4;within gold 6
+told The army in Spain's west goes easy on its petrol
+
+letter esn_lieutenants
+from ES
+writer The Military School, Burgos
+title Officers in twenty-four days
+place -3.70 42.34 Burgos
+sign tents
+need since:rising-1
+weight 66
+text Half the officers have gone with the Republic, or are dead, or sit in prison there. Whoever has a school certificate and is between twenty and thirty could be made a lieutenant in twenty-four days of lessons, or in fewer. In the regiments they already have a saying about them. It is that a lieutenant for the time being is a dead man for good.
+text German instructors offer to do it, in schools like their own. It would take two months.
+source WP_ALFEREZ: the provisional lieutenants by decree of September 1936, from twenty to thirty with a school certificate, 28,000 to 30,000 by the end, some 3,000 of them killed; BOE_ALFEREZ37: a course of twenty-four days of lessons; memory: the saying about them, and the German instructors of 1937
+answer Twenty-four days
+stands
+costs They are brave. The saying turns out to be right.
+gives within men 1000
+told Students become lieutenants in twenty-four days
+answer Two months, with the Germans
+costs Companies stand without officers until spring. After that it can be seen which are led by whom.
+gives within skill 6;within men -5000;alarm DE -2;alarm FR 1
+told German instructors train lieutenants for Burgos
+answer Sergeants, who have learnt it
+costs They know what they are doing, and what is in the kitchen. Some of the older officers find that it goes too far.
+gives within skill 3;within hours 2;will -2
+told Old sergeants become lieutenants
+
+letter esn_roatta
+from IT
+writer General Roatta, Italian troops
+title A corps that wants to win by itself
+place -5.98 37.39 Seville
+sign train
+need since:romehelps-2, since:rising-5, !beaten:IT, !war:IT
+weight 77
+text For weeks Italian battalions have been landing at Cádiz, with lorries and small tanks. General Roatta wants to lead them himself, in one piece, on a road, to somewhere that is known in Rome. It is to be fast. The other way takes too long, he says, and Rome reads the newspapers.
+text Our own staff would like them in small portions between our divisions. They have good guns.
+source memory: the landings from December 1936, the wish for a guerra celere, and Guadalajara in March 1937; IT_ROCHAT85
+answer One corps, under its own general
+stands
+costs Rome knows exactly where its soldiers are, and so do the newspapers.
+gives alarm IT -2
+told The Italians in Spain fight as a corps of their own
+answer Their guns and tanks, among our divisions
+costs General Roatta drives to Rome. Next month fewer ships come.
+gives within guns 70;within skill 2;alarm IT 6;within men -2000
+told Italian guns go to Spanish divisions
+answer Mixed divisions: their officers and ours
+costs Every order is written in two languages. Both sides find that the other cannot cook.
+gives within men 6000;within hours 5;alarm IT -2;alarm GB 2
+told Italians and Spaniards form divisions together
+
+letter esn_parties
+from ES
+writer The Political Secretariat, Salamanca
+title Two militias and one table
+place -5.66 40.97 Salamanca
+sign crowd
+need since:rising-9
+weight 69
+text Two militias fight for us, in blue shirts and in red berets. One wants a revolution, the other a king, and not the one who had been there. In one night at Salamanca the blue ones have shot at each other over who leads them, and two are dead. At the front both are among the best regiments, and do not speak with each other there either.
+text The Secretariat has a decree that makes one party out of both, with both on the hat and nobody in it who has a will of his own.
+source WP_UNIFICATION37: the shots of April 1937 between two camps of the Falange, two dead, and the decree of 19 April
+answer One party, by decree
+stands
+costs Both leaders are against it. The one goes to prison, and is sentenced to death and not shot. The other had to go to Portugal before Christmas already.
+gives within hours -1
+told Falangists and Carlists are made one party by decree
+answer Leave their names to them, and put their battalions under the army
+costs It ends the quarrels of pay-day. The others stay.
+gives within skill 4;within men -3000;will -2
+told The militias keep their names and lose their command
+answer Leave them alone until the war is over
+costs They recruit, each in its own villages, against each other.
+gives within men 7000;within hours 5
+told Two militias go on beside each other
+
+letter esn_agent
+from GB
+writer The Duke of Alba, London
+title An agent who is not an ambassador
+place -0.15 51.50 London
+sign gold
+need since:rising-15, !beaten:GB, !war:GB
+weight 71
+text London does not recognise us. It does want to know what becomes of the mines at Río Tinto and of the iron of Bilbao, which belong in large part to people in the City. It would send an agent, Sir Robert Hodgson, who would be no ambassador, and take the Duke of Alba for ours. They were at the same school as everybody.
+text Berlin's Ambassador has heard of it, and asks since when British gentlemen are our friends.
+source PP_HODGSON37: the agents of November 1937 (Sir Robert came in December), and that London called it no recognition; BDE49 for the ore. The schools and the cards are ours
+answer Take him, and sell him ore for pounds
+costs Pounds buy what marks do not: rubber, copper, wool. In Berlin they count the ore ships at Huelva.
+gives alarm GB -9;alarm FR -3;alarm DE 6;within gold 16
+told London and Burgos exchange agents, and ore for pounds
+answer Take him, and promise nothing
+stands
+costs He gives small dinners. He writes home that it is cold in the houses.
+gives alarm GB -2;alarm DE 1
+told London sends an agent to Burgos
+answer Not without recognition
+costs The Duke has to give back the invitation cards.
+gives alarm GB 5;alarm DE -4;alarm IT -2;will 1
+told Burgos wants to be recognised, or left alone
+
+letter esn_montana
+from DE
+writer Johannes Bernhardt, HISMA
+title Seventy-three mines
+place -6.60 37.70 Huelva
+sign pit
+need since:rising-15, !beaten:DE, !war:DE
+weight 76
+text Mr Bernhardt sold kitchen stoves at Tetuan before the war. Now everything that Berlin delivers goes through his firm, and everything that it wants to have for it. He has a list with seventy-three mines: iron, wolfram, copper, lead. Berlin would like the majority in each of them.
+text Our law says that a foreigner may own a quarter. The law is old, he says. It is still a law, says our Minister, and he had rather hoped that somebody would ask for a smaller number.
+source WP_BERNHARDT; ORA_MONTANA: Montana, begun by Goering in 1937, and accepted by Franco with reluctance late in 1938; HANSARD_MINES37: the decree of October 1937 that annulled every sale of a mine since 18 July 1936; memory: the plan Montaña, its seventy-three mines, the quarter and the forty per cent of June 1938; the stoves he did sell
+answer Forty per cent, and the rest when it is over
+stands
+costs He says that it will not be over so very soon without him.
+gives alarm DE 2
+told Burgos changes its mining law, a little
+answer All seventy-three
+costs Two shiploads of guns come at once. In London and in Bilbao they ask to whom the country will belong which we are fighting for.
+gives within guns 120;alarm DE -9;alarm GB 9;alarm FR 4;within gold -20;favour DE 4 gave it our mines;will -3
+told German companies get Spain's mines
+answer None. We pay in fruit and wool
+costs For three months the crates with shells come late. They do come, for Berlin has its people here.
+gives within guns -45;within hours 2;alarm DE 9;alarm GB -6;will 2
+told Burgos sells Germany no mines
+
+letter esn_wheat
+from ES
+writer The Wheat Service, Burgos
+title Who has the bread
+place -4.72 41.65 Valladolid
+sign bread
+need since:rising-12, season:6-12
+weight 60
+text The wheat of Castile grows on our side of the front, and most of the people live on the other. Our farmers have two harvests in the barn, and the price falls. Over there people queue for lentils.
+text The Service would buy all of it at a fixed price and store it. It says that one day we shall need it for those whom we shall then have to feed. The army would rather have the money now.
+source BOE_TRIGO37: the Servicio Nacional del Trigo by decree-law of 23 August 1937; BREAD38 on the bread of the two zones
+answer Buy it all, at a fixed price
+stands
+costs It is dear, and mice get their share.
+gives within gold -6;will 1
+told Burgos buys up the wheat of Castile
+answer Sell half abroad, for guns
+costs Rome takes it, and pays in old rifles. In the winter in which the towns come over there is too little.
+gives within guns 50;within gold 12;within militia -4;alarm IT -2
+told The wheat of Castile goes abroad
+answer Offer it across the front: women, children and hospitals first
+costs It is loaded, and it stands for weeks, for neither side trusts the other's lists. In the end some of it arrives.
+gives within gold -12;within theirs 1500;alarm GB -6;alarm FR -5;alarm US -4;will 3
+told Wheat goes across the front in Spain
+
+letter esn_munich
+from FR
+writer General Jordana, Foreign Affairs
+title If they fight each other
+place -1.78 43.34 Irún
+sign train
+need open:sudetenland|open:danzig, since:rising-12, !beaten:FR, !war:ES-FR
+weight 89
+days 5
+text It may come to war over somebody else's borders within days. We would then lie between France and French Morocco, with German aircraft on our airfields. Paris would have to do something about it, and has a paper for it in some drawer. General Jordana would like to tell Paris and London now that we should be neutral.
+text Berlin has not been asked. It has not asked us either.
+source TUSELL_JORDANA: Jordana for a public word of neutrality at the worst of the Czech crisis, and how deeply it annoyed Italy; memory: the anger in Berlin; the paper is ours
+answer Tell them, and tell Berlin afterwards
+costs The Ambassador of the Reich says that he finds it understandable. The next crates come later.
+gives alarm FR -11;alarm GB -9;alarm DE 7;alarm IT 5;within guns -20
+told Burgos would stay neutral in a European war
+answer Say nothing to anybody
+stands
+costs Paris has the bridges at Hendaye measured.
+gives alarm FR 3
+told Burgos keeps silent about a European war
+answer Tell Berlin that we shall not forget who helped us
+costs That is a sentence too, and Paris reads it to the end. There are three divisions fewer now before Catalonia, as they dig in the Pyrenees.
+gives alarm DE -7;alarm IT -4;alarm FR 10;alarm GB 7;dig 420 -1.75 43.30 35 Irún in 90d;within guns 20;within men -4000
+told Burgos stands by Berlin and Rome
+
+letter esn_volunteers
+from GB
+writer The Non-Intervention Committee, London
+title Ten thousand go home
+place -6.29 36.53 Cádiz
+sign ship
+need since:rising-26, !beaten:GB, !beaten:IT
+weight 73
+text The Committee in London has worked out how foreign soldiers might leave Spain, on both sides and in equal numbers. The other side has told the League at Geneva that it will send all of its own home, and prepares a parade for them. From us it would like to have ten thousand Italians at the least.
+text General Berti would let those go who have been here for longest. They are in any case, he says, the ones who write most letters.
+source PP_CADIZ38: the ten thousand Italians who sailed from Cádiz in October 1938; IB_FAREWELL38: the word of 21 September 1938 at Geneva and the parade at Barcelona on 28 October; memory: the plan of 5 July 1938
+answer Ten thousand, and a band on the quay
+costs Naples has bands as well. Their lorries stay here, as had been agreed.
+gives within men -8000;within guns 30;alarm GB -8;alarm FR -6;alarm IT 1
+told Ten thousand Italians leave Spain
+answer When the other side has shown its lists
+stands
+costs The lists are long, and the Committee meets again in autumn.
+gives alarm GB 1
+told Burgos wants to see lists first
+answer None, before it is over
+costs The other side's parade is in all the newspapers, and people read there who has stayed.
+gives alarm GB 6;alarm FR 6;alarm US 4;within skill 1
+told The Italians stay in Spain
+
+letter esn_loaves
+from ES
+writer The Social Aid, Valladolid
+title Bread over Madrid
+place -3.70 40.42 Madrid
+sign bread
+need since:rising-20, season:9-12|season:1-3
+weight 64
+text For two winters Madrid has been living on rice, lentils and what the trains bring at night. Our Air Force proposes to drop bread: white loaves in paper bags, by the ten thousand, with a sentence printed on them about who has bread and who does not.
+text The Social Aid, which would bake it, says that people do not forget who had been over them before with something else. It would bake all the same.
+source MADRID_BREAD: twelve aircraft dropped white bread on Madrid on 3 October 1938; BREAD38 on what the town had to eat. The Social Aid's answer is ours
+answer Drop it, and leave the sentence out
+costs Some of it is burnt in public over there, as it might have been poisoned. More of it is eaten.
+gives within gold -4;within theirs -2500;alarm GB -2;will 1
+told Bread is dropped over Madrid
+answer Drop it, with the sentence
+costs The sentence is read by people who are hungry. It does not make them any fonder of us.
+gives within gold -4;within militia -2;within theirs -1000
+told Bread and a sentence are dropped over Madrid
+answer Keep it for the day on which the town is ours
+stands
+costs It is stored at Valladolid, as flour.
+gives within gold -1
+told Flour is stored for Madrid
+
+half own

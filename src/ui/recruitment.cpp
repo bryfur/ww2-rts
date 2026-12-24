@@ -137,7 +137,7 @@ void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
         top.push_back({about(eco.policy.callup[Army] + eco.policy.callup[Air] + eco.policy.callup[Navy]), "called up each month"});
         if (eco.inHospital() > 500) top.push_back({about(eco.inHospital()), "wounded who will return"});
     }
-    top.push_back({millions(eco.strength(Army)), "with the army"});
+    top.push_back({millions(eco.strength(Army)), "in the whole army"});       // with its staffs, corps troops and depots: the page Army counts those in divisions
     const float bw = (r.x1 - r.x0 - 104 * s) / float(top.size());
     for (size_t i = 0; i < top.size(); ++i) {
         const float x = r.x0 + bw * float(i);
@@ -188,7 +188,11 @@ void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
     p.t.box(r.x0, y, wide, y + l, alpha(kRule, 0.9f)), y += 20 * s;
     p.title(r.x0, y, "Kinds of division", 20);
     p.sign(wide - 306 * s, y, "strength", 12, kFaint), p.sign(wide - 172 * s, y, "we have", 12, kFaint, Right), p.sign(wide, y, "missing for a new one", 12, kFaint, Right), y += 7 * s;
-    const float row = std::min(32.0f * s, (r.y1 - y) / float(kinds.size()));
+    // Whoever stands in none of these books, overseas or at the border: so that this table and the page Army have the same number.
+    std::vector<int> apart;
+    for (size_t i = 0; i < c.units.size(); ++i) if (const auto& u = c.units[i]; u.nation == g.nation && !u.gone_() && u.formation < 0) apart.push_back(int(i));
+    const std::string beside = apart.empty() ? "" : "Not raised here, and not in this table: " + c.tally(apart).words();
+    const float row = std::min(32.0f * s, (r.y1 - y - (beside.empty() ? 0 : 16 * s)) / float(kinds.size()));
     for (int i : kinds) {
         const Rect at{r.x0 - 8 * s, y, wide + 6 * s, y + row - 1 * s};
         if (q.kind == i) p.t.box(at.x0, at.y0, at.x1, at.y1, kWash); else if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.07f));
@@ -214,6 +218,8 @@ void Ui::recruitmentPage(Paint& p, app::Game& g, Rect r) {
         hots_.push_back({at, [this, i] { works_.kind = i, sound::play(sound::Cue::Paper); }, {}, i >= kOwn ? say("kind:own%d", i - kOwn + 1) : "kind:" + d.types[size_t(i)].id});
         y += row;
     }
+
+    if (!beside.empty()) p.sign(r.x0, y + 12 * s, fits(p, beside, 12.5f, wide - r.x0), 12.5f, kFaint);
 
     // ---- The one he looks at ----
     p.t.box(mid - 9 * s, r.y0 + 56 * s, mid - 9 * s + l, r.y1, alpha(kInk, 0.2f));

@@ -195,10 +195,18 @@ int settle(const map::Globe& globe, int day, Ground& g, const Campaign& c) {
     return none;
 }
 
-int lay(Campaign& c, const Ground& other, const map::Globe& globe, int day, int* lost) {
+int lay(Campaign& c, const Ground& other, const map::Globe& globe, int day, const std::string& folder, std::vector<std::string>& notes, int* lost) {
     auto g = beside(*c.ground, other, lost);
     const int none = settle(globe, day, *g, c);
+    if (c.farLand) {
+        std::vector<int16_t> of(globe.areas.size(), -1);
+        for (size_t k = 0; k < c.farLand->pieces.size(); ++k) for (uint16_t a : c.farLand->pieces[k].areas) if (a < of.size()) of[a] = int16_t(k);
+        const size_t first = size_t(g->sheets[1].row) * size_t(g->w);
+        g->pieces.assign(g->size() - first, -1);
+        for (size_t q = first; q < g->size(); ++q) if (const uint16_t a = g->earth16[q]; a && a < of.size()) g->pieces[q - first] = of[a];
+    }
     c.europe = c.ground, c.atlas = std::move(g);
+    if (!folder.empty()) readArrays(folder, c, notes);
     return none;
 }
 }  // namespace campaign

@@ -26,9 +26,9 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
     std::vector<Stock> lines;
     auto store = [&](const char* id, const char* name, Mat m) {
         Stock q{id, name, tonnes_(eco.stock(m)), "", -1, -1, 0, false};
-        const double months = last.used[m] > 0 ? double(eco.stock(m)) * last.days / 30.4 / double(last.used[m]) : 99;
+        const double months = lasts(eco, last, m) / 30.4;
         q.share = months / 12, q.lasts = spell(months);
-        q.ends = runsOut(w.course, m);
+        q.ends = runsOut(last, w.course, m);
         if (w.course.size() > 5) { const int64_t then = w.course[5].stock[m]; q.way = then * 100 > eco.stock(m) * 107 ? 1 : then * 100 < eco.stock(m) * 93 ? -1 : 0; }
         if (last.used[m] > 0 || eco.stock(m) > 0) lines.push_back(q);
     };
@@ -39,9 +39,11 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
         int days = 0;
         for (auto& shop : last.limit) days += shop[ByCoal];
         const double met = 1 - double(days) / double(std::max(1, last.days * int(kShops)));
-        Stock q{"coal", "Coal", tonnes_(last.used[Coal]) + " a month", met > 0.99 ? cold >= 0 ? std::string("until ") + calendar::monthName(dateOfMonth(cold).month) : "enough for all" : say("works stand still %d days", std::max(1, days / int(kShops))), met, runsOut(w.course, Coal), 0, met < 0.75};
+        Stock q{"coal", "Coal", tonnes_(last.used[Coal]) + " a month", met > 0.99 ? cold >= 0 ? std::string("until ") + calendar::monthName(dateOfMonth(cold).month) : "enough for all" : say("works stand still %d days", std::max(1, days / int(kShops))), met, runsOut(last, w.course, Coal), 0, met < 0.75};
         lines.push_back(q);
     }
+    // Of the other goods that Trade has, whichever will not last the year: the two pages have one rule.
+    for (auto [id, name, m] : {std::tuple{"ore", "Iron ore", Ore}, {"steel", "Steel", Steel}, {"copper", "Copper", Copper}, {"aluminium", "Aluminium", Aluminium}, {"rubber", "Rubber", Rubber}}) if (runsOut(last, w.course, m) >= 0) store(id, name, m);
     int64_t shells = 0, fired = 0, wanted = 0, load = 0;
     for (int i = 0; i < kShells; ++i) shells += eco.shells(Shell(i)), fired += last.fired[i], wanted += last.shellsAsked[i];
     for (auto& u : g.war->units) if (u.nation == g.nation && !u.gone_()) load += campaign::shellLoad(g.war->types[size_t(u.type)]);
@@ -62,7 +64,7 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
         const int ration = last.ration;
         int year = 0;
         const int then = d.get("grain_spread", 0) ? breadAhead(g, *k, year) : ration;
-        const double months = last.used[Grain] > 0 ? double(eco.stock(Grain)) * last.days / 30.4 / double(last.used[Grain]) : 99;
+        const double months = lasts(eco, last, Grain) / 30.4;
         q.low = ration > 0 && ration < 930, q.share = q.low ? ration / 1000.0 : months / 12, q.lasts = q.low ? say("%d %% ration", ration / 10) : spell(months), q.way = then < ration - 20 ? -1 : 0;
         for (size_t i = 0; i + 1 < w.course.size(); ++i) if (const Month& c = w.course[i]; q.ends < 0 && c.ration > 0 && c.ration < 850 && c.ration < ration - 30) q.ends = c.month;          // not the last: a year hence there is time
         lines.push_back(q);
@@ -151,7 +153,7 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
     auto order = [&](Work::Kind kind, int what, int64_t amount, const std::string& id) { Work v; v.kind = kind, v.what = what, v.amount = amount; y += orderRow(p, g, x, y, e, id, v, "Order") + 6 * s; };
     auto go = [&](const char* word, const std::string& good, EcoPage page, int group) { button(p, {x, r.y1 - 26 * s, x + 168 * s, r.y1 - 2 * s}, word, 0, false, [this, good, page, group] { turnTo(page), works_.good = good; if (group >= 0) works_.group = group; }, kBlue, "lasts:go"); };
     auto design = [&](Kind kind) { int best = -1; for (size_t i = 0; i < d.designs.size(); ++i) if (d.designs[i].kind == kind && !d.designs[i].abroad && eco.from(i) <= eco.today() && (best < 0 || eco.policy.mix[i] > eco.policy.mix[best])) best = int(i); return best; };
-    const Mat m = q.id == "petrol" ? Petrol : q.id == "diesel" ? Diesel : q.id == "avgas" ? Avgas : q.id == "fueloil" ? FuelOil : q.id == "bread" ? Grain : q.id == "coal" ? Coal : kMats;
+    const Mat m = q.id == "petrol" ? Petrol : q.id == "diesel" ? Diesel : q.id == "avgas" ? Avgas : q.id == "fueloil" ? FuelOil : q.id == "bread" ? Grain : q.id == "coal" ? Coal : q.id == "ore" ? Ore : q.id == "steel" ? Steel : q.id == "copper" ? Copper : q.id == "aluminium" ? Aluminium : q.id == "rubber" ? Rubber : kMats;
     if (m != kMats) {
         std::vector<std::pair<std::string, std::string>> f{{tonnes_(m == Grain ? harvest(eco, w.course) / 12 : last.made[m]), m == Grain ? "harvested, a month of the year" : m == Coal ? "mined, a month" : "made, a month"}, {tonnes_(std::max<int64_t>(0, last.imported[m] - last.seized[m])), "bought, a month"}, {tonnes_(last.used[m]), "used, a month"}};
         if (last.seized[m] > 0) f.insert(f.begin() + 2, {tonnes_(last.seized[m]), "taken from others"});
@@ -197,6 +199,8 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
     } else if (q.id == "fueloil" || q.id == "bread") {
         if (q.id == "bread") rule(), p.sign(x, y + 14 * s, last.ration >= 990 ? "Everybody gets what they need." : say("People get %d %% of what they need.", last.ration / 10), 14, last.ration < 930 ? kRed : kInk);
         go("Buy more abroad", q.id == "bread" ? "grain" : q.id, Trade, -1);
+    } else if (m != kMats) {
+        go("Buy more abroad", q.id, Trade, -1);
     } else if (q.id == "shells") {
         int64_t made = 0;
         for (int i = 0; i < kShells; ++i) made += last.shells[i];
@@ -221,7 +225,7 @@ void Ui::supplyPage(Paint& p, app::Game& g, Rect r) {
         go("Make more lorries", "", Production, 7);
     }
     // What it is about, as a photograph; the button at the foot keeps its place.
-    std::string shows = q.id == "diesel" ? "petrol" : q.id == "fueloil" ? "sea" : q.id == "coal" ? "railway" : q.id;
+    std::string shows = q.id == "diesel" ? "petrol" : q.id == "fueloil" ? "sea" : q.id == "coal" ? "railway" : m != kMats && m != Grain && m != Petrol && m != Avgas ? "sea" : q.id;
     int sort = -1;
     if (q.id == "lorries") if (const int v = design(Truck); v >= 0) shows = d.designs[size_t(v)].id, sort = Truck;
     portrait(p, g, {x + 180 * s, y + 8 * s, e, r.y1}, shows, sort);

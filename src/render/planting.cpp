@@ -41,7 +41,7 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::string
     marks_.clear();
     for (auto& m : world.landmarks) marks_.push_back(m.bridge ? -1 : pack.find(m.model));
     fixtures_.clear();
-    for (auto& m : world.fixtureModels) fixtures_.push_back(pack.find(m));
+    for (auto& m : world.fixtureModels) { const int k = pack.find(m); fixtures_.push_back(k >= 0 || !m.starts_with("Embankment") ? k : pack.find("Quay_1")); }        // until the pack has them
     std::ifstream in(plants);
     for (std::string line; std::getline(in, line);) {
         std::istringstream cells(line);

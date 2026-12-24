@@ -1533,7 +1533,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     if (level >= leaf_ && l0 == kNetLevels[0])
         for (auto y = int64_t(std::floor((Y - reach - kY0) / side)); y <= int64_t(std::floor((Y + size + reach - kY0) / side)); ++y)
             for (auto x = int64_t(std::floor((X - reach - left) / side)); x <= int64_t(std::floor((X + size + reach - left) / side)); ++x)
-                for (auto& b : *chunkBridges(x, y)) {
+                for (const auto held = chunkBridges(x, y); auto& b : *held) {
                     if ((b.kind != CrossingKind::RoadBridge && b.kind != CrossingKind::RailBridge) || b.length < 25) continue;
                     const double ux = std::cos(b.turn), uy = std::sin(b.turn), h = b.length / 2;
                     around(float((b.x - ux * h - X) / c) + 0.5f, float((b.y - uy * h - Y) / c) + 0.5f, float((b.x + ux * h - X) / c) + 0.5f, float((b.y + uy * h - Y) / c) + 0.5f, float((b.width / 2 + 22) / c), [&](int u, int v, float) {
@@ -1670,6 +1670,7 @@ void World::load(int level, uint32_t x, uint32_t y, Tile& t, const Plots* plots,
     if (!t.sea) {
         if (plots) layPlots(*plots, level, x, y, t);
         pave(level, left + x * tileSize(level), kY0 + y * tileSize(level), t, City);
+        shapeBanks(level, left + x * tileSize(level), kY0 + y * tileSize(level), t);
         workGround(level, left + x * tileSize(level), kY0 + y * tileSize(level), t);
         drawLines(level, x, y, t);
         if (level == kThings) placeThings(level, x, y, t, plots, ruins);

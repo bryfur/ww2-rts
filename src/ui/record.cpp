@@ -47,7 +47,7 @@ static std::string iso(int day) { const calendar::Date d = calendar::dateOf(day)
 static const std::vector<std::vector<std::string>>& needs() {
     static const auto all_ = [] {
         std::vector<std::vector<std::string>> all;
-        for (const char* k : {"FR", "GB", "SU", "IT", "ES"}) for (auto& f : rows(countries() + "/record_needs.tsv", k)) if (f.size() > 5) all.push_back(f);
+        for (const char* k : {"FR", "GB", "SU", "IT", "ES", "JP", "CN"}) for (auto& f : rows(countries() + "/record_needs.tsv", k)) if (f.size() > 5) all.push_back(f);
         return all;
     }();
     return all_;
@@ -85,6 +85,16 @@ static std::vector<std::string> landRow(const Campaign& c, int land) {
     for (auto& f : rows(countries() + "/lands.tsv", c.nations[size_t(land)].name)) if (f.size() > 7 && f[1] <= day) now = std::move(f);
     return now;
 }
+// The record's file says where a place lies, for whoever checks it: "in Lahore (31.58 N, 74.32 E)". Nobody reads that in a sentence.
+static std::string unpinned(std::string t) {
+    for (size_t at = 0; (at = t.find(" (", at)) != std::string::npos;) {
+        const size_t end = t.find(')', at);
+        double v = 0, u = 0;
+        char ns = 0, ew = 0;
+        if (end != std::string::npos && std::sscanf(t.c_str() + at + 2, "%lf %c, %lf %c)", &v, &ns, &u, &ew) == 4 && (ns == 'N' || ns == 'S') && (ew == 'E' || ew == 'W')) t.erase(at, end + 1 - at); else ++at;
+    }
+    return t;
+}
 // What the record has about it up to the end of last month, by whoever's hand it was.
 static std::vector<app::Paper::Entry> landLines(const Campaign& c, const std::vector<std::string>& row) {
     std::vector<std::pair<std::string, app::Paper::Entry>> all;
@@ -98,7 +108,7 @@ static std::vector<app::Paper::Entry> landLines(const Campaign& c, const std::ve
             if (line.empty() || line[0] == '#' || f.size() < 3 || f[0] == "month" || f[0].size() < 7) continue;
             const auto words = cut(row[6]);
             if (std::none_of(words.begin(), words.end(), [&](auto& w) { return f[2].find(w) != std::string::npos; }) || !belongs(c, of, f[0], f, told) || told.empty() || told >= month) continue;
-            all.push_back({told, {monthWords(calendar::monthOf(calendar::dayOf(std::atoi(told.c_str()), std::atoi(told.c_str() + 5), 1))) + ". " + (f[1].empty() ? "" : f[1] + ". ") + f[2], f.size() > 3 ? titles(f[3], of) : ""}});
+            all.push_back({told, {monthWords(calendar::monthOf(calendar::dayOf(std::atoi(told.c_str()), std::atoi(told.c_str() + 5), 1))) + ". " + (f[1].empty() ? "" : f[1] + ". ") + unpinned(f[2]), f.size() > 3 ? titles(f[3], of) : ""}});
         }
     }
     std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.first < b.first; });
@@ -199,7 +209,7 @@ void Ui::records(app::Game& g) {
     if (me != "DE") {                                           // month, by, text, source
         const std::string of = iso(calendar::dayOf(calendar::dateOfMonth(month))).substr(0, 7);
         std::string told;
-        auto put = [&](const std::string& from) { for (auto& f : rows(countries() + "/" + me + "/record.tsv", from)) if (f.size() > 2 && belongs(c, me, from, f, told) && told == of) q.entries.push_back({(f[1].empty() ? "" : f[1] + ". ") + f[2], f.size() > 3 ? titles(f[3], me) : ""}); };
+        auto put = [&](const std::string& from) { for (auto& f : rows(countries() + "/" + me + "/record.tsv", from)) if (f.size() > 2 && belongs(c, me, from, f, told) && told == of) q.entries.push_back({(f[1].empty() ? "" : f[1] + ". ") + unpinned(f[2]), f.size() > 3 ? titles(f[3], me) : ""}); };
         std::set<std::string> waiting{of};                      // and lines of other months that come with an act of this one
         for (auto& f : needs()) if (f[0] == me && !f[4].empty()) waiting.insert(f[1]);
         for (auto& k : waiting) put(k);

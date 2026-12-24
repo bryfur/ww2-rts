@@ -7,6 +7,14 @@
 namespace states {
 namespace {
 std::string fileOf(const std::string& folder, const Data& d, size_t p) { return folder + "/../countries/" + d.powers[p].id + "/paths.txt"; }
+// "data/countries/FR/paths.txt:120: ": the line in which this step or path begins.
+std::string lineOf(const std::string& folder, const Data& d, int path, const char* word, const std::string& id) {
+    const std::string file = fileOf(folder, d, size_t(d.paths[size_t(path)].power));
+    std::vector<Line> l;
+    lines(file, l);
+    for (auto& x : l) if (x.word == word && x.rest.starts_with(id)) return file + ":" + std::to_string(x.number) + ": ";
+    return file + ": ";
+}
 bool ours(const Data& d, const std::string& start) { return start.empty() || d.start.starts_with(start); }
 }  // namespace
 
@@ -123,16 +131,16 @@ bool pathsRead(const std::string& folder, Data& d, std::string& error) {
         Row& r = d.acts[size_t(s.row)];
         r.text = s.told.empty() ? s.title : s.told, r.effects = s.gives;
         const bool by_itself = s.act >= 0 || !s.when.empty();
-        if (s.title.empty() || s.text.empty() || (!by_itself && (s.days < 1 || s.told.empty()))) return error = "paths.txt: step " + s.id + " has no title, text, days or told", false;
+        if (s.title.empty() || s.text.empty() || (!by_itself && (s.days < 1 || s.told.empty()))) return error = lineOf(folder, d, s.path, "step", s.id) + "step " + s.id + " has no title, text, days or told", false;
         if (!by_itself && s.gives.empty() && s.takes.empty() && s.asks.empty() && !s.ends && !s.soft) {          // then somebody has to speak of it
             bool named = false;
             for (auto& o : d.steps) for (auto& m : o.more) for (auto& f : m.when) named |= f.kind == Fact::Done && f.a == s.row;
-            if (!named) return error = "paths.txt: step " + s.id + " changes nothing", false;
+            if (!named) return error = lineOf(folder, d, s.path, "step", s.id) + "step " + s.id + " changes nothing", false;
         }
-        if (s.ends && s.record.empty()) return error = "paths.txt: step " + s.id + " ends a regime, and nothing is said of what it did", false;
-        if (s.odds < 100 && s.lost.empty()) return error = "paths.txt: step " + s.id + " can fail, and nothing is told of it", false;
+        if (s.ends && s.record.empty()) return error = lineOf(folder, d, s.path, "step", s.id) + "step " + s.id + " ends a regime, and nothing is said of what it did", false;
+        if (s.odds < 100 && s.lost.empty()) return error = lineOf(folder, d, s.path, "step", s.id) + "step " + s.id + " can fail, and nothing is told of it", false;
     }
-    for (auto& q : d.paths) if (q.title.empty() || q.aim.empty() || q.text.empty() || q.wanted.empty() || q.steps.empty()) return error = "paths.txt: path " + q.id + " has no title, aim, text, steps, or nobody who wanted it", false;
+    for (auto& q : d.paths) if (q.title.empty() || q.aim.empty() || q.text.empty() || q.wanted.empty() || q.steps.empty()) return error = lineOf(folder, d, int(&q - d.paths.data()), "path", q.id) + "path " + q.id + " has no title, aim, text, steps, or nobody who wanted it", false;
     // A path of which nothing is of this start is not there. The numbers of the others stay.
     for (auto& q : d.paths) q.here = std::any_of(q.steps.begin(), q.steps.end(), [&](int i) { return ours(d, d.steps[size_t(i)].start); });
     return true;

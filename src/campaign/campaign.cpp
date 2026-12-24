@@ -53,6 +53,9 @@ void Campaign::fitTo(const std::shared_ptr<const Ground>& on) {
     for (auto [v, none] : {std::pair{&owner, uint8_t(0)}, {&law, uint8_t(0)}, {&track, uint8_t(100)}}) v->resize(n, none);
     trains.resize(n), flow.resize(n), haul.resize(n);
     if (parted.size() == was) parted.resize(n);
+    // Which depots of a country a square lives by: on the other chart none is nearer than another. These stand in the file.
+    if (home && home.front.size() == was) home.front.resize(n, uint8_t(nation::East));
+    for (Country& k : lands) if (k.front.size() == was) k.front.resize(n, uint8_t(nation::East));
     for (size_t c = was; c < n; ++c) owner[c] = law[c] = ground->home[c];
     if (n > was) for (auto [c, him] : ground->held) owner[size_t(c)] = him;
     stock.resize(ground->cities.size());
@@ -63,7 +66,10 @@ void Campaign::fitTo(const std::shared_ptr<const Ground>& on) {
 
 void Campaign::wake() {
     if (!atlas || awake()) return;
-    fitTo(atlas), raiseWorks(), weather(), rebuild();
+    fitTo(atlas), spread(), raiseWorks(), weather();
+    if (arrays) takeField();
+    rebuild();
+    if (arrays && reports) for (int by = 1; by < kFar; ++by) if (pictures(uint8_t(by))) for (int n = kFar; n < here(); ++n) if (!nations[size_t(n)].name.empty() && !friends(uint8_t(by), uint8_t(n))) peacetime(uint8_t(by), uint8_t(n));       // what attachés had written home of them
     if (reports) rims();
 }
 
@@ -112,7 +118,11 @@ void Campaign::rebuild() {
     std::fill(std::begin(against_), std::end(against_), Nations{});
     for (int i : at_war_) if (side_[size_t(i)] >= 0) against_[side_[size_t(i)]] |= nations[size_t(i)].foes;
     threat_.resize(kNations), fear_.resize(kNations), dread_.resize(kNations), seen_.resize(kNations);
-    for (size_t i = 0; i < size_t(here_); ++i) if (nations[i].foes) threat_[i].assign(n, 0); else threat_[i].clear(), fear_[i].clear(), dread_[i].clear(), seen_[i].clear();       // at peace again: nobody is feared any more
+    felt_.resize(kNations);
+    for (size_t i = 0; i < size_t(here_); ++i) if (nations[i].foes) {
+        if (Span& s = felt_[i]; threat_[i].size() != n) threat_[i].assign(n, 0); else if (s.lo < s.hi) std::fill(threat_[i].begin() + std::max(0, s.lo), threat_[i].begin() + std::min(int32_t(n), s.hi), uint8_t(0));
+        felt_[i] = {};
+    } else threat_[i].clear(), fear_[i].clear(), dread_[i].clear(), seen_[i].clear();       // at peace again: nobody is feared any more
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
         if (!u.inField()) continue;
@@ -123,7 +133,7 @@ void Campaign::rebuild() {
         }
         piles_[size_t(s)].push_back(int(i));
         for (int o : at_war_) if (nations[u.nation].foes.has(o)) {
-            ++threat_[size_t(o)][size_t(u.cell)];
+            ++threat_[size_t(o)][size_t(u.cell)], felt_[size_t(o)].add(u.cell, ground->w + 1);
             for (int d = 0; d < 8; ++d) if (int c = ground->step(u.cell, d); c >= 0) ++threat_[size_t(o)][size_t(c)];
         }
     }
@@ -153,6 +163,7 @@ void Campaign::put(int i, int cell) {
     auto mark = [&](int c, int by) {
         for (int o : at_war_) if (nations[u.nation].foes.has(o)) {
             auto& t = threat_[size_t(o)];
+            felt_[size_t(o)].add(c, ground->w + 1);
             t[size_t(c)] = uint8_t(t[size_t(c)] + by);
             for (int d = 0; d < 8; ++d) if (int q = ground->step(c, d); q >= 0) t[size_t(q)] = uint8_t(t[size_t(q)] + by);
         }
@@ -332,7 +343,7 @@ void Campaign::hold() {
     Nations offensive;
     for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].stance == Stance::Attack && !rests(int(h))) offensive.add(hqs[h].nation);
     const float roads_ = skies_ && !ground->hard.empty() ? float(season->get("wilderness", 25)) : 0;
-    for (int c : ground->landCells) {
+    for (int c : seams().cells) {
         uint8_t o = owner[size_t(c)];
         const bool over = nations[o].fallen;                    // works without a garrison, and rivers, stop nobody then
         if (!o || !war(o) || threat_[o].empty()) continue;
@@ -463,6 +474,7 @@ void Campaign::rest() {
                 auto& d = k->depot[k->frontOf(u.cell)];
                 n = int(std::min<int64_t>(n, d.men)), d.men -= n;
             }
+            else if (FarHost* h = arrays && ground->sheet(u.cell) ? const_cast<FarHost*>(farHost(u.nation)) : nullptr) n = std::max(0, std::min(n, h->calls)), h->calls -= n;       // orbat.cpp
             else if (Split::Chest* q = splits.empty() ? nullptr : chestOf(u.nation)) n = std::max(0, std::min(n, q->men)), q->men -= n;
             if (n > 0) u.experience = int16_t((int64_t(u.experience) * u.men + int64_t(std::min<int>(u.experience, kGreen)) * n) / (u.men + n));
             u.men += n;
@@ -493,7 +505,7 @@ void Campaign::rest() {
     // whole pockets that still fought were written off.
     if (hour % 6 == 0) for (int n : at_war_) {
         Nation& k = nations[size_t(n)];
-        if (k.fallen || k.start <= 0) continue;
+        if (k.fallen || k.start <= 0 || n >= kFar) continue;    // of a power beyond Europe only a part of the army is on the map: there its government decides it
         int64_t men = 0;
         for (auto& u : units) if (u.nation == n && !u.gone_()) men += types[size_t(u.type)].kind == Type::Fortress && ground->city[size_t(u.cell)] < 0 ? u.men / 4 : u.men;
         int lost = k.dead + k.prisoners + k.interned;

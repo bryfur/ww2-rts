@@ -408,6 +408,9 @@ void Campaign::offensives() {
             int32_t when = -1;
             for (auto& r : resolves) if (r.foe == foe && r.nation != n && friends(n, r.nation) && !r.onlyWith) { going.add(r.nation); if (r.begun < 0) when = std::max(when, r.hour); }
             if (player && n != player && friends(n, player) && enemies(player, foe) && attacking(player, foe)) going.add(player);
+            // Its armies are at it already, by their plan and not by a resolve: no second offensive is prepared with the same divisions. In May 1940 the staff called the panzers back from half way to the sea, on
+            // the sixth day, to where they were to stand for an attack on Belgium in June.
+            if (n != player && attacking(n, foe)) continue;
             Push p = offensive(n, foe, going);
             if (!p || p.s.foe != foe) continue;
             if (n == player) { if (!attacking(n, foe)) suggest(p); continue; }

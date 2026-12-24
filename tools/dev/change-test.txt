@@ -24,7 +24,7 @@ wait 1
 click @eco:supplies
 wait 2
 click @order:begin:shells
-expect begun: 20,000 t of shells
+expect begun: 20,000 tonnes of shells
 wait 1.5
 click @order:begin:shells
 wait 1.5

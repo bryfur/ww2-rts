@@ -126,9 +126,9 @@ const Ui::StrikeWords& Ui::strikeWords(Paint& p, const app::Game& g, const std::
     if (!w.go) { if (!bad.empty()) add(bad, true); return w; }
     const int others = all - w.go - stay;                       // new ones, some on a train, some he has sent elsewhere himself
     if (stay && !war) add("Some divisions keep holding the front, the others attack: the more, the higher the losses you accept.");
-    else if (stay) add((w.go == 1 ? "One division attacks, " : say("%d divisions attack, ", w.go)) + say("%d hold the front: one battalion per %.1f km now, per %.1f then.", stay, before, after) + (others > 0 && !open ? say(" %d more have not arrived or are elsewhere.", others) : ""), after > 6);
+    else if (stay) add((w.go == 1 ? "One division attacks, " : say("%d divisions attack, ", w.go)) + say("%d hold the front: one battalion per %.1f km now, %.1f km then.", stay, before, after) + (others > 0 && !open ? say(" %d more have not arrived or are elsewhere.", others) : ""), after > 6);
     else if (open && war) add(w.go == 1 ? "Its only division attacks, and none stays behind." : say("All %d divisions attack, and none stays behind.", w.go));
-    if (war || foe) add(say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "division") + " known on the way. " + capital(days(longest)) + ", " + (lose < 100 ? "few men" : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " men") + (one ? ", its staff estimates." : ", their staffs estimate.") : "no enemy known on the way: about " + days(longest) + "."));
+    if (war || foe) add(say("%d km, ", int(km + 0.5)) + (foe ? many(foe, "enemy division") + " known on the way. " + (one ? "Its staff estimates " : "Their staffs estimate ") + days(longest) + " and " + (lose < 100 ? std::string("few losses.") : thousands(about(lose)) + " to " + thousands(about(lose * 5 / 2)) + " men lost.") : "no enemy known on the way: about " + days(longest) + "."));
     if (!bad.empty()) add(bad, true);
     if (war && (ready < w.go || shells / w.go < 800 || rest / w.go < 800)) add((ready < w.go ? say("%d of the %d are close enough. ", ready, w.go) : std::string()) + (shells / w.go < 800 || rest / w.go < 800 ? say("Supplies %d %%, cohesion %d %%.", int(shells / w.go / 10), int(rest / w.go / 10)) : std::string()));         // only what is not as it should be
     return w;
@@ -217,7 +217,7 @@ bool Ui::strikeButton(Paint& p, app::Game& g, const std::vector<int>& list, Rect
     const bool stop = !run.empty(), before = std::all_of(run.begin(), run.end(), [&](int h) { return c.hqs[size_t(h)].began < 0; });
     const float s = p.s, l = std::max(1.0f, s);
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(kRed, 0.7f));
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, stop ? "Stop" : "Start again", 16, kRed, Centre);
+    stamp(p, ok, stop ? "Stop" : "Start again", kRed);
     if (over(ok)) hint_ = stop ? before ? "Nothing starts yet, and the plan is kept" : "They halt where they are, and the plan is kept" : "They continue with the same plan";
     hots_.push_back({ok, [this, &g, stop, before, all = stop ? run : still] {
         std::string who;
@@ -321,7 +321,7 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 36), p.t.box(slip_.x0, slip_.y0, slip_.x0 + 4 * s, slip_.y1, there || q.wants == Hq::Chance ? kBlue : kRed);
     hots_.push_back({slip_, {}, {}, "ask"});
     const float x = slip_.x0 + 16 * s, r = x1 - 12 * s;
-    p.type(x, y0 + 26 * s, bare(q.name), 17), p.sign(r, y0 + 26 * s, list.size() > 1 ? say("%zu armies waiting", list.size()) : q.ended == Hq::AtGoal && q.said.find(" has reached ") != std::string::npos ? "arrived" : way ? "advancing" : there ? "attack over" : q.began < 0 ? "cannot begin" : "has stopped", 13, kFaint, Right);
+    p.title(x, y0 + 27 * s, bare(q.name), 23, kInk, r - x - 100 * s), p.sign(r, y0 + 26 * s, list.size() > 1 ? say("%zu armies waiting", list.size()) : q.ended == Hq::AtGoal && q.said.find(" has reached ") != std::string::npos ? "arrived" : way ? "advancing" : there ? "attack over" : q.began < 0 ? "cannot begin" : "has stopped", 13, kFaint, Right);
     p.t.box(x, y0 + 34 * s, r, y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = y0 + 54 * s;
     for (auto& t : said) p.type(x, y, t, 13.5f, there || q.wants == Hq::Chance ? kInk : kRed), y += 17 * s;

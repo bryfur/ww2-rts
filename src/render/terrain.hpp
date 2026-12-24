@@ -21,7 +21,7 @@ struct FrameData {                      // matches `frame` in shaders/common.gls
     Vec3 sun; float time;
     float screen[2]; float pixel, dist;
     float camZ, exag, fog, tint;
-    float reach13, shade, shadeTexel, pad;
+    float reach13, shade, shadeTexel, margin;
     Mat4 sunView;
     Vec3 sunlit; float snow;
     Vec3 skylit; float wet;
@@ -81,6 +81,7 @@ public:
     void skies(const map::Weather& w, double hours);
     // Morning mist, set by whoever knows of any: see `frame` in shaders/common.glsl. floor: metres above the sea.
     struct { float much = 0, floor = 0, deep = 22; } mist;
+    bool margin = true;                             // the map ends in a frame and bare paper; false: something else draws what lies beyond it
     float hazy = 1;                                 // how far one sees, of the usual
     struct { Vec3 sun{1, 1, 1}, sky{1, 1, 1}, far_{1, 1, 1}, above{1, 1, 1}; } cast;        // the light of a picture that is composed (the title), times the hour's
     float season = 8.98f;                           // see FrameData; with `fair`, the end of August

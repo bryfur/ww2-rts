@@ -95,7 +95,7 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     hots_.push_back({stop, [&g] { g.paused = !g.paused; }, {}, "clock"});
     if (!run_.on) p.type(x + 50 * s, 31 * s, clock(g.minutes()), 24, kInk);        // while the days go by the calendar below has it: quiet.cpp
     const std::string sky = g.now() && !aloft_ ? weather(*g.now()) : "";
-    if (run_.on) p.type(x + 50 * s, 29 * s, "Time runs on", 17, kInk);
+    if (run_.on) p.type(x + 50 * s, 29 * s, "Running on", 17, kInk);
     else p.type(x + 128 * s, (sky.empty() ? 28 : 21) * s, campaign::dateOf(int(g.minutes()) / 1440), 14, kFaint);
     if (!sky.empty()) p.sign(x + 129 * s, 35 * s, sky, 11.5f, kFaint);
     // Four rising notches: the player's own speed, on the field or on the map. Those that closeness holds back are pale.
@@ -124,7 +124,6 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     p.t.box(lx - 6 * s, ly - 1 * s, lx + 6 * s, ly + 8 * s, ink);
     p.t.line(lx - 4 * s, ly - 1 * s, lx - 4 * s, ly - 6 * s - up, 1.8f * s, ink), p.t.line(lx - 4 * s, ly - 6 * s - up, lx + 4 * s, ly - 6 * s - up, 1.8f * s, ink), p.t.line(lx + 4 * s, ly - 6 * s - up, lx + 4 * s, ly - (on ? 1 : 4) * s - up, 1.8f * s, ink);
     hots_.push_back({lock, [this, &g] { lock_(g); }, {}, "lock"});
-    daysTab(p, g);
 }
 // In words that need no sum: so many times as fast as life, or how long an hour or a day takes.
 std::string Ui::paceWords(double times) {
@@ -150,7 +149,7 @@ void Ui::forceSheet(Paint& p, app::Game& g) {
     const Rect name{x - 5 * s, r.y0 + 8 * s, x + p.t.width(title, {16 * s, 0, 0, 0, Text::Typewriter}) + 5 * s, r.y0 + 32 * s};       // what it is all for
     if (over(name)) p.t.box(name.x0, name.y0, name.x1, name.y1, kWash);
     hots_.push_back({name, [this] { briefing_ = !briefing_; }, {}, "brief"});
-    p.type(x, r.y0 + 26 * s, title, 16, briefing_ ? kBlue : kInk);
+    p.title(x, r.y0 + 27 * s, title, 23, briefing_ ? kBlue : kInk, r.x1 - x - 40 * s);
     p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float gx = r.x1 - 12 * s;
     for (int i = 9; i >= 1; --i) {                              // control groups, as tabs
@@ -237,7 +236,7 @@ void Ui::tile(Paint& p, app::Game& g, int b, Rect t, bool on) {
     else if (m == Mission::Support && firing) p.t.disc(mx + 6 * s, my, 3.5f * s, kRed, 0);
     else if (n.task < 0 || n.phase == Holding) next(size_t(n.task + 1), kFaint);
     const bool weak = share < 0.55f || (alive && fine / float(alive) < 0.5f);
-    p.gauge({x, y + 21 * s, t.x1 - 5 * s, y + 27 * s}, share, weak ? kRed : alpha(kInk, 0.75f));
+    p.gauge({x, y + 21 * s, t.x1 - 5 * s, y + 27 * s}, share, weak ? kRed : kWell);
     std::string name = tiny(Words::bare(g, n));
     float size = 12;                                            // a long name in a smaller hand, before anything is cut off
     while (size > 10 && p.t.width(name, {size * s, 0, 0, 0.012f, Text::Sign}) > t.x1 - x - 1 * s) size -= 0.5f;
@@ -330,10 +329,10 @@ void Ui::companySheet(Paint& p, app::Game& g, int i) {
         y += 19 * s;
     }
     y += 5 * s;
-    auto scale = [&](const char* name, float v, bool bad) {
-        p.sign(x, y, name, 13), p.gauge({x + 98 * s, y - 8 * s, r, y}, v, bad ? kRed : alpha(kInk, 0.75f)), y += 16 * s;
+    auto scale = [&](const char* name, float v, bool bad, uint32_t well = kWell) {
+        p.sign(x, y, name, 13), p.gauge({x + 98 * s, y - 8 * s, r, y}, v, bad ? kRed : well), y += 16 * s;
     };
-    scale("Cohesion", float(c.cohesion) / 1000, c.cohesion < 600), scale("Suppression", float(c.suppression) / 1000, c.suppression > 400), scale("Dug in", float(c.dug) / 1000, false);
+    scale("Cohesion", float(c.cohesion) / 1000, c.cohesion < 600), scale("Suppression", float(c.suppression) / 1000, c.suppression > 400, alpha(kInk, 0.6f)), scale("Dug in", float(c.dug) / 1000, false, alpha(kInk, 0.6f));
     buttons(p, g, {x, y0 + h - 34 * s, r, y0 + h - 11 * s});
 }
 
@@ -362,7 +361,7 @@ void Ui::groupSheet(Paint& p, app::Game& g) {
     p.sheet(unit_, 4);
     hots_.push_back({unit_, {}, {}});
     const float x = x0 + 12 * s, r = x0 + w - 12 * s;
-    p.type(x, y0 + 25 * s, title, 17);
+    p.title(x, y0 + 27 * s, title, 23, kInk, r - x - 16 * s);
     if (open >= 0 && b.battalions[size_t(open)].held) p.t.frame(r - 11 * s, y0 + 14 * s, r, y0 + 25 * s, 1.5f * s, kBlue);      // it follows a plan of the player's
     std::string sum = say("%d of %d men", men, start);
     if (run + broken + burnt) sum += say("    %d of %d vehicles", run, run + broken + burnt);
@@ -384,7 +383,7 @@ void Ui::groupSheet(Paint& p, app::Game& g) {
         const bool bad = c.state != State::Ready;
         if (b.companies[size_t(i)].held) p.t.frame(x + 103 * s, y - 6 * s, x + 110 * s, y + 1 * s, 1.2f * s, kBlue);
         p.type(x + 184 * s, y + 1.5f * s, state(c), 12, bad ? kRed : kInk, Right);
-        p.gauge({r - 62 * s, y - 7 * s, r, y + 1 * s}, strength(c), strength(c) < 0.55f ? kRed : alpha(kInk, 0.75f));
+        p.gauge({r - 62 * s, y - 7 * s, r, y + 1 * s}, strength(c), strength(c) < 0.55f ? kRed : kWell);
         hots_.push_back({row, [this, &g, i] { select(g, {i}, false); }, {}, "company:" + c.name});
         y += 20 * s;
     }
@@ -399,7 +398,7 @@ void Ui::diarySheet(Paint& p, app::Game& g) {
     const Rect r = diary_, seen = diaryPaper(p);
     hots_.push_back({seen, {}, [this](int d) { scroll_ = std::clamp(scroll_ + d * 2, 0, std::max(0, int(notes_.size()) - 3)); }});
     const float x = r.x0 + 12 * s, rule = r.x0 + 55 * s;
-    p.type(x, r.y0 + 26 * s, choosing_ ? "The clock" : "War diary", 16);
+    p.title(x, r.y0 + 27 * s, choosing_ ? "The clock" : "War diary", 23);
     pageIcon(p, r.x1 - 22 * s, r.y0 + 21 * s, 1, choosing_, [this] { choosing_ = !choosing_; }, "holds");           // a small watch: what may hold the clock
     if (choosing_) { p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f)); eventsPage(p, g); return; }
     p.t.box(x, r.y0 + 34 * s, r.x1 - 12 * s, r.y0 + 34 * s + l, alpha(kInk, 0.6f));
@@ -544,7 +543,7 @@ void Ui::planSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.type(x, slip_.y0 + 26 * s, "Orders", 16), p.sign(r, slip_.y0 + 26 * s, Words::bare(g, n), 13, kFaint, Right);
+    p.title(x, slip_.y0 + 27 * s, "Orders", 23), p.sign(r, slip_.y0 + 26 * s, Words::bare(g, n), 13, kFaint, Right);
     float y = slip_.y0 + 34 * s;
     p.t.box(x, y, r, y + line, alpha(kInk, 0.6f));
     y += 6 * s;
@@ -646,7 +645,7 @@ void Ui::fireSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.type(x, slip_.y0 + 26 * s, "Artillery plan", 16);
+    p.title(x, slip_.y0 + 27 * s, "Artillery plan", 23);
     float y = slip_.y0 + 34 * s;
     p.t.box(x, y, r, y + line, alpha(kInk, 0.6f));
     y += 6 * s;
@@ -701,7 +700,7 @@ void Ui::staffSheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + height}, 10);
     hots_.push_back({{x0, y0, x0 + w, y0 + height}, {}, {}});
     const float x = x0 + 12 * s, r = x0 + w - 12 * s;
-    p.type(x, y0 + 26 * s, "Choose a plan", 16), p.sign(r, y0 + 26 * s, h.name, 13, kFaint, Right);
+    p.title(x, y0 + 27 * s, "Choose a plan", 23), p.sign(r, y0 + 26 * s, h.name, 13, kFaint, Right);
     p.t.box(x, y0 + 34 * s, r, y0 + 34 * s + line, alpha(kInk, 0.6f));
     float y = y0 + 39 * s;
     for (size_t i = 0; i < l.size(); ++i) {
@@ -751,7 +750,7 @@ void Ui::daySheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + h}, 8);
     const float x = x0 + 32 * s, e = x0 + w - 32 * s, c1 = x0 + 352 * s;
     float y = y0 + 44 * s;
-    p.type(x, y, "The day at Mokra", 22), p.type(e, y, campaign::dateOf(g.begins / 1440), 13, kFaint, Right);
+    p.title(x, y, "The day at Mokra", 32), p.type(e, y, campaign::dateOf(g.begins / 1440), 13, kFaint, Right);
     y += 12 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f));
     y += 32 * s;
     std::string line = r.held ? crossed_ ? "We crossed the railway but could not hold it." : "The railway is still in Polish hands." : "We have taken the railway.";

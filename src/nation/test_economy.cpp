@@ -369,7 +369,7 @@ int main(int, char** argv) {
             std::string month;
             for (auto& l : base.report(m)) month += l + "\n";
             check(m.month > monthOf(dayOf({1945, 4, 1})) || !record(D, m.month).empty(), "the record of " + monthName(m.month));
-            check(month.find("This record is not complete.") != std::string::npos && month.find("Forced labour: of every hundred hours") != std::string::npos, "the report of " + monthName(m.month) + " says on whom the output rests");
+            check(month.find("This record is not complete.") != std::string::npos && month.find("Forced labour: Germany makes foreigners") != std::string::npos, "the report of " + monthName(m.month) + " says on whom the output rests");
             check((month.find("Plunder: this month") != std::string::npos) == (m.robbed != 0), "what is taken in " + monthName(m.month) + " is said to be taken");
         }
         const Month& june = base.months()[size_t(monthOf(dayOf({1941, 6, 1})) - base0)];
@@ -455,7 +455,7 @@ int main(int, char** argv) {
         std::string text, rest;
         for (auto& l : own) text += l + "\n";
         for (auto& l : other) rest += l + "\n";
-        for (const char* w : {"six million Jews", "Soviet prisoners of war", "Roma", "Of every hundred hours", "goods wagons", "million tonnes of grain"}) check(text.find(w) != std::string::npos, std::string("the reckoning does not say: ") + w);
+        for (const char* w : {"six million Jews", "Soviet prisoners of war", "Roma", "Foreign workers and prisoners of war", "goods wagons", "million tonnes of grain"}) check(text.find(w) != std::string::npos, std::string("the reckoning does not say: ") + w);
         for (const char* w : {"Katyn", "Odessa", "Jasenovac", "Volhynia", "Treblinka"}) check(rest.find(w) != std::string::npos, std::string("the reckoning does not say what others did: ") + w);
     }
 
@@ -509,7 +509,7 @@ int main(int, char** argv) {
             for (auto& l : e.report(*e.month(monthOf(dayOf({year, m, 1}))))) if (l.rfind("Plunder:", 0) == 0) line = l;
             check(line.find(what) != std::string::npos && line.find(whose) != std::string::npos, "the report names what was taken: " + line);
         }
-        for (auto& m : e.months()) for (auto& l : e.report(m)) check(l.find("took  ") == std::string::npos && l.find("took from") == std::string::npos, "nothing is taken without a name in " + monthName(m.month));
+        for (auto& m : e.months()) for (auto& l : e.report(m)) check(l.find("took  ") == std::string::npos && l.find("took :") == std::string::npos && l.find("from :") == std::string::npos && l.find(": .") == std::string::npos, "nothing is taken without a name in " + monthName(m.month));
         double debt = 0, idle = 0;
         value(e, *e.month(monthOf(dayOf({1938, 3, 1}))), "debt", debt), value(e, *e.month(monthOf(dayOf({1936, 1, 1}))), "idle", idle);
         check(debt > 7 && debt < 14, say("owed by March 1938, thousand million: %.1f; bills of Mefo for 12 were out", debt));
@@ -825,7 +825,7 @@ int main(int, char** argv) {
         auto pick = [&](const char* group) { for (auto& w : all) if (w.group == group) return w.of[0]; check(false, id + " has " + group); return Work{}; };
         // What is foreseen is what comes, as long as the fronts ask for what they asked for.
         Economy a = e;
-        const int tanks = a.start(pick("Tanks")), division = a.start(pick("Armoured division")), shells = a.start(pick("Shells laid by"));
+        const int tanks = a.start(pick("Tanks")), division = a.start(pick("Armoured division")), shells = a.start(pick("Shell reserves"));
         check(tanks > 0 && division > 0 && shells > 0 && a.running() == 3, id + ": three programmes run");
         const Outlook o = foresee(g, a, true, 365, last);
         check(o.day(tanks) > day && o.day(division) > day && (early || o.day(shells) > day), id + say(": each has its day: %.0f, %.0f, %.0f", o.day(tanks), o.day(division), o.day(shells)));
@@ -864,7 +864,7 @@ int main(int, char** argv) {
         check(std::llabs(depot - plain) <= 40000 + plain / 50 && std::llabs(all2 - plain2) < 20000 + plain2 / 2000, id + say(": weapons in the depots after a division was stopped: %.0f, without it %.0f", double(depot) / 1000, double(plain) / 1000));
         // Shells are not laid by twice.
         Economy s2 = e;
-        const Work lay = pick("Shells laid by");
+        const Work lay = pick("Shell reserves");
         const int s1 = s2.start(lay);
         check(s2.start(lay) == s1 && s2.running() == 1 && s2.works()[0].amount == lay.amount * 2, id + ": a second order of shells makes the first longer");
         // What is turned into something smaller hands back what is over.
@@ -884,7 +884,7 @@ int main(int, char** argv) {
         }
         // Struck off, new workshops free the place, and what goes first is nothing any more; nor does an old plan bring it back.
         Economy f2 = e;
-        const int shop = f2.start(pick("New workshops"));
+        const int shop = f2.start(pick("Factory space"));
         const Policy old = f2.policy;
         for (int i = 0; i < 45; ++i) f2.day(last);
         f2.stop(shop);
@@ -893,7 +893,7 @@ int main(int, char** argv) {
         check(std::all_of(std::begin(f2.policy.first), std::end(f2.policy.first), [](int v) { return v == 0; }), id + ": and nothing goes first any more");
         Economy d2 = e;
         for (int i = 0; i < kPlaces; ++i) check(d2.start(pick("Infantry division")) > 0, id + ": five at a time");
-        check(d2.start(pick("Shells laid by")) < 0, id + ": and no sixth");
+        check(d2.start(pick("Shell reserves")) < 0, id + ": and no sixth");
         const Outlook five = foresee(g, d2, true, 365, last);
         check(five.day(1) > 0 && (five.day(2) < 0 || five.day(2) >= five.day(1) + 14) && (five.day(5) < 0 || five.day(5) >= five.day(1) + 60), id + say(": five divisions are not taught in the time of one: %.0f, %.0f, %.0f", five.day(1) - day, five.day(2) - day, five.day(5) - day));
         // None begun: byte for byte what it was.

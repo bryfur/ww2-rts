@@ -11,7 +11,7 @@
 namespace ui {
 using nation::Work;
 namespace {
-const char* const kPage[] = {"Overview", "Equipment", "Manpower", "Divisions", "Supplies", "Works"};
+const char* const kPage[] = {"Overview", "Equipment", "Manpower", "Divisions", "Supplies", "Factories"};
 const char* const kPageId[] = {"overview", "equipment", "manpower", "divisions", "supplies", "works"};
 std::string soften(int64_t n) { const int64_t u = n >= 20000 ? 1000 : n >= 2000 ? 100 : n >= 200 ? 10 : 1; return thousands((n + u / 2) / u * u); }
 
@@ -139,13 +139,13 @@ void Ui::worksSheet(Paint& p, app::Game& g) {
     const float x = x0 + 34 * s, e = x0 + w - 34 * s;
     const Rect away{e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s};
     auto shut = [this] { works_.open = false, sound::play(sound::Cue::Slide); };
-    p.type(e, y0 + 42 * s, calendar::words(g.war->hour / 24), 15, kFaint, Right);
+    p.sign(e, y0 + 42 * s, calendar::words(g.war->hour / 24), 15, kFaint, Right);
     campaign::Country* k = booksOf(g);
     if (!k) {
-        p.type(x, y0 + 44 * s, "Economy", 24), p.t.box(x, y0 + 60 * s, e, y0 + 60 * s + l, alpha(kInk, 0.7f));
-        p.type(x, y0 + 100 * s, "The ministries of " + the(g.war->nations[g.nation].name) + " run its war economy. You command its forces.", 15);
+        p.title(x, y0 + 44 * s, "Economy", 32), p.t.box(x, y0 + 60 * s, e, y0 + 60 * s + l, alpha(kInk, 0.7f));
+        p.sign(x, y0 + 100 * s, "The ministries of " + the(g.war->nations[g.nation].name) + " run its war economy. You command its forces.", 15);
         float y = y0 + 130 * s;
-        for (auto& t : p.wrap("Divisions that are at rest and in supply receive a steady flow of new men, but no new tanks, guns or aircraft. Shells and fuel reach them as far as roads and railways can carry.", 13.5f, 760 * s)) p.type(x, y, t, 13.5f, kFaint), y += 19 * s;
+        for (auto& t : p.lines("Divisions that are at rest and in supply receive a steady flow of new men, but no new tanks, guns or aircraft. Shells and fuel reach them as far as roads and railways can carry.", 13.5f, 760 * s)) p.sign(x, y, t, 13.5f, kFaint), y += 19 * s;
         button(p, away, "Close", 0, false, shut, kInk, "build:away");
         return;
     }
@@ -153,11 +153,11 @@ void Ui::worksSheet(Paint& p, app::Game& g) {
     // The pages, as tabs that stand on the line.
     float tx = x;
     for (int i = 0; i < kDesks; ++i) {
-        const float tw = p.t.width(kPage[i], {17 * s, 0, 0, 0, Text::Typewriter}) + 24 * s;
+        const float tw = p.t.width(kPage[i], {17 * s, 0, 0, 0.012f, Text::Sign}) + 24 * s;
         const Rect r{tx, y0 + 24 * s, tx + tw, y0 + 54 * s};
         const bool here = works_.page == i;
         if (here) p.t.box(r.x0, r.y0, r.x1, r.y1, kInk); else if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.1f));
-        p.type(tx + 12 * s, y0 + 44 * s, kPage[i], 17, here ? kPaper : kInk);
+        p.sign(tx + 12 * s, y0 + 44 * s, kPage[i], 17, here ? kPaper : kInk);
         hots_.push_back({r, [this, i] { turnTo(EcoPage(i)); }, {}, std::string("eco:") + kPageId[i]});
         tx += tw + 4 * s;
     }
@@ -191,7 +191,7 @@ float Ui::leverRow(Paint& p, app::Game& g, float x, float y, float e, const Leve
     if (v.keys.empty()) return 0;
     const int leans = eco.leaning(v.keys[0].key), at = leans ? std::clamp(leans, 1, 5) - 1 : 2;
     auto put = [keys = v.keys](nation::Economy& c, int step) { for (auto& q : keys) c.lean(q.key, step == 2 ? 0 : step + 1, q.per[size_t(step)], q.value[size_t(step)]); };
-    p.type(x, y + 16 * s, v.title, 15);
+    p.sign(x, y + 16 * s, v.title, 15);
     const float bx = e - 172 * s;
     for (int i = 0; i < 5; ++i) {
         const Rect r{bx + 24 * s + float(i) * 25 * s, y + 5 * s, bx + 47 * s + float(i) * 25 * s, y + 18 * s};
@@ -204,7 +204,7 @@ float Ui::leverRow(Paint& p, app::Game& g, float x, float y, float e, const Leve
     p.sign(bx - 8 * s, y + 16 * s, v.words[size_t(at)], 12.5f, at == 2 ? kFaint : kBlue, Right);
     float yy = y + 33 * s;
     bool shown = false;
-    if (!v.note.empty()) for (auto& q : p.wrap(v.note, 11.5f, e - x)) p.type(x, yy, q, 11.5f, kFaint), yy += 14 * s;
+    if (!v.note.empty()) for (auto& q : p.lines(v.note, 11.5f, e - x)) p.sign(x, yy, q, 11.5f, kFaint), yy += 14 * s;
     for (int way : {1, -1}) if (const int to = at + way; to >= 0 && to < 5) {
         const Trial& t = trial("lever:" + v.id + say(":%d", to), [put, to](nation::Economy& c) { put(c, to); return -1; });
         const float a = x + 42 * s;
@@ -269,24 +269,24 @@ void Ui::overviewPage(Paint& p, app::Game& g, Rect r) {
     int worst = 0;
     for (size_t i = 0; i < rows.size(); ++i) if (rows[i].share >= 0 && rows[i].share < rows[size_t(worst)].share) worst = int(i);
 
-    p.type(r.x0, r.y0 + 16 * s, "What holds us back", 18);
+    p.title(r.x0, r.y0 + 16 * s, "What holds us back", 22);
     float y = r.y0 + 30 * s;
     const float step = 66 * s, wide = mid - 24 * s;
     for (size_t i = 0; i < rows.size(); ++i, y += step) {
         const Rect at{r.x0 - 8 * s, y, wide, y + step - 4 * s};
         if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, kWash), hint_ = std::string("Go to ") + kPage[rows[i].page];
         const bool bad = rows[i].share >= 0 && (int(i) == worst || rows[i].share < 0.5);
-        p.type(r.x0, y + 20 * s, rows[i].name, 16, bad ? kRed : kInk);
+        p.sign(r.x0, y + 20 * s, rows[i].name, 16, bad ? kRed : kInk);
         const Rect bar{r.x0 + 92 * s, y + 9 * s, wide - 8 * s, y + 21 * s};
         p.t.box(bar.x0, bar.y0, bar.x1, bar.y1, alpha(kInk, 0.12f));
         if (rows[i].share > 0) p.t.box(bar.x0, bar.y0, bar.x0 + (bar.x1 - bar.x0) * float(std::min(1.0, rows[i].share)), bar.y1, bad ? kRed : alpha(kInk, 0.65f));
         float ty = y + 37 * s;
-        for (auto& t : p.wrap(rows[i].text, 12.5f, wide - bar.x0 - 4 * s)) p.type(bar.x0, ty, t, 12.5f, kInk), ty += 15 * s;
+        for (auto& t : p.lines(rows[i].text, 12.5f, wide - bar.x0 - 4 * s)) p.sign(bar.x0, ty, t, 12.5f, kInk), ty += 15 * s;
         hots_.push_back({at, [this, page = rows[i].page] { turnTo(page); }, {}, std::string("holds:") + rows[i].name});
     }
     // What the staff's plan brings by itself.
     y += 14 * s;
-    p.type(r.x0, y + 10 * s, "Coming next, as planned", 15), y += 30 * s;
+    p.sign(r.x0, y + 10 * s, "Coming next, as planned", 15), y += 30 * s;
     std::map<std::pair<int, int>, int> many;                    // [month, type]
     for (auto& q : works_.as.ready) if (!q.work) ++many[{monthOf(q.day), q.type}];
     int shown = 0;
@@ -316,17 +316,17 @@ void Ui::overviewPage(Paint& p, app::Game& g, Rect r) {
     p.t.box(mid - 10 * s, r.y0, mid - 10 * s + l, r.y1, alpha(kInk, 0.25f));
     const float rx = mid + 6 * s;
     y = r.y0 + 16 * s;
-    p.type(rx, y, "In progress", 18);
+    p.title(rx, y, "In progress", 22);
     p.sign(r.x1, y, eco.running() ? "Supplied from the top down" : "", 13, kFaint, Right), y += 10 * s;
     y += begunList(p, g, {rx, y, r.x1, r.y1});
     const size_t room = eco.running() > 4 ? 0 : eco.running() > 3 ? 1 : eco.running() > 2 ? 2 : 3;
     if (!advice.empty() && room) {
-        y += 24 * s, p.type(rx, y, "Worth doing now", 18), y += 10 * s;
+        y += 24 * s, p.title(rx, y, "Worth doing now", 22), y += 10 * s;
         for (size_t i = 0; i < advice.size() && i < room; ++i, y += 38 * s) {
             const Rect at{rx, y, r.x1, y + 32 * s};
             p.t.frame(at.x0, at.y0, at.x1, at.y1, l, alpha(kBlue, over(at) ? 0.9f : 0.45f));
             if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kBlue, 0.1f));
-            p.type(rx + 12 * s, y + 21 * s, fits(p, advice[i].text, 13.5f, r.x1 - rx - 24 * s, true), 13.5f, kBlue);
+            p.sign(rx + 12 * s, y + 21 * s, fits(p, advice[i].text, 13.5f, r.x1 - rx - 24 * s), 13.5f, kBlue);
             hots_.push_back({at, [this, q = advice[i]] { if (q.group >= 0) works_.group = q.group; turnTo(q.page); }, {}, say("advice:%zu", i + 1)});
         }
     }

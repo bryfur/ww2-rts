@@ -476,8 +476,8 @@ void Ui::photograph(Paint& p, Rect r, const std::string& name, uint32_t ink, uin
 
 // Beside a paper that decides something great lies a photograph: pages.tsv, the rows "paper.WORD", the word before the colon of the paper's id. Most papers have none.
 void Ui::clipped(Paint& p, app::Game& g, Rect sheet, const std::string& id) {
-    const float s = p.s, w = 270 * s, h = w / 1.5f, x = sheet.x1 - 34 * s, y = sheet.y0 + 30 * s;
-    if (x + w > p.v.w - 8 * s || !g.war) return;                // no room for it
+    const float s = p.s, w = 270 * s, h = w / 1.5f, x = sheet.x0 - w + 34 * s, y = sheet.y0 + 30 * s;
+    if (x < 300 * s || !g.war) return;                          // no room for it beside the armies
     auto [at, fresh] = clips_.try_emplace(id, "");
     if (fresh) for (auto& r : pages()) if (r[1] == "picture" && r[0] == "paper." + id.substr(0, id.find(':'))) {
         Story one;
@@ -584,7 +584,9 @@ void Ui::storyPage(Paint& p, app::Game& g, Story& it) {
     }
     const float by = sy + slip / 2, bw = 158 * s, bh = 26 * s;
     if (!it.go.empty()) {
-        button(p, {e - bw, by - bh - 3 * s, e, by - 3 * s}, it.go.c_str(), 0, false, [this, &g, review = it.review, foe = it.key == "falls.foe" && !it.who.empty() ? it.who[0] : 0] { storyClose(g, !review); if (review && !accountDue_) reviewOpen(g, foe); }, kRed, "story:go");
+        const Rect first{e - bw, by - bh - 3 * s, e, by - 3 * s};
+        button(p, first, it.go.c_str(), 0, false, [this, &g, review = it.review, foe = it.key == "falls.foe" && !it.who.empty() ? it.who[0] : 0] { storyClose(g, !review); if (review && !accountDue_) reviewOpen(g, foe); }, kRed, "story:go");
+        stamp(p, first, it.go, kRed);
         button(p, {e - bw, by + 3 * s, e, by + bh + 3 * s}, "Continue", 0, false, [this, &g] { storyClose(g, false); }, kInk, "story:on");
     } else button(p, {e - bw, by - bh / 2, e, by + bh / 2}, "Continue", 0, false, [this, &g] { storyClose(g, false); }, kInk, "story:on");
 }

@@ -130,7 +130,7 @@ Piece pieceOf(Event e) {
 }  // namespace
 
 double Programme::roll(double a, double b) { seed_ = mixed(seed_ + uint64_t(now_ * 1000)); return a + (b - a) * double(seed_ % 1000) / 1000; }
-void Programme::begin(Piece p, double now, float fade) { music_.start(p, fade), playing_ = int(p), began_ = last_[size_t(p)] = now; }
+void Programme::begin(Piece p, double now, float fade) { music_.start(p, fade), playing_ = int(p), began_ = last_[size_t(p)] = now, level_ = 1; }
 void Programme::leave(double now, float fade, double silence) { music_.stop(fade), playing_ = -1, silent_ = std::max(silent_, now + double(fade) + silence); }
 
 void Programme::on(bool yes) {
@@ -147,10 +147,7 @@ void Programme::event(Event e) {
     if (e == Event::Silence) { silent_ = std::max(silent_, now_ + 45); return; }
     event_ = int(e), eventAt_ = now_ + (e == Event::War ? 2.5 : 3.5), picture_ = true;
 }
-void Programme::eventOver() {
-    picture_ = false;
-    if (playing_ >= 0 && began_ >= lastEventAt_) music_.level(0.8f, 4);
-}
+void Programme::eventOver() { picture_ = false; }
 
 bool Programme::choose(const Situation& s, double now) {
     struct Way { Piece p; double weight; };
@@ -197,7 +194,7 @@ void Programme::update(const Situation& s, double now) {
         playing_ = -1;
         if (!music_.have(p)) silent_ = now + 1;                 // it never sounded: there is no such file
         else if (p == Piece::Lament && lastEvent_ == int(Event::Lost) && now - lastEventAt_ < 600 && music_.have(Piece::End)) { silent_ = now + 4, event_ = int(Event::Won), eventAt_ = now + 4; return; }
-        else silent_ = now + (s.title ? roll(35, 60) : p == Piece::Battle ? roll(120, 220) : !s.war ? roll(70, 150) : roll(100, 220));
+        else silent_ = now + (s.title ? roll(35, 60) : p == Piece::Battle ? roll(120, 220) : !s.war ? roll(70, 150) : roll(120, 270));
         return;
     }
     const bool ofEvent = playing_ >= int(Piece::Alarm) || (picture_ && playing_ >= 0);
@@ -210,6 +207,7 @@ void Programme::update(const Situation& s, double now) {
         else if (p != Piece::Battle && nearFor_ > 6) leave(now, 7, 12);                          // down to the men: first only what one hears there
         else if (p == Piece::Battle && farFor_ > 8) leave(now, 9, 35);
     }
+    if (const float want = playing_ < 0 || s.title || picture_ || playing_ == int(Piece::Battle) ? 1.0f : playing_ >= int(Piece::Alarm) ? 0.75f : s.low ? 0.65f : 1.0f; playing_ >= 0 && want != level_) level_ = want, music_.level(want, 4);
     if (playing_ < 0 && s.title && !was.title) silent_ = std::min(silent_, now + 3);
     if (playing_ < 0 && now >= silent_ && !music_.playing() && !choose(s, now)) silent_ = now + 20;      // all of them were heard not long ago
 }

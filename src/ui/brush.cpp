@@ -52,7 +52,7 @@ Ui::Painted Ui::propose(const app::Game& g, const std::vector<Spot>& raw, bool h
     Painted out;
     const Campaign& c = *g.war;
     const auto who = inHand(g);
-    if (who.empty() || raw.empty()) { out.why = "Choose an army first"; return out; }
+    if (who.empty() || raw.empty()) { out.why = "Select an army first"; return out; }
     const Field f = field(g);
     out.line = raw;
     if (raw.size() > 1) {
@@ -71,7 +71,7 @@ Ui::Painted Ui::propose(const app::Game& g, const std::vector<Spot>& raw, bool h
         const Corps* best = &who[0];
         for (auto& w : who) if (std::hypot(w.at.x - raw[0].x, w.at.y - raw[0].y) < std::hypot(best->at.x - raw[0].x, best->at.y - raw[0].y)) best = &w;
         Directive d = way(out.line, f);
-        if (d.objective < 0) { out.why = f.square(out.line.back()) < 0 ? "No land there" : "That is our own land; C draws a line to hold"; return out; }
+        if (d.objective < 0) { out.why = f.square(out.line.back()) < 0 ? "No land there" : "That is our own land; press C to draw a line to hold"; return out; }
         if (const auto it = pencils_.find(best->hq); it != pencils_.end() && it->second.stance == Stance::Attack) if (const double w = width(g, it->second); w > 0) bounds(g, best->hq, d, w);
         out.parts.push_back({best->hq, 0, all, d});
         out.say = "arrow, " + name(best->hq) + " to " + c.place(d.objective);
@@ -176,11 +176,11 @@ bool Ui::signHand(app::Game& g) {
         for (size_t i = 0; i < sent.size(); ++i) who += (i ? i + 1 == sent.size() ? " and " : ", " : "") + sent[i];
         const Painted* one = nullptr;
         for (auto& p : painted_) if (p.parts.size() == sent.size() && p.kind != Stroke::Arrow && std::all_of(p.parts.begin(), p.parts.end(), [&](auto& k) { return std::any_of(orders.begin(), orders.end(), [&](auto& o) { return o.first == k.hq && same(o.second, k.order); }); })) one = &p;
-        if (sent.size() > 1) what = one ? stretch(g, *one) : "their orders are signed.";
+        if (sent.size() > 1) what = one ? stretch(g, *one) : "their orders are given.";
         const bool front = std::all_of(orders.begin(), orders.end(), [&](auto& o) { const Directive &a = o.second, &b = orders[0].second; return a.stance == Stance::Hold && a.against && a.against == b.against && a.from == b.from && a.to == b.to; });
         if (sent.size() > 1 && front) what = sentence(g, orders[0].second);
         const size_t waits = size_t(std::count_if(orders.begin(), orders.end(), [&](auto& o) { return o.second.stance == Stance::Attack; }));        // a front is manned at once, in peace too
-        if (!c.war(g.nation) && waits) what += waits == orders.size() ? " It begins with that war." : " The attack begins with the war.";
+        if (!c.war(g.nation) && waits) what += waits == orders.size() ? " It begins when war breaks out." : " The attack begins when war breaks out.";
         news_.push_back({c.hour, who + ": " + what, 0, 1, true, {at.x / double(sent.size()), at.y / double(sent.size())}});
     }
     if (!why.empty()) refusal_ = capital(why), refusedAt_ = -1;
@@ -202,7 +202,7 @@ void Ui::pencilSlip(Paint& p, app::Game& g) {
     size_t n = 0;
     for (auto& [h, d] : pencils_) if (++n <= 3) who += (n == 1 ? "" : n == pencils_.size() ? " and " : ", ") + bare(g.war->hqs[size_t(h)].name);
     if (n > 3) who = say("%zu armies", n);
-    const std::string t = "Not sent yet: " + (n == 1 ? who + ", " : "") + (n == 1 ? sentence(g, pencils_.begin()->second) : "the orders for " + who + ".");
+    const std::string t = "Planned, not yet ordered: " + (n == 1 ? who + ", " : "") + (n == 1 ? sentence(g, pencils_.begin()->second) : "the orders for " + who + ".");
     const float s = p.s, w = 420 * s, x = std::floor(p.v.w / 2 - w / 2), y = 50 * s + under_;
     const auto lines = p.wrap(t, 13.5f, w - 30 * s);
     const Rect r{x, y, x + w, y + (17 * float(lines.size()) + 42) * s};
@@ -212,7 +212,7 @@ void Ui::pencilSlip(Paint& p, app::Game& g) {
     float ty = y + 18 * s;
     for (auto& q : lines) p.type(x + 16 * s, ty, q, 13.5f), ty += 17 * s;
     button(p, {x + 16 * s, ty - 6 * s, x + 126 * s, ty + 17 * s}, "Start", 0, false, [this, &g] { sendPencils(g); }, kRed, "pencil:start");
-    button(p, {x + 134 * s, ty - 6 * s, x + 244 * s, ty + 17 * s}, "Rub it out", 0, false, [this] { remember(), pencils_.clear(), sound::play(sound::Cue::Slide); }, kInk, "pencil:drop");
+    button(p, {x + 134 * s, ty - 6 * s, x + 244 * s, ty + 17 * s}, "Discard", 0, false, [this] { remember(), pencils_.clear(), sound::play(sound::Cue::Slide); }, kInk, "pencil:drop");
     under_ += r.y1 - r.y0 + 6 * s;                              // what else hangs under the clock hangs below it
 }
 std::string Ui::stretch(const app::Game& g, const Painted& p) const {
@@ -341,7 +341,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     Directive held;
     for (size_t i = 0; i < who.size(); ++i) { const Share* now = live(who[i].hq); const Directive d = now ? now->order : directive(g, who[i].hq); if (!i) held = d; front &= d.stance == Stance::Hold && d.against && d.against == held.against && d.from == held.from && d.to == held.to; }
     if (!one) for (auto& k : who) { const Painted* q = paintedFor(g, k.hq); all &= q && (!one || q == one), one = q ? q : one; pencil |= pencils_.count(k.hq) > 0; }
-    const auto words = p.wrap(front ? sentence(g, held) : all && one && one->kind != Stroke::Arrow ? stretch(g, *one) : pencil ? "Each has its own order." : "Draw with X where they shall attack, with C a line, with Z the front they shall hold.", 13.5f, w - 24 * s);
+    const auto words = p.wrap(front ? sentence(g, held) : all && one && one->kind != Stroke::Arrow ? stretch(g, *one) : pencil ? "Each has its own order." : "Draw an attack with X, a line to hold with C, a front with Z.", 13.5f, w - 24 * s);
     std::vector<std::string> thin;                              // in peace: how many men that is, and who sees it
     if (front) { std::vector<int> staffs; for (auto& k : who) staffs.push_back(k.hq); for (auto& t : thinness(g, staffs, held)) for (auto& q : p.wrap(t, 12.5f, w - 24 * s)) thin.push_back(q); }
     const size_t most = size_t(std::max(1.0f, (p.v.h * 0.62f / s - 116 - float(words.size() + thin.size()) * 16) / 35)), show = std::min(who.size(), most);
@@ -352,7 +352,7 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.type(x, slip_.y0 + 26 * s, "Orders", 16), p.sign(r, slip_.y0 + 26 * s, who.size() == 1 ? std::string("1 army") : say("%zu armies", who.size()), 13, kFaint, Right);
+    p.title(x, slip_.y0 + 27 * s, "Orders", 23), p.sign(r, slip_.y0 + 26 * s, who.size() == 1 ? std::string("1 army") : say("%zu armies", who.size()), 13, kFaint, Right);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = slip_.y0 + 52 * s;
     for (auto& t : words) p.type(x, y, t, 13.5f, pencil ? kBlue : kInk), y += 16 * s;
@@ -368,11 +368,11 @@ void Ui::handSheet(Paint& p, app::Game& g) {
         if (draft) {
             const Reply a = c.consider(who[i].hq, d);
             if (!a) then = campaign::words(a.answer), bad = true;
-            else if (std::find(strikes.begin(), strikes.end(), who[i].hq) != strikes.end()) then = "with its staff in " + hours(a.arrives);         // days, men and odds of those who go are below
-            else then = a.march > 0 ? days(a.march) + (a.odds > 0 ? ", " + odds(a.odds) : "") : "with its staff in " + hours(a.arrives);
-            if (a && !c.war(g.nation) && d.stance == Stance::Attack) then = "it begins with that war";
+            else if (std::find(strikes.begin(), strikes.end(), who[i].hq) != strikes.end()) then = "arrives in " + hours(a.arrives);         // days, men and odds of those who go are below
+            else then = a.march > 0 ? days(a.march) + (a.odds > 0 ? ", " + odds(a.odds) : "") : "arrives in " + hours(a.arrives);
+            if (a && !c.war(g.nation) && d.stance == Stance::Attack) then = "begins with the war";
         } else if (const std::string now_ = strikeState(g, who[i].hq); !now_.empty() && q.orderIn < 0) then = now_, bad = q.phase == Hq::Stands;
-        else then = q.prepared ? q.held ? "holds, and for the war: " + c.place(q.plan_.objective) : "prepared, it begins with that war" : q.orderIn >= 0 ? "on its way, there in " + hours(q.orderIn) : q.held ? c.war(g.nation) || d.stance != Stance::Attack ? "by your order" : "by your order, when the war comes" : "its own staff's plan";
+        else then = q.prepared ? q.held ? "holds; if war comes: " + c.place(q.plan_.objective) : "ready, begins with the war" : q.orderIn >= 0 ? "order arrives in " + hours(q.orderIn) : q.held ? c.war(g.nation) || d.stance != Stance::Attack ? "by your order" : "by your order, when war comes" : "its own plan";
         p.t.box(x, y - 9 * s, r, y - 9 * s + l, kRule);
         const Rect row{slip_.x0 + 5 * s, y - 8 * s, x1 - 5 * s, y + 25 * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
@@ -398,10 +398,10 @@ void Ui::handSheet(Paint& p, app::Game& g) {
     if (!pencil && strikeButton(p, g, strikes, ok)) return;
     const uint32_t ink = pencil ? kRed : alpha(kFaint, 0.35f);
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(ink, pencil && over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, ink), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(ink, 0.7f));
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, ink, Centre);
+    stamp(p, ok, "Start", ink);
     if (!pencil) return;
     hots_.push_back({ok, [this, &g] { signHand(g); }, {}, "button:Start"});
-    button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Drop", 0, false, [this, &g] { dropHand(g); });
+    button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Cancel", 0, false, [this, &g] { dropHand(g); });
 }
 
 // ---- In the save ---------------------------------------------------------------------------------------------------------

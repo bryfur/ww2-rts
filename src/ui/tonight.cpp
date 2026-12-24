@@ -90,7 +90,7 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     const float x = x0 + 34 * s, e = x0 + w - 34 * s;
     float y = y0 + 48 * s;
     const bool war = c.war(g.nation);
-    p.type(x, y, war ? "Divisions ready to march" : "If war came tonight", 21), p.type(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
+    p.title(x, y + 2 * s, war ? "Divisions ready to march" : "If war came tonight", 30), p.sign(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
     p.sign(x, y + 20 * s, "Divisions in the field after the order to mobilise; two brigades count as one", 13, kFaint);
     y += 32 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 24 * s;
     const float from = x + 150 * s, col = (e - from) / 4;
@@ -102,8 +102,8 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
         for (int k = 0; k < 4; ++k) {
             const float bx = from + float(k) * col, room = col - 44 * s, v = o.by[k];
             const int n = about ? (v < 8 ? int(v + 0.5f) : int(v / 5 + 0.5f) * 5) : int(v + 0.5f);
-            p.t.box(bx, y + 8 * s, bx + room * v / most, y + 16 * s, alpha(ink, about ? 0.55f : 0.85f)), p.t.frame(bx, y + 8 * s, bx + room, y + 16 * s, l, alpha(ink, 0.2f));
-            p.type(bx + room + 5 * s, y + 16.5f * s, n ? (about ? "~" : "") + std::to_string(n) : "-", 12.5f, ink);
+            p.gauge({bx, y + 8 * s, bx + room, y + 16 * s}, v / most, alpha(ink, about ? 0.55f : 0.85f));
+            p.sign(bx + room + 32 * s, y + 16.5f * s, n ? (about ? "~" : "") + std::to_string(n) : "-", 14, ink, Right);
         }
         y += row;
     };
@@ -115,7 +115,7 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     }
     p.sign(x, y + 14 * s, "Figures for other countries are estimates. Whoever has not mobilised would begin tonight.", 12, kFaint), y += 34 * s;
     p.t.box(x, y - 10 * s, e, y - 10 * s + l, kRule);
-    for (auto& [what, how] : lacks) p.sign(x, y + 8 * s, what, 13.5f), p.type(from, y + 8 * s, how, 13), y += 19 * s;
+    for (auto& [what, how] : lacks) p.sign(x, y + 8 * s, what, 13.5f), p.sign(from, y + 8 * s, how, 13), y += 19 * s;
     button(p, {e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Close", 0, false, [this] { sound::play(sound::Cue::Slide), tonight_ = false; }, kInk, "tonight:away");
 }
 }  // namespace ui

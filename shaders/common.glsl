@@ -9,7 +9,7 @@ layout(set = 0, binding = 0, std140) uniform Frame {        // matches FrameData
     vec3 sun; float time;
     vec2 screen; float pixel; float dist;       // radians per pixel; distance from the camera to what it looks at
     float camZ; float exag; float fog; float tint;
-    float reach13; float shade; float shadeTexel; float pad;    // how far trees are drawn; shadow strength and texel, metres
+    float reach13; float shade; float shadeTexel; float margin;    // (margin 1: the map ends in the frame of margin.glsl, 0: whoever draws the world beyond it) how far trees are drawn; shadow strength and texel, metres
     mat4 sunView;                               // into the shadow map
     vec3 sunlit; float snow;                    // colour of direct light, sun or moon; cm of snow where the camera looks
     vec3 skylit; float wet;                     // colour of light from the sky; how wet everything is, 0..1
@@ -63,7 +63,7 @@ vec3 skyColour(vec3 d) {
     vec3 c = mix(frame.horizon, frame.zenith, pow(max(d.z, 0.0), 0.5));
     float s = max(dot(d, frame.sun), 0.0), clear = 1.0 - frame.cloud;
     // A low sun sets its side of the horizon on fire; the other stays cold.
-    float low = 1.0 - smoothstep(0.10, 0.42, frame.sun.z), side = dot(d.xy, frame.sun.xy) / max(length(d.xy) * length(frame.sun.xy), 1e-4) * 0.5 + 0.5;
+    float low = 1.0 - smoothstep(0.10, 0.42, frame.sun.z), side = max(dot(d.xy, frame.sun.xy) / max(length(d.xy) * length(frame.sun.xy), 1e-4) * 0.5 + 0.5, 0.0);      // never a hair below 0: pow() of that is no number, and was a line of black dots opposite the sun
     c += frame.sunlit * clear * low * (0.62 * pow(side, 7.0) * exp(-max(d.z, 0.0) * 6.5) + 0.35 * pow(s, 40.0));
     return c + frame.sunlit * clear * (0.10 * pow(s, 8.0) + mix(4.5, 2.6, low) * smoothstep(0.9995, 0.9999, s));
 }

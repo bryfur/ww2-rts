@@ -576,7 +576,7 @@ void Ui::watch(app::Game& g) {
         late_ = e.tick + 3 < b.tick;                            // read up on afterwards: no call for that
         if (e.company < 0 && e.battalion < 0) {                 // a staff or aircraft of ours; the enemy's are not ours to know
             if (e.side == int(g.player) && e.text == "A bridge is blown") g.report("bridge blown");
-            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos || e.text.ends_with("stand thick") ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
+            if (e.side == int(g.player)) note(e.tick, e.text + (e.text.find("bombers") != std::string::npos || e.text.find("bridge") != std::string::npos || e.text.ends_with("thickest mass") ? ", " + words_.near(g, e.x, e.y) : ""), 0, {g.scene.x + e.x, g.scene.y + e.y});
             continue;
         }
         if (e.company >= 0) {

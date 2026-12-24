@@ -75,6 +75,7 @@ struct Situation {
     bool tense = false;                                         // others are, or a crisis is open
     bool night = false, winter = false;                         // where one looks
     bool quiet = false;                                         // at war, and hardly anybody attacks
+    bool low = false;                                           // close over the land: one wants to hear that
     float near = 0;                                             // 0 over the map, 1 down among men who fight
     int game = 0;                                               // another number: another war was begun or opened
 };
@@ -104,6 +105,7 @@ private:
     double nearFor_ = 0, farFor_ = 0;
     int event_ = -1, lastEvent_ = -1;                           // one that waits for its piece
     double eventAt_ = 0, lastEventAt_ = -1e9;
+    float level_ = 1;                                           // of what plays
     bool picture_ = false;                                      // of an event, still on the table
     uint32_t seed_ = 1936;
 };

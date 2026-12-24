@@ -1,0 +1,22 @@
+# What Americans answered when they were asked, the first people of the world to be asked so. For the page of the United States and for whoever fits its will to history: the sum of its government (powers.tsv, shifts.tsv) should lean the same way in the same months.
+# Gallup's and Roper's polls as gathered in Cantril and Strunk, Public Opinion 1935-1946; from memory, not looked up again: good to some points.
+day	asked	answer	percent	note	source	confidence
+1937-04	Was it a mistake to enter the last war?	yes	70		memory	medium
+1937-08	Whom do you wish to win, China or Japan?	China	43	Japan 2, neither 55	memory	medium
+1937-10	The same	China	59	Japan 1, neither 40	memory	medium
+1939-05	The same	China	74	Japan 2, neither 24	memory	medium
+1937-10	Would you stop buying Japanese goods?	yes	37		memory	medium
+1939-06	The same	yes	66		memory	medium
+1938-11	Do you approve of the way the Nazis treat the Jews?	no	94	After the pogrom of 9 November	memory	medium
+1938-11	Shall more Jewish exiles be let into the country?	no	72		memory	medium
+1939-01	Shall 10,000 refugee children from Germany be taken in?	no	61	The bill of Senator Wagner died in committee	memory	medium
+1939-09	Shall America declare war and send its army and navy to help England and France?	no	84		memory	medium
+1939-09	Whom do you wish to win?	the Allies	84	Germany 2	memory	medium
+1940-05	Shall America declare war on Germany?	no	93		memory	medium
+1940-05	What matters more, to help England win even at the risk of war, or to keep out?	help	36		memory	medium
+1940-09	The same	help	52		memory	medium
+1940-12	The same	help	60		memory	medium
+1941-09	The same	help	70		memory	medium
+1940-02	Shall America sell Japan no more war materials?	yes	75		memory	medium
+1941-07	Shall Japan be kept from growing stronger even at the risk of war?	yes	51		memory	medium
+1941-09	The same	yes	70		memory	medium

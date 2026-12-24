@@ -18,7 +18,7 @@
 namespace {
 sound::Mixer* playing = nullptr;                                // set while there is a device; main thread only
 sound::Programme* programme = nullptr;                          // likewise
-float volumes[size_t(sound::Bus::Count)] = {1, 1, 0.5f, 1, 0, 0.6f}, overall = 1;
+float volumes[size_t(sound::Bus::Count)] = {1, 1, 0.7f, 1, 0, 0.7f}, overall = 1;
 bool scored = true;                                             // the music is on
 uint8_t turn = 0;
 #ifdef __EMSCRIPTEN__
@@ -26,6 +26,7 @@ constexpr sound::Bank::Size kSize = sound::Bank::Small;
 #else
 constexpr sound::Bank::Size kSize = sound::Bank::Usual;
 #endif
+float tired[size_t(sound::Cue::Count)] = {};                    // how often each was heard of late
 uint64_t last[size_t(sound::Cue::Count)] = {};                                          // when each cue was heard, milliseconds
 }  // namespace
 
@@ -35,6 +36,10 @@ void play(Cue c, float gain) {
     // One pencil stroke for a dozen companies; and the telephone does not ring for every report of a bad morning.
     const uint64_t now = SDL_GetTicks(), apart = c == Cue::Telephone ? 40000 : c == Cue::Typewriter ? 8000 : c == Cue::Telegram ? 15000 : 120;
     if (last[size_t(c)] && now - last[size_t(c)] < apart) return;
+    // Whoever leafs through twenty papers hears the first best: each one more within a quarter of a minute is softer.
+    float& often = tired[size_t(c)];
+    often = last[size_t(c)] ? often * std::exp(-float(now - last[size_t(c)]) / 15000) : 0;
+    gain /= 1 + 0.25f * often, gain *= 0.88f + 0.05f * float(turn % 5), often += 1;
     last[size_t(c)] = now;
     const Kind kinds[] = {kPaper, kPencil, kStamp, kTelephone, kTypewriter, kTelegram, kSlide};
     const float db[] = {-24, -28, -20, -27, -31, -29, -30};
@@ -136,6 +141,17 @@ public:
         spent_ += took, worst_ = std::max(worst_, took), grounds_ = std::max(grounds_, director_.stats.grounds), fought_ = std::max(fought_, int(std::count_if(m.grounds.begin(), m.grounds.end(), [](const sound::Ground& a) { return a.fought; }))), singing_ += director_.stats.singing > 0, loops_ = std::max(loops_, director_.stats.loops), fires_ = std::max(fires_, int(m.fires.size())), ships_ = std::max(ships_, int(m.ships.size())), salvos_ = std::max(salvos_, int(m.salvos.size())), machines_ = std::max(machines_, int(m.machines.size())), ++pictures_;
         due_ += double(v.dt) * sound::kRate;
         std::vector<float> now(size_t(due_) * 2);
+        if (std::getenv("WW2_TALLY")) {                         // every ten seconds: which kinds of sound carry how much, dB
+            mixer_.tally(tally_);
+            if (told10_ += double(v.dt); told10_ > 10) {
+                std::vector<std::pair<double, int>> most;
+                for (int k = 0; k < sound::kSounds; ++k) if (tally_[k] > 0) most.push_back({10 * std::log10(tally_[k] / (told10_ * 2 * sound::kRate)), k});
+                std::sort(most.rbegin(), most.rend());
+                printf("%7.1f s of the file, %.0f m away:", double(tape_.size()) / 2 / sound::kRate, v.camera.dist);
+                for (size_t i = 0; i < most.size() && i < 9; ++i) printf("  %s %.0f", sound::name(sound::Kind(most[i].second)), most[i].first);
+                puts(""), told10_ = 0, std::fill(std::begin(tally_), std::end(tally_), 0.0);
+            }
+        }
         due_ -= double(now.size() / 2), mixer_.render(now.data(), now.size() / 2);
         for (float s : now) tape_.push_back(int16_t(std::lround(std::clamp(s, -1.0f, 1.0f) * 32767)));
     }
@@ -154,10 +170,12 @@ public:
 
 private:
     void score(const Game& g, bool own) { music_.open(g.music, own), mixer_.score(&music_), programme = &programme_, programme_.on(scored); }
+    template <class G> static bool hushed(const G& g) { if constexpr (requires { g.hushed; }) return g.hushed; else return false; }      // until the title's branch is in
     // What goes on, for the music. What it says is known to everybody: that there is war, not who wins it.
     void listen(View& v, Game& g, const sound::Moment& m) {
         sound::Situation s;
-        s.title = g.veiled || !g.war, s.game = g.wars;
+        if (!g.veiled) seen_ = g.wars;
+        s.title = !g.war || (g.veiled && !(hushed(g) && seen_ == g.wars)), s.game = g.wars;      // the menu over a war that is going on is no front page
         s.night = !v.terrain.fair && !v.terrain.sky.day(), s.winter = v.terrain.season >= 12 || v.terrain.season < 3 || (!v.terrain.fair && v.terrain.sky.snow > 2);
         if (g.war) {
             const auto& w = *g.war;
@@ -175,6 +193,10 @@ private:
             const double off = std::hypot(v.camera.x - a.x - 11000, v.camera.y - a.y - 11000);
             s.near = std::max(s.near, float(std::clamp((9000 - v.camera.dist) / 7000, 0.0, 1.0) * std::clamp((17000 - off) / 5000, 0.0, 1.0)));
         }
+        s.low = v.camera.dist < 3500;
+        // Nothing is fetched before the first picture stands, which over a line to a server takes some seconds.
+        if (!stands_ && !v.terrain.settled() && (first_ += v.dt) < 20) return;
+        stands_ = true;
         programme_.update(s, v.time);
         if (programme_.now() != told_ && !file_.empty()) told_ = programme_.now(), printf("%7.1f s of the file: %s\n", double(tape_.size()) / 2 / sound::kRate, told_ < 0 ? "no music" : sound::name(sound::Piece(told_)));
     }
@@ -269,6 +291,10 @@ private:
     sound::Mixer mixer_{bank_};
     sound::Music music_;
     sound::Programme programme_{music_};
+    double tally_[sound::kSounds] = {}, told10_ = 0;
+    bool stands_ = false;
+    float first_ = 0;                                           // seconds waited for it
+    int seen_ = -1;                                             // the war last looked at without a page over it
     int weighed_ = -1, told_ = -1;                              // the hour looked at; the piece last named
     bool warm_ = false, still_ = false;                         // somebody is at war or near it; hardly anybody attacks
     sound::Director director_{bank_};

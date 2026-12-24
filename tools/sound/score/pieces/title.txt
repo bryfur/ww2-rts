@@ -15,7 +15,7 @@ part vc by=cellos seat=cellos gain=-3
 part cb by=bass seat=basses gain=-4
 
 ; ---- the question, unanswered
-piano @1 pp D2+A2:3 | = p r:1 A4:1 E5:1 | pp D2+A2:3 | = p r:1 F5:2 | pp Bb1+F2:3 | = p r:1 E5:1 A4:1 | pp G1+D2:3 | = r:1 A4:2 |
+piano @1 p D2+A2:3 | = mp r:1 A4:1 E5:1 | p D2+A2:3 | = mp r:1 F5:2 | p Bb1+F2:3 | = mp r:1 E5:1 A4:1 | p G1+D2:3 | = r:1 A4:2 |
 ; ---- piano alone with it, then the low strings under it
 piano @9 p D2+A2+F3+D5:1 F5:2 | Bb1+F3+D4+E5:1 A4:2 | G2+D4+Bb4:1 G2+D5:1.5 C5:0.5 | A2+F3+C4+A4:3 | C#3+E3+G4:1 Bb4:1.5 A4:0.5 | D3+A3+F4:1 A4:2 | Bb2+D4+E4:1 G4:1 F4:1 | A2+D4+E4:1 A3+C#4:2 |
 piano @17 p D2+A2+F3+D5:1 F5:2 | E2+C4+G5:1 G3+E5:2 | F2+A3+F5:1 D4+D5:1.5 E5:0.5 | A2+E3+G4+C5:3 | Bb2+G3+Bb4:1 D4+D5:1.5 C5:0.5 | A2+F3+A4:1 D4+F4:2 | A1+D4+E4:1.5 F4:0.5 C#4+E4:1 | pp D2+A3+F4+D4:3 |

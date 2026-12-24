@@ -174,7 +174,7 @@ void Ui::endSheet(Paint& window, app::Game& g) {
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 50 * s;
     p.emblem(x + 17 * s, y - 9 * s, 17 * s, c.nations[g.nation].name);
-    p.head(x + 46 * s, y, r.title, 27);
+    p.title(x + 46 * s, y, r.title, 30, kInk, (e - x) * 0.55f);
     p.type(e, y, r.dates, 13, kFaint, Right);
     y += 16 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 27 * s;
     const bool lost = r.end == Account::Fell || r.end == Account::Armistice;
@@ -263,7 +263,9 @@ void Ui::endSheet(Paint& window, app::Game& g) {
     }, kInk, "over:keep");
     else p.sign(px, by + 17 * s, "Saved: " + kept_, 12, kFaint);
 #endif
-    button(p, {e - 150 * s, by, e, by + 26 * s}, lost && r.whole ? "Watch the war" : "Continue", 0, false, [this, &g] { reviewClose(g); }, kRed, "over:on");
+    const Rect on{e - 150 * s, by, e, by + 26 * s};
+    const char* const word = lost && r.whole ? "Watch the war" : "Continue";
+    button(p, on, word, 0, false, [this, &g] { reviewClose(g); }, kRed, "over:on"), stamp(p, on, word, kRed);
 }
 void Ui::reviewClose(app::Game&) {
     end_ = false, kept_.clear(), review_ = {};

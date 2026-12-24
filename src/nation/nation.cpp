@@ -1135,7 +1135,7 @@ Conference conference(const Economy& e, const Policy& p) {
         auto miss = [&](int64_t n, const char* one, const char* many) { if (n > 0) text += (text.empty() ? "" : ", ") + thousand(n) + " " + (n == 1 ? one : many); };
         if (o == OfArmy) {
             const int64_t kt = mul(lack[ForAmmo], 1000, std::max<int64_t>(1, D.steelShell(m.month))) / 1000000;
-            miss(kt * 1000, "t of shells", "t of shells"), miss(per(TankShop, LightTank, TankHunter), "tank", "tanks"), miss(per(GunShop, FieldGun, SiegeGun), "gun", "guns"), miss(per(TruckShop, Truck, Truck), "lorry", "lorries");
+            miss(kt * 1000, "tonnes of shells", "tonnes of shells"), miss(per(TankShop, LightTank, TankHunter), "tank", "tanks"), miss(per(GunShop, FieldGun, SiegeGun), "gun", "guns"), miss(per(TruckShop, Truck, Truck), "lorry", "lorries");
         } else if (o == OfAir) miss(per(PlaneShop, Fighter, OtherPlane), "aircraft", "aircraft");
         else if (o == OfNavy) {
             std::string many = D.names.boats;
@@ -1144,7 +1144,7 @@ Conference conference(const Economy& e, const Policy& p) {
         }
         else if (o == OfRailway) miss(per(RailShop, Wagon, Wagon), "goods wagon", "goods wagons"), miss(per(RailShop, Locomotive, Locomotive), "locomotive", "locomotives");
         const int64_t open = std::max<int64_t>(0, q.asks - q.gets);
-        if (o <= OfRailway) q.without = text.empty() ? "Its works have all the steel they can work." : "Fewer in a month: " + text + ".";
+        if (o <= OfRailway) q.without = text.empty() ? "Its factories have all the steel they can use." : "Missing each month: " + text + ".";
         else if (o == OfTrade) {                                // what then stays away is what the rules take off the routes
             const int64_t paid = std::min<int64_t>(1000, mul(1000, gets[ForExport], std::max<int64_t>(1, need[ForExport])));
             int64_t ore = 0, oil = 0;
@@ -1154,11 +1154,11 @@ Conference conference(const Economy& e, const Policy& p) {
                 const int64_t kg = part(part(part(r.month[dateOf(e.today()).month - 1], r.scale.at.empty() ? 1000 : r.scale(m.month)), r.pay), 1000 - paid);
                 if (r.mat == Ore) ore += kg; else if (r.mat == Petrol || r.mat == Diesel || r.mat == Avgas || r.mat == FuelOil) oil += kg;
             }
-            miss(ore / 1000000 * 1000, "t of ore", "t of iron in ore"), miss(oil / 1000000 * 1000, "t of oil", "t of oil");
-            if (D.buys) q.without = paid > 990 ? "What is sold abroad is sent." : "Of what is sold abroad " + std::to_string((1000 - paid) / 10) + " in a hundred parts cannot be made: so much less is earned.";
-            else q.without = text.empty() ? "The neutral countries are paid." : "Not paid for, and not sent, in a month: " + text + ".";
-        } else if (o == OfBuilding) q.without = gets[ForBuilding] < D.get("upkeep_steel") ? "Not even repairs are covered: the works run down." : open * 50 < q.asks ? "Building has the steel its hands can use." : "Repairs are covered; the new oil, powder and rubber works come later.";
-        else q.without = lack[ForCivil] * 20 < e.appetite(CivilShop) ? "Shops and households are served." : "Machines and tools for the works, and stoves, pots and radios for the people: " + std::to_string(100 * lack[ForCivil] / std::max<int64_t>(1, e.appetite(CivilShop))) + " in a hundred are not made.";
+            miss(ore / 1000000 * 1000, "tonnes of ore", "tonnes of iron in ore"), miss(oil / 1000000 * 1000, "tonnes of oil", "tonnes of oil");
+            if (D.buys) q.without = paid > 990 ? "All exports are delivered." : std::to_string((1000 - paid) / 10) + " % of the exports cannot be made, and we earn that much less.";
+            else q.without = text.empty() ? "The neutral countries are paid in full." : "Not paid for, and not delivered, each month: " + text + ".";
+        } else if (o == OfBuilding) q.without = gets[ForBuilding] < D.get("upkeep_steel") ? "Not even repairs are covered: the factories are falling into disrepair." : open * 50 < q.asks ? "Building has all the steel its workers can use." : "Repairs are covered; the new oil, powder and rubber plants come later.";
+        else q.without = lack[ForCivil] * 20 < e.appetite(CivilShop) ? "Shops and households are served." : std::to_string(100 * lack[ForCivil] / std::max<int64_t>(1, e.appetite(CivilShop))) + " % of the machines and tools for factories, and of the stoves, pots and radios for the people, are not made.";
     }
     return c;
 }

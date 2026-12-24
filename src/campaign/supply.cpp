@@ -164,14 +164,16 @@ Campaign::Living Campaign::living(uint8_t n, int cell) const {
     if (l.from < 0) return l.why = Living::Nothing, l;
     float tons = l.port >= 0 ? float(g.harbours[size_t(l.port)].tons) * float(convoys(n)) / 1000 : 1e6f, metres = 0;
     if (l.port >= 0) l.why = Living::Port;
+    int narrow = 1 << 20;                                       // the road for the last 160 km, where the depots can lie
     for (int c = to[size_t(l.from)], before = l.from; c >= 0; before = c, c = to[size_t(c)]) {
+        if (g.desert[size_t(c)] && g.metres(c, cell) <= 160e3) narrow = std::min<int>(narrow, g.lorries[size_t(c)]);
         metres += float(g.metres(before, c));
         const int part_ = brings(best - far[size_t(c)]);
         if (const float t = float(g.lorries[size_t(c)]) * float(part_) / 100; g.desert[size_t(c)] && t < tons) tons = t, l.why = part_ < 70 ? Living::Far : Living::Road;
     }
     l.km = int(metres / 1000), l.tons = tons > 1e5f ? 9999 : int(tons), l.divisions = int(float(l.tons) / float(std::max(1, l.want)) + 0.4f);
     if (l.divisions >= 12) l.why = Living::Plenty;
-    l.stock = laid(n, cell);
+    l.stock = laid(n, cell), l.can = std::max(l.tons, std::min(l.stock / 10, narrow));
     return l;
 }
 std::string Campaign::tells(const Living& l) const {
@@ -296,9 +298,10 @@ void Campaign::supplies() {
     // And from the depots what the road does not bring: points in, points out.
     auto carted = [&](const Unit& u, float points) {
         const float need = std::min(130.0f, float(1000 - u.supply) * kFood + float(1000 - u.ammo) * kAmmo + float(1000 - u.fuel) * (types[size_t(u.type)].motorised ? kFuel : kLittleFuel));
-        if (dumps.empty() || need <= points) return points;
+        const float room = dumps.empty() ? 0 : 130 * roomShare(u);          // the lorries from a depot take the same road
+        if (std::min(need, room) <= points) return points;
         const float day = std::max(1.0f, tonsOf(u)) / 4;
-        return points + fetch(u, (need - points) / 130 * day) / day * 130;
+        return points + fetch(u, (std::min(need, room) - points) / 130 * day) / day * 130;
     };
     std::vector<int> eaten(main.size());
     std::vector<float> landed_;                                 // troops in an ally's land over the sea: allies.cpp

@@ -1122,7 +1122,7 @@ public:
     // Lands whose peace goes with another's: Libya with Italy's, Egypt's, Palestine's with Britain's, whose troops stand there. [country]: bits. Only where the map has the south.
     // How many can live at a place in the desert: what road, port and wells allow. supply.cpp. For land not yet taken: as if the way there were ours.
     struct Living {
-        int stock = 0;                                          // tons in our depots round about: depots.cpp
+        int stock = 0, can = 0;                                 // tons in our depots round about: depots.cpp; and a day with their help, for as long as a blow lasts: never more than the road has room for
         int tons = 0, want = 0, here = 0, divisions = 0;        // a day: what can be brought there; what one of his divisions uses in a fight, with the water that must be carried; how many of his stand about there, in halves; how many can live there
         int km = 0, from = -1, port = -1;                       // the way by road from the railhead or harbour; that square; Ground::harbours, if it is one
         int dry = 0;                                            // Ground::dry of the place
@@ -1402,7 +1402,7 @@ private:
     // allies.cpp
     void allies(), resolveAllies(), reinforce(), depots_();
     float fetch(const Unit& u, float want);
-    float fedShare(const Unit& u) const;
+    float fedShare(const Unit& u) const, roomShare(const Unit& u) const;
     bool mindsBread(int unit);
     const std::vector<float>& roads() const;
     mutable std::vector<float> roads_;                          // of this hour, never saved: made of haul and of who stands where

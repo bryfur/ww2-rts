@@ -331,6 +331,25 @@ std::vector<int32_t> pointsOf(const std::string& s) {               // "lon lat;
     return out;
 }
 bool southOf(double lon, double lat) { return ball::charted(lon, lat) && !ball::european(lon, lat); }
+
+// Lakes that were filled after 1939: data/world/newer_lakes.tsv. Read once, before the first tile.
+struct Filled { double w, s, e, n, x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18; };
+const std::vector<Filled>& filled() {
+    static const std::vector<Filled> all = [] {
+        std::vector<Filled> out;
+        for (auto& r : rowsOf("data/world/newer_lakes.tsv")) if (std::atoi(r["filled"].c_str()) > 1939) {
+            Filled f{std::strtod(r["west"].c_str(), nullptr), std::strtod(r["south"].c_str(), nullptr), std::strtod(r["east"].c_str(), nullptr), std::strtod(r["north"].c_str(), nullptr)};
+            for (int k = 0; k <= 8; ++k) for (int m = 0; m <= 8; ++m) {
+                double x, y;
+                project(f.w + (f.e - f.w) * k / 8, f.s + (f.n - f.s) * m / 8, x, y);
+                f.x0 = std::min(f.x0, x), f.x1 = std::max(f.x1, x), f.y0 = std::min(f.y0, y), f.y1 = std::max(f.y1, y);
+            }
+            out.push_back(f);
+        }
+        return out;
+    }();
+    return all;
+}
 }  // namespace
 
 void World::southTowns() {
@@ -781,6 +800,22 @@ void World::decode(const Entry* e, Leaf& o) const {
     else std::fill(raw.begin(), raw.end(), uint8_t(0));
     o.pair.assign(raw.begin(), raw.begin() + ptrdiff_t(cells));
     o.frac.assign(raw.begin() + ptrdiff_t(cells), raw.end());
+    if (!bytes || e < south_ || e >= south_ + southCount_) return;
+    const int level = int(e->key >> 48), n = o.n, N = n + 2;
+    const double side = tileSize(level), x0 = kX0 + double(e->key & 0xffffff) * side, y0 = kY0 + double(e->key >> 24 & 0xffffff) * side, cell = side / n;
+    for (const Filled& f : filled()) {
+        const int i0 = std::max(0, int((f.x0 - x0) / cell)), i1 = std::min(N - 1, int((f.x1 - x0) / cell) + 2), j0 = std::max(0, int((f.y0 - y0) / cell)), j1 = std::min(N - 1, int((f.y1 - y0) / cell) + 2);
+        if (f.x1 < x0 - cell || f.y1 < y0 - cell) continue;
+        for (int j = j0; j <= j1; ++j) for (int i = i0; i <= i1; ++i) {
+            uint8_t& p = o.pair[size_t(j) * size_t(N) + size_t(i)];
+            if ((p & 15) != Water && (p >> 4) != Water) continue;
+            double lon, lat;
+            unproject(x0 + (i - 0.5) * cell, y0 + (j - 0.5) * cell, lon, lat);
+            if (lon < f.w || lon > f.e || lat < f.s || lat > f.n) continue;
+            const int a = (p & 15) == Water ? int(Bare) : p & 15, b = (p >> 4) == Water ? int(Bare) : p >> 4;
+            p = uint8_t(a | b << 4);
+        }
+    }
 }
 
 std::shared_ptr<const World::Leaf> World::leafAt(int64_t x, int64_t y) const {

@@ -19,7 +19,7 @@ constexpr double kFar = 0.5;                                    // of its own th
 constexpr int kStretch = 40;                                    // squares, 320 km: one stretch
 constexpr int kMost = 4;                                        // stretches that a staff looks at, the thinnest places
 constexpr int kNear = 12;                                       // squares from its own divisions: a border of a friend's by which they stand is theirs too
-constexpr double kStocks = 10;                                  // days for which what lies in the depots at the frontier has to last
+constexpr double kLives = 0.6;                                  // of what a division needs in a fight: with that it goes on (depots.cpp)
 constexpr double kRoom = 2.5;                                   // divisions for each square of the front: more find no room
 constexpr int kTrack = 15;                                      // Campaign::flow: less reaches that place, and nobody attacks out of it
 constexpr int kFresh = 650;                                     // Unit::cohesion of an enemy who still attacks
@@ -154,7 +154,7 @@ std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, uint64_t with, uin
             float eat = 0;
             for (const Unit& u : units) if (u.inField() && (with >> u.nation & 1) && fights(u) && ours[size_t(u.cell)] && g.apart(u.cell, p.cell) <= kStretch) eat += tonsOf(u);
             const Living l = living(n, p.cell);
-            own *= std::min(1.0, (double(l.tons) + double(l.stock) / kStocks) / std::max(1.0, double(eat)));
+            own *= std::min(1.0, double(l.can) / std::max(1.0, kLives * double(eat)));
             s.fed = int16_t(std::min(1000, 1000 * l.tons / std::max(1, l.want)));
         }
         if (own <= 0 || s.divisions < 1) continue;

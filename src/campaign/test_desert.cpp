@@ -94,20 +94,26 @@ int main(int argc, char** argv) {
     check(c.enemies(it, uk), "Italy and Britain are at war");
     check(c.enemies(uk, lby) && c.enemies(it, egy) && c.enemies(it, pal), "and with them Libya, Egypt and Palestine");
     if (say) list("the third day");
-    if (const int goal_ = at_(27.2, 31.32); war) {
+    double lon_ = 27.2, lat_ = 31.32;                          // goal=LON:LAT
+    for (int i = 3; i < argc; ++i) if (std::string(argv[i]).starts_with("goal=")) std::sscanf(argv[i], "goal=%lf:%lf", &lon_, &lat_);
+    if (const int goal_ = at_(lon_, lat_); war) {
         if (italy) {                                            // the 10th Army is sent to Mersa Matruh, and the file is written some hours before it stops by itself: what it says is then heard in the game
             Directive d;
             d.stance = Stance::Attack, d.objective = goal_, d.price = Directive::Steady;
-            for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].name == "10th Army" && c.hqs[h].nation == it) if (const Reply r = c.direct(int(h), d); !r) printf("   the order is not taken: %s\n", words(r.answer));
+            bool each = false;                                  // each: not the army is told, but all its divisions, one by one
+            for (int i = 3; i < argc; ++i) each |= std::string(argv[i]) == "each";
+            if (each) for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == it && !u.gone_() && south(u) && g.metres(u.cell, at_(25.0, 31.6)) < 400e3 && c.types[size_t(u.type)].men > 5000) c.order(int(i), Mission::Attack, goal_);
+            for (size_t h = 0; h < c.hqs.size() && !each; ++h) if (c.hqs[h].name == "10th Army" && c.hqs[h].nation == it) if (const Reply r = c.direct(int(h), d); !r) printf("   the order is not taken: %s\n", words(r.answer));
             Campaign other = c;
             size_t heard = other.events.size();
             int stops = -1;
             for (int h = 0; h < 60 * 24 && stops < 0; ++h) {
                 other.step();
-                for (; heard < other.events.size(); ++heard) if (const Event& e = other.events[heard]; e.nation == it && e.text.find("10th Army") != std::string::npos) { if (say) printf("   %s: %s\n", calendar::words(e.hour / 24).c_str(), e.text.c_str()); if (e.text.find("has stopped") != std::string::npos) stops = h; }
+                for (; heard < other.events.size(); ++heard) if (const Event& e = other.events[heard]; e.nation == it && e.weight >= 2 && (each ? e.what == Event::Stuck || e.what == Event::FallsBack : e.text.find("10th Army") != std::string::npos)) { if (say) printf("   %s: %s\n", calendar::words(e.hour / 24).c_str(), e.text.c_str()); if (e.text.find("has stopped") != std::string::npos || e.text.find("cannot feed") != std::string::npos || (each && e.text.find("Sidi Barrani") != std::string::npos)) stops = h; }
             }
+            if (say) for (auto& u : other.units) if (u.nation == it && !u.gone_() && south(u) && g.x(u.cell) > g.x(at_(24.0, 32.0))) printf("   then %-40s %-15s bread %4d%s%s\n", u.name.c_str(), other.place(u.cell).c_str(), u.supply, u.reason == Reason::None ? "" : ", ", words(u.reason));
             check(stops >= 0, "the attack stops by itself after " + std::to_string(stops / 24) + " days");
-            for (int h = 0; h < stops - 30; ++h) c.step();
+            for (int h = 0; h < stops - 18; ++h) c.step();
         } else for (int h = 0; h < days * 24; ++h) c.step();
         war->seconds = c.hour * 3600, war->eve = false;
         savefile::File f;

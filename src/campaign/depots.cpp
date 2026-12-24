@@ -42,6 +42,16 @@ float Campaign::fedShare(const Unit& u) const {
     return part;
 }
 
+// And how much of it the road would have room for if it all came from a depot close by.
+float Campaign::roomShare(const Unit& u) const {
+    const Ground& g = *ground;
+    if (haul[size_t(u.cell)] < 0) return 0.5f;                  // cut off: what lies within reach, on its own lorries
+    const auto& load = roads();
+    float part = 1;
+    for (int c = u.cell; c >= 0 && g.metres(c, u.cell) <= kCart; c = comesBy(c)) if (haul[size_t(c)] > 0 && g.desert[size_t(c)]) part = std::min(part, float(g.lorries[size_t(c)]) / std::max(1.0f, load[size_t(c)]));
+    return part;
+}
+
 int Campaign::laid(uint8_t n, int cell) const {
     int tons = 0;
     for (auto& d : dumps) if (friends(n, d.nation) && ground->metres(d.cell, cell) <= kCart) tons += d.tons;
@@ -122,7 +132,7 @@ bool Campaign::feedsOn(int i, int cell) const {
     float need = tonsOf(u);
     for (size_t k = 0; k < units.size(); ++k) if (const Unit& o = units[k]; int(k) != i && o.inField() && friends(u.nation, o.nation) && g.desert[size_t(o.cell)] && g.apart(o.cell, cell) <= 20)
         if (const int h = haul[size_t(o.cell)]; h < 0 || h > from + 4 || (h >= from - 4 && int(k) < i)) need += tonsOf(o);
-    return need * kLiving <= tons + float(laid(u.nation, cell)) / kBlow;
+    return need * kLiving <= std::max(tons, std::min(float(laid(u.nation, cell)) / kBlow, float(road_)));
 }
 
 // How long its bread lasts where it stands, hours; and how far back the next place is where there is enough for it.

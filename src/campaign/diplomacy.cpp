@@ -309,7 +309,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
             Deed x;
             weighed(x, c.wouldSell(int(g), c.player));
             const auto l = c.laneTo(n, c.player);
-            x.id = "buy:" + std::to_string(g), x.title = "Buy: " + k.text, x.price = thousands(k.tons) + " tonnes a month for " + thousands(int64_t(k.tons) * k.price / 1000) + ",000 Reichsmark." + (!l.days ? "" : l.sea ? " It comes by ship" + (l.safe < 990 ? std::string(", and ") + std::to_string((1000 - l.safe) / 10) + " in a hundred do not get through." : std::string(".")) : " It comes by rail.");
+            x.id = "buy:" + std::to_string(g), x.title = "Buy: " + k.text, x.price = thousands(k.tons) + " tonnes a month, for as long as both keep to it, paid in foreign currency." + (!l.days ? "" : l.sea ? " It comes by ship" + (l.safe < 990 ? std::string(", and ") + std::to_string((1000 - l.safe) / 10) + " in a hundred do not get through." : std::string(".")) : " It comes by rail.");
             if (!l.days) x.closed = "There is no way for it";
             else if (c.embargoed(n, c.player) || c.embargoed(c.player, n)) x.closed = "There is no trade between us";
             out.push_back(std::move(x));

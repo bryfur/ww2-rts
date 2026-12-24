@@ -99,7 +99,7 @@ class Wardrobe:
         raise SystemExit('the page is full')
 
     # ---- painting
-    PAINT = 1                                   # goes up when what is painted here, in near.py or in armies.py changes
+    PAINT = 2                                   # goes up when what is painted here, in near.py or in armies.py changes
 
     def pictures(self, name):
         """The page's two pictures; painted once and kept until something they come from changes."""
@@ -396,7 +396,7 @@ class Wardrobe:
 
     def fill(self, m, q):
         """Body and clothes last, with what is left of the triangles."""
-        parts_ = self.now.parts
+        parts_, hat = self.now.parts, self.under(m)
         room = LIMIT[q] - m.triangles()
         whole = [(len(s.f), share) for s, share, _ in parts_]
         want = np.array([min(n, k * 9000) for n, k in whole])
@@ -413,9 +413,38 @@ class Wardrobe:
                     self.thinned[k] = s.thin(n)
                 t = self.thinned[k]
                 t = Skin(t.p, t.f, t.uv, (t.b0, t.b1, t.s), s.kind, s.tint)
+                if key and key[0] == 'head' and hat:
+                    t.p = hat(t.p)
             t.into(m, tint=self.coloured(t))
         if q < 2 and not getattr(self.now, 'blind', False):
             self.bodies.eyes(m, self.now.face)
+
+    @staticmethod
+    def under(m):
+        """The room inside what he has on his head: a function that brings the places of a head, whosever it is, in under it."""
+        if not m.f:
+            return None
+        p, f, kinds, held = np.concatenate(m.p), np.concatenate(m.f), np.array(m.kinds), np.array(m.b0)
+        t = p[f[(kinds != 'skin') & (kinds != 'hair') & (held[f] == HEAD).all(1)]]
+        t = t[t[:, :, 2].max(1) > 1.69]
+        if not len(t):
+            return None
+        n, low, step = 48, 1.676, 0.004
+        a = np.array([(i, j) for i in range(13) for j in range(13 - i)]) / 12
+        s = (t[:, None, 0] + a[None, :, :1] * (t[:, None, 1] - t[:, None, 0]) + a[None, :, 1:] * (t[:, None, 2] - t[:, None, 0])).reshape(-1, 3)
+        s = s[s[:, 2] > low]
+        at = lambda q: (np.round(np.arctan2(q[:, 1], q[:, 0]) / TAU * n).astype(int) % n, np.clip(((q[:, 2] - low) / step).astype(int), 0, 59))
+        R = np.full((n, 60), 9.0)
+        np.minimum.at(R, at(s), np.hypot(s[:, 0], s[:, 1]))
+        R = np.minimum.reduce([np.roll(R, k, 0) for k in (-1, 0, 1)])
+        R = np.minimum(R, np.pad(R, ((0, 0), (1, 0)), constant_values=9)[:, :-1])          # not below its edge
+
+        def f_(q):
+            q, r = q.copy(), np.hypot(q[:, 0], q[:, 1])
+            k = np.where(q[:, 2] > low, np.minimum(1, np.maximum(R[at(q)] - 0.007, 0.02) / np.maximum(r, 1e-6)), 1)
+            q[:, :2] *= k[:, None]
+            return q
+        return f_
 
     def coloured(self, t):
         """A garment whose sleeves are not of the cloth of its front."""
@@ -457,7 +486,7 @@ class Wardrobe:
                 put(m, q, *tints)
                 m.p[since:] = [p + V(0, 0, much) for p in m.p[since:]]
             return f
-        g.HATS.update({k: (higher(self.g_stahlhelm if k == 'stahlhelm' else f, 0.010 if c < 1.735 or k == 'mk1' else 0.020), c) for k, (f, c) in hats.items() if c < 2})
+        g.HATS.update({k: (higher(self.g_stahlhelm if k == 'stahlhelm' else f, 0.019 if k == 'adrian' else 0.010 if c < 1.735 or k == 'mk1' else 0.028), c) for k, (f, c) in hats.items() if c < 2})
         for o, k, f in swap:
             setattr(o, k, f)
         try:

@@ -51,6 +51,11 @@ class Skin:
         o = bpy.data.objects.new('thin', me)
         bpy.context.scene.collection.objects.link(o)
         m = o.modifiers.new('d', 'DECIMATE')
+        fork = (np.abs(self.p[:, 1]) < 0.075) & (self.p[:, 2] > 0.66) & (self.p[:, 2] < 0.90) & (self.kind == 'cloth')
+        if count > 200 and fork.any() and self.p[:, 2].min() < 0.45:           # where the legs of trousers part, every face is needed: they open there at each step
+            g = o.vertex_groups.new(name='fork')
+            g.add(np.nonzero(fork)[0].tolist(), 1.0, 'REPLACE')
+            m.vertex_group, m.invert_vertex_group, m.vertex_group_factor = 'fork', True, 1.0
         m.ratio = count / len(self.f)
         bpy.context.view_layer.update()
         e = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get()))
@@ -84,7 +89,7 @@ def box_of(uv):
 
 
 class Garment:
-    SOFT = {('jacket', 0): 0.55, ('jacket', 1): 0.6, ('jacket_w', 0): 0.45, ('jacket_w', 1): 0.45, ('coat_w', 0): 0.45, ('coat_w', 1): 0.45, ('sack', 0): 0.6, ('sack', 1): 0.6}         # heavy wool lies in fewer and softer folds on breast and back than what the falling gives
+    SOFT = {('jacket', 0): 0.40, ('jacket', 1): 0.5, ('coat', 0): 0.40, ('coat', 1): 0.5, **{(s, k): 0.7 for s in ('jacket', 'coat', 'sack', 'sackcoat') for k in (2, 3, 4, 5)}, ('jacket_w', 0): 0.45, ('jacket_w', 1): 0.45, ('coat_w', 0): 0.45, ('coat_w', 1): 0.45, ('sack', 0): 0.6, ('sack', 1): 0.6}         # heavy wool lies in fewer and softer folds on breast and back than what the falling gives
     """What tailor.py let fall, its pieces on the page, and how its folds lean against the coarser shape one sees."""
     def __init__(self, name, page, cut='', px=PX):
         self.name, self.page, self.d = f'{name}.{cut}.' if cut else name, page, tailor.sewn(name)
@@ -97,12 +102,14 @@ class Garment:
         self.fine_n = fine.normals()
         self.p = fine.smooth(self.fine_p, 3, much=0.4)[:len(c.p)].copy()
         self.f, self.w = c.f, c.w
+        self.set_in = np.ones(len(self.fine_p))  # how far the folds lean, less where the sleeve is set in
         if name[:4] in ('jack', 'coat', 'sack'):        # where the sleeve is set in, cloth carried back from a raised arm lies in too sharp a fold
             for g in (1, -1):
                 near_ = np.linalg.norm(self.p - (SHOULDER * V(1, g, 1) + V(0, 0, 0.03)), axis=1)
                 even_ = tailor.Cage(self.p, self.f, None).smooth(self.p, 8, much=0.5)
                 k = smooth(0.13, 0.05, near_)[:, None]
                 self.p = self.p * (1 - k) + even_ * k
+                self.set_in *= smooth(0.06, 0.17, np.linalg.norm(self.fine_p - (SHOULDER * V(1, g, 1) + V(0, 0, 0.03)), axis=1))
         self.normal, self.keep = corners(self.p, self.f), np.ones(len(self.f), bool)
         soft = fine.smooth(self.fine_p, 10, much=0.5)
         self.hollow = np.clip(((self.fine_p - soft) * self.fine_n).sum(1) * 1000, -6, 6)
@@ -150,9 +157,10 @@ class Garment:
             on = good & np.repeat(fp == k, 2)
             s = self.page.sheet(f'{self.name}{k}', hi[0] - lo[0], hi[1] - lo[1], rgb=rgb, seed=seed + k, x0=lo[0], z0=lo[1])
             q = (U[on] - lo) / (hi - lo)
-            (n, h, dark), _ = raster(q, c.w, c.h, self.fine_n[T[on]], self.hollow[T[on]][..., None], self.dark[T[on]][..., None])
+            (n, h, dark, set_in), _ = raster(q, c.w, c.h, self.fine_n[T[on]], self.hollow[T[on]][..., None], self.dark[T[on]][..., None], self.set_in[T[on]][..., None])
             a = g2 & np.repeat((piece == k) & self.keep, 2)
-            s.turn = leaning(self.p, self.normal, (u2[a] - lo) / (hi - lo), t[a], c.w, c.h, n) * self.SOFT.get((self.shape, k), 0.9)
+            s.turn = leaning(self.p, self.normal, (u2[a] - lo) / (hi - lo), t[a], c.w, c.h, n) * self.SOFT.get((self.shape, k), 0.9) * set_in
+            s.turn = s.turn / np.sqrt(1 + (s.turn ** 2).sum(-1, keepdims=True) / 0.55 ** 2)        # no fold steeper than wool lies
             s.wear(), s.weave()
             s.rgb *= np.clip(1 + 0.10 * np.clip(h, -5, 2.0), 0.5, 1.2) * dark
             s.fold = h[..., 0]

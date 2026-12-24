@@ -558,7 +558,7 @@ int App::run(const Options& o) {
     else if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
     if (o.chart.empty()) terrain_.globe.start(o.data + "/world.globe", world_);
     else Camera::whole = true, terrain_.margin = false;                               // margin.glsl knows the frame of Europe's chart only
-    if (auto w = map::Weather::of(world_.folder + "europe.sky", error)) weather_ = std::move(w); else fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
+    if (auto w = map::Weather::of(world_.folder + (o.chart.empty() ? "europe" : o.chart) + ".sky", error)) weather_ = std::move(w); else fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
     bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {
         if (!SDL_Init(SDL_INIT_VIDEO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }

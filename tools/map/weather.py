@@ -69,7 +69,7 @@ def main():
     print("raw ranges:", {n: (round(float(k.min()), 3), round(float(k.max()), 3)) for n, k in dict(temp=temp, low=low, rain=rain, cloud=cloud, u=u, snow=snow, soil=soil).items()})
     if rain[:365, y, x].sum() < 300:                            # the files hold means of three-hour sums
         rain = rain * 8
-    rain = rain * 0.65                                          # the model rains too much: 1,125 mm at Mokra where some 700 are usual. Our correction.
+    rain = rain * (0.95 if a.chart else 0.65)                                          # the model rains too much: 1,125 mm at Mokra where some 700 are usual. Our correction. In Asia it is about right: 0.95 brings Shanghai, Peiping, Canton, Manila, Tokyo and Mukden to within a tenth; Burma and Szechwan stay too wet, Singapore and Calcutta too dry.
     if a.chart:
         for n, lon, lat, usual in (("Shanghai", 121.5, 31.2, 1150), ("Peiping", 116.4, 39.9, 620), ("Canton", 113.3, 23.1, 1650), ("Rangoon", 96.2, 16.9, 2600), ("Imphal", 93.9, 24.8, 1450), ("Singapore", 103.8, 1.4, 2400),
                                   ("Manila", 121.0, 14.6, 2050), ("Tokyo", 139.7, 35.7, 1550), ("Mukden", 123.4, 41.8, 690), ("Batavia", 106.8, -6.2, 1800), ("Chungking", 106.5, 29.6, 1100), ("Calcutta", 88.4, 22.6, 1600)):

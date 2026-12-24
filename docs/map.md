@@ -221,6 +221,9 @@ The second chart: India to Japan, 60 N to Java, whose land is made and can be lo
 |---|---|---|
 | `asia.map` | Form of `europe.map`. Heights every 64 m and cover every 32 m in the blocks that a ring of `data/world/chart_asia.tsv` touches, 256 m and 128 m elsewhere. Where no finer tile is stored `World::coarser` finds the next one and `World::finer` draws it out: a smooth curve through the heights, the cover's edges moved about by noise, so that the two kinds of block meet without a step | `chart.py` |
 | `asia.areas` | Whose land each kilometre is, by the rows of `world.globe`'s list of areas: owners, cuts and occupied land stay those of `data/world`. Carries a checksum of that list; after `globe.py --again area` it must be made again, and the game says so | `chart_vectors.py --areas` |
+| `asia.land` | Tints of the ground (dry, Russian earth, green), how fields lie, needles in the woods, by squares of 2 km; Europe's kinds still | `chart_vectors.py --look` |
+| `asia.sky` | The weather of every day from 1937 to 1945, by squares of 256 km, form of `europe.sky`: the monsoon is in it | `weather.py --chart asia` |
+| `asia.depth` | How deep the sea is, from ETOPO 2022 at a mile | `chart_vectors.py --depth` |
 | `asia.vec`, `asia-odbl.vec` | Towns with their names of then and now; rivers and railways with a first and a last day. The second holds the 62 lines whose terms ask for sharing alike (ODbL) | `chart_vectors.py --lines` |
 
 Heights over 5,200 m are pressed together (Everest is 6,039 m high here), because the map's numbers end at 6,053 m.
@@ -276,7 +279,7 @@ Today every field in Asia is drawn as a European strip field, every wood as a Eu
 | 9 | **Villages**: in China's north walled squares of mud brick with one gate; in the Yangtze delta along canals, white with black tiles; in Japan thatch and tiles between hedges; Burma, Siam and Malaya houses on posts under trees | the places above | `regions.tsv` for Asia with models of its own: Japan, Korea, North China, Yangtze, South China, Tonkin, Siam and Burma, Malaya and the Indies, Philippines (nipa and Spanish stone), India's north, Bengal, the south, Tibet and Mongolia (tents) |
 | 10 | **Towns**: walls with gates round every county town of China; Shanghai's Bund, Tokyo of wood (which is why it burned), Singapore's shop houses, Rangoon's pagoda | Sian 108.94 34.26, Nanking 118.79 32.05, Mukden 123.45 41.8 | `cores.tsv` for the hundred greatest; a wall as a landmark of its own |
 
-`asia.land` (building style, how fields lie, conifers, by squares of 2 km, as `europe.land`) and `asia.sky` (the weather of 1937 to 1945 from the same reanalysis) are to be made; both tools read Europe's plane from constants of their own today.
+`asia.land` has only Europe's four ways to lay out fields and its eight kinds of houses to choose from: the byte has a bit to spare (0x80), and paddy, terraces and palms need numbers of their own.
 
 ### What comes next: for the squares
 
@@ -286,6 +289,7 @@ Today every field in Asia is drawn as a European strip field, every wood as a Eu
 | Class **paddy** | Dry: as field. Flooded: as marsh for wheels and tracks, men on the dykes in single file | Crop by the rule of row 1; flooded by month and land: Japan and Korea June to August; Yangtze May to September; Canton and Tonkin March to October (two crops); Siam, Burma, Bengal June to November; Java November to April; Luzon June to November |
 | Class **terraces** | As hills, and no way straight up | row 2 |
 | **Monsoon by month** | Rain that stops war. Burma, Arakan, Assam: mid May to mid October (Cherrapunji 11 m a year, Imphal 1.5 m): roads of earth closed, aircraft half. Siam, Indochina, Luzon: June to October. Malaya's and Annam's east coast: November to January. South China and Yangtze: May to July (plum rain), typhoons July to October. Japan: mid June to mid July and September. North China and Manchuria: July and August, else dry; Manchuria's ground carries tanks from December to March. Java: November to April | 20th Century Reanalysis, months of 1937 to 1945 |
+| | In mm a month, mean of 1937 to 1945 (`asia.sky` has every day): Rangoon 12 1 4 61 300 721 684 535 374 210 82 41; Imphal 13 18 85 178 347 459 449 410 324 113 29 8; Shanghai 49 58 91 82 102 197 128 131 82 69 67 52; Canton 35 36 52 64 168 257 279 239 173 67 39 42; Peiping 6 9 21 32 39 82 150 139 49 25 16 5; Manila 149 108 76 106 187 198 237 221 237 186 188 186; Batavia 315 241 228 181 143 111 89 98 100 138 162 326 | `weather.py --chart asia` prints it |
 | **The great flood** | From June 1938 a strip of 20 to 60 km from Chengchow to the Hwai that divides the armies until 1944: no lorries, boats only | `rivers_dated.tsv`; `World::turnRivers` |
 | **Rivers** | The Yangtze carries ships of 10,000 t to Hankow from May to October, gunboats to Ichang; the Irrawaddy steamers to Bhamo; the Brahmaputra all of Assam's goods. Bridges over the Yangtze: none before 1957 | |
 | **Railways' gauges** | 1,524 mm in the Soviet Union and Mongolia, 1,435 in China, Manchuria and Korea, 1,067 in Japan, Formosa, Java and the Philippines, 1,000 in Shansi, Indochina, Siam, Burma, Malaya and Assam, 1,676 in India: where two meet everything is loaded by hand | `asia.vec`, `rail.tsv` |

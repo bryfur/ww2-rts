@@ -626,7 +626,7 @@ void Ui::watch(app::Game& g) {
         if (!ownBattalion(g, int(i)) || n.plan.empty() || n.task < 0) continue;
         const Task& t = n.plan[size_t(n.task)];
         const bool idle = size_t(n.task) + 1 == n.plan.size() && n.arrives < 0 && t.mission == Mission::Attack && (n.phase == Holding || (n.phase > Attacking && b.tick >= t.end));
-        if (idle && !idle_[i]) note(b.tick - 1, n.name + " has carried out its orders", 0, middle(n)), happens(g, NothingToDo, n.name + " has carried out its orders", middle(n), int(i));
+        if (idle && !idle_[i]) note(b.tick - 1, Words::bare(g, n) + " has carried out its orders", 0, middle(n)), happens(g, NothingToDo, Words::bare(g, n) + " has carried out its orders", middle(n), int(i));
         idle_[i] = idle;
     }
 }

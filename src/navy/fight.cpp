@@ -556,7 +556,7 @@ void Navy::raids(const Shore& s) {
         const int down = t.draw(come * std::min(0.12, flak / 1500 + 0.006), g.group, 97, mark);
         if (down) shot.push_back({g.group, int16_t(down)});
         clashes.push_back({int16_t(second), int16_t(std::min(3600, second + come * 12)), here, {mark}, {}, "air attack " + place(here)});
-        tell(second, here, q.nation, g.nation, hits ? 1 : 0, std::to_string(come) + " aircraft attack " + q.name + " " + place(here) + (hits ? ": " + std::to_string(hits) + (hits > 1 ? " hits" : " hit") : ""), mark);
+        tell(second, here, q.nation, g.nation, hits ? 1 : 0, std::to_string(come) + " aircraft attack " + q.name + (place(here)[0] <= '9' ? ", " : " ") + place(here) + (hits ? ": " + std::to_string(hits) + (hits > 1 ? " hits" : " hit") : ""), mark);
     }
 }
 }  // namespace navy

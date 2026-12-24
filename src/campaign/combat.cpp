@@ -133,7 +133,7 @@ void Campaign::fight() {
             if (int s = side(who); s >= 0) attack *= 1 + float(z.support[s]) / 100;
             if (int s = side(first.nation); s >= 0) defence *= 1 + float(z.support[s]) / 200;
         }
-        attack *= 0.75f + 0.5f * unit(cell, 30, since() / 24) + 0.2f * (unit(cell, 31) - 0.5f);
+        attack *= 0.75f + 0.5f * unit(ground->name(cell), 30, since() / 24) + 0.2f * (unit(ground->name(cell), 31) - 0.5f);
         const float r = std::clamp(attack / defence, 0.1f, 12.0f);
 
         // Their guns, for the look of the land: it decides nothing.

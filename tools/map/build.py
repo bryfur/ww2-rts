@@ -8,6 +8,8 @@ Work is done in blocks of 128 km, 16 x 16 leaf tiles of level 10. A finished blo
 
 Another part of the same plane, in a file of its own: --window W,S,E,N --leaf 9 --dem 90 --beside europe.map. Blocks that file has are left out, and the
 levels above the blocks are made of both, so the new file's go before the old one's (World::find).
+Then, since the blocks of europe.map that reach over its southern edge had no sources there: --leaf 10 --dem 30 --hist N --edge --beside europe.map --join south.map
+builds just those anew, with a --src that holds both parts, and puts them into the file.
 """
 import argparse, ctypes, json, math, os, shutil, struct, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -375,10 +377,12 @@ def top_levels(a, blocks):
         y, x = m + by * CELLS, m + bx * CELLS
         h[y:y + CELLS + 1, x:x + CELLS + 1] = z["h"]
         c[y:y + CELLS, x:x + CELLS], f[y:y + CELLS, x:x + CELLS] = z["c"], z["f"]
-    if a.beside:
-        e, d = entries(a.beside), open(a.beside, "rb")
+    for path in filter(None, (a.beside, a.join)):
+        e, d = entries(path), open(path, "rb")
         for t in e[e["key"] >> 48 == level]:
             bx, by = int(t["key"] & 0xffffff), int(t["key"] >> 24 & 0xffffff)
+            if (bx, by) in blocks:
+                continue
             d.seek(int(t["offset"]))
             raw = d.read(int(t["hsize"]) + int(t["csize"]))
             H, C = np.empty((CELLS + 3, CELLS + 3), np.uint16), np.empty((2, CELLS + 2, CELLS + 2), np.uint8)
@@ -410,9 +414,23 @@ def entries(path):
 
 def assemble(a, names):
     entry = np.dtype([("key", "<u8"), ("offset", "<u8"), ("rest", "V16")])
-    parts, at = [], 32
+    parts, at, leaf = [], 32, a.leaf
     with open(a.out + ".part", "wb") as o:
         o.write(b"\0" * 32)
+        if a.join:                                          # what stands in that file, but for the levels above the blocks, which are made anew
+            old = entries(a.join)
+            leaf = struct.unpack("<8sI", open(a.join, "rb").read(12))[1]
+            with open(a.join, "rb") as d:
+                shutil.copyfileobj(d, o, 1 << 24)           # the offsets stay; its old index lies unused in the middle
+            made = {(int(n.split("_")[0]), int(n.split("_")[1])) for n in names if n != "top"}
+            up = (old["key"] >> 48).astype(int)
+            bx, by = (old["key"] & 0xffffff).astype(int) >> np.maximum(up - 6, 0), (old["key"] >> 24 & 0xffffff).astype(int) >> np.maximum(up - 6, 0)
+            keep = (up >= 6) & np.array([(x, y) not in made for x, y in zip(bx, by)])
+            parts.append(np.frombuffer(old[keep].tobytes(), entry))
+            o.seek(0)
+            o.write(b"\0" * 32)
+            o.seek(0, 2)
+            at = o.tell()
         for n in names:
             e = np.fromfile(f"{a.work}/{n}.index", entry)
             e["offset"] += at
@@ -424,7 +442,7 @@ def assemble(a, names):
         assert len(np.unique(e["key"])) == len(e)
         e.tofile(o)
         o.seek(0)
-        o.write(struct.pack("<8sIIQQ", b"WW2MAP1\0", a.leaf, len(e), at, 0))
+        o.write(struct.pack("<8sIIQQ", b"WW2MAP1\0", leaf, len(e), at, 0))
     os.replace(a.out + ".part", a.out)
     print(f"{a.out}: {len(e)} tiles, {os.path.getsize(a.out)/1e9:.2f} GB")
 
@@ -442,6 +460,8 @@ def main():
     p.add_argument("--only", help="blocks x0,y0,x1,y1 (inclusive), for a test")
     p.add_argument("--window", default="-25,34,60,72", help="west,south,east,north")
     p.add_argument("--beside", help="a map file whose blocks are left out")
+    p.add_argument("--edge", action="store_true", help="only the blocks of --beside that reach over 34 N")
+    p.add_argument("--join", help="a file made with --beside, to put these blocks into")
     a = p.parse_args()
     west, south, east, north = map(float, a.window.split(","))
     there = {(int(k & 0xffffff), int(k >> 24 & 0xffffff)) for k in entries(a.beside)["key"] if k >> 48 == 6} if a.beside else set()
@@ -460,7 +480,10 @@ def main():
             t = np.linspace(0, 1, 9)
             gx, gy = np.meshgrid(X0 + (bx + t) * side, Y0 + (by + t) * side)
             lon, lat = back.transform(gx, gy)
-            if (bx, by) not in there and ((lon > west) & (lon < east) & (lat > south) & (lat < north)).any():
+            if a.edge:
+                if (bx, by) in there and ((lon > -17.5) & (lon < 60.5) & (lat < 34.05)).any():
+                    todo.append((bx, by))
+            elif (bx, by) not in there and ((lon > west) & (lon < east) & (lat > south) & (lat < north)).any():
                 todo.append((bx, by))
     if a.only:
         x0, y0, x1, y1 = map(int, a.only.split(","))

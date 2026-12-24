@@ -55,6 +55,18 @@ struct Ground {                                                 // never changes
     struct Harbour { int32_t cell = -1; int tons = 0; std::string name; };     // tons a day that reach the quay in a war
     std::vector<Harbour> harbours;
     bool south() const { return !dry.empty(); }
+    // The squares of the map before it had the south, a rectangle of these: whatever asks the dice about a square asks by its number there, so that a war in Europe goes the same way with the south on the map as without.
+    int oldX = 0, oldY = 0, oldW = 0, oldH = 0;                 // oldW 0: this is that map
+    int name(int c) const {
+        if (!oldW) return c;
+        const int i = x(c) - oldX, j = y(c) - oldY;
+        return i >= 0 && j >= 0 && i < oldW && j < oldH ? j * oldW + i : oldW * oldH + c;
+    }
+    int zoneName(int z, int wide) const {                       // the same for a zone of the air, four squares a side
+        if (!oldW) return z;
+        const int i = z % wide - oldX / 4, j = z / wide - oldY / 4, w_ = oldW / 4 + 1;
+        return i >= 0 && j >= 0 && i < w_ && j < oldH / 4 + 1 ? j * w_ + i : 1000000 + z;
+    }
     std::vector<uint8_t> pact;                                  // 1 beyond the line Germany and the Soviet Union agreed on
     std::vector<int16_t> city;                                  // index, or -1
     std::vector<City> cities;

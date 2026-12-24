@@ -196,7 +196,7 @@ void Campaign::take(int c, uint8_t n) {
         if (there) to = uint8_t(m);
     }
     if (o == to) return;
-    if (ground->rail[size_t(c)]) track[size_t(c)] = uint8_t(std::min<int>(track[size_t(c)], int(50 * unit(c, 3))));       // blown up in leaving
+    if (ground->rail[size_t(c)]) track[size_t(c)] = uint8_t(std::min<int>(track[size_t(c)], int(50 * unit(ground->name(c), 3))));       // blown up in leaving
     if (int k = ground->city[size_t(c)]; k >= 0 && ground->cities[size_t(k)].people >= 60) {
         const City& q = ground->cities[size_t(k)];
         auto& e = say(Event::TownFalls, to, c, q.capital ? 3 : q.people >= 100 ? 2 : 1, english(q.name) + (to == country(q) ? " is retaken by " : " falls to ") + nations[to].name);
@@ -294,7 +294,7 @@ void Campaign::hold() {
             for (int j : at(qy * ground->w + qx)) if (const Unit& u = units[size_t(j)]; friends(o, u.nation) && u.state != State::Mobilising) kept |= firm(u) || u.next == c || std::max(std::abs(x), std::abs(y)) == 0;
         }
         if (kept) continue;
-        uint8_t who = owner[size_t(sides[int(unit(c, 4) * float(n)) % n])];
+        uint8_t who = owner[size_t(sides[int(unit(ground->name(c), 4) * float(n)) % n])];
         if (nations[who].warSince < 0 || nations[who].fallen) continue;              // there is nobody left to come back: in the winter of 1939 Lodz and Cracow went to a Poland without a single soldier
         const bool back = friends(who, law[size_t(c)]) && n >= 2 && !(offensive >> o & 1);                // its own land, given up again
         if (!(offensive >> who & 1) && n < 6 && !back && !over) continue;          // the defender does not send police into the enemy's rear
@@ -315,7 +315,7 @@ void Campaign::hold() {
         if (!army) continue;
         if (ground->pact[size_t(c)] && soviet_ && enemies(o, soviet_) && who != soviet_) continue;              // that side of the line is for the Soviet Union
         bool city = ground->city[size_t(c)] >= 0 && ground->cities[size_t(ground->city[size_t(c)])].people >= 200;
-        if (unit(c, 5) < float(n) * (nations[o].fallen ? 0.14f : city ? 0.02f : 0.07f)) change.push_back({c, who});
+        if (unit(ground->name(c), 5) < float(n) * (nations[o].fallen ? 0.14f : city ? 0.02f : 0.07f)) change.push_back({c, who});
     }
     for (auto [c, n] : change) take(c, n);
 }

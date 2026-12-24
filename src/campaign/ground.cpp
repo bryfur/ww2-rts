@@ -304,7 +304,18 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         if (o && o != 255) lx = std::min(lx, x), hx = std::max(hx, x), ly = std::min(ly, y), hy = std::max(hy, y);
     }
     if (hx <= lx) { error = "the map has no countries"; return nullptr; }
-    const int bx = std::max(0, lx / k - 1), by = std::max(0, ly / k - 1);
+    int bx = std::max(0, lx / k - 1), by = std::max(0, ly / k - 1);
+    if (!added && map::ball::southern && world.globe) {         // the corner of the ground before the south came, and this one whole zones of the air away from it
+        int ox = side, oy = side, ex = 0, ey = 0;
+        for (int y = 0; y < side; ++y) for (int x = 0; x < side; ++x) {
+            const size_t i = size_t(y) * size_t(side) + size_t(x);
+            if (const uint8_t o = world.owner[i]; o && o != 255 && (i >= world.globe->south.size() || world.globe->south[i] == 65535)) ox = std::min(ox, x), ex = std::max(ex, x), oy = std::min(oy, y), ey = std::max(ey, y);
+        }
+        const int cx = std::max(0, ox / k - 1), cy = std::max(0, oy / k - 1);
+        while (bx > 0 && (cx - bx) % kZone) --bx;
+        while (by > 0 && (cy - by) % kZone) --by;
+        g->oldX = cx - bx, g->oldY = cy - by, g->oldW = std::min(ex / k + 2, side / k) - cx, g->oldH = std::min(ey / k + 2, side / k) - cy;
+    }
     g->w = std::min(hx / k + 2, side / k) - bx, g->h = std::min(hy / k + 2, side / k) - by;
     g->x0 = map::kX0 + bx * double(kCell), g->y0 = map::kY0 + by * double(kCell);
     const size_t n = size_t(g->w) * size_t(g->h);

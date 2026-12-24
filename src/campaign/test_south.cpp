@@ -48,10 +48,18 @@ int main(int argc, char** argv) {
         map::World old;
         if (!old.open(std::string(argv[2]) + "/europe.map", std::string(argv[2]) + "/europe.vec", error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
         const auto m = readGround(old, error);
-        size_t d = 0;
-        if (m && m->size() == n->size()) for (size_t i = 0; i < m->size(); ++i) d += m->land[i] != n->land[i] || m->home[i] != n->home[i] || m->rail[i] != n->rail[i] || m->river[i] != n->river[i] || m->great[i] != n->great[i] || m->wood[i] != n->wood[i] || m->city[i] != n->city[i];
+        size_t d = 0, north = 0, of[7] = {};
+        if (m && m->size() == n->size()) for (size_t i = 0; i < m->size(); ++i) {
+            const bool is[7] = {m->land[i] != n->land[i], m->home[i] != n->home[i], m->rail[i] != n->rail[i], m->river[i] != n->river[i], m->great[i] != n->great[i], m->wood[i] != n->wood[i], m->city[i] != n->city[i]};
+            bool any = false;
+            for (int k = 0; k < 7; ++k) of[k] += is[k], any |= is[k];
+            if (!any) continue;
+            double lon, lat;
+            map::unproject(m->mapX(int(i)), m->mapY(int(i)), lon, lat), ++d, north += lat > 35;
+        }
+        printf("       land %zu, home %zu, rail %zu, river %zu, great %zu, wood %zu, city %zu; %zu of them north of 35 N\n", of[0], of[1], of[2], of[3], of[4], of[5], of[6], north);
         check(m && m->w == n->w && m->h == n->h && m->cities.size() == n->cities.size(), "the old ground and the new one without the south have one size");
-        check(d == 0, std::to_string(d) + " squares differ from the ground of before");
+        check(north == 0, std::to_string(d) + " squares differ from the ground of before, none of them north of 35 N");
     }
     puts(bad ? "FAILED" : "passed");
     return bad > 0;

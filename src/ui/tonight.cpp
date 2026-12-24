@@ -33,6 +33,14 @@ static Could army(const Campaign& c, uint8_t n) {
     o.all += float(c.listed(n, 999)) / 15000;
     return o;
 }
+// What a store is good for: "enough to fill the whole army once, and half of it again".
+static std::string enough(double times, const std::string& whom) {
+    static const char* const word[] = {"", "once", "twice", "three times", "four times", "five times", "six times", "seven times", "eight times", "nine times", "ten times"};
+    if (times < 0.95) return "enough to fill " + std::to_string(std::max(1, int(times * 20 + 0.5) * 5)) + " % of " + whom;
+    const int whole = int(times + 0.25);
+    if (whole > 10) return "enough to fill " + whom + " more than ten times";
+    return "enough to fill " + whom + " " + word[whole] + (times - whole >= 0.25 ? ", and half of it again" : "");
+}
 void Ui::tonightSheet(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
     const float s = p.s, l = std::max(1.0f, s), w = 620 * s;
@@ -70,8 +78,8 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
         int64_t shells = 0;
         for (int k = 0; k < nation::kShells; ++k) if (k != nation::Bombs && k != nation::Flak) shells += c.home.economy.shells(nation::Shell(k));
         const int64_t fuel = c.home.economy.stock(nation::Petrol) + c.home.economy.stock(nation::Diesel);
-        lacks.push_back({"Shells", say("%.1f full loads for the whole army in the depots", double(shells) / double(load))});
-        if (petrol > 0) lacks.push_back({"Petrol", say("%.0f full tanks for every vehicle in the stores", double(fuel) / double(petrol))});
+        lacks.push_back({"Shells", "in the depots, " + enough(double(shells) / double(load), "the whole army")});
+        if (petrol > 0) lacks.push_back({"Petrol", "in the stores, " + enough(double(fuel) / double(petrol), "every vehicle")});
     }
     const float row = 25 * s, h = (152 + 2) * s + float(others.size() + 1) * row + float(lacks.size()) * 19 * s + 74 * s + float(helps_.size()) * 15 * s;
     const float x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(std::max(8 * s, p.v.h / 2 - h / 2));

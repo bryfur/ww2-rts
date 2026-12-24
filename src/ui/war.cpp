@@ -1,6 +1,7 @@
 // The war above the battles: the same table with other papers. Which armies there are and what they are about, the war
 // diary with what matters at the height one looks from, the books of losses, the report every morning, and the end.
 #include "ui.hpp"
+#include "states/phrase.hpp"
 #include <array>
 #include "sound/cue.hpp"
 #include <cstdlib>
@@ -93,7 +94,7 @@ std::string Ui::doing(const app::Game& g, int hq) const {
         const std::string there = to(c.place(q.running.objective));
         if (q.phase == Hq::Halted) return "Stopped by your order on the way to " + there + ".";
         if (q.phase == Hq::Stands) return q.began < 0 ? "Cannot attack " + there + " as things stand." : "Its attack on " + there + " has stopped.";
-        if (q.running.begins > c.hour) return (q.began < 0 ? "Attacks " + there + " on " : "Rests, then goes on to " + there + " on ") + dateOf(q.running.begins / 24).substr(0, dateOf(q.running.begins / 24).rfind(' ')) + say(", %02d:00.", q.running.begins % 24);
+        if (q.running.begins > c.hour) return (q.began < 0 ? "Attacks " + there + " on " : "Resting, then moves on to " + there + " on ") + dateOf(q.running.begins / 24).substr(0, dateOf(q.running.begins / 24).rfind(' ')) + say(", %02d:00.", q.running.begins % 24);
     }
     switch (q.plan) {
     case Hq::Drive: return goal.empty() ? "Advancing." : "Advancing on " + goal + ".";
@@ -101,7 +102,7 @@ std::string Ui::doing(const app::Game& g, int hq) const {
     case Hq::Broad: return "Advancing along its whole front.";
     case Hq::Halt: return "Halted to rest and bring up supplies.";
     case Hq::Line: return "Holding its front.";
-    case Hq::Strike: return goal.empty() ? "Striking back." : "Striking at " + goal + ".";
+    case Hq::Strike: return goal.empty() ? "Counter-attacking." : "Counter-attacking at " + goal + ".";
     case Hq::FallBack: return "Falling back.";
     case Hq::Flee: return "Trying to reach the border.";
     default: return q.stance == Stance::Attack ? "About to attack." : "Holding its front.";
@@ -235,7 +236,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         return whom;
     };
     // What a government makes ready for: "France will fight: it trusts Germany no longer; ..." does not say for whom.
-    if (const size_t fights = t.find(" will fight: "); fights != std::string::npos) if (const std::string whom = stands(); !whom.empty()) t = t.substr(0, fights) + " will fight for " + whom + ": it has promised to stand by it.";
+    if (const size_t fights = t.find(" will fight: "); fights != std::string::npos) if (const std::string whom = stands(); !whom.empty()) t = t.substr(0, fights) + " will fight for " + whom + ", as it promised.";
     // A war: who, against whom, and why, for somebody who does not know the summer of 1939.
     std::string why;
     if (e.what == Event::War) {
@@ -247,17 +248,21 @@ void Ui::hear(app::Game& g, const Event& e) {
             if (why.back() != '.') why += '.';
         }
         const int by = c.cabinets ? c.cabinets.power[e.nation] : -1, us = c.cabinets ? c.cabinets.power[me] : -1;
-        if (e.other == me) { if (const std::string whom = stands(); why.find(" its word") == std::string::npos && !whom.empty()) why = "It has promised to stand by " + whom + "."; }
+        if (e.other == me) { if (const std::string whom = stands(); why.find(" its word") == std::string::npos && !whom.empty()) why = "It promised to defend " + whom + "."; }
         else if (e.nation == me) {                              // our own word: for whom, and no reasons of state
-            if (t.find(" declares war on ") != std::string::npos) {
+            if (starts(t, whose + " attacks ")) t = "We attack " + t.substr(whose.size() + 9);
+            else if (t.find(" declares war on ") != std::string::npos) {
                 t = "We declare war on " + the(c.nations[e.other].name), why.clear(), kind = WarDeclared;
                 const int him = c.cabinets ? c.cabinets.power[e.other] : -1;
                 if (us >= 0 && him >= 0) for (size_t q = 0; q < c.cabinets.data->questions.size(); ++q) if (const auto& k = c.cabinets.states.crisis(int(q)); k.claimant == him && k.fought)
-                    if (const int p = c.cabinets.data->questions[q].target; p >= 0 && p != us && c.cabinets.states.vouched(us, int(q), him)) why = "We have promised to stand by " + the(c.cabinets.data->powers[size_t(p)].name) + ".";
+                    if (const int p = c.cabinets.data->questions[q].target; p >= 0 && p != us && c.cabinets.states.vouched(us, int(q), him)) why = "We have promised to defend " + the(c.cabinets.data->powers[size_t(p)].name) + ".";
             }
         }
         else if (by >= 0 && us >= 0 && c.enemies(me, e.other) && !c.enemies(me, e.nation)) why = std::string(c.cabinets.states.since("pactberlin") >= 0 && c.nations[e.nation].name == "Soviet Union" && idOf(c, me) == "DE" ? "It is taking the land east of the line that Berlin and Moscow agreed on. " : "") + "It is not at war with us.";
     }
+    // Our own country is "we".
+    if (e.what == Event::Note && e.nation == me && starts(t, whose + " ")) t = "We" + phrase::ours(t.substr(whose.size()));
+    if (e.what == Event::TownFalls && e.nation == me) for (auto [by, we] : {std::pair{" falls to ", "We take "}, {" is retaken by ", "We retake "}}) if (const size_t i = t.find(by + whose); i != std::string::npos) t = we + t.substr(0, i);
     if (e.what == Event::War || e.what == Event::Note) {
         for (const char* w : {"United Kingdom", "Soviet Union", "Netherlands"}) for (size_t i = 0; (i = t.find(w, i)) != std::string::npos; i += 5) if (i < 4 || (t.compare(i - 4, 4, "the ") && t.compare(i - 4, 4, "The "))) t.insert(i, i ? "the " : "The ");
     }

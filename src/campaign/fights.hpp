@@ -50,8 +50,8 @@ struct Fight {
 };
 
 // How a battle ends that has moved nothing on the map though who came for the place is on it: in the diary, and read there by the slip.
-inline constexpr const char* kWeStand = "we stand on the place, but they have not given it up";
-inline constexpr const char* kTheyStand = "they stand on the place, but we have not given it up";
+inline constexpr const char* kWeStand = "we are on the objective, but the enemy has not given it up";
+inline constexpr const char* kTheyStand = "the enemy is in our position, but we have not given it up";
 class Fights {
 public:
     Fights(map::World& world, const Layout& layout) : world_(world), layout_(layout), chart_(world) {}

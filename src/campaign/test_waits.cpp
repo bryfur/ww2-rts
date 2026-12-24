@@ -167,7 +167,7 @@ int main(int argc, char** argv) {
         int tenth = -1, corps = -1, eighth = -1;
         for (int h : armies(c)) if (c.hqs[size_t(h)].name.rfind("10th", 0) == 0) tenth = h; else if (c.hqs[size_t(h)].name.rfind("8th", 0) == 0) eighth = h;
         Hq::Option rest;
-        rest.name = "Halt, rest and refill", rest.plan = Hq::Halt, rest.objective = c.hqs[size_t(eighth)].cell;
+        rest.name = "Rest and bring up supplies", rest.plan = Hq::Halt, rest.objective = c.hqs[size_t(eighth)].cell;
         c.approve(eighth, rest);
         int early = 0;
         for (int i = 0; i < 70; ++i) c.step(), early += c.hqs[size_t(eighth)].wants != Hq::Nothing;

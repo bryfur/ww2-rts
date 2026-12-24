@@ -1,0 +1,73 @@
+# Who stands at the head of a country outside Europe, by history's days; columns as in data/states/leaders.tsv, then source and confidence. For the page of that country; nothing is reckoned with it.
+power	from	until	who	source	confidence
+US			Franklin D. Roosevelt, President; Secretary of State Cordell Hull	enwiki: Franklin D. Roosevelt; memory	medium
+JP		1936-02-28	Okada Keisuke, Prime Minister, admiral; Emperor Hirohito	enwiki: Keisuke Okada; memory	medium
+JP	1936-03-09	1937-02-01	Hirota Koki, Prime Minister; Emperor Hirohito	enwiki: Kōki Hirota	high
+JP	1937-02-02	1937-06-03	Hayashi Senjuro, Prime Minister, general	enwiki: Senjūrō Hayashi	high
+JP	1937-06-04	1939-01-04	Prince Konoe Fumimaro, Prime Minister	enwiki: Fumimaro Konoe	high
+JP	1939-01-05	1939-08-29	Hiranuma Kiichiro, Prime Minister	enwiki: Hiranuma Kiichirō	high
+JP	1939-08-30	1940-01-15	Abe Nobuyuki, Prime Minister, general	enwiki: Nobuyuki Abe	high
+JP	1940-01-16	1940-07-21	Yonai Mitsumasa, Prime Minister, admiral	enwiki: Mitsumasa Yonai	high
+JP	1940-07-22	1941-10-17	Prince Konoe Fumimaro, Prime Minister; Foreign Minister Matsuoka Yosuke until July 1941	enwiki: Fumimaro Konoe	high
+JP	1941-10-18		Tojo Hideki, Prime Minister, general	enwiki: Hideki Tojo	high
+CN		1938-01-01	Chiang Kai-shek, head of the government and commander-in-chief	enwiki: Chiang Kai-shek; memory	medium
+CN	1938-01-02	1939-12-10	Chiang Kai-shek, commander-in-chief and Director-General of the Kuomintang; H. H. Kung, head of the government	enwiki: H. H. Kung; memory	medium
+CN	1939-12-11		Chiang Kai-shek, head of the government and commander-in-chief	enwiki: Chiang Kai-shek; memory	medium
+CCP			Mao Zedong, chairman of the military commission; Zhu De commands the army	enwiki: Mao Zedong; memory	medium
+KWS			Li Zongren and Bai Chongxi; Governor Huang Xuchu	enwiki: Li Zongren; memory	medium
+KTG		1936-07-18	Chen Jitang	enwiki: Chen Jitang; memory	medium
+SHN			Yan Xishan	enwiki: Yan Xishan; memory	medium
+YUN			Long Yun	enwiki: Long Yun; memory	medium
+SZC		1938-01-20	Liu Xiang	enwiki: Liu Xiang (warlord)	high
+SHT		1938-01-11	Han Fuju	enwiki: Han Fuju; memory	medium
+NEA		1936-12-25	Zhang Xueliang	enwiki: Zhang Xueliang; memory	medium
+SIK			Sheng Shicai	enwiki: Sheng Shicai; memory	medium
+MCK			Emperor Pu Yi, for whom the commander of the Kwantung Army decides; Prime Minister Zhang Jinghui	enwiki: Puyi; memory	medium
+MN		1936-03-22	Peljidiin Genden, Prime Minister	enwiki: Peljidiin Genden; memory	medium
+MN	1936-03-23	1939-03-01	Anandyn Amar, Prime Minister	enwiki: Anandyn Amar; memory	medium
+MN	1939-03-24		Khorloogiin Choibalsan, Prime Minister	enwiki: Khorloogiin Choibalsan; memory	medium
+TIB			Reting Rinpoche, regent for the Dalai Lama	memory	medium
+TH		1938-12-15	Phraya Phahon, Prime Minister; regents for King Ananda	enwiki: Phraya Phahonphonphayuhasena	high
+TH	1938-12-16		Phibun Songkhram, Prime Minister, general	enwiki: Plaek Phibunsongkhram	high
+AU		1939-04-07	Joseph Lyons, Prime Minister	enwiki: Joseph Lyons	high
+AU	1939-04-07	1939-04-25	Earle Page, Prime Minister	enwiki: Earle Page	high
+AU	1939-04-26	1941-08-28	Robert Menzies, Prime Minister	enwiki: Robert Menzies	high
+AU	1941-10-07		John Curtin, Prime Minister	enwiki: John Curtin	high
+NZ		1940-03-27	Michael Joseph Savage, Prime Minister	memory	medium
+NZ	1940-04-01		Peter Fraser, Prime Minister	memory	medium
+CA			William Lyon Mackenzie King, Prime Minister	memory	medium
+ZA		1939-09-05	Barry Hertzog, Prime Minister, general	memory	medium
+ZA	1939-09-06		Jan Smuts, Prime Minister, general	enwiki: Jan Smuts	high
+IND		1936-04-17	Lord Willingdon, Viceroy	enwiki: Freeman Freeman-Thomas, 1st Marquess of Willingdon	high
+IND	1936-04-18	1943-10-01	Lord Linlithgow, Viceroy	enwiki: Victor Hope, 2nd Marquess of Linlithgow	high
+EG		1936-04-28	King Fuad I	enwiki: Fuad I of Egypt	high
+EG	1936-04-29		King Farouk; Prime Minister Mustafa an-Nahhas until December 1937, Ali Maher from August 1939	enwiki: Farouk of Egypt	high
+IQ		1939-04-04	King Ghazi; Prime Minister Yasin al-Hashimi until October 1936	enwiki: Ghazi of Iraq	high
+IQ	1939-04-05		Regent Abd al-Ilah for the child Faisal II; Prime Minister Nuri as-Said until March 1940	enwiki: 'Abd al-Ilah; memory	medium
+IR		1941-09-16	Reza Shah Pahlavi	enwiki: Reza Shah	high
+AF			King Zahir Shah; Prime Minister Hashim Khan, his uncle	enwiki: Mohammed Zahir Shah; memory	medium
+SA			King Abdul Aziz ibn Saud	enwiki: Ibn Saud; memory	medium
+YE			Imam Yahya	enwiki: Yahya Muhammad Hamid ed-Din; memory	medium
+ET		1936-05-01	Emperor Haile Selassie	enwiki: Haile Selassie	high
+ET	1936-05-02	1941-05-04	Emperor Haile Selassie in exile at Bath; in his land Italy's viceroys: Graziani, from December 1937 the Duke of Aosta	enwiki: Haile Selassie; memory	medium
+LR			Edwin Barclay, President	enwiki: Edwin Barclay; memory	medium
+MX		1940-11-30	Lázaro Cárdenas, President	enwiki: Lázaro Cárdenas	high
+BR			Getúlio Vargas, President	enwiki: Getúlio Vargas; memory	medium
+AR		1938-02-19	Agustín Pedro Justo, President	enwiki: Agustín Pedro Justo	high
+AR	1938-02-20	1942-06-27	Roberto María Ortiz, President	memory	medium
+CL		1938-12-23	Arturo Alessandri, President	memory	medium
+CL	1938-12-24	1941-11-24	Pedro Aguirre Cerda, President	memory	medium
+PE		1939-12-07	Óscar R. Benavides, President	memory	medium
+PE	1939-12-08		Manuel Prado Ugarteche, President	enwiki: Manuel Prado Ugarteche; memory	medium
+CO		1938-08-06	Alfonso López Pumarejo, President	enwiki: Alfonso López Pumarejo; memory	medium
+CO	1938-08-07		Eduardo Santos, President	memory	medium
+VE			Eleazar López Contreras, President	enwiki: Eleazar López Contreras; memory	medium
+CU			Fulgencio Batista, behind the presidents Barnet, Gómez, Laredo Brú	enwiki: Fulgencio Batista; memory	medium
+PHI			Manuel L. Quezon, President; the American High Commissioner beside him	enwiki: Manuel L. Quezon; memory	medium
+KOR		1936-08-04	Ugaki Kazushige, Japan's governor-general	enwiki: Kazushige Ugaki; memory	medium
+KOR	1936-08-05	1942-05-28	Minami Jiro, Japan's governor-general	enwiki: Jirō Minami; memory	medium
+NEI		1936-09-16	Bonifacius de Jonge, governor-general	enwiki: Bonifacius Cornelis de Jonge; memory	medium
+NEI	1936-09-17		Alidius Tjarda van Starkenborgh Stachouwer, governor-general	enwiki: Alidius Tjarda van Starkenborgh Stachouwer; memory	medium
+LBY		1940-06-28	Italo Balbo, governor-general	enwiki: Italo Balbo	high
+PAL		1938-02-28	Arthur Wauchope, High Commissioner	enwiki: Arthur Grenfell Wauchope; memory	medium
+PAL	1938-03-03		Harold MacMichael, High Commissioner	enwiki: Harold MacMichael; memory	medium

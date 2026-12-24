@@ -1,7 +1,7 @@
 # Sounds: where they come from
 
-There are no recordings in the game. Every sound is computed at start-up by `src/sound/bank.cpp`, so there is nothing
-to license.
+There are no recordings of noises in the game. Every one is computed at start-up by `src/sound/bank.cpp`, so there is nothing
+to license. The music is another matter: `docs/sound.md`.
 
 ## Facts used
 

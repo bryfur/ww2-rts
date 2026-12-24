@@ -13,8 +13,8 @@ static const char* const kStances[] = {"Stand", "Attack", "Hold", "Demonstrate",
 Spot midway(Spot a, Spot b, int hq) { const double k = hq % 2 ? 0.05 : -0.05; return {(a.x + b.x) / 2 - (b.y - a.y) * k, (a.y + b.y) / 2 + (b.x - a.x) * k}; }
 static std::string point(const std::string& place) { return !place.empty() && place[0] >= 'a' && place[0] <= 'z' ? "a point " + place : place; }
 std::string odds(int percent) {
-    if (percent >= 900) return "hardly anybody known there";
-    return percent >= 100 ? say("we are %.1f to 1", percent / 100.0) : say("he is %.1f to 1", 100.0 / std::max(1, percent));
+    if (percent >= 900) return "hardly any enemy known there";
+    return percent >= 100 ? say("we have %.1f to 1", percent / 100.0) : say("the enemy has %.1f to 1", 100.0 / std::max(1, percent));
 }
 std::string hours(int h) { return h >= 40 ? say("%d days", (h + 12) / 24) : say("%d hour%s", h, h == 1 ? "" : "s"); }
 static bool lined(Stance s) { return s == Stance::Hold || s == Stance::Delay || s == Stance::Withdraw; }
@@ -105,7 +105,7 @@ std::string Ui::sentence(const app::Game& g, const Directive& d) const {
     const Campaign& c = *g.war;
     switch (d.stance) {
     case Stance::Attack: {
-        if (d.objective < 0) return "Attack; its staff chooses where.";
+        if (d.objective < 0) return "Attack where its staff sees fit.";
         std::string s = "Attack " + point(c.place(d.objective));
         if (!d.axis.empty()) s += " by way of " + point(c.place(d.axis[0]));
         if (const double w = width(g, d); w > 0) s += say(", on a front of %d km", int(w / 1000 + 0.5));
@@ -114,14 +114,14 @@ std::string Ui::sentence(const app::Game& g, const Directive& d) const {
     case Stance::Hold: case Stance::Delay: case Stance::Withdraw: {
         if (d.stance == Stance::Hold && d.against) {            // Z: front.cpp
             const auto l = c.stretch(g.nation, d);
-            return l.empty() ? "Hold the front." : "Hold the front from " + point(c.place(l.front().front())) + " to " + point(c.place(l.back().back())) + ", wherever it moves.";
+            return l.empty() ? "Hold the front." : "Hold the front from " + point(c.place(l.front().front())) + " to " + point(c.place(l.back().back())) + ", and follow it when it moves.";
         }
-        const char* what = d.stance == Stance::Hold ? "Hold" : d.stance == Stance::Delay ? "Give ground slowly, back to" : "Go back at once to";
-        if (d.line.empty()) return d.stance == Stance::Hold ? "Hold where it stands." : d.stance == Stance::Delay ? "Give ground slowly." : "Go back to its next line.";
+        const char* what = d.stance == Stance::Hold ? "Hold" : d.stance == Stance::Delay ? "Fall back slowly to" : "Fall back at once to";
+        if (d.line.empty()) return d.stance == Stance::Hold ? "Hold its position." : d.stance == Stance::Delay ? "Fall back slowly." : "Fall back to its next line.";
         return std::string(what) + " the line from " + point(c.place(d.line.front())) + " to " + point(c.place(d.line.back())) + ".";
     }
-    case Stance::Halt: return "Halt, rest and bring up supply.";
-    case Stance::Demonstrate: return "Feel forward where the enemy is weak.";
+    case Stance::Halt: return "Halt, rest and bring up supplies.";
+    case Stance::Demonstrate: return "Probe where the enemy is weak.";
     default: return "Stand by.";
     }
 }
@@ -151,7 +151,7 @@ bool Ui::sign(app::Game& g) {
     if (!r) { refusal_ = capital(campaign::words(r.answer)), refusedAt_ = -1; return true; }
     sound::play(sound::Cue::Stamp);
     const Base b = base(g, h);
-    news_.push_back({c.hour, c.hqs[size_t(h)].name + ": " + what + (begins ? " It begins with that war." : ""), 0, 1, true, b.at});
+    news_.push_back({c.hour, c.hqs[size_t(h)].name + ": " + what + (begins ? " It begins when war breaks out." : ""), 0, 1, true, b.at});
     g.report("directive " + c.hqs[size_t(h)].name + ": " + what + " in " + std::to_string(r.arrives));
     return true;
 }
@@ -184,7 +184,7 @@ void Ui::sendDivisions(app::Game& g, Mission m, Spot at, bool rail) {
         why = Answer::NoWay, sea = x.no;
     }
     if (sent) sound::play(sound::Cue::Pencil);
-    if (!asked && m != Mission::Attack && !c.war(g.nation)) { refusal_ = "They have been called up: Z, X and C lead an army, M a division", refusedAt_ = -1; return; }
+    if (!asked && m != Mission::Attack && !c.war(g.nation)) { refusal_ = "They have been called up: use Z, X and C for an army, M for a division", refusedAt_ = -1; return; }
     if (asked > sent) refusal_ = capital(sea.empty() ? campaign::words(why) : sea) + (sent ? say(" for %d", asked - sent) : ""), refusedAt_ = -1;
 }
 void Ui::haltDivisions(app::Game& g) {
@@ -193,7 +193,7 @@ void Ui::haltDivisions(app::Game& g) {
         if (const auto h = c.sea ? c.stopVoyage(k) : navy::Navy::Halt::None; h == navy::Navy::Halt::Turned || h == navy::Navy::Halt::Ended) {
             const std::string what = c.units[size_t(k)].name + (h == navy::Navy::Halt::Turned ? ": the ships turn back" : ": it does not sail");
             news_.push_back({c.hour, what + ".", 0, 1, false, {}}), g.report("division " + what), sound::play(sound::Cue::Pencil);
-        } else if (h == navy::Navy::Halt::Late) refusal_ = c.sea.voyage(k)->home ? "It is on its way back" : "It is landing already", refusedAt_ = -1;
+        } else if (h == navy::Navy::Halt::Late) refusal_ = c.sea.voyage(k)->home ? "It is already on its way back" : "It is already landing", refusedAt_ = -1;
         else if (const Reply r = c.order(k, Mission::Hold, c.units[size_t(k)].cell)) g.report("division " + c.units[size_t(k)].name + ": hold in " + std::to_string(r.arrives)), sound::play(sound::Cue::Pencil);
     }
 }
@@ -464,16 +464,16 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
         const Reply r = c.consider(h, d);
         if (!r) note = capital(campaign::words(r.answer)) + ".", bad = true;
         else {
-            note = "With its staff in " + hours(r.arrives) + ".";
-            if (r.march > 0 && !his) note += " " + capital(hours(r.march)) + " on the march.";
+            note = "Reaches the army in " + hours(r.arrives) + ".";
+            if (r.march > 0 && !his) note += " Then " + hours(r.march) + " on the march.";
             if (r.odds > 0 && !his) note += " " + capital(odds(r.odds)) + ".";
-            if (!c.war(g.nation) && attack) note += " It begins with that war, once most of its men are there.";
+            if (!c.war(g.nation) && attack) note += " It begins when war breaks out and most of its men have arrived.";
         }
-    } else if (q.orderIn >= 0) note = "On its way, there in " + hours(q.orderIn) + ".";
+    } else if (q.orderIn >= 0) note = "Order on its way, arrives in " + hours(q.orderIn) + ".";
     else if (q.chosen.plan != Hq::None && c.hour < q.chosenUntil) note = "Approved: " + q.chosen.name + ".";       // it goes on until that is done, four days at most
-    else note = q.prepared && !q.held ? "Prepared: it begins with that war." : q.held ? c.war(g.nation) || !attack ? "By your order." : "By your order, when the war comes." : c.rests(h) && c.war(g.nation) ? "It waits for your orders." : q.asks ? "Its staff asks before it changes its plan." : "Its own staff's plan.";
+    else note = q.prepared && !q.held ? "Ready: it begins when war breaks out." : q.held ? c.war(g.nation) || !attack ? "By your order." : "By your order, when war breaks out." : c.rests(h) && c.war(g.nation) ? "It is waiting for your orders." : q.asks ? "It asks before it changes its plan." : "Its own plan.";
     for (auto& t : thinness(g, {h}, d)) note += " " + t;
-    if (q.prepared && q.held && !changed) note += " Prepared for the war: " + sentence(g, q.plan_);
+    if (q.prepared && q.held && !changed) note += " Prepared for war: " + sentence(g, q.plan_);
     if (his && !changed && q.orderIn < 0) note.clear();
     const auto notes = note.empty() ? std::vector<std::string>{} : p.wrap(note, 12.5f, inner);
     const bool lines = lined(d.stance);
@@ -506,7 +506,7 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
         y += 30 * s;
     }
     if (show) {
-        p.sign(x, y + 13 * s, "Its staff weighs", 12, kFaint), p.sign(r - 27 * s, y + 13 * s, "chance", 12, kFaint, Right), p.sign(r, y + 13 * s, "days", 12, kFaint, Right);
+        p.sign(x, y + 13 * s, "Its staff proposes", 12, kFaint), p.sign(r - 27 * s, y + 13 * s, "chance", 12, kFaint, Right), p.sign(r, y + 13 * s, "days", 12, kFaint, Right);
         y += 20 * s;
         for (size_t i = 0; i < show; ++i) {
             const Rect row{slip_.x0 + 5 * s, y, x1 - 5 * s, y + 20 * s};
@@ -528,7 +528,7 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         p.t.frame(x, y + 5 * s, x + 11 * s, y + 16 * s, 1.3f * s, kInk);
         if (q.asks) p.cross(x + 5.5f * s, y + 10.5f * s, 4 * s, 1.8f * s, kBlue);
-        p.sign(x + 18 * s, y + 15 * s, "Asks me before it changes its plan", 13);
+        p.sign(x + 18 * s, y + 15 * s, "Ask me before it changes its plan", 13);
         hots_.push_back({row, [&g, h, on = q.asks] { g.war->ask(h, !on), g.report(std::string("asks ") + (on ? "no" : "yes")); }, {}, "asks"});
         y += 26 * s;
     }
@@ -539,7 +539,7 @@ void Ui::orderSheet(Paint& p, app::Game& g) {
         p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, line, alpha(kRed, 0.7f));
         stamp(p, ok, "Start", kRed);
         hots_.push_back({ok, [this, &g] { sign(g); }, {}, "button:Approve"});
-        button(p, {r - 52 * s, y + 5 * s, r, y + 27 * s}, "Drop", 0, false, [this, h] { if (pencils_.count(h)) remember(); pencils_.erase(h), course_ = -1, tool_ = Tool::None; });
+        button(p, {r - 52 * s, y + 5 * s, r, y + 27 * s}, "Cancel", 0, false, [this, h] { if (pencils_.count(h)) remember(); pencils_.erase(h), course_ = -1, tool_ = Tool::None; });
     } else if (!strikeButton(p, g, strikes, ok)) p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), stamp(p, ok, "Start", alpha(kFaint, 0.35f));
 }
 }  // namespace ui

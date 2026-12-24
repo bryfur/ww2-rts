@@ -37,7 +37,7 @@ std::string Campaign::nameOf(const Bridge& b) const {
 void Campaign::fell(Bridge& b, int minute, uint8_t by) {
     b.state = Bridge::Blown, b.since = minute, b.fuse = -1, b.nation = by, b.work = 0;
     if (b.rail && ground->rail[size_t(b.cell)]) track[size_t(b.cell)] = 0;
-    auto& e = say(Event::Note, by, b.cell, b.length >= 200 ? 2 : 1, nameOf(b) + " is blown", true);
+    auto& e = say(Event::Note, by, b.cell, b.length >= 200 ? 2 : 1, nameOf(b) + " has been blown up", true);
     e.hour = minute / 60, e.minute = int8_t(minute % 60);
     b.told = false, hearOf(b);
 }
@@ -50,7 +50,7 @@ void Campaign::hearOf(Bridge& b) {
     if (!near && enemies(player, b.nation)) return;
     b.told = true;                                              // in a war that is not his it is no secret, and nobody forgets it when he enters that war
     if (!near) return;
-    if (war(player)) say(Event::Note, player, b.cell, b.length >= 200 ? 2 : 1, nameOf(b) + " is blown", true).other = b.nation;
+    if (war(player)) say(Event::Note, player, b.cell, b.length >= 200 ? 2 : 1, nameOf(b) + " has been blown up", true).other = b.nation;
 }
 
 // Once an hour, before anybody moves.

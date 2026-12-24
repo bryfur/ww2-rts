@@ -14,13 +14,13 @@ date	nation	event	condition	fallback	source
 1939-09-01	Slovakia	Joins the invasion of Poland	Germany attacks through Slovakia	Stays behind its border	enwiki, ours
 1939-09-01	Germany	Annexes the Free City of Danzig	Start of the game	Cannot fail	dap20255, ours
 1939-09-01	Italy	Declares itself non-belligerent	Start of the game	Cannot fail	memory, ours
-1939-09-01	France	General mobilisation, first day 2 September	Germany has invaded Poland	Cannot fail	frwiki, ours
-1939-09-01	United Kingdom	Mobilises the army; Territorial divisions are embodied	Germany has invaded Poland	Cannot fail	memory, ours
-1939-09-01	Belgium	Moves the army to a reinforced peace footing, phase by phase	Germany has invaded Poland	Cannot fail	memory, ours
-1939-09-02	Switzerland	General mobilisation	War in Europe	Cannot fail	memory, ours
+1939-09-01	France	Orders general mobilisation from 2 September	Germany has invaded Poland	Cannot fail	frwiki, ours
+1939-09-01	United Kingdom	Mobilises its army and calls up the Territorial divisions	Germany has invaded Poland	Cannot fail	memory, ours
+1939-09-01	Belgium	Brings its army to a reinforced peace footing, step by step	Germany has invaded Poland	Cannot fail	memory, ours
+1939-09-02	Switzerland	Orders general mobilisation	War in Europe	Cannot fail	memory, ours
 1939-09-03	United Kingdom	Declares war on Germany at 11:00	Germany has invaded Poland and has not withdrawn	Cannot fail in this start	memory, ours
 1939-09-03	France	Declares war on Germany at 17:00	Germany has invaded Poland and has not withdrawn	Cannot fail in this start	memory, ours
-1939-09-04	United Kingdom	Advance parties of the British Expeditionary Force cross to France	At war with Germany and France unbeaten	Troops stay at home as a reserve	memory, ours
+1939-09-04	United Kingdom	Sends advance parties of the British Expeditionary Force to France	At war with Germany and France unbeaten	Troops stay at home as a reserve	memory, ours
 1939-09-07	France	Limited advance into the Saar with about ten divisions, up to 8 km deep	At war with Germany; Poland still fighting; the West Wall is held	If Germany has stripped the West Wall below about 25 divisions, the advance goes on until it meets resistance	frwiki, ours
 1939-09-07	Soviet Union	Hidden mobilisation in seven military districts under the name of large exercises	Pact with Germany in force	Mobilises openly if Germany breaks the pact	ruwiki, ours
 1939-09-15	Soviet Union	Cease-fire with Japan at Khalkhin Gol, in force from 16 September	Date	Cannot fail; it is outside the map	enwiki, ours

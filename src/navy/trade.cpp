@@ -15,7 +15,7 @@ float part(uint32_t h) { return float(h >> 8) / 16777216.0f; }
 }  // namespace
 
 const char* words(Stop s) {
-    static const char* w[] = {"open", "shut by ice", "its ends are at war", "stopped by the blockade", "a harbour is lost", "too dangerous"};
+    static const char* w[] = {"open", "closed by ice", "the two countries are at war", "stopped by the blockade", "a harbour is lost", "too dangerous"};
     return w[std::min(int(s), int(Stop::kStops) - 1)];
 }
 
@@ -214,10 +214,10 @@ void Navy::sink(const Merchant& m, uint8_t by, Cause c, int second, const std::s
     std::string flag = m.flag ? book->nations[m.flag] : "";
     for (auto& [a, b] : peoples) if (flag == a) flag = b;
     if (m.route == kTroops) {
-        for (auto& v : voyages) if (v.id == m.convoy) tell(second, at, m.flag, by, 2, "A steamer with troops of " + v.what.name + " is " + (c == Cause::Mine ? "lost on a mine " : "sunk by " + who + " ") + place(at), squadron);
+        for (auto& v : voyages) if (v.id == m.convoy) tell(second, at, m.flag, by, 2, "A ship carrying troops of " + v.what.name + " is " + (c == Cause::Mine ? "sunk by a mine " : "sunk by " + who + " ") + place(at), squadron);
         return;
     }
-    tell(second, at, by, m.flag, 0, "A " + flag + (flag.empty() ? "" : " ") + "ship of " + std::to_string(m.tons / 100 * 100) + " tons " + (m.convoy >= 0 ? "in convoy " : "") + "is " + (c == Cause::Mine ? "lost on a mine " : "sunk by " + who + " ") + place(at), squadron);
+    tell(second, at, by, m.flag, 0, "A " + flag + (flag.empty() ? "" : " ") + "ship of " + std::to_string(m.tons / 100 * 100) + " tons " + (m.convoy >= 0 ? "in convoy " : "") + "is " + (c == Cause::Mine ? "sunk by a mine " : "sunk by " + who + " ") + place(at), squadron);
 }
 
 std::vector<Navy::Sailing> Navy::convoys() const {
@@ -546,8 +546,8 @@ void Navy::trade(const Shore& s) {
             ++lost[l.nation].first, lost[l.nation].second += l.tons;
             if (l.by && l.cause != uint8_t(Cause::Mine)) { auto& t = (l.cause == uint8_t(Cause::Bombs) ? bombed : taken)[l.by]; ++t.first, t.second += l.tons; }
         }
-        auto say = [&](int n, const std::pair<int, int>& v, const char* what) { if (v.first) tell(0, kNowhere, uint8_t(n), 0, 1, what + std::to_string(v.first) + (v.first > 1 ? " ships, " : " ship, ") + std::to_string((v.second + 50) / 100 * 100) + " tons, since yesterday", -1, -1, true); };
-        for (int n = 1; n < kNations; ++n) say(n, lost[size_t(n)], "Lost of our merchant navy: "), say(n, taken[size_t(n)], "Our submarines and raiders report sunk: "), say(n, bombed[size_t(n)], "Our aircraft report sunk at sea: ");
+        auto say = [&](int n, const std::pair<int, int>& v, const char* what) { if (v.first) tell(0, kNowhere, uint8_t(n), 0, 1, what + std::to_string(v.first) + (v.first > 1 ? " ships, " : " ship, ") + std::to_string((v.second + 50) / 100 * 100) + " tons", -1, -1, true); };
+        for (int n = 1; n < kNations; ++n) say(n, lost[size_t(n)], "Our merchant losses since yesterday: "), say(n, taken[size_t(n)], "Sunk by our submarines and raiders since yesterday, by their own count: "), say(n, bombed[size_t(n)], "Sunk at sea by our aircraft since yesterday, by their own count: ");
     }
     if (hour % 24 == 0 || hour == s.first()) {
         std::erase_if(gone, [&](const Gone& g) { return hour - g.hour > 24 * 40; });

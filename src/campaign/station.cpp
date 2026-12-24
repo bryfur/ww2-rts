@@ -129,7 +129,7 @@ void Campaign::live(int i, Life how, int cell, int at) {
             const bool walls = barracksAt(u.cell) || u.cell == u.district;
             u.camp = u.cell, u.bound = -1, u.tents = !walls;
             if (u.camp == u.district) u.district = -1, u.tents = false;
-            if (u.district >= 0) say(Event::Note, u.nation, u.cell, 1, u.name + " has its garrison " + (walls ? "" : "in tents and requisitioned houses ") + (place(u.cell)[0] >= 'a' ? "" : walls ? "in " : "at ") + place(u.cell) + " now", true).unit = i;
+            if (u.district >= 0) say(Event::Note, u.nation, u.cell, 1, u.name + " is now garrisoned " + (place(u.cell)[0] >= 'a' ? "" : walls ? "in " : "at ") + place(u.cell) + (walls ? "" : ", in tents and requisitioned houses"), true).unit = i;
         } else if (u.camp >= 0 && ground->apart(u.cell, u.camp) <= at && u.cell != u.camp) put(i, u.camp);
         u.next = u.assault = -1, u.path.clear(), u.target = u.cell, u.nextTarget = -1, u.leaves = 0;
         if (!u.afoot) break;                                    // called up: it stands there
@@ -293,7 +293,7 @@ void Campaign::noticed() {
         const bool rose = cabinets.states.sees(p, cabinets.power[player], w.now);           // on the first day, and then once a week
         if (!first) continue;
         it->seen = hour;                                        // he is told when they have noticed, and what it does
-        say(Event::Note, w.nation, -1, 2, nations[w.nation].name + " has noticed " + std::to_string(std::max(3, w.now / 10)) + " divisions more of ours at its border: it " + (rose ? "grows more alarmed, and " : "") + "arms the faster").other = player;
+        say(Event::Note, w.nation, -1, 2, nations[w.nation].name + " has noticed " + std::to_string(std::max(3, w.now / 10)) + " more of our divisions at its border. It is " + (rose ? "more alarmed and " : "") + "arming faster").other = player;
     }
     for (Cover& k : covers) if (!k.size && k.gone < 0) k.gone = hour;
     for (Cover& k : covers) answerMass(k);
@@ -304,7 +304,7 @@ void Campaign::noticed() {
         for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == player && painted(q)) {
             bool there = false;
             for (auto& p : stretch(player, q.running)) for (int32_t c : p) there |= in(c);
-            if (there) releaseHq(int(h)), say(Event::Front, player, q.cell, 2, q.name + " gives up its front: by treaty no soldiers may be there", true).hq = int32_t(h);
+            if (there) releaseHq(int(h)), say(Event::Front, player, q.cell, 2, q.name + " has to leave its front: a treaty allows no troops there", true).hq = int32_t(h);
         }
     }
     std::erase_if(covers, [&](const Cover& k) { return !k.size && !k.on && hour > k.last + 90 * 24; });          // whoever comes back within a season is no news
@@ -319,13 +319,13 @@ void Campaign::answerMass(Cover& k) {
         if (k.gone >= 0) { k.since = -1; return; }
         if (k.since < 0 || hour < k.since + kLooks) return;
         k.on = true, k.called = false;
-        say(Event::Note, n, -1, 2, nations[n].name + (called(n) < 0 ? " has seen our divisions at its border and calls up its covering troops" : " has seen our divisions at its border and moves troops up to it")).other = player;
+        say(Event::Note, n, -1, 2, nations[n].name + (called(n) < 0 ? " has seen our divisions at its border and is calling up its border troops" : " has seen our divisions at its border and is moving troops towards it")).other = player;
     } else if (k.gone >= 0 && hour > k.gone + kCalm) {
         k.on = false, k.since = -1;
         const bool mine = std::exchange(k.called, false);
         if (!mine || called(n) != 0 || engaged) return;         // whom its government has called up for something else stays for that
         standDown(n);
-        say(Event::Note, n, -1, 1, nations[n].name + " sends the divisions at our border home again").other = player;
+        say(Event::Note, n, -1, 1, nations[n].name + " withdraws its divisions from our border").other = player;
         return;
     }
     if (k.gone < 0 && called(n) < 0) callUp(n, 0), k.called = true;           // also when somebody else has sent them home while we still stand there
@@ -358,7 +358,7 @@ void Campaign::begins() {
         if (!war(q.nation)) continue;
         if (friends(q.nation, o) || nations[o].fallen) {          // its covering troops, or somebody else, have been quicker
             q.prepared = false;
-            say(Event::Front, q.nation, q.plan_.objective, 1, (friends(q.nation, o) ? place(q.plan_.objective) + " is ours already: the attack that " + q.name + " had prepared is not needed" : nations[o].name + " fights no longer: the attack that " + q.name + " had prepared on " + place(q.plan_.objective) + " is not needed"), true).hq = int32_t(h);
+            say(Event::Front, q.nation, q.plan_.objective, 1, (friends(q.nation, o) ? place(q.plan_.objective) + " is already ours, and the attack that " + q.name + " had prepared is cancelled" : nations[o].name + " is no longer fighting, and the attack that " + q.name + " had prepared on " + place(q.plan_.objective) + " is cancelled"), true).hq = int32_t(h);
             continue;
         }
         if (!enemies(q.nation, o)) { q.planSince = -1; continue; }                // another war
@@ -369,9 +369,9 @@ void Campaign::begins() {
         if (!up || (up * 100 < all * kFull && hour < q.planSince + kPatience)) continue;
         const Directive d = q.plan_;
         q.prepared = false;
-        const std::string name = q.name + (up * 100 < all * kFull ? " waits no longer for its reservists and" : " has its men and");
+        const std::string name = q.name, late = up * 100 < all * kFull ? ", without waiting for the last of its reservists" : "";
         const Reply r = direct(int(h), d);
-        say(Event::Front, q.nation, d.objective, 2, r ? name + " begins the attack you prepared, on " + place(d.objective) : hqs[h].name + " cannot begin the attack you prepared on " + place(d.objective) + ": " + words(r.answer), true).hq = int32_t(h);
+        say(Event::Front, q.nation, d.objective, 2, r ? name + " begins the attack you prepared on " + place(d.objective) + late : hqs[h].name + " cannot begin the attack you prepared on " + place(d.objective) + ": " + words(r.answer), true).hq = int32_t(h);
     }
 }
 }  // namespace campaign

@@ -11,7 +11,7 @@ constexpr int kStaff = app::Game::kStaffKey;
 constexpr float kWide = 280, kEdge = 12;
 static std::string bare(const std::string& s) { return s.substr(0, s.find(" (")); }
 static std::string plural(int n, const char* one) { return say("%d %s%s", n, one, n == 1 ? "" : "s"); }
-static std::string kilometresEach(float km, float battalions) { return battalions < 0.5f ? "hardly anybody" : km / battalions >= 9.5f ? say("%.0f km", km / battalions) : say("%.1f km", km / battalions); }
+static std::string kilometresEach(float km, float battalions) { return battalions < 0.5f ? "almost nobody" : km / battalions >= 9.5f ? say("%.0f km", km / battalions) : say("%.1f km", km / battalions); }
 
 // Whoever sees it, by their capitals: "Berlin and Rome will see it."
 // already: who sees what this army has put there now, of those before whom it stands (bits); 0: who will.
@@ -26,7 +26,7 @@ static std::string seers(const Campaign& c, const std::vector<Campaign::Witness>
     if (who.empty()) return "";
     auto list = [](const std::vector<std::string>& v) { std::string s; for (size_t i = 0; i < v.size(); ++i) s += (i ? i + 1 == v.size() ? " and " : ", " : "") + v[i]; return s; };
     if (already) return list(who) + (who.size() == 1 ? " sees it." : " see it.");
-    return list(who) + " will see it" + (answers.empty() ? "." : answers.size() == who.size() ? ", and may call up covering troops too." : "; " + list(answers) + " may call up covering troops too.");
+    return list(who) + " will see it" + (answers.empty() ? "." : answers.size() == who.size() ? ", and may call up border troops too." : "; " + list(answers) + " may call up border troops too.");
 }
 
 // ---- Another garrison ------------------------------------------------------------------------------------------------
@@ -44,7 +44,7 @@ bool Ui::lodge(app::Game& g, Spot at, bool again) {
     if (!cadre) return false;
     const int cell = c.ground->cellAt(at.x, at.y);
     if (cell < 0 || !c.ground->land[size_t(cell)]) { refusal_ = "No land there", refusedAt_ = -1; return true; }
-    if (!c.passes(g.nation, c.owner[size_t(cell)])) { refusal_ = "In peace they stay in our own country; X prepares an attack", refusedAt_ = -1; return true; }
+    if (!c.passes(g.nation, c.owner[size_t(cell)])) { refusal_ = "In peacetime they stay in our own country. Press X to prepare an attack", refusedAt_ = -1; return true; }
     // The clock stands while it lies there, as for any paper that asks; whoever starts it all the same has it reckoned anew each day.
     if (!again) slips_.lay({.which = kGarrison, .his = true, .hand = g.formations, .about = [&g] { return g.war && !g.war->war(g.nation); }, .gone = [this] { lodge_ = {}; }}, around(g));
     lodge_ = {}, lodge_.hand = g.formations, lodge_.open = true, lodge_.to = cell, lodge_.hour = c.hour;
@@ -112,15 +112,15 @@ void Ui::lodgeSheet(Paint& p, app::Game& g) {
     const int n = int(lodge_.units.size());
     auto day = [](int hour) { std::string d = dateOf(hour / 24); return d.substr(0, d.rfind(' ')); };
     const std::string who = n == 1 ? bare(c.units[size_t(lodge_.units[0])].name) : plural(n, "division");
-    const auto words = p.wrap(who + " to " + (c.place(lodge_.to)[0] >= 'a' ? "a place " : "") + c.place(lodge_.to) + (n > 1 ? " and the towns about it." : ".") , 14, inner);
+    const auto words = p.wrap(who + " to " + (c.place(lodge_.to)[0] >= 'a' ? "a place " : "") + c.place(lodge_.to) + (n > 1 ? " and the towns around it." : ".") , 14, inner);
     std::vector<std::pair<std::string, std::string>> rows;
     rows.push_back({"There", lodge_.first / 24 == lodge_.last / 24 ? day(lodge_.first) : day(lodge_.first) + " to " + day(lodge_.last)});
     if (lodge_.trains) rows.push_back({"Trains", say("%d", lodge_.trains) + (c.books(g.nation) ? ", " + thousands(lodge_.wagons) + " wagon-days" : std::string())});
     if (lodge_.walk) rows.push_back({"On foot", lodge_.walk == n ? n == 1 ? "all the way" : "all of them" : say("%d of them", lodge_.walk)});
-    rows.push_back({"Roof", lodge_.barracks == n ? "barracks" : !lodge_.barracks ? "tents, requisitioned houses" : say("%d in barracks, %d in tents", lodge_.barracks, n - lodge_.barracks)});
-    rows.push_back({n == 1 ? "Its reservists, if called" : "Reservists, if called", lodge_.later < 12 ? "as soon as before" : lodge_.later < 36 ? "up to a day later" : say("up to %d days later", (lodge_.later + 12) / 24)});
-    if (!lodge_.stay.empty()) rows.push_back({"Stay behind", lodge_.stay.size() == 1 ? bare(c.units[size_t(lodge_.stay[0])].name) : say("%zu, works and frontier troops", lodge_.stay.size())});
-    for (auto& [why, many] : lodge_.others) rows.push_back({many == 1 ? "One does not go" : say("%d do not go", many), why});
+    rows.push_back({"Quarters", lodge_.barracks == n ? "barracks" : !lodge_.barracks ? "tents and requisitioned houses" : say("%d in barracks, %d in tents", lodge_.barracks, n - lodge_.barracks)});
+    rows.push_back({n == 1 ? "Its reservists, if called" : "Reservists, if called", lodge_.later < 12 ? "no later than before" : lodge_.later < 36 ? "up to a day later" : say("up to %d days later", (lodge_.later + 12) / 24)});
+    if (!lodge_.stay.empty()) rows.push_back({"Stay behind", lodge_.stay.size() == 1 ? bare(c.units[size_t(lodge_.stay[0])].name) : say("%zu fortress and frontier units", lodge_.stay.size())});
+    for (auto& [why, many] : lodge_.others) rows.push_back({many == 1 ? "One cannot go" : say("%d cannot go", many), why});
     const auto seen = lodge_.seen.empty() ? std::vector<std::string>{} : p.wrap(lodge_.seen, 13.5f, inner);
     const float h = (46 + float(words.size()) * 17 + 6 + float(rows.size()) * 22 + (seen.empty() ? 0 : 8 + float(seen.size()) * 16) + 48) * s;
     slip_ = {x1 - w, y1 - h, x1, y1};
@@ -128,7 +128,7 @@ void Ui::lodgeSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.title(x, slip_.y0 + 27 * s, "Another garrison", 23);
+    p.title(x, slip_.y0 + 27 * s, "New garrison", 23);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = slip_.y0 + 53 * s;
     for (auto& t : words) p.type(x, y, t, 14, kBlue), y += 17 * s;
@@ -146,7 +146,7 @@ void Ui::lodgeSheet(Paint& p, app::Game& g) {
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(kRed, 0.7f));
     stamp(p, ok, "Start", kRed);
     hots_.push_back({ok, [this, &g] { signLodge(g); }, {}, "button:Garrison"});
-    button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Drop", 0, false, [this, &g] { closeLodge(g); }, kBlue, "button:Drop");
+    button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Cancel", 0, false, [this, &g] { closeLodge(g); }, kBlue, "button:Cancel");
 }
 
 // ---- A front in peace --------------------------------------------------------------------------------------------------
@@ -167,7 +167,7 @@ const std::vector<std::string>& Ui::thinness(const app::Game& g, const std::vect
     int waves = 0;
     for (auto& w : c.waves) waves += w.nation == g.nation;
     const int called = c.called(g.nation);
-    std::string s = "A battalion for " + kilometresEach(float(km), c.battalions(staffs, -1, line, held)) + (called < 0 ? " as they are" : " now");
+    std::string s = "One battalion per " + kilometresEach(float(km), c.battalions(staffs, -1, line, held)) + (called < 0 ? " as they are" : " now");
     if (called < 1 && waves > 2) s += ", " + kilometresEach(float(km), c.battalions(staffs, 1, line, held)) + " after a partial call-up";
     if (called + 1 < waves) s += ", " + kilometresEach(float(km), c.battalions(staffs, waves - 1, line, held)) + " after a full one";
     thin_.push_back(s + ".");

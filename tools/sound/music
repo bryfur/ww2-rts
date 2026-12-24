@@ -1,0 +1,5 @@
+#!/bin/bash
+# Says where the score's files are to be taken from: what this tree has packed last, else what is in git. Nothing if git has only its pointers here.
+cd "$(dirname "$(readlink -f "$0")")/../.."
+for d in out/assets/music assets/music; do [ "$(stat -c %s $d/title.ogg 2>/dev/null || echo 0)" -lt 10000 ] || { echo "$PWD/$d"; exit; }; done
+echo "no music: the game is silent (assets/music holds only git's pointers? tools/sound/score/pack makes it anew)" >&2

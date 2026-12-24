@@ -282,7 +282,7 @@ void Battle::barrage(int index) {
     for (int n : h.battalions) for (int i : battalions[size_t(n)].companies) if (const Company& c = companies[size_t(i)]; types[c.type].branch == Branch::Artillery && effective(c) && laid(c) && c.arms[0] > 0 && c.ammo[0] > 100) guns += std::hypot(float(c.x) / 10 - bx, float(c.y) / 10 - by) < float(weapons[types[c.type].group[0].weapon].range);
     if (!guns) return;
     fires.push_back({h.side, tick + 8, tick + 23, int32_t(bx), int32_t(by), false, index, false, true});
-    events.push_back({tick, h.name + ": all guns where they stand thick", -1, -1, int(h.side), int32_t(bx), int32_t(by)});
+    events.push_back({tick, h.name + ": all guns on their thickest mass", -1, -1, int(h.side), int32_t(bx), int32_t(by)});
 }
 
 // ---- What the player says to a staff -------------------------------------------------------------------------------
@@ -313,7 +313,7 @@ void Battle::stand(int index, bool yes) {
         if (off && !gone && h.line > 0) --h.line;
         if (off) homes(index);
     }
-    events.push_back({tick, h.name + (yes ? " holds at any cost" : " may give way again"), -1, -1, int(h.side), h.goalX, h.goalY});
+    events.push_back({tick, h.name + (yes ? " holds at all costs" : " may fall back again"), -1, -1, int(h.side), h.goalX, h.goalY});
 }
 void Battle::homes(int index) {
     const Headquarters& h = headquarters[size_t(index)];
@@ -420,7 +420,7 @@ bool Battle::callBack(int index, int n) {
     if (on && !home) b.plan.push_back({tick, Mission::Reserve, int32_t(x / float(of)), int32_t(y / float(of)), 0, 0, 900, 0, true, index});
     b.wake = tick;
     if (std::find(h.kept.begin(), h.kept.end(), n) == h.kept.end()) h.kept.push_back(n);
-    events.push_back({tick, b.name + " stays in hand", n});
+    events.push_back({tick, b.name + " stays in reserve", n});
     // The guns that were to fire until its attack goes in: not for an attack that nobody makes.
     std::erase_if(fires, [&](const FireTask& f) {
         if (f.side != h.side || f.by != index || !f.his) return false;

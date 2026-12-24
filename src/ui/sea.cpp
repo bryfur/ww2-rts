@@ -30,7 +30,7 @@ bool Ui::seaPoint(app::Game& g, float x, float y) {
     Spot at;
     offers_.clear(), offer_ = 0;
     if (view_ && view_->pick(x, y, at.x, at.y)) offers_ = app::seaOrders(g, k, at.x, at.y);
-    if (offers_.empty()) refusal_ = "Nothing to do for ships there", refusedAt_ = -1;
+    if (offers_.empty()) refusal_ = "Ships can do nothing there", refusedAt_ = -1;
     else sound::play(sound::Cue::Pencil);
     return true;
 }
@@ -144,9 +144,9 @@ void Ui::seaOrderSheet(Paint& p, app::Game& g) {
     const float s = p.s, line = std::max(1.0f, s), w = kWide * s, inner = w - 24 * s;
     std::string note;
     bool bad = false;
-    if (offers_.empty()) note = "Point with the right button: at a place at sea, a harbour, a coast.";
+    if (offers_.empty()) note = "Right-click a place at sea, a harbour or a coast.";
     else if (const auto& o = offers_[size_t(offer_)]; !o.ok) note = capital(o.no) + ".", bad = true;
-    else note = "It has the order in " + hours(std::max(1, o.arrives)) + (o.hours ? ", and is there " + hours(o.hours) + " after that." : ".");
+    else note = "The order arrives in " + hours(std::max(1, o.arrives)) + (o.hours ? ", and it gets there " + hours(o.hours) + " after that." : ".");
     const auto notes = p.lines(note, 12.5f, inner);
     const float high = (46 + float(offers_.size()) * 22 + 6 + float(notes.size()) * 15 + 48) * s;
     const float x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s;
@@ -179,7 +179,7 @@ void Ui::seaOrderSheet(Paint& p, app::Game& g) {
         stamp(p, ok, "Approve", kRed);
         hots_.push_back({ok, [this, &g] { signSea(g); }, {}, "button:Approve"});
     } else p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, line, alpha(kFaint, 0.3f)), stamp(p, ok, "Approve", alpha(kFaint, 0.35f));
-    if (!offers_.empty()) button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Drop", 0, false, [this] { offers_.clear(); });
+    if (!offers_.empty()) button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Cancel", 0, false, [this] { offers_.clear(); });
 }
 void Ui::drawSea(Paint& p, app::Game& g) {
     if (openSea(g) < 0 || offers_.empty()) return;

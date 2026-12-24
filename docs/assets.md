@@ -13,6 +13,16 @@ Blender runs on bryan-cc or fpga, two runs at once on each for everybody; the wr
     WW2_MODELS=out/assets/models.pack out/ww2 --view 'Pz4/aim=40/drive=5,T26' --shot a.png:40       # in the game's light: src/app/viewer.cpp
     out/test_pack out/assets/models.pack                     # is the file sound
 
+The finished models are in git too, under `assets/models/<family>/` (Git LFS, 2 GB), so the game's file can be made without Blender:
+
+    tools/assets/keep                                        # finished models that are new or changed go there; then commit them
+    tools/assets/pack                                        # out/assets/models.pack out of those; a tree beside the main one holds only pointers and gets the 2 GB here
+
+The music lies beside them in the same way, `assets/music/`, 22 MB: `tools/sound/score/keep` puts finished pieces there ([sound.md](sound.md)).
+
+A fresh clone from GitHub needs git-lfs (`git lfs install` once), or it has pointers of 130 bytes instead of models. A model that is changed
+is stored whole again, for good: keep it when it is finished, not after every try.
+
 ## What a script does
 
     import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))

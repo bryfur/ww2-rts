@@ -12,7 +12,7 @@ using namespace nation;
 namespace {
 constexpr int kOwn = 1000;                                      // works_.kind: from here on his own, by their place in Campaign::designs
 struct ArmWords { const char *name, *one, *many; int step; };
-const ArmWords kArms_[design::kArms] = {{"Infantry on foot", "battalion", "battalions", 1}, {"Infantry on lorries", "battalion", "battalions", 1}, {"Tanks", "battalion", "battalions", 1}, {"Field guns", "battery", "batteries", 1}, {"Heavy guns", "battery", "batteries", 1},
+const ArmWords kArms_[design::kArms] = {{"Infantry", "battalion", "battalions", 1}, {"Motorised infantry", "battalion", "battalions", 1}, {"Tanks", "battalion", "battalions", 1}, {"Field guns", "battery", "batteries", 1}, {"Heavy guns", "battery", "batteries", 1},
     {"Anti-tank guns", "company", "companies", 1}, {"Anti-aircraft guns", "company", "companies", 1}, {"Engineers", "company", "companies", 1}, {"Reconnaissance", "squadron", "squadrons", 1}};
 std::string an(const std::string& noun) { return (std::string_view("AEIO").find(noun.empty() ? 'x' : noun[0]) != std::string_view::npos ? "an " : "a ") + noun; }
 // At full strength and rested, by Campaign::power().
@@ -41,7 +41,7 @@ void Ui::worth(Paint& p, app::Game& g, float x, float& y, float e, const campaig
     auto carries = [](const campaign::Type& q) { return double(campaign::shellLoad(q) + campaign::fuelLoad(q)) / 1e3; };
     const campaign::Type& b = beside ? *beside : t;
     const Line lines[] = {{"In attack", punch(t, true), punch(b, true), 36, say("%.0f", punch(t, true))}, {"In defence", punch(t, false), punch(b, false), 36, say("%.0f", punch(t, false))}, {"Against tanks", double(t.antiTank), double(b.antiTank), 140, say("%d guns", t.antiTank)},
-        {"Speed", double(t.speed), double(b.speed), 140, say("%d km a day", t.speed)}, {"Shells and fuel it carries", carries(t), carries(b), 1800, thousands(int64_t(carries(t))) + " t"}};
+        {"Speed", double(t.speed), double(b.speed), 140, say("%d km a day", t.speed)}, {"Supplies it carries", carries(t), carries(b), 1800, thousands(int64_t(carries(t))) + " t"}};
     for (auto& q : lines) {
         p.sign(x, y + 12 * s, q.name, 13);
         const Rect bar{x + 160 * s, y + 3 * s, e - 96 * s, y + 13 * s};
@@ -60,7 +60,7 @@ void Ui::worth(Paint& p, app::Game& g, float x, float& y, float e, const campaig
     for (auto& w : p.lines(takes + ".", 12.5f, e - x)) p.sign(x, y + 10 * s, w, 12.5f), y += 16 * s;
     const Economy& eco = booksOf(g)->economy;
     const std::string lack = lacking(eco, need);
-    for (auto& w : p.lines(lack.empty() ? "The depots have all of it today." : "Not in the depots today: " + lack + ".", 12.5f, e - x)) p.sign(x, y + 10 * s, w, 12.5f, lack.empty() ? kBlue : kRed), y += 16 * s;
+    for (auto& w : p.lines(lack.empty() ? "The depots have everything for it today." : "Not in the depots today: " + lack + ".", 12.5f, e - x)) p.sign(x, y + 10 * s, w, 12.5f, lack.empty() ? kBlue : kRed), y += 16 * s;
 }
 
 void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
@@ -118,7 +118,7 @@ void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
     const Pattern& w = patternAt(q.kind);
     y = r.y0 + 18 * s;
     p.sign(x, y, own >= 0 ? t.name : noun(d, what), 20);
-    button(p, {e - 150 * s, r.y0 + 1 * s, e, r.y0 + 24 * s}, "Make a new kind of it", 0, false, [this, type, &g] {
+    button(p, {e - 150 * s, r.y0 + 1 * s, e, r.y0 + 24 * s}, "Design a variant", 0, false, [this, type, &g] {
         auto& v = works_;
         v.drawing = true, v.from = type, v.count = design::count(v.yard, *g.war, type), v.naming = false;
         static const char* const names[] = {"Assault Division", "Breakthrough Division", "Light Division", "Heavy Division", "Pursuit Division", "Line Division", "Reserve Assault Division", "Field Division"};
@@ -144,7 +144,7 @@ void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
         v.kind = Work::Raise, v.what = what, v.amount = own >= 0 ? 1 + c.patternOf(own) : 0, v.place = q.towns.empty() ? -1 : q.towns[0];
         y += orderRow(p, g, x, y, e, "raise", v, "Raise");
         if (const auto o = q.orders.find("raise"); o != q.orders.end() && o->second.place >= 0) {
-            const std::string town = "At " + c.townAt(o->second.place) + say(", after %d weeks of training. Another town", d.types[size_t(what)].weeks);
+            const std::string town = "At " + c.townAt(o->second.place) + say(", after %d weeks of training. Change town", d.types[size_t(what)].weeks);
             const Rect at{x, y - 6 * s, x + p.t.width(town, {13 * s, 0, 0, 0.012f, Text::Sign}), y + 12 * s};
             p.sign(x, y + 6 * s, town, 13, over(at) ? kBlue : kInk);
             hots_.push_back({at, [this] { auto& v2 = works_; int& now = v2.orders["raise"].place; auto i = std::find(v2.towns.begin(), v2.towns.end(), now); now = i == v2.towns.end() || ++i == v2.towns.end() ? v2.towns[0] : *i, sound::play(sound::Cue::Pencil); }, {}, "raise:town"});
@@ -159,13 +159,13 @@ void Ui::divisionsPage(Paint& p, app::Game& g, Rect r) {
         q.top = std::clamp(q.top, 0, int(turns.size()) - 1);
         y += orderRow(p, g, x, y, e, "turn", turns[size_t(q.top)], "Turn");
         if (turns.size() > 1) {
-            const std::string other = say("%zu divisions could be turned. Another one", turns.size());
+            const std::string other = say("%zu divisions could be converted. Another one", turns.size());
             const Rect at{x, y - 6 * s, x + p.t.width(other, {13 * s, 0, 0, 0.012f, Text::Sign}), y + 12 * s};
             p.sign(x, y + 6 * s, other, 13, over(at) ? kBlue : kInk);
             hots_.push_back({at, [this, m = int(turns.size())] { works_.top = (works_.top + 1) % m, sound::play(sound::Cue::Pencil); }, {}, "turn:next"});
             y += 20 * s;
         }
-    } else if (own >= 0) p.sign(x, y + 14 * s, "None of ours can be turned into it now: they must stand behind the front, by a railway.", 12.5f, kFaint);
+    } else if (own >= 0) p.sign(x, y + 14 * s, "None of our divisions can be converted now: they must be behind the front, by a railway.", 12.5f, kFaint);
 }
 
 // The drawing board: left what is in it, more or less of each; right what comes of it, beside the kind it was made from.
@@ -187,16 +187,16 @@ void Ui::drawingBoard(Paint& p, app::Game& g, Rect r) {
     const float end = p.sign(r.x0 + 4 * s, r.y0 + 22 * s, q.name, 19, q.naming ? kBlue : kInk);
     (void)end;
     if (q.naming && std::fmod(time_, 1.0) < 0.55) { const float cx = r.x0 + 6 * s + p.t.width(q.name, {19 * s, 0, 0, 0.012f, Text::Sign}); p.t.box(cx, r.y0 + 7 * s, cx + 1.5f * l, r.y0 + 26 * s, kBlue); }
-    p.sign(field.x1 - 4 * s, r.y0 + 21 * s, q.naming ? "Enter when it is done" : "Another name", 12, kFaint, Right);
+    p.sign(field.x1 - 4 * s, r.y0 + 21 * s, q.naming ? "Press Enter to finish" : "Rename", 12, kFaint, Right);
     hots_.push_back({field, [this] { works_.naming = !works_.naming; if (works_.naming) works_.name.clear(); sound::play(sound::Cue::Pencil); }, {}, "design:name"});
     float y = r.y0 + 44 * s;
-    static const char* const heads[design::kArms] = {"Who fights", "", "", "Guns", "", "", "", "Others", ""};
+    static const char* const heads[design::kArms] = {"Fighting units", "", "", "Guns", "", "", "", "Support", ""};
     for (int a = 0; a < design::kArms; ++a) {
         if (heads[a][0]) y += 14 * s, p.sign(r.x0, y, heads[a], 12, kFaint), p.t.box(r.x0 + 70 * s, y - 4 * s, wide, y - 4 * s + l, alpha(kRule, 0.8f)), y += 6 * s;
         const int n = q.count[size_t(a)];
         const bool there = most[size_t(a)] > 0;
         p.sign(r.x0, y + 20 * s, kArms_[a].name, 15, !there ? alpha(kFaint, 0.6f) : n ? kInk : kFaint);
-        if (!there) { p.sign(wide, y + 20 * s, "we have none in our divisions", 12.5f, kFaint, Right), y += 34 * s; continue; }
+        if (!there) { p.sign(wide, y + 20 * s, "none in our divisions", 12.5f, kFaint, Right), y += 34 * s; continue; }
         const float bx = r.x0 + 196 * s;
         auto by = [this, a](int more) { return [this, a, more] { works_.count[size_t(a)] += more, sound::play(sound::Cue::Pencil); }; };
         nib(p, {bx, y + 4 * s, bx + 24 * s, y + 26 * s}, 2, n > 0 ? std::function<void()>(by(-kArms_[a].step)) : nullptr, say("arm:less:%d", a + 1), "Fewer");
@@ -208,41 +208,41 @@ void Ui::drawingBoard(Paint& p, app::Game& g, Rect r) {
             const Rect b{bx + 92 * s + room * float(i), y + 9 * s, bx + 92 * s + room * float(i + 1) - 2 * s, y + 22 * s};
             if (i < n) p.t.box(b.x0, b.y0, b.x1, b.y1, i < had[size_t(a)] ? alpha(kInk, 0.6f) : kBlue); else p.t.frame(b.x0, b.y0, b.x1, b.y1, l, alpha(kRed, 0.7f));
         }
-        const std::string all = a == design::Armour && tanks ? say("%d tanks", tanks) : a == design::Heavy && made.guns ? say("%d guns, field and heavy", made.guns) : a == design::AntiTank && made.antiTank ? say("%d guns with all its regiments have", made.antiTank) : "";
+        const std::string all = a == design::Armour && tanks ? say("%d tanks", tanks) : a == design::Heavy && made.guns ? say("%d guns, field and heavy", made.guns) : a == design::AntiTank && made.antiTank ? say("%d guns in all its regiments", made.antiTank) : "";
         if (!all.empty()) p.sign(wide, y + 32 * s, all, 11.5f, kFaint, Right);
         y += 34 * s;
     }
     p.t.box(mid - 10 * s, r.y0, mid - 10 * s + l, r.y1, alpha(kInk, 0.25f));
     const float x = mid + 6 * s, e = r.x1;
     y = r.y0 + 18 * s;
-    p.title(x, y, "What comes of it", 22), y += 18 * s;
-    p.sign(x, y, "Beside the " + (was.own >= 0 ? was.name : noun(*k->files->data, k->kinds[size_t(q.from)].empty() ? 0 : k->kinds[size_t(q.from)][0])) + " it is made from: blue is more, red is less.", 12.5f, kFaint), y += 12 * s;
+    p.title(x, y, "The result", 22), y += 18 * s;
+    p.sign(x, y, "Compared with the " + (was.own >= 0 ? was.name : noun(*k->files->data, k->kinds[size_t(q.from)].empty() ? 0 : k->kinds[size_t(q.from)][0])) + " it is based on: blue is more, red is less.", 12.5f, kFaint), y += 12 * s;
     campaign::Type t = was;
     t.men = made.men, t.horses = made.horses, t.trucks = made.trucks, t.tanks = made.tanks, t.guns = made.guns, t.antiTank = made.antiTank, t.speed = made.speed, t.motorised = made.motorised;
     worth(p, g, x, y, e, t, &was, made.need);
     y += 8 * s;
     std::vector<std::string> notes;
-    if (made.motorised != was.motorised) notes.push_back(made.motorised ? "All of it rides: it goes with the tanks." : "Part of it walks: the whole goes at the pace of men on foot.");
-    notes.push_back(say("It is trained like %s: %d weeks.", an(noun(*k->files->data, made.what)).c_str(), k->files->data->types[size_t(made.what)].weeks));
-    if (tanks && !made.motorised) notes.push_back("Its tanks go no faster than its infantry.");
-    if (q.count[design::Engineers] != had[design::Engineers] || q.count[design::Scouts] != had[design::Scouts]) notes.push_back("Engineers and reconnaissance count in the battles you look into, company by company; the war at large reckons their men alone.");
+    if (made.motorised != was.motorised) notes.push_back(made.motorised ? "Fully motorised: it keeps up with the tanks." : "Partly on foot: the whole division moves at walking pace.");
+    notes.push_back(say("It trains like %s: %d weeks.", an(noun(*k->files->data, made.what)).c_str(), k->files->data->types[size_t(made.what)].weeks));
+    if (tanks && !made.motorised) notes.push_back("Its tanks move no faster than its infantry.");
+    if (q.count[design::Engineers] != had[design::Engineers] || q.count[design::Scouts] != had[design::Scouts]) notes.push_back("Engineers and reconnaissance count in the battles you lead yourself. Elsewhere only the number of their men matters.");
     for (auto& n : notes) for (auto& w : p.lines(n, 12.5f, e - x)) p.sign(x, y + 12 * s, w, 12.5f, kInk), y += 16 * s;
     y += 16 * s;
     std::string wrong = design::wrong(q.count);
     if (wrong.empty() && q.name.empty()) wrong = "It needs a name.";
-    if (wrong.empty() && std::any_of(c.designs.begin(), c.designs.end(), [&](auto& o) { return o.nation == g.nation && o.name == q.name; })) wrong = "There is one of that name.";
-    for (size_t i = 0; wrong.empty() && i < k->files->data->types.size(); ++i) if (noun(*k->files->data, int(i)) == q.name) wrong = "There is one of that name.";
-    if (wrong.empty() && q.count == had) wrong = "Nothing is changed yet.";
-    if (wrong.empty() && c.designs.size() >= 24) wrong = "Twenty-four kinds are drawn up: no more.";
+    if (wrong.empty() && std::any_of(c.designs.begin(), c.designs.end(), [&](auto& o) { return o.nation == g.nation && o.name == q.name; })) wrong = "That name is taken.";
+    for (size_t i = 0; wrong.empty() && i < k->files->data->types.size(); ++i) if (noun(*k->files->data, int(i)) == q.name) wrong = "That name is taken.";
+    if (wrong.empty() && q.count == had) wrong = "Nothing has been changed yet.";
+    if (wrong.empty() && c.designs.size() >= 24) wrong = "There is room for twenty-four designs, and all are used.";
     if (!wrong.empty()) p.sign(x, y + 12 * s, wrong, 13, kRed);
     y += 22 * s;
-    button(p, {x, y, x + 130 * s, y + 26 * s}, "Sign it", 0, false, wrong.empty() ? std::function<void()>([this, made, &g] {
+    button(p, {x, y, x + 130 * s, y + 26 * s}, "Sign", 0, false, wrong.empty() ? std::function<void()>([this, made, &g] {
         const int n = g.war->draw(made);
         if (n < 0) return;
         works_.drawing = works_.naming = false, works_.kind = kOwn + n, works_.yard = {}, works_.orders.clear(), changed();
         g.report("a new kind of division: " + made.name), sound::play(sound::Cue::Stamp);
     }) : nullptr, kRed, "design:sign");
-    button(p, {x + 142 * s, y, x + 242 * s, y + 26 * s}, "Tear it up", 0, false, [this] { works_.drawing = works_.naming = false, sound::play(sound::Cue::Slide); }, kInk, "design:away");
-    p.sign(x + 256 * s, y + 17 * s, "Then divisions can be raised as it, or turned into it.", 12.5f, kFaint);
+    button(p, {x + 142 * s, y, x + 242 * s, y + 26 * s}, "Discard", 0, false, [this] { works_.drawing = works_.naming = false, sound::play(sound::Cue::Slide); }, kInk, "design:away");
+    p.sign(x + 256 * s, y + 17 * s, "Divisions can then be raised as this kind, or converted to it.", 12.5f, kFaint);
 }
 }  // namespace ui

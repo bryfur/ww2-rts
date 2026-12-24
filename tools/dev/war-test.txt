@@ -63,7 +63,7 @@ click @button:Line
 drag @city:Częstochowa @city:Łódź
 shot war8
 key Return
-expect directive 10th Army: Go back at once to the line from Częstochowa to Łódź
+expect directive 10th Army: Fall back at once to the line from Częstochowa to Łódź
 clear
 key l
 expect directive 10th Army: released

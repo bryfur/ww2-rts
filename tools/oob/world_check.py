@@ -1,0 +1,412 @@
+#!/usr/bin/env python3
+"""Check data/world: ids, days, coordinates, sums. Returns 0 when all is well. A second or two.
+
+    world_check.py [--ne NE_DIR [--png FILE [--year 1939] [--box W S E N] [--wide 1600]]]
+
+--ne: the folder of ne_10m_admin_1_states_provinces; then it is also looked up on whose land every formation stands (some seconds; needs
+pyshp, shapely). --png draws the owners with the cuts over them (hatched: another's army) and the formations; needs pillow too. The
+check itself needs only Python.
+"""
+import argparse, os, re, sys
+
+HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/world/")
+OOB = "../oob/"
+DAYS = {"1936": "1936-01-01", "1939": "1939-09-01"}
+LEVELS = "army_group front army corps division brigade battalion".split()
+KINDS = "state dominion colony protectorate mandate condominium territory department puppet occupied warlord rebel leased city company province none".split()
+WORLD = {"1936": 2180e6, "1939": 2250e6}          # people on earth: worldpop in sources.tsv
+bad = 0
+
+
+def wrong(*what):
+    global bad
+    bad += 1
+    print("wrong:", *what)
+
+
+def table(name):
+    if not os.path.exists(HERE + name):
+        return []
+    head, out = None, []
+    for n, line in enumerate(open(HERE + name, encoding="utf-8"), 1):
+        line = line.rstrip("\n")
+        if not line or line.startswith("#"):
+            continue
+        cells = line.split("\t")
+        if head is None:
+            head = cells
+            continue
+        if len(cells) != len(head):
+            wrong(f"{name}:{n}: {len(cells)} columns, not {len(head)}: {line[:60]}")
+        out.append(dict(zip(head, cells + [""] * len(head)), line=n))
+    return out
+
+
+def ring(text):
+    return [tuple(float(v) for v in p.split()) for p in text.split(";")]
+
+
+def place(name, row, lon="lon", lat="lat"):
+    try:
+        x, y = float(row[lon]), float(row[lat])
+        if not (-180 <= x <= 180 and -90 <= y <= 90):
+            raise ValueError
+    except ValueError:
+        wrong(name, row["line"], "no such place:", row[lon], row[lat])
+
+
+def check():
+    lands = {r["id"]: r for r in table("countries.tsv")}
+    groups = {r["id"] for r in table("groups.tsv")}
+    people = {"1936": {}, "1939": {}}
+    for i, r in lands.items():
+        place("countries", r)
+        if not re.fullmatch("[A-Z]{2,3}", i):
+            wrong("countries: id", i)
+        for y in ("1936", "1939"):
+            if r["kind_" + y] not in KINDS:
+                wrong("countries:", i, "kind", r["kind_" + y])
+            for f in ("under_" + y, "group")[:1 + (y == "1936")]:
+                if r[f] and r[f] not in lands and not (f == "group" and r[f] in groups):
+                    wrong("countries:", i, f, r[f])
+            if (r["kind_" + y] == "none") != (not r["people_" + y]):
+                wrong("countries:", i, "people without the land, or the other way round, in", y)
+            if r["people_" + y]:
+                top = i
+                while lands[top]["under_" + y]:
+                    top = lands[top]["under_" + y]
+                people[y][top] = people[y].get(top, 0) + int(r["people_" + y])
+        if not re.fullmatch("[0-9a-f]{6}", r["colour"]):
+            wrong("countries:", i, "colour", r["colour"])
+    if len(lands) != len(table("countries.tsv")):
+        wrong("countries: an id twice")
+    cut = {r["id"]: r for r in table("cuts.tsv")}
+    units = table("owners.tsv")
+    codes = {r["adm1"] for r in units}
+    used = set()
+    for r in units + list(cut.values()):
+        for y in ("1936", "1939"):
+            for f in ("owner_", "holder_"):
+                v = r[f + y]
+                if not v:
+                    continue
+                used.add(v)
+                if v not in lands:
+                    wrong("no such country:", v, "in", r.get("adm1"), r.get("id", ""))
+                elif lands[v]["kind_" + y] == "none":
+                    wrong(v, "owns land in", y, "and did not exist:", r.get("id") or r["adm1"])
+    for r in cut.values():
+        for p in ring(r["points"]):
+            place("cuts", dict(lon=p[0], lat=p[1], line=r["line"]))
+        for u in r["adm1"].split(";"):
+            if not any(c == u or u[-1] == "*" and c.startswith(u[:-1]) for c in codes):
+                wrong("cuts:", r["id"], "no such unit", u)
+        if (r["form"] == "line") != bool(r["width_km"]):
+            wrong("cuts:", r["id"], "width")
+    for r in table("places.tsv"):
+        place("places", r)
+        for f in ("owner_1936", "holder_1936", "owner_1939", "holder_1939"):
+            for v in filter(None, r[f].split(";")):
+                used.add(v)
+                if v not in lands or lands[v]["kind_" + f[-4:]] == "none":
+                    wrong("places:", r["id"], f, v)
+    towns = table("names.tsv")
+    for r in towns:
+        place("names", r)
+    held = {c["id"] for c in cut.values()} | codes | set(lands)
+    for r in table("occupied.tsv"):
+        for f in ("owner", "occupier", "government"):
+            if r[f] and (r[f] not in lands or lands[r[f]]["kind_" + r["year"]] == "none"):
+                wrong("occupied:", r["where"], f, r[f])
+            used.add(r[f])
+        if r["where"] not in held:
+            wrong("occupied: no such cut, unit or land:", r["where"])
+    told = {(r["where"], r["year"]) for r in table("occupied.tsv")}
+    for r in units + list(cut.values()):
+        for y in ("1936", "1939"):
+            if r["holder_" + y] and not {(r.get("id"), y), (r.get("adm1"), y), (r["owner_" + y], y)} & told:
+                wrong("held by another, and occupied.tsv says nothing:", r.get("id") or r["adm1"], y)
+    if lands:
+        print("no land in any table:", *sorted(set(lands) - used))
+    for y in people:
+        total = sum(people[y].values())
+        if abs(total / WORLD[y] - 1) > 0.03:
+            wrong(f"people of {y}: {total / 1e6:.0f} million, not about {WORLD[y] / 1e6:.0f}")
+        print(y, f"{len([1 for r in lands.values() if r['kind_' + y] != 'none'])} lands, {total / 1e6:.0f} million people:",
+              ", ".join(f"{i} {n / 1e6:.0f}" for i, n in sorted(people[y].items(), key=lambda v: -v[1])[:12]))
+    print(len(units), "units,", len(cut), "cuts,", len(table("places.tsv")), "places,", len(towns), "towns' names")
+    for name in sorted(os.listdir(HERE)) + ["states/" + f for f in sorted(os.listdir(HERE + "states"))]:
+        if not name.endswith(".tsv"):
+            continue
+        for r in table(name):
+            if r.get("confidence") not in (None, "high", "medium", "low"):
+                wrong(name, r["line"], "confidence", r["confidence"])
+            if r.get("confidence") == "high" and re.fullmatch("(memory|ours|,|;| )*", r["source"]):
+                wrong(name, r["line"], "from memory alone, and high")
+
+
+def forces(year):
+    return table(f"units_{DAYS[year]}.tsv")
+
+
+def check_forces():
+    """The armies: ids, parents, types, places in the words of data/oob; the men of each nation, to be looked at."""
+    names = {}
+    for r in table("countries.tsv"):
+        names[r["name"]] = r
+        names[r["name_1939"] or r["name"]] = r
+    types = {r["type"]: r for f in ("division_types_1936.tsv", "division_types.tsv") for r in table(OOB + f)}
+    ours = {r["type"]: r for r in table("division_types.tsv")}
+    for t, r in ours.items():
+        if t in types:
+            wrong("division_types: data/oob has it already:", t)
+        for f in "men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured".split():
+            if not r[f].isdigit():
+                wrong("division_types:", t, f, r[f])
+    types.update(ours)
+    used = set()
+    for y in DAYS:
+        rows, men = forces(y), {}
+        old = {r["id"] for r in table(OOB + ("units_1936-01-01.tsv" if y == "1936" else "units.tsv"))}
+        ids = {r["id"] for r in rows}
+        if len(ids) != len(rows):
+            wrong(y, "an id twice:", *[i for i in ids if sum(r["id"] == i for r in rows) > 1])
+        for r in rows:
+            place(f"units {y}", r)
+            w = f"units {y}: {r['id']}"
+            if r["nation"] not in names or names[r["nation"]]["kind_" + y] == "none":
+                wrong(w, "nation", r["nation"])
+            if r["level"] not in LEVELS:
+                wrong(w, "level", r["level"])
+            if r["parent"] and r["parent"] not in ids | old or r["parent"] == r["id"]:
+                wrong(w, "parent", r["parent"])
+            field = r["level"] in ("division", "brigade", "battalion")
+            if field != bool(r["type"]) or field != bool(r["strength_pct"]) or field != bool(r["available"]):
+                wrong(w, "type, strength and day belong to divisions, brigades and battalions, to all of them and to them only")
+            if r["type"]:
+                used.add(r["type"])
+                if r["type"] not in types:
+                    wrong(w, "no such type:", r["type"])
+                else:
+                    men[r["nation"]] = men.get(r["nation"], 0) + int(types[r["type"]]["men"]) * int(r["strength_pct"]) // 100
+            if r["available"] and not re.fullmatch(r"\d{4}-\d\d-\d\d", r["available"]):
+                wrong(w, "day", r["available"])
+            if r["id"] in old and r["id"] not in ("fra_lev",):
+                wrong(w, "stands in data/oob too")
+        print(y, len(rows), "formations; thousand men:", ", ".join(f"{n} {m / 1e3:.0f}" for n, m in sorted(men.items(), key=lambda v: -v[1])))
+        air = table(f"air_units_{DAYS[y]}.tsv")
+        flying = {r["id"] for r in air}
+        old = {r["id"] for r in table(OOB + ("air_units_1936-01-01.tsv" if y == "1936" else "air_units.tsv"))}
+        for r in air:
+            place(f"air {y}", r)
+            if r["nation"] not in names or r["parent"] and r["parent"] not in flying | old | ids or r["supports"] and r["supports"] not in ids or r["id"] in old:
+                wrong(f"air {y}: {r['id']}", "nation, parent, supports, or the id stands in data/oob too:", r["nation"], r["parent"], r["supports"])
+            if r["level"] == "unit" and not r["strength"].isdigit():
+                wrong(f"air {y}: {r['id']}", "strength", r["strength"])
+        print(y, len(air), "rows of the air,", sum(int(r["strength"] or 0) for r in air), "aircraft")
+    ports = {r["base"] for r in table("bases.tsv")}
+    for r in table("bases.tsv"):
+        place("bases", r)
+    for f in ("ships.tsv", "ships_1936-01-01.tsv", "small_craft.tsv"):
+        for r in table(OOB + f):
+            if r["base"] and not r["lat"] and r["base"] not in ports:
+                wrong(f, r["id"], "a harbour without a place:", r["base"])
+    if set(ours) - used:
+        print("types nobody has:", *sorted(set(ours) - used), sep="\n  ")
+
+
+def check_states():
+    """Governments: every id, question and fact named is one that these tables or data/states know."""
+    lands = {r["id"]: r for r in table("countries.tsv")}
+    S, E = "states/", "../states/"
+    acts, euro = table(S + "acts.tsv"), table(E + "acts.tsv")
+    questions = {r["id"]: r for r in table(S + "questions.tsv")}
+    asked = set(questions) | {r["id"] for r in table(E + "questions.tsv")}
+    deeds = {r["id"] for r in acts + euro} | {r["id"] for r in table(E + "offers.tsv")}
+    if len({r["id"] for r in acts}) != len(acts) or {r["id"] for r in acts} & {r["id"] for r in euro} or set(questions) & {r["id"] for r in table(E + "questions.tsv")}:
+        wrong("states: an id twice, here or in data/states")
+
+    def power(where, *ids):
+        for i in ids:
+            if i and i != "*" and i not in lands:
+                wrong(where, "no such power:", i)
+
+    def fact(where, text):
+        for w in filter(None, text.split(",")):
+            w = w.lstrip("!")
+            kind, _, of = w.partition(":")
+            if not of:
+                if w not in deeds:
+                    wrong(where, "no such act:", w)
+            elif kind in ("open", "tried", "settled", "held", "fought", "dropped", "march", "demand"):
+                if of not in asked:
+                    wrong(where, "no such question:", w)
+            elif kind in ("war", "beaten", "losing", "broken", "word", "level", "lost"):
+                power(where, *[x for x in of.split("-") if not x.isdigit()])
+            elif kind not in ("from", "season", "short"):
+                wrong(where, "a word nobody knows:", w)
+    for r in acts:
+        w = "acts: " + r["id"]
+        power(w, r["power"], r["against"])
+        fact(w, r["needs"]), fact(w, r["like"])
+        if r["do"] not in ("mark", "dated", "claim", "vouch", "join", "own", "choose"):
+            wrong(w, r["do"])
+        for q in r["about"].split(",") if r["do"] == "claim" else []:
+            if q.startswith("on:"):
+                power(w, q[3:])
+            elif q not in asked:
+                wrong(w, "no such question:", q)
+        if r["do"] in ("vouch", "join"):
+            power(w, r["about"])
+        if not re.fullmatch(r"19\d\d-\d\d", r["month"]) or not r["aim"].isdigit():
+            wrong(w, r["month"], r["aim"])
+    for q in questions.values():
+        power("questions: " + q["id"], q["claimant"], q["target"])
+    for r in table(S + "stakes.tsv"):
+        power("stakes", r["power"], r["question"][3:] if r["question"].startswith("on:") else "")
+        if not r["question"].startswith("on:") and r["question"] not in asked:
+            wrong("stakes: no such question:", r["question"])
+    seen = {r["id"] for r in table(S + "powers.tsv")} | {r["id"] for r in table(E + "powers.tsv")}
+    for r in table(S + "powers.tsv"):
+        power("powers", r["id"], *r["leans"].split(), *[a.split(":")[0] for a in r["alarm"].split()])
+    for f, cols in (("promises", ("by", "to")), ("leaders", ("power",)), ("grounds", ("power", "about")), ("troubles", ("power",)), ("shifts", ("power", "about")), ("laws", ("power",)), ("movements", ("land", "master"))):
+        for r in table(S + f + ".tsv"):
+            power(f"{f} {r['line']}", *[r[c] for c in cols])
+            fact(f"{f} {r['line']}", r.get("needs", "")), fact(f"{f} {r['line']}", r["event"] if f == "shifts" else "")
+    for r in table(S + "done.tsv"):
+        fact("done", r["fact"])
+        if r["day"] > "1939-09-01":
+            wrong("done:", r["fact"], r["day"])
+    for r in table("facts.tsv"):
+        if not re.fullmatch(r"19\d\d-\d\d", r["month"]) or not r["by"] or not r["text"].endswith("."):
+            wrong("facts:", r["month"], r["by"])
+        if r["place"]:
+            place("facts", dict(zip(("lon", "lat"), r["place"].split()), line=r["line"]))
+    print(len(acts), "acts,", len(questions), "questions,", len(table(S + "powers.tsv")), "governments,", len(table("facts.tsv")), "rows of the record")
+
+
+def on_land(args):
+    """Whose land every formation stands on: its nation's, or land that nation holds, protects or occupies."""
+    import shapefile
+    from shapely.geometry import shape, Point, Polygon, LineString
+    lands = {r["id"]: r for r in table("countries.tsv")}
+    name = {}
+    for r in lands.values():
+        name[r["name"]] = name[r["name_1939"] or r["name"]] = r["id"]
+    owner = {r["adm1"]: r for r in table("owners.tsv")}
+    cut = [(c, Polygon(ring(c["points"])).buffer(0) if c["form"] == "area" else LineString(ring(c["points"])).buffer(float(c["width_km"]) / 111)) for c in table("cuts.tsv")]
+    outline = [(s.record["adm1_code"], s.shape.bbox, s.shape) for s in shapefile.Reader(os.path.join(args.ne, "ne_10m_admin_1_states_provinces.shp"), encoding="utf-8").iterShapeRecords()]
+    shapes = {}
+    for y in DAYS:
+        def chain(i):
+            out = [i]
+            while lands[i]["under_" + y]:
+                i = lands[i]["under_" + y]
+                out.append(i)
+            return out
+        for r in forces(y):
+            x, z = float(r["lon"]), float(r["lat"])
+            best, near = None, 0.15                       # ports may lie beside a coarse coast
+            for code, b, s in outline:
+                if b[0] - near <= x <= b[2] + near and b[1] - near <= z <= b[3] + near:
+                    g = shapes.setdefault(code, None) or shapes.__setitem__(code, shape(s.__geo_interface__).buffer(0)) or shapes[code]
+                    d = g.distance(Point(x, z))
+                    if d <= near and (best is None or d < best[0]):
+                        best = (d, code)
+            if not best:
+                wrong(f"units {y}: {r['id']} stands in the sea at", r["lon"], r["lat"])
+                continue
+            o = owner[best[1]]
+            who, held = o["owner_" + y], o["holder_" + y]
+            for c, area in cut:
+                if any(u == best[1] or u[-1] == "*" and best[1].startswith(u[:-1]) for u in c["adm1"].split(";")) and area.contains(Point(x, z)) and (c["owner_" + y] or c["holder_" + y]):
+                    who, held = c["owner_" + y] or who, c["holder_" + y] or ("" if c["owner_" + y] else held)
+            me = name[r["nation"]]
+            if me not in chain(who) + chain(held or who) and who not in chain(me) and not (chain(who)[-1] == chain(me)[-1]):
+                print(f"note: units {y}: {r['id']} ({r['nation']}) stands on land of {lands[who]['name']}", f"held by {held}" if held else "")
+
+
+def draw(args):
+    import shapefile
+    from PIL import Image, ImageDraw
+    from shapely.geometry import shape, Polygon, LineString, box
+    lands = {r["id"]: r["colour"] for r in table("countries.tsv")}
+    cut = table("cuts.tsv")
+    owner = {r["adm1"]: r for r in table("owners.tsv")}
+    w, s, e, n = args.box
+    wide, high = args.wide, int(args.wide * (n - s) / (e - w))
+    img = Image.new("RGB", (wide, high), (200, 214, 222))
+    d = ImageDraw.Draw(img)
+    at = lambda p: ((p[0] - w) / (e - w) * wide, (n - p[1]) / (n - s) * high)
+
+    def fill(g, who, holder):
+        for part in getattr(g, "geoms", [g]):
+            if part.geom_type != "Polygon" or part.area < 1e-5:
+                continue
+            hexed = lands.get(who) or "%06x" % (hash(who) & 0x7f7f7f | 0x606060)
+            pts = [at(p) for p in part.exterior.coords]
+            d.polygon(pts, fill="#" + hexed if who else "#ffffff", outline="#70706c")
+            if holder:
+                mask = Image.new("1", (wide, high))
+                ImageDraw.Draw(mask).polygon(pts, fill=1)
+                for x in range(-high, wide, 6):
+                    lines.line((x, high, x + high, 0), fill=0)
+                stripes = Image.new("RGB", (wide, high), "#" + (lands.get(holder) or "a02020"))
+                pattern = Image.new("1", (wide, high))
+                pd = ImageDraw.Draw(pattern)
+                for x in range(-high, wide, 6):
+                    pd.line((x, high, x + high, 0), fill=1, width=2)
+                from PIL import ImageChops
+                img.paste(stripes, (0, 0), ImageChops.logical_and(mask, pattern))
+    lines = ImageDraw.Draw(Image.new("1", (1, 1)))
+    view = box(w, s, e, n)
+    for sr in shapefile.Reader(os.path.join(args.ne, "ne_10m_admin_1_states_provinces.shp"), encoding="utf-8").iterShapeRecords():
+        b = sr.shape.bbox
+        if b[0] > e or b[2] < w or b[1] > n or b[3] < s:
+            continue
+        g, r = shape(sr.shape.__geo_interface__).buffer(0).intersection(view), owner[sr.record["adm1_code"]]
+        pieces = [(g, r["owner_" + args.year], r["holder_" + args.year])]
+        for c in cut:
+            if not any(c2 == r["adm1"] or c2[-1] == "*" and r["adm1"].startswith(c2[:-1]) for c2 in c["adm1"].split(";")):
+                continue
+            if not (c["owner_" + args.year] or c["holder_" + args.year]):
+                continue
+            pts = ring(c["points"])
+            area = Polygon(pts).buffer(0) if c["form"] == "area" else LineString(pts).buffer(float(c["width_km"]) / 111)
+            new = []
+            for q, o, h in pieces:
+                inside = q.intersection(area)
+                if inside.is_empty:
+                    new.append((q, o, h))
+                    continue
+                new += [(q.difference(area), o, h), (inside, c["owner_" + args.year] or o, c["holder_" + args.year] or ("" if c["owner_" + args.year] else h))]
+            pieces = new
+        for p in pieces:
+            fill(*p)
+    for r in table("places.tsv") + table("countries.tsv"):
+        x, y = at((float(r["lon"]), float(r["lat"])))
+        if 0 < x < wide and 0 < y < high:
+            d.ellipse((x - 2, y - 2, x + 2, y + 2), fill="#202020")
+            d.text((x + 4, y - 5), r["id"], fill="#202020")
+    for r in forces(args.year):
+        x, y = at((float(r["lon"]), float(r["lat"])))
+        if 0 < x < wide and 0 < y < high:
+            k = {"division": 5, "brigade": 3, "battalion": 2}.get(r["level"], 1)
+            d.rectangle((x - k - 1, y - k, x + k + 1, y + k), fill="#" + next((c["colour"] for c in table("countries.tsv") if r["nation"] in (c["name"], c["name_1939"])), "ffffff"), outline="#101010")
+    img.save(args.png)
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser()
+    a.add_argument("--png"), a.add_argument("--ne"), a.add_argument("--year", default="1939")
+    a.add_argument("--box", nargs=4, type=float, default=(-180, -60, 180, 84)), a.add_argument("--wide", type=int, default=1600)
+    a = a.parse_args()
+    check()
+    check_forces()
+    check_states()
+    if a.ne:
+        on_land(a)
+    if a.png:
+        draw(a)
+    print("all is well" if not bad else f"{bad} faults")
+    sys.exit(bad > 0)

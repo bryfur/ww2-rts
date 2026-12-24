@@ -417,7 +417,7 @@ private:
         std::string id, title, note, idle = "Within a year nothing changes that one could see.";       // idle: said when neither way changes anything within a year
         struct Key { std::string key; std::array<int, 5> per; std::array<int64_t, 5> value; };         // per: in a hundred of the plan; 0: `value` holds
         std::vector<Key> keys;
-        std::array<const char*, 5> words = {"half as much", "a quarter less", "as the staff plans", "a third more", "three quarters more"};
+        std::array<const char*, 5> words = {"half as much", "a quarter less", "as planned", "a third more", "three quarters more"};
         int aim = -1;                                           // the line of kGains he is after: said first
     };
     struct Programmes {

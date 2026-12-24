@@ -1,0 +1,30 @@
+# Whose word is given to whom at a start; columns as in data/states/promises.tsv, then confidence. A dominion's bond to the Crown is a promise here and no more: its parliament decides (acts.tsv).
+start	by	to	against	size	while	source	confidence
+1936-01-01,1939-09-01	JP	MCK		20		Protocol of 15 September 1932: Japan defends Manchukuo, that is itself there [enwiki: Japan–Manchukuo Protocol]	high
+1936-01-01,1939-09-01	MCK	JP		20		The same [enwiki: Japan–Manchukuo Protocol]	high
+1936-01-01	SU	MN	JP	12		By word of mouth since 27 November 1934; the protocol of 12 March 1936 is in acts.tsv, mongoliapact [memory]	medium
+1939-09-01	SU	MN	JP	20		Protocol of 12 March 1936, being kept at the Khalkhin Gol [enwiki: Soviet–Mongolian Mutual Assistance Pact]	high
+1939-09-01	SU	CN		0		Pact of 21 August 1937: neither attacks the other [enwiki: Sino-Soviet Non-Aggression Pact]	high
+1939-09-01	JP	DE	SU	5		Pact against the Comintern, 25 November 1936. Berlin's pact with Moscow on 23 August 1939 broke its spirit, and Hiranuma's cabinet fell over it [enwiki: Anti-Comintern Pact]	high
+1936-01-01,1939-09-01	US	PHI		20		Its own land until the independence promised for 4 July 1946 by the law of 24 March 1934 [enwiki: Tydings–McDuffie Act]	high
+1936-01-01,1939-09-01	US	BR	DE,IT,JP	12		The doctrine of Monroe: no European power may take land in America. Holds for every state from Mexico to Chile; written here once [enwiki: Monroe Doctrine; memory]	medium
+1936-01-01,1939-09-01	US	MX	DE,IT,JP	15		The same [enwiki: Monroe Doctrine; memory]	medium
+1936-01-01,1939-09-01	US	PA		20		Treaty of 18 November 1903, softened by that of 2 March 1936 [memory]	medium
+1936-01-01,1939-09-01	GB	AU		20		The Crown; the base of Singapore was built on this word [enwiki: Singapore strategy; memory]	medium
+1936-01-01,1939-09-01	GB	NZ		20		The same [enwiki: Singapore strategy; memory]	medium
+1936-01-01,1939-09-01	GB	CA		20		The Crown [enwiki: Statute of Westminster 1931; memory]	medium
+1936-01-01,1939-09-01	AU	GB		20		The Crown. By the Statute of Westminster of 1931 a dominion may decide for itself; Australia had not taken that up [enwiki: Statute of Westminster 1931; memory]	medium
+1936-01-01,1939-09-01	NZ	GB		20		The same [enwiki: Statute of Westminster 1931; memory]	medium
+1936-01-01,1939-09-01	CA	GB		14		The Crown, but parliament will decide: King's words since 1922 [enwiki: Statute of Westminster 1931; memory]	medium
+1936-01-01,1939-09-01	ZA	GB		6		The Crown, against half of the white voters [enwiki: Statute of Westminster 1931; memory]	medium
+1936-01-01	GB	EG		12		Britain's declaration of 28 February 1922 kept Egypt's defence for itself [enwiki: Unilateral Declaration of Egyptian Independence; memory]	medium
+1939-09-01	GB	EG		20		Alliance of 26 August 1936 [enwiki: Anglo-Egyptian treaty of 1936]	high
+1939-09-01	EG	GB		8		The same: its land, harbours and roads, not its army [enwiki: Anglo-Egyptian treaty of 1936]	high
+1936-01-01,1939-09-01	GB	IQ		15		Alliance of 30 June 1930 [memory]	medium
+1936-01-01,1939-09-01	IQ	GB		5		The same: its roads and air bases [memory]	medium
+1936-01-01,1939-09-01	GB	PT		15		Alliance of 1373 and 1386, spoken anew in 1899 [enwiki: Anglo-Portuguese Alliance; memory]	medium
+1939-09-01	IR	IQ		0		Treaty of Saadabad, 8 July 1937, with Turkey and Afghanistan [enwiki: Treaty of Saadabad]	high
+1936-01-01,1939-09-01	US	CN		3		Treaty of nine powers, 6 February 1922: to respect China's land, not to defend it [enwiki: Nine-Power Treaty]	high
+1936-01-01,1939-09-01	GB	CN		3		The same [enwiki: Nine-Power Treaty]	high
+1936-01-01	KWS	KTG	CN	12		League of the two provinces of the south-west since 1931 [memory]	medium
+1936-01-01	KTG	KWS	CN	12		The same [memory]	medium

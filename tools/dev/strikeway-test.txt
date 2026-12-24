@@ -22,7 +22,7 @@ key z
 stroke 17.75:51.65 18.4:51.2 18.7:50.55
 expect painted: front, 2 armies
 key Return
-expect directive 10th Army: Hold the front from .*, wherever it moves
+expect directive 10th Army: Hold the front from .*, and follow it when it moves
 wait 0.3
 key 4
 go

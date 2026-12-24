@@ -97,7 +97,11 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     const std::string sky = g.now() && !aloft_ ? weather(*g.now()) : "";
     if (run_.on) p.type(x + 50 * s, 29 * s, "Time runs on", 17, kInk);
     else p.type(x + 128 * s, (sky.empty() ? 28 : 21) * s, campaign::dateOf(int(g.minutes()) / 1440), 14, kFaint);
-    if (!sky.empty()) p.sign(x + 129 * s, 35 * s, sky, 11.5f, kFaint);
+    if (!sky.empty()) {                                         // it ends where the notches of the speed begin
+        float size = 11.5f;
+        while (size > 8.5f && p.t.width(sky, {size * s, 0, 0, 0.012f, Text::Sign}) > 128 * s) size -= 0.25f;
+        p.sign(x + 129 * s, 35 * s, sky, size, kFaint);
+    }
     // Four rising notches: the player's own speed, on the field or on the map. Those that closeness holds back are pale.
     using app::Pace;
     const Pace& c = g.pace;
@@ -732,11 +736,11 @@ void Ui::tag(Paint& p, app::Game& g) {
         else a = "Unidentified", ink = kRed;
     } else if (over_.stand >= 0) otherTag(g, over_, a, b, ink);
     if (a.empty()) return;
-    const float wa = p.t.width(a, {13 * s, 0, 0, 0, Text::Typewriter}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
+    const float wa = p.t.width(a, {14 * s, 0, 0, 0.012f, Text::Sign}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     float x = std::min(mx_ + 16 * s, p.v.w - wa - wb - 20 * s), y = std::min(my_ + 18 * s, p.v.h - 30 * s);
     if (papers_ && force_.has(mx_, my_) && my_ > force_.y0 + 36 * s) x = force_.x1 + 8 * s, y = my_ - 10 * s;           // beside the tray, not over its signs
     p.t.paper(std::floor(x), std::floor(y), std::floor(x + wa + wb + 14 * s), std::floor(y + 21 * s), kPaper, 8 * s, s, 7);
-    p.type(x + 7 * s, y + 15 * s, a, 13, ink);
+    p.sign(x + 7 * s, y + 15 * s, a, 14, ink);
     if (!b.empty()) p.sign(x + 7 * s + wa + 8 * s, y + 15 * s, b, 12, kFaint);
 }
 

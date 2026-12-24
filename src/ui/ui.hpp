@@ -445,6 +445,7 @@ private:
     void changed() { works_.day = -1, weeksAt_ = -1; }          // something was ordered: all is reckoned anew
     const Trial& trial(const std::string& id, std::function<int(nation::Economy&)> what);
     float begunList(Paint&, app::Game&, Rect r);
+    void worksMake(Paint&, app::Game&, Rect r);                 // economy_pages.cpp: what leaves the works in a month, as it was and as it will be
     void drawingBoard(Paint&, app::Game&, Rect r);
     void worth(Paint&, app::Game&, float x, float& y, float e, const campaign::Type& t, const campaign::Type* beside, const int* need);          // what a division of that type can do, as bars
     void nib(Paint&, Rect r, int way, std::function<void()> click, const std::string& name, const char* hint);        // a small sign to press: -1 up, 1 down, 0 stop, 2 less, 3 more, 4 before, 5 next

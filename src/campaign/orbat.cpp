@@ -78,6 +78,22 @@ void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>
         if (lost) notes.push_back("Asia's armies, " + t.at(i, "units") + ": " + std::to_string(lost) + " divisions are of a kind no table has");
         out->days.push_back(std::move(d));
     }
+    if (const auto to = nation.find("China"); to != nation.end() && t.read(folder + "/china_ways.tsv", why)) for (size_t i = 0; i < t.rows.size(); ++i) {
+        Arrays::Way w;
+        w.id = t.at(i, "id"), w.name = t.at(i, "name"), w.to = to->second;
+        if (!calendar::read(t.at(i, "opened").c_str(), w.opened)) continue;       // when it was shut the table says too, but that is what a war decides
+        double x0 = 0, y0 = 0;
+        bool first = true;
+        for (auto& p : states::split(t.at(i, "points"), ';')) {
+            char* end = nullptr;
+            const double lon = std::strtod(p.c_str(), &end), lat = std::strtod(end, nullptr);
+            double x, y;
+            map::project(1, lon, lat, x, y);
+            for (int k = first ? 32 : 1; k <= 32; ++k) if (const int c = g.cellAt(first ? x : x0 + (x - x0) * k / 32, first ? y : y0 + (y - y0) * k / 32); c >= 0 && g.land[size_t(c)] && (w.cells.empty() || w.cells.back() != c)) w.cells.push_back(c);
+            x0 = x, y0 = y, first = false;
+        }
+        if (!w.cells.empty()) out->ways.push_back(std::move(w));
+    }
     std::stable_sort(out->days.begin(), out->days.end(), [](auto& a, auto& b) { return a.day < b.day; });
     c.arrays = std::move(out);
 }
@@ -196,5 +212,26 @@ void Campaign::musters() {
             say(Event::Note, units.back().nation, cell, 0, nations[units.back().nation].name + " has a new division: " + units.back().name).unit = int(units.size()) - 1;
         }
     }
+}
+
+bool Campaign::open(const Arrays::Way& w) const {
+    return hour / 24 >= w.opened && std::none_of(w.cells.begin(), w.cells.end(), [&](int32_t c) { return enemies(w.to, owner[size_t(c)]); });
+}
+
+// What a war there was about, beside towns and the armies in them: the last ways by which the enemy's arms come, and the places where railways meet. Both hold for either side: who has lost such a place wants it back. Ours
+int Campaign::prize(uint8_t n, int cell) const {
+    const Ground& g = *ground;
+    if (!g.sheet(cell) || !arrays) return 0;
+    constexpr int kNear = 4, kWay = 120, kMeet = 40;            // squares; tenths of points
+    int v = 0;
+    for (auto& w : arrays->ways) {
+        const bool his = enemies(n, w.to), ours = n == w.to || friends(n, w.to);
+        if ((!his && !ours) || hour / 24 < w.opened) continue;
+        if (std::none_of(w.cells.begin(), w.cells.end(), [&](int32_t c) { return g.apart(c, cell) <= kNear; })) continue;
+        if (his ? open(w) : enemies(n, owner[size_t(cell)])) v = kWay;
+    }
+    int lines = 0;
+    for (int d = 0; d < 8; ++d) lines += g.rail[size_t(cell)] >> d & 1;
+    return v + (lines >= 3 ? kMeet : 0);
 }
 }  // namespace campaign

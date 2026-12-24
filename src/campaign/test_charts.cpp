@@ -74,7 +74,7 @@ int beside_(char** argv, const Ground& europe, const Ground& there, const map::G
     return failures;
 }
 // Both sides on their squares: a war begun on `start`, woken in its first hour; who stands where, how the front lies about Hankow, some days of it, and the save.
-int front(char** argv, const Ground& europe, const Ground& there, const map::Globe& globe, int days, const std::string& start) {
+int front(char** argv, const Ground& europe, const Ground& there, const map::Globe& globe, int days, const std::string& start, uint64_t seed) {
     const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
     map::World world;
     std::string error;
@@ -82,7 +82,7 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
     Campaign c;
     const Files files = findFiles(argv[0]);
     if (!world.open(data + "/europe.map", data + "/europe.vec", error) || !readStart(files, world, std::make_shared<Ground>(europe), c, error, notes, start)) return printf("FAIL  %s\n", error.c_str()), 1;
-    notes.clear();
+    notes.clear(), c.seed = seed;
     const auto laid = std::chrono::steady_clock::now();
     lay(c, there, globe, c.hour / 24, files.own + "/../world", notes);
     printf("      its squares and armies are made ready in %.0f ms\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - laid).count() * 1000);
@@ -182,7 +182,7 @@ int real(int argc, char** argv, map::World&, const std::shared_ptr<Ground>& euro
         const std::string law = q < 0 ? "off the squares" : c.nations[c.law[size_t(q)]].name, owner = q < 0 ? "" : c.nations[c.owner[size_t(q)]].name;
         check(q >= 0 && c.ground->sheet(q) == 1 && law == k.law && owner == k.owner, (std::string(k.what) + ": of " + law + ", held by " + owner).c_str(), q);
     }
-    if (argc > 4 && std::string(argv[4]) == "front") return front(argv, *europe, *there, *asia.globe, days, argc > 5 ? argv[5] : "1939-09-01");
+    if (argc > 4 && std::string(argv[4]) == "front") return front(argv, *europe, *there, *asia.globe, days, argc > 5 ? argv[5] : "1939-09-01", seed);
     return days ? beside_(argv, *europe, *there, asia.globe.get(), days, days * 12, seed) : failures;
 }
 }  // namespace

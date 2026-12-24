@@ -243,13 +243,14 @@ const battlefield::Far* Theatre::further(Game& g, bool wait) {
     if (far_.ground) return &far_;
     if (!farComing_.valid()) {
         if (!g.world || far_.globe) return nullptr;             // a globe without squares: it has been tried
-        farComing_ = std::async(std::launch::async, [folder = g.world->folder] {
+        farComing_ = std::async(std::launch::async, [folder = g.world->folder, seen = g.worlds[1]] {
             map::openCharts(2);
-            map::World w;                                       // of its own: the one that is drawn is another object every few days
+            map::World own;                                     // a second one is some hundred megabytes: only if there is none yet. Of the one that is drawn only what never changes is read, and which kilometres are land
+            map::World& w = seen ? *seen : own;
             std::string error;
-            w.chart = 1;
+            if (!seen) w.chart = 1;
             battlefield::Far f;
-            if (w.open(folder + "asia.map", folder + "asia.vec", error)) f.ground = readGround(w, error), f.globe = w.globe, f.sky = map::Weather::of(folder + "asia.sky", error);
+            if (seen || w.open(folder + "asia.map", folder + "asia.vec", error)) f.ground = readGround(w, error), f.globe = w.globe, f.sky = map::Weather::of(folder + "asia.sky", error);
             if (!f.ground) fprintf(stderr, "Asia's squares: %s\n", error.c_str());
             return f;
         });

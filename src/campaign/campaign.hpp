@@ -841,8 +841,10 @@ constexpr int kFleet = 200000;                                  // tons of warsh
 struct Arrays {
     struct Day { int32_t day = 0; std::vector<Hq> hqs; std::vector<Unit> units; };
     struct Temper { uint8_t nation = 0; int8_t skill = 0, planHours = 24; int16_t boldness = 200, replace = 0, experience = 500, lives = 0; };      // lives: per cent of what it needs that it finds where it stands
+    struct Way { std::string id, name; uint8_t to = 0; int32_t opened = 0; std::vector<int32_t> cells; };      // by which a country gets arms from abroad, square by square on that chart: data/world/china_ways.tsv
     std::vector<Day> days;
     std::vector<Temper> tempers;
+    std::vector<Way> ways;
 };
 
 // Governments that decide, src/states, and how their powers lie on this map. Without `data` there are none: then the timeline and `answers` do.
@@ -1936,6 +1938,8 @@ private:
     // campaign.cpp
     int nearestRoom(int cell, uint8_t nation, const std::vector<int>& crowd) const;       // the square next to that one on its own or a friend's land where fewer than three divisions stand, -1
     void musters();                                             // orbat.cpp, once a week: men called up fill the depots, and divisions that a later table has come out of them
+    int prize(uint8_t nation, int cell) const;                  // orbat.cpp: what it is worth to it to hold that place beside the place itself, tenths of points. Only on the further chart
+    bool open(const Arrays::Way& w) const;                      // nobody who fights that country stands on it
     void takeField(), spread(int piece = -1, uint8_t from = 0), gather();                       // orbat.cpp: the armies of `arrays` on their squares; the account's land on the squares, and back
     void fitTo(const std::shared_ptr<const Ground>& on);        // every list by the square, the town and the zone as long as that ground has them; between two hours, and rebuild() after it
     void rebuild();

@@ -23,10 +23,13 @@ namespace {
 struct Table {
     std::map<std::string, size_t> column;
     std::vector<std::vector<std::string>> rows;
+    static inline thread_local std::string wrong;               // the first row with more cells than there are columns, since readStart began: "units.tsv:12: 9 cells under 8 columns"
     bool read(const std::string& path) {
         std::ifstream f(path);
         if (!f) return false;
+        int line = 0;
         for (std::string l; std::getline(f, l);) {
+            ++line;
             if (!l.empty() && l.back() == '\r') l.pop_back();
             if (l.empty() || l[0] == '#') continue;
             std::vector<std::string> v;
@@ -37,7 +40,10 @@ struct Table {
                 a = b + 1;
             }
             if (column.empty()) for (size_t i = 0; i < v.size(); ++i) column[v[i]] = i;
-            else rows.push_back(std::move(v));
+            else {
+                if (v.size() > column.size() && wrong.empty()) wrong = path + ":" + std::to_string(line) + ": " + std::to_string(v.size()) + " cells under " + std::to_string(column.size()) + " columns";
+                rows.push_back(std::move(v));
+            }
         }
         return !column.empty();
     }
@@ -135,6 +141,7 @@ std::vector<Start> readStarts(const Files& f, bool all) {
 
 bool readSchisms(const Files& f, const Ground& g, const Campaign& c, std::vector<Schism>& out, std::string& error);          // load_split.cpp
 bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& which, const std::string& country) {
+    Table::wrong.clear();
     g = std::make_shared<Ground>(*g);                           // a start puts its owners, works and towns on a copy: on the same one twice the towns shrank by a third each time
     Start at;
     { auto all = readStarts(f, true); auto it = which.empty() ? all.begin() : std::find_if(all.begin(), all.end(), [&](const Start& s) { return s.id == which; }); if (it == all.end()) { error = "no such start: " + which; return false; } at = *it; }
@@ -147,6 +154,12 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     for (auto [a, b] : {std::pair{"ussr", "soviet union"}, {"great britain", "united kingdom"}, {"britain", "united kingdom"}, {"uk", "united kingdom"}, {"british india", "united kingdom"}, {"australia", "united kingdom"}, {"new zealand", "united kingdom"}, {"free city of danzig", "danzig"}})
         if (byName.count(b)) byName[a] = byName[b];
     auto nation = [&](const std::string& n) { auto it = byName.find(plain(n)); return it == byName.end() ? uint8_t(0) : it->second; };
+    // A file that is there and cannot be read ends the start, with its name and line: a war without governments, books or ships looks like a war and is none.
+    auto torn = [&](const std::string& what, std::string why) {
+        if (const size_t at = why.find("data/"), end = why.find(':', at); at != why.npos && end != why.npos && why.find(' ', at) > end) why = std::filesystem::path(why.substr(0, end)).lexically_normal().string() + why.substr(end);        // "data/countries/FR/letters.txt:120", and not by way of data/campaign/../states/..
+        if (const size_t from = why.find("/data/"); from != why.npos) why.erase(0, from + 1);
+        return error = "A file that tells of " + what + " cannot be read. " + why, false;
+    };
     auto open = [&](Table& t, const std::string& path) { if (path.empty() || t.read(path)) return true; error = "cannot read " + path; return false; };
     // A part of a start may stand in several files: "units.tsv+../world/units_1939-09-01.tsv".
     auto join = [&](Table& t, const std::string& names) {
@@ -595,14 +608,14 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     }
     // What each supreme command holds to be true of war: supreme.cpp.
     auto doctrines_ = std::make_shared<std::vector<command::Doctrine>>();
-    if (std::string bad; !command::read(f.own + "/../command/doctrine.tsv", *doctrines_, bad)) notes.push_back("no doctrines: " + bad);
+    if (std::string bad; !command::read(f.own + "/../command/doctrine.tsv", *doctrines_, bad)) return torn("how its armies fight", bad);
     c.doctrines = doctrines_;
     // Governments, and what they need of this map. Then the timeline keeps only what happens on the first day, and what comes with a date from
     // outside the map; all else is for them to decide.
     auto states_ = std::make_shared<states::Data>();
     states_->world = !std::getenv("WW2_NO_WORLD");               // and the powers beyond the chart: beyond.cpp
     if (std::string bad; std::getenv("WW2_NO_STATES")) notes.push_back("no governments: the timeline decides");
-    else if (!states::read(f.own + "/../states", at.file("states", at.id), *states_, bad)) notes.push_back("no governments: " + bad);
+    else if (!states::read(f.own + "/../states", at.file("states", at.id), *states_, bad)) return torn("its governments, or a letter to one of them", bad);
     else {
         Cabinets& k = c.cabinets;
         readBeyond(f.own + "/../world", world, at.day, *states_, c, notes);
@@ -621,11 +634,11 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         readAfield(f.own + "/../world", world, at.day, *states_, c, notes);
         // Countries that may split in two: data/split.
         auto schisms_ = std::make_shared<std::vector<Schism>>();
-        if (std::string worse; !readSchisms(f, *g, c, *schisms_, worse)) { error = worse; return false; }
+        if (std::string worse; !readSchisms(f, *g, c, *schisms_, worse)) return torn("its civil wars", worse);
         if (!schisms_->empty()) c.schisms = std::move(schisms_);
         // Who lives where, and what was wanted: for the table at which wars end.
         auto accords = std::make_shared<peace::Data>();
-        if (std::string worse; !peace::read(f.own + "/../peace", *states_, *accords, worse)) notes.push_back("no peace table: " + worse);
+        if (std::string worse; !peace::read(f.own + "/../peace", *states_, *accords, worse)) return torn("how wars end", worse);
         else if (!world.areas.empty()) {
             c.affairs.data = accords;
             for (auto& a : world.areas) c.affairs.land.push_back(int16_t(accords->land(a.name)));
@@ -727,7 +740,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         auto files = std::make_shared<nation::Files>();
         Table link;
         if (!whose) return false;
-        if (!nation::load(folder, *files, why, at.id) || !link.read(links)) { notes.push_back("no war economy of " + c.nations[whose].name + ": " + (why.empty() ? links : why)), why.clear(); return false; }
+        if (!nation::load(folder, *files, why, at.id) || !link.read(links)) return torn("the books of " + c.nations[whose].name, why.empty() ? "cannot read " + links : why);
         const auto& d = *files->data;
         k.planHours = c.nations[whose].planHours;
         k.nation = whose, k.kinds.resize(c.types.size()), k.regions.resize(d.regions.size());
@@ -751,7 +764,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         return true;
     };
     if (!std::getenv("WW2_NO_ECONOMY")) {
-        books(c.home, nation("Germany"), nation::findData(f.own), own("economy", "economy.tsv"));
+        if (!books(c.home, nation("Germany"), nation::findData(f.own), own("economy", "economy.tsv")) && !error.empty()) return false;
         // Which of the others have one at this start, and whether it runs whoever plays or only when he plays that country.
         if (Table e; e.read(f.own + "/../countries/economies.tsv")) for (auto& r : e.rows) if (e.text(r, "start") == at.id) {
             const uint8_t n = nation(e.text(r, "nation"));
@@ -759,7 +772,8 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             Country k;
             k.id = e.text(r, "id"), k.raises = false;
             const std::string folder = f.own + "/../countries/" + k.id;
-            if (books(k, n, folder + "/economy", folder + "/links.tsv")) c.lands.push_back(std::move(k));
+            if (!books(k, n, folder + "/economy", folder + "/links.tsv")) return false;
+            c.lands.push_back(std::move(k));
         }
     }
     // Who leads what, and who he was: people.cpp. Without the table a commander is a name on a card.
@@ -818,7 +832,10 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     } else notes.push_back("no commanders.tsv");
     // The navies: data/navy, beside this area's folder. Without them the sea is empty, as it was.
     std::string dry;
-    if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, c.start / 24, c.sea, dry, notes)) notes.push_back("no navies: " + dry), c.sea = {};
+    if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, c.start / 24, c.sea, dry, notes)) {
+        if (dry != "no sea on the map") return torn("its navies", dry);
+        notes.push_back("no navies: " + dry), c.sea = {};       // a map from before there were any
+    }
     // How well everybody finds out about everybody: data/intelligence. Without it all services are alike, and nobody has agents.
     if (const std::string folder = f.own + "/../intelligence"; std::filesystem::exists(folder + "/services.tsv")) {
         auto d = std::make_shared<Intelligence>();
@@ -836,8 +853,8 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     // Laboratories and doctrine: data/research. Without them everybody has what he had in history, on the day he had it.
     if (const std::string folder = f.own + "/../research"; !std::getenv("WW2_NO_RESEARCH") && std::filesystem::exists(folder + "/history.tsv")) {
         auto d = std::make_shared<research::Data>();
-        if (!research::load(folder, *d, dry)) notes.push_back("no research: " + dry);
-        else {
+        if (!research::load(folder, *d, dry)) return torn("its laboratories", dry);
+        {
             for (size_t k = 0; k < d->countries.size(); ++k) if (const uint8_t n = nation(d->countries[k].name)) c.science[n] = int8_t(k + 1), c.planOfFiles[n] = c.nations[n].planHours;
             c.lab.luck = !std::getenv("WW2_NO_LUCK");
             c.lab.begin(std::move(d), at.day, c.seed ^ 0x5e5e);
@@ -847,8 +864,10 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     // What weapons of one's own are made of: data/arsenal. Without it nobody draws any.
     if (const std::string folder = f.own + "/../arsenal"; std::filesystem::exists(folder + "/hulls.tsv")) {
         auto d = std::make_shared<arsenal::Data>();
-        if (arsenal::load(folder, *d, dry)) c.drafting = std::move(d); else notes.push_back("no arsenal: " + dry);
+        if (!arsenal::load(folder, *d, dry)) return torn("its drawing boards", dry);
+        c.drafting = std::move(d);
     }
+    if (!Table::wrong.empty()) return torn("this war", Table::wrong);
     if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed), c.dawn();
     c.reports = !std::getenv("WW2_NO_REPORTS");
     if (const char* w = std::getenv("WW2_AFIELD")) c.farAhead(std::atoi(w)), c.events.clear();

@@ -19,10 +19,11 @@ bool lettersNamed(const std::string& folder, Data& d, std::string& error) {
         std::vector<Line> l;
         const std::string file = fileOf(folder, d, p);
         if (!lines(file, l)) continue;
-        for (auto& x : l) if (x.word == "letter") {
+        bool other = false;
+        for (auto& x : l) if (x.word == "half") other = x.rest == "other"; else if (x.word == "letter") {
             if (x.rest.empty() || d.letter(x.rest) >= 0 || d.row(x.rest) >= 0) return error = file + ":" + std::to_string(x.number) + ": a letter without a name, or one that is there twice", false;
             Data::Matter m;
-            m.letter = true, m.id = x.rest, m.power = int(p), m.star = -1, m.dice = 931;
+            m.letter = true, m.other = other, m.id = x.rest, m.power = int(p), m.star = -1, m.dice = 931;
             for (char c : m.id) m.dice = (m.dice * 33 + uint8_t(c)) & 0xfffffff;
             d.matters.push_back(m);
         }
@@ -37,18 +38,31 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
         if (!lines(file, l)) continue;
         Data::Matter* m = nullptr;
         Data::Matter::Answer* a = nullptr;
+        bool other = false;
         Facts every;                                            // what has to be so for all of them: this government, and not the one before it
         for (auto& x : l) {
             std::string why;
             auto bad = [&](const std::string& what) { error = file + ":" + std::to_string(x.number) + ": " + what; return false; };
             auto facts = [&](std::string text, Facts& out) { std::erase(text, ' '); return parse(d, text, out, why); };
             if (x.word == "letter") { m = &d.matters[size_t(d.letter(x.rest))], a = nullptr, m->needs = every; continue; }
+            if (x.word == "half") {                             // "half other": those below are written to the half that has broken away, until "half own"
+                if (x.rest != "other" && x.rest != "own") return bad("half other, or half own");
+                other = x.rest == "other", every.clear(), m = nullptr, a = nullptr;
+                continue;
+            }
             if (x.word == "every") { if (!facts(x.rest, every)) return bad(why); m = nullptr, a = nullptr; continue; }          // holds for all that follow, until the next: "every !war:FR", and further down "every war:FR"
             if (x.word == "post" && !m) {                       // "post 14-26": days between two letters; below "every war:FR" those of its own war, which are else the same
                 const bool own = std::any_of(every.begin(), every.end(), [&](const Fact& f) { return f.kind == Fact::AtWar && f.a == int(p) && !f.no; });
-                auto& q = own ? d.fights[p] : d.post[p];
+                auto& q = other ? d.risen[p] : own ? d.fights[p] : d.post[p];
                 if (std::sscanf(x.rest.c_str(), "%d-%d", &q.least, &q.most) != 2 || q.least < 3 || q.most < q.least || q.most > 90) return bad("how many days between two letters? 14-26");
-                if (!own) d.fights[p] = q;
+                if (!own && !other) d.fights[p] = q;
+                continue;
+            }
+            if (x.word == "opening" && !m) {                    // "opening 1936 100 7-11": in the first hundred days of the start of 1936 so many between two papers
+                Data::Post q;
+                char year[8] = "";
+                if (std::sscanf(x.rest.c_str(), "%7s %d %d-%d", year, &q.days, &q.least, &q.most) != 4 || q.days < 1 || q.days > 200 || q.least < 2 || q.most < q.least || q.most > 30) return bad("in which start, for how long, how many days between two papers? 1936 100 7-11");
+                if (d.start.starts_with(year)) d.opening[p] = q;
                 continue;
             }
             if (!m) return bad("what stands before the first letter?");
@@ -63,7 +77,8 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
                 else return bad("an answer has no '" + x.word + "'");
                 continue;
             }
-            if (x.word == "from") m->by = d.power(x.rest), m->land = x.rest;      // "GB"; or a country that has no government in these tables: "United States"
+            if (x.word == "from" && other && d.power(x.rest) == int(p)) m->by = -1, m->land.clear();         // one of its own offices, and not one of the state it fights
+            else if (x.word == "from") m->by = d.power(x.rest), m->land = x.rest;      // "GB"; or a country that has no government in these tables: "United States"
             else if (x.word == "writer") m->writer = x.rest;
             else if (x.word == "title") m->topic = x.rest;
             else if (x.word == "text") m->text += (m->text.empty() ? "" : "\n") + x.rest;
@@ -94,7 +109,13 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
         }
     }
     for (auto& m : d.matters) if (m.letter) {
-        auto bad = [&](const std::string& what) { error = "letters.txt: " + m.id + " " + what; return false; };
+        auto bad = [&](const std::string& what) {
+            const std::string file = fileOf(folder, d, size_t(m.power));
+            std::vector<Line> l;
+            lines(file, l);
+            const auto at = std::find_if(l.begin(), l.end(), [&](const Line& x) { return x.word == "letter" && x.rest == m.id; });
+            return error = file + ":" + std::to_string(at == l.end() ? 0 : at->number) + ": " + m.id + " " + what, false;
+        };
         if (m.writer.empty() || m.topic.empty() || m.text.empty() || m.source.empty()) return bad("has nobody who writes it, no title, text or source");
         if (m.answers.size() < 2 || m.answers.size() > 4 || m.star < 0) return bad("has no answers, or none that stands when nobody answers");
         if (!m.answers[size_t(m.star)].when.empty()) return bad("has a standing answer that is not always there");

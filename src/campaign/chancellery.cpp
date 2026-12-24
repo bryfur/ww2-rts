@@ -66,28 +66,23 @@ struct Desk {
         return t.empty() ? "Our embassies expect protests and nothing more." : t;
     }
     const Country* books() const { return c.books(c.player); }
-    // What we have, and what they could have, as our own staff counts it: in divisions of full strength, thirty days after an order.
+    // What we have, by the one count there is (tally.cpp); and what they could have, as our own staff reckons it: in the strength of full divisions, thirty days after an order.
     std::string army(const std::vector<int>& who) const {
         std::vector<std::string> l;
-        for (int p : who) if (l.size() < 3 && !v.side[p].beaten && v.side[p].day30 >= 10) { const int n = v.side[p].day30 * d.powers[size_t(me)].sees / 1000; l.push_back(the(p) + (n >= 20 ? " about " + std::to_string((n + 2) / 5 * 5) : " " + std::to_string(n))); }        // of others a staff knows it roughly
-        l.insert(l.begin(), "we could have " + std::to_string(v.side[me].day30 / 10) + " full ones in the field");
+        for (int p : who) if (l.size() < 3 && !v.side[p].beaten && v.side[p].day30 >= 10) if (const int n = c.reckons(c.player, c.cabinets.nation[size_t(p)]); n > 0) l.push_back(the(p) + (n >= 12 ? " about " : " ") + std::to_string(n));        // of others a staff knows it roughly
+        l.insert(l.begin(), "we could have the strength of " + std::to_string(v.side[me].day30 / 10) + " full divisions in the field");
         const std::string all = " Within thirty days " + listed(l) + ".";
-        if (!books()) {                                         // no economy is kept for this state: then what stands on the map
-            int n = 0;
-            int64_t men = 0;
-            for (auto& u : c.units) if (u.nation == c.player && !u.gone_()) men += u.men, n += c.types[size_t(u.type)].kind != Type::Fortress;
-            return "We have " + std::to_string(n) + " divisions and brigades, " + thousands(men / 1000 * 1000) + " men in all." + all;
-        }
+        const Tally us = c.tally(c.player);
+        const int today = us.divisions - us.coming - us.asleep;
+        const std::string have = "We have " + us.words() + (us.percent() >= 96 ? ", nearly all at full strength" : ", with " + std::to_string(us.percent()) + " % of the men they should have"),
+            wait = today == us.divisions ? "" : (today ? " " + std::to_string(today) + " of the divisions can march today, the others wait for their reservists." : std::string(" None of the divisions can march before its reservists have come."));
+        if (!books()) return have + ", " + thousands(us.men / 1000 * 1000) + " men in all." + wait + all;       // no economy is kept for this state
         const nation::Economy& e = books()->economy;
-        const auto us = nation::might(e);
         const auto now = e.now();
-        int raising = 0;
-        for (auto& f : e.formations()) if (const auto& type = e.data->types[size_t(f.type)]; f.stage == nation::Formation::Forming && type.division && !type.wave) ++raising;
         int64_t shells = 0;
         for (int64_t k : now.shellStock) shells += k;
-        const int full = us.divisions ? us.fit * 100 / us.divisions : 100;
-        std::string t = "We have " + std::to_string(us.divisions) + " divisions" + (full >= 96 ? ", nearly all at full strength," : ", with the strength of about " + std::to_string(us.fit) + " full ones,") + " and " + thousands(shells / 1000000 * 1000) + " tonnes of shells"
-            + (raising ? "; " + std::to_string(raising) + (raising == 1 ? " more division is" : " more divisions are") + " being raised" : "") + "." + (now.led && now.led < 950 ? " We are short of officers: there are " + std::to_string(now.led / 10) + " for every hundred the army needs." : "");
+        std::string t = have + ", and " + thousands(shells / 1000000 * 1000) + " tonnes of shells"
+            + (us.raising ? "; " + std::to_string(us.raising) + (us.raising == 1 ? " more division is" : " more divisions are") + " being raised" : "") + "." + wait + (now.led && now.led < 950 ? " We are short of officers: there are " + std::to_string(now.led / 10) + " for every hundred the army needs." : "");
         return t + all;
     }
     // Men who have not been called yet, up to this wave: they come out of the works and from the farms.
@@ -373,8 +368,9 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
     auto waits = [&] {
         if (!full) return std::string();                        // the reckoning ahead takes some milliseconds
         if (!k.books()) return std::string("The others are arming too.");
-        if (then < 0) then = nation::might(nation::project(k.books()->economy, k.books()->economy.policy, kLater, nation::usual(k.books()->economy, k.books()->asked))).fit;
-        const int now = nation::might(k.books()->economy).fit;
+        // The books say how much better men, weapons and stores will be; how many full divisions that is, is counted as everywhere else.
+        const int now = k.v.side[k.me].day30 / 10;
+        if (then < 0) then = now * nation::might(nation::project(k.books()->economy, k.books()->economy.policy, kLater, nation::usual(k.books()->economy, k.books()->asked))).fit / std::max(1, nation::might(k.books()->economy).fit);
         return then > now ? "By then our army should have the strength of " + std::to_string(then) + " full divisions instead of " + std::to_string(now) + ", but the others are arming too." : std::string("Our army will be no stronger by then.");
     };
     const auto& r = k.d.acts[size_t(a.row)];
@@ -859,6 +855,20 @@ std::vector<Could> could(const Campaign& c) {
         x.price = "They fight some 5 % better afterwards and use up shells. A neighbour within 80 km takes note. If war breaks out meanwhile, they are far from their depots.";
         out.push_back(std::move(x));
     }
+    if (c.mayFortify()) {
+        Could x;
+        x.id = "dig:0", x.days = 100, x.title = "Fortify part of the border", x.point = true;
+        x.text = "Choose a place in our own country, no farther than forty kilometres from a border. For a hundred days builders and soldiers dig there, for twenty-six kilometres round it: trenches, wire, and concrete at the crossroads. The works stay.";
+        x.price = "Whoever attacks there later runs into them. Until they are done we build fewer guns and raise our divisions a little later, and the neighbour is on his guard.";
+        out.push_back(std::move(x));
+    }
+    if (c.mayVisit()) {
+        Could x;
+        x.id = "visit:0", x.days = 14, x.title = "Send ships on a visit", x.point = true;
+        x.text = "Choose a harbour abroad. The nearest cruiser or battleship that can be spared sails there, lies in the harbour for five days, with flags and open gangways, and comes home.";
+        x.price = "That country trusts us a little more, the more the less it did before. Whoever is asking something of it just then will not like to see us there. If war breaks out meanwhile, she is where she is.";
+        out.push_back(std::move(x));
+    }
     for (int r : k.s.may()) {
         const auto& a = k.d.acts[size_t(r)];
         const int days = k.s.leadOf(r);
@@ -899,6 +909,12 @@ bool undertake(Campaign& c, const std::string& id, std::string* why) {
     if (what == "drill") {                                      // "drill:0:SQUARE"
         const size_t second = of.find(':');
         return second == std::string::npos ? no("Choose a place in our country.") : c.exercise(std::atoi(of.c_str() + second + 1), why);
+    }
+    if (what == "dig" || what == "visit") {                     // "dig:0:SQUARE", "visit:0:SQUARE"
+        const size_t second = of.find(':');
+        const int cell = second == std::string::npos ? -1 : std::atoi(of.c_str() + second + 1);
+        if (cell < 0 || size_t(cell) >= c.ground->size()) return no(what == "dig" ? "Choose a place in our own country." : "Choose a harbour abroad.");
+        return what == "dig" ? c.fortify(cell, why) : c.sendVisit(c.ground->mapX(cell), c.ground->mapY(cell), why);
     }
     if (what == "do") return c.cabinets.states.undertake(d.row(of)) || no("It is no longer possible: something it depends on has changed.");
     const int q = d.question(of);

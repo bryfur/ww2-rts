@@ -6,6 +6,8 @@
 every !war:FR
 # Days between two of them: peace is slower than a war at the border.
 post 17-28
+# In the first weeks after somebody has sat down they come faster: nobody waits for a month until somebody knocks.
+opening 1936 92 7-11
 
 # ==== The first weeks of 1936
 letter fr_colonel
@@ -33,6 +35,131 @@ answer Give him a regiment, and ask for a report
 costs The report has three hundred pages. Two of them are about the infantry, and the infantry has found them.
 gives drill 8;staff 98
 told A colonel who writes books gets a regiment of tanks
+
+letter fr_bridges
+from FR
+writer General Gamelin
+title What if they cross the bridges?
+place 7.80 48.57 The Rhine at Kehl
+sign tents
+need !held:rhineland, !open:rhineland, !from:1936-07-01, !beaten:DE
+weight 66
+text Our Ambassador in Berlin has now written three times that the Germans will move their garrisons across the Rhine, this spring or the next. General Gamelin has been asked what the army would do then. It would, he says, man the Line. It could do more after the general mobilisation, which costs thirty million francs a day and puts the whole country on trains.
+text Between the Line and the whole country there is nothing. He says so without regret. He had never been asked for anything.
+source memory: François-Poncet's reports of the winter 1935 to 1936, the army's memorandum of February 1936 and what it could not do short of a call-up; WP_RHINELAND
+answer Then make something: six divisions that can go tomorrow
+costs They take their horses, lorries and best sergeants from the twenty that cannot. In Metz the barracks are full at the weekend.
+gives troops 3 7.02 49.11 Sarreguemines;staff 95;drill -9;gold -16;stake rhineland 9;alarm DE 5;alarm PL -4;alarm CZ -4
+told France keeps six divisions ready that need no mobilisation
+answer Man the Line, and ask London
+stands
+costs London asks back what we mean to do.
+gives alarm GB 1
+told Paris asks London what it would do on the Rhine
+answer Say in Berlin what it would cost them
+costs The Ambassador says it as well as it can be said. They ask him, very politely, whether his General has said it too.
+gives alarm DE 4;guard DE 3;will 2;alarm BE 2
+told Paris warns Berlin about the Rhineland
+
+letter fr_alps
+from FR
+writer General Gamelin
+title Ten divisions on the wrong mountain
+place 6.64 44.90 Briançon
+sign tents
+need !axis, !beaten:IT, !war:FR-IT, !from:1936-09-01
+weight 55
+text Since last summer there has been a paper which General Gamelin and Marshal Badoglio have signed. If it comes to war with Germany, our divisions in the Alps may go to the Rhine, and Italian ones come through the tunnels to stand beside them. It is the best paper he has, he says.
+text Now London wants Italy to be punished for Ethiopia, and asks us for harbours. General Gamelin asks to be told whether he still has ten divisions more, or ten fewer.
+source memory: the agreement of Gamelin and Badoglio, June 1935, and what the sanctions did to it; the number is ours in size. What Italy did in Ethiopia stands in Italy's record
+answer The paper holds. Bring some of them to the east now
+costs In Rome it is read as a yes, and in London as a no. In Geneva our delegate looks out of the window at the lake.
+gives troops 3 6.18 49.12 Metz;alarm IT -8;alarm GB 7;alarm SU 3;stake rhineland 3
+told French divisions go from the Alps to Metz
+answer The harbours for London, and dig in the Alps
+costs Marshal Badoglio sends his copy back, without a letter. The Royal Navy says thank you, and anchors at Toulon.
+gives dig 460 6.88 45.20 30 Modane in 200d;alarm IT 10;alarm GB -8;alarm SU -3;alarm GR -2
+told France opens its harbours to the Royal Navy and digs in the Alps
+answer Both, as long as it can be done
+stands
+costs It can be done until somebody asks.
+gives alarm GB 1;alarm IT 1
+told Paris stands by London and by Rome
+
+letter fr_satory
+from FR
+writer The Inspector of Infantry
+title A tank for those who ride
+place 2.10 48.79 Satory
+sign factory
+need !from:1936-08-01
+weight 51
+text Two firms have built a tank of ten tonnes for the infantry. Renault's is slow, and the infantry likes it. Hotchkiss's is less slow, and goes where it likes itself on a wet field, so the infantry has sent it back. The cavalry has seen it there and asks whether it may have it.
+text Both have the same gun, from 1918. Both have one man in the turret, who aims, loads, looks out and commands. The Inspector says that he had better be a gifted man.
+source memory: the trials of the R 35 and the H 35 in 1935 and 1936 and the choice of cavalry and infantry
+answer Both, as asked for
+stands
+costs Two sets of spare parts, and everybody content.
+gives will 1
+told The infantry gets Renault's tank, and the cavalry the other
+answer One of the two, and as many as the works can make
+costs Renault works in two shifts. The cavalry writes about horses again.
+gives dial floor.tanks 117% for 6;drill -5;dial floor.trucks 96% for 4
+told France orders one light tank instead of two
+answer A turret for two people, and a gun of today
+costs It has to be a new turret, and it has to be cast, and nobody has the mould. Until then there are fewer tanks. The gifted man gets a colleague.
+gives study medium 220;dial floor.tanks 76% for 3;dial floor.tanks 112% for 6 in 3;staff 98
+told France waits for a tank turret that has room for two
+
+letter fr_marignane
+from FR
+writer The Air Minister
+title One of each
+place 5.21 43.44 Marignane
+sign plane
+need !frenchprogramme, !from:1936-09-01
+weight 50
+text France has twenty-two firms that build aircraft. The Air Ministry, which wants to be fair, has ordered from all of them. The Minister has flown along the works, and has brought photographs of a bomber with a gallery, one with a bath, and one that needs a following wind.
+text In a hangar by the lagoon of Marignane eleven people were filing at one rib. They told him that it would be a good rib.
+source CHAPMAN on the firms and prototypes before 1936; memory: the bombers of the Plan I. The bath and the rib are ours
+answer Three types, in the five largest works
+costs Seventeen Deputies call, one after the other. Each has a works in his constituency.
+gives dial floor.planes 121% for 6;will -2;gold -14
+told France will build three types of aircraft instead of twenty
+answer Pay whoever is ready with something new
+costs Two prototypes fly by summer. One is fast. The squadrons fly what they have.
+gives study allmetal 190;study bomber2 120;dial floor.planes 92% for 3
+told France pays for prototypes, and waits with orders
+answer Go on, to be fair
+stands
+costs It is a good rib.
+gives gold 3
+told France orders aircraft from everybody
+
+letter fr_interval
+from FR
+writer The Commander of the fortress of Boulay
+title Sunday in the casemate
+place 6.50 49.18 Boulay
+sign bunker
+need !from:1936-06-15, !held:rhineland|!from:1936-04-01
+weight 47
+text The Line is finished, or nearly. Thirty metres down there is a kitchen with electric pots, a cinema, and a sun lamp under which the crew stands in turns with dark glasses on. Everybody who is to fire a gun down there knows his gun.
+text Between two works there are five kilometres of field, with cows. For the infantry which is to stand there in war nothing has been dug yet, so as not to frighten the cows' owners. The Colonel can see them from his observation dome, on Sundays as well.
+source WP_MAGINOT; memory: the interval troops and their missing works. The cows are ours
+answer Dig in the fields too, and pay for the cows
+costs They are dear cows. Some farmers find that they had had more of them than anybody could see.
+gives dig 520 6.50 49.20 30 Boulay in 150d;gold -11;alarm DE 2
+told France digs between the works of its Line
+answer Let the infantry practise there, every regiment for a month
+costs The regiments get to know the fields, and what grows in them. In Reims and Nancy the barracks are empty, and whoever takes the train to Strasbourg can see that.
+gives drill 13;goods petrol -5;alarm DE 3;staff 98
+told French regiments practise between the works of the Line
+answer When it is needed
+stands
+costs He writes that he will count the cows until then.
+gives will 1
+told The fields between the works of the Line stay fields
 
 letter fr_marshal
 from SU
@@ -339,6 +466,31 @@ answer Guns for whoever is on speaking terms with Prague
 costs He asks whether that stands in the paper. It does not.
 gives alarm PL 6;favour CZ 5 spoke up for it in Warsaw;alarm CZ -4
 told France tells Warsaw to come to terms with Prague first
+
+letter fr_flags
+from FR
+writer The Commander of the 503rd Tank Regiment
+title Flags out of the turret
+place 2.62 48.54 Brie
+sign tents
+need from:1938-07-15
+weight 38
+text In our tanks whoever leads has a small flag. He opens the hatch, holds it out, and hopes that somebody is looking. The Commander has tried it on the plain of Brie, in dust. On the second hill he had eleven tanks fewer, and found them in the evening at an inn.
+text There is a wireless set for tanks. Every fifth has one. It is as large as a hen-coop and speaks in Morse.
+source memory: the lack of wireless in French tanks and the signals by flag; the inn is ours
+answer A set for every tank, and with a voice
+costs It has to be made smaller first, and there is no room for it beside the shells. For a year fewer tanks leave the works.
+gives study fieldradio 200;staff 94;dial floor.tanks 88% for 4
+told French tanks are to talk to each other
+answer One for every platoon
+stands
+costs Whoever leads can now hear what he is told. The others watch his flag.
+gives staff 99
+told Every French tank platoon gets a wireless set
+answer Practise with flags, until it can be done in dust
+costs They get very good at it.
+gives drill 6;goods petrol -3
+told French tanks practise with flags
 
 letter fr_mers
 from FR

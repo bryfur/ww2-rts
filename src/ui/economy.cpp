@@ -22,7 +22,11 @@ std::string tonnes(int64_t kg) {
     const int64_t t = kg / 1000;
     return thousands(t >= 20000 ? (t + 500) / 1000 * 1000 : t >= 1000 ? (t + 50) / 100 * 100 : (t + 5) / 10 * 10);
 }
-int runsOut(const std::vector<nation::Month>& course, nation::Mat m) { for (auto& c : course) if (c.used[m] > 0 && c.stock[m] * 4 < c.used[m]) return c.month; return -1; }
+int runsOut(const nation::Month& last, const std::vector<nation::Month>& course, nation::Mat m) {
+    if (last.used[m] <= 0 || (flows(m) && std::max<int64_t>(0, last.imported[m] - last.seized[m]) * 20 < last.used[m])) return -1;
+    for (auto& c : course) if (c.used[m] > 0 && c.stock[m] * 4 < c.used[m]) return c.month;
+    return -1;
+}
 int64_t nice(double v) { const double p = std::pow(10.0, std::floor(std::log10(std::max(v, 1.0)))), f = v / p; return int64_t(std::llround((f < 1.4 ? 1 : f < 3.2 ? 2 : f < 7 ? 5 : 10) * p)); }
 Signs costs(const std::string& t) {
     Signs all;

@@ -8,7 +8,10 @@ using Signs = std::vector<app::Paper::Sign>;
 std::string about(int64_t n);                                   // as a staff would say it: 8,300; 41,000
 std::string millions(int64_t n);                                // the same, from a million on "4.5 million"
 std::string tonnes(int64_t kg);                                 // 1.5 million; 461,000; 6,800; 340
-int runsOut(const std::vector<nation::Month>& course, nation::Mat m);           // the month in which less than a week of it will be left; -1: in none of them
+// The month in which less than a week of it will be left, -1: in none of them. One rule for Supply and Trade. Coal, ore and steel are used as they come, and their heaps are always small by
+// spring: they count only for whoever buys them.
+inline bool flows(nation::Mat m) { return m == nation::Coal || m == nation::Ore || m == nation::Steel; }        // used as it comes: its heap is never large, and it is "down to a week's worth", not gone
+int runsOut(const nation::Month& last, const std::vector<nation::Month>& course, nation::Mat m);
 int64_t nice(double v);                                         // 1, 2, 5, 10, 20 ...: the size of an order
 Signs costs(const std::string& takes);                          // nation::takes() in small red signs
 float signs(Paint&, const Signs&, float x, float y, float wide, bool draw, float mx, float my, std::string* hint);          // desk.cpp

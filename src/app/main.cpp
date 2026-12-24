@@ -726,6 +726,11 @@ int App::run(const Options& o) {
     for (auto& l : layers_) game_.layers.push_back(l.get());
     game_.world = &world_, game_.worlds[0] = std::shared_ptr<map::World>(&world_, [](map::World*) {}), sky_ = weather_, game_.weather = sky_.get(), game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
+    if (!game_.broken.empty()) {                                 // a file of data/ that somebody has written wrongly: never a game without politics, books or ships. In the browser the page shows what begins with "ww2: "
+        fprintf(stderr, "ww2: The game cannot begin. %s\n", game_.broken.c_str());
+        if (screen) SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "WW2", ("The game cannot begin.\n\n" + game_.broken).c_str(), window_);
+        return 1;
+    }
     if (!screen && (std::getenv("WW2_ASIA") || std::any_of(o.shots.begin(), o.shots.end(), [](const Shot& s) { return s.lon >= 60; }))) further(), await();         // pictures wait for it, if they are of it
     game_.patient = o.advance > 0 || !o.play.empty() || !o.shots.empty();
     if (o.advance > 0) { game_.paused = false; for (int i = 0; i < int(o.advance * 4); ++i) game_.advance(0.25); game_.paused = true; }

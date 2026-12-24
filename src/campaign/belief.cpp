@@ -45,13 +45,18 @@ double Campaign::trust(const Report& r) const {
 const Estimate& Campaign::reckoned(uint8_t by, uint8_t of) const { static const Estimate none; return by < estimates.size() && of < estimates[by].size() ? estimates[by][of] : none; }
 
 // ---- The whole of a foreign army ---------------------------------------------------------------------------------------------
-std::vector<int64_t> Campaign::soon30() const {                 // men there thirty days after an order: fortress troops count half
+std::vector<int64_t> Campaign::soon(int days) const {           // men there so many days after an order, thirty at the most: fortress troops count half
     std::vector<int64_t> soon(kNations);
+    std::vector<int> size(waves.size()), at(waves.size());
+    if (days < 30) for (auto& u : units) if (!u.gone_() && u.ready >= kNever && u.wave >= 0) { int w = 0; for (size_t k = 0; k < waves.size(); ++k) if (waves[k].nation == u.nation && w++ == u.wave) ++size[k]; }
     for (auto& u : units) if (!u.gone_()) {
         const int64_t m = u.state == State::Mobilising || u.afoot ? std::max(u.men, u.start * 9 / 10) : u.men;
         // Who has not been called could still be there in thirty days, if his wave can.
-        bool can = u.ready <= hour + 30 * 24;
-        if (u.ready >= kNever && u.wave >= 0) { int w = 0; for (auto& q : waves) if (q.nation == u.nation && w++ == u.wave) can = q.last <= 60; }
+        bool can = u.ready <= hour + days * 24;
+        if (u.ready >= kNever && u.wave >= 0) {                 // the divisions of a wave come one after the other, from its first day to its last
+            int w = 0;
+            for (size_t k = 0; k < waves.size(); ++k) if (const Wave& q = waves[k]; q.nation == u.nation && w++ == u.wave) can = q.last <= 60 && (days >= 30 || (q.first + (q.last - q.first) * at[k]++ / std::max(1, size[k] - 1) + 1) / 2 <= days);
+        }
         if (can) soon[u.nation] += types[size_t(u.type)].kind == Type::Fortress ? m / 2 : m;
     }
     return soon;
@@ -102,7 +107,7 @@ std::vector<Estimate> Campaign::counted() const {
         if (field || u.ready <= hour + 150 * 24) later_[u.nation] += w;
     }
     for (size_t i = 0; i < later.size(); ++i) if (const Unit& u = later[i]; (i >= joined.size() || !joined[i]) && u.ready <= hour + 150 * 24 && types[size_t(u.type)].kind != Type::Fortress) coming[u.nation] += potential(u);
-    const auto men = soon30();
+    const auto men = this->soon(30);
     for (size_t o = 1; o < size_t(here()); ++o) {
         Estimate& e = all[o];
         e.whole = int32_t(std::lround(10 * whole[o])), e.strength = int32_t(std::lround(10 * strength[o])), e.soon = int32_t(std::lround(10 * soon[o])), e.later = int32_t(std::lround(10 * later_[o])), e.coming = int32_t(std::lround(10 * coming[o]));

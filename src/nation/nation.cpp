@@ -1385,6 +1385,7 @@ std::vector<std::pair<std::string, int64_t>> list(const Policy& p, const Data& d
 }
 
 // ---- What others see ------------------------------------------------------------------------------------------
+int lasts(const Economy& e, const Month& u, Mat m) { return u.used[m] > 0 ? int(std::min<int64_t>(999, e.stock(m) * std::max(1, u.days) / u.used[m])) : 999; }
 Might might(const Economy& e) {
     const Data& D = *e.data;
     const Month last = e.months().empty() ? e.now() : e.months().back(), now = e.now();

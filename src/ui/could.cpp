@@ -95,6 +95,18 @@ void Ui::stretchPoint(app::Game& g, Spot at) {
         pointing_.clear();
         return;
     }
+    if (pointing_.starts_with("dig") || pointing_.starts_with("visit")) {
+        const bool dig = pointing_.starts_with("dig");
+        const auto o = dig ? g.war->digsAt(cell) : campaign::Campaign::Digging{};
+        const auto v = dig ? campaign::Campaign::Visit{} : g.war->visitTo(at.x, at.y);
+        if (const std::string& no = dig ? o.no : v.no; !no.empty()) refusal_ = no, refusedAt_ = -1;
+        else {
+            did("decision"), g.answers.push_back({"begin:" + pointing_ + ":" + std::to_string(cell), 0}), couldDay_ = -1, sound::play(sound::Cue::Stamp);
+            if (dig) call(g, "Work begins at the border: " + o.place, "Trenches, wire and concrete are done in a hundred days.", at); else call(g, v.ship + " will visit " + v.place, say(v.days == 1 ? "She is there in a day and stays for five." : "She is there in about %d days and stays for five.", v.days), at);
+        }
+        pointing_.clear();
+        return;
+    }
     const auto ends = g.war->around(uint8_t(std::atoi(pointing_.c_str() + pointing_.find(':') + 1)), cell);
     if (ends.empty()) g.refused = "Choose a place on our border or front.", couldOpen_ = true, couldDay_ = -1;
     else did("decision"), g.answers.push_back({"begin:" + pointing_ + ":" + std::to_string(cell), 0}), couldDay_ = -1, sound::play(sound::Cue::Stamp), call(g, "We have asked it to hold the front from " + g.war->place(ends[0]) + " to " + g.war->place(ends[1]), "The answer comes in two days.", at);

@@ -608,6 +608,8 @@ struct Might {
     int divisions = 0, forming = 0;             // at home and in the field; not yet fit
     int fit = 0;                                // of the first, in full divisions by men, weapons and training
 };
+// For how many days a store lasts if as much is used as in that month: the one sum for papers, conditions and pages. 999: for years, or nobody uses it.
+int lasts(const Economy& e, const Month& used, Mat m);
 Might might(const Economy& e);                  // Germany as it is; the campaign's other nations count their own divisions
 struct Powers {                                 // data/nation/powers.tsv: how strong they were, year by year, where nobody simulates it
     struct Point { std::string nation, what; int month; double value; std::string source, note; };

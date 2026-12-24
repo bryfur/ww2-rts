@@ -199,6 +199,12 @@ Tie States::tie(int a, int b) const {
         for (size_t q : data->asked) against_ |= crises_[q].claimant == whom && data->questions[q].target == who && (crises_[q].stage == Settled || crises_[q].stage == Taken);
         if (against_) return {Bond::Hostile, why()};
     }
+    // Whoever has just signed with the one whom the other fights, or is about to fight, is no friend of his, whatever an older treaty says: Moscow in Paris after August 1939.
+    for (auto [p, o] : {std::pair{a, b}, {b, a}}) for (int q = 0; q < int(data->powers.size()); ++q) if (q != p && q != o && !last_.side[q].beaten && (this->pact(o, q) || pledged(o, q, -1) > 0)) {
+        bool stands_ = last_.side[p].foes.has(q);
+        for (auto& c : crises_) stands_ |= c.claimant == q && c.stage >= Talks && c.stage < Settled && c.stand[p] == Fights;
+        if (stands_) return {Bond::Wary, upper(we(o)) + (o == player ? " are" : " is") + " bound to " + us(q) + " by a pact, and " + us(p) + (last_.side[p].foes.has(q) ? (p == player ? " fight it" : " fights it") : (p == player ? " stand against it" : " stands against it"))};
+    }
     if (to.size >= kLoose || from.size >= kLoose) return {Bond::Friendly, both(" have a treaty, but it promises no help in war")};
     if (alarm >= kWary) return {Bond::Wary, (this->pact(a, b) ? both(" have signed not to attack each other. ") : "") + why()};
     if (this->pact(a, b)) return {Bond::Friendly, both(" have signed not to attack each other")};

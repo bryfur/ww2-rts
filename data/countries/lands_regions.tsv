@@ -1,0 +1,49 @@
+# Where these countries work, in thousandths of the whole, for src/nation/lands.cpp: whoever loses the towns of a region loses its works. A country without a row is one region, with its capital and its largest towns.
+# towns: name, longitude, latitude (data/map); no hyphen in a name. mines: coal; refinery: oil out of the ground and refineries; floor: metal trades. The shares are ours, after where the great works stood; from memory.
+# from, until: only for a book begun on one of these days.
+id	region	name	towns	mines	ore	steel	refinery	floor	from	until
+PL	silesia	Upper Silesia and Dąbrowa	Katowice 19.02 50.26; Rybnik 18.55 50.10; Sosnowiec 19.13 50.29	760	150	780	0	330		
+PL	krakow	Kraków and the central district	Kraków 19.94 50.06; Tarnów 20.99 50.01; Radom 21.15 51.40; Kielce 20.63 50.87	230	650	140	0	220		
+PL	warsaw	Warsaw and Lodz	Warsaw 21.01 52.23; Lodz 19.46 51.77	0	100	60	0	300		
+PL	west	Poznan and Pomerania	Poznan 16.92 52.41; Bydgoszcz 18.00 53.12	0	0	0	0	100		
+PL	east	Lwów, the oil fields and the east	Lwów 24.03 49.84; Stryj 23.85 49.26; Brest 23.70 52.10	10	100	20	1000	50		
+RO	muntenia	Ploiești and Bucharest	Ploiești 26.03 44.94; Bucharest 26.10 44.43	150	0	0	1000	430		
+RO	transylvania	Transylvania and the Banat	Cluj 23.59 46.77; Brașov 25.61 45.65; Timișoara 21.23 45.75; Hunedoara 22.90 45.75	850	1000	950	0	470		
+RO	moldavia	Moldavia and Bessarabia	Iași 27.58 47.16; Galați 28.05 45.44	0	0	50	0	100		
+TR	west	Istanbul, Izmir and the coast	Istanbul 28.98 41.02; Izmir 27.14 38.42; Bursa 29.06 40.19	0	0	0	1000	520		
+TR	anatolia	Ankara and Anatolia	Ankara 32.85 39.93; Eskişehir 30.52 39.78; Kayseri 35.49 38.73	50	200	400	0	400		
+TR	blacksea	Zonguldak and the Black Sea	Zonguldak 31.79 41.45; Samsun 36.33 41.29	950	0	600	0	30		
+TR	east	The east	Erzurum 41.27 39.90; Diyarbakır 40.23 37.91	0	800	0	0	50		
+SE	bergslagen	Bergslagen and the middle	Örebro 15.21 59.27; Falun 15.63 60.61; Västerås 16.55 59.61	0	300	700	0	330		
+SE	stockholm	Stockholm and the east	Stockholm 18.07 59.33; Norrköping 16.18 58.59	0	0	100	500	250		
+SE	west	Göteborg, Trollhättan and the south	Göteborg 11.97 57.71; Malmö 13.00 55.61; Jönköping 14.16 57.78	1000	0	100	500	390		
+SE	north	The ore of the north	Kiruna 20.23 67.86; Luleå 22.15 65.58	0	700	100	0	30		
+CZ	bohemia	Prague, Pilsen and Bohemia	Prague 14.42 50.09; Plzeň 13.38 49.75; Most 13.64 50.50	400	600	350	300	520		
+CZ	moravia	Moravia and Ostrava	Ostrava 18.26 49.83; Brno 16.61 49.20	580	50	600	400	380		
+CZ	slovakia	Slovakia	Bratislava 17.11 48.15; Žilina 18.74 49.22; Košice 21.26 48.72	20	350	50	300	100		
+HU	budapest	Budapest and Csepel	Budapest 19.04 47.50; Tatabánya 18.40 47.58	600	0	300	600	650		
+HU	north	Miskolc, Diósgyőr and Ozd	Miskolc 20.78 48.10; Salgótarján 19.80 48.10	350	1000	650	0	180		
+HU	plain	The plain and the west	Debrecen 21.63 47.53; Győr 17.63 47.68; Pécs 18.23 46.07	50	0	50	400	170		
+YU	serbia	Belgrade, Kragujevac and Bor	Belgrade 20.46 44.82; Kragujevac 20.92 44.01; Niš 21.90 43.32	250	0	100	300	400		
+YU	bosnia	Bosnia and Zenica	Sarajevo 18.41 43.86; Zenica 17.91 44.20	450	950	500	200	120		
+YU	croatia	Croatia and Slovenia	Zagreb 15.98 45.81; Ljubljana 14.51 46.05; Split 16.44 43.51	300	50	400	500	480		
+BE	wallonia	Liège, Charleroi and Hainaut	Liège 5.57 50.64; Charleroi 4.44 50.41; Mons 3.95 50.45	780	1000	900	0	520		
+BE	flanders	Brussels, Antwerp and Flanders	Brussels 4.35 50.85; Antwerpen 4.40 51.22; Gent 3.72 51.05	220	0	100	1000	480		
+NL	holland	Holland	Amsterdam 4.89 52.37; Rotterdam 4.48 51.92; The Hague 4.30 52.08	0	0	400	1000	600		
+NL	east	Utrecht and the east	Utrecht 5.12 52.09; Arnhem 5.91 51.98; Hengelo 6.79 52.27	0	0	600	0	220		
+NL	south	Limburg and Brabant	Eindhoven 5.48 51.44; Maastricht 5.69 50.85	1000	0	0	0	180		
+FI	south	Helsinki, Tampere and the south	Helsinki 24.94 60.17; Tampere 23.76 61.50; Turku 22.27 60.45	0	1000	700	700	800		
+FI	east	Viipuri and Karelia	Viipuri 28.75 60.71; Imatra 28.78 61.17	0	0	300	300	200		
+NO	south	Oslo, Kongsberg and the south	Oslo 10.75 59.91; Drammen 10.20 59.74	0	50	900	700	650		
+NO	west	Bergen, Stavanger and Trondheim	Bergen 5.32 60.39; Stavanger 5.73 58.97; Trondheim 10.40 63.43	0	250	100	300	330		
+NO	north	The ore of the north	Narvik 17.43 68.44; Kirkenes 30.05 69.73	1000	700	0	0	20		
+GR	attica	Athens and Piraeus	Athens 23.73 37.98; Lavrio 24.05 37.71	300	400	1000	1000	700		
+GR	north	Salonika and the north	Thessaloniki 22.94 40.64; Volos 22.94 39.36	700	600	0	0	300		
+BG	sofia	Sofia, Pernik and Kazanlak	Sofia 23.32 42.70; Plovdiv 24.75 42.15; Kazanlak 25.40 42.62	950	700	1000	300	700		
+BG	coast	The Danube and the coast	Varna 27.92 43.21; Ruse 25.97 43.85	50	300	0	700	300		
+CH	plateau	Zürich, Bern and the plateau	Zürich 8.54 47.38; Bern 7.45 46.95; Winterthur 8.73 47.50	500	300	700	500	700		
+CH	basel	Basel, Geneva and the west	Basel 7.59 47.56; Geneva 6.15 46.20	500	700	300	500	300		
+DK	copenhagen	Copenhagen	Copenhagen 12.57 55.68	0	0	1000	1000	650		
+DK	jutland	Jutland and Funen	Aarhus 10.20 56.16; Odense 10.39 55.40	0	0	0	0	350		
+AT	vienna	Vienna and Lower Austria	Vienna 16.37 48.21; Wiener Neustadt 16.24 47.81	50	0	100	1000	600		
+AT	styria	Styria and Linz	Graz 15.44 47.07; Leoben 15.09 47.38; Linz 14.29 48.31	950	1000	900	0	400		

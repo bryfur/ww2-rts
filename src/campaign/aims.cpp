@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <map>
 #include <sstream>
 #include <utility>
 
@@ -257,7 +258,10 @@ std::vector<Offer> Book::offers(const Campaign& c) const {
     // The next town of theirs before our front, and the greatest within a week's march behind it.
     if (c.warAge() >= 2 * kDay) {
         std::vector<int32_t> mine;
-        for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && u.inField() && u.cell >= 0 && whole(u) && u.train == Rail::None && u.cut < kDay) mine.push_back(int32_t(i));
+        // Whoever has lain in his trenches for weeks opposite works and a river takes no town in three: Strasbourg was proposed all through October 1939.
+        std::map<int, bool> quiet;
+        auto lies = [&](const Unit& u) { const int h = c.ends(u.hq); if (h < 0) return false; if (!quiet.count(h)) quiet[h] = c.calm(h).quiet; return quiet[h]; };
+        for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && u.inField() && u.cell >= 0 && whole(u) && u.train == Rail::None && u.cut < kDay && !lies(u)) mine.push_back(int32_t(i));
         const City* pick[2] = {};
         int far[2] = {};
         float best[2] = {-1e9f, -1e9f};

@@ -1,0 +1,6 @@
+# The keys in the tables lands_*.tsv.
+key	title	where	licence	confidence
+LN40	League of Nations, Statistical Year-Book 1939/40 (Geneva 1940), tables 4, 23 to 28, 60 to 82, 98, 99, 101, 105	A scan in the library istmat.org, read by its text layer and checked by eye where a figure looked wrong	Figures are facts; none of its words are used	high
+SSMI	Imperial Institute, Statistical Summary of the Mineral Industry: Production, Imports and Exports 1936 to 1938 (London 1939)	Scan of the British Geological Survey, nora.nerc.ac.uk/535290; long tons made into tonnes	Figures are facts; none of its words are used	high
+memory	The usual handbooks, from memory: to be checked	-	-	low
+ours	Our own reckoning	-	-	low

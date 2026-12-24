@@ -14,7 +14,8 @@ a = a.parse_args()
 
 PIECES = ["europe.map", "south.map", "europe.net", "world.globe"]                           # read by ranges
 WHOLE = ["europe.squares", "europe.same", "europe.areas", "europe.sea", "europe.depth", "names-1936.tsv", "europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin", "rail-africa.lin", "rail-missing.lin"]
-LESS = {"europe.vec.less": "europe.vec", "europe.sky.parts": "europe.sky", "europe.map.index.less": "europe.map", "south.map.index.less": "south.map", "europe.net.index.less": "europe.net"}       # tools/webgpu/less
+ASIDE = ["asia.map", "asia.net", "asia.areas", "asia.vec", "asia-odbl.vec", "asia-bysa.vec", "asia-gaps.lin", "asia.wet", "asia.land", "asia.depth", "asia.sky"]     # not with the page: when somebody looks at Asia; a map without it has none
+LESS = {"europe.vec.less": "europe.vec", "europe.sky.parts": "europe.sky", "europe.map.index.less": "europe.map", "south.map.index.less": "south.map", "europe.net.index.less": "europe.net", "asia.sky.parts": "asia.sky", "asia.map.index.less": "asia.map", "asia.net.index.less": "asia.net"}       # tools/webgpu/less
 
 git = lambda *w: subprocess.run(["git", "-C", str(root), *w], capture_output=True, text=True, check=True).stdout.strip()
 name = git("log", "-1", "--format=%h") + "-" + a.map.name
@@ -32,13 +33,13 @@ less = {k for k, of in LESS.items() if (a.map / "less" / k).is_file() and (a.map
 for n in PIECES:
     if n != "south.map" or (a.map / n).is_file(): take(a.map / n, new / "map" / n)        # a map without the south has none
 for n in less: take(a.map / "less" / n, new / "map" / n)
-for n in WHOLE:
+for n in WHOLE + ASIDE:
     if n not in {LESS[k] for k in less} and (a.map / n).is_file(): take(a.map / n, new / "map" / n)
 shutil.copy2(a.models, new / "map" / "models.pack")
 music = subprocess.run([str(root / "tools/sound/music")], capture_output=True, text=True).stdout.strip()
 if music: shutil.copytree(music, new / "map" / "music")                        # each piece is fetched when it is to be played; without them the game is silent
 some = [{"path": f.relative_to(new).as_posix(), "size": f.stat().st_size} for f in sorted((new / "data").rglob("*")) if f.is_file() and f.suffix != ".jpg"]       # those come when they are wanted: src/render/photos.cpp
-some += [{"path": "map/" + f.name, "size": f.stat().st_size} for f in sorted((new / "map").iterdir()) if f.is_file() and f.name not in PIECES + ["models.pack", "europe.sky.parts"]]
+some += [{"path": "map/" + f.name, "size": f.stat().st_size} for f in sorted((new / "map").iterdir()) if f.is_file() and f.name not in PIECES + ["models.pack", "europe.sky.parts"] and not f.name.startswith("asia")]
 (new / "files.json").write_text(json.dumps(some))
 new.rename(done)
 
@@ -65,4 +66,4 @@ new.rename(done)
 }
 """)
 (a.to / "current.caddy").write_text(f"redir / /{name}/ 302\n")
-print(f"{done}: {sum(f.stat().st_size for f in done.rglob('*') if f.is_file() and f.name not in PIECES) / 1e6:.0f} MB beside the map; {len(some)} small files, {sum(f['size'] for f in some) / 1e6:.0f} MB")
+print(f"{done}: {sum(f.stat().st_size for f in done.rglob('*') if f.is_file() and f.name not in PIECES + ASIDE) / 1e6:.0f} MB beside the map; {len(some)} small files, {sum(f['size'] for f in some) / 1e6:.0f} MB")

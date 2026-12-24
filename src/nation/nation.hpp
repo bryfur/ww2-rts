@@ -13,6 +13,7 @@
 #include <array>
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <string>
 #include <string_view>
@@ -94,6 +95,8 @@ struct Route {                                  // one good from one country, by
     std::string sea;                            // its ships' route in data/oob/sea_routes.tsv
     bool dial = false, late = false;            // how much of it is wanted he can say: Policy::route, by the name route.ID. late (2 in the table): its dial stands behind those that saved wars know by their place
     bool blockade = false;                      // nothing but the blockade shuts it
+    std::vector<std::string> who;               // of a book made by the rule (lands.hpp): from whom it comes or to whom it goes, by the names of the map, the greatest first
+    bool ship = false;                          // and that it goes by sea, by no route of its own
 };
 struct Type {                                   // establishment of a division
     std::string id, name;
@@ -422,6 +425,7 @@ public:
     int leaning(const std::string& key) const;                  // that step; 0: he has said nothing
     void expire();                              // the answers whose day has come are at an end
     std::pair<int64_t, int64_t> dial(const std::string& key) const;                     // what holds today, and what would hold without his answers
+    void stockpile(int64_t kg, const int (&parts)[kShells]) { for (int c = 0; c < kShells; ++c) shells_[c] += kg * parts[c] / 1000; }        // shells that were bought, by thousandths
     void gain(int64_t exchange, int from = -1);                 // gold and foreign exchange, thousands of RM; from: whose, in Data::robbed
     void join(int64_t workers, int64_t idle, int64_t trained);              // the people who come with it: at work, without work, soldiers
     void officers(int64_t men);                 // so many more, or, below nothing, thrown out, locked up or dead
@@ -445,6 +449,7 @@ public:
     int64_t trained() const { return ready_; }  // soldiers waiting to be sent out as replacements
     int divisions(int type) const;              // with the field army
     int64_t strength(Service s) const { return service_[s]; }
+    int64_t gold() const { return peace_.exchange; }            // and foreign money, thousands of Reichsmark
     int64_t field() const { return field_; }    // men with the divisions of the field army
     int full(const Pattern& w) const;            // men of a division: in peace two thirds of its war establishment
     int64_t establishment(int64_t* kinds = nullptr) const;      // their full number, and their weapons in thousandths of a piece
@@ -632,7 +637,8 @@ struct Files {
 };
 // start: the day it begins. What is different then is in a folder of that name, "1936-01-01"; all else is the same for every start. The files
 // in the folder itself describe 1 September 1939.
-bool load(const std::string& folder, Files& f, std::string& error, const std::string& start = "1939-09-01");
+using Shelf = std::map<std::string, std::string>;               // tables that lie in no folder: name and text, made by the rule in lands.hpp
+bool load(const std::string& folder, Files& f, std::string& error, const std::string& start = "1939-09-01", const Shelf* shelf = nullptr);
 std::string findData(const std::string& program);               // data/nation beside the program or above the current folder
 
 // The hours of the week and the worth of the money are the government's and stand on no page of the plan: they follow history even where all else does not.

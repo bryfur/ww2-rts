@@ -1,8 +1,10 @@
 // Two charts in one rectangle of squares (Ground::sheets, docs/asia.md, row A): numbers, places, neighbours, distances; and that a war in Europe goes the same way, square for square and man for man, whether another
 // chart lies behind it or not. The other chart here is a copy of Europe's own land, held by a country that does nothing: so no map of Asia is needed. Some seconds a day of war.
 //   test_charts [DAYS] [SEED]          that; without a map of Asia
+//   test_charts DAYS SEED DIR slow     where the time of an hour goes with the other chart awake: looks.hpp
 //   test_charts [DAYS] [SEED] DIR      the same with Asia's own land out of DIR/asia.map, .areas, .vec, .squares: whose it is, where known towns lie, and Europe's war beside it
 #include "campaign.hpp"
+#include "looks.hpp"
 #include "map/world.hpp"
 #include <chrono>
 #include <cstdio>
@@ -11,8 +13,8 @@ using namespace campaign;
 
 namespace {
 int failures = 0;
+bool slow = false;
 void check(bool ok, const char* what, double got = 0) { printf("%s  %-104s %.0f\n", ok ? "ok  " : "FAIL", what, got), failures += !ok; }
-// Two wars from the same start and the same seed, on one chart and on two, hour by hour.
 // Two wars from the same start and the same seed: one on Europe alone, and one with another chart `there` behind it, which sleeps for `sleeps` hours and is awake from then on.
 int beside_(char** argv, const Ground& europe, const Ground& there, const map::Globe* globe, int days, int sleeps, uint64_t seed) {
     const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
@@ -35,6 +37,7 @@ int beside_(char** argv, const Ground& europe, const Ground& there, const map::G
             two.wake();
             const auto land = std::count_if(two.ground->landCells.begin(), two.ground->landCells.end(), [&](int c) { return size_t(c) >= n && two.owner[size_t(c)]; });
             check(two.awake() && two.owner.size() == two.ground->size() && land > 100000, "awake: squares of land there that somebody holds", double(land));
+            if (slow) { watch(true); for (int k = 0; k < 48; ++k) two.step(); return watch(false), failures; }
         }
         for (Campaign* c : {&one, &two}) { const auto t = std::chrono::steady_clock::now(); c->step(); took[(c == &two) * 2 + two.awake()] += std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count(); }
         ++hours[two.awake()];
@@ -98,6 +101,7 @@ int real(int, char** argv, map::World&, const std::shared_ptr<Ground>& europe, i
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IOLBF, 0);
     const int days = argc > 1 ? std::atoi(argv[1]) : 3;
+    slow = argc > 4 && std::string(argv[4]) == "slow";
     const uint64_t seed = argc > 2 ? std::strtoull(argv[2], nullptr, 10) : 1;
     const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
     map::World world;

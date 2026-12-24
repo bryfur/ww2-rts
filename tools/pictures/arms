@@ -6,7 +6,7 @@ top = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))
 raw = os.environ.get("RAW", top + "/out/pictures"); os.makedirs(raw, exist_ok=True)
 env = dict(os.environ); env.setdefault("WW2_MODELS", top + "/out/assets/models.pack"); env.setdefault("WW2_DATA", os.path.expanduser("~/ww2-map45"))
 want = [a for a in sys.argv[1:] if "=" not in a]; most = int(next((a[8:] for a in sys.argv if a.startswith("missing=")), 0))
-field = {"FR": "4.70:49.35", "DE": "13.20:52.95", "GB": "-0.40:52.10", "IT": "11.20:44.90", "SU": "35.20:49.05", "ES": "-3.90:40.10", "any": "4.70:49.35"}         # open country of its own
+field = {"FR": "4.70:49.35", "DE": "13.20:52.95", "GB": "-0.40:52.10", "IT": "11.20:44.90", "SU": "35.20:49.05", "ES": "-4.70:41.60", "any": "4.70:49.35"}         # open country of its own
 #       yaw of the model, metres, turn, tilt, the eye's height, lens, how it was developed
 how = {"tank": (222, 11, 20, -27, 1.5, 42, "crop=0.06,0.08,0.86"), "gun": (215, 10, 20, -27, 1.5, 45, "crop=0.05,0.08,0.88"), "small": (215, 6.5, 20, -27, 1.3, 42, "crop=0.08,0.1,0.82"), "men": (200, 8, 20, -27, 1.4, 50, "crop=0.1,0.12,0.72"),
        "plane": ("214/high=1.6/bank=9", 19, 20, -27, 1.7, 50, "crop=0.1,0,0.86"), "bomber": ("214/high=2.6/bank=7", 38, 20, -27, 1.8, 50, "crop=0.08,0,0.86"), "ship": (242, 195, 20, -27, 9, 38, "crop=0.05,0.08,0.86"), "yard": (None, 14, 20, -27, 1.6, 50, "crop=0.05,0.08,0.88"), "heap": (None, 6, 20, -27, 1.3, 45, "crop=0.05,0.1,0.85"), "train": (None, 27, 20, -27, 1.8, 48, "crop=0.05,0.08,0.88"), "lorry": (222, 13, 20, -27, 1.5, 45, "crop=0.06,0.08,0.86")}

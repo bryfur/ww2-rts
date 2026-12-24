@@ -1,0 +1,25 @@
+# What Japan buys and gives, thousand tonnes a month, weapons in pieces; below nothing: it is delivered out of the stores. price: Reichsmark a tonne or a piece. free: thousandths to be paid in gold or money that is taken everywhere; what comes from Korea, Formosa, Manchuria and occupied China is paid in yen, because Japan rules there.
+id	name	good	from	until	jan	feb	mar	apr	may	jun	jul	aug	sep	oct	nov	dec	price	free	pay	open	sea	blockade	dial	source	note
+coal_china	Coking coal from North China	coal			190	190	190	190	190	190	190	190	190	190	190	190	14	0	0	1			1	JP_USSBS36	6,163 kt of coal came in all in 1936, 10,123 in 1940; 96 per cent of the coking coal of 1941 from North China
+coal_manchuria	Coal from Manchuria and Karafuto	coal			290	290	290	290	290	290	290	290	290	290	290	290	13	0	0	1			1	JP_USSBS36	How what came in divides is ours. Who dug it at Fushun is in the record
+coal_indochina	Coal from Tonkin	coal			33	33	33	33	33	33	33	33	33	33	33	33	20	600	0	1			1	JP_USSBS36	
+scrap	Scrap from America	ore			125	125	125	125	125	125	125	125	125	125	125	125	60	1000	0	1			1	JP_USSBS36	1,497 kt in the year 1936, 2,420, 1,358, 2,555, 1,391, 203
+ore_malaya	Iron ore from Malaya and the Philippines	ore			120	120	120	120	120	120	120	120	120	120	120	120	26	900	0	1			1	JP_USSBS36	Iron in the ore: 56 per cent of 4,023 kt in 1936
+ore_china	Iron ore from the Yangtze and Korea	ore			75	75	75	75	75	75	75	75	75	75	75	75	22	100	0	1			1	JP_USSBS36	37 per cent of 4,023 kt in 1936; half of it from China in 1941
+pig_india	Pig iron from India	ore			27	27	27	27	27	27	27	27	27	27	27	27	75	800	0	1			1	JP_USSBS36	1,131 kt of pig iron in 1937, a quarter from India
+pig_manchuria	Pig iron from Manchuria and Korea	ore			50	50	50	50	50	50	50	50	50	50	50	50	68	0	0	1			1	JP_USSBS36	71 per cent of it from Manchuria in 1941
+steel	Steel from America and Germany	steel			25	25	25	25	25	25	25	25	25	25	25	25	170	850	0	1			1	ours	
+oil_america	Fuel oil and crude from California	fueloil			205	205	205	205	205	205	205	205	205	205	205	205	26	1000	0	1			1	JP_OILYEARS	4,740 kt of oil of all kinds in 1936, 5,080 in 1940; how it divides is ours. Three quarters of it American
+petrol_america	Petrol from California	petrol			52	52	52	52	52	52	52	52	52	52	52	52	60	1000	0	1			1	JP_OILYEARS	
+gasoil_america	Gas oil from California	diesel			52	52	52	52	52	52	52	52	52	52	52	52	42	1000	0	1			1	ours	
+avgas_america	Aviation spirit from America	avgas			6	6	6	6	6	6	6	6	6	6	6	6	135	1000	0	1			1	ours	The best of it stopped in August 1940; the next best went on
+oil_indies	Oil from the Indies and Borneo	fueloil			62	62	62	62	62	62	62	62	62	62	62	62	28	900	0	1			1	JP_OILYEARS	14.6 per cent of the worth of 1940
+petrol_indies	Petrol from the Indies	petrol			17	17	17	17	17	17	17	17	17	17	17	17	62	900	0	1			1	ours	
+shale	Shale oil from Fushun, oil from Sakhalin	fueloil			22	22	22	22	22	22	22	22	22	22	22	22	40	100	0	1			1	ours	For the navy
+copper	Copper from America	copper			3.7	3.7	3.7	3.7	3.7	3.7	3.7	3.7	3.7	3.7	3.7	3.7	480	1000	0	1			1	memory	44 kt in 1936, 145 in 1940
+rubber	Rubber from Malaya and the Indies	rubber			5.2	5.2	5.2	5.2	5.2	5.2	5.2	5.2	5.2	5.2	5.2	5.2	900	900	0	1			1	memory	62 kt in 1936; from Indochina and Siam in 1941
+bauxite	Aluminium from Canada and Switzerland	aluminium			0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	0.9	1500	1000	0	1			1	memory	Bauxite for its own smelters is counted with metals
+rice_colonies	Rice from Korea and Formosa	grain			171	171	171	171	171	171	171	171	171	171	171	171	95	0	0	1			1	JP_RICE	2,050 kt in 1936. What it left those who had grown it to eat is in the record
+rice_south	Rice from Indochina, Siam and Burma	grain			5	5	5	5	5	5	5	5	5	5	5	5	80	700	0	1			1	JP_RICE	More than a million tonnes a year from 1940 on
+wheat	Wheat from Australia and Canada	grain			26	26	26	26	26	26	26	26	26	26	26	26	72	900	0	1			1	memory	
+trucks_out	Lorries for trade and Manchuria	type94t			-560	-560	-560	-560	-560	-560	-560	-560	-560	-560	-560	-560	0	0	0	1			1	ours	Four fifths of what is made in peace, a third in the war with China

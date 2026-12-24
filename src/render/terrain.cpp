@@ -142,6 +142,10 @@ void Terrain::join(std::shared_ptr<World> world) {
     if (chart_ == c) world_ = worlds_[c].get(), bridges_.on(worlds_[c]);
     if (sheets_[c].set) sheets_[c].seen = ~0u, tables();
 }
+void Terrain::plant(int chart, std::shared_ptr<const render::Planting> p) {
+    std::lock_guard l(mutex_);
+    if (!further_) further_ = std::move(p), planting_[chart] = further_.get();           // it stays: whoever reads tiles may be using it
+}
 void Terrain::turn(double x) {
     const int chart = map::chartOf(x);
     away_ = chart >= map::kCharts || !worlds_[chart];
@@ -197,11 +201,12 @@ void Terrain::work() {
         uint64_t key;
         std::unique_ptr<Tile> t;
         std::shared_ptr<World> of;
+        const render::Planting* sorts = nullptr;
         {
             std::unique_lock l(mutex_);
             wake_.wait(l, [&] { return stop_ || (!queue_.empty() && done_.size() < 48); });
             if (stop_) return;
-            key = queue_.back().second, queue_.pop_back(), of = worlds_[key >> 56];
+            key = queue_.back().second, queue_.pop_back(), of = worlds_[key >> 56], sorts = planting_[key >> 56];
             busy_.push_back(key);
             if (!spare_.empty()) t = std::move(spare_.back()), spare_.pop_back();
         }
@@ -211,7 +216,7 @@ void Terrain::work() {
         const uint32_t made = of->changes(level, x, y);     // before it is read: what changes meanwhile makes it anew
         of->drawn(level, x, y, *t);
         render::Planted planted;
-        if (planting_ && !t->things.empty()) planting_->sort(*t, planted);
+        if (sorts && !t->things.empty()) sorts->sort(*t, planted);
         std::lock_guard l(mutex_);
         done_.push_back({made, key, std::move(t), std::move(planted)});
         busy_.erase(std::find(busy_.begin(), busy_.end(), key));
@@ -293,6 +298,7 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     d.layer = uint32_t(s), d.parent = uint32_t(parent < 0 ? s : parent);
     d.parentOffset[0] = 0.5f * float(x & 1), d.parentOffset[1] = 0.5f * float(y & 1);
     d.fade = fade, d.level = uint32_t(level);
+    if (level > 7) if (const auto* c = world_->cityLook(world_->left + (x + 0.5) * size, kY0 + (y + 0.5) * size, size / 2); c && c->slate) d.roofs[0] = c->tile | c->share << 24, d.roofs[1] = c->slate, d.roofs[2] = c->wall, d.roofs[3] = 1;
     drawn_.push_back(d);
 }
 
@@ -387,7 +393,7 @@ bool Terrain::under(double x, double y, Under& u) const {
 
 bool Terrain::standing(double x, double y) const {
     const auto X = float(x - camX_), Y = float(y - camY_);
-    return planting_ && models_->here() && std::any_of(thingDraws_.begin(), thingDraws_.end(), [&](const ThingDraw& d) { return X >= d.x && Y >= d.y && X < d.x + d.size && Y < d.y + d.size && d.dist <= d.reach; });
+    return planting_[0] && models_->here() && std::any_of(thingDraws_.begin(), thingDraws_.end(), [&](const ThingDraw& d) { return X >= d.x && Y >= d.y && X < d.x + d.size && Y < d.y + d.size && d.dist <= d.reach; });
 }
 float Terrain::groundAt(double x, double y) const { return landAt(x, y) + earth.at(x, y); }
 float Terrain::landAt(double x, double y) const {
@@ -539,6 +545,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     frame.globe[1] = !globe.begun() ? 0.0f : frame.globe[0] < 1 || beyond(cam, width / height) ? 2.0f : 1.0f;      // 1: the chart fills the picture, and has only its sea from there
     frame.globe[2] = std::max({globe.least(0), globe.least(1), globe.least(2)}), frame.globe[3] = float(1 - flat);
     frame.sheet[0] = float(map::ball::southern ? map::ball::kSouth : 34), frame.sheet[1] = float(map::ball::southern ? map::ball::kSouthWest : -25), frame.sheet[2] = float(map::chartOf(cam.x)), frame.sheet[3] = 0;
+    if (map::chartOf(cam.x)) { double lon, lat; map::ball::lonLat(map::ball::fromChart(cam.x, cam.y), lon, lat), frame.sheet[3] = float(1 - Camera::ease(24, 31, lat)); }
     if (globe.begun()) frame.margin = 0;                               // the map does not end in a frame: the world goes on
     const bool comes = (Camera::held < 1 || Camera::shown < 1) && cam.dist < 6.3e6 && !away_;                 // the camera changes to this chart: what it will show is fetched
     if (frame.globe[0] <= 0 && !comes) {}                               // nothing of the chart is seen: what it has stays at hand
@@ -617,7 +624,7 @@ void Terrain::drawThings(const Pipeline& p, Textures land, float farthest) {
         stats.things += int(first);
         if (bare) for (auto& g : t.planted.groups) if (const ShapeRange& m = mesh_[g.kind][lod]; m.count) gpu_->draw(m.count, g.at[render::Planted::kSquares], m.first, from + g.first);
     }
-    if (!planting_ || bare) return;
+    if (!planting_[chart_] || bare) return;
     plots_.clear();
     for (auto& d : thingDraws_) if (const Slot& t = slots_[size_t(d.slot)]; d.dist <= std::min(farthest, d.reach))
         plots_.push_back({uint32_t(t.things) * uint32_t(kThingMax), &t.planted, d.x, d.y, d.size, d.fade, d.z0, d.z1, d.reach});
@@ -650,7 +657,7 @@ void Terrain::dig(const Camera& cam) {
     }
     for (int l = 0; l < physics::Earth::kLevels; ++l) {
         float* e = frame.earth[l];
-        e[0] = float(earth.middle(l, 0) - camX_), e[1] = float(earth.middle(l, 1) - camY_), e[2] = earth.good(l), e[3] = float(n) * physics::Earth::kCell[l];
+        e[0] = float(earth.middle(l, 0) - camX_), e[1] = float(earth.middle(l, 1) - camY_), e[2] = earth.empty(l) ? 0 : earth.good(l), e[3] = float(n) * physics::Earth::kCell[l];
     }
     cut_.clear();
     for (auto& s : squares_) s.clear();

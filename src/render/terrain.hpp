@@ -41,8 +41,9 @@ class Terrain {
 public:
     void init(Gpu& gpu, map::World& world, Format colour, Format depth, int samples);
     // Houses and trees from the file of models, where it has them. Before the first prepare().
-    void plant(render::Models* m, const render::Planting* p) { models_ = m, planting_ = p, bridges_.made = [m](const std::string& name) { return m->find(name) >= 0; }; }
-    const render::Planting* planting() const { return planting_; }
+    void plant(render::Models* m, const render::Planting* p) { models_ = m, planting_[chart_] = p, bridges_.made = [m](const std::string& name) { return m->find(name) >= 0; }; }
+    void plant(int chart, std::shared_ptr<const render::Planting> p);              // a further chart's own: its regions have other numbers
+    const render::Planting* planting() const { return planting_[0]; }
     // What the war has done to houses and trees: `worn` changes the things of a tile of level map::kThings in place, never
     // how many there are or their order. Before the first prepare(); then reworn() for a tile (y << 32 | x) in which something changed.
     std::function<void(uint32_t x, uint32_t y, std::vector<map::Thing>&)> worn;
@@ -120,6 +121,7 @@ private:
         int32_t world[2];
         uint32_t layer, parent;
         float parentOffset[2]; float fade; uint32_t level;
+        uint32_t roofs[4];              // of a city with houses of its own: tile and slate, sRGB, the share of tile in the first's highest byte; its walls; 1 if there is one
     };
     struct ThingDraw { int slot; float x, y, size, fade, dist, z0, z1, reach; };
     void visit(int level, uint32_t x, uint32_t y, int parent);
@@ -148,7 +150,8 @@ private:
     void sheet(map::World& world);
     Bridges bridges_;
     render::Models* models_ = nullptr;
-    const render::Planting* planting_ = nullptr;
+    const render::Planting* planting_[map::kCharts] = {};      // under mutex_ for whoever reads tiles
+    std::shared_ptr<const render::Planting> further_;
     std::vector<render::Models::ThingTile> plots_;
     Image digs_, soils_;
     // Tiles of the finest level with holes near the camera: their squares with holes are left out of the mesh and drawn in many pieces.

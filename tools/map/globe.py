@@ -20,6 +20,7 @@ Chunks lie in the order in which they are wanted: whoever reads from the start h
   areas  text, a line each from 1 on: unit of owners.tsv, then the rows of cuts.tsv that cover this piece of it, the last goes first
   borders  u32 n, n x {u16 area, u16 the other, u32 points, points x {i32 lon, lat in 1e-6 degrees}}
   rivers   u32 n, n x {u16 rank, u16 0, u32 points, points x {i32 lon, lat}}
+  south  u32 rows, then rows x 8192 x u16: for each kilometre of Europe's plane, from its south-west corner, a row of `areas`; 0 sea, 65535 not between 17 W and 60 E, 20 N and 34 N
   towns  text, a line each: lon, lat, rank (0 the greatest), today's people, name of 1936, name of 1939; none on Europe's chart, which has its own
 Heights: ETOPO 2022 (NOAA, public domain). Land cover of 1939: HILDA+ 1.0 (Winkler et al. 2021, CC BY 4.0), in Europe the chart's own. Shores, lakes, rivers,
 ice, units: Natural Earth (public domain). Snow and drought: Twentieth Century Reanalysis v3 (NOAA, public domain)."""
@@ -402,6 +403,27 @@ def rivers(a):
     return struct.pack("<I", len(out)) + b"".join(out)
 
 
+def south(a):
+    """Whose land it is south of Europe, by kilometres of the chart's plane."""
+    from pyproj import Transformer
+    back = Transformer.from_crs("+proj=laea +lat_0=52 +lon_0=20 +datum=WGS84 +units=m", 4326, always_xy=True)
+    area, shore = np.load(a.steps + "/area.npy", mmap_mode="r"), np.load(a.steps + "/land.npy", mmap_mode="r")
+    rows = 2816
+    out = np.full((rows, 8192), 65535, "<u2")
+
+    def part(j):
+        x, y = np.meshgrid(-4096000.0 + (np.arange(8192) + 0.5) * 1000, -3686400.0 + (np.arange(j, min(j + 128, rows)) + 0.5) * 1000)
+        lon, lat = back.transform(x, y)
+        inside = np.isfinite(lon) & (lon > -17) & (lon < 60) & (lat > 20) & (lat < 34)
+        v, u = np.clip(((np.where(inside, lat, 0) + 90) * 60).astype(int), 0, H - 1), np.clip(((np.where(inside, lon, 0) + 180) * 60).astype(int), 0, W - 1)
+        got = np.where(shore[v, u] > 0, area[v, u], 0)
+        out[j:j + 128][inside] = got[inside]
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(part, range(0, rows, 128)))
+    say("south:", int(((out > 0) & (out < 65535)).sum()), "km2 of land,", len(np.unique(out)) - 2, "areas")
+    return struct.pack("<I", rows) + out.tobytes()
+
+
 def towns(a):
     """Natural Earth's towns by the names of the time (data/world/names.tsv); those that did not exist yet left out."""
     then = {r["ne_id"]: r for r in table("names.tsv")}
@@ -454,7 +476,7 @@ def main():
     images["ground"] = np.load(a.steps + "/ground.npy")
     images["area"] = area_small(a)
     images["snow"] = step("snow", snow)
-    tables = {"areas": open(a.steps + "/areas.txt", "rb").read(), "towns": towns(a)}
+    tables = {"areas": open(a.steps + "/areas.txt", "rb").read(), "towns": towns(a), "south": south(a)}
     for name, f in (("borders", borders), ("rivers", rivers)):
         path = f"{a.steps}/{name}.bin"
         if not os.path.exists(path) or "lines" in again or "area" in again or "all" in again:

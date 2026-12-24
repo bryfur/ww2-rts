@@ -9,6 +9,10 @@ import json, os, sys, time, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 LAT0, LAT1, LON0, LON1 = 34, 72, -25, 60          # the map's extent (docs/design.md, section 4)
+if "--window" in sys.argv:                           # --window SOUTH,NORTH,WEST,EAST: another part of the earth, heights and cover only
+    i = sys.argv.index("--window")
+    LAT0, LAT1, LON0, LON1 = map(int, sys.argv[i + 1].split(","))
+    del sys.argv[i:i + 2]
 DATE = "1939-09-01"
 
 NE = "https://naciscdn.org/naturalearth/10m/"

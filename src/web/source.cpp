@@ -102,7 +102,7 @@ struct Fetched : Source {
         if (at > size_ || n > size_ - at) return nullptr;
         room.resize(n);
         if (n > 4 * kBlock) {                                                               // an index, or all the models: once, and not through the blocks
-            if (const auto less = map::readWhole(path + ".index.less"); !less.empty()) if (std::vector<uint8_t> all; less::restore(less, all, at, size_) && all.size() == n) return room = std::move(all), room.data();
+            if (const auto less = map::readFar(path + ".index.less"); !less.empty()) if (std::vector<uint8_t> all; less::restore(less, all, at, size_) && all.size() == n) return room = std::move(all), room.data();
             fetch(at, at + n, room.data());
             return room.data();
         }
@@ -124,6 +124,20 @@ std::unique_ptr<Source> openSource(const std::string& path) {
     if (n < double(sizeof first)) return nullptr;
     f->size_ = uint64_t(n);
     return f;
+}
+std::vector<uint8_t> readFar(const std::string& path) {
+    std::vector<uint8_t> b = readWhole(path), out;
+    if (!b.empty()) return b;
+    for (const char* end : {"", ".less"}) if (const auto f = openSource(path + end)) {
+        std::vector<uint8_t> room;
+        for (uint64_t at = 0; at < f->size(); at += 1 << 20) {                            // by the megabyte: what the camera asks for goes in between
+            const auto* p = f->read(at, size_t(std::min<uint64_t>(1 << 20, f->size() - at)), room);
+            if (!p) return {};
+            b.insert(b.end(), p, p + std::min<uint64_t>(1 << 20, f->size() - at));
+        }
+        return *end ? less::restore(b, out) ? out : std::vector<uint8_t>() : b;
+    }
+    return {};
 }
 std::vector<uint8_t> readAside(const std::string& path) {          // the game goes on without it: no reason to stop
     std::vector<uint8_t> b(1 << 20);

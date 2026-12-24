@@ -163,7 +163,7 @@ bool World::openChart(const std::string& vectors, std::string& error) {
     since = INT32_MIN, until = INT32_MAX;
     if (era < 0) era = linesOf >= 1339, dated(1339);                    // which of the two days whose owners are known
     std::vector<uint16_t> area;
-    if (const std::vector<uint8_t> b = readWhole(name + ".areas"); b.size() > 24 && !std::memcmp(b.data(), "WW2AREA2", 8)) {
+    if (const std::vector<uint8_t> b = readFar(name + ".areas"); b.size() > 24 && !std::memcmp(b.data(), "WW2AREA2", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         const auto sum = r.get<uint64_t>();
         const auto side = r.get<uint32_t>(), z = r.get<uint32_t>();
@@ -204,7 +204,7 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         add(b.data(), b.size());
     }
     // The second and the third hold railways whose terms ask for sharing alike.
-    for (const std::string& path : {vectors, name + "-odbl.vec", name + "-bysa.vec"}) if (const std::vector<uint8_t> b = readWhole(path); b.size() >= 16 && !std::memcmp(b.data(), "WW2VEC2", 8)) {
+    for (const std::string& path : {vectors, name + "-odbl.vec", name + "-bysa.vec"}) if (const std::vector<uint8_t> b = readFar(path); b.size() >= 16 && !std::memcmp(b.data(), "WW2VEC2", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
             Place p;
@@ -246,11 +246,11 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         add(b.data(), b.size());
     }
     std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) { const int ra = a.capital ? -1 : a.rank, rb = b.capital ? -1 : b.rank; return ra != rb ? ra < rb : a.people > b.people; });
-    if (const std::vector<uint8_t> b = readWhole(name + "-gaps.lin"); b.size() > 12 && !std::memcmp(b.data(), "WW2LIN1", 8)) {        // links that the dated railways lack, by today's rails (ODbL)
+    if (const std::vector<uint8_t> b = readFar(name + "-gaps.lin"); b.size() > 12 && !std::memcmp(b.data(), "WW2LIN1", 8)) {        // links that the dated railways lack, by today's rails (ODbL)
         Reader r{b.data() + 8, b.data() + b.size()};
         readLines(r, shift), add(b.data(), b.size());
     }
-    if (const std::vector<uint8_t> b = readWhole(name + ".wet"); b.size() > 12 && !std::memcmp(b.data(), "WW2WET1", 8)) {
+    if (const std::vector<uint8_t> b = readFar(name + ".wet"); b.size() > 12 && !std::memcmp(b.data(), "WW2WET1", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
             Flood f;
@@ -309,8 +309,7 @@ void World::add(const void* data, size_t bytes) {
 }
 
 void World::openLand(const std::string& path) {
-    std::ifstream f(path, std::ios::binary);
-    std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
+    const std::vector<uint8_t> b = chart ? readFar(path) : readWhole(path);
     if (b.size() < 16 || std::memcmp(b.data(), "WW2LAND1", 8)) return;
     std::memcpy(&landSide, b.data() + 8, 4);
     land.resize(size_t(landSide) * landSide * 2);

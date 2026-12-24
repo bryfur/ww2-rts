@@ -915,6 +915,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     if (!fronts() && begun_) scaleBar(p);
     layout(v, g);
     g.veiled = fronts() || !begun_;
+    if (menu_ != Starts && g.bordersOf >= 0) g.bordersOf = -1, g.lands.clear();        // the map of the choice is put away
     if (!begun_ || fronts()) {                                  // the front page: only the map behind it
         menu_ == Starts ? choosePage(p, g) : menuSheet(p, g), leaving(p);
         if (g.trace) publish(v, g);
@@ -922,6 +923,11 @@ void Ui::overlay(app::View& v, app::Game& g) {
     }
     if (menu_) {                                                // a war that is stopped: his papers are put away, the map stays
         menuSheet(p, g), leaving(p);
+        if (g.trace) publish(v, g);
+        return;
+    }
+    if (aloft_ && open_.starts_with("opening:")) {              // the first page of a war: the land behind it, and nothing else yet
+        paperSheet(p, g), leaving(p);
         if (g.trace) publish(v, g);
         return;
     }

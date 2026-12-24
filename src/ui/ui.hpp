@@ -29,6 +29,7 @@ Spot midway(Spot a, Spot b, int seed);                          // of an arrow t
 std::string countries();
 std::string idOf(const campaign::Campaign&, uint8_t nation);          // "FR"; empty if it has no government here
 std::string office(const app::Game&, const char* key, const char* other);          // who writes to him: "Quai d'Orsay"; `other` if his country has no such word
+void menuShade(Paint& p, float veil, float strong);             // title.cpp: the land behind the words of a menu
 std::string the(const std::string& name);                       // "the Netherlands"
 std::string people(const std::string& nation);                 // "German", "French": whose army it is
 std::string thousands(int64_t n);                               // 12,345
@@ -278,6 +279,7 @@ private:
     int wayAt_ = 0;                                             // the word that is lit, by the pointer or the keys
     float wayMx_ = -1, wayMy_ = -1;                             // where the pointer lay when the keys moved it
     std::map<std::string, float> wayLit_;
+    void ticket(Paint&, Rect, const char* word, float s, std::function<void()> click, const std::string& name);
     double titleAt_ = -1, landAt_ = -1;                         // since when the words stand there, and the land behind them
     bool chooseKey(int key, app::Game&);
     void beginAs(app::Game&);
@@ -298,6 +300,9 @@ private:
     aims::Book book_;
     std::vector<aims::Offer> aimOffers_;                       // of this hour
     std::set<std::string> aimsSeen_;                           // those he has had before him
+    bool about_ = false;                                        // of the first page: the long text about the country lies over it
+    bool firstPage(Paint&, app::Game&, const app::Paper&);      // choose.cpp; false: there are no words for this start
+    void firstAway(app::Game&, const std::string& id);
     bool sources_ = false;                                      // record.cpp: the pages that are read show where it is told
     bool aims_ = false, aimsCame_ = false;                     // the page lies there; it came by itself, and goes when he starts the clock
     int aimsAt_ = -1, aimTop_ = 0;                             // the hour of the offers; the piece the page begins with

@@ -171,6 +171,7 @@ public:
     std::vector<SDL_Keycode> press;
     bool supplyShown = false, landsShown = true;                // what the map shows, as its layers last said
     std::vector<uint32_t> lands;                                // colours for the countries in place of their own, by id, 0xAABBGGRR; empty: their own
+    int bordersOf = -1;                                         // the map shows whose land was whose on this day, and nothing of the war; -1: as it stands in the war
     // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.
     void lookAt(double mapX, double mapY, double dist = 0) { look.wanted = true, look.x = mapX, look.y = mapY, look.dist = dist, look.fly = 0; }
     struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; int hands = 0, sent = 0; double fly = 0, yaw = 0, tilt = 0; bool home = false; } look;      // counted for whoever leads the map: how often the player has moved it by wheel, keys or drag, and how often a click or a key of his has sent it elsewhere

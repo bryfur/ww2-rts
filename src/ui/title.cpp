@@ -6,7 +6,6 @@
 #include <algorithm>
 
 namespace ui {
-constexpr uint32_t kCream = rgb(0xf3e9d2), kNight = rgb(0x0f0d0c), kTicket = rgb(0xc03a2c);
 
 // Where the title stands: longitude, latitude, metres, degrees of turn and tilt, hour. The Middle Rhine, the river towards the light; no battlefield, and a border river of this war.
 static double kStage[7] = {7.66, 50.175, 3800, 58, -23, 6.0, 0.55};
@@ -81,12 +80,22 @@ float Ui::wayColumn(Paint& p, app::Game& g, float x, float y, float w, float s, 
 }
 
 // The land behind the words: darker at the left, where they stand, and at the foot. veil: over all of it.
-static void backdrop(Paint& p, float veil, float strong) {
+void menuShade(Paint& p, float veil, float strong) {
     const float W = p.v.w, H = p.v.h;
     if (veil > 0) p.t.box(0, 0, W, H, alpha(kNight, veil));
     p.t.shade(0, 0, W * 0.62f, H, alpha(kNight, 0.80f * strong), alpha(kNight, 0.0f));
     p.t.shade(0, H * 0.72f, W, H, alpha(kNight, 0.0f), alpha(kNight, 0.45f * strong), true);
     p.t.shade(0, 0, W, H * 0.22f, alpha(kNight, 0.30f * strong), alpha(kNight, 0.0f), true);
+}
+// The red ticket: what is to be done here, and there is only one on a page.
+void Ui::ticket(Paint& p, Rect r, const char* word, float s, std::function<void()> click, const std::string& name) {
+    const bool near = over(r), down = time_ - pressedAt_ < 0.13 && pressed_.x0 == r.x0 && pressed_.y0 == r.y0;
+    float& k = wayLit_["ticket:" + name];
+    k = moves_ ? k + std::clamp((near ? 1.0f : 0.0f) - k, -p.v.dt * 8, p.v.dt * 8) : near ? 1.0f : 0.0f;
+    const float off = down ? 1.5f * s : 0;
+    p.t.paper(r.x0, r.y0 + off, r.x1, r.y1 + off, mix(rgb(0xa8301f), kTicket, k), (6 + 4 * k) * s, s, 61);
+    p.head((r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2 + 9.8f * s + off, word, 28 * s / p.s, kCream, Centre);
+    hots_.push_back({r, std::move(click), {}, name});
 }
 static float soft(double t) { t = std::clamp(t, 0.0, 1.0); return float(t * t * (3 - 2 * t)); }
 
@@ -103,7 +112,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
         const float land = !moves_ ? 1 : landAt_ < 0 ? 0 : soft((time_ - landAt_) / 1.4);
         words = moves_ ? soft((time_ - titleAt_ - 0.1) / 0.8) : 1;
         if (land < 1) p.t.box(0, 0, W, H, alpha(kNight, 1 - land));
-        backdrop(p, 0, 1);
+        menuShade(p, 0, 1);
         // Two lines set to one width, as a printer locks them up in his frame.
         const char *one = "The war", *two = "in Europe";
         const float a = w / p.headWidth(one, 1), b = w / p.headWidth(two, 1), top = a * 0.7f * p.s, body = top + (b * 0.7f) * p.s + 17 * s, rise = (1 - words) * 14 * s;
@@ -115,7 +124,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
         p.sign(x + 58 * s, y + 6.5f * s, "Lead a country from 1936, or from the morning the war began.", 13.5f * z, alpha(kCream, 0.86f * words));
         y += 34 * s;
     } else {                                                    // over a war: who he is and which day it is
-        backdrop(p, 0.42f, 1);
+        menuShade(p, 0.42f, 1);
         y = std::max(40 * s, (H - 150 * s - 330 * s) * 0.42f);
         const std::string who = g.war ? g.war->nations[g.nation].name : "";
         p.head(x, y + 60 * s, "Paused", 86 * z, kCream, Left, true);

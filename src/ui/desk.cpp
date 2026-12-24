@@ -95,9 +95,9 @@ bool Ui::autosave(app::Game& g, const std::string& name) {
 // Before a war is left behind, for another or for good. If it cannot be saved he is told so once, on the menu; who then asks again means it.
 void Ui::toStarts(app::Game& g) {
     double x, y;
-    map::project(15, 52.5, x, y);
+    map::project(22, 52, x, y);                                  // Lisbon to Moscow between the list and the sheet
     if (begun_) leftX_ = lookX_, leftY_ = lookY_, leftDist_ = lookDist_;
-    menu_ = Starts, g.stage.on = false, g.flyTo(x, y, 5.2e6, moves_ ? 1.5 : 0.01);
+    menu_ = Starts, g.stage.on = false, g.flyTo(x, y, 5.6e6, moves_ ? 1.5 : 0.01);
 }
 // And back: to the title, or to the war one had not left yet.
 void Ui::fromStarts(app::Game& g) {
@@ -537,7 +537,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     size_t at = 0;
     while (at < g.papers.size() && g.papers[at].id != open_) ++at;
     if (at == g.papers.size()) { open_.clear(); return; }
-    if (g.papers[at].kind != app::Paper::Question) { const app::Paper copy = g.papers[at]; copy.id.starts_with("crisis:") ? crisisSheet(p, g, copy) : readSheet(p, g, copy); return; }
+    if (g.papers[at].kind != app::Paper::Question) { const app::Paper copy = g.papers[at]; copy.id.starts_with("crisis:") ? crisisSheet(p, g, copy) : copy.id.starts_with("opening:") && !about_ && firstPage(p, g, copy) ? void() : readSheet(p, g, copy); return; }
     const app::Paper& q = g.papers[at];
     const float s = p.s, l = std::max(1.0f, s), w = 560 * s, inner = w - 72 * s;
     std::vector<std::string> body;

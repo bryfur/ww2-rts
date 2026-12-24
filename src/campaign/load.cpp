@@ -113,7 +113,7 @@ Files findFiles(const std::string& program) {
     for (auto& r : roots)
         if (fs::exists(r / "data/campaign/plans.tsv", e)) {
             const char* other = std::getenv("WW2_OOB");
-            return {other ? other : (r / "data/oob").string(), (r / "data/campaign").string()};
+            return {other ? other : (r / "data/oob").generic_string(), (r / "data/campaign").generic_string()};
         }
     return {"data/oob", "data/campaign"};
 }

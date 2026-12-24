@@ -253,7 +253,11 @@ void Ui::savesPage(Paint& p, app::Game& g, Rect r) {
         if (!who.empty()) p.emblem(r.x0 + 19 * s, y + step / 2, 19 * s, who);
         const std::time_t when = std::time_t(f.written);
         std::tm tm{};
+#ifdef _WIN32
+        localtime_s(&tm, &when);
+#else
         localtime_r(&when, &tm);
+#endif
         char at[64];
         std::strftime(at, sizeof at, "%d %B, %H:%M", &tm);
         const float n = p.sign(r.x1, y + 24 * s, (f.path.find("/auto-") != std::string::npos ? "Autosave, " : "Saved ") + std::string(at[0] == '0' ? at + 1 : at), 13, kInk, Right);

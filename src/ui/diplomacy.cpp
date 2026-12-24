@@ -127,12 +127,17 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
     if (hidden) rows.push_back({8, 0});
     rows.insert(rows.begin(), {-1, who});
     landRows_ = int(rows.size());
-    float y = r.y0 + 38 * s;
+    // The answer first: who is with us, and who is not.
+    int with = 0, against = 0, wary = 0;
+    for (auto& [o, i] : rows) if (i && i != who && o != 8 && o != 9 && size_t(i) < ties_.size()) switch (ties_[size_t(i)].bond) { case Bond::War: case Bond::Hostile: ++against; break; case Bond::Allied: case Bond::Guaranteed: case Bond::Friendly: ++with; break; case Bond::Wary: ++wary; break; default: break; }
+    const std::string us = who == g.nation ? "us" : "it";
+    figures(p, {r.x0 + 5 * s, r.y0 + 40 * s, r.x1 - 5 * s, r.y0 + 81 * s}, {{std::to_string(with), "with " + us}, {std::to_string(against), "against " + us, against > with}, {std::to_string(wary), "wary of " + us}}, [] {}, "countries:sum", "");
+    float y = r.y0 + 84 * s;
     const int room = std::max(1, int((r.y1 - 4 * s - y) / (22 * s) + 0.01f));
     countryTop_ = std::clamp(countryTop_, 0, std::max(0, int(rows.size()) - room));
     hots_.push_back({r, {}, [this](int d) { countryTop_ -= d * 3; }});
     if (int(rows.size()) > room) {                              // where in the list one is
-        const float a = r.y0 + 40 * s, b = r.y1 - 6 * s, k = (b - a) / float(rows.size());
+        const float a = r.y0 + 86 * s, b = r.y1 - 6 * s, k = (b - a) / float(rows.size());
         p.t.box(r.x1 - 5 * s, a + k * float(countryTop_), r.x1 - 3 * s, a + k * float(countryTop_ + room), alpha(kInk, 0.35f));
     }
     rows.erase(rows.begin(), rows.begin() + countryTop_);
@@ -180,8 +185,10 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     const CountryPage& page = landPage_;
     const float s = p.s, l = std::max(1.0f, s), w = 424 * s, x1 = p.v.w - kEdge * s, x0 = std::floor(x1 - w), top = (x0 < clockLeft(p) + (kClock + 6) * s ? 94 : 56) * s, x = x0 + 18 * s, e = x1 - 18 * s, col = x + 74 * s;
     const bool own = land_ == g.nation, one = deed_ >= 0 && deed_ < int(deeds_.size());
-    struct Row { std::string head, text; int tone; float high; int deed = -1; std::string small; uint32_t ink = kInk; };
+    struct Row { std::string head, text; int tone; float high; int deed = -1; std::string small; uint32_t ink = kInk; std::vector<std::string> lands = {}; std::string against = {}; };
     std::vector<Row> rows;
+    const bool ready = page.divisions > 0 && (page.stands == "It has mobilised." || page.stands == "We have mobilised.");         // one word beside the numbers
+    auto broad = [&](const std::string& t, float size) { return p.t.width(t, {size * s, 0, 0, 0.012f, Text::Sign}); };
     auto part = [&](const std::string& head, const std::string& text, int tone, bool& first) { bool lead = true; for (auto& t : p.lines(text, 13, e - col - 10 * s)) rows.push_back({first ? head : "", t, lead ? tone : 0, 16 * s}), first = lead = false; };
     if (one) {
         const Deed& d = deeds_[size_t(deed_)];
@@ -194,27 +201,62 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         if (!d.price.empty()) part(d.asks ? "If yes" : "The price", d.price, 0, first), rows.back().high += 8 * s;
         if (!d.closed.empty()) first = true, part("Not now", d.closed, 0, first);
     } else {
-        // First how it stands to us and the war it is in, then the record and what we can do, so that they lie on the first page; what is told beside that comes behind them.
+        // What there is to say, and no more: a part that says there is nothing is left out, what stands in numbers above is not said again, and lands are flags.
+        // How it stands to us and the war it is in come first, then the record and what we can do, so that they lie on the first page; what is told beside that comes behind them.
         auto near = [](const std::string& head) { return head == "Attitude" || head == "At war" || head == "The war" || head == "Occupied"; };       // whose land lies under foreign troops, and what they do there, never lies below the fold
-        auto told = [&](bool first_) { for (auto& q : page.parts) if (own ? first_ : near(q.head) == first_) { bool first = true; for (auto& line : q.lines) part(q.head, line.text, line.tone, first); if (!rows.empty()) rows.back().high += 8 * s; } };
-        told(true);
+        auto parts = [&](bool first_) { for (auto& q : page.parts) {
+            if ((own ? first_ : near(q.head) == first_) == false) continue;
+            if (!own && std::all_of(q.lines.begin(), q.lines.end(), [](auto& t) { return t.none; })) continue;
+            const size_t before = rows.size();
+            bool first = true;
+            for (auto& line : q.lines) {
+                if (q.head == "Army" && page.divisions > 0) { if (!page.stands.empty() && !ready) part(q.head, page.stands, 0, first); continue; }
+                if (line.lands.empty()) { part(q.head, line.text, line.tone, first); continue; }
+                const float from = broad(line.lead, 13) + 8 * s, tail = line.against.empty() ? 0 : broad("against", 13) + 34 * s;
+                const size_t fit = size_t(std::max(1.0f, (e - col - 10 * s - from - tail) / (21 * s)));
+                for (size_t i = 0; i < line.lands.size(); i += fit) {
+                    const size_t to = std::min(line.lands.size(), i + fit);
+                    rows.push_back({first ? q.head : "", i ? "" : line.lead, 0, 21 * s, -5, line.lands.size() > fit ? "flags" : "", kInk, {line.lands.begin() + long(i), line.lands.begin() + long(to)}, to == line.lands.size() ? line.against : ""}), first = false;
+                }
+            }
+            if (rows.size() > before) rows.back().high += 8 * s;
+        } };
+        parts(true);
         if (landLines_) rows.push_back({"", say(g.war->beyondOf(uint8_t(land_)) ? "The record of what was done there and by it: %d entr%s" : "The record of what was done there: %d entr%s", landLines_, landLines_ == 1 ? "y" : "ies"), 0, 27 * s, -4});
-        if (!deeds_.empty()) rows.push_back({"What we can do", "", 0, 20 * s, -2});
-        for (size_t i = 0; i < deeds_.size(); ++i) {
+        if (!deeds_.empty()) rows.push_back({"What we can do", "", 0, 24 * s, -2});
+        // What it would agree to stands first, and what it is sure to refuse last; the groups below.
+        auto word = [](const Deed& d) -> std::string { return d.paper ? "answer" : !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer == "It will come" ? "yes" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"; };
+        auto rank = [&](const Deed& d) { const std::string t = word(d); return !d.group.empty() ? 9 : t == "answer" ? 0 : t == "yes" || t == "likely yes" ? 1 : t.empty() ? 2 : t == "open" ? 3 : t == "asked" ? 4 : t == "likely no" ? 5 : 6; };
+        std::vector<size_t> order(deeds_.size());
+        for (size_t i = 0; i < order.size(); ++i) order[i] = i;
+        std::stable_sort(order.begin(), order.end(), [&](size_t a, size_t b) { return rank(deeds_[a]) < rank(deeds_[b]); });
+        for (size_t at = 0; at < order.size(); ++at) {
+            const size_t i = order[at];
             const Deed& d = deeds_[i];
-            if (!d.group.empty() && (!i || deeds_[i - 1].group != d.group)) rows.push_back({d.group, "", 0, 21 * s, -3, deedGroup_ == d.group ? "fold" : std::to_string(std::count_if(deeds_.begin(), deeds_.end(), [&](auto& o) { return o.group == d.group; })), kInk});
+            if (!d.group.empty() && (!at || deeds_[order[at - 1]].group != d.group)) rows.push_back({d.group, "", 0, 21 * s, -3, deedGroup_ == d.group ? "fold" : std::to_string(std::count_if(deeds_.begin(), deeds_.end(), [&](auto& o) { return o.group == d.group; })), kInk});
             if (!d.group.empty() && deedGroup_ != d.group) continue;
-            rows.push_back({"", d.title, 0, 21 * s, int(i), d.paper ? "answer" : !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer == "It will come" ? "yes" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"});
+            rows.push_back({"", d.title, 0, 21 * s, int(i), word(d), word(d).ends_with("no") || word(d) == "asked" ? mix(kInk, kFaint, 0.6f) : kBlue});
         }
         if (!own) {
             if (!rows.empty()) rows.back().high += 6 * s;
-            rows.push_back({"What is known of it", "", 0, 22 * s, -2});
-            told(false);
+            const size_t before = rows.size();
+            rows.push_back({"What is known of it", "", 0, 24 * s, -2}), parts(false);
+            if (rows.size() == before + 1) rows.pop_back();
         }
+        if (!rows.empty() && (rows.back().deed == -1 || rows.back().deed == -5)) rows.back().high -= 8 * s;
     }
-    const auto tie = one ? p.lines(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.lines(deedSaid_, 13, e - x) : own ? std::vector<std::string>{"How the others see us."} : p.lines(page.tie.why + ".", 13, e - x);
+    // In one sentence how we stand, unless the reasons stand below.
+    const bool told = own || std::any_of(page.parts.begin(), page.parts.end(), [](auto& q) { return q.head == "Attitude" && std::any_of(q.lines.begin(), q.lines.end(), [](auto& t) { return t.tone != 0; }); });
+    const auto tie = one ? p.lines(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.lines(deedSaid_, 13, e - x) : told || page.tie.why.empty() ? std::vector<std::string>{} : p.lines(page.tie.why + ".", 13, e - x);
+    std::vector<Figure> army;
+    if (!one && page.divisions > 0) {
+        army.push_back({std::to_string(page.divisions), own || page.found < 0 ? "divisions and brigades" : "divisions, we reckon"});
+        if (page.found >= 0) army.push_back({page.found ? std::to_string(page.found) : "None", "of them found"});
+        else if (page.men >= 1000) army.push_back({thousands(page.men / 1000 * 1000), "men"});
+        if (ready) army.push_back({"Yes", "mobilised"});
+    }
     const auto who = page.leader.empty() || one ? std::vector<std::string>{} : p.lines(page.leader, 12, e - x);
-    const float head = (46 + 15 * float(who.size()) + 17 * float(tie.size())) * s, foot = 46 * s;
+    const float head = (46 + 15 * float(who.size()) + 17 * float(tie.size()) + (army.empty() ? 0 : 47)) * s, foot = 46 * s;
     float body = 0;
     for (auto& r : rows) body += r.high;
     const float h = std::min(p.v.h - 62 * s - top, head + body + foot + 10 * s), bottom = top + h - foot;
@@ -223,14 +265,15 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     hots_.push_back({{x0, top, x1, top + h}, {}, [this](int d) { landTop_ -= d * 2; }, "land:page"});
     p.emblem(x + 13 * s, top + 21 * s, 13 * s, page.name), p.title(x + 34 * s, top + 29 * s, page.name, 25, kInk, e - x - 130 * s);
     if (!own) {
-        const float a = p.sign(e, top + 27 * s, landShort_.empty() ? words(page.tie.bond) : landShort_, 13.5f, kInk, Right);
-        p.t.box(e - a - 17 * s, top + 17 * s, e - a - 6 * s, top + 28 * s, kBond[int(page.tie.bond)]);
+        const float a = p.sign(e, top + 28 * s, landShort_.empty() ? words(page.tie.bond) : landShort_, 17, kInk, Right);
+        p.t.box(e - a - 20 * s, top + 15.5f * s, e - a - 7 * s, top + 28.5f * s, kBond[int(page.tie.bond)]);
     }
     float y = top + 44 * s;
     for (auto& t : who) p.sign(x, y, t, 12, kFaint), y += 15 * s;
     y += 2 * s;
     for (auto& t : tie) p.sign(x, y, t, one ? 14.5f : 13, one ? kInk : kBlue), y += 17 * s;
     y -= 8 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.6f)), y += 8 * s;
+    if (!army.empty()) figures(p, {x - 7 * s, y - 4 * s, e + 7 * s, y + 38 * s}, army, [] {}, "land:army", ""), y += 47 * s;
     int last = int(rows.size());
     for (float f = 0; last > 0 && (f += rows[size_t(last) - 1].high) <= bottom - y + 1;) --last;
     landTop_ = std::clamp(landTop_, 0, last);
@@ -251,13 +294,31 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             hots_.push_back({row, [this, &g] { landRecord(g); }, [this](int d) { landTop_ -= d * 2; }, "land:record"});
             continue;
         }
+        if (r.deed == -5) {                                     // lands as their flags; the name beside it while there is room, else at the pointer
+            if (!r.head.empty()) p.sign(x, y + 14 * s, r.head, 12, kFaint);
+            float at = col + 10 * s;
+            if (!r.text.empty()) at += p.sign(at, y + 14 * s, r.text, 13) + 8 * s;
+            const float tail = r.against.empty() ? 0 : broad("against", 13) + 29 * s + broad(r.against, 13);
+            float names = 0;
+            for (auto& name : r.lands) names += 29 * s + broad(name, 13);
+            const bool named = r.small.empty() && at + names + tail <= e;          // over two lines the flags alone
+            auto flag = [&](const std::string& name, bool word) {
+                p.emblem(at + 8 * s, y + 9.5f * s, 7.5f * s, name);
+                if (over({at - 2 * s, y - s, at + 18 * s, y + 20 * s})) hint_ = name;
+                at += 21 * s;
+                if (word) at += p.sign(at, y + 14 * s, name, 13) + 8 * s;
+            };
+            for (auto& name : r.lands) flag(name, named);
+            if (!r.against.empty()) at += p.sign(at, y + 14 * s, "against", 13) + 8 * s, flag(r.against, at + 29 * s + broad(r.against, 13) <= e + 8 * s);
+            continue;
+        }
         if (r.deed >= 0) {
             const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};
             if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
             std::string t = r.text;
-            const float a = r.small.empty() ? 0 : p.sign(e, y + 14 * s, r.small, 12, kFaint, Right) + 12 * s;
+            const float a = r.small.empty() ? 0 : p.sign(e, y + 14 * s, r.small, 12.5f, r.small.ends_with("yes") || r.small == "answer" ? kBlue : kFaint, Right) + 12 * s;
             while (t.size() > 8 && p.t.width(t, {13 * s, 0, 0, 0.012f, Text::Sign}) > e - x - a) chop(t);
-            p.sign(x, y + 14.5f * s, t, 13, kBlue);
+            p.sign(x, y + 14.5f * s, t, 13, r.ink);
             hots_.push_back({row, [this, &g, k = r.deed] {
                 if (const std::string& id = deeds_[size_t(k)].id; id.starts_with("send:") || id.starts_with("more:")) abroadOpen(g, uint8_t(std::atoi(id.c_str() + 5)));
                 else if (deeds_[size_t(k)].could) couldOpen_ = true, couldDay_ = -1, couldTop_ = couldRead_ = 0, couldAt_ = 0, couldWant_ = deeds_[size_t(k)].id;

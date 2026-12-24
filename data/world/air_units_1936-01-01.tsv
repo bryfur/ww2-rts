@@ -1,0 +1,34 @@
+id	parent	nation	level	role	name	commander	base	lat	lon	aircraft	strength	serviceable	as_of	supports	source	confidence	note
+# The same for 1 January 1936: Italy's air force over Ethiopia, the British squadrons sent out against her in the autumn of 1935.
+ita_air_ao		Italy	command	command	Air Command East Africa	Mario Ajmone Cat	Asmara	15.290	38.910				1936-01-01	ita_ao	enwiki	high	390 aircraft in the whole campaign by enwiki. Its aircraft threw 330 tons of mustard gas in four months by the same source, on soldiers, villages, herds and Red Cross hospitals
+ita_l36_4	ita_air_ao	Italy	unit	bomber	4th Bomber Group		Makale	13.470	39.530	Ca.101 D/2	20		1936-01-01		enwiki	medium	14th and 15th Squadrons, October 1935; the base is ours
+ita_l36_27	ita_air_ao	Italy	unit	bomber	27th Bomber Group		Asmara	15.290	38.910	Ca.111	10		1936-01-01		enwiki	high	17th and 18th Squadrons, October 1935
+ita_l36_b2	ita_air_ao	Italy	unit	bomber	Reinforcements from the 9th and 14th Wings		Asmara	15.290	38.910	SM.81, Ca.133	40		1936-01-01		memory,ours	low	Came in the last weeks of 1935
+ita_l36_r	ita_air_ao	Italy	unit	observation	Eight reconnaissance squadrons		Axum	14.130	38.720	Ro.1, Ro.37	78		1936-01-01		enwiki	high	34th, 38th, 41st, 103rd, 116th, 118th, 131st and the Libyan squadron; spread over the corps
+ita_l36_f	ita_air_ao	Italy	unit	fighter	106th Fighter Squadron		Asmara	15.290	38.910	CR.20	7		1936-01-01		enwiki	high	Nothing to fight in the air: used against men on the ground
+ita_l36_s	ita_aos_air	Italy	unit	bomber	25th Bomber Group, 7th Wing		Mogadishu	2.010	45.310	Ca.101 bis	20		1936-01-01		enwiki	high	8th and 9th Squadrons
+ita_l36_sr	ita_aos_air	Italy	unit	observation	Reconnaissance squadron of Somalia		Gorrahei	6.620	44.270	Ro.1	10		1936-01-01		enwiki	medium	The base is ours
+ita_l36_sf	ita_aos_air	Italy	unit	fighter	107th Fighter Squadron		Mogadishu	2.010	45.310	CR.20	8		1936-01-01		enwiki	high	
+ita_aos_air	ita_air_ao	Italy	command	command	Air Force of Somalia	Ferruccio Ranza	Mogadishu	2.010	45.310				1936-01-01	ita_aos	enwiki	high	
+ita_l36_lib	ita_air_lib36	Italy	unit	fighter	8th Fighter Group		Tripoli	32.670	13.160	CR.20, CR.32	24		1936-01-01		itwiki,ours	low	As data/oob/air_units_1936-01-01.tsv says; number ours
+ita_l36_lro	ita_air_lib36	Italy	unit	observation	Aviation of Libya		Mellaha	32.890	13.280	Ro.1, Ca.73	40		1936-01-01		memory,ours	low	
+ita_air_lib36		Italy	command	command	Air Force of Libya		Tripoli	32.890	13.190				1936-01-01	ita_lib36	itwiki	medium	
+eth_air	eth_neg	Ethiopia	command	command	Imperial Ethiopian Air Force	John Robinson	Dessie	11.100	39.710	Potez 25 and transports	13	6	1936-01-01	eth_neg	enwiki	high	Thirteen machines, three of them old Potez 25 that could fight, four pilots; they carried orders and wounded
+gbr_l36_mea		United Kingdom	command	command	RAF Middle East	Cuthbert MacLean	Cairo	30.050	31.250				1936-01-01		enwiki,memory	medium	Doubled since September 1935 against Italy
+gbr_l36_208	gbr_l36_mea	United Kingdom	unit	observation	No. 208 Squadron		Heliopolis	30.090	31.320	Audax I	12		1936-01-01		enwiki,ours	medium	
+gbr_l36_216	gbr_l36_mea	United Kingdom	unit	transport	No. 216 Squadron		Heliopolis	30.090	31.320	Victoria, Valentia	10		1936-01-01		enwiki,ours	medium	
+gbr_l36_45	gbr_l36_mea	United Kingdom	unit	light bomber	No. 45 Squadron		Helwan	29.820	31.330	Hart, Vincent	12		1936-01-01		enwiki,ours	medium	
+gbr_l36_6	gbr_l36_mea	United Kingdom	unit	observation	No. 6 Squadron		Ismailia	30.590	32.240	Hart, Demon	12		1936-01-01		enwiki,ours	medium	And Ramleh
+gbr_l36_14	gbr_l36_mea	United Kingdom	unit	light bomber	No. 14 Squadron		Amman	31.970	35.990	Fairey Gordon	12		1936-01-01		enwiki,ours	medium	
+gbr_l36_47	gbr_l36_mea	United Kingdom	unit	light bomber	No. 47 Squadron		Khartoum	15.590	32.550	Fairey Gordon	12		1936-01-01		enwiki,ours	medium	
+gbr_l36_reb	gbr_l36_mea	United Kingdom	unit	light bomber	Bomber squadrons sent in 1935		Mersa Matruh	31.330	27.220	Hart, Hind, Gordon	60		1936-01-01		enwiki,ours	medium	Nos. 33, 35, 142, 207 and others; their fields are not told one by one here
+gbr_l36_ref	gbr_l36_mea	United Kingdom	unit	fighter	Fighter squadrons sent in 1935		Amriya	31.020	29.800	Demon, Bulldog	30		1936-01-01		enwiki,ours	medium	Nos. 3 (Khartoum), 29
+gbr_l36_reo	gbr_l36_mea	United Kingdom	unit	flying boat	Flying boats sent in 1935		Alexandria	31.200	29.880	Singapore III, Scapa	12		1936-01-01		enwiki,ours	medium	Nos. 204, 230
+gbr_l36_ade		United Kingdom	unit	light bomber	Aden: No. 8 Squadron and three sent in 1935		Khormaksar, Aden	12.830	45.030	Vincent, Hart, Demon, Singapore III	42		1936-01-01	gbr_aden	enwiki,ours	medium	Nos. 8, 12, 41, 203
+gbr_l36_irq		United Kingdom	unit	light bomber	RAF in Iraq		Hinaidi	33.270	44.460	Hardy, Vincent, Valentia	46		1936-01-01	gbr_irq	enwiki,ours	medium	Nos. 30 at Mosul, 55 and 70 at Hinaidi, 84 at Shaibah
+egy_air		Egypt	command	command	Egyptian Army Air Force		Almaza, Cairo	30.100	31.360	Avro 626 and others	27		1936-01-01		rothwell	medium	15 officers, 200 men, 27 machines; rothwell calls them Gladiators, which did not exist yet in Egypt
+irq_air		Iraq	command	command	Royal Iraqi Air Force		Baghdad	33.330	44.400	Audax, Puss Moth, Tiger Moth, Dragon	55		1936-01-01		enwiki	high	37 pilots and 55 machines in 1936
+irn_air		Iran	command	command	Imperial Iranian Air Force		Tehran	35.700	51.350	Hawker Hart, Fury, Audax, Tiger Moth	100		1936-01-01		memory,ours	low	
+fra_l36_lev		France	unit	mixed	Air Force of the Levant		Rayak	33.850	35.990	Potez 25 TOE	60		1936-01-01	fra_lev	memory,ours	low	
+fra_l36_mar		France	unit	mixed	Air Force of Morocco		Meknes	33.880	-5.520	Potez 25 TOE, LeO 20	70		1936-01-01	fra_mar	memory,ours	low	
+zaf_air		South Africa	command	command	South African Air Force		Pretoria	-25.830	28.220	Wapiti, Hartbees	40		1936-01-01		memory,ours	low	

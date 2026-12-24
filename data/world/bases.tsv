@@ -1,0 +1,40 @@
+base	lat	lon	country	kind	source	confidence	note
+# Where the harbours lie that the ships of data/oob (ships*.tsv, small_craft.tsv, submarine_flotillas.tsv) name and give no position for, because the present map ends before them. base: as written there. kind: dockyard (docks and yards for great ships), base (a protected harbour with stores), port, station (a sea or river, no harbour).
+Alexandria	31.18	29.87	Egypt	base	memory	medium	The Mediterranean Fleet's harbour in war; a floating dock for battleships from summer 1939
+Port Said	31.25	32.31	Egypt	port	memory	medium	
+Haifa	32.82	35.00	Palestine	port	memory	medium	End of the pipeline from Kirkuk since 1935
+Tripoli	32.90	13.19	Libya	port	memory	medium	
+Tobruk	32.08	23.98	Libya	base	memory	medium	
+Massawa	15.61	39.47	Eritrea	base	memory	medium	
+Aden	12.79	44.98	Aden	base	memory	medium	
+Masira	20.45	58.80	Muscat and Oman	station	memory	medium	
+Persian Gulf	26.23	50.62	Bahrain	station	memory	medium	Sloops at Bahrain (Juffair, since 1935)
+Djibouti	11.60	43.14	French Somaliland	port	memory	medium	
+Casablanca	33.61	-7.60	French Morocco	base	memory	medium	
+Dakar	14.68	-17.43	Senegal	base	memory	medium	
+Freetown	8.49	-13.23	Sierra Leone	base	memory	medium	
+Simonstown	-34.19	18.43	South Africa	dockyard	memory	medium	
+Colombo	6.95	79.85	Ceylon	port	memory	medium	
+Bombay	18.93	72.84	British India	dockyard	memory	medium	
+Singapore	1.46	103.83	Straits Settlements	dockyard	memory	medium	The King George VI graving dock was opened on 14 February 1938
+Hong Kong	22.28	114.16	Hong Kong	dockyard	memory	medium	China Station
+Wei Hai Wei	37.50	122.18	China	base	memory	medium	Liukungtao, summer station
+Yangtse	30.60	114.29	China	station	memory	medium	River gunboats from Shanghai to Chungking; placed at Hankow
+Shanghai	31.24	121.50	China	port	memory	medium	
+Tientsin	39.13	117.20	China	port	memory	medium	
+Hankow	30.58	114.30	China	port	memory	medium	
+Chungking	29.56	106.58	China	port	memory	medium	
+Amoy	24.45	118.07	China	port	memory	medium	
+Saigon	10.77	106.71	Cochinchina	base	memory	medium	
+Haiphong	20.87	106.68	Tonkin	port	memory	medium	
+Soerabaja	-7.20	112.73	Netherlands East Indies	dockyard	memory	medium	The main base of the Dutch in the Indies
+Vladivostok	43.11	131.90	Soviet Union	dockyard	memory	medium	
+Sydney	-33.86	151.22	Australia	dockyard	memory	medium	
+Auckland	-36.83	174.79	New Zealand	dockyard	memory	medium	Devonport
+Papeete	-17.54	-149.57	French Oceania	port	memory	medium	
+Esquimalt	48.43	-123.43	Canada	dockyard	memory	medium	
+Halifax	44.66	-63.59	Canada	dockyard	memory	medium	
+Bermuda	32.33	-64.84	Bermuda	dockyard	memory	medium	Ireland Island, America and West Indies Station
+New York	40.70	-73.98	United States	dockyard	memory	medium	
+Port Stanley	-51.69	-57.86	Falkland Islands	port	memory	medium	
+Atlantic Ocean	25.00	-35.00		station	ours	low	The two German armoured ships waiting at sea: Graf Spee off the Canaries on 1 September, Deutschland on her way to Greenland's south

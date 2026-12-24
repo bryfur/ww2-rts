@@ -1,0 +1,41 @@
+# What an event does to what a government thinks of the one who did it, and to its own will and dread; columns as in data/states/shifts.tsv. All ours, not fitted.
+event	power	about	alarm	will	dread	reason
+suiyuan	CN	JP	3	3	0	Beaten at Pailingmiao, Tokyo's Mongols gave China its first victory to cheer
+sian	CN	JP	0	14	0	He came back alive by a promise, and could not bargain land away again
+sian	JP	CN	5	0	0	A China that is one is what the Kwantung Army fears
+sian	CCP	CN	-6	0	0	
+march:northchina	US	JP	4	0	0	
+fought:northchina	US	JP	8	1	0	
+fought:northchina	GB	JP	8	0	2	
+fought:northchina	SU	JP	4	0	0	Relief, and a chance to help cheaply
+fought:northchina	CN	JP	6	12	0	
+shanghai	US	JP	3	0	0	The cameras stood on the roofs of the Settlement
+shanghai	DE	JP	2	0	0	Berlin's advisers stood on the other side
+losing:CN	US	JP	4	1	0	
+khasan	JP	SU	3	0	3	
+khalkhin	JP	SU	4	0	12	A division lost in ten days: the army looked south after that
+khalkhin	SU	JP	-4	2	0	
+tientsin	US	JP	4	1	0	
+moralembargo	JP	US	2	0	0	
+treatyends	JP	US	6	0	2	
+steelstop	JP	US	8	3	2	
+oilstop	JP	US	16	14	0	The sum that made the war: oil for two years, less every day
+tonkin	US	JP	8	2	0	
+tonkin	GB	JP	6	0	0	
+tonkin	NL	JP	8	0	0	
+tripartite	US	JP	8	4	0	It was meant to frighten and did the opposite
+tripartite	US	DE	6	3	0	
+saigon	US	JP	10	4	0	
+saigon	GB	JP	10	2	0	
+saigon	NL	JP	12	2	0	
+burmaroad	CN	GB	6	0	0	
+beaten:FR	US	DE	16	8	-6	
+beaten:FR	JP	US	0	0	-6	Three empires in the south without a master at home
+beaten:FR	TH	FR	0	6	-8	
+beaten:FR	AU	JP	6	4	0	
+beaten:PL	US	DE	4	1	0	
+held:prague	US	DE	3	1	0	
+ethiopia	EG	IT	6	0	0	
+ethiopia	GB	IT	4	0	0	
+lendlease	JP	US	2	0	2	
+pearlharbor	US	JP	40	40	-40	There were no isolationists on 8 December 1941

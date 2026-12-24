@@ -118,13 +118,6 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!entries_) { error = terrain + " is not a terrain file"; return false; }
     leaf_ = int(h.leaf), count_ = h.count;
     add(entries_, count_ * sizeof(Entry));
-    // europe.same (out/squares --as): this terrain counts as another for whoever fights on it. Heights and water have been put right to look at, and the squares of the wars that
-    // are being fought are to stay as they were. It names the sum of the one and of the other, and is of no use beside any third.
-    if (const size_t cut = terrain.rfind('/'); !chart) if (const auto b = readWhole(terrain.substr(0, cut == std::string::npos ? 0 : cut + 1) + "europe.same"); !b.empty()) {
-        unsigned long long own = 0, as = 0;
-        if (std::sscanf(std::string(b.begin(), b.end()).c_str(), "WW2SAME1 %llx %llx", &own, &as) == 2 && own == sum_) sum_ = as, lent = true, fprintf(stderr, "europe.same: the war goes by the squares of the map before this one\n");
-        else fprintf(stderr, "europe.same is not of this europe.map: not used\n");
-    }
     terrain_ = sum_;
     if (chart) return openChart(vectors, error);
     if (const size_t cut = terrain.rfind('/'); (southFile_ = openSource(terrain.substr(0, cut == std::string::npos ? 0 : cut + 1) + "south.map"))) {
@@ -133,6 +126,13 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
         south_ = !q || std::memcmp(h.magic, "WW2MAP1", 8) || int(h.leaf) + 1 != leaf_ ? nullptr : table<Entry>(*southFile_, h.index, h.count, southIndex_);
         if (south_) southCount_ = h.count, add(south_, southCount_ * sizeof(Entry)), terrain_ = sum_, ball::southern = true;
         else fprintf(stderr, "south.map is no terrain file of this version: the land ends with Europe\n"), southFile_.reset();
+    }
+    // europe.same (out/squares --as): this terrain counts as another for whoever fights on it. Heights and water have been put right to look at, and the squares of the wars that
+    // are being fought are to stay as they were. It names the sum of the one and of the other, with south.map in it, and is of no use beside any third.
+    if (const auto b = readWhole(terrain.substr(0, terrain.rfind('/') + 1) + "europe.same"); !b.empty()) {
+        unsigned long long own = 0, as = 0;
+        if (std::sscanf(std::string(b.begin(), b.end()).c_str(), "WW2SAME1 %llx %llx", &own, &as) == 2 && own == sum_) sum_ = as, terrain_ = sum_, lent = true, fprintf(stderr, "europe.same: the war goes by the squares of the map before this one\n");
+        else fprintf(stderr, "europe.same is not of this europe.map and south.map: not used\n");
     }
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');

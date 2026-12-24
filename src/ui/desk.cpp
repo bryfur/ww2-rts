@@ -40,6 +40,9 @@ void Ui::take(app::Game& g, const app::Opening& o) {
             if (what == "west") w >> westFrom_;
             if (what == "found" && g.war) if (Found f; w >> f.hour >> f.cell >> f.hq >> f.warned >> f.thin && f.cell >= -1 && f.cell < int(g.war->ground->size()) && f.hq >= -1 && f.hq < int(g.war->hqs.size())) { std::getline(w >> std::ws, f.text); f.thin &= f.cell >= 0; if (!f.text.empty()) found_.push_back(f); }
             if (what == "tostaffs") toStaffs_ = true;
+            if (what == "heardout") if (std::string who; w >> who) w >> heardOut_[who];
+            if (what == "theirlead") if (int n = 0; w >> n) theirLead_ = uint8_t(n);
+            if (what == "couldseen") for (std::string id; w >> id;) couldSeen_.insert(id);
             if (what == "duty" && g.war) if (int h = -1, d = 0; w >> h >> d && h >= 0 && h < int(g.war->hqs.size()) && d >= 0 && d < int(Duty::kDuties)) dutyOf_[h] = Duty(d);
             if (what == "wenton" && g.war) if (WentOn k; true) if (int h = -1, beside = 0; w >> h >> k.goal >> k.hour >> k.cost >> beside && h >= 0 && h < int(g.war->hqs.size()) && k.goal < int(g.war->ground->size())) std::getline(w >> std::ws, k.said), wentOn_[{h, beside != 0}] = k;
             if (what == "lesson" && g.war) if (int h = -1; w >> h && h >= 0 && h < int(g.war->hqs.size())) lessonWaits_ = h;
@@ -66,6 +69,9 @@ void Ui::save(app::Game& g, savefile::File& f) {
     for (auto& [id, n] : put_) if (std::none_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) o << "put " << id << ' ' << n << "\n";
     // What he has said once and holds: new divisions, quiet weeks, armies that go on.
     if (toStaffs_) o << "tostaffs\n";
+    for (auto& [who, at] : heardOut_) o << "heardout " << who << ' ' << at << "\n";
+    if (theirLead_) o << "theirlead " << int(theirLead_) << "\n";
+    if (!couldSeen_.empty()) { o << "couldseen"; for (auto& id : couldSeen_) o << ' ' << id; o << "\n"; }
     for (auto& [h, d] : dutyOf_) o << "duty " << h << ' ' << int(d) << "\n";
     for (auto& [h, k] : wentOn_) o << "wenton " << h.first << ' ' << k.goal << ' ' << k.hour << ' ' << k.cost << ' ' << h.second << ' ' << k.said << "\n";
     lessonSave(o);
@@ -599,6 +605,10 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     }
     y -= 14 * s;
     auto sign = [this, &g, id = q.id](int n) {
+        if (id.starts_with("ally:")) did("send");
+        if (id.starts_with("act:")) ++did_["paper:" + id.substr(4, id.find(':', 4) - 4)];                // what was asked of him, by name: steps.tsv
+        if (id.starts_with("order:")) did("paper:order");
+        if (id.starts_with("order:") && id.find(":stand:") != id.npos && !n && g.war) warWord_ = g.war->hour;
         did("paper"), g.answers.push_back({id, n}), g.report(say("answer %d: ", n + 1) + id), open_.clear(), choice_ = -1;
         sound::play(sound::Cue::Stamp), paperDone(g);
     };

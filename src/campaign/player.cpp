@@ -29,12 +29,19 @@ const std::string& english(const std::string& town) {
     const auto k = names.find(town);
     return k == names.end() ? town : k->second;
 }
+const City* Campaign::landmark(int cell, uint8_t land) const {
+    const City* best = nullptr;
+    double v = 1e18;
+    if (cell >= 0) for (auto& t : ground->cities) if (t.people >= 40 && !t.suburb && (!land || country(t) == land)) if (const double m = ground->metres(t.cell, cell) - 10e3 * std::log2(double(t.people) / 40); m < v) v = m, best = &t;
+    return best;
+}
 std::string Campaign::place(int cell) const {
     if (cell < 0) return "";
     int best = -1;
     float far = 1e9f;
     for (size_t k = 0; k < ground->cities.size(); ++k) {
         const City& c = ground->cities[k];
+        if (c.suburb) continue;
         float d = float(ground->metres(c.cell, cell)) / 1000 - std::min(14.0f, float(c.people) / 25);         // the better known place, if it is about as near
         if (d < far) far = d, best = int(k);
     }

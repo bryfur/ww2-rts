@@ -91,20 +91,50 @@ void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
     big.s *= 1.32f;
     glyph(big, cx, r.y0 + (down ? 18.5f : 17.5f) * s, b.sign, ink, b.on ? kInk : kPaper);
     p.sign(cx, r.y1 - 7 * s, b.word, b.size, ink, Centre);
-    if (!b.count.empty()) p.t.disc(cx + 14 * s, r.y0 + 8 * s, 6.8f * s, kTicket, kPaper), p.sign(cx + 14 * s, r.y0 + 12 * s, b.count, 11, kCream, Centre);
+    if (b.count == ".") p.t.disc(cx + 14 * s, r.y0 + 8 * s, 4 * s, kBlue, kPaper);        // its staff has a proposal: propose.cpp
+    else if (!b.count.empty()) p.t.disc(cx + 14 * s, r.y0 + 8 * s, 6.8f * s, kTicket, kPaper), p.sign(cx + 14 * s, r.y0 + 12 * s, b.count, 11, kCream, Centre);
     if (over(r)) hint_ = b.live || b.why.empty() ? b.hint + (b.key ? " (" + keyName(g, b.key) + ")" : "") : b.hint + ": " + b.why;
     std::function<void()> click;
     if (b.live) click = b.click ? b.click : [&g, key = b.key] { g.press.push_back(key); };
     hots_.push_back({r, std::move(click), {}, b.name});
 }
 
-// The pages. On the map of the war all of them, at a battle those that make sense there.
+int Ui::armyWaits(const app::Game& g) const { return g.war->waits ? waitingFor(g) : 0; }        // a quiet front can wait: its slip comes by itself, and until then its number stands on the paper alone
+void Ui::putDown(app::Game& g) {
+    if (g.squadron >= 0) chooseSea(g, -1);
+    tool_ = Tool::None, fleet_ = -1, airHq_ = -1, giving_ = false, standings_.clear(), flights_.clear();
+}
+void Ui::deskRow(Paint& p, app::Game& g, Rect r) {
+    const campaign::Campaign& c = *g.war;
+    struct Link { const char* word; const char* name; const char* hint; int count; bool on; std::function<void()> click; };
+    std::vector<Link> all{{"Orders", "hud:orders", "Your orders, and armies that wait for one", c.waits ? waitingFor(g) : 0, ordersOpen_, [this] { ordersOpen_ = !ordersOpen_, ordersTop_ = 0; }}};
+    if (c.calms) if (const auto quiet = lulls(g); !quiet.empty()) {     // not before there is one
+        const auto ask = std::count_if(quiet.begin(), quiet.end(), [&](int h) { return c.hqs[size_t(h)].wish != campaign::Hq::Content; });
+        all.push_back({"Quiet fronts", "hud:lull", "Quiet fronts: dig in, train, patrol, rest, raid", int(ask), lullLies(g), [this, &g] { lullOpen(g); }});
+    }
+    all.push_back({"Readiness", "hud:tonight", "If war came tonight: what each side could field (F8)", 0, tonight_, [this] { tonight_ = true; }});
+    const float s = p.s, w = (r.x1 - r.x0) / float(all.size());
+    for (size_t i = 0; i < all.size(); ++i) {
+        const Link& k = all[i];
+        const Rect b{r.x0 + w * float(i), r.y0, r.x0 + w * float(i + 1), r.y1};
+        const bool near = over(b);
+        const float wide = p.t.width(k.word, {13 * s, 0, 0, 0.012f, Text::Sign}), x = (b.x0 + b.x1) / 2 - (k.count ? 9 * s : 0), y = (b.y0 + b.y1) / 2;
+        if (k.on) p.t.box(b.x0 + 2 * s, b.y0, b.x1 - 2 * s, b.y1, kInk); else if (near) p.t.box(b.x0 + 2 * s, b.y0, b.x1 - 2 * s, b.y1, alpha(kInk, 0.09f));
+        if (near) hint_ = k.hint;
+        if (i) p.t.box(b.x0, b.y0 + 4 * s, b.x0 + std::max(1.0f, s), b.y1 - 4 * s, alpha(kInk, 0.22f));
+        p.sign(x, y + 4.5f * s, k.word, 13, k.on ? kCream : kInk, Centre);
+        if (k.count) p.t.disc(x + wide / 2 + 11 * s, y, 7 * s, i ? kBlue : kTicket, 0), p.sign(x + wide / 2 + 11 * s, y + 4 * s, std::to_string(k.count), 11, kCream, Centre);
+        hots_.push_back({b, [click = k.click] { click(), sound::play(sound::Cue::Paper); }, {}, k.name});
+    }
+}
+
+// The pages. On the map of the war all of them, at a battle those that make sense there. What belongs to one button is not a button of its own: orders, quiet fronts, readiness and objectives stand on the paper of the army.
 void Ui::hudBar(Paint& p, app::Game& g) {
     if (!papers_) return;
     std::vector<Button> all;
     const bool war = g.war != nullptr, front = war && g.front;
-    auto add = [&](Sign sign, const char* word, const char* hint, const char* name, SDL_Keycode key, bool live = true, const char* why = "", bool on = false, std::function<void()> click = {}, std::string count = "") {
-        all.push_back({sign, word, hint, name, why, std::move(count), key, live, on, std::move(click)});
+    auto add = [&](Sign sign, const char* word, std::string hint, const char* name, SDL_Keycode key, bool live = true, const char* why = "", bool on = false, std::function<void()> click = {}, std::string count = "") {
+        all.push_back({sign, word, std::move(hint), name, why, std::move(count), key, live, on, std::move(click)});
     };
     add(Sign::Bars, "Menu", "Menu: save, load, settings", "hud:menu", SDLK_ESCAPE, true, "", false, [this] { openMenu(); });
     if (!aloft_ && war) add(Sign::Europe, "Map", "Back to the map", "hud:map", SDLK_HOME);
@@ -112,29 +142,22 @@ void Ui::hudBar(Paint& p, app::Game& g) {
     if (aloft_) {
         const campaign::Campaign& c = *g.war;
         const bool wings = std::any_of(c.airHqs.begin(), c.airHqs.end(), [&](auto& q) { return q.nation == g.nation; });
-        add(Sign::Troops, "Army", "Armies and their commanders", "hud:army", 0, true, "", !skies_ && !waters_ && !countries_, [this, &g] { if (waters_) chooseSea(g, -1); skies_ = waters_ = countries_ = false, tool_ = Tool::None; });
-        const int waits = c.waits ? waitingFor(g) : 0;
-        add(Sign::Arrow, "Orders", "Your orders, and armies that wait for one", "hud:orders", 0, true, "", ordersOpen_, [this] { ordersOpen_ = !ordersOpen_, ordersTop_ = 0, sound::play(sound::Cue::Paper); }, waits ? std::to_string(waits) : "");
-        if (c.calms) {                                          // not before there is one
-            const auto quiet = lulls(g);
-            const auto ask = std::count_if(quiet.begin(), quiet.end(), [&](int h) { return c.hqs[size_t(h)].wish != campaign::Hq::Content; });
-            if (!quiet.empty()) add(Sign::Spade, "Quiet", "Quiet fronts: dig in, train, patrol, rest, raid", "hud:lull", 0, true, "", lullLies(g), [this, &g] { lullOpen(g), sound::play(sound::Cue::Paper); }, ask ? std::to_string(ask) : "");
-        }
-        add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "we have none on the map", skies_, [this, &g] { skies_ = !skies_, countries_ = waters_ = false, tool_ = Tool::None; if (skies_) g.formations.clear(), chooseSea(g, -1); });
-        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { waters_ = !waters_, countries_ = skies_ = false, tool_ = Tool::None, fleet_ = -1, seaTop_ = 0; if (waters_) g.formations.clear(); else chooseSea(g, -1); });
+        const int waits = armyWaits(g);
+        coulds(g);
+        add(Sign::Troops, "Army", waits ? "Your armies: some of them wait for an answer" : "Your armies, their orders and quiet fronts", "hud:army", 0, true, "", !skies_ && !waters_ && !countries_, [this, &g] { putDown(g), skies_ = waters_ = countries_ = false; }, waits ? std::to_string(waits) : "");
+        add(Sign::Aircraft, "Air", "The air force", "skies", 0, wings, "we have none on the map", skies_, [this, &g] { putDown(g), skies_ = !skies_, countries_ = waters_ = false; if (skies_) g.formations.clear(); }, aloft_ && turn_.key == "air" ? "." : "");
+        add(Sign::Anchor, "Navy", "The navy", "waters", 0, bool(c.sea), "there are no ships in this war", waters_, [this, &g] { putDown(g), waters_ = !waters_, countries_ = skies_ = false, seaTop_ = 0; if (waters_) g.formations.clear(); }, aloft_ && turn_.key == "sea" ? "." : "");
     }
-    if (war) add(Sign::Works, "Economy", "Economy: production, manpower, divisions, supplies", "hud:books", SDLK_E, true, "", works_.open, {}, front && booksOf(g) && !booksOf(g)->economy.running() ? "!" : "");          // nothing is being built
-    if (const int n = labFree(g); war && n >= 0) add(Sign::Flask, "Research", "Research: new weapons, and how we fight", "hud:lab", SDLK_Y, true, "", lab_.open, [this, &g] { labOpen(g); }, n ? std::to_string(n) : "");
-    if (front && aloft_) add(Sign::Eye, "Intelligence", "Intelligence: what we know of the others, agents, photographs, ciphers", "hud:intel", SDLK_F9, true, "", intel_.open, [this, &g] { intelOpen(g); });
+    const std::string lit = aloft_ ? turn_.key : "";         // one of them at the most: propose.cpp
+    auto point = [&](const char* key) { return std::string(lit == key ? "." : ""); };
+    if (war) add(Sign::Works, "Economy", lit == "books" ? "Economy: nothing new is being built" : "Economy: production, manpower, divisions, supplies", "hud:books", SDLK_E, true, "", works_.open, {}, point("books"));
+    if (const int n = labFree(g); war && n >= 0) add(Sign::Flask, "Research", lit == "lab" ? n == 1 ? "Research: a team without work" : "Research: teams without work" : "Research: new weapons, and how we fight", "hud:lab", SDLK_Y, true, "", lab_.open, [this, &g] { labOpen(g); }, point("lab"));
     if (aloft_) {
-        add(Sign::Flag, "Diplomacy", "Diplomacy: allies, enemies, treaties and offers", "countries", 0, true, "", countries_, [this] { countries_ = !countries_, skies_ = waters_ = false; });
-        const bool fresh = book_.running() < aims::Book::kMost && std::any_of(aimOffers_.begin(), aimOffers_.end(), [&](auto& o) { return !aimsSeen_.count(o.aim.id); });
-        add(Sign::Aim, "Objectives", "Objectives you set yourself", "hud:aims", SDLK_I, aims_ || aimsLine(g), "there are none for this country", aims_, {}, fresh ? "!" : "");
-        {
-            const bool any = g.war->cabinets && g.nation && g.war->cabinets.power[g.nation] >= 0 && std::any_of(g.war->cabinets.data->paths.begin(), g.war->cabinets.data->paths.end(), [&](auto& q) { return q.here && q.power == g.war->cabinets.power[g.nation]; });
-            if (any) add(Sign::Stones, "Paths", "The long aims of our country, step by step", "hud:paths", SDLK_F2, front, "your government decides in this war", pathsOpen_, [this, &g] { pathsOpen(g); }, pathsFresh(g) ? "!" : "");
-        }
-        add(Sign::Ways, "Decisions", "Decisions of state you can take now", "hud:could", SDLK_U, front, "your government decides in this war", false, {}, could_.empty() ? "" : std::to_string(could_.size()));
+        add(Sign::Flag, "Diplomacy", "Diplomacy: allies, enemies, treaties and offers", "countries", 0, true, "", countries_, [this, &g] { putDown(g), countries_ = !countries_, skies_ = waters_ = false; });
+        if (front) add(Sign::Eye, "Intelligence", "Intelligence: what we know of the others, agents, photographs, ciphers", "hud:intel", SDLK_F9, true, "", intel_.open, [this, &g] { intelOpen(g); }, point("intel"));
+        const bool any = g.war->cabinets && g.nation && g.war->cabinets.power[g.nation] >= 0 && std::any_of(g.war->cabinets.data->paths.begin(), g.war->cabinets.data->paths.end(), [&](auto& q) { return q.here && q.power == g.war->cabinets.power[g.nation]; });
+        if (any) add(Sign::Stones, "Paths", lit == "paths" ? "Paths: the next step can begin" : "The long aims of our country, step by step", "hud:paths", SDLK_F2, front, "your government decides in this war", pathsOpen_, [this, &g] { pathsOpen(g); }, point("paths"));
+        add(Sign::Ways, "Decisions", could_.empty() ? "Decisions of state: none can be taken now" : say("Decisions of state: %zu you can take now", could_.size()), "hud:could", SDLK_U, front, "your government decides in this war", couldOpen_, {}, point("could"));
     }
     if (war && !aloft_) add(Sign::Page, "Report", "The latest morning report", "hud:report", 0, mornings_.size() > 1, "the first comes tomorrow morning", false, [this] { morning_ = true, sound::play(sound::Cue::Paper); });
     // Every button as wide as its word, and all of them left of the clock.
@@ -151,7 +174,7 @@ void Ui::hudBar(Paint& p, app::Game& g) {
     p.t.paper(x, y0, x1, y1, kPaper, 7 * s, s, 41);
     hots_.push_back({{x, y0, x1, y1}, {}, {}});
     for (size_t i = 0; i < all.size(); ++i) {
-        if (i && (all[i].sign == Sign::Works || i == 1)) p.t.box(x, y0 + 9 * s, x + std::max(1.0f, s), y1 - 9 * s, alpha(kInk, 0.22f));     // the menu, the forces, the state
+        if (i && (all[i].sign == Sign::Works || all[i].sign == Sign::Flag || i == 1)) p.t.box(x, y0 + 9 * s, x + std::max(1.0f, s), y1 - 9 * s, alpha(kInk, 0.22f));     // the menu, the war, our country, the world
         hudButton(p, g, {x, y0, x + wide[i] + more, y1}, all[i]), x += wide[i] + more;
     }
 }

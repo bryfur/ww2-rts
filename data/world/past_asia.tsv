@@ -4,6 +4,9 @@
 # These are estimates of ours. China's come from what the reconstructions of its woods by province say of the 1930s and 1940s (after Ling Daxie 1983 and He Fanneng, Ge Quansheng and Dai Junhu 2008), read from memory and rounded; HILDA+, which
 # Europe's map goes by, is of no use here: it gives Fukien 82 % and Hunan 52 % of woods in 1939 and leaves out Formosa.
 where	wood	tilled	hills	flat	open	confidence	note
+IND-*;PAK-*;BGD-*;LKA-*;NPL-*			shrub	crop		medium	India, Ceylon, Nepal: as today, and fields where towns have spread
+JPN-*;TWN-*			wood	crop		medium	Japan and Formosa: as today, and fields where towns have spread
+MYS-*;SGP-*;BRN-*;IDN-*			wood	wood		medium	Malaya, Sumatra, Borneo and the isles to the east: as today, and jungle or rubber where towns have spread
 CHN-1814	2		grass	crop		medium	Shantung: bare hills
 CHN-1811;CHN-1155;CHN-1816	4		grass	crop		medium	Hopei
 CHN-1805	4		grass	crop		medium	Shansi: loess, the woods long gone
@@ -39,3 +42,4 @@ PHL-*	58	15	grass	crop	wood	low	Philippines
 RUS-2611	78	5	wood	wood	wood	low	Maritime Province
 ring 130.2 46.2;131.0 47.8;132.6 48.0;134.8 48.3;134.4 47.0;133.6 46.0;132.8 45.4;131.8 45.3;131.2 45.8	15	6	shrub	grass	marsh	medium	Between Amur, Sungari and Ussuri: marsh and meadow until the state farms of the 1950s
 ring 123.2 45.2;123.4 47.6;125.0 47.8;125.4 46.0;125.0 45.0	2	12	grass	grass	grass	low	The steppe round Tsitsihar
+IDN-1223;IDN-1224;IDN-1226;IDN-1227;IDN-540;IDN-1233;IDN-1232	45		crop	crop		low	Java and Bali: a quarter forest, the rest the trees round villages; paddy up the slopes

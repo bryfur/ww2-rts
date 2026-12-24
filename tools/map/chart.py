@@ -221,8 +221,12 @@ def town_radius(people, *_):
 def history(a, c, box, tally):
     """The towns as build.py does it; then the shares of wood and field of chart_past.py's past.tif."""
     B.kernels().scattered(ctypes.c_float(0.32), 14)
-    c = np.ascontiguousarray(history_(a, c, box, tally))
+    # What comes where houses go: fields, or in the lands of jungle and rubber trees.
     f = a.hist + "/past.tif"
+    x, y = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    kind = warp_([gdal.Translate("", f, format="VRT", bandList=[5])], (x - 60000, y - 60000, x + 60000, y + 60000), 12, "near", gdal.GDT_Byte, 255) if os.path.exists(f) else np.zeros(1)
+    B.BACK_GRASS, B.BACK_WOODS = (0.15, 1.0) if (kind == B.TREE).mean() > 0.5 else (0.45, 0.05)
+    c = np.ascontiguousarray(history_(a, c, box, tally))
     if not os.path.exists(f):
         return c
     n = c.shape[0]

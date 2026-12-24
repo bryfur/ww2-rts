@@ -1,0 +1,13 @@
+# start: --front
+# The title's music, then a war begun, and its silence. With ENVS="WW2_HEAR=FILE.wav": the file, and in the log what was played when.
+wait 14
+shot music1
+click @menu:New_war
+wait 1
+click @choose:begin
+wait 6
+key v
+wait 2
+key v
+wait 8
+shot music2

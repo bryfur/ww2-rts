@@ -162,21 +162,28 @@ class Score:
 def gain_of(d): return db(24 * (d - 1))
 
 
+TRAIL = None                                             # joins.py: every stroke: when, note, desk, recording
+
 class Bow:
     """A desk, a section or a wind player: every note is held, joined to the next, and shaped."""
     def __init__(s, kit, rng, desks, solo=False, tremolo=False, vibrato=0.0, soft=None):
         s.layers, _ = instruments.load(kit)
         s.kit, s.rng, s.desks, s.solo, s.vibrato = kit, rng, desks, solo, vibrato
-        s.last = []
+        s.last, s.mine, s.before = [], {}, {}
+        s.slur = False
         s.soft = soft
 
     def pick(s, layer, m, desk):
         have = s.layers[layer]
-        near = sorted(have, key=lambda k: abs(k - m) + (0.9 if (k, layer) in s.last[-2:] else 0) + (0.0 if desk == 0 else 1.3 * (abs(k - m) < 0.5)))
+        # another recording than for the stroke before, as long as one lies within a third
+        near = sorted(have, key=lambda k: abs(k - m) + (3.4 if (k, layer) == s.mine.get((layer, desk)) and len(have[k]) < 2 else 0) + (0.9 if (k, layer) in s.last[-2:] else 0) + (0.0 if desk == 0 else 1.3 * (abs(k - m) < 0.5)))
         k = near[0]
         s.last.append((k, layer))
-        r = have[k]
-        return r[s.rng.integers(len(r))]
+        s.mine[layer, desk] = (k, layer)
+        r = [q for q in have[k] if q['name'] != s.before.get((layer, desk))] or have[k]
+        r = r[s.rng.integers(len(r))]
+        s.before[layer, desk] = r['name']
+        return r
 
     def note(s, out, t0, t1, m, loud, attack, release, before=None, accent=0.0, breath=False, pan=0.0):
         n = int((t1 + release - t0) * RATE)
@@ -197,8 +204,8 @@ class Bow:
             if before is not None and abs(before - m) <= 9:      # the hand travels
                 c = c + (before - m) * (30 if s.solo else 16) * np.exp(-t / (0.040 if s.solo else 0.03))
             if s.vibrato:
-                f = 5.3 + 0.35 * np.interp(t, np.arange(int(t[-1]) + 3), s.rng.standard_normal(int(t[-1]) + 3))
-                deep = s.vibrato * smooth(0.18, 0.9, t) * (0.55 + 0.6 * d)
+                f = s.rng.normal(5.3, 0.22) + 0.35 * np.interp(t, np.arange(int(t[-1]) + 3), s.rng.standard_normal(int(t[-1]) + 3))
+                deep = s.vibrato * s.rng.uniform(0.62, 1.2) * smooth(s.rng.uniform(0.05, 0.4), s.rng.uniform(0.7, 1.5), t) * (0.55 + 0.6 * d)
                 ph = 2 * np.pi * np.cumsum(f) / RATE + s.rng.random() * 6
                 c = c + deep * np.sin(ph)
                 wob = 1 + 0.06 * smooth(0.2, 0.9, t) * np.sin(ph + 0.8)
@@ -218,7 +225,7 @@ class Bow:
                 k = smooth(0.32, 0.84, d + 0.04 * desk)
                 if len(s.layers) == 2: weights = [np.cos(k * np.pi / 2), np.sin(k * np.pi / 2)]
                 else: a, b = smooth(0.25, 0.6, d), smooth(0.6, 0.95, d); weights = [np.cos(a * np.pi / 2), np.sin(a * np.pi / 2) * np.cos(b * np.pi / 2), np.sin(b * np.pi / 2)]
-            g = env * gain_of(d) * wob * (1.0 if desk == 0 else db(-3.5)) / math.sqrt(1 + (s.desks - 1) * 0.45)
+            g = env * gain_of(d) * wob * (1.0 if desk == 0 else db(-7)) / math.sqrt(1 + (s.desks - 1) * 0.2)
             for l, w in enumerate(weights):
                 w = np.broadcast_to(np.asarray(w, float), (n,))
                 if w.max() < 0.03: continue
@@ -229,10 +236,13 @@ class Bow:
         n, i, first = len(g), 0, True
         while i < n - 200:
             r = s.pick(layer, m, desk)
+            if TRAIL is not None: TRAIL.append((t0 + i / RATE, m, desk, r['name']))
             x = instruments.sound(r)
             speed = 2 ** ((m - r['midi'] + (cents[i:] - r['cents']) / 100) / 12) * r['rate'] / RATE
-            lead = (min(r['full'] - r['begin'], int(0.10 * r['rate'])) if attack < 0.2 else 0) if first else 0
-            at = r['full'] - lead + (0 if first and attack < 0.2 else int(s.rng.uniform(0.0, 0.7) * r['rate']))
+            # a section slurs into the middle of a tone; one player's finger and bow are heard at each note
+            fresh = first and attack < 0.2 and (s.solo or not s.slur)
+            lead = min(r['full'] - r['begin'], int(0.10 * r['rate'])) if fresh else 0
+            at = r['full'] - lead + (0 if fresh else int(s.rng.uniform(0.25 if s.slur and first else 0.0, 0.8) * r['rate']))
             have = int((r['end'] - at) / speed.mean()) - 2000
             turn = int(0.22 * RATE)
             m2 = n - i
@@ -241,7 +251,11 @@ class Bow:
             gg = g[i:i + m2].copy()
             if not first: gg[:turn] *= np.sin(np.linspace(0, np.pi / 2, turn))
             if i + m2 < n: gg[-turn:] *= np.cos(np.linspace(0, np.pi / 2, turn))
-            gg *= 0.1 / r['level']
+            # the recording's own wandering and swelling taken out
+            tenth = (at - r['full'] + np.cumsum(speed[:m2])) / (r['rate'] / 10) - 0.5
+            grid = np.arange(len(r['wander']))
+            speed = speed[:m2] * 2 ** ((r['cents'] - np.interp(tenth, grid, r['wander'])) / 1200)
+            gg *= 0.1 / r['level'] * db(-0.9 * np.interp(tenth, grid, r['swell']))
             read(x, float(at), speed[:m2], gg, out, int(t0 * RATE) + i, KERNEL)
             i += m2 if i + m2 >= n else m2 - turn
             first = False
@@ -349,6 +363,7 @@ def perform(s, p, total, seed):
             entry = slow * (1.5 - level(n.at)) * (0.7 if k.get('solo') else 1)
             attack = max(0.09, min(entry, (t1 - t0) * 0.5)) if not joined else min(0.15, (t1 - t0) * 0.4)
             release = 0.14 if follows else 0.42 if not n.short else 0.2
+            player.slur = joined
             for j, key in enumerate(n.keys):
                 before = None
                 if joined and len(prev.keys) > j: before = prev.keys[j]

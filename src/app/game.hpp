@@ -206,6 +206,7 @@ public:
     void eve(int startHour) { begins = startHour / 24 * 1440, clock((startHour * 60 + 45) * 60); }      // of a war that begins at this hour of the calendar
     void clock(int seconds) { leave(), seconds_ = seconds, fraction_ = 1; }
     bool front = false;                                         // begin with the front page
+    std::string music;                                          // the folder of the score's files: beside the models
     float paper = 1;                                            // size of papers, counters and letters
     // What the player has set; the interface's settings page writes these.
     Keys keys;

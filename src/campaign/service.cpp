@@ -28,6 +28,7 @@ std::string the(const std::string& n) { return n.starts_with("United ") || n.sta
 std::string upper(std::string s) { return phrase::big(std::move(s)); }
 std::string spelt(int k) { static const char* const w[] = {"no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"}; return k >= 0 && k <= 12 ? w[k] : std::to_string(k); }
 std::string divisions(int k) { return spelt(k) + (k == 1 ? " division" : " divisions"); }
+std::string land(const std::string& place) { return !place.empty() && place[0] >= 'a' && place[0] <= 'z' ? "the land " + place : place; }        // "Trier"; "the land north of Trier"
 std::string about(const std::string& place) { return place.find(' ') == std::string::npos ? "near " + place : place; }        // "north of Radom" is a place already
 int16_t near_(double v, double low, double high, float chance) { return int16_t(std::min(30000.0, v * (low + (high - low) * double(chance)))); }
 }  // namespace
@@ -342,7 +343,7 @@ void Campaign::flies() {
         const bool his = f.by == player, foe = enemies(f.by, owner[size_t(f.cell)]);
         if (hour < f.due) { ++k; continue; }
         if (w < 0 || hour > f.asked + 10 * kDay) {              // it never cleared, or there is nobody left who could
-            if (his && f.ordered) whispers(f.by, f.cell, 1, w < 0 ? "No aircraft can photograph " + place(f.cell) + " any more" : "Ten days of cloud over " + place(f.cell) + ": no photographs");
+            if (his && f.ordered) whispers(f.by, f.cell, 1, w < 0 ? "No aircraft can photograph " + land(place(f.cell)) + " any more" : "Ten days of cloud over " + land(place(f.cell)) + ": no photographs");
             flights.erase(flights.begin() + long(k));
             continue;
         }
@@ -351,7 +352,7 @@ void Campaign::flies() {
         if (unit(f.cell, 374, f.by) < (foe ? 0.12f : 0.04f)) {
             Wing& q = wings[size_t(w)];
             q.planes = int16_t(std::max(0, q.planes - 1)), q.ready = int16_t(std::max(0, q.ready - 1)), ++nations[f.by].planesLost;
-            if (his) whispers(f.by, f.cell, f.ordered ? 2 : 1, "The aircraft that was to photograph " + place(f.cell) + " has not come back", whose);
+            if (his) whispers(f.by, f.cell, f.ordered ? 2 : 1, "The aircraft that was to photograph " + land(place(f.cell)) + " has not come back", whose);
             if (!foe && cabinets && whose && cabinets.power[whose] >= 0 && cabinets.power[f.by] >= 0) cabinets.states.sees(cabinets.power[whose], cabinets.power[f.by], kAnswer);
             flights.erase(flights.begin() + long(k));
             continue;
@@ -363,9 +364,9 @@ void Campaign::flies() {
         for (auto& r : ruses) lied -= r.seen < 0 && (r.on == f.by || friends(r.on, f.by));
         if (!foe && whose && whose != f.by && unit(f.cell, 375, f.by) < 0.25f) {
             if (cabinets && cabinets.power[whose] >= 0 && cabinets.power[f.by] >= 0) cabinets.states.sees(cabinets.power[whose], cabinets.power[f.by], kAnswer);
-            if (his) whispers(f.by, f.cell, 2, city(whose) + " protests: an aircraft of ours was seen over " + place(f.cell), whose);
+            if (his) whispers(f.by, f.cell, 2, city(whose) + " protests: an aircraft of ours was seen over " + land(place(f.cell)), whose);
         }
-        if (his) whispers(f.by, f.cell, f.ordered || lied > 0 ? 2 : 1, "Photographs of " + place(f.cell) + (lied > 0 ? " show empty tents and wooden guns. The divisions we had heard of there do not exist" : found ? " and 30 km around it show " + divisions(found) : " and 30 km around it show no division at all"), whose);
+        if (his) whispers(f.by, f.cell, f.ordered || lied > 0 ? 2 : 1, "Photographs of " + land(place(f.cell)) + (lied > 0 ? " show empty tents and wooden guns. The divisions we had heard of there do not exist" : found ? " and 30 km around it show " + divisions(found) : " and 30 km around it show no division at all"), whose);
     }
 }
 

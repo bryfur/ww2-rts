@@ -198,12 +198,12 @@ void Campaign::onward(int h) {
     }
     if (!order && hour >= q.chosenUntil) return over(Hq::Rested, q.name + (q.chosen.plan == Hq::Halt ? " has rested and brought up supplies." : q.chosen.plan == Hq::Broad ? " has attacked along its whole front for five days." + losses(q.cost) : " could not carry out its order: " + q.chosen.name + "." + losses(q.cost)));
     if (goal < 0 || !all) return;
-    if (cut * 4 >= all && q.wants == Hq::Nothing && hour > q.asked + 48) return come(h, Hq::Pressed, q.name + " has advanced too far: " + count(cut) + " of its " + count(all) + " divisions " + (cut == 1 ? "is" : "are") + " cut off." + losses(q.cost));
+    if (cut * 4 >= all && q.wants == Hq::Nothing && hour > q.asked + 48) return come(h, Hq::Pressed, q.name + " has advanced too far: " + count(cut) + " of its " + count(all) + " " + formation(q.nation) + "s " + (cut == 1 ? "is" : "are") + " cut off." + losses(q.cost));
     if ((near > 0 || q.chosen.plan != Hq::Drive) && hour - q.nearAt >= 72 && q.wants == Hq::Nothing) {
         size_t most = 0;
         for (size_t k = 1; k < std::size(stuck); ++k) if (stuck[k] && (!most || stuck[k] > stuck[most])) most = k;
         std::string s = q.name + " has been held up " + (near <= 1 ? "before " : std::to_string(near * 8) + " km from ") + aim(q, goal) + " for three days.";
-        if (most && stuck[most] * 3 >= all) { s += " " + count(stuck[most]) + " of its " + count(all) + " divisions " + (stuck[most] == 1 ? "reports" : "report") + ": " + words(Reason(most)) + "."; }
+        if (most && stuck[most] * 3 >= all) { s += " " + count(stuck[most]) + " of its " + count(all) + " " + formation(q.nation) + "s " + (stuck[most] == 1 ? "reports" : "report") + ": " + words(Reason(most)) + "."; }
         q.nearAt = hour + 4 * 24;                               // it goes on trying; the next word about it no sooner than a week from now
         return come(h, Hq::HeldUp, s + losses(q.cost));
     }
@@ -382,6 +382,6 @@ void Campaign::pooled() {
     int rest = 0;
     for (auto& [a, n] : where) if (a >= 0) s += (s.empty() ? "" : ", ") + std::to_string(n) + " to " + hqs[size_t(a)].name; else rest += n;
     if (rest) s += (s.empty() ? "" : ", ") + std::to_string(rest) + " where " + (rest == 1 ? "it is" : "they are") + " needed most";
-    say(Event::Note, player, -1, 1, "The General Staff has assigned the new divisions that were waiting: " + s, true);
+    say(Event::Note, player, -1, 1, "The General Staff has assigned the new " + formation(player) + "s that were waiting: " + s, true);
 }
 }  // namespace campaign

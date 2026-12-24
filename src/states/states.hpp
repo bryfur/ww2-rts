@@ -63,7 +63,7 @@ struct Question {                                               // something one
 struct Promise { int by, to, against, size; int needs = -1; }; // against -1: anybody; needs: a condition
 // A condition: facts that must hold all together. A fact is read from words, and a word nobody knows is an error when the file is read.
 struct Fact {
-    enum Kind : uint8_t { Done, Chosen, Open, Tried, Settled, Held, Fought, Dropped, War, AtWar, Beaten, Losing, Lost, Broken, Word, Level, Short, Season, From, Bread, Trains, Petrol, Army, Wary, Stands, Said, Inside, Anew, Since } kind = Done;        // Inside ("within:ES"): two governments fight for it; Anew: another one governs it than the one it had, after such a war or by a treaty; Since: so many months after a letter was answered
+    enum Kind : uint8_t { Done, Chosen, Open, Tried, Settled, Held, Fought, Dropped, War, AtWar, Beaten, Losing, Lost, Broken, Word, Level, Short, Season, From, Bread, Trains, Petrol, Army, Wary, Stands, Said, Inside, Anew, Since, Siege } kind = Done;        // Inside ("within:ES"): two governments fight for it; Anew: another one governs it than the one it had, after such a war or by a treaty; Since: so many months after a letter was answered
     bool no = false;                                            // it must not hold
     bool either = false;                                        // or the next one: "level:FR-3|level:GB-3"
     int16_t a = -1, b = -1;
@@ -71,7 +71,7 @@ struct Fact {
 using Facts = std::vector<Fact>;
 struct Shift { std::string event; int power, about, alarm, will, dread; };       // what an event does to a government, points
 struct Effect {
-    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead, Drill, Staff, Works, Send, Guard, Stake, Rest, Urge, Favour, Drop, Anew, Firm, Renounce, War, Pledge, Goods, Gold, Again, Troops, Strength, Within, Dig, Raise, kKinds } kind = Pace;
+    enum Kind : uint8_t { Pace, Word, Press, Alarm, Will, Offer, Done, Call, Dial, Wait, Instead, Drill, Staff, Works, Send, Guard, Stake, Rest, Urge, Favour, Drop, Anew, Firm, Renounce, War, Pledge, Goods, Gold, Again, Troops, Strength, Within, Dig, Raise, Study, Landmark, kKinds } kind = Pace;
     int against = -1;                                           // Word: against whom, -1: anybody
     int in = 0;                                                 // quarters until it begins; below 0: days
     int a = -1, value = 0, quarters = 0;                    // Pace: of power a, per cent, so long. Word: ours to a. Press: a stands alone in talks. Alarm: of a at us. Will: ours. Offer: points. Done: a row of acts. Call: waves. Dial: of our economy. Of the middle answer to an act, Wait: put off by so many days; Instead: this in place of the act
@@ -79,7 +79,7 @@ struct Effect {
     // worth to us, points more. Rest: our government comes no more to row a by itself. Urge: points on its wish for row a. Favour: counts so many points with a whenever we ask it for something; key: what it was, after "we have". Drop: our claim to question a. Anew: a new
     // government, whose word is not judged by what the old one did with its own. Pledge: a gives us its word, points. Firm: the will of a, points. Renounce: our word to a, openly. War: on a, tomorrow
     // Within: what an answer does for a war inside the country, before it or in it; key: loyal, men, guns, militia, hours, skill (src/campaign/split.cpp, sways()).
-    // Goods: thousands of tonnes of `key` that come at once, or go. Gold: millions of Reichsmark in gold and free currency. Both only where books are kept. Again: the letter `key` may be written again. Troops: so many of our divisions get their garrison at `key`, "LON LAT NAME", in peace. Strength: so many per cent of its men each of our divisions has with the colours, in peace. Dig: field works, thousandths, on our squares round a place, `key` "LON LAT KM NAME". Raise: a division more, `key` "LON LAT PLACE = ITS NAME = KIND", a kind of data/oob/division_types.tsv. `quarters`, too, counts days below 0
+    // Goods: thousands of tonnes of `key` that come at once, or go. Gold: millions of Reichsmark in gold and free currency. Both only where books are kept. Again: the letter `key` may be written again. Troops: so many of our divisions get their garrison at `key`, "LON LAT NAME", in peace. Strength: so many per cent of its men each of our divisions has with the colours, in peace. Dig: field works, thousandths, on our squares round a place, `key` "LON LAT KM NAME". Raise: a division more, `key` "LON LAT PLACE = ITS NAME = KIND", a kind of data/oob/division_types.tsv. Study: thousandths of the work on programme `key` (data/research) saved, or added below 0. Landmark: something that is seen on the map from then on, `key` "SIGN LON LAT NAME"; what it does stands beside it as another effect. `quarters`, too, counts days below 0
     std::string key;                                        // Dial: as nation::set knows it, `value` per cent of what it is; with = before it, the value itself
     int by = -1;                                            // whose: set when it is done
     bool books() const { return kind == Dial || kind == Goods || kind == Gold; }
@@ -138,6 +138,7 @@ struct Data {
         std::string land;                                       // whose name the map has, if `by` is -1
         std::string writer, source, place, sign;                // who signs it; where it is known from; the town it is about, and what is drawn there: train, pit, bread
         double lon = 0, lat = 0;
+        int dice = 0;                                           // which throw is its own: by its name, so that a new letter changes nobody else's
         int weight = 40, days = 14, again = 0;                  // points against the other letters that wait; days it lies on the desk; months after which it can be written again, 0: never
         std::vector<std::pair<Facts, int>> more;                // points on top while that holds
         std::vector<Effect> comes;                              // what is so from the day it comes, whatever he answers
@@ -194,7 +195,7 @@ struct Data {
     std::string countries;                                      // the folder data/countries, where each state's own words lie
     // States that have split in two, rift.cpp: the powers from kHalf on, in this order; what lies between the table and them has no id and no country. `of`: the one it broke away from; will, stays: points of readiness to fight, its own and the old one's;
     // leader: "0 one|75 another", days after `since`. price: how far the firmness of either has to fall before it lays down its arms. Saved with the governments.
-    struct Rift { std::string id, name, leader; int of = -1, since = 0, will = 0, stays = 0, price = 0, ended = 0; bool over = false, won = false; };
+    struct Rift { std::string id, name, leader; int of = -1, since = 0, will = 0, stays = 0, price = 0, ended = 0; bool over = false, won = false, regime = false; };         // regime: it is the government that has just been overthrown, and not a new one
     std::vector<Rift> rifts;
     const Rift* rift(int a, int b) const;                       // whether these two are the halves of one, and still fight
     const std::string& home(int p) const;                       // whose folder of data/countries speaks for that power: its own, or that of the state it broke away from
@@ -241,6 +242,7 @@ struct Side {                                                   // of one power,
     // Of a country with the enemy in it; made anew with every view, not saved.
     int16_t refuge = 0;                                         // thousandths of its land that he cannot reach soon: a week's march and more away, or over water. 0: there is none where a government could stay
     int16_t help = 0;                                           // tenths of divisions of its friends that stand on its land or are on their way there
+    bool siege = false;                                         // an enemy it knows of stands before the seat of its government
     int16_t bread = 100, trains = 100, petrol = 999;            // of a state whose books are kept: per cent of the bread its people need and get; of the loads for which there is a train; days of petrol in store. Not saved: made anew with every view
 };
 struct Outlook {                                                // what its staff says of an offensive against somebody it is at war with. Points, tenths: ten for each time it is twice as strong as what it would meet

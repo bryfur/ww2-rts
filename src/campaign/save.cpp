@@ -628,6 +628,13 @@ template <class A> void Campaign::visit(A& a) {
         a.list(farPushes, [&](FarPush& p) { where(p.piece), who(p.by), all(p.town, p.since, p.done); });
         if constexpr (A::reading) std::erase_if(farHosts, [](auto& h) { return !h.nation || h.men < 0; }), std::erase_if(farPushes, [](auto& p) { return !p.by || p.piece < 0; });
     }
+    // What stands on the map since a letter was answered: masts, works, yards. Only if there are any. It begins with a 31.
+    bool marked = !landmarks.empty();
+    if constexpr (A::reading) marked = a.ok && a.p != a.end && *a.p == 31, landmarks.clear();
+    if (marked) {
+        uint8_t mark = 31;
+        a.number(mark), a.list(landmarks, [&](Landmark& m) { all(m.x, m.y, m.day), a.text(m.sign), a.text(m.name); });
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn

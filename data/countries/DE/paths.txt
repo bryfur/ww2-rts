@@ -169,7 +169,7 @@ page path.coup
 ends
 record The new government strikes out the laws against the Jews and the decree on custody without a judge, dissolves the SS and the secret police, and opens the camps. Those who gave the orders are in custody and are to be tried. The murdered are not given back, and what was robbed is not yet. With this month the record of this state ends. In history it went on for years more: every other war you play tells it.
 leader General Ludwig Beck, head of state; Chancellor Carl Goerdeler
-gives anew;drop sudetenland;drop danzig;drop memel;rest rhineland;rest austria;rest sudetenland;rest prague;rest memel;rest danzig;rest norway;rest west;rest balkans;rest soviet;alarm * -15;favour * 32 put an end to Hitler and his state;will -10
+gives anew;drop sudetenland;drop danzig;drop memel;rest rhineland;rest austria;rest sudetenland;rest prague;rest memel;rest danzig;rest norway;rest west;rest balkans;rest soviet;alarm * -15;favour * 48 put an end to Hitler and his state;will -10
 told Hitler is arrested in the Chancellery. General Beck speaks on the radio for a new government
 step de_officers5
 title An end to it

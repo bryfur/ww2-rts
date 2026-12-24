@@ -117,6 +117,7 @@ bool States::holds(const Fact& f, const View& v) const {
     case Fact::From: return v.day >= f.a;
     case Fact::Inside: for (size_t i = 0; i < data->rifts.size(); ++i) if (!data->rifts[i].over && (data->rifts[i].of == f.a || data->rifted(i) == f.a)) return true; return false;
     case Fact::Anew: return replaced_[f.a] >= 0 || std::any_of(data->done.begin(), data->done.end(), [&](auto& b) { return b.fact == "anew:" + data->powers[size_t(f.a)].id; });
+    case Fact::Siege: return side().siege;
     case Fact::Bread: return side().bread < f.b;                // of whoever keeps no books nobody knows it: a hundred
     case Fact::Trains: return side().trains < f.b;
     case Fact::Petrol: return side().petrol < f.b;
@@ -870,6 +871,8 @@ void States::effect(const Effect& e, int by) {
     case E::Troops: act(What::Order, by, -1, -1, e.value, "troops:" + e.key); break;
     case E::Dig: act(What::Order, by, -1, -1, e.value, "dig:" + e.key); break;
     case E::Raise: act(What::Order, by, -1, -1, 1, "raise:" + e.key); break;
+    case E::Landmark: act(What::Order, by, -1, -1, 1, "landmark:" + e.key); break;
+    case E::Study: act(What::Order, by, -1, -1, e.value, "study:" + e.key); break;
     case E::Again: if (const int m = data->letter(e.key); m >= 0 && settled_[size_t(m)] && settled_[size_t(m)] != kLeft) settled_[size_t(m)] |= kAgain; break;
     case E::Wait: case E::Instead: case E::kKinds: break;
     }
@@ -918,7 +921,7 @@ void States::matters() {
     int letter = -1, presses = 0;
     const auto& post = data->post[player];
     if (since >= kHurry) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && m.power == player && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && holds(m.needs, last_) && askable(int(i))) {
-        int w = m.weight + int(roll(player, 931 + int(i), lastAsked_) % 10);
+        int w = m.weight + int(roll(player, m.dice, lastAsked_) % 10);
         for (auto& [when, points] : m.more) if (holds(when, last_)) w += points;
         if ((since >= post.least + luck % (post.most - post.least + 1) || w >= kHurries) && (letter < 0 || w > presses)) letter = int(i), presses = w;
     }
@@ -1338,8 +1341,8 @@ template <class A, class T> void one(A& a, T& v) { static_assert(std::is_trivial
 constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', 'C'};       // B: until 23 December 2026, without the names of the rows. C: with 32 powers at most. E: more, with their names. D: some state has split, and its other half stands behind the powers of the tables; then it goes on like E
 template <class A> void rift_(A& a, Data::Rift& r) {
     for (std::string* s : {&r.id, &r.name, &r.leader}) { auto n = uint32_t(s->size()); one(a, n); if (n > 200) { a.ok = false; return; } s->resize(n), a.raw(s->data(), n); }
-    auto over = uint8_t(r.over | r.won << 1);
-    one(a, r.of), one(a, r.since), one(a, r.will), one(a, r.stays), one(a, r.price), one(a, over), one(a, r.ended), r.over = over & 1, r.won = over >> 1 & 1;
+    auto over = uint8_t(r.over | r.won << 1 | r.regime << 2);
+    one(a, r.of), one(a, r.since), one(a, r.will), one(a, r.stays), one(a, r.price), one(a, over), one(a, r.ended), r.over = over & 1, r.won = over >> 1 & 1, r.regime = over >> 2 & 1;
 }
 uint32_t nameOf(const std::string& s) { uint32_t h = 2166136261u; for (char c : s) h = (h ^ uint8_t(c)) * 16777619u; return h; }
 }  // namespace

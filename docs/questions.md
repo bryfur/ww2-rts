@@ -55,7 +55,7 @@ east, a public word to Warsaw, steel for the divisions first) and two for German
 
 **Spain**
 - *Franco's, from April 1939:* there: size of the army, wheat, petrol, cotton, trade with London, public works, wolfram; act: neutral or not, Tangier, Hendaye, the volunteers of 1941. These need accounts of Spain first.
-- *The Republic, 1936 to March 1939:* the civil war is fought on the map (docs/civil-war.md), and 1936 can be chosen. Its papers: the generals of the spring, rifles for the unions, the gold, one army, terms for a peace. Not yet: the move to Valencia and the foreign volunteers.
+- *The Republic, 1936 to March 1939:* the civil war is fought on the map (docs/civil-war.md), and 1936 can be chosen. Its papers: the generals of the spring, rifles for the unions, the gold, one army, terms for a peace. the move to Valencia when the enemy stands before the capital (`siege:ES`), the foreign volunteers (from June 1938 on).
 
 ## 2b. France as it stands
 
@@ -107,7 +107,10 @@ A question comes from his own cabinet and has a quarter. A **letter** comes from
 - condition `since:neutrality-6`: that act came about six months ago or more. `since:frenchprogramme-5|from:1937-01-10`: that, or by then in a world in which it has not come. `from:` alone stands only for what was in a calendar: an election, an exhibition, a jubilee.
 - effect `dig 620 3.97 50.28 27 Maubeuge in 240d`: field works, thousandths, on our squares (or those of a land under our protection) within 27 km of it. They stay, are drawn (a line at a border, a sign with a name elsewhere) and count in a fight by the ordinary rules (`Campaign::fence`, quiet.cpp).
 - effect `raise 4.36 49.13 Mourmelon = 1st Armoured Division = French armoured division in 270d`: one division more, of a kind of data/oob/division_types.tsv, with officers of the nearest, in its garrison there; from then on one like all others.
-- signs `anchor factory bunker plane gold crowd mast`.
+- effect `study chain 300`: thousandths of the work on a programme of the laboratories (data/research/programmes.tsv) that are saved, below 0 added; it is begun if it can be and is not.
+- effect `landmark mast 1.40 51.99 Bawdsey in 150d`: something that is seen on the map from then on, with one of the signs; what it is worth stands beside it as another effect. Never without one. Works that were dug have their name from `dig`.
+- signs `anchor factory bunker plane gold crowd mast`; `ship` is one that sinks.
+- `from US`, `alarm AU 7`: the powers beyond the chart (docs/powers.md) write and are told like all others; in a war that is read without them these effects are passed over.
 - dials of France's routes (`route.coal_ruhr`, `route.curtiss`, `route.martin` ...; `dial 2` in routes.tsv: they stand behind the others, because saved wars know a dial by its place).
 - `tools/nation/path_dials.py letters FR`: what each dial in a letter does in the books. **In France `steel.civil`, `steel.building`, `rail.*`, `abroad.arms` and `invest.floor` move nothing a player could feel: they are no price.** Concrete is paid for with tanks and guns.
 - in a play script `letter fr_sedan` lays that letter on the desk, whatever it needs.
@@ -123,12 +126,24 @@ A question comes from his own cabinet and has a quarter. A **letter** comes from
 
 **Never in a letter:** prisons, shootings, the labour of prisoners, refugees, the submarines in the bays. The record tells them.
 
-## 7. Who writes to Paris
+## 7. Who writes to Paris, London, Rome and Moscow
 
-`data/countries/FR/letters.txt`, 54 letters from January 1936 to August 1939. Forty-six of them have a place on the map; nine answers dig, four move or raise divisions.
-Whoever never answers met something to sign at least every 39 days in three worlds, about fifty papers in all with questions, acts and crises (section 2b: 17 to 22 before, with 186 to 256 days of silence). Of the months of all 46 worlds, those of players who answer everything and wars that went otherwise among them, one in twelve is empty.
+**Paris.** `data/countries/FR/letters.txt`, 55 letters from January 1936 to August 1939. Fifty-one of them have a place on the map; nine answers dig, four move or raise divisions.
+Whoever never answers met something to sign at least every 35 days in three worlds, about fifty papers in all with questions, acts and crises (section 2b: 17 to 22 before, with 186 to 256 days of silence). Of the months of all 46 worlds, those of players who answer everything and wars that went otherwise among them, one in twelve is empty.
 
 **What goes through all the years:** the colonel's book (1936) comes back in the division at Mourmelon, its sample (1938), the teachers for the other tank battalions, General Prételat's sixty hours, and in the lines on Maubeuge; Belgium's closed door (1936) in the door that opens a hand's breadth (1939); the Marshal's list (1936) in the names that are missing (1937); General Faucher's question (1938) in his four lines after Munich; the Bank's printed names in the gold that comes home.
 
 **Not asked, only told by the record:** Syria, Tunisia, Morocco, the native code, Alexandretta, the camps, expulsions and refugees, Clichy, the men dismissed after 30 November 1938. Mers el-Kébir and Mareth are letters about concrete, and nothing else is asked there. Spain is the civil war's.
 **Left out because nothing in the game would change:** the school-leaving age, popular aviation, radar on the Normandie, one air crew more. The professor's uranium stands there with its true price and no gain.
+
+**London.** `data/countries/GB/letters.txt`, 44 letters, 41 with a place on the map. Silent, at least every 48 days in three worlds; one month in twenty-four is empty in all fifty.
+Through all of it runs one quarrel, the City and the Treasury against whoever wants to spend: the Governor's ticket (1936), the tax on growing (1937), the Dominions' question and Miss Wilkinson, the man who buys whale oil (1938), and the Governor again, who looks at both sides of the same ticket (1939).
+**What stands on the map:** radar masts from Bawdsey to Ventnor, and the house under the ground to which they telephone; shadow factories at Longbridge, Coventry, Castle Bromwich, Crewe, Glasgow; the yard at Jarrow; works at Malta, Alexandria, Gibraltar, Mersa Matruh, Scapa Flow; a tank division for Brigadier Hobart.
+Six letters push on or hold back a laboratory: radar along the coast, fighters led from the ground, radar in the aircraft, the engine without a propeller, asdic, small escorts, ciphers, beams.
+**Not asked, only told by the record:** Palestine, India, Waziristan, Aden, the West Indies, Kenya, Burma, refugees and visas. Nobody is asked for troops for Palestine: that would be a choice about what they did there.
+**Left out because nothing in the game would change:** Singapore's guns stand in no place one can see, since the chart ends before it; what is asked is how much is sent.
+
+**Rome.** `data/countries/IT/letters.txt`, 38 letters. Felice Guarneri, who guards the gold and says no, begins it, and the queues for coffee remember him in 1939; the divisions below the Brenner (1936) are met by the Germans there in 1938; the white city for 1942 is evidence in General Cavallero's bag.
+**Moscow.** `data/countries/SU/letters.txt`, 33 letters. Every neighbour asks what would come through the door if one opened it: Prague's empty airfields, Romania that does not look higher than three thousand metres, Kaunas in its forty-eight hours, Helsinki, Åland, Warsaw after Munich.
+In both the bounds weigh most. Rome: gas and killings in Ethiopia, Libya's camps, the race laws, exile and murder of opponents are in the record alone; the speech of Trieste of September 1938, which announced the race laws, is named nowhere in a letter. Moscow: terror, camps, deportation, hunger and the labour of prisoners are in the record alone.
+Where somebody writes whose predecessor was arrested or shot, the letter says so in one plain sentence, asks nothing about it and makes no joke beside it. No answer builds anything with prisoners.

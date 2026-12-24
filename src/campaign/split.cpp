@@ -16,14 +16,15 @@ std::string upper(std::string s) { if (!s.empty()) s[0] = char(std::toupper(stat
 
 // ---- Who goes with whom, where no table says it ----------------------------------------------------------------------------
 // Each division throws once. The nearer it lies to the seat of the government the likelier it stays, the firmer the state the likelier too; three in four do as their corps does.
-static std::vector<uint8_t> bySide(const Campaign& c, uint8_t a, const std::function<float(int, int)>& luck) {
+static std::vector<uint8_t> bySide(const Campaign& c, uint8_t a, const Schism* row, const std::function<float(int, int)>& luck) {
     std::vector<uint8_t> out(c.units.size());
     const int home = c.seat(a), p = c.cabinets ? c.cabinets.power[a] : -1;
     const double firm = p >= 0 ? c.cabinets.data->powers[size_t(p)].will : 25;
     std::map<int, uint8_t> corps;
     for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == a && !u.gone_()) {
         const double far = home >= 0 && u.cell >= 0 ? c.ground->metres(home, u.cell) / 1000 : 300;
-        const double stays = std::clamp(0.45 + firm / 300 + 0.25 * std::exp(-far / 150), 0.3, 0.9);
+        const double stays = std::clamp((row && row->stays ? row->stays / 100.0 : 0.45 + firm / 300) + 0.25 * std::exp(-far / 150), 0.3, 0.95);
+        if (row && std::any_of(row->never.begin(), row->never.end(), [&](auto& w) { return u.name.starts_with(w); })) { out[i] = 1; continue; }
         const auto of = corps.find(u.hq);
         const uint8_t own = luck(int(i), kSides_) > stays;
         out[i] = of != corps.end() && luck(int(i), kCorps) < 0.75f ? of->second : own;
@@ -117,7 +118,7 @@ void Campaign::eras() const {
 
 // What follows from a split and is in no file.
 void Campaign::renamed(const Split& s) {
-    if (const Schism* row = rowOf(s)) planOfFiles[s.half[0]] = int8_t(row->hours[!s.runs() && s.won == 1]);        // what its laboratories make of its staffs begins there: lab.cpp
+    if (const Schism* row = rowOf(s); row && row->tabled()) planOfFiles[s.half[0]] = int8_t(row->hours[!s.runs() && s.won == 1]);        // what its laboratories make of its staffs begins there: lab.cpp
     if (sea) { auto book = std::make_shared<navy::Book>(*sea.book); const size_t a = s.half[0], b = s.half[1]; if (b < book->nations.size()) book->nations[b] = s.name; if (std::max(a, b) < book->conduct.size()) book->conduct[b] = book->conduct[a]; book->lift[b] = book->lift[a] / 3; sea.reread(std::move(book)); }
 }
 
@@ -130,6 +131,7 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
     if (!b) return no("there is no number left for another country");
     if (cabinets && (cabinets.power[a] < 0 || !states::roomFor(*cabinets.data))) return no("there is no room for another government");
     const int today = hour / 24;
+    const bool tabled = row && row->tabled();
     Split s;
     s.id = row ? row->id : "", s.half[0] = a, s.half[1] = b, s.since = today, s.before = planOfFiles[a];
     s.name = row ? row->other : "The other " + nations[a].name, s.adjective = row ? row->adjective : adjective(a);
@@ -138,7 +140,7 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
     if (cabinets) {
         states::Data::Rift r;
         const auto& old = cabinets.data->powers[size_t(cabinets.power[a])];
-        r.id = row ? row->power : old.id + "2", r.name = s.name, r.leader = row ? row->leader : "", r.since = today, r.of = cabinets.power[a], r.will = row ? row->will[1] : std::max(40, old.will), r.stays = row ? row->will[0] : std::max(40, old.will), r.price = row ? row->price : 25;
+        r.id = row ? row->power : old.id + "2", r.name = s.name, r.leader = row ? row->leader : "", r.since = today, r.of = cabinets.power[a], r.will = row ? row->will[1] : std::max(40, old.will), r.stays = row ? row->will[0] : std::max(40, old.will), r.price = row ? row->price : 25, r.regime = row && row->regime;
         for (int n = 2; cabinets.data->power(r.id) >= 0; ++n) r.id = old.id + std::to_string(n);
         if ((s.power = int8_t(cabinets.states.divide(r))) < 0) return no("there is no room for another government");
         cabinets.data = cabinets.states.data, cabinets.nation.resize(cabinets.data->powers.size(), 0), cabinets.nation[size_t(s.power)] = b, cabinets.power[b] = s.power, cabinets.gives.resize(cabinets.data->questions.size());
@@ -146,12 +148,12 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
     Nation &A = nations[a], &B = nations[b];
     B = Nation{};
     B.name = s.name, B.skill = A.skill, B.planHours = A.planHours, B.boldness = A.boldness, B.replace = A.replace;
-    if (row) A.planHours = int8_t(row->hours[0]), B.planHours = int8_t(row->hours[1]), A.boldness = int16_t(row->bold[0]), B.boldness = int16_t(row->bold[1]), A.skill = int8_t(row->skill[0]), B.skill = int8_t(row->skill[1]);
+    if (tabled) A.planHours = int8_t(row->hours[0]), B.planHours = int8_t(row->hours[1]), A.boldness = int16_t(row->bold[0]), B.boldness = int16_t(row->bold[1]), A.skill = int8_t(row->skill[0]), B.skill = int8_t(row->skill[1]);
     for (Nation* n : {&A, &B}) n->replace = std::max<int16_t>(n->replace, 150);         // of what lies in the depots: levy.cpp
 
     // Whose each unit is, by the rule; by the tables they are dissolved below.
     std::vector<uint8_t> goes;
-    if (!row) goes = bySide(*this, a, [&](int who, int what) { return unit(who, what); });
+    if (!tabled) goes = bySide(*this, a, row, [&](int who, int what) { return unit(who, what); });
     // The land follows its towns: each square the nearest, over land, those that count for little from twice as far.
     struct Pull { int cell; uint8_t side; double reach; };
     std::vector<Pull> pulls;
@@ -159,11 +161,14 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
     std::map<std::string, bool> other_;
     if (row) for (size_t k = 0; k < row->towns.size(); ++k) if (const auto& t = row->towns[k]; t.doubt > 0) other_[t.name] = unit(int(k), kDoubts) * 100 < float(std::clamp(t.doubt + (t.side ? eve.loyal : -eve.loyal), 0, 90));
     auto turned = [&](const std::string& town) { if (const auto o = other_.find(town); o != other_.end()) return o->second; if (row) for (auto& t : row->towns) if (t.name == town && !t.with.empty()) if (const auto o = other_.find(t.with); o != other_.end()) return o->second; return false; };
-    if (row) for (auto& t : row->towns) pulls.push_back({t.cell, uint8_t(t.side ^ int(turned(t.name))), double(t.reach)});
+    if (tabled) for (auto& t : row->towns) pulls.push_back({t.cell, uint8_t(t.side ^ int(turned(t.name))), double(t.reach)});
     else for (auto& t : g.cities) if (law[size_t(t.cell)] == a && !t.suburb && t.people >= 20) {
         double w[2] = {};
         for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == a && !u.gone_() && u.cell >= 0) if (const double m = g.metres(u.cell, t.cell); m < kNearTown) w[goes[i]] += u.men / (1 + m / 15e3);
-        if (w[0] + w[1] > 0 || t.capital) pulls.push_back({t.cell, uint8_t(!t.capital && w[1] > w[0]), 1});
+        if (w[0] + w[1] <= 0 && !t.capital && t.people < 100) continue;           // a small one goes with the next that counts
+        // Where no troops stand the offices and the police obey whoever sits in the capital, or do not: a throw for each town, by the same odds as for a division.
+        const bool own = t.capital || (w[0] + w[1] > 0 ? w[0] >= w[1] : unit(int(&t - g.cities.data()), kDoubts) * 100 < float(row && row->stays ? row->stays : 70));
+        pulls.push_back({t.cell, uint8_t(!own), 1});
     }
     if (parted.size() != g.size()) parted.assign(g.size(), 0);
     int have[2] = {};
@@ -182,7 +187,7 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
     for (size_t h = 0; h < hqs.size() && top[0] < 0; ++h) if (hqs[h].nation == a && hqs[h].parent < 0 && hqs[h].level >= 3) top[0] = int(h);
     std::erase_if(resolves, [&](auto& r) { return r.nation == a; }), std::erase_if(deployments, [&](auto& d) { return d.nation == a; }), std::erase_if(exercises, [&](auto& e) { return !e.units.empty() && units[size_t(e.units[0])].nation == a; });
     std::erase_if(ledger, [&](auto& k) { return k.nation == a; });
-    if (row) {
+    if (tabled) {
         s.kinds = int16_t(designs.size());
         for (auto& k : row->kinds) { Design d = k.design; d.nation = s.half[k.side], d.base = "split:" + k.id; designs.push_back(std::move(d)); }
         learn();
@@ -235,6 +240,7 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
         for (size_t k = 0; k < growth.size(); ++k) if (growth[k].unit.nation == a && growth[k].wave < 0) grown[k] = -2;
     } else {
         top[1] = staff(b, "1.high", "Provisional High Command", "", 3, -1, seat(b));
+        if (row) for (int k : {0, 1}) s.chest[k].men = row->men[k], s.chest[k].guns = row->guns[k], s.chest[k].gold = row->gold[k];
         std::map<int, int> twin;                                // for each staff that has lost somebody one like it on the other side
         for (size_t i = 0; i < goes.size(); ++i) if (Unit& u = units[i]; goes[i] && u.nation == a && !u.gone_()) {
             const int h = u.hq;
@@ -257,7 +263,13 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
         if (!n.foes) n.warSince = hour;
         n.foes.add(s.half[1 - k]), n.friends.drop(s.half[1 - k]);
     }
-    for (auto& k : known) if (!k.empty()) { k.resize(units.size()); if (row) for (size_t i = 0; i < units.size(); ++i) if (units[i].nation == a && units[i].state == State::Disbanded && units[i].endHour == hour) k[i] = {}; }       // the army of peace that stood in everybody's files is no more
+    // Whoever was at war with the government that has been overthrown is at war with what is left of it.
+    if (row && row->regime) {
+        B.warSince = A.warSince;
+        for (int o : A.foes) if (o != b && !nations[size_t(o)].fallen) B.foes.add(o), nations[size_t(o)].foes.add(b);
+        S.asked = 1;
+    }
+    for (auto& k : known) if (!k.empty()) { k.resize(units.size()); if (tabled) for (size_t i = 0; i < units.size(); ++i) if (units[i].nation == a && units[i].state == State::Disbanded && units[i].endHour == hour) k[i] = {}; }       // the army of peace that stood in everybody's files is no more
     for (int k : {0, 1}) if (auto& f = known[s.half[k]]; f.size() != units.size()) f.assign(units.size(), {});
     rebuild();
     peacetime(a, b), peacetime(b, a);                           // they were one army last week
@@ -292,7 +304,7 @@ void Campaign::divideShips(const Split& s, const Schism* row) {
     for (size_t i = 0; i < sea.ships.size(); ++i) if (const navy::Ship& q = sea.ships[i]; q.nation == a && !q.gone()) {
         bool other = false;
         if (q.home >= 0) if (const auto& p = sea.book->ports[size_t(q.home)]; !p.station) if (const int c = ground->cellAt(p.at.x, p.at.y); c >= 0) for (int d = -1; d < 8 && !other; ++d) if (const int o = d < 0 ? c : ground->step(c, d); o >= 0) other = owner[size_t(o)] == b;
-        if (row) { if (const auto t = row->ships.find(q.name); t != row->ships.end()) other = t->second.first; }
+        if (row && row->tabled()) { if (const auto t = row->ships.find(q.name); t != row->ships.end()) other = t->second.first; }
         else if (unit(int(i), kShips) < 0.25f) other = !other;
         go[i] = other;
     }
@@ -310,6 +322,13 @@ int32_t Campaign::safeField(uint8_t n, int from, bool front) const {
         if (m < v) v = m, best = f.cell;
     }
     return best;
+}
+
+std::string Campaign::formation(uint8_t n) const {
+    if (splits.empty() || !splitOf(n)) return "division";
+    int small = 0, all = 0;
+    for (auto& u : units) if (u.nation == n && !u.gone_() && types[size_t(u.type)].kind != Type::Fortress) ++all, small += types[size_t(u.type)].men < 7000;
+    return small * 2 > all ? "column" : "division";
 }
 
 int64_t Campaign::peopleOf(uint8_t n) const {
@@ -386,7 +405,8 @@ void Campaign::unite(size_t k, bool won) {
     for (Hq& q : hqs) if (q.nation == a && !q.held) q.stance = Stance::Hold, q.legs.clear(), q.plan = Hq::None, q.objective = -1, q.options.clear(), q.until = hour;
     if (!nations[a].foes) for (Unit& u : units) if (u.nation == a && !u.gone_()) u.assault = -1, u.path.clear(), u.nextTarget = -1, u.mission = Mission::Hold, u.target = u.cell;
     rebuild();
-    auto& e = say(Event::Fallen, a, seat(a), 3, "The war in " + nations[a].name + " is over after " + std::to_string((s.over - s.since) / 30) + " months: " + (won ? victor + " has won" : "the rising is beaten"));
+    const Schism* row_ = rowOf(s);
+    auto& e = say(Event::Fallen, a, seat(a), 3, "The war in " + nations[a].name + " is over after " + (s.over - s.since < 60 ? std::to_string(std::max(1, (s.over - s.since) / 7)) + (s.over - s.since < 14 ? " week: " : " weeks: ") : std::to_string((s.over - s.since) / 30) + " months: ") + (won ? victor + " has won" : row_ && row_->regime ? s.name + " is beaten" : "the rising is beaten"));
     e.other = 0;
 }
 }  // namespace campaign

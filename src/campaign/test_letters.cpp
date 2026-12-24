@@ -6,6 +6,7 @@
 #include "states/rough.hpp"
 #include <cstdio>
 #include <cstring>
+#include <fstream>
 #include <map>
 #include <set>
 using namespace states;
@@ -53,7 +54,7 @@ struct Home {
             if (a.what == What::Order && a.text == "gold") e.gain(int64_t(a.row) * 1000);
             if (a.what == What::Order && a.text == "goods:grain") e.seize(nation::Grain, int64_t(a.row) * 1000000);
             if (a.what == What::Order && a.text == "goods:petrol") e.seize(nation::Petrol, int64_t(a.row) * 1000000);
-            if (show && a.what == What::Order && (a.text.starts_with("dig") || a.text.starts_with("raise") || a.text.starts_with("troops"))) printf("%s        # %s\n", calendar::words(a.day).c_str(), a.text.c_str());
+            if (show && a.what == What::Order && (a.text.starts_with("dig") || a.text.starts_with("landmark") || a.text.starts_with("study") || a.text.starts_with("raise") || a.text.starts_with("troops"))) printf("%s        # %s\n", calendar::words(a.day).c_str(), a.text.c_str());
             if (show && a.what != What::Order && a.what != What::Decree && a.what != What::Ask) printf("%s        > %s\n", calendar::words(a.day).c_str(), a.text.c_str());
         }
         auto line = [&](const std::string& who, const std::string& title) { days.push_back(w.view.day); if (show) printf("%-18s %-26s %-40s bread %d, trains %d, petrol %d days\n", calendar::words(w.view.day - 1).c_str(), who.c_str(), title.c_str(), s.bread, s.trains, s.petrol); };
@@ -75,7 +76,7 @@ struct Home {
         if (!answer) return;
         std::vector<int> there;
         for (size_t i = 0; i < q.answers.size(); ++i) if (w.states.offered(now.matter, int(i))) there.push_back(int(i));
-        int n = answer < 4 ? answer : 1 + w.luck(now.matter * 31 + 7) % 3;           // 4: now this, now that
+        int n = answer < 4 ? answer : 1 + w.luck(q.letter ? q.dice : now.matter * 31 + 7) % 3;           // 4: now this, now that
         if (answer == 5) {                                      // 5: one who feeds his country out of London's hand, keeps his army, and offers himself to Berlin all the same
             auto worth = [&](int i) { int v = 0; for (auto& x : q.answers[size_t(there[size_t(i)])].effects) v += x.kind == Effect::Goods ? x.value * (x.key == "petrol" ? 3 : 1) : x.kind == Effect::Alarm && x.a == w.p("GB") ? -4 * x.value : 0; return v; };
             n = 1;
@@ -92,6 +93,7 @@ int main(int argc, char** argv) {
     std::shared_ptr<const Data> starts[2];                      // 1936 and 1939
     for (int k : {0, 1}) {
         auto data = std::make_shared<Data>();
+        data->world = !k;                                       // Washington, Ottawa and Canberra write too; and in the other start nobody stumbles where they are missing
         if (!read(folder, k ? "1939-09-01" : "1936-01-01", *data, error) || !Rough::numbers(folder, *data, strong, grows, error)) return printf("FAIL  %s\n", error.c_str()), 1;
         starts[k] = data;
     }
@@ -121,7 +123,7 @@ int main(int argc, char** argv) {
         int worst = 0, slow = 0, least = 1 << 30, papers = 0;
         double low[6] = {};
         int lasted = 0, months = 0, empty = 0;                  // months of peace in worlds that lasted, and those in which nothing came
-        for (int answer = 0; answer < 6; ++answer) for (uint64_t seed = 1; seed <= (answer == 4 ? 28 : answer == 5 ? 6 : 3); ++seed) {
+        for (int answer = 0; answer < 6; ++answer) for (uint64_t seed = 1; seed <= (answer == 4 ? 28 : answer == 5 ? 10 : 3); ++seed) {
             Home h;
             h.begin(d, f, me, seed);
             while (h.w.view.day < until && !h.w.view.side[me].beaten && !h.w.view.side[me].foes) {
@@ -143,14 +145,14 @@ int main(int argc, char** argv) {
             for (auto& m : h.e.months()) bread = std::min(bread, m.ration);
             low[answer] += bread / 30.0;
         }
-        check(all.size() == letters.size(), id + ": letters that came in one of 46 worlds, of " + std::to_string(letters.size()), double(all.size()));
+        check(all.size() == letters.size(), id + ": letters that came in one of 50 worlds, of " + std::to_string(letters.size()), double(all.size()));
         check(early || lasted > 30, id + ": worlds in which it stayed out of the war to the end", lasted);
         for (int m : letters) if (!all.count(m)) printf("      never: %s\n", d->matters[size_t(m)].id.c_str());
         check(slow <= 95, id + ": the longest time without a paper for whoever never answers, also where the great war is over early, days", slow);
         check(worst <= 135, id + ": and for whoever answers on the same day, in wars that went otherwise too", worst);
         check(least >= 20, id + ": papers in worlds without a war of its own, the fewest", least);
         printf("      %s: months with nothing to sign: %d of %d\n", id.c_str(), empty, months);
-        printf("      %s: %.1f papers a world; the worst month's bread, per cent: silent %.1f, always the first answer %.1f, the second %.1f, the third %.1f\n", id.c_str(), papers / 46.0, low[0], low[1], low[2], low[3]);
+        printf("      %s: %.1f papers a world; the worst month's bread, per cent: silent %.1f, always the first answer %.1f, the second %.1f, the third %.1f\n", id.c_str(), papers / 50.0, low[0], low[1], low[2], low[3]);
         {   // Out of a file at any moment: the same war.
             Home a;
             a.begin(d, f, me, 5);
@@ -181,6 +183,14 @@ int main(int argc, char** argv) {
         }
     }
     if (show) return 0;
+    {   // What a laboratory is asked for has to be a programme.
+        std::set<std::string> known;
+        std::ifstream in("data/research/programmes.tsv");
+        for (std::string l; std::getline(in, l);) known.insert(l.substr(0, l.find('\t')));
+        int strange = 0;
+        for (auto& m : starts[0]->matters) for (auto& a : m.answers) for (auto& e : a.effects) if (e.kind == Effect::Study && !known.count(e.key)) ++strange, printf("FAIL  %s: no programme %s\n", m.id.c_str(), e.key.c_str());
+        check(!strange, "programmes that a letter speaks of and nobody knows", strange);
+    }
     // Whatever anybody can sign, in every country and from both starts: saved in the same hour and opened again it is the same world, byte for byte; and on the next morning, when the orders are out.
     for (auto& d : starts) if (!only) {
         int signed_ = 0, differ = 0;

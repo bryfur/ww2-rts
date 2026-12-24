@@ -255,7 +255,7 @@ std::string Ui::courseFacts(const app::Game& g, int h, const Hq::Option& o) cons
         s += seen || small ? ". " + (seen ? say("%d division%s", seen, seen == 1 ? "" : "s") : std::string()) + (small ? say("%s%d brigade%s", seen ? " and " : "", small, small == 1 ? "" : "s") : std::string()) + " known on the way" : ". No enemy known on the way";
         if ((seen || small) && o.chance > 0 && o.chance < 87) s += ", " + odds(130 * o.chance / (100 - o.chance));
     }
-    if (o.plan == Hq::Broad) return "Every division attacks the enemy in front of it, for five days.";
+    if (o.plan == Hq::Broad) return "Every " + g.war->formation(g.nation) + " attacks the enemy in front of it, for five days.";
     if (o.plan == Hq::Halt) return "Three days, for ammunition, fuel and men to come up.";
     return s.empty() ? "" : s + ".";
 }
@@ -310,7 +310,7 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     float shells = 0, petrol = 0;
     for (int i : under(g, askAt_)) if (const Unit& u = c.units[size_t(i)]; u.inField()) men += u.men, shells += float(u.ammo), petrol += float(u.fuel), ++n;
     const int full[] = {int(shells / float(std::max(1, n)) / 10), int(petrol / float(std::max(1, n)) / 10)};
-    const std::string has = say("%d division%s, ", n, n == 1 ? "" : "s") + thousands((men + 500) / 1000 * 1000) + " men." + (full[0] < 85 && full[1] < 85 ? say(" Shells %d %%, petrol %d %%.", full[0], full[1]) : full[0] < 85 ? say(" Shells %d %%.", full[0]) : full[1] < 85 ? say(" Petrol %d %%.", full[1]) : "");        // only what is short
+    const std::string has = say("%d %s%s, ", n, c.formation(g.nation).c_str(), n == 1 ? "" : "s") + thousands((men + 500) / 1000 * 1000) + " men." + (full[0] < 85 && full[1] < 85 ? say(" Shells %d %%, petrol %d %%.", full[0], full[1]) : full[0] < 85 ? say(" Shells %d %%.", full[0]) : full[1] < 85 ? say(" Petrol %d %%.", full[1]) : "");        // only what is short
     const auto said = p.wrap(spoken(g, askAt_, q.said.empty() ? c.war(g.nation) ? "It is waiting for your orders." : "It marches in the morning. Where to?" : plain(q.said)), 13.5f, inner);
     std::vector<std::vector<std::string>> facts;
     float rows = 0;
@@ -432,7 +432,7 @@ void Ui::poolSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 34), p.t.box(slip_.x0, slip_.y0, slip_.x0 + 4 * s, slip_.y1, kBlue);
     hots_.push_back({slip_, {}, {}, "pool"});
     const float x = slip_.x0 + 16 * s, r = x1 - 12 * s;
-    const std::string title = all.size() == 1 ? "A new division" : say("%zu new divisions", all.size());
+    const std::string title = all.size() == 1 ? "A new " + c.formation(g.nation) : say("%zu new ", all.size()) + c.formation(g.nation) + "s";
     p.title(x, y0 + 27 * s, title, 23, kInk, r - x);
     p.t.box(x, y0 + 34 * s, r, y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = y0 + 54 * s;
@@ -490,7 +490,7 @@ void Ui::ordersPage(Paint& p, app::Game& g) {
     const auto ask = askers(g), stand = forgotten(g), pool = c.pool();
     if (!ask.empty() || !stand.empty() || !pool.empty()) head("Waiting for you");
     for (int h : ask) rows.push_back({bare(c.hqs[size_t(h)].name), c.hqs[size_t(h)].said.empty() ? "It is waiting for your orders." : plain(c.hqs[size_t(h)].said), "", "answer", false, false, [this, &g, h] { ordersOpen_ = false, askOpen(g, h), askLater_.clear(), askLook(g), sound::play(sound::Cue::Paper); }, "orders:ask:" + c.hqs[size_t(h)].name});
-    if (!pool.empty()) rows.push_back({say("%zu new divisions", pool.size()), "They are ready and have no army yet.", "", "assign them", false, false, [this, &g] { ordersOpen_ = false, askOpen(g, -1), sound::play(sound::Cue::Paper); }, "orders:pool"});
+    if (!pool.empty()) rows.push_back({say("%zu new ", pool.size()) + c.formation(g.nation) + "s", "They are ready and have no army yet.", "", "assign them", false, false, [this, &g] { ordersOpen_ = false, askOpen(g, -1), sound::play(sound::Cue::Paper); }, "orders:pool"});
     for (int i : stand) rows.push_back({bare(c.units[size_t(i)].name), doing(g, c.units[size_t(i)]), "", "under your command", false, false, [this, &g, i] { ordersOpen_ = false, g.formations = {i}; const Spot s = spot(g, g.war->units[size_t(i)].cell); g.lookAt(s.x, s.y, 300e3), sound::play(sound::Cue::Paper); }, "orders:division:" + c.units[size_t(i)].name});
     if (toStaffs_) head("From now on"), rows.push_back({"New divisions", "The General Staff assigns them.", "", "ask me again", false, false, [this] { toStaffs_ = false, sound::play(sound::Cue::Pencil); }, "orders:tostaffs"});
     size_t at = rows.size();

@@ -185,7 +185,10 @@ void Ui::records(app::Game& g) {
     if (put_.count(id) || std::any_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) return;
     // A state that has ended has no record after that month; in the month itself stands what became of it.
     const int over = c.cabinets && c.cabinets.power[g.nation] >= 0 ? c.cabinets.states.ended(c.cabinets.power[g.nation]) : -1;
-    if (over >= 0 && month > calendar::monthOf(over)) return;
+    // Unless part of the country is still held by those who did it: a state overthrown and at war with itself.
+    std::string held;
+    for (auto& h : c.splits) if (const auto* r = c.rowOf(h); r && r->regime && h.runs() && h.half[0] == g.nation) held = "In the land that " + h.name + " holds nothing of this has ended. There the camps, the courts and the killing go on until it is taken. There are no figures.";
+    if (over >= 0 && month > calendar::monthOf(over) && held.empty()) return;
     const bool last = over >= 0 && month == calendar::monthOf(over);
     std::erase_if(g.papers, [](auto& q) { return q.id.starts_with("record:"); });
     app::Paper q;
@@ -212,9 +215,11 @@ void Ui::records(app::Game& g) {
         if (calendar::dateOf(over).day <= 15) q.entries = {{"Until that day everything went on as before. For part of a month there are no figures.", ""}};
         bool said = false;
         for (auto& s : c.cabinets.data->steps) if (s.ends && c.cabinets.states.doneOn(s.row) == over) q.entries.push_back({s.record, ""}), said = true;
+        if (!held.empty()) q.entries.push_back({held, ""});
         // By a peace treaty and not by its own people: the same end, told once.
         if (!said) q.entries.push_back({"By the peace treaty another government takes the place of the one that did this. Its prisons and camps are opened, its laws against people are struck out, and those who gave the orders are in custody.", ""});
     }
+    else if (over >= 0) q.text = "What was done in this month, where the old state still rules.", q.entries = {{held, ""}};
     if (!q.entries.empty()) g.report(say("record of %s: %zu lines", q.title.c_str(), q.entries.size())), g.papers.push_back(std::move(q));
 }
 

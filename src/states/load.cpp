@@ -56,14 +56,16 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
         auto bad = [&] { error = "nobody knows the fact '" + w + "'"; return false; };
         static const std::map<std::string, Fact::Kind> crises = {{"open", Fact::Open}, {"tried", Fact::Tried}, {"settled", Fact::Settled}, {"held", Fact::Held}, {"fought", Fact::Fought}, {"dropped", Fact::Dropped}};
         static const std::map<std::string, Fact::Kind> sides = {{"war", Fact::AtWar}, {"beaten", Fact::Beaten}, {"losing", Fact::Losing}, {"lost", Fact::Lost}, {"broken", Fact::Broken}, {"word", Fact::Word}, {"level", Fact::Level}, {"short", Fact::Short},
-            {"bread", Fact::Bread}, {"trains", Fact::Trains}, {"petrol", Fact::Petrol}, {"army", Fact::Army}, {"wary", Fact::Wary}, {"stands", Fact::Stands}, {"within", Fact::Inside}, {"anew", Fact::Anew}};
+            {"bread", Fact::Bread}, {"trains", Fact::Trains}, {"petrol", Fact::Petrol}, {"army", Fact::Army}, {"wary", Fact::Wary}, {"stands", Fact::Stands}, {"within", Fact::Inside}, {"anew", Fact::Anew}, {"siege", Fact::Siege}};
         if (word.empty()) {
             if (const int r = d.row(of); r >= 0) f.kind = Fact::Done, f.a = int16_t(r);
             else if (const int o = d.offer(of); o >= 0) f.kind = Fact::Chosen, f.a = int16_t(o);
             else return bad();
         } else if (auto c = crises.find(word); c != crises.end()) {
-            if ((f.a = int16_t(d.question(of))) < 0) return bad();
             f.kind = c->second;
+            if ((f.a = int16_t(d.question(of))) < 0) { if (d.world) return bad(); f.kind = Fact::Season, f.a = f.b = 13; }         // a question of the powers beyond the chart, in a war without them: never so
+        } else if (auto absent = [&](const std::string& p) { return !d.world && p.size() > 1 && std::all_of(p.begin(), p.end(), [](char c) { return c >= 'A' && c <= 'Z'; }) && d.power(p) < 0; }; sides.count(word) && (absent(a) || (!b.empty() && absent(b.substr(0, b.find('-')))))) {
+            f.kind = Fact::Season, f.a = f.b = 13;              // of a power beyond the chart, in a war that is read without them: never so
         } else if (auto s = sides.find(word); s != sides.end()) {
             f.kind = s->second;
             if ((f.a = int16_t(d.power(a))) < 0) return bad();
@@ -101,6 +103,8 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
         std::vector<std::string> t;
         for (auto& x : split(w, ' ')) if (!x.empty()) t.push_back(x);
         if (t.empty()) continue;
+        // "alarm US 3" in a war that is read without the powers beyond the chart: there is nobody to be alarmed.
+        if (!d.world && t.size() > 2 && t[1].size() > 1 && std::all_of(t[1].begin(), t[1].end(), [](char c) { return c >= 'A' && c <= 'Z'; }) && d.power(t[1]) < 0) continue;
         Effect e;
         using E = Effect;
         auto power = [&] { return t.size() > 1 && (e.a = d.power(t[1])) >= 0; };
@@ -153,6 +157,11 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
             for (size_t k = 1; k < t.size(); ++k) e.key += (k > 1 ? " " : "") + t[k];
             ok = split(e.key, '=').size() == 3 && t.size() > 6;
         }
+        else if (t[0] == "landmark") {                          // "landmark mast 1.40 51.99 Bawdsey"
+            e.kind = E::Landmark, e.value = 1, ok = t.size() >= 5;
+            for (size_t k = 1; ok && k < t.size(); ++k) e.key += (k > 1 ? " " : "") + t[k];
+        }
+        else if (t[0] == "study") { e.kind = E::Study, ok = t.size() == 3 && value(2) && std::abs(e.value) <= 900; if (ok) e.key = t[1]; }      // "study chain 200": radar along the coast needs a fifth less work
         else if (t[0] == "gold") e.kind = E::Gold, ok = t.size() == 2 && value(1);
         else if (t[0] == "goods") {                             // "goods grain 30 in 60d"
             static const char* const known[] = {"coal", "ore", "steel", "copper", "aluminium", "rubber", "avgas", "petrol", "diesel", "fueloil", "grain"};

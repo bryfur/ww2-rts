@@ -23,6 +23,7 @@ constexpr Bits bit(int p) { return p < 0 ? 0 : Bits(1) << p; }
 
 // ---- What never changes: data/peace ----------------------------------------------------------------------------------
 struct Land {                                                   // an area of the map that changes hands as a whole: lands.tsv
+    std::string fate;                                           // what became of the minorities there when it changed hands, as history had it: told, never offered
     std::string name, say, who;                                 // as in data/map/areas.tsv; in a sentence: "the Sudetenland"; who lives there, a sentence without its full stop
     bool many = false;                                          // "Alsace and Lorraine go"
     int8_t of = -1;                                             // a colony, a mandate or a protectorate of this power
@@ -42,7 +43,7 @@ struct Regime {                                                 // regimes.tsv: 
     bool asks = true, votes = false;                            // would it ever ask for terms; is it a government that was elected
     bool hunts = false;                                         // it persecutes the Jews: told, and never reckoned with
     states::Facts needs;
-    std::string text;
+    std::string text, stays;                                    // stays: what it means for those who live there if it is left in office
 };
 struct Deed { int8_t by = -1, of = -1; int32_t after = 0; int16_t points = 0; std::string text; };        // occupiers.tsv: what an occupier did there, and how much it made the people resist
 struct Good { int8_t from = -1; uint8_t mat = 0; int32_t tons = 0, price = 0; std::string text; };        // goods.tsv: what one can buy of whom by treaty, a month. mat: as nation::Mat
@@ -153,12 +154,14 @@ public:
     static void put(Draft& d, const Article& a);                // in place of the one that speaks of the same
     static void strike(Draft& d, const Article& a);
     static const Article* find(const Draft& d, const Article& a) { for (auto& x : d) if (x.same(a)) return &x; return nullptr; }
+    std::vector<int> unsaid(const Draft& d) const;              // countries in the hands of the other side of which the draft says nothing
     int goes(const Piece& k, const Draft& d) const;             // whose it is when this is signed
     // Somebody lays a draft on the table: one exchange. True: everybody who has to has signed.
     bool lay(int by, const Draft& d);
     Answer reply(int power, const Draft& d) const;
     Draft meet(int power, const Draft& mine, const Draft& asked) const;          // his own draft, with as much of what is asked as he can bear
     bool must(int power) const;                                 // without him there is no treaty: the chair, and the strongest who still fights on the other side
+    bool step(bool& all);                                       // one exchange in which the chair writes in what it can bear of what was asked; all: everybody who has to would sign. False: nothing is left to say
     void settle();                                              // the chair answers for itself: up to kRounds exchanges, then signed or broken
     void leave(int power);                                      // he gets up and goes
     void grant(const Answer& a, Draft& d) const { if (a.strike) strike(d, a.ask); else put(d, a.ask); }         // what he asks for is written in
@@ -168,6 +171,8 @@ public:
     std::string most(int power) const, never(int power) const;  // what it wants most; what it will not bear
     std::string signsIf(const Answer& a) const;                 // "Belgrade signs if ..."; with a draft before him
     std::string holds(int power) const, threatens(int power) const, tired(int power) const;       // for the page
+    std::string without() const;                                // "Signed without Slovakia, which stays at war."
+    std::string rules(int power, const Draft& d) const;         // what it means who governs there after this draft
     std::string people(const Piece& k) const;                   // how many live there, and who
     std::string means(const Piece& k, int to) const;            // what it means for them if it goes to this one
     int player() const { return words ? words->player : -1; }

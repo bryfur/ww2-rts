@@ -4,89 +4,90 @@
 # people  thousands, about 1939, within the outline on our map, rounded. From the censuses named, as commonly quoted, from memory: all of it waits for a second reader. "divided by us", "ours": our estimate
 # folk    of a hundred who live there, how many are of that power's people, by language or by their own word; only powers of data/states. Counts of the time were made by states that wanted something with them
 # jews    thousands, before the war came to them. They are told wherever a land goes to a state that persecutes them (regimes.tsv, hunts); no sum reads it
-# who     one sentence without its full stop
-area	say	many	of	people	folk	jews	who	confidence	source
-Soviet Union	the Soviet Union	0		170600	SU:100	3000	More than a hundred peoples, most of them Russians and Ukrainians	medium	census of 17 January 1939
-France	France	0		39900	FR:97	300	Nearly all are French; two and a half million came from Italy, Poland, Spain and elsewhere to work	medium	census of 1936, less Alsace and Lorraine
-Turkey	Turkey	0		17500	TR:86	80	Turks, and some two million Kurds	low	censuses of 1935 and 1940
-Iran	Iran	0		14500		100	Persians, Azeris, Kurds and others	low	estimate
-Spain	Spain	0		25500	ES:100	4	Spaniards, Catalans, Basques and Galicians	low	census of 1940
-Sweden	Sweden	0		6340	SE:98	7	Nearly all are Swedes	medium	statistical yearbook, 1939
-Germany	Germany	0		54800	DE:99	180	Nearly all are Germans	medium	census of 17 May 1939, less the Rhineland zone
-Finland	Finland	0		3280	FI:90	2	Finns, and one in ten speaks Swedish	medium	1939, less the land ceded in 1940
-Norway	Norway	0		2950	NO:99	2	Nearly all are Norwegians	medium	1939
-Italy	Italy	0		42800	IT:99	45	Nearly all are Italians	medium	census of 1936, carried on
-United Kingdom	the United Kingdom	0		47700	GB:100	330	English, Scots, Welsh and Irish	medium	estimate for the middle of 1939
-Yugoslavia	Yugoslavia	0		15600	YU:83	78	Serbs, Croats, Slovenes, Macedonians and Bosnian Muslims; half a million Germans, as many Hungarians and Albanians	low	census of 1931, carried on
-Romania	Romania	0		13400	RO:85	320	Mostly Romanians; Germans, Hungarians, Jews and Roma among them	low	census of 1930, less what was ceded in 1940
-Eastern Poland	eastern Poland	0		12000	PL:38 SU:45	1150	Ukrainians and Belarusians in the villages, Poles and Jews in the towns	low	census of 1931, carried on; how many call themselves what was disputed even then
-Syria	Syria	0	FR	2500		30	Arabs, Kurds, Druze and Alawites	low	mandate reports
-Central Poland	central Poland	0		16800	PL:84	1700	Poles, and one in ten is a Jew	low	census of 1931, carried on
-Iraq	Iraq	0		3700		90	Arabs and Kurds	low	estimate
-Greece	Greece	0		7200	GR:92	70	Mostly Greeks, more than a million of them refugees from Asia Minor	medium	census of 1940
-Iceland	Iceland	0		120		0	Icelanders	medium	1939
-Bulgaria	Bulgaria	0		6300	BG:85 TR:10	48	Bulgarians, and one in ten is a Turk	medium	census of 1934, carried on
-Hungary	Hungary	0		9150	HU:92	400	Mostly Hungarians	medium	census of 1930, carried on
-Portugal	Portugal	0		7600		1	Portuguese	medium	census of 1940
-Austria	Austria	0		6650	AT:98 DE:60	185	German-speaking Austrians; before 1938 one in ten of the Viennese was a Jew	medium	census of 1934
-Tunisia	Tunisia	0	FR	2600	IT:4 FR:4	60	Arabs and Berbers; some 100,000 French and nearly as many Italians	medium	census of 1936
-Ireland	Ireland	0		2940		4	Irish	medium	1939
-Denmark	Denmark	0		3800	DK:98	8	Nearly all are Danes	medium	1939
-Latvia	Latvia	0		1950	LV:75 SU:12	93	Three in four are Latvians; Russians, Jews and Germans among the rest	medium	census of 1935
-Demilitarised Rhineland	the Rhineland	0		14500	DE:99	50	Germans	low	census of 1939, by districts; ours
-Lithuania	Lithuania	0		2450	LT:81 PL:3	150	Four in five are Lithuanians; one in fourteen is a Jew	low	census of 1923, carried on
-Bessarabia and northern Bukovina	Bessarabia and northern Bukovina	1		3750	RO:53 SU:26	275	Half of them are Romanians, a quarter Ukrainians and Russians; also Jews, Bulgarians and Germans	medium	census of 1930
-Bohemia and Moravia	Bohemia and Moravia	1		7480	CZ:94 DE:3	118	Czechs, and some 230,000 Germans	medium	census of 1930 and estimates for 1939
-Estonia	Estonia	0		1130	EE:88 SU:8	4	Mostly Estonians	medium	census of 1934
-Karelia and the land ceded in 1940	Karelia	0		420	FI:99	1	Finns. In 1940 all but a few left their farms and went to Finland	medium	Finnish figures for 1940
-Northern Transylvania	northern Transylvania	0		2400	RO:49 HU:38	150	Half of them are Romanians and more than a third Hungarians, village beside village	medium	census of 1930; the Hungarian one of 1941 has 41 and 52
-French Morocco	French Morocco	0	FR	6300	FR:3	160	Arabs and Berbers; some 200,000 Europeans	medium	census of 1936
-Switzerland	Switzerland	0		4200	CH:99	18	Swiss, in four languages	medium	census of 1941
-Netherlands	the Netherlands	0		8730	NL:98	140	Nearly all are Dutch	medium	1939
-Slovakia	Slovakia	0		2650	SK:85 CZ:88 DE:5	88	Mostly Slovaks; Germans, Ruthenians and Hungarians among them	medium	count of 31 December 1938
-Belgium	Belgium	0		8320	BE:97	65	Flemings and Walloons	medium	1939, less Eupen-Malmedy
-Albania	Albania	0		1060	AL:95	0	Albanians	low	estimate for 1939
-Sudetenland	the Sudetenland	0		3630	DE:78 CZ:21	27	Nearly three million Germans and more than 700,000 Czechs	medium	census of 1930, by the border of 1938
-Posen	Posen	0		2100	PL:90 DE:9	7	Nine in ten are Poles, the rest mostly Germans	medium	census of 1931
-Wilno, the eastern part	the land east of Wilno	0		700	PL:45 SU:40	50	Poles and Belarusians	low	census of 1931, divided by us
-Corridor and Pomerelia	the Corridor	0		1080	PL:89 DE:10	3	Nine in ten are Poles and Kashubians, one in ten is a German	medium	census of 1931
-Alsace and Lorraine	Alsace and Lorraine	1		1915	FR:70 DE:30	28	Most speak a German dialect and have been French citizens again since 1919	medium	census of 1936
-South Tyrol and Trentino	South Tyrol and Trentino	1		670	IT:65 AT:32 DE:32	1	Italians in the Trentino; north of it some 200,000 German-speaking Tyroleans	medium	censuses of 1921 and 1936
-Southern Slovakia	southern Slovakia	0		1040	HU:60 CZ:28 SK:28	65	Most are Hungarians; some 290,000 Slovaks and Czechs	medium	census of 1930; the Hungarian one of 1938 has 84 in a hundred
-Carpathian Ruthenia	Carpathian Ruthenia	0		550	HU:10 SU:20	80	Ruthenians in the mountains; Hungarians, Jews and Czechs in the towns	low	census of 1930, by the border of November 1938
-Cyprus	Cyprus	0	GB	380	GR:80 TR:18	0	Four in five are Greeks, the rest mostly Turks	medium	census of 1931, carried on
-Istria and Zara	Istria	0		500	IT:45 YU:50	1	Italians on the coast, Croats and Slovenes inland	low	census of 1921, carried on
-Wilno and its surroundings	Wilno	0		480	PL:65 LT:6 SU:12	75	Poles and Jews, Belarusians and a few Lithuanians	medium	Polish and Lithuanian figures for 1939
-Southern Dobruja	southern Dobruja	0		380	BG:38 RO:21 TR:34	1	Bulgarians, Turks and Romanian settlers	medium	census of 1930
-Lebanon	Lebanon	0	FR	1000		5	Christians and Muslims, by the last count nearly as many of either	medium	census of 1932, carried on
-Hatay	Hatay	0	FR	220	TR:39	1	Turks, Arabs and Armenians	low	mandate figures for 1936
-Polish Upper Silesia	Polish Upper Silesia	0		1200	PL:92 DE:7	19	Mostly Poles, many of whom can speak German, and some 70,000 Germans	low	census of 1931; how many were German was disputed
-Dodecanese	the Dodecanese	1	IT	130	GR:85 TR:6 IT:6	5	Mostly Greeks	low	census of 1936
-Memel	the Memel land	0		150	DE:60 LT:35	4	By the count of 1925 four in ten called themselves Germans, and the others Lithuanians or Memellanders	medium	census of 1925
-Luxembourg	Luxembourg	0		297	LU:88	4	Luxembourgers	medium	1935
-Danzig	Danzig	0		400	DE:95 PL:4	2	Nearly all are Germans	medium	estimates for 1939
-Nice, Mentone and the Alpine border	Mentone and the Alpine border	1		28	FR:80 IT:20	0	French citizens, some of Italian birth	low	the strip that Italy occupied in June 1940
-Suwalki strip and Druskieniki	the Suwalki strip	0		100	PL:75 LT:10 DE:5	10	Mostly Poles; some Lithuanians and Germans	low	census of 1931, divided by us
-Eupen-Malmedy	Eupen and Malmedy	1		68	DE:78 BE:22	0	Most speak German	medium	Belgian figures for 1939
-Eastern Slovakia, strip by Sobrance	the strip by Sobrance	0		70	SK:60 CZ:60 HU:5	5	Slovaks and Ruthenians	low	figures of 1939
-Teschen beyond the Olza	Teschen	0		227	CZ:55 PL:35 DE:7	3	More than half are Czechs, a third are Poles	medium	census of 1930
-Wilno, the northern corner	the corner north of Wilno	0		60	PL:60 LT:20	3	Poles, Belarusians and Lithuanians	low	census of 1931, divided by us
-Isle of Man	the Isle of Man	0	GB	50	GB:100	0	Manx and English	medium	1939
-Orawa and Spisz	Orawa and Spisz	1		25	PL:50 CZ:50 SK:50	0	Mountain people who speak between Polish and Slovak	low	estimate
-Andorra	Andorra	0		5		0	Catalans	low	estimate
-Malta	Malta	0	GB	268		0	Maltese	medium	1939
-Jersey	Jersey	0	GB	50	GB:100	0	Islanders	medium	1939
-Liechtenstein	Liechtenstein	0		11		0	Liechtensteiners	low	estimate
-Guernsey	Guernsey	0	GB	43	GB:100	0	Islanders	medium	1939
-San Marino	San Marino	0		14		0	Sammarinese	low	estimate
-Engerau and Theben	Engerau and Theben	1		25	DE:45 CZ:45 SK:45	1	Germans and Slovaks	low	figures of 1938
-Tangier	Tangier	0		60		8	Moroccans, Spaniards and others	low	estimate
-Gibraltar	Gibraltar	0	GB	20	GB:90	1	Gibraltarians	low	1939
-Monaco	Monaco	0		23		0	Mostly French and Italians	low	1939
-Vatican City	Vatican City	0		1		0	Clergy and guards	low	1939
-Libya	Libya	0	IT	890	IT:12	30	Arabs and Berbers; some 100,000 Italians	low	census of 1936, carried on
-Egypt	Egypt	0		16300		65	Egyptians	medium	census of 1937, carried on
-Palestine	Palestine	0	GB	1500		445	Arabs, and three in ten are Jews	medium	mandate figures for the end of 1939
-Transjordan	Transjordan	0	GB	300		0	Arabs	low	estimate
-Algeria	Algeria	0	FR	7500	FR:12	115	Arabs and Berbers; a million Europeans	medium	census of 1936, carried on
-Corsica	Corsica	0		320	FR:95	0	Corsicans	low	census of 1936
+# who     who lives there, all of them with their share, one sentence without its full stop
+# fate    what became of the minorities there when the land changed hands, as history had it, by the usual figures: told on the page, never offered as an article. From memory, and to be read by a second person
+area	say	many	of	people	folk	jews	who	fate	confidence	source
+Soviet Union	the Soviet Union	0		170600	SU:100	3000	More than a hundred peoples, most of them Russians and Ukrainians		medium	census of 17 January 1939
+France	France	0		39900	FR:97	300	Nearly all are French; two and a half million came from Italy, Poland, Spain and elsewhere to work		medium	census of 1936, less Alsace and Lorraine
+Turkey	Turkey	0		17500	TR:86	80	Turks, and some two million Kurds		low	censuses of 1935 and 1940
+Iran	Iran	0		14500		100	Persians, Azeris, Kurds and others		low	estimate
+Spain	Spain	0		25500	ES:100	4	Spaniards, Catalans, Basques and Galicians		low	census of 1940
+Sweden	Sweden	0		6340	SE:98	7	Nearly all are Swedes		medium	statistical yearbook, 1939
+Germany	Germany	0		54800	DE:99	180	Nearly all are Germans		medium	census of 17 May 1939, less the Rhineland zone
+Finland	Finland	0		3280	FI:90	2	Finns, and one in ten speaks Swedish		medium	1939, less the land ceded in 1940
+Norway	Norway	0		2950	NO:99	2	Nearly all are Norwegians		medium	1939
+Italy	Italy	0		42800	IT:99	45	Nearly all are Italians		medium	census of 1936, carried on
+United Kingdom	the United Kingdom	0		47700	GB:100	330	English, Scots, Welsh and Irish		medium	estimate for the middle of 1939
+Yugoslavia	Yugoslavia	0		15600	YU:83	78	Of a hundred some 48 are Serbs, 24 Croats, 9 Slovenes, 5 Macedonians and 5 Bosnian Muslims; also Germans, Hungarians and Albanians		low	census of 1931, carried on
+Romania	Romania	0		13400	RO:85	320	Mostly Romanians; Germans, Hungarians, Jews and Roma among them		low	census of 1930, less what was ceded in 1940
+Eastern Poland	eastern Poland	0		12000	PL:38 SU:45	1150	Of a hundred some 38 are Poles, 37 Ukrainians, 14 Belarusians and 8 Jews; the villages speak one language and the towns another	In 1940 and 1941 more than 300,000 people were taken from here to the north and east of the Soviet Union. After 1944 more than a million Poles had to go west	low	census of 1931, carried on; how many call themselves what was disputed even then
+Syria	Syria	0	FR	2500		30	Arabs, Kurds, Druze and Alawites		low	mandate reports
+Central Poland	central Poland	0		16800	PL:84	1700	Of a hundred 84 are Poles, 10 Jews and 3 Germans	Under German rule nearly all its Jews were murdered	low	census of 1931, carried on
+Iraq	Iraq	0		3700		90	Arabs and Kurds		low	estimate
+Greece	Greece	0		7200	GR:92	70	Mostly Greeks, more than a million of them refugees from Asia Minor	In 1923 a treaty had made more than a million Greeks and 400,000 Turks change countries	medium	census of 1940
+Iceland	Iceland	0		120		0	Icelanders		medium	1939
+Bulgaria	Bulgaria	0		6300	BG:85 TR:10	48	Bulgarians, and one in ten is a Turk		medium	census of 1934, carried on
+Hungary	Hungary	0		9150	HU:92	400	Mostly Hungarians		medium	census of 1930, carried on
+Portugal	Portugal	0		7600		1	Portuguese		medium	census of 1940
+Austria	Austria	0		6650	AT:98 DE:60	185	Nearly all speak German; 190,000 were Jews when the census was taken in 1934	After March 1938 two thirds of its Jews were robbed and driven out; more than 60,000 were murdered	medium	census of 1934
+Tunisia	Tunisia	0	FR	2600	IT:4 FR:4	60	Arabs and Berbers; some 100,000 French and nearly as many Italians		medium	census of 1936
+Ireland	Ireland	0		2940		4	Irish		medium	1939
+Denmark	Denmark	0		3800	DK:98	8	Nearly all are Danes		medium	1939
+Latvia	Latvia	0		1950	LV:75 SU:12	93	Of a hundred 75 are Latvians, 12 Russians, 5 Jews and 3 Germans	In June 1941 some 15,000 people were taken to the east. Under German rule nearly all its Jews were murdered	medium	census of 1935
+Demilitarised Rhineland	the Rhineland	0		14500	DE:99	50	Germans		low	census of 1939, by districts; ours
+Lithuania	Lithuania	0		2450	LT:81 PL:3	150	Of a hundred some 81 are Lithuanians, 7 Jews and 3 Poles	In June 1941 some 17,000 people were taken to the east. Under German rule nearly all its Jews were murdered	low	census of 1923, carried on
+Bessarabia and northern Bukovina	Bessarabia and northern Bukovina	1		3750	RO:53 SU:26	275	Of a hundred 53 are Romanians, 15 Ukrainians, 10 Russians, 7 Jews, 5 Bulgarians and 3 Germans	In June 1941 some 30,000 people were taken to the east. When Romania came back, some 50,000 Jews were shot, and the others driven over the Dniester, where most of them died	medium	census of 1930
+Bohemia and Moravia	Bohemia and Moravia	1		7480	CZ:94 DE:3	118	Of a hundred 94 are Czechs and 3 Germans; nearly 120,000 are Jews	Under German rule some 78,000 of its Jews were murdered	medium	census of 1930 and estimates for 1939
+Estonia	Estonia	0		1130	EE:88 SU:8	4	Of a hundred 88 are Estonians and 8 Russians	In June 1941 some 10,000 people were taken to the east	medium	census of 1934
+Karelia and the land ceded in 1940	Karelia	0		420	FI:99	1	Finns. In 1940 all but a few left their farms and went to Finland	When it changed hands, more than 400,000 Finns left their homes, nearly everybody	medium	Finnish figures for 1940
+Northern Transylvania	northern Transylvania	0		2400	RO:49 HU:38	150	Of a hundred 49 are Romanians, 38 Hungarians, 6 Jews and 3 Germans, village beside village	After August 1940 some 200,000 people fled over the new border, in both directions. In 1944 some 130,000 Jews were taken from here to Auschwitz	medium	census of 1930; the Hungarian one of 1941 has 41 and 52
+French Morocco	French Morocco	0	FR	6300	FR:3	160	Arabs and Berbers; some 200,000 Europeans		medium	census of 1936
+Switzerland	Switzerland	0		4200	CH:99	18	Swiss, in four languages		medium	census of 1941
+Netherlands	the Netherlands	0		8730	NL:98	140	Nearly all are Dutch		medium	1939
+Slovakia	Slovakia	0		2650	SK:85 CZ:88 DE:5	88	Of a hundred 85 are Slovaks, 5 Germans, 3 Jews, and the rest Ruthenians, Czechs and Hungarians	In 1942 its own government had 58,000 Jews taken to occupied Poland, and paid Germany for it	medium	count of 31 December 1938
+Belgium	Belgium	0		8320	BE:97	65	Flemings and Walloons		medium	1939, less Eupen-Malmedy
+Albania	Albania	0		1060	AL:95	0	Albanians		low	estimate for 1939
+Sudetenland	the Sudetenland	0		3630	DE:78 CZ:21	27	Of a hundred 78 are Germans and 21 Czechs	After October 1938 some 170,000 Czechs, Jews and opponents of Hitler fled or were driven out. After 1945 nearly three million Germans were driven out of the Czech lands	medium	census of 1930, by the border of 1938
+Posen	Posen	0		2100	PL:90 DE:9	7	Of a hundred 90 are Poles and 9 Germans	From 1939 on Germany drove hundreds of thousands of Poles and Jews out of its annexed east. In 1945 the Germans fled or were driven out	medium	census of 1931
+Wilno, the eastern part	the land east of Wilno	0		700	PL:45 SU:40	50	Of a hundred some 45 are Poles and 45 Belarusians, and 7 Jews		low	census of 1931, divided by us
+Corridor and Pomerelia	the Corridor	0		1080	PL:89 DE:10	3	Of a hundred 89 are Poles and Kashubians, and 10 Germans	In the autumn of 1939 some 30,000 Poles and Jews were shot here. In 1945 the Germans fled or were driven out	medium	census of 1931
+Alsace and Lorraine	Alsace and Lorraine	1		1915	FR:70 DE:30	28	Some 85 of a hundred speak a German dialect and the rest French; they have been French citizens again since 1919, and most mean to stay it	After 1918 more than 100,000 Germans had to leave. In 1940 Germany drove out as many whom it held to be French, and later took 130,000 men for its army	medium	census of 1936
+South Tyrol and Trentino	South Tyrol and Trentino	1		670	IT:65 AT:32 DE:32	1	Of a hundred 65 are Italians, most of them in the Trentino, and 32 German-speaking Tyroleans, most of them north of it	In 1939 Berlin and Rome agreed that the Tyroleans had to choose between Germany and Italy. Some 75,000 left	medium	censuses of 1921 and 1936
+Southern Slovakia	southern Slovakia	0		1040	HU:60 CZ:28 SK:28	65	Of a hundred some 60 are Hungarians, 28 Slovaks and Czechs, and 6 Jews	After November 1938 tens of thousands of Slovaks and Czechs left or were sent away. After 1945 some 90,000 Hungarians had to go to Hungary	medium	census of 1930; the Hungarian one of 1938 has 84 in a hundred
+Carpathian Ruthenia	Carpathian Ruthenia	0		550	HU:10 SU:20	80	Of a hundred some 70 are Ruthenians, 14 Jews, 10 Hungarians and 3 Czechs	In 1944 more than 80,000 Jews were taken from here to Auschwitz	low	census of 1930, by the border of November 1938
+Cyprus	Cyprus	0	GB	380	GR:80 TR:18	0	Four in five are Greeks, the rest mostly Turks		medium	census of 1931, carried on
+Istria and Zara	Istria	0		500	IT:45 YU:50	1	Of a hundred some 45 are Italians, on the coast, and 50 Croats and Slovenes, inland	Italy had forbidden the Croats and Slovenes their schools and their names. After 1943 some 250,000 Italians left	low	census of 1921, carried on
+Wilno and its surroundings	Wilno	0		480	PL:65 LT:6 SU:12	75	Of a hundred some 65 are Poles, 16 Jews, 12 Belarusians and 6 Lithuanians	Under German rule nearly all its Jews were shot, most of them at Ponary. After 1944 most Poles had to go west	medium	Polish and Lithuanian figures for 1939
+Southern Dobruja	southern Dobruja	0		380	BG:38 RO:21 TR:34	1	Of a hundred 38 are Bulgarians, 34 Turks and 21 Romanians, most of these settled there since 1919	By the treaty of September 1940 some 100,000 Romanians and 62,000 Bulgarians had to change places	medium	census of 1930
+Lebanon	Lebanon	0	FR	1000		5	Christians and Muslims, by the last count nearly as many of either		medium	census of 1932, carried on
+Hatay	Hatay	0	FR	220	TR:39	1	Of a hundred 39 are Turks, 28 Alawites, 11 Armenians and 10 other Arabs	When it went to Turkey in 1939, nearly all Armenians left for Syria	low	mandate figures for 1936
+Polish Upper Silesia	Polish Upper Silesia	0		1200	PL:92 DE:7	19	Of a hundred 92 told the census that they are Poles and 7 that they are Germans; many speak both	From 1939 on Poles and Jews were driven out and Germans settled in their houses. After 1945 the Germans fled or were driven out	low	census of 1931; how many were German was disputed
+Dodecanese	the Dodecanese	1	IT	130	GR:85 TR:6 IT:6	5	Mostly Greeks	In July 1944 some 1,700 Jews of Rhodes and Kos were taken to Auschwitz	low	census of 1936
+Memel	the Memel land	0		150	DE:60 LT:35	4	Of a hundred 44 called themselves Germans, 28 Lithuanians and 24 Memellanders	When Germany took it in March 1939, nearly all its Jews fled within days	medium	census of 1925
+Luxembourg	Luxembourg	0		297	LU:88	4	Luxembourgers		medium	1935
+Danzig	Danzig	0		400	DE:95 PL:4	2	Of a hundred 95 are Germans and 4 Poles	By 1939 most of its Jews had been driven out. In 1945 the Germans fled or were driven out	medium	estimates for 1939
+Nice, Mentone and the Alpine border	Mentone and the Alpine border	1		28	FR:80 IT:20	0	French citizens, some of Italian birth		low	the strip that Italy occupied in June 1940
+Suwalki strip and Druskieniki	the Suwalki strip	0		100	PL:75 LT:10 DE:5	10	Mostly Poles; some Lithuanians and Germans		low	census of 1931, divided by us
+Eupen-Malmedy	Eupen and Malmedy	1		68	DE:78 BE:22	0	Some 78 of a hundred speak German and the rest French	After 1940 some 8,700 of its men had to serve in the German army	medium	Belgian figures for 1939
+Eastern Slovakia, strip by Sobrance	the strip by Sobrance	0		70	SK:60 CZ:60 HU:5	5	Slovaks and Ruthenians		low	figures of 1939
+Teschen beyond the Olza	Teschen	0		227	CZ:55 PL:35 DE:7	3	Of a hundred some 55 are Czechs, 35 Poles and 7 Germans	After October 1938 some 30,000 Czechs left or were sent away	medium	census of 1930
+Wilno, the northern corner	the corner north of Wilno	0		60	PL:60 LT:20	3	Poles, Belarusians and Lithuanians		low	census of 1931, divided by us
+Isle of Man	the Isle of Man	0	GB	50	GB:100	0	Manx and English		medium	1939
+Orawa and Spisz	Orawa and Spisz	1		25	PL:50 CZ:50 SK:50	0	Mountain people who speak between Polish and Slovak		low	estimate
+Andorra	Andorra	0		5		0	Catalans		low	estimate
+Malta	Malta	0	GB	268		0	Maltese		medium	1939
+Jersey	Jersey	0	GB	50	GB:100	0	Islanders		medium	1939
+Liechtenstein	Liechtenstein	0		11		0	Liechtensteiners		low	estimate
+Guernsey	Guernsey	0	GB	43	GB:100	0	Islanders		medium	1939
+San Marino	San Marino	0		14		0	Sammarinese		low	estimate
+Engerau and Theben	Engerau and Theben	1		25	DE:45 CZ:45 SK:45	1	Germans and Slovaks		low	figures of 1938
+Tangier	Tangier	0		60		8	Moroccans, Spaniards and others		low	estimate
+Gibraltar	Gibraltar	0	GB	20	GB:90	1	Gibraltarians		low	1939
+Monaco	Monaco	0		23		0	Mostly French and Italians		low	1939
+Vatican City	Vatican City	0		1		0	Clergy and guards		low	1939
+Libya	Libya	0	IT	890	IT:12	30	Arabs and Berbers; some 100,000 Italians		low	census of 1936, carried on
+Egypt	Egypt	0		16300		65	Egyptians		medium	census of 1937, carried on
+Palestine	Palestine	0	GB	1500		445	Arabs, and three in ten are Jews		medium	mandate figures for the end of 1939
+Transjordan	Transjordan	0	GB	300		0	Arabs		low	estimate
+Algeria	Algeria	0	FR	7500	FR:12	115	Arabs and Berbers; a million Europeans		medium	census of 1936, carried on
+Corsica	Corsica	0		320	FR:95	0	Corsicans		low	census of 1936

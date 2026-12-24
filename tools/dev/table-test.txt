@@ -28,6 +28,10 @@ click @table:to:France
 wait 0.4
 shot table3
 click @table:close
+click 14.0:50.2
+wait 0.4
+shot table3b
+click @table:close
 # One of them, whole.
 click @table:who:Germany
 wait 0.3
@@ -38,3 +42,20 @@ click @table:lay
 expect laid down, exchange 1
 wait 0.5
 shot table5
+# What they ask for is granted, the paper goes back, and everybody who has to signs.
+click @table:line:4
+wait 0.2
+try @table:grant:Germany
+wait 0.3
+click @table:lay
+expect laid down, exchange 2
+wait 0.4
+shot table6
+click @table:sign
+expect the treaty is signed
+meet @story:on
+wait 0.8
+shot table7
+click @story:on
+wait 1
+shot table8

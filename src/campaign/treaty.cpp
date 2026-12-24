@@ -177,6 +177,14 @@ bool Campaign::layDraft(const peace::Draft& d) {
     }
     return false;
 }
+bool Campaign::passTable() {
+    peace::Table& t = affairs.table;
+    const int me = player ? cabinets.power[player] : -1;
+    if (t.state != peace::Table::Open || t.chair == me) return false;
+    t.data = affairs.data.get(), t.words = &cabinets.states;
+    bool all = false;
+    return t.step(all);
+}
 bool Campaign::signTable() {
     peace::Table& t = affairs.table;
     if (t.state != peace::Table::Open || t.draft.empty()) return false;
@@ -192,6 +200,15 @@ bool Campaign::signTable() {
 void Campaign::leaveTable() {
     peace::Table& t = affairs.table;
     if (t.state != peace::Table::Open) return;
+    t.data = affairs.data.get(), t.words = &cabinets.states;
+    if (const int me = player ? cabinets.power[player] : -1; t.party(me) && !t.must(me)) {          // the others do not need his name: they sign without him, and he keeps what he holds and his war
+        t.leave(me), t.settle();
+        const peace::Table done = t;
+        say(Event::Note, player, -1, 2, "We leave the table. The others go on without us");
+        if (done.state == peace::Table::Signed) enact(done);
+        else affairs.table.state = peace::Table::Broken;
+        return;
+    }
     t.state = peace::Table::Broken;
     const uint8_t other = t.chair >= 0 ? cabinets.nation[size_t(t.chair)] : uint8_t(0);
     for (auto& p : t.view.parties) cabinets.states.refusedTerms(p.power, 14);
@@ -207,8 +224,7 @@ void Campaign::tables() {
         t.settle();
         const peace::Table done = t;
         if (done.state == peace::Table::Signed) enact(done); else t.state = peace::Table::Open, leaveTable();
-    } else if (const auto* a = t.answer(me); (a && a->says == peace::Answer::Signs) || !t.must(me)) signTable();
-    else leaveTable();
+    } else if (const auto* a = t.answer(me); a && a->says == peace::Answer::Signs) { if (!signTable()) leaveTable(); } else leaveTable();
 }
 
 // ---- What holds, and for how long -------------------------------------------------------------------------------------------------------

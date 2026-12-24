@@ -11,7 +11,7 @@ bool read(const std::string& folder, const states::Data& powers, Data& d, std::s
     if (!t.read(folder + "/lands.tsv", error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Land l;
-        l.name = t.at(i, "area"), l.say = t.at(i, "say"), l.who = t.at(i, "who"), l.many = t.number(i, "many") > 0, l.people = t.number(i, "people"), l.jews = t.number(i, "jews");
+        l.name = t.at(i, "area"), l.say = t.at(i, "say"), l.who = t.at(i, "who"), l.fate = t.at(i, "fate"), l.many = t.number(i, "many") > 0, l.people = t.number(i, "people"), l.jews = t.number(i, "jews");
         if (const std::string of = t.at(i, "of"); !of.empty() && (l.of = int8_t(powers.power(of))) < 0) return fail(i, "no power " + of);
         for (auto& w : states::split(t.at(i, "folk"), ' ')) {
             const size_t c = w.find(':');
@@ -57,7 +57,7 @@ bool read(const std::string& folder, const states::Data& powers, Data& d, std::s
     if (!t.read(folder + "/regimes.tsv", error)) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         Regime r;
-        r.power = int8_t(powers.power(t.at(i, "power"))), r.asks = t.number(i, "asks") > 0, r.votes = t.number(i, "votes") > 0, r.hunts = !t.at(i, "hunts").empty(), r.text = t.at(i, "text");
+        r.power = int8_t(powers.power(t.at(i, "power"))), r.asks = t.number(i, "asks") > 0, r.votes = t.number(i, "votes") > 0, r.hunts = !t.at(i, "hunts").empty(), r.text = t.at(i, "text"), r.stays = t.at(i, "stays");
         if (r.power < 0) return fail(i, "no power " + t.at(i, "power"));
         if (std::string why; !states::parse(powers, t.at(i, "while"), r.needs, why)) continue;       // about something this program does not have
         d.regimes.push_back(std::move(r));

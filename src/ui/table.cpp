@@ -95,14 +95,14 @@ void Ui::seatLands(const app::Game& g) {
         for (int o : q.cells) if (const double m = std::hypot(n.mapX(o) - sx, n.mapY(o) - sy); m < near) near = m, q.mid = {n.mapX(o), n.mapY(o)};
         const std::set<int> in(q.cells.begin(), q.cells.end());
         // Edges between a square inside and one outside, joined end to end.
-        std::map<std::pair<int, int>, std::pair<int, int>> next;
+        std::multimap<std::pair<int, int>, std::pair<int, int>> next;
         for (int o : q.cells) {
             const int x = n.x(o), y = n.y(o);
             auto out = [&](int dx, int dy) { const int a = x + dx, b = y + dy; return a < 0 || b < 0 || a >= n.w || b >= n.h || !in.count(b * n.w + a); };
-            if (out(0, -1)) next[{x, y}] = {x + 1, y};
-            if (out(1, 0)) next[{x + 1, y}] = {x + 1, y + 1};
-            if (out(0, 1)) next[{x + 1, y + 1}] = {x, y + 1};
-            if (out(-1, 0)) next[{x, y + 1}] = {x, y};
+            if (out(0, -1)) next.insert({{x, y}, {x + 1, y}});
+            if (out(1, 0)) next.insert({{x + 1, y}, {x + 1, y + 1}});
+            if (out(0, 1)) next.insert({{x + 1, y + 1}, {x, y + 1}});
+            if (out(-1, 0)) next.insert({{x, y + 1}, {x, y}});
         }
         while (!next.empty()) {
             auto it = next.begin();
@@ -314,7 +314,9 @@ void Ui::seatPaper(Paint& p, app::Game& g, Rect r) {
     const auto topics = t.party(seat_.about) ? t.topics(seat_.about) : std::vector<peace::Topic>{};
     std::vector<int> about;
     for (auto& q : t.view.parties) if (q.side != t.side(t.chair) && !q.exile) about.push_back(q.power);
-    const float foot = r.y1 - 44 * s, terms = foot - (24 + 23 * float(topics.size())) * s;
+    const auto reign = !topics.empty() && !t.view.armistice ? p.lines(t.rules(seat_.about, seat_.ours), 12.5f, e - x - 12 * s) : std::vector<std::string>{};
+    const auto lone = t.round && !changed ? p.lines(t.without(), 12.5f, e - x) : std::vector<std::string>{};
+    const float foot = r.y1 - 44 * s - 15 * s * float(lone.size()), terms = foot - (24 + 23 * float(topics.size()) + (reign.empty() ? 0 : 15 * float(reign.size()) + 6)) * s;
     std::vector<std::pair<Article, bool>> lines;                // and: it goes
     for (auto& a : seat_.ours) lines.push_back({a, false});
     if (t.round) for (auto& a : seat_.laid) if (!peace::Table::find(seat_.ours, a)) lines.push_back({a, true});
@@ -340,6 +342,15 @@ void Ui::seatPaper(Paint& p, app::Game& g, Rect r) {
             hots_.push_back({row, [this, &g, a = a, gone = gone] { seatChange(g, a, !gone); }, [this](int d) { seat_.read = std::max(0, seat_.read - d); }, "table:line:" + std::to_string(i)});
         }
         y += high;
+    }
+    // Countries in his hands of which nothing is said: a click writes them in.
+    if (can) for (int k : t.unsaid(seat_.ours)) {
+        if (y + 22 * s > terms - 4 * s) break;
+        const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};
+        if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash), p.sign(e, y + 14.5f * s, "Write it in", 12.5f, kRed, Right);
+        p.sign(x + 20 * s, y + 14.5f * s, "Nothing is said of " + t.words->the(k) + ".", 13, kRed);
+        hots_.push_back({row, [this, &g, k] { Article a; a.kind = Article::Give, a.by = a.to = int8_t(k); seatChange(g, a, false); }, {}, "table:unsaid:" + c.cabinets.data->powers[size_t(k)].name});
+        y += 21 * s;
     }
     // What can be written.
     y = terms;
@@ -383,8 +394,16 @@ void Ui::seatPaper(Paint& p, app::Game& g, Rect r) {
                 cx -= wide + 3 * s;
             }
             y += 23 * s;
+            // Who governs there is no small print: what it means for those who live there.
+            if (std::string_view(k.head) == "Government" && !reign.empty()) {
+                const bool grave = !now;
+                p.t.box(x, y + 1 * s, x + 3 * s, y + (15 * float(reign.size()) + 1) * s, grave ? kRed : kBlue);
+                for (auto& q : reign) p.sign(x + 10 * s, y + 12 * s, q, 12.5f, grave ? kRed : kInk), y += 15 * s;
+                y += 6 * s;
+            }
         }
     }
+    for (size_t i = 0; i < lone.size(); ++i) p.sign(x, r.y1 - (44 + 15 * float(lone.size() - 1 - i)) * s, lone[i], 12.5f, kRed);
     // Sign, lay down, or get up.
     bool ready = t.round > 0 && !changed;
     for (auto& a : t.answers) if (a.power != me && t.must(a.power)) ready &= a.says == Answer::Signs;
@@ -396,7 +415,12 @@ void Ui::seatPaper(Paint& p, app::Game& g, Rect r) {
             g.report(ok ? "the treaty is signed" : "no signature"), sound::play(ok ? sound::Cue::Stamp : sound::Cue::Slide);
             if (ok) seat_ = {}, g.lands.clear();
         }, kRed, "table:sign"), stamp(p, b, "Sign", kRed);
-    } else button(p, {x, by, x + 150 * s, by + 25 * s}, can ? "Lay it on the table" : "It was the last word", 0, false, !can || !changed || seat_.ours.empty() ? std::function<void()>{} : [this, &g] {
+    } else if (can && !changed && me != t.chair && t.side(me) == t.side(t.chair)) button(p, {x, by, x + 150 * s, by + 25 * s}, "Let them talk", 0, false, [this, &g] {       // an ally of the chair: the others go on
+        const bool on = g.war->passTable();
+        g.report(on ? "the others talk, exchange " + std::to_string(g.war->affairs.table.round) : "nothing is left to say"), sound::play(on ? sound::Cue::Paper : sound::Cue::Slide);
+        if (!on) seat_.round = -1;
+    }, kBlue, "table:pass");
+    else button(p, {x, by, x + 150 * s, by + 25 * s}, can ? "Lay it on the table" : "It was the last word", 0, false, !can || !changed || seat_.ours.empty() ? std::function<void()>{} : [this, &g] {
         g.war->layDraft(seat_.ours);
         std::string all;
         for (auto& a : g.war->affairs.table.answers) all += " " + g.war->nations[g.war->cabinets.nation[size_t(a.power)]].name + ":" + (a.says == Answer::Signs ? "signs" : a.says == Answer::Asks ? "asks" : "refuses");
@@ -449,9 +473,10 @@ void Ui::seatLand(Paint& p, app::Game& g, Rect map) {
     std::vector<std::string> means;
     if (open) { for (size_t i = 0; i < to.size(); ++i) if (over({seat_.at.x0 + 6 * s, seat_.at.y0 + (34 + 16 * float(who.size()) + 6 + 21 * float(i)) * s, seat_.at.x0 + w - 6 * s, seat_.at.y0 + (34 + 16 * float(who.size()) + 6 + 21 * float(i + 1)) * s})) shown = to[i]; }
     means = p.lines(t.means(*k, shown), 13, w - 24 * s);
+    const auto fate = open && !q.fate.empty() ? p.lines(q.fate + ".", 12.5f, w - 36 * s) : std::vector<std::string>{};
     const bool emptied = std::any_of(seat_.ours.begin(), seat_.ours.end(), [&](auto& a) { return a.kind == Article::Empty && a.land == land; });
     const bool strip = open && t.side(k->owner) != t.side(t.chair);
-    const float h = (34 + 16 * float(who.size()) + (open ? 6 + 21 * float(to.size()) + (strip ? 21 : 0) + 6 : 0) + 16 * float(means.size()) + (open ? 38 : 8)) * s;
+    const float h = (34 + 16 * float(who.size()) + (open ? 6 + 21 * float(to.size()) + (strip ? 21 : 0) + 6 : 0) + 16 * float(means.size()) + (fate.empty() ? 0 : 22 + 15 * float(fate.size())) + (open ? 38 : 8)) * s;
     const float x = open ? seat_.at.x0 : std::floor(std::min(mx_ + 16 * s, map.x1 - w - 4 * s)), y = open ? std::min(seat_.at.y0, map.y1 - h - 6 * s) : std::floor(std::min(my_ + 18 * s, map.y1 - h - 6 * s));
     if (open) seat_.at.y0 = y, seat_.at.x1 = x + w, seat_.at.y1 = y + h;
     p.t.paper(x, y, x + w, y + h, kPaper, (open ? 14 : 8) * s, s, 43);
@@ -485,6 +510,11 @@ void Ui::seatLand(Paint& p, app::Game& g, Rect map) {
         ty += 6 * s, p.t.box(x + 12 * s, ty - 3 * s, x + w - 12 * s, ty - 3 * s + l, kRule);
     }
     for (auto& o : means) p.sign(x + 12 * s, ty + 13 * s, o, 13, kFaint), ty += 16 * s;
+    if (!fate.empty()) {                                        // what became of the minorities, as history had it
+        ty += 6 * s, p.sign(x + 12 * s, ty + 11 * s, "As it was", 11.5f, kFaint), ty += 15 * s;
+        p.t.box(x + 12 * s, ty + 1 * s, x + 14 * s, ty + 15 * s * float(fate.size()), kInk);
+        for (auto& o : fate) p.sign(x + 22 * s, ty + 12 * s, o, 12.5f), ty += 15 * s;
+    }
     if (open) button(p, {x + w - 82 * s, y + h - 30 * s, x + w - 12 * s, y + h - 9 * s}, "Close", 0, false, [this] { seat_.land = -1; }, kInk, "table:close");
 }
 
@@ -496,7 +526,10 @@ void Ui::seatPage(Paint& p, app::Game& g) {
         if (seat_.t.view.armistice) return;
         seat_.land = seat_.land >= 0 ? -1 : seat_.over;
         if (seat_.land < 0) return;
-        const float w = 330 * s, x = mx_ + 18 * s + w < map.x1 ? mx_ + 18 * s : mx_ - 18 * s - w;
+        // Beside the land and not over it, where there is room.
+        float x0 = mx_, x1 = mx_;
+        if (view_) { Paint q(*view_); for (auto& l : seat_.plots) if (l.land == seat_.land) for (auto& ring : l.rings) for (size_t i = 0; i < ring.size(); i += 4) if (const Pixel o = q.at(ring[i]); o.ok) x0 = std::min(x0, o.x), x1 = std::max(x1, o.x); }
+        const float w = 330 * s, x = map.x1 - x1 > w + 20 * s ? x1 + 14 * s : x0 - map.x0 > w + 20 * s ? x0 - 14 * s - w : map.x1 - mx_ > mx_ - map.x0 ? map.x1 - w - 8 * s : map.x0 + 8 * s;
         seat_.at = {std::floor(std::clamp(x, map.x0 + 4 * s, std::max(map.x0 + 4 * s, map.x1 - w - 4 * s))), std::floor(std::max(6 * s, my_ - 60 * s)), 0, 0};
         g.report("land " + g.war->affairs.data->lands[size_t(seat_.land)].name), sound::play(sound::Cue::Paper);
     }, {}, "table:map"});

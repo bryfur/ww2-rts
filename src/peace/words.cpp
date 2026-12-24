@@ -116,7 +116,7 @@ std::string Table::never(int p) const {
     std::string t;
     for (auto& k : view.pieces) {
         if (k.owner == p && !view.armistice) { if (const int v = -own(p, k); v < worst && !k.seat && data->lands[size_t(k.land)].of != p) worst = v, t = "to lose " + data->lands[size_t(k.land)].say; }
-        else for (auto& q : view.parties) if (q.side == me->side && q.power != p && me->fears[q.power] >= 150 && k.owner >= 0 && side(k.owner) != me->side && k.owner != p) for (auto& w : view.wants) if (w.by == q.power && w.land == k.land) if (const int v = value(p, {Article::Give, k.owner, q.power, k.land}); v < worst) worst = v, t = who(q.power) + " in " + data->lands[size_t(k.land)].say;
+        else for (auto& q : view.parties) if (q.side == me->side && q.power != p && me->fears[q.power] >= 150 && !(me->word & bit(q.power)) && k.owner >= 0 && side(k.owner) != me->side && k.owner != p) for (auto& w : view.wants) if (w.by == q.power && w.land == k.land) if (const int v = value(p, {Article::Give, k.owner, q.power, k.land}); v < worst) worst = v, t = who(q.power) + " in " + data->lands[size_t(k.land)].say;
     }
     if (me->firm < 700 && me->odds < 60) for (auto& q : view.parties) if (q.side != me->side) for (const Article& a : {Article{Article::Rule, int8_t(p), q.power, -1, 3}, Article{Article::Rule, int8_t(p), -1, -1, 1}, Article{Article::Fleet, int8_t(p), q.power, -1, 2}}) if (const int v = value(p, a); v < worst - 20) worst = v, t = a.kind == Article::Fleet ? "to hand over its fleet" : a.size == 1 ? "a new government" : "a government chosen by " + who(q.power);
     if (t.empty()) return "";
@@ -155,6 +155,26 @@ std::string Table::tired(int p) const {
 }
 
 std::string Table::people(const Piece& k) const { const Land& l = data->lands[size_t(k.land)]; return big(counted(l.people)) + " people. " + l.who + "."; }
+// Who does not sign, and what that is: beside the red button.
+std::string Table::without() const {
+    std::vector<std::string> ours, theirs;
+    for (auto& a : answers) if ((away & bit(a.power)) || a.says == Answer::Asks || a.says == Answer::Refuses) if (a.power != player() && !must(a.power)) (side(a.power) == side(chair) ? ours : theirs).push_back(words->the(a.power));
+    std::string s;
+    if (!theirs.empty()) s = "Signed without " + phrase::listed(theirs) + ", which " + (theirs.size() > 1 ? "stay" : "stays") + " at war.";
+    if (!ours.empty()) s += (s.empty() ? "" : " ") + big(phrase::listed(ours)) + (ours.size() > 1 ? " do not sign and fight on." : " does not sign and fights on.");
+    return s;
+}
+// What it means for a country who governs it from then on: from the kind of state it is (regimes.tsv).
+std::string Table::rules(int p, const Draft& d) const {
+    const Regime* r = nullptr;
+    for (auto& x : data->regimes) if (x.power == p && words->holds(x.needs)) { r = &x; break; }
+    const Article* a = nullptr;
+    for (auto& x : d) if (x.kind == Article::Rule && x.by == p && x.size) a = &x;
+    if (!a) return r ? r->stays : "";
+    if (a->size == 1) return "Those who live there choose a government that answers to a parliament. Troops of the victors see to it that the vote is free, and then go home.";
+    if (a->size == 3) return (a->to == player() ? "We name" : words->The(a->to) + " names") + std::string(" a government. It signs what is laid before it, and lasts as long as foreign troops guard it.");
+    return "";
+}
 std::string Table::means(const Piece& k, int to) const {
     const Land& l = data->lands[size_t(k.land)];
     const Party* t = party(to);

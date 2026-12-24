@@ -49,7 +49,9 @@ int main(int argc, char** argv) {
     for (auto& n : notes) if (n.find("peace table") != std::string::npos) return printf("FAIL  %s\n", n.c_str()), 1;
     auto id = [&](const char* name) { for (size_t i = 0; i < start.nations.size(); ++i) if (start.nations[i].name == name) return uint8_t(i); return uint8_t(0); };
     const uint8_t de = id("Germany"), fr = id("France"), gb = id("United Kingdom"), pl = id("Poland"), se = id("Sweden");
+    check(!start.affairs, "without being told to a war knows nothing of all this: an unplayed one is what it was");
     Campaign c = start;
+    c.affairs.on = true;
     while (c.since() < 4 * 24) c.step();
     check(c.enemies(fr, de) && c.enemies(gb, de) && bool(c.affairs), "4 September 1939: France and Britain are at war with Germany, and there is a table");
     {   // France alone asks. Britain fights on: an armistice, part of the country stays free, some divisions with it, nothing by right.
@@ -113,7 +115,8 @@ int main(int argc, char** argv) {
         if (h && show) printf("      anger %d, order %d, trains %d, works %d, need %d, there %d, cuts %d, lost %d, %s\n", h->anger, h->order, h->trains, h->works, h->need, h->there, h->cuts, h->lost, peace::mood(*h));
         for (auto& u : a.units) if (!u.gone_() && u.cell >= 0 && a.law[size_t(u.cell)] == pl && u.nation != pl) u.state = State::Disbanded, u.men = 0;       // and is free: nobody of theirs is left there
         for (int q : a.ground->landCells) if (a.law[size_t(q)] == pl) a.owner[size_t(q)] = pl;
-        days(a, 1);
+        for (auto& n : a.nations) n.foes &= ~(1ull << pl);
+        a.nations[pl].foes = 0, days(a, 1);
         check(!a.affairs.freed.empty() && !a.nations[pl].fallen && !a.exileOf(pl), "free again: its government comes home");
         check(again(a, start, 2), "out of a file it goes on the same");
         tell(a, from);

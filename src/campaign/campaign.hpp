@@ -631,7 +631,8 @@ struct Affairs {
     std::vector<Bargain> deals;
     std::vector<Embargo> embargoes;
     const peace::Treaty* last() const { return treaties.empty() ? nullptr : &treaties.back(); }
-    explicit operator bool() const { return data != nullptr; }
+    bool on = false;                                            // the front page sets it for every war it begins or opens. A war nobody plays is what it was before there was any of this
+    explicit operator bool() const { return data != nullptr && on; }
 };
 
 class Campaign {
@@ -907,6 +908,7 @@ public:
     static constexpr int kTable = 5;                            // days
     bool openTable(uint8_t loser, uint8_t victor);
     bool layDraft(const peace::Draft& d);                       // by the player: one exchange. True: everybody who has to would sign it
+    bool passTable();                                           // the player says nothing, and the others go on: one exchange
     bool signTable();                                           // what lies there, if everybody who has to signs
     void leaveTable();                                          // the player gets up: the war goes on
     // Neither sign nor fight on at home: his government and his fleet go to an ally who fights on, the army at home lays down its arms. whoever would shelter it; 0: nobody.

@@ -50,7 +50,7 @@ int Table::value(int p, const Article& a, std::string* why) const {
                 if (held && !ally) { say(it + " would have to leave " + who(a.by)); return -40 - size / 3; }
                 if (ally) { say(it + have + " given " + who(a.by) + " " + its + " word"); return 200; }
                 say(he(a.by) + " would be free again");
-                return me->votes ? 60 : 0;
+                return me->votes ? 90 : 0;
             }
             if (self) { say("there would be no " + words->data->powers[size_t(p)].name + " any more"); return -1000; }
             if (a.to == p) { say(size ? it + (p == player() ? " want" : " wants") + " the whole country" : it + " would have a whole country to hold down"); return size ? size : 40; }
@@ -247,7 +247,7 @@ int Table::needs(int p, std::string* why) const {
     bool whole = false;
     for (auto& a : wants(p)) if (a.kind == Article::Give) { if (a.land < 0 && a.to != a.by) whole = true; else if (a.to == p) claims += value(p, a); }
     if (claims && !whole && me->days >= 60) want = std::min(want, claims);
-    if (me->side != side(chair) && me->odds < 0 && !must(p)) want = 0;         // a small friend of the beaten goes the way he goes
+    if (me->side != side(chair) && me->odds < 0 && !must(p)) { say(it + (p == player() ? " go" : " goes") + " the way its great friend goes"); return -400; }        // the small ones who fought beside the beaten
     const int gives = std::max(0, 750 - me->firm);
     if (gives >= want) say(me->lost >= 400 ? "half of " + its + " army is lost" : !me->capital ? its + " capital has fallen" : me->land >= 200 ? "the enemy stands deep in " + its + " country" : me->lost >= 150 ? its + " army has bled" : it + (p == player() ? " are" : " is") + " tired of the war");
     else say(hope >= 70 ? it + (p == player() ? " expect" : " expects") + " to win" : it + (p == player() ? " still hope" : " still hopes") + " for more by fighting on");
@@ -285,6 +285,16 @@ std::vector<Topic> Table::topics(int x) const {
     topic("Payments", "none", {{Article::Money, by, to, -1, 5, int16_t(view.armistice ? 0 : 10)}, {Article::Money, by, to, -1, 10, int16_t(view.armistice ? 0 : 10)}, {Article::Money, by, to, -1, 20, int16_t(view.armistice ? 0 : 10)}});
     if (L->ships >= 5) topic("Fleet", "keeps it", {{Article::Fleet, by, to, -1, 1}, {Article::Fleet, by, to, -1, 2}});
     topic("Allies", "keeps them", {{Article::Pact, by, to}});
+    return l;
+}
+std::vector<int> Table::unsaid(const Draft& d) const {
+    std::vector<int> l;
+    if (view.armistice) return l;
+    for (auto& k : view.pieces) if (k.was >= 0 && k.holder >= 0 && k.was != k.holder && side(k.holder) >= 0 && side(k.holder) != side(chair) && std::find(l.begin(), l.end(), k.was) == l.end()) {
+        const Party* q = party(k.was);
+        if (!(view.gone & bit(k.was)) && !(q && (q->fallen || q->exile))) continue;
+        if (goes(k, d) != k.was && std::none_of(d.begin(), d.end(), [&](auto& a) { return a.kind == Article::Give && (a.land == k.land || (a.land < 0 && a.by == k.was)); })) l.push_back(k.was);
+    }
     return l;
 }
 void Table::put(Draft& d, const Article& a) {
@@ -384,7 +394,9 @@ Draft Table::first(int p) const {
         if ((a.kind == Article::Stay || a.kind == Article::Fleet || a.kind == Article::Rule) && a.to >= 0 && a.to != p) continue;       // one keeps the garrisons and gets the ships, and he writes the draft
         if (gain > 0) l.push_back({a, gain, std::max(1, cost), int(l.size())});
     }
-    std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return int64_t(a.gain) * b.cost > int64_t(b.gain) * a.cost; });
+    // Whoever answers to a parliament asks about every country that was taken by force before he asks for anything else: they have no voice at this table, or a weak one.
+    auto freed = [&](const Article& a) { return me->votes && a.kind == Article::Give && a.land < 0 && a.by == a.to; };
+    std::stable_sort(l.begin(), l.end(), [&](auto& a, auto& b) { return freed(a.a) != freed(b.a) ? freed(a.a) : int64_t(a.gain) * b.cost > int64_t(b.gain) * a.cost; });
     std::vector<std::pair<int, int>> room;                      // what each of the others can still bear; he asks for a little more than he believes
     for (auto& q : view.parties) if (q.side != me->side) room.push_back({q.power, 60 - needs(q.power)});
     for (auto& x : l) {
@@ -432,16 +444,15 @@ void Table::leave(int p) {
     for (auto& a : answers) if (a.power == p) a = {}, a.power = int8_t(p), a.says = Answer::Refuses;
     if (needed) state = Broken;
 }
-void Table::settle() {
-    if (state != Open) return;
+// One exchange of the chair's own: it lays down what it has, hears them, and writes in what it can bear. The one without whom there is no treaty is heard first, then the allies, the loudest of them first; a wish
+// is granted if the chair can still sign and nobody who has to sign is lost by it. False: there is nothing left to say.
+bool Table::step(bool& all) {
+    all = false;
+    if (state != Open || round >= kRounds) return false;
     Draft d = last == chair && round ? draft : first(chair);
-    bool all = false;
-    for (;;) {
-        all = lay(chair, d);
-        if (round >= kRounds) break;
-        // The one without whom there is no treaty is heard first, then the allies, the loudest of them first; a wish is granted if the chair can still sign, and nobody who has to sign is lost by it.
+    if (round) {
         std::vector<const Answer*> l;
-        for (auto& a : answers) if (a.says == Answer::Asks) l.push_back(&a);
+        for (auto& a : answers) if (a.says == Answer::Asks && a.power != player()) l.push_back(&a);
         std::stable_sort(l.begin(), l.end(), [&](auto* a, auto* b) { return must(a->power) != must(b->power) ? must(a->power) : a->needs - a->sum > b->needs - b->sum; });
         bool moved = false;
         for (auto* a : l) {
@@ -452,8 +463,20 @@ void Table::settle() {
             if (lost) { refused.push_back(*a); continue; }
             d = std::move(n), moved = true;                     // several in one exchange, as long as all of them can be borne
         }
-        if (!moved && l.empty()) break;
+        if (!moved && l.empty() && last == chair) return false;
     }
+    all = lay(chair, d);
+    return true;
+}
+void Table::settle() {
+    if (state != Open) return;
+    bool all = false, now = false;
+    for (int k = 0; k <= kRounds; ++k) {
+        if (!step(now)) break;
+        all = now;
+        if (all && std::none_of(answers.begin(), answers.end(), [&](auto& a) { return a.says == Answer::Asks && !(away & bit(a.power)); })) break;
+    }
+    if (!all && round) { all = true; for (auto& a : answers) if (must(a.power)) all &= a.says == Answer::Signs; }
     if (all) for (auto& a : answers) if (a.says == Answer::Asks || a.says == Answer::Refuses) away |= bit(a.power);
     state = all ? Signed : Broken;
 }

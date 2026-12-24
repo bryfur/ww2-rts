@@ -597,14 +597,17 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     // Governments, and what they need of this map. Then the timeline keeps only what happens on the first day, and what comes with a date from
     // outside the map; all else is for them to decide.
     auto states_ = std::make_shared<states::Data>();
+    states_->world = !std::getenv("WW2_NO_WORLD");               // and the powers beyond the chart: beyond.cpp
     if (std::string bad; std::getenv("WW2_NO_STATES")) notes.push_back("no governments: the timeline decides");
     else if (!states::read(f.own + "/../states", at.id, *states_, bad)) notes.push_back("no governments: " + bad);
     else {
         Cabinets& k = c.cabinets;
-        for (auto& p : states_->powers) k.nation.push_back(nation(p.name));
+        readBeyond(f.own + "/../world", world, at.day, *states_, c, notes);
+        for (size_t p = 0; p < states_->powers.size(); ++p) k.nation.push_back(states_->far(int(p)) ? c.afar ? (*c.afar)[p - states_->first].nation : uint8_t(0) : nation(states_->powers[p].name));
         for (size_t p = 0; p < k.nation.size(); ++p) if (k.nation[p]) k.power[k.nation[p]] = int8_t(p);
         for (auto& q : states_->questions) {
             k.gives.emplace_back();
+            if (q.target >= 0 && (states_->far(q.target) || (q.claimant >= 0 && states_->far(q.claimant)))) continue;          // land beyond the chart is no area of it
             for (auto& name : q.gives) {
                 size_t i = 0;
                 while (i < world.areas.size() && world.areas[i].name != name) ++i;
@@ -838,7 +841,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         auto d = std::make_shared<arsenal::Data>();
         if (arsenal::load(folder, *d, dry)) c.drafting = std::move(d); else notes.push_back("no arsenal: " + dry);
     }
-    if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed);
+    if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed), c.dawn();
     c.reports = !std::getenv("WW2_NO_REPORTS");
     c.begin();
     if (c.lab) c.study();                                       // the first morning: who is whose friend

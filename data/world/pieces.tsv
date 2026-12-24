@@ -1,0 +1,37 @@
+# Land beyond the chart that is fought over piece by piece, by the names of its time: src/campaign/afield.cpp. A piece is one of the globe's areas (a unit of today, cut where fronts ran: cuts.tsv).
+# Land that has no row here is one piece as a whole, colony by colony.
+# people: thousands, about 1936, of the whole province; its pieces share them by their size. After the Ministry of the Interior's figures of 1936 as they are usually given: from memory, good to a tenth
+# rough: how much harder it is to take than a plain with railways, per cent. Ours. hub: a place for which more is staked: a capital, a port, a crossing of railways. Ours
+adm1	name	people	rough	hub	note
+CHN-1155	Peiping	1700	100	1	
+CHN-1816	Tientsin	2400	90	1	The port of the north
+CHN-1811	Hopei	25500	100	0	
+CHN-1814	Shantung	38100	110	0	
+CHN-1805	Shansi	11600	200	1	Coal, and passes that ten men can hold
+CHN-1812	Honan	34300	100	1	Two railways cross at Chengchow
+CHN-1838	Suiyuan and Chahar	4100	150	0	
+CHN-1818	Kiangsu	32500	90	0	
+CHN-1819	Shanghai	3700	130	1	Half of China's industry
+CHN-1820	Chekiang	21200	140	0	
+CHN-1179	Anhwei	23300	110	0	
+CHN-1817	Kiangsi	15800	150	0	
+CHN-1807	Hupeh	25500	130	1	Hankow, where the Yangtze meets the railway
+CHN-1808	Hunan	28300	150	0	
+CHN-1178	Fukien	11800	190	0	
+CHN-1180	Kwangtung	30200	140	1	Canton, and the way for arms from Hong Kong
+CHN-1775	Hainan	2200	150	0	
+CHN-1152	Kwangsi	13400	190	0	
+CHN-1153	Kweichow	9900	250	0	
+CHN-1810	Yunnan	12000	260	0	
+CHN-1809	Szechwan	47700	240	0	Behind the gorges of the Yangtze
+CHN-1154	Chungking	5000	260	1	
+CHN-1804	Shensi	9800	170	0	
+CHN-1150	Kansu	6700	200	0	
+CHN-1803	Ningsia	1000	180	0	
+CHN-1151	Tsinghai	1200	300	0	
+CHN-1756	Sinkiang	4400	300	0	
+CHN-1662	Tibet	1200	500	0	
+CHN-1813	Liaotung	15000	110	0	
+CHN-1828	Kirin	9000	130	0	
+CHN-1839	Heilungkiang	7000	140	0	
+TWN-3415	Quemoy	50	120	0	

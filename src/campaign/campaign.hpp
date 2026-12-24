@@ -741,6 +741,28 @@ struct Growth {
 struct Handover { int32_t hour = 0; uint8_t area = 0, from = 0, to = 0; Terms::Army army = Terms::Keeps; };      // still to come
 struct Guest { int32_t until = 0; uint8_t a = 0, b = 0; };      // each may cross the other's land for the time of a handover
 
+// A power beyond the chart as it stood on the first day, out of data/world: beyond.cpp. What of it comes to the chart are divisions, ships and aircraft like any others.
+struct Beyond {
+    std::string id, capital, government, kind;                  // of data/world/countries.tsv; kind: state, dominion, warlord ...
+    uint8_t nation = 0;                                         // its number, from kFar on; 0: a land of the chart, which has no say of its own yet
+    int64_t people = 0;
+    int32_t men = 0, tons = 0;                                  // of its divisions and brigades; of its warships
+    int16_t divisions = 0, brigades = 0, planes = 0;
+    int16_t ships[6] = {};                                      // battleships, aircraft carriers, cruisers, destroyers, submarines, others
+    bool arms = false;                                          // it makes guns and aircraft enough to sell some
+    double lon = 0, lat = 0;                                    // of the capital
+    states::Bits near;                                          // whose land touches its own
+};
+
+// What a power's parliament or cabinet has laid down about arms, loans and trade: data/world/states/laws.tsv, America's neutrality before all.
+struct Law {
+    int8_t power = -1;
+    std::string id, kind, text, effect;                         // effect: "arms:none; loans:free", as the table has it
+    int32_t from = 0, until = INT32_MAX;                        // days, where no act brings it or ends it
+    int16_t act = -1, ends = -1;                                // rows of states::Data::acts
+    states::Facts needs;
+};
+
 // Governments that decide, src/states, and how their powers lie on this map. Without `data` there are none: then the timeline and `answers` do.
 struct Cabinets {
     std::shared_ptr<const states::Data> data;                   // these four never change
@@ -1555,6 +1577,19 @@ public:
 
     bool enemies(uint8_t a, uint8_t b) const { return nations[a].foes.has(b); }
     int here() const { return here_; }                          // country numbers of whoever has land, troops or aircraft on the chart are below this. Loops over countries go so far: no hour looks at Brazil
+    // ---- The powers beyond the chart, beyond.cpp
+    std::shared_ptr<const std::vector<Beyond>> afar;            // in the order of data/world/states/powers.tsv; null: there are none. Never changes
+    const Beyond* beyondOf(uint8_t n) const { return afar && n >= kFar && size_t(n - kFar) < afar->size() && (*afar)[size_t(n - kFar)].nation == n ? &(*afar)[size_t(n - kFar)] : nullptr; }
+    std::shared_ptr<const std::vector<Law>> laws;
+    bool holds(const Law& l) const;                             // today
+    enum class Trade : uint8_t { Free, Cash, Credit, Never };   // of arms: nothing is laid down about it; for cash, fetched in the buyer's ships; given or lent; forbidden
+    Trade armsLaw(uint8_t from, uint8_t to, std::string* why = nullptr) const;
+    uint8_t raisedBy(const Unit& u) const;                      // of a division that sails under Britain's number: the dominion that raised it, 0: its own
+    uint8_t leader(uint8_t n) const;                            // of a dominion or a puppet: whose wars it enters and leaves; 0: nobody's
+    int voyage(uint8_t a, uint8_t b) const;                     // days a freighter needs between the two, 0: nobody knows
+    void dawn();                                                // the wars that are fought already on the first day: once the governments have begun
+    void stand();                                               // who stands by whom today
+    bool asleep = false;                                        // none of them does anything, as if they were not there: to prove that the war of Europe is the same. Not saved
     bool friends(uint8_t a, uint8_t b) const { return a == b || nations[a].friends.has(b); }
     float power(const Unit& u, bool attacking) const;           // before ground; a full German infantry division is about 28
     int stores(const Unit& u) const { const int s = std::min(u.supply, u.ammo); return types[size_t(u.type)].motorised ? std::min<int>(s, u.fuel) : s; }      // the shortest of what it needs
@@ -1959,6 +1994,7 @@ private:
     std::vector<int8_t> side_;                                  // [nation]
     std::vector<Aid> aid_;                                      // [unit]
     std::vector<uint8_t> quiet_;                                // [nation]: at war, but every enemy has fallen
+    std::shared_ptr<const std::vector<Nation>> first_;           // [nation - kFar]: as they stood on the first day, for a war saved before there were any
     int here_ = kFar;                                           // rebuild()
     std::vector<Nations> eve_;                                  // [nation]: whom it attacks today by the timeline, so orders across that border can be given before the war
     std::vector<int16_t> spirit_;                               // [nation]: the most cohesion its troops can hold, falling with the country
@@ -1987,6 +2023,7 @@ struct Start {                                                  // one line of d
 std::vector<Start> readStarts(const Files& f, bool all = false);          // the first is the usual one; there is always one. all: those for tools as well
 // start: Start::id, or "" for the usual one.
 bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Campaign& c, std::string& error, std::vector<std::string>& notes, const std::string& start = "", const std::string& country = "");       // country: whose player it is, as the map calls it; empty: Germany
+void readBeyond(const std::string& folder, const map::World& world, int day, states::Data& d, Campaign& c, std::vector<std::string>& notes);       // beyond.cpp: data/world into Campaign::beyond
 Files findFiles(const std::string& program);                    // looks beside the program and up from the current folder
 
 }  // namespace campaign

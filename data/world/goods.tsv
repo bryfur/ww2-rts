@@ -1,0 +1,22 @@
+# What the powers beyond the chart could sell by treaty, a month; columns and measure as in data/peace/goods.tsv, whose rows stand before these (a saved war counts them: new rows only at the end).
+# tons: sizes ours, between a fifth and a third of what was exported in 1938 by the usual figures, from memory. price: Reichsmark a tonne on arrival, about 1938, freight over the ocean with it; ours
+from	good	tons	price	text
+US	petrol	90000	90	American petrol
+US	diesel	60000	65	American gas oil
+US	avgas	12000	160	American aviation spirit
+US	copper	8000	560	American copper
+US	steel	60000	95	American scrap and steel
+US	grain	90000	95	American wheat and maize
+CA	grain	100000	95	Canadian wheat
+CA	aluminium	3000	1450	Canadian aluminium
+CA	copper	5000	560	Canadian copper and nickel
+AR	grain	120000	90	Argentine maize and wheat
+BR	ore	15000	35	Brazilian ore
+CL	copper	9000	540	Chilean copper
+PE	copper	1500	550	Peruvian copper
+MX	petrol	20000	80	Mexican petrol
+VE	fueloil	60000	50	Venezuelan fuel oil
+AU	grain	60000	100	Australian wheat
+IND	ore	20000	35	Indian ore
+ZA	coal	60000	22	Coal from Natal
+TH	rubber	2000	900	Siamese rubber

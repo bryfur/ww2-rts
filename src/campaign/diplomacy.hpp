@@ -2,6 +2,7 @@
 // (dealings.cpp); what an army looks like comes from our own reports. Nothing here changes the war.
 #pragma once
 #include "campaign.hpp"
+namespace map { class Globe; }
 
 namespace campaign {
 
@@ -29,6 +30,7 @@ bool undertake(Campaign& c, uint8_t nation, const std::string& id, std::string* 
 // What others have answered him today, for a slip.
 struct Heard { int id; uint8_t nation; bool yes; std::string text, why; };
 std::vector<Heard> heard(const Campaign& c);
+uint8_t landOf(const Campaign& c, const map::Globe& m, uint16_t realm, int era, bool master = false);       // the country of this war that a land of the globe is, 0: none. master: or the one that holds it
 std::vector<states::Tie> ties(const Campaign& c, uint8_t nation);                // [country]: how each of them stands to this one, as everybody can see it
 const char* words(states::Bond b);                              // "allied"
 }  // namespace campaign

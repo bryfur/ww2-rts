@@ -499,7 +499,7 @@ void Theatre::counters(View& v, Game& g) {
     const float dist = float(v.camera.dist), S = v.scale;
     const double pixel = v.camera.dist * v.terrain.frame.pixel;                 // metres on the land
     shown_.clear();
-    if (g.veiled) { g.counters.clear(); return; }
+    if (g.veiled || dist > 8.6e6) { g.counters.clear(); return; }                // from there on the earth is a ball, and armies would crowd on its rim
     // Foreign troops stand where they were last seen, as strong as they looked, and nothing more is told of them.
     sighted();
     struct Place { bool shown = false, vague = false, told = false; double x = 0, y = 0; float alpha = 1, size = 1; };

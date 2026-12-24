@@ -12,6 +12,13 @@ start	fact	day	source
 1939-09-01	bridge	1937-07-07	acts.tsv
 1939-09-01	fought:northchina	1937-07-28	The Japanese attack round Peiping
 1939-09-01	war:JP-CN	1937-07-28	Neither declared war, because of America's neutrality law; China did on 9 December 1941
+1939-09-01	war:JP-CCP	1937-09-25	The Eighth Route Army at Pingxingguan
+1939-09-01	war:JP-SHN	1937-09-11	Shansi is attacked
+1939-09-01	war:JP-KWS	1937-10-01	Li Zongren takes the Fifth War Area
+1939-09-01	war:JP-SZC	1937-10-01	Szechwan sends its armies to Shanghai and Shansi
+1939-09-01	war:JP-YUN	1938-04-01	The 60th Army at Taierzhuang
+1939-09-01	war:JP-MTS	1937-10-01	Cavalry of the Ma to Shensi and Honan
+1939-09-01	war:MCK-CN	1937-07-28	Its troops march with the Kwantung Army
 1939-09-01	unitedfront	1937-09-22	acts.tsv
 1939-09-01	shanghai	1937-08-13	acts.tsv
 1939-09-01	sovietaid	1937-08-21	acts.tsv
@@ -23,7 +30,7 @@ start	fact	day	source
 1939-09-01	khasan	1938-07-29	acts.tsv
 1939-09-01	held:khasan	1938-08-11	By the Soviet Union
 1939-09-01	khalkhin	1939-05-11	acts.tsv
-1939-09-01	open:khalkhin	1939-09-01	The Japanese on the river were beaten on 31 August; the armistice came on 16 September
+1939-09-01	dropped:khalkhin	1939-08-31	The Japanese on the river were beaten on 31 August; the armistice came on 16 September (data/oob/timeline.tsv)
 1939-09-01	tientsin	1939-06-14	acts.tsv
 1939-09-01	settled:tientsin	1939-07-24	Craigie and Arita; the silver of the Chinese banks was fought over until June 1940
 1939-09-01	neutrality36	1936-02-29	acts.tsv

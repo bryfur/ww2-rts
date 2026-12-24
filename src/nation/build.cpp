@@ -215,7 +215,7 @@ std::string takes(const Economy& e, const Outlook& a, const Outlook& b, int but)
         if (l.a == CivilGoods) { if (part >= 0.012) all.push_back({part * 500, std::to_string(int(std::lround(part * 100))) + " % less for shops and households"}); }
         else all.push_back({part * 300, number(n >= 2000 ? n / 100 * 100 : n >= 200 ? n / 10 * 10 : n) + (others ? " other " : " ") + (l.a == Submarine && d.names.german ? "U-boats" : l.what) + " fewer"});
     }
-    if (const int64_t n = a.shells[m] - b.shells[m]; n * 100 >= a.shells[m] && n >= 1000000) all.push_back({300 * double(n) / double(a.shells[m]), number(n / 1000000 * 1000) + " t of shells fewer"});
+    if (const int64_t n = a.shells[m] - b.shells[m]; n * 100 >= a.shells[m] && n >= 1000000) all.push_back({300 * double(n) / double(a.shells[m]), number(n / 1000000 * 1000) + " tonnes of shells fewer"});
     if (a.armed - b.armed >= 10) all.push_back({double(a.armed - b.armed) * 1.5, "the armies' weapons from " + std::to_string(a.armed / 10) + " down to " + std::to_string(b.armed / 10) + " %"});
     std::stable_sort(all.begin(), all.end(), [](auto& x, auto& y) { return x.first > y.first; });
     std::string s;
@@ -240,12 +240,12 @@ static std::string nth(int n, const std::string& noun) {
 std::string unitName(const Data& d, int type, int n) { return nth(n, noun(d, type)); }
 std::string unitName(const Data& d, const Work& w) { return nth(w.number, noun(d, w)); }
 std::string title(const Data& d, const Work& w) {
-    static const char* const shop[kShops] = {"Ammunition works", "Gun works", "Tank works", "Lorry works", "Aircraft works", "Shipyards", "Wagon works", "Works for civil goods"};
+    static const char* const shop[kShops] = {"Shell factories", "Gun factories", "Tank factories", "Lorry factories", "Aircraft factories", "Shipyards", "Wagon factories", "Civilian factories"};
     switch (w.kind) {
     case Work::Raise: case Work::Turn: return unitName(d, w);
     case Work::Pieces: { std::string n = d.designs[size_t(w.what)].name; if (d.designs[size_t(w.what)].kind == Wagon) n = "goods wagons"; else if (d.designs[size_t(w.what)].kind == Truck) n = "lorries"; return number(w.amount / 1000) + (n[0] >= '0' && n[0] <= '9' ? " \u00d7 " : " ") + n; }
-    case Work::Store: return number(w.amount / 1000000 * 1000) + " t of shells in store";
-    case Work::Floor: return shop[w.what] + std::string(", a tenth larger");
+    case Work::Store: return number(w.amount / 1000000 * 1000) + " tonnes of shells in store";
+    case Work::Floor: return shop[w.what] + std::string(", 10 % larger");
     }
     return "";
 }
@@ -312,8 +312,8 @@ std::vector<Want> wants(const Economy& e) {
     if (m) for (int64_t s : m->shells) shells += s;
     Work s;
     s.kind = Work::Store, s.amount = nice(double(shells) * 1.5 / 1e6, 20) * 1000000;
-    out.push_back({"Shells laid by", {s}});
-    Want f{"New workshops", {}};
+    out.push_back({"Shell reserves", {s}});
+    Want f{"Factory space", {}};
     for (Shop k : {TankShop, AmmoShop, PlaneShop, GunShop, TruckShop}) {
         Work x;
         x.kind = Work::Floor, x.what = k, x.amount = e.shopFloor(k) / 10;

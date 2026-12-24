@@ -10,8 +10,8 @@
 namespace nation {
 namespace {
 struct Line { const char* series; const char* what; double scale, least; bool mean; };       // least: a change one can see, of what it is; mean: made in a month, so the months until then are laid together
-constexpr Line kEchoed[] = {{"ammo", "t of shells a month", 1000, .03, true}, {"tanks", "tanks a month", 1, .03, true}, {"aircraft", "aircraft a month", 1, .03, true}, {"kind.truck", "lorries a month", 1, .03, true}, {"kind.field_gun", "field guns a month", 1, .04, true},
-    {"kind.wagon", "goods wagons a month", 1, .04, true}, {"steel", "t of steel a month", 1000, .01, true}, {"stock.petrol", "t of petrol in store", 1000, .05, false}, {"trained", "trained men waiting to replace losses", 1, .05, false}, {"service.army", "men with the army", 1000000, .01, false}, {"comfort", "in a hundred of life at home before the war", .1, .012, false},
+constexpr Line kEchoed[] = {{"ammo", "tonnes of shells a month", 1000, .03, true}, {"tanks", "tanks a month", 1, .03, true}, {"aircraft", "aircraft a month", 1, .03, true}, {"kind.truck", "lorries a month", 1, .03, true}, {"kind.field_gun", "field guns a month", 1, .04, true},
+    {"kind.wagon", "goods wagons a month", 1, .04, true}, {"steel", "tonnes of steel a month", 1000, .01, true}, {"stock.petrol", "tonnes of petrol in store", 1000, .05, false}, {"trained", "trained men waiting to replace losses", 1, .05, false}, {"service.army", "men with the army", 1000000, .01, false}, {"comfort", "% of the standard of living before the war", .1, .012, false},
     {"kind.fighter", "fighters a month", 1, .04, true}, {"kind.bomber", "bombers a month", 1, .04, true}, {"kind.flak_heavy", "heavy anti-aircraft guns a month", 1, .04, true}};
 std::string number(int64_t v) {
     std::string t = std::to_string(std::llabs(v));
@@ -41,10 +41,10 @@ void price(Question::Answer& a, const Economy& same, const Economy& then, int fr
         if (i == aim && (part < l.least || d < 3)) return;
         if (!d || (l.scale == 1 && std::llabs(d) < 2)) continue;
         if (std::fabs(part) < l.least) {
-            if (std::fabs(part) / l.least > std::max(0.05, faint[d < 0])) faint[d < 0] = std::fabs(part) / l.least, small[d < 0] = std::string_view(l.series) == "comfort" ? "life at home " + number(std::llabs(d)) + (std::llabs(d) == 1 ? " point" : " points") + " in a hundred" : number(std::llabs(d)) + " " + l.what;
+            if (std::fabs(part) / l.least > std::max(0.05, faint[d < 0])) faint[d < 0] = std::fabs(part) / l.least, small[d < 0] = std::string_view(l.series) == "comfort" ? "standard of living " + number(std::llabs(d)) + (std::llabs(d) == 1 ? " point" : " points") : number(std::llabs(d)) + " " + l.what;
             continue;
         }
-        if (std::string_view(l.series) == "comfort") (d > 0 ? more : less) += std::string(((d > 0 ? more : less).empty() ? "" : ", ")) + "life at home " + number(std::llabs(d)) + (std::llabs(d) == 1 ? " point" : " points") + " in a hundred";
+        if (std::string_view(l.series) == "comfort") (d > 0 ? more : less) += std::string(((d > 0 ? more : less).empty() ? "" : ", ")) + "standard of living " + number(std::llabs(d)) + (std::llabs(d) == 1 ? " point" : " points");
         else (d > 0 ? more : less) += std::string(((d > 0 ? more : less).empty() ? "" : ", ")) + number(std::llabs(d)) + " " + l.what;
         const double weight = std::fabs(part) / l.least;
         if (weight > best[d < 0]) best[d < 0] = weight, which[d < 0] = i;
@@ -95,26 +95,26 @@ void writeWinter(Question& q, const Economy& e, const Demand& daily) {
         q.answers.push_back({word, "", std::move(keys), until, {}}), aims.push_back(line);
     };
     if (q.kind == Question::Trains) {
-        q.from = own ? "The railway" : "The railways", q.title = "Not wagons enough";
-        q.text = "Of a hundred wagon loads that wait, " + std::to_string(m.railDone * int64_t(100) / std::max(1, m.railWant)) + " are carried. Who goes first in the next months?";
-        offer("As it is shared out now", {});
-        offer("Coal, for the towns and the works", {{"rail.coal", 200}});
-        offer("Steel and parts for the works", {{"rail.industry", 200}});
+        q.from = own ? "The railway" : "The railways", q.title = "Too few wagons";
+        q.text = std::string(own ? "The railway carries " : "The railways carry ") + std::to_string(m.railDone * int64_t(100) / std::max(1, m.railWant)) + " % of the goods waiting. Who goes first in the next months?";
+        offer("Leave it as it is", {});
+        offer("Coal for towns and factories", {{"rail.coal", 200}});
+        offer("Steel and parts for the factories", {{"rail.industry", 200}});
         offer("The army's trains", {{"rail.army", 250}});
     } else if (q.kind == Question::Levy) {
-        q.from = own ? "Armed Forces High Command" : french ? "Ministry of War" : "War Office", q.title = "Men for the army, or for the works";
-        q.text = number(e.policy.callup[Army] / 1000 * 1000) + " men are to be called up for the army in each of the next months. The works ask to keep theirs.";
+        q.from = own ? "Armed Forces High Command" : french ? "Ministry of War" : "War Office", q.title = "Men for the army, or for the factories";
+        q.text = number(e.policy.callup[Army] / 1000 * 1000) + " men are to be called up for the army in each of the next months. The factories want to keep theirs.";
         offer("Call them up", {});
-        offer("Half of them", {{"callup.army", 50}});
-        offer("Half as many again", {{"callup.army", 150}});
+        offer("Call up half of them", {{"callup.army", 50}});
+        offer("Call up half as many again", {{"callup.army", 150}});
     } else if (q.kind == Question::Reserves) {
         double store = 0;
         value(e, m, "stock.petrol", store);
         q.from = own || french ? "Fuel office" : "Petroleum Department", q.title = "Petrol: burn it or save it";
-        q.text = number(round(store * 1000)) + " t of petrol are in store. An attack burns in a week what a quiet month brings in.";
-        offer("As it is issued now", {});
-        offer("Save it: farms and lorries at home get a third less", {{"fuel.petrol.civil", 65}, {"release", 150}}, "stock.petrol");
-        offer("Let life at home have more", {{"fuel.petrol.civil", 150}, {"release", 80}});
+        q.text = number(round(store * 1000)) + " tonnes of petrol are in store. An attack burns in a week what a quiet month brings in.";
+        offer("Issue it as now", {});
+        offer("Save it: a third less for farms and lorries at home", {{"fuel.petrol.civil", 65}, {"release", 150}}, "stock.petrol");
+        offer("More for farms and lorries at home", {{"fuel.petrol.civil", 150}, {"release", 80}});
     } else if (q.kind == Question::Cities || q.kind == Question::Wings) {
         const bool guns = q.kind == Question::Cities;
         auto models = [&](std::initializer_list<Kind> kinds) {
@@ -123,19 +123,19 @@ void writeWinter(Question& q, const Economy& e, const Demand& daily) {
             return keys;
         };
         q.from = guns ? (own ? "Army Ordnance Office" : french ? "Ministry of Armament" : "Ministry of Supply") : "Air Ministry", q.title = guns ? "Guns for the front, or for the cities" : "Fighters or bombers";
-        q.text = guns ? "The same works bore them. The army asks for field guns; the cities ask who will shoot at the bombers." : "The works can be laid out for more of the one. For two months they then make fewer of both.";
+        q.text = guns ? "The same factories make them. The army asks for field guns; the cities ask who will shoot at the bombers." : "The factories can be refitted to make more of one kind. For two months they then make fewer of both.";
         offer("As planned", {});
         offer(guns ? "Field guns" : "Fighters", models(guns ? std::initializer_list<Kind>{FieldGun, HeavyHowitzer} : std::initializer_list<Kind>{Fighter, Heavyfighter}), guns ? "kind.field_gun" : "kind.fighter");
         offer(guns ? "Anti-aircraft guns" : "Bombers", models(guns ? std::initializer_list<Kind>{FlakHeavy} : std::initializer_list<Kind>{Bomber, DiveBomber}), guns ? "kind.flak_heavy" : "kind.bomber");
     } else if (q.kind == Question::Hands) {
-        q.from = own ? "War Economy Staff" : "Ministry of Labour", q.title = "Hands for the arms works";
-        q.text = "Shops, offices and workshops still have people whom the arms works could teach a trade in some months.";
-        offer("As many as go now", {});
+        q.from = own ? "War Economy Staff" : "Ministry of Labour", q.title = "Workers for the arms factories";
+        q.text = "Shops, offices and workshops still have people who could learn a trade in the arms factories within months.";
+        offer("Move as many as now", {});
         offer("Move twice as many", {{"comb", 200}});
         offer("Leave them where they are", {{"comb", 25}});
     } else {
         q.from = own ? "Army Ordnance Office" : french ? "Ministry of Armament" : "Ministry of Supply", q.title = "Shells or tanks";
-        q.text = "Both come out of the same steel and the same shops. What is moved now shows in three months, not before.";
+        q.text = "Both take the same steel and the same factory space. What is moved now shows in three months, not before.";
         offer("As planned", {});
         offer("Shells", {{"steel.ammo", 150}, {"floor.ammo", 150}}, "ammo");
         offer("Tanks", {{"steel.tanks", 160}, {"floor.tanks", 160}}, "tanks");
@@ -148,7 +148,7 @@ void writeWinter(Question& q, const Economy& e, const Demand& daily) {
         return c;
     };
     const Economy same = after(nullptr);
-    q.answers[0].price = q.kind == Question::Levy ? number(round(double(same.trained()))) + " trained men will wait to replace losses in " + dayWords(day).substr(2) + "." : "Nothing changes.";
+    q.answers[0].price = q.kind == Question::Levy ? number(round(double(same.trained()))) + " trained men will be waiting to replace losses in " + dayWords(day).substr(2) + "." : "Nothing changes.";
     for (size_t i = 1; i < q.answers.size(); ++i) price(q.answers[i], same, after(&q.answers[i]), e.today(), day, aims[i]);
     std::erase_if(q.answers, [](auto& a) { return a.price.empty(); });
 }
@@ -157,12 +157,12 @@ void Economy::echo() {
 }
 std::string echoTitle(int code) {
     static const char* const m[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
-    static const char* const what[] = {"who the railway carried first", "the call-up", "the petrol", "hands for the arms works", "shells or tanks", "guns for the front or for the cities", "fighters or bombers"};
-    return std::string("What came of your word in ") + m[dateOfMonth(code % 100000).month - 1] + " on " + what[std::clamp(code / 100000 - int(Question::Trains), 0, 6)] + ".";
+    static const char* const what[] = {"whom the railway carries first", "the call-up", "petrol", "workers for the arms factories", "shells or tanks", "guns for the front or for the cities", "fighters or bombers"};
+    return std::string("What came of your decision in ") + m[dateOfMonth(code % 100000).month - 1] + " on " + what[std::clamp(code / 100000 - int(Question::Trains), 0, 6)] + ".";
 }
 std::string echoWords(const Data&, const Echo& k) {
     const Line& l = kEchoed[k.line];
     auto n = [&](int64_t v) { return number(round(double(v) / 1000 * l.scale)); };
-    return n(k.came) + " " + l.what + ". Without your word the staff had reckoned with " + n(k.without) + ", with it " + n(k.with) + ".";
+    return n(k.came) + " " + l.what + ". Without your decision the staff had expected " + n(k.without) + ", with it " + n(k.with) + ".";
 }
 }  // namespace nation

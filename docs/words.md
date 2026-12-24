@@ -19,10 +19,13 @@ The player reads about the war, never about the program: no estimates of ours, n
 | factory, workshop, shipyard | works, floor |
 | fortifications, field works | works |
 | mobilise, reservists | wave, the call |
+| in reserve, barrage, morale, identified, supplies | in hand, shoot, heart, known by name, shells and bread |
 | tonnes, km, 72 %, 1 in 3, "about 90 divisions" | t, parts in a hundred, "worth 93 full ones" |
 | the United Kingdom, London; Germany, Berlin | both once in a text, then "it" or the capital |
 
 **Length.** A button: one to three words that say what happens. A hint: one line, no full stop. A slip: two lines, the news first, then why it matters. A paper: what has happened; what it means for us; what we can do, each answer with its price. Nothing the reader knows already, no reason twice on one screen.
+
+**We and us.** The country the player leads is never named where a sentence speaks of it: "France no longer trusts us", "We declare war on Poland". `States::we, us, does, told` and `phrase::ours, toUs` do it. The enemy is "the enemy", "it", never "he" or "they" alone.
 
 **Sentences the program builds.** They must read as if written. Reasons are joined (`and`, `but`, `because`), never strung up with semicolons; a name is said once and then shortened; what two countries do alike is said of both together; doubt is said in words ("will probably", "may"). Helpers: `src/states/phrase.hpp`.
 

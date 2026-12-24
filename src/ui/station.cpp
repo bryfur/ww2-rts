@@ -146,7 +146,7 @@ void Ui::lodgeSheet(Paint& p, app::Game& g) {
     p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, over(ok) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed), p.t.frame(ok.x0 + 3 * s, ok.y0 + 3 * s, ok.x1 - 3 * s, ok.y1 - 3 * s, l, alpha(kRed, 0.7f));
     p.type((ok.x0 + ok.x1) / 2, ok.y0 + 19 * s, "Start", 16, kRed, Centre);
     hots_.push_back({ok, [this, &g] { signLodge(g); }, {}, "button:Garrison"});
-    button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Drop", 0, false, [this, &g] { closeLodge(g); }, kBlue, "button:Drop");
+    button(p, {r - 52 * s, y + 3 * s, r, y + 25 * s}, "Cancel", 0, false, [this, &g] { closeLodge(g); }, kBlue, "button:Cancel");
 }
 
 // ---- A front in peace --------------------------------------------------------------------------------------------------

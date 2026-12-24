@@ -68,7 +68,7 @@ void Game::wipe() {
 bool Game::load(const std::string& path, std::string& error) {
     savefile::File f;
     if (!savefile::read(path, f, error)) return false;
-    if (!f.find("theatre")) return error = "there is no war in it", false;
+    if (!f.find("theatre")) return error = "the file holds no saved war", false;
     if (!open({"", "", &f}, error)) return false;
     report("loaded, " + std::to_string(int(minutes()) - begins));
     return true;

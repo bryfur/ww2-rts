@@ -223,7 +223,7 @@ int main(int, char** argv) {
         std::string word[2];
         for (auto [w, k] : {std::pair<Campaign*, int>{&a, 0}, {&b, 1}}) for (auto& e : w->events) if (e.what == Event::Fought && e.nation == germany && e.text.rfind("The battle ", 0) == 0) word[k] = e.text;
         printf("      %s\n", word[0].c_str());
-        check((word[0].find("the place is ours. ") != std::string::npos || word[0].find("they hold the place. ") != std::string::npos || word[0].find(battlefield::kWeStand) != std::string::npos) && word[0].back() == '.' && word[0] == word[1], "he is told whose the place is, what it cost and what decided it, the same after loading", 1);
+        check((word[0].find("the position is ours. ") != std::string::npos || word[0].find("the enemy holds the position. ") != std::string::npos || word[0].find(battlefield::kWeStand) != std::string::npos) && word[0].back() == '.' && word[0] == word[1], "he is told whose the place is, what it cost and what decided it, the same after loading", 1);
         size_t there = 0;
         for (auto& t : torn) {
             const double x = at.x + (t.x + 0.5) * 64, y = at.y + (t.y + 0.5) * 64;
@@ -256,7 +256,7 @@ int main(int, char** argv) {
             std::string word;
             for (auto& e : a.events) if (e.what == Event::Fought && e.nation == germany && e.text.rfind("The battle ", 0) == 0) word = e.text;
             printf("      %s\n", word.c_str());
-            check(!now && (word.empty() || (word.find(battlefield::kWeStand) != std::string::npos && word.find("the place is ours") == std::string::npos)), "he stands there and the other is still too strong: the square stays theirs, and the diary says how it is", cell);
+            check(!now && (word.empty() || (word.find(battlefield::kWeStand) != std::string::npos && word.find("the position is ours") == std::string::npos)), "he stands there and the other is still too strong: the square stays theirs, and the diary says how it is", cell);
             continue;
         }
         check(!before && now == his, his ? "he holds the place when he gives the battle back: the square is his" : "in a war without a player nothing of that", cell);

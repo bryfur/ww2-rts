@@ -43,7 +43,7 @@ click @pool:n:1
 wait 0.3
 shot waitfr3
 click @pool:to:4th_Army
-expect given: 3 divisions go to 4th Army\.
+expect given: 3 divisions join 4th Army\.
 wait 0.5
 click @pool:staffs
 wait 0.5

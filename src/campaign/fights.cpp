@@ -375,7 +375,7 @@ std::string Fights::over(Campaign& c, Fight& f, const char* why, const bool stoo
             const bool ours = c.friends(n, c.owner[size_t(f.cell)]);
             const bool we = !ours && stood[s], they = ours && stood[1 - s];
             const auto d = sim::decided(*f.battle, sim::Side(s), ours ? !they : we);
-            word = std::string(we ? kWeStand : they ? kTheyStand : ours ? "the place is ours" : "they hold the place") + ". " + (lost < 10 ? "Hardly a man" : round(lost)) + " of our " + round(men) + " lost" + (d.theirs >= 10 ? ", about " + round(d.theirs) + " of theirs" : "") + "." + (d.say.empty() ? "" : " " + d.say);
+            word = std::string(we ? kWeStand : they ? kTheyStand : ours ? "the position is ours" : "the enemy holds the position") + ". " + (lost < 10 ? std::string("Our losses were very light") + (d.theirs >= 10 ? "; the enemy lost about " + round(d.theirs) : "") : "We lost " + round(lost) + " of " + round(men) + " men" + (d.theirs >= 10 ? ", the enemy about " + round(d.theirs) : "")) + "." + (d.say.empty() ? "" : " " + d.say);
         }
         c.tell(Event::Fought, c.units[size_t(first)].nation, f.cell, lost > 1500 || men > 40000 ? 2 : 1, "The battle " + f.name + " is over: " + word, true).unit = first;
     }

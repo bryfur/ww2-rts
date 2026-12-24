@@ -118,13 +118,6 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
     if (!entries_) { error = terrain + " is not a terrain file"; return false; }
     leaf_ = int(h.leaf), count_ = h.count;
     add(entries_, count_ * sizeof(Entry));
-    // europe.same (out/squares --as): this terrain counts as another for whoever fights on it. Heights and water have been put right to look at, and the squares of the wars that
-    // are being fought are to stay as they were. It names the sum of the one and of the other, and is of no use beside any third.
-    if (const size_t cut = terrain.rfind('/'); !chart) if (const auto b = readWhole(terrain.substr(0, cut == std::string::npos ? 0 : cut + 1) + "europe.same"); !b.empty()) {
-        unsigned long long own = 0, as = 0;
-        if (std::sscanf(std::string(b.begin(), b.end()).c_str(), "WW2SAME1 %llx %llx", &own, &as) == 2 && own == sum_) sum_ = as, lent = true, fprintf(stderr, "europe.same: the war goes by the squares of the map before this one\n");
-        else fprintf(stderr, "europe.same is not of this europe.map: not used\n");
-    }
     terrain_ = sum_;
     if (chart) return openChart(vectors, error);
     if (const size_t cut = terrain.rfind('/'); (southFile_ = openSource(terrain.substr(0, cut == std::string::npos ? 0 : cut + 1) + "south.map"))) {
@@ -133,6 +126,13 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
         south_ = !q || std::memcmp(h.magic, "WW2MAP1", 8) || int(h.leaf) + 1 != leaf_ ? nullptr : table<Entry>(*southFile_, h.index, h.count, southIndex_);
         if (south_) southCount_ = h.count, add(south_, southCount_ * sizeof(Entry)), terrain_ = sum_, ball::southern = true;
         else fprintf(stderr, "south.map is no terrain file of this version: the land ends with Europe\n"), southFile_.reset();
+    }
+    // europe.same (out/squares --as): this terrain counts as another for whoever fights on it. Heights and water have been put right to look at, and the squares of the wars that
+    // are being fought are to stay as they were. It names the sum of the one and of the other, with south.map in it, and is of no use beside any third.
+    if (const auto b = readWhole(terrain.substr(0, terrain.rfind('/') + 1) + "europe.same"); !b.empty()) {
+        unsigned long long own = 0, as = 0;
+        if (std::sscanf(std::string(b.begin(), b.end()).c_str(), "WW2SAME1 %llx %llx", &own, &as) == 2 && own == sum_) sum_ = as, terrain_ = sum_, lent = true, fprintf(stderr, "europe.same: the war goes by the squares of the map before this one\n");
+        else fprintf(stderr, "europe.same is not of this europe.map and south.map: not used\n");
     }
     if (!readVectors(vectors, error)) return false;
     auto slash = vectors.rfind('/');
@@ -151,7 +151,7 @@ uint16_t World::areaKm(int x, int y) const {
 }
 // A further chart: asia.map, and beside it asia.areas (whose land each kilometre is, by the rows of world.globe's table, so that data/world/owners.tsv, cuts.tsv and occupied.tsv
 // say it for the globe and the chart at once) and asia.vec (towns and dated lines). Both are made by tools/map/chart_vectors.py, where their forms stand. Without them there is
-// bare land. What Europe's chart has in tables of its own (forts, works, harbours, regions) is not read.
+// bare land. What Europe's chart has in tables of its own (forts, works, harbours) is not read.
 bool World::openChart(const std::string& vectors, std::string& error) {
     mixed_ = true;
     const auto slash = vectors.rfind('/');
@@ -169,7 +169,7 @@ bool World::openChart(const std::string& vectors, std::string& error) {
     since = INT32_MIN, until = INT32_MAX;
     if (era < 0) era = linesOf >= 1339, dated(1339);                    // which of the two days whose owners are known
     std::vector<uint16_t> area;
-    if (const std::vector<uint8_t> b = readWhole(name + ".areas"); b.size() > 24 && !std::memcmp(b.data(), "WW2AREA2", 8)) {
+    if (const std::vector<uint8_t> b = readFar(name + ".areas"); b.size() > 24 && !std::memcmp(b.data(), "WW2AREA2", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         const auto sum = r.get<uint64_t>();
         const auto side = r.get<uint32_t>(), z = r.get<uint32_t>();
@@ -210,7 +210,7 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         add(b.data(), b.size());
     }
     // The second and the third hold railways whose terms ask for sharing alike.
-    for (const std::string& path : {vectors, name + "-odbl.vec", name + "-bysa.vec"}) if (const std::vector<uint8_t> b = readWhole(path); b.size() >= 16 && !std::memcmp(b.data(), "WW2VEC2", 8)) {
+    for (const std::string& path : {vectors, name + "-odbl.vec", name + "-bysa.vec"}) if (const std::vector<uint8_t> b = readFar(path); b.size() >= 16 && !std::memcmp(b.data(), "WW2VEC2", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
             Place p;
@@ -252,11 +252,11 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         add(b.data(), b.size());
     }
     std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) { const int ra = a.capital ? -1 : a.rank, rb = b.capital ? -1 : b.rank; return ra != rb ? ra < rb : a.people > b.people; });
-    if (const std::vector<uint8_t> b = readWhole(name + "-gaps.lin"); b.size() > 12 && !std::memcmp(b.data(), "WW2LIN1", 8)) {        // links that the dated railways lack, by today's rails (ODbL)
+    if (const std::vector<uint8_t> b = readFar(name + "-gaps.lin"); b.size() > 12 && !std::memcmp(b.data(), "WW2LIN1", 8)) {        // links that the dated railways lack, by today's rails (ODbL)
         Reader r{b.data() + 8, b.data() + b.size()};
         readLines(r, shift), add(b.data(), b.size());
     }
-    if (const std::vector<uint8_t> b = readWhole(name + ".wet"); b.size() > 12 && !std::memcmp(b.data(), "WW2WET1", 8)) {
+    if (const std::vector<uint8_t> b = readFar(name + ".wet"); b.size() > 12 && !std::memcmp(b.data(), "WW2WET1", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
             Flood f;
@@ -279,7 +279,7 @@ bool World::openChart(const std::string& vectors, std::string& error) {
     }
     openNet(name + ".net");
     day_ = linesOf, quarter_ = quarter(linesOf);                        // the roads made in the war are there from their quarter on
-    openLand(name + ".land"), openDepth(name + ".depth"), openBases("data/world/airfields.tsv");
+    openLand(name + ".land"), openDepth(name + ".depth"), openRegions("data/map/regions_asia.tsv"), openBases("data/world/airfields.tsv");
     std::erase_if(bases, [&](const Base& b) {                           // laid out in the war itself
         const size_t i = b.note.rfind("rom 19");
         const int from = i == std::string::npos ? INT32_MIN : calendar::dayOf(std::atoi(b.note.c_str() + i + 4), 1, 1);
@@ -315,8 +315,7 @@ void World::add(const void* data, size_t bytes) {
 }
 
 void World::openLand(const std::string& path) {
-    std::ifstream f(path, std::ios::binary);
-    std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
+    const std::vector<uint8_t> b = chart ? readFar(path) : readWhole(path);
     if (b.size() < 16 || std::memcmp(b.data(), "WW2LAND1", 8)) return;
     std::memcpy(&landSide, b.data() + 8, 4);
     land.resize(size_t(landSide) * landSide * 2);

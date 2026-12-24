@@ -1,0 +1,7 @@
+# Where Japan proper works, in thousandths of the whole: accounts.tsv, region.*; the rest ours.
+id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	own_ore	moves	source	note
+kyushu	Kyushu and Yamaguchi	700	0	440	500	200	500	100	350	130	1000	1000		0	0	ours	
+kinki	Osaka and Kobe	0	50	275	100	150	500	150	250	300	1000	1000		0	0	ours	
+chubu	Nagoya and the Japan Sea coast	0	50	20	0	350	0	450	150	180	1000	1000		0	0	ours	
+kanto	Tokyo and Yokohama	0	100	190	100	250	0	200	200	330	1000	1000		0	0	ours	
+north	Hokkaido and the north	300	800	75	300	50	0	100	50	60	1000	1000		0	0	ours	

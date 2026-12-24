@@ -116,7 +116,7 @@ bool load(const std::string& folder, Data& d, std::string& error) {
     }
     for (size_t i = 0; i < land.rows.size(); ++i) {
         Country c;
-        c.id = land.at(i, "id"), c.name = land.at(i, "name"), c.away = !land.at(i, "away").empty();
+        c.id = land.at(i, "id"), c.name = land.at(i, "name"), c.away = !land.at(i, "away").empty(), c.closed = !land.at(i, "closed").empty();
         if (!land.at(i, "war").empty() && !date(land.at(i, "war"), c.war)) return fail(land, i, "war");
         if (!land.at(i, "until").empty() && !date(land.at(i, "until"), c.until)) return fail(land, i, "until");
         for (auto& q : split(land.at(i, "teams"), ';')) { int day = 0; const size_t e = q.find(':'); if (e == std::string::npos || !date(q.substr(0, e), day)) return fail(land, i, "teams"); c.teams.push_back({day, std::atoi(q.c_str() + e + 1)}); }

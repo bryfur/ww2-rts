@@ -10,7 +10,7 @@
 namespace nation {
 namespace {
 struct Line { const char* series; const char* what; double scale, least; bool mean; };       // least: a change one can see, of what it is; mean: made in a month, so the months until then are laid together
-constexpr Line kEchoed[] = {{"ammo", "tonnes of shells a month", 1000, .03, true}, {"tanks", "tanks a month", 1, .03, true}, {"aircraft", "aircraft a month", 1, .03, true}, {"kind.truck", "lorries a month", 1, .03, true}, {"kind.field_gun", "field guns a month", 1, .04, true},
+constexpr Line kEchoed[] = {{"ammo", "tonnes of shells a month", 1000, .03, true}, {"tanks", "tanks a month", 1, .03, true}, {"aircraft", "aircraft of all kinds a month", 1, .03, true}, {"kind.truck", "lorries a month", 1, .03, true}, {"kind.field_gun", "field guns a month", 1, .04, true},
     {"kind.wagon", "goods wagons a month", 1, .04, true}, {"steel", "tonnes of steel a month", 1000, .01, true}, {"stock.petrol", "tonnes of petrol in store", 1000, .05, false}, {"trained", "trained men waiting to replace losses", 1, .05, false}, {"service.army", "men with the army", 1000000, .01, false}, {"comfort", "% of the standard of living before the war", .1, .012, false},
     {"kind.fighter", "fighters a month", 1, .04, true}, {"kind.bomber", "bombers a month", 1, .04, true}, {"kind.flak_heavy", "heavy anti-aircraft guns a month", 1, .04, true}};
 std::string number(int64_t v) {

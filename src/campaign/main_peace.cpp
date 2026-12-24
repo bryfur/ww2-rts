@@ -9,6 +9,7 @@
 // --slow SECONDS: which day took longer than that, and where the time of the next one goes: addresses for addr2line -Cfe out/peace.
 #include "campaign.hpp"
 #include "chancellery.hpp"
+#include "looks.hpp"
 #include "nation/compare.hpp"
 #include "map/world.hpp"
 #include <chrono>
@@ -18,37 +19,8 @@
 #include <map>
 #include <numeric>
 #include <set>
-#if __has_include(<execinfo.h>)
-#include <csignal>
-#include <execinfo.h>
-#include <sys/time.h>
-#include <unistd.h>
-#endif
 using namespace campaign;
 
-namespace {
-// A look at the stack a hundred times a second of computing. Only for whoever asks with --slow.
-constexpr int kLooks = 6000, kDeep = 24;
-void* stacks[kLooks][kDeep];
-int deep[kLooks], looks = 0;
-#if __has_include(<execinfo.h>)
-void look(int) { if (looks < kLooks) deep[looks] = backtrace(stacks[looks], kDeep), ++looks; }
-void watch(bool on) {
-    void* warm[4];
-    backtrace(warm, 4);                                         // loads what it needs before a signal does
-    struct sigaction a = {};
-    a.sa_handler = look, a.sa_flags = SA_RESTART;
-    sigaction(SIGPROF, &a, nullptr);
-    itimerval t = {};
-    t.it_interval.tv_usec = t.it_value.tv_usec = on ? 10000 : 0;
-    setitimer(ITIMER_PROF, &t, nullptr);
-    if (on) { looks = 0; return; }
-    for (int i = 0; i < looks; ++i) { printf("stack"); fflush(stdout); char** s = backtrace_symbols(stacks[i], deep[i]); for (int k = 2; s && k < deep[i]; ++k) if (const char* o = std::strchr(s[k], '+')) printf(" %.*s", int(std::strcspn(o, ")")), o); printf("\n"); free(s); }
-}
-#else
-void watch(bool) {}
-#endif
-}  // namespace
 
 int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", start = "1936-01-01", country;

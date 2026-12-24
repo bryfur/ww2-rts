@@ -405,8 +405,8 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     }
     std::vector<std::vector<std::string>> prices;
     float rows = 0;
-    for (auto& k : all) prices.push_back(p.wrap(k.price, 12, inner - 26 * s)), rows += 25 + 15 * float(prices.back().size());
-    const float h = (44 + 14 + float(said.size()) * 17 + float(facts.size()) * 15 + 6 + rows + 48) * s, x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s, y0 = std::max(8 * s, y1 - h);
+    for (auto& k : all) prices.push_back(p.lines(k.price, 12, inner)), rows += 25 + 15 * float(prices.back().size());
+    const float h = (44 + 14 + float(said.size()) * 17 + float(facts.size()) * 15 + 6 + rows + 40) * s, x1 = p.v.w - kEdge * s, y1 = p.v.h - 62 * s, y0 = std::max(8 * s, y1 - h);
     slip_ = {x1 - w, y0, x1, y0 + h};
     const Laid laid = lay(p, 36);
     p.sheet(slip_, 36), p.t.box(slip_.x0, slip_.y0, slip_.x0 + 4 * s, slip_.y1, there || q.wants == Hq::Chance ? kBlue : kRed);
@@ -419,15 +419,10 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     for (auto& t : facts) p.sign(x, y, t.head, 12.5f, kFaint), p.sign(x + 66 * s, y, t.text, 12.5f, t.red ? kRed : kInk), y += 15 * s;
     y -= 4 * s;
     for (size_t i = 0; i < all.size(); ++i) {
-        const Rect k{slip_.x0 + 8 * s, y, x1 - 6 * s, y + (23 + 15 * float(prices[i].size())) * s};
-        p.t.box(k.x0, k.y0, k.x1, k.y1, over(k) ? kWash : alpha(kBlue, 0.06f)), p.t.frame(k.x0, k.y0, k.x1, k.y1, l, alpha(kBlue, over(k) ? 0.9f : 0.35f));
-        p.type(x + 6 * s, y + 17 * s, all[i].word, 14, kBlue);
-        for (size_t j = 0; j < prices[i].size(); ++j) p.sign(x + 6 * s, y + (32 + 15 * float(j)) * s, prices[i][j], 12, kInk);
-        hots_.push_back({k, all[i].click, {}, all[i].name});
-        y = k.y1 + 2 * s;
+        y += choiceRow(p, {slip_.x0 + 8 * s, y, x1 - 6 * s, y}, "", all[i].word, prices[i], false, all[i].click, all[i].name);
     }
-    y += 8 * s;
-    button(p, {x, y, x + 124 * s, y + 24 * s}, "Draw it myself", 0, false, [this, &g, a] { g.formations = {kStaff + a}, tool_ = Tool::WarAttack, sound::play(sound::Cue::Pencil); }, kBlue, "ask:paint");
-    button(p, {r - 58 * s, y, r, y + 24 * s}, "Later", 0, false, [this, &g, list] { for (int k : list) { const Hq& o = g.war->hqs[size_t(k)]; askLater_.insert({k, o.wants == Hq::Nothing || o.wants == Hq::Begins ? -1 : o.asked}); } askClose(g), sound::play(sound::Cue::Slide); }, kInk, "ask:later");
+    y += 6 * s;
+    asideRow(p, {x - 4 * s, y, r + 4 * s, y + 24 * s}, {{"Draw it myself", "Draw its order on the map", [this, &g, a] { g.formations = {kStaff + a}, tool_ = Tool::WarAttack, sound::play(sound::Cue::Pencil); }, "ask:paint"},
+        {"Later", "The question waits under Orders", [this, &g, list] { for (int k : list) { const Hq& o = g.war->hqs[size_t(k)]; askLater_.insert({k, o.wants == Hq::Nothing || o.wants == Hq::Begins ? -1 : o.asked}); } askClose(g), sound::play(sound::Cue::Slide); }, "ask:later"}});
 }
 }  // namespace ui

@@ -62,3 +62,19 @@ JP_KIRI	The talks at Hong Kong called Kiri, December 1939 to September 1940	jawi
 JP_BATAVIA	The talks over oil at Batavia, September 1940 to June 1941	jawiki: 日蘭会商; data/world/states/questions.tsv, indies	CC BY-SA, facts only	medium
 JP_NOMURA	Admiral Nomura in Washington, 1941	enwiki: Kichisaburō Nomura	CC BY-SA, facts only	high
 JP_TOTALWAR	The Institute for Total War Studies and its exercise of summer 1941	jawiki: 総力戦研究所	CC BY-SA, facts only	high
+JP_LONGLANCE	The torpedo Type 93	enwiki: Type 93 torpedo	CC BY-SA, facts only	high
+JP_ZERO	The fighter A6M: what the navy asked for, and what was left out	enwiki: Mitsubishi A6M Zero	CC BY-SA, facts only	high
+JP_YAGI	Yagi Hidetsugu's aerial	enwiki: Yagi–Uda antenna	CC BY-SA, facts only	high
+JP_PURPLE	The cipher machine of the Foreign Ministry, and Berlin's warning of 1941	enwiki: Type B Cipher Machine	CC BY-SA, facts only	high
+JP_AYUKAWA	Ayukawa Yoshisuke and Manchurian Heavy Industries	enwiki: Yoshisuke Aikawa	CC BY-SA, facts only	high
+JP_KIRYU	Kiryu Yuyu's article of 11 August 1933 on air-raid drills over the Kanto	jawiki: 桐生悠々	CC BY-SA, facts only	medium
+JP_YONAI	Admiral Yonai: against the pact, and how the army brought down his cabinet	enwiki: Mitsumasa Yonai; jawiki: 米内内閣	CC BY-SA, facts only	high
+JP_IRAA	The Imperial Rule Assistance Association of 12 October 1940	enwiki: Imperial Rule Assistance Association	CC BY-SA, facts only	high
+JP_MATSUOKA	Matsuoka Yosuke	enwiki: Yōsuke Matsuoka	CC BY-SA, facts only	high
+JP_PRICES	The order of 18 September 1939 that froze prices, wages and rents	jawiki: 価格等統制令	CC BY-SA, facts only	high
+JP_OKAZAKI	T. Okazaki and T. Okubo: economic sanctions against Japan 1937 to 1945 (CIRJE discussion paper F-1233, University of Tokyo, 2024): tables on oil, scrap and the five-year plan	cirje.e.u-tokyo.ac.jp/research/dp/2024/2024cf1233.pdf	facts only	high
+JP_OILYEARS	Oil brought into Japan by year: 30.6 million barrels at the lowest, 37.1 in 1940; 54 million in store at the highest	historytoday.com, Pearl Harbor: the first energy war; cimsec.org; seen as extracts of a search	facts only	medium
+BMS41	Board of Governors of the Federal Reserve System: Banking and Monetary Statistics (1943), gold reserves of central banks	fraser.stlouisfed.org	work of the American government	high
+WP_JPCENSUS	Censuses of Japan, 1930, 1935 and 1940	enwiki: Demographics of the Empire of Japan; data/world/countries.tsv	CC BY-SA, facts only	high
+ww2weapons	Output of tanks, aircraft and lorries by year; key of data/world/sources.tsv	data/world/sources.tsv, ww2weapons	facts only	medium
+ussbs64	The survey's Report 64; key of data/world/sources.tsv	data/world/sources.tsv, ussbs64	work of the American government	high

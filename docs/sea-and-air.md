@@ -38,3 +38,29 @@ this page is about who commands them and what he sees.
 **The bill.** Each raid on a town is kept with what it did and what is known of it: first what crews report, then what photographs show. Works are out of action through `nation::Economy::bomb`, junctions as before, and people are killed, by the tonne and by how well a town is sheltered: whoever did it reads it, on the page and in the diary, in the same words for every country. Nothing is gained by it: there is no task "towns" and no effect but on works, railways and hours of work.
 
 **Saves.** Mark `WW2CAMQ5`; all of this is part 17, there only if somebody commands a fleet or an air fleet, or a town was bombed. `waits` stays last.
+
+## As it stands
+
+| Where | What |
+|---|---|
+| `src/navy/fleets.cpp`, `navy.hpp` | `Fleet`, `Standing`, `Waters`; `serve()`, `consider()`, `assign()`, `counsel()`, `decide()`, `men()` |
+| `src/navy/layer/fleets.cpp` | What an interface may show: rows, sentences, lanes, books, fights minute by minute, ideas |
+| `src/ui/fleets.cpp` | Left paper, slip, map, the page (What comes by sea, Sunk and built, Warships lost, Reports), the slip of a fight |
+| `src/campaign/air.cpp`, `src/ui/air.cpp` | The same for the air; `airThink()` is its one idea a day |
+| `data/navy/fleets.tsv`, `areas.tsv`, `building.tsv` | Who belongs to whom; named seas; merchant ships built in a year |
+
+- **Ideas.** Navy and Air each propose one thing with its reason, "Look at it" puts it on the slip in pencil. They come from what is true in that hour: submarines reported where nobody hunts, lanes nobody guards, minefields on them, the enemy's trade; an army under the enemy's sky or attacking without
+  bombers, a town that was bombed, the junction his trains run through. "Not now" is good for a week.
+- **What runs short first** is the least of oil, grain, ore, coal and rubber, by the country's own books: its store against what comes by sea and what is used. Copper and aluminium stand in the table only, for their stores are guesses.
+- **The diary** has of the sea what counts: ships of ours, great ships of anybody, troops. Every shot stands under Reports. A lost warship is told with her men first; a ship named after a town keeps her name.
+- **A fight** is laid before him when a cruiser or three destroyers of ours, or a cruiser of theirs, are in it and it is not decided by numbers alone (2.2 to 1). "Leave it to them" is an answer. What he says holds for three hours.
+- **Bases on the map**: ships in harbour are shown with the page open, in peace too; at sea always. Convoys are six short dashes, blue with an escort.
+
+## Weak, and next
+
+- Ships beyond the map (stations of the Atlantic, Suez) belong to fleets but cannot be given a sea before those seas are on a chart; they can be called home by giving them to another fleet.
+- An order for bridges is not there: "Railways" cuts junctions. Crews are counted when they are lost, not trained: a new aircraft brings its men.
+- Carriers have no aircraft of their own in the rules: they count as guns and as hunters with their destroyers.
+- Computer-led countries give no such orders yet: `chargeFleet()` and `chargeAir()` wait for the book of the supreme commands (step 5 of PLAN-strategy.md).
+- H-class submarines are taken for H-class destroyers by `classes.tsv` (the first row with that letter): found while counting the men of H32, not mended here, because it would change every war.
+- No yard loses its slips when its town is bombed; `building.tsv` goes on by the calendar.

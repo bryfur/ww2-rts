@@ -65,5 +65,5 @@ new.rename(done)
 	file_server
 }
 """)
-(a.to / "current.caddy").write_text(f"redir / /{name}/ 302\n")
+(a.to / "current.caddy").write_text(f"redir / /{name}/?{{query}} 302\n")
 print(f"{done}: {sum(f.stat().st_size for f in done.rglob('*') if f.is_file() and f.name not in PIECES + ASIDE) / 1e6:.0f} MB beside the map; {len(some)} small files, {sum(f['size'] for f in some) / 1e6:.0f} MB")

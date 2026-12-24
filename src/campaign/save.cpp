@@ -359,7 +359,7 @@ template <class A> void Campaign::visit(A& a) {
     }
     // What each country believes of the others, and who tells it, belief.cpp and service.cpp: wherever there is any of it. It begins with a 22.
     bool told_ = !estimates.empty();
-    if constexpr (A::reading) told_ = a.ok && a.p != a.end && *a.p == 22, estimates.clear(), haunts.clear(), letters.clear(), agents.clear(), keys.clear(), ruses.clear(), massings.clear(), flights.clear(), envoys.clear(), truths.clear(), rim_.clear(), rimAt_ = -1;
+    if constexpr (A::reading) told_ = a.ok && a.p != a.end && *a.p == 22, estimates.clear(), haunts.clear(), letters.clear(), agents.clear(), keys.clear(), ruses.clear(), massings.clear(), flights.clear(), envoys.clear(), truths.clear(), rim_.clear(), rimOf_.clear(), wide_.clear(), wideAt_ = -1;
     if (told_) {
         uint8_t mark = 22;
         a.number(mark);
@@ -378,7 +378,7 @@ template <class A> void Campaign::visit(A& a) {
         a.list(keys, [&](Key& q) { all(q.by, q.of, q.use, q.reads, q.suspect, q.since, q.dark); });
         a.list(ruses, [&](Ruse& q) { all(q.by, q.on, q.way, q.told, q.cell, q.since, q.until, q.seen, q.hides, q.most), a.list(q.units, [&](int32_t& i) { a.number(i); }), a.list(q.places, [&](int32_t& i) { a.number(i); }); });
         a.list(massings, [&](Massing& q) { all(q.by, q.of, q.called, q.usual, q.now, q.since, q.told, q.gone); });
-        a.list(flights, [&](Flight& q) { all(q.by, q.cell, q.due, q.asked, q.done); });
+        a.list(flights, [&](Flight& q) { all(q.by, q.ordered, q.cell, q.due, q.asked, q.done); });
         a.list(envoys, [&](Envoy& q) { all(q.by, q.of, q.travels, q.gone); });
         a.list(truths, [&](Truth& q) { all(q.hour, q.of, q.thought, q.were, q.placed, q.right, q.lies); });
     }

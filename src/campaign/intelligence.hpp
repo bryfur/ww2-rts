@@ -79,7 +79,7 @@ struct Massing {                                                // what a countr
     int32_t since = -1, told = -1, gone = -1;                   // hours
 };
 struct Letter { int32_t due = 0; uint8_t by = 0; int32_t unit = -1; Report r; };          // on its way
-struct Flight { uint8_t by = 0; int32_t cell = -1, due = 0, asked = 0, done = -1; };      // to photograph a place; done: the hour it was, and for three weeks nobody reckons with divisions there that were not on the plates
+struct Flight { uint8_t by = 0; bool ordered = false; int32_t cell = -1, due = 0, asked = 0, done = -1; };      // to photograph a place; ordered: by the player, not by his service; done: the hour it was, and for three weeks nobody reckons with divisions there that were not on the plates
 struct Envoy { uint8_t by = 0, of = 0; int32_t travels = -1, gone = -1; };                // an attaché: until when he travels the garrisons; since when there is none
 struct Truth { int32_t hour = 0; uint8_t of = 0; int16_t thought = 0, were = 0, placed = 0, right = 0, lies = 0; };          // twice a month, for the review: divisions he believed in, that there were, that he had placed, placed rightly, and was deceived about
 }  // namespace campaign

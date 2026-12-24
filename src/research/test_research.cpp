@@ -51,6 +51,7 @@ int main(int, char** v) {
         int off = 0, days = 0;
         for (int t = from; t <= end; ++t) {
             r.step(world(*d, t));
+            for (auto& row : d->rows) if (row.gift && row.begun == t) r.lend(row.country, row.programme);        // history's gifts, on history's day
             for (int c = 0; c < int(d->countries.size()); ++c) if (t <= d->countries[size_t(c)].until) for (int m = 0; m < kMeasures; ++m) off += r.edge(c, Measure(m)) != 1000;
         }
         for (auto& row : d->rows) if (row.ready <= end) { const Have* h = r.has(row.country, row.programme); if (!h || h->day != row.ready) ++days, printf("  %s %s: %d days off\n", d->countries[size_t(row.country)].id.c_str(), d->programmes[size_t(row.programme)].id.c_str(), h ? h->day - row.ready : -9999); }
@@ -61,7 +62,7 @@ int main(int, char** v) {
     for (uint64_t s = 1; s <= 12; ++s) {
         Research r;
         r.begin(d, start, s);
-        for (int t = start; t <= end; ++t) r.step(world(*d, t));
+        for (int t = start; t <= end; ++t) { r.step(world(*d, t)); for (auto& row : d->rows) if (row.gift && row.begun == t) r.lend(row.country, row.programme); }
         for (auto& row : d->rows) if (row.ready > start && row.ready <= end - 200) if (const Have* h = r.has(row.country, row.programme)) sum += h->day - row.ready, far = std::max<int64_t>(far, std::abs(h->day - row.ready)), ++many;
     }
     printf("with luck: %lld programmes, %+.1f days on the average, at most %lld\n", static_cast<long long>(many), double(sum) / double(std::max<int64_t>(1, many)), static_cast<long long>(far));

@@ -666,7 +666,7 @@ public:
     // What one can do about it, the player as everybody: service.cpp. why: the reason it cannot be done, a whole sentence.
     int photograph(uint8_t by, int cell, int reach);            // what comes of a flight over a place by day: for whoever has flown one. The divisions found
     int flier(uint8_t by, int cell) const;                      // a group that could: an index into wings, -1
-    bool mayPhotograph(uint8_t by, int cell, std::string* why = nullptr) const, orderPhotograph(uint8_t by, int cell, std::string* why = nullptr);
+    bool mayPhotograph(uint8_t by, int cell, std::string* why = nullptr) const, orderPhotograph(uint8_t by, int cell, std::string* why = nullptr, bool ordered = true);
     int agentsOf(uint8_t by) const;                             // those that are out, as far as it knows
     bool mayPlant(uint8_t by, uint8_t of, std::string* why = nullptr) const, plant(uint8_t by, uint8_t of, int cell = -1, std::string* why = nullptr), recall(int agent);
     const std::string& cover(int name) const;                   // what an agent is called
@@ -1270,7 +1270,7 @@ private:
     void rims();
     void watchBorders();                                        // in peace, by everybody, of everybody
     std::vector<uint64_t> rim_;                                 // [cell]: whose own land is within 16 km. Follows from `owner`
-    int rimAt_ = -1;                                            // the version it was made for
+    std::vector<uint8_t> rimOf_;                                // `owner` as it was when that was last looked at
     bool meets(const Turn& t) const;
     int room(int cell, uint8_t nation) const;                   // the nearest square there with fewer than three divisions
     int landing(int cell, uint8_t nation) const;                // nearest square of land it may stand on

@@ -531,6 +531,9 @@ private:
         Pointing picks = Pointing::None;
         int at = -1, x0 = 0, y0 = 0, x1 = 0, y1 = 0;            // the hour and the squares its map is of
         std::string said;                                       // why something could not be done
+        Gap gap;                                                // of this hour
+        campaign::Campaign::Venture raid;                       // the one that has the best chances today
+        int gapAt = -1;
         std::vector<campaign::Campaign::Seen> seen_;
         std::vector<campaign::Sighting> cards;
     } intel_;

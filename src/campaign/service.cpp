@@ -24,8 +24,8 @@ constexpr int kBluff = 45;                                      // days a camp o
 
 std::string the(const std::string& n) { return n.starts_with("United ") || n.starts_with("Soviet ") || n == "Netherlands" ? "the " + n : n; }
 std::string upper(std::string s) { return phrase::big(std::move(s)); }
-std::string number(int k) { static const char* const w[] = {"no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"}; return k >= 0 && k <= 12 ? w[k] : std::to_string(k); }
-std::string divisions(int k) { return number(k) + (k == 1 ? " division" : " divisions"); }
+std::string spelt(int k) { static const char* const w[] = {"no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"}; return k >= 0 && k <= 12 ? w[k] : std::to_string(k); }
+std::string divisions(int k) { return spelt(k) + (k == 1 ? " division" : " divisions"); }
 std::string about(const std::string& place) { return place.find(' ') == std::string::npos ? "near " + place : place; }        // "north of Radom" is a place already
 int16_t near_(double v, double low, double high, float chance) { return int16_t(std::min(30000.0, v * (low + (high - low) * double(chance)))); }
 }  // namespace
@@ -285,22 +285,22 @@ bool Campaign::mayPhotograph(uint8_t by, int cell, std::string* why) const {
     if (std::count_if(flights.begin(), flights.end(), [&](auto& f) { return f.by == by && f.done < 0; }) >= 3) return no("Three flights are ordered already.");
     return true;
 }
-bool Campaign::orderPhotograph(uint8_t by, int cell, std::string* why) {
+bool Campaign::orderPhotograph(uint8_t by, int cell, std::string* why, bool ordered) {
     if (!mayPhotograph(by, cell, why)) return false;
     std::erase_if(flights, [&](auto& f) { return f.by == by && f.done < 0 && ground->apart(f.cell, cell) <= 2; });
-    flights.push_back({by, int32_t(cell), (hour / kDay + (hour % kDay < 9 ? 0 : 1)) * kDay + 12, hour});
+    flights.push_back({by, ordered, int32_t(cell), (hour / kDay + (hour % kDay < 9 ? 0 : 1)) * kDay + 12, hour});
     return true;
 }
 void Campaign::flies() {
     // The staffs look before they strike: at the place where they mean to attack, and else where they reckon with most and have seen nobody.
-    if (hour % kDay == 5) for (int m : at_war_) if (const auto n = uint8_t(m); pictures(n) && n != player && !quiet_[n] && unit(m, 370) < 0.5f && std::none_of(flights.begin(), flights.end(), [&](auto& f) { return f.by == n && f.done < 0; })) {
+    if (hour % kDay == 5) for (int m : at_war_) if (const auto n = uint8_t(m); pictures(n) && !quiet_[n] && unit(m, 370) < (n == player ? 0.25f : 0.5f) && std::none_of(flights.begin(), flights.end(), [&](auto& f) { return f.by == n && f.done < 0; })) {
         int32_t cell = -1;
         for (auto& r : resolves) if (r.nation == n && r.begun < 0 && r.place >= 0 && unit(m, 371) < 0.6f) cell = r.place;
         if (cell < 0) {
             double most = 0;
             for (auto& s : believed(n)) if (s.unit < 0 && enemies(n, s.nation)) if (const double v = s.strength * (0.3 + double(unit(s.cell, 372, m))); v > most && flier(n, s.cell) >= 0) most = v, cell = s.cell;
         }
-        if (cell >= 0 && !friends(n, owner[size_t(cell)])) orderPhotograph(n, cell);
+        if (cell >= 0 && !friends(n, owner[size_t(cell)])) orderPhotograph(n, cell, nullptr, false);
     }
     if (hour % kDay != 13) return;
     std::erase_if(flights, [&](auto& f) { return f.done >= 0 && hour > f.done + 21 * kDay; });
@@ -311,7 +311,7 @@ void Campaign::flies() {
         const bool his = f.by == player, foe = enemies(f.by, owner[size_t(f.cell)]);
         if (hour < f.due) { ++k; continue; }
         if (w < 0 || hour > f.asked + 10 * kDay) {              // it never cleared, or there is nobody left who could
-            if (his) whispers(f.by, f.cell, 1, w < 0 ? "No aircraft can photograph " + place(f.cell) + " any more" : "Ten days of cloud over " + place(f.cell) + ": no photographs");
+            if (his && f.ordered) whispers(f.by, f.cell, 1, w < 0 ? "No aircraft can photograph " + place(f.cell) + " any more" : "Ten days of cloud over " + place(f.cell) + ": no photographs");
             flights.erase(flights.begin() + long(k));
             continue;
         }
@@ -320,7 +320,7 @@ void Campaign::flies() {
         if (unit(f.cell, 374, f.by) < (foe ? 0.12f : 0.04f)) {
             Wing& q = wings[size_t(w)];
             q.planes = int16_t(std::max(0, q.planes - 1)), q.ready = int16_t(std::max(0, q.ready - 1)), ++nations[f.by].planesLost;
-            if (his) whispers(f.by, f.cell, 2, "The aircraft that was to photograph " + place(f.cell) + " has not come back", whose);
+            if (his) whispers(f.by, f.cell, f.ordered ? 2 : 1, "The aircraft that was to photograph " + place(f.cell) + " has not come back", whose);
             if (!foe && cabinets && whose && cabinets.power[whose] >= 0 && cabinets.power[f.by] >= 0) cabinets.states.sees(cabinets.power[whose], cabinets.power[f.by], kAnswer);
             flights.erase(flights.begin() + long(k));
             continue;
@@ -334,7 +334,7 @@ void Campaign::flies() {
             if (cabinets && cabinets.power[whose] >= 0 && cabinets.power[f.by] >= 0) cabinets.states.sees(cabinets.power[whose], cabinets.power[f.by], kAnswer);
             if (his) whispers(f.by, f.cell, 2, city(whose) + " protests: an aircraft of ours was seen over " + place(f.cell), whose);
         }
-        if (his) whispers(f.by, f.cell, 2, "Photographs of " + place(f.cell) + (lied > 0 ? " show empty tents and wooden guns. The divisions we had heard of there do not exist" : found ? " and 30 km around it show " + divisions(found) : " and 30 km around it show no division at all"), whose);
+        if (his) whispers(f.by, f.cell, f.ordered || lied > 0 ? 2 : 1, "Photographs of " + place(f.cell) + (lied > 0 ? " show empty tents and wooden guns. The divisions we had heard of there do not exist" : found ? " and 30 km around it show " + divisions(found) : " and 30 km around it show no division at all"), whose);
     }
 }
 
@@ -443,8 +443,8 @@ void Campaign::deceives() {
         if (!r.told && r.most > 0 && (r.seen >= 0 || hour > r.until + 20 * kDay)) {
             r.told = true;
             const std::string where = about(place(r.cell)), whose = adjective(r.by);
-            if (r.on == player) whispers(player, r.cell, 2, r.way == Ruse::Hearsay ? "The " + divisions(r.most) + " that were said to stand " + where + " were never there. Nobody knows who first spoke of them"
-                : "The " + whose + " " + divisions(r.most) + " that we had reported " + where + " since " + dateOf(r.since / kDay) + " were never there" + (r.way == Ruse::Camp ? ": tents, empty lorries and a few wireless sets" : ": somebody had been paid to talk") + (r.hides >= 0 ? ". We were to look away from " + place(r.hides) : ""), r.by);
+            if (r.on == player) whispers(player, r.cell, 2, r.way == Ruse::Hearsay ? "The " + spelt(r.most) + " " + whose + (r.most == 1 ? " division" : " divisions") + " that were said to stand " + where + " were never there. Nobody knows who first spoke of them"
+                : "The " + spelt(r.most) + " " + whose + (r.most == 1 ? " division" : " divisions") + " that we had reported " + where + " since " + dateOf(r.since / kDay) + " were never there" + (r.way == Ruse::Camp ? ": tents, empty lorries and a few wireless sets" : ": somebody had been paid to talk") + (r.hides >= 0 ? ". We were to look away from " + place(r.hides) : ""), r.by);
             if (r.by == player && r.seen >= 0) whispers(player, r.cell, 2, city(r.on) + " no longer believes in our divisions " + where, r.on);
         }
     }
@@ -495,7 +495,7 @@ void Campaign::gatherings() {
                 cabinets.states.sees(me, him, extra);
                 if (q.told < 0 || hour > q.told + 60 * kDay) {
                     const bool ours = n == player;
-                    if (ours) whispers(n, seat(n), 2, "Reports from the border: about " + divisions((extra + 5) / 10) + " more of " + the(nations[size_t(o)].name) + " than usual stand within 100 km of it", uint8_t(o));
+                    if (ours) whispers(n, seat(n), 2, "About " + spelt((extra + 5) / 10) + " more " + adjective(uint8_t(o)) + " divisions than usual stand within 100 km of our border", uint8_t(o));
                     q.told = hour;
                 }
             }
@@ -517,7 +517,7 @@ void Campaign::gatherings() {
                 }
             }
             // Where everybody expects it, somebody hears lorries at night.
-            if (!war(uint8_t(o)) && (day + m * 5 + o) % kWeek == 0 && cabinets.states.alarm(me, him) >= 300 && (claimed(uint8_t(o)) >> m & 1) && std::none_of(ruses.begin(), ruses.end(), [&](auto& r) { return r.on == n && r.by == o && hour < r.since + 200 * kDay; }) && unit(m * kNations + o, 400) < 0.012f * float(cabinets.states.alarm(me, him)) / 300) {
+            if (!war(uint8_t(o)) && (day + m * 5 + o) % kWeek == 0 && cabinets.states.alarm(me, him) >= 300 && (claimed(uint8_t(o)) >> m & 1) && std::none_of(ruses.begin(), ruses.end(), [&](auto& r) { return r.on == n && r.by == o && hour < r.since + 200 * kDay; }) && unit(m * kNations + o, 400) < 0.03f * float(cabinets.states.alarm(me, him)) / 300) {
                 std::vector<int16_t> deep;
                 if (const std::vector<int> line = borderWith(uint8_t(o), 1ull << m, deep); !line.empty()) deceive(uint8_t(o), n, line[size_t(unit(m, 401, o) * float(line.size())) % line.size()], Ruse::Hearsay, kMost, -1);
             }

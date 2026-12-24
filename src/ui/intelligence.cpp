@@ -38,55 +38,62 @@ std::vector<uint8_t> Ui::intelCountries(const app::Game& g) const {
     return out;
 }
 
-// The gap that matters most, and one thing to do about it: an army of the enemy's that nobody has seen for longest and that weighs most; in peace, whoever we fear most and know least of.
+// The gap that matters most, and one thing to do about it: an army nobody has seen for longest and that weighs most, of those we fight, or of the one we fear most once it has mobilised; else whoever we fear most and
+// know least of. Out of the cards and nothing else.
 Ui::Gap Ui::intelGap(const app::Game& g) const {
     Gap best;
     const Campaign& c = *g.war;
-    if (g.nation >= c.known.size() || c.known[g.nation].size() != c.units.size()) return best;
-    const auto all = c.sightings(g.nation);
+    const uint8_t me = g.nation;
+    if (me >= c.known.size() || c.known[me].size() != c.units.size()) return best;
+    const auto all = c.sightings(me);
+    const auto countries = intelCountries(g);
+    auto act = [&](uint8_t n, int cell) {                       // what can be done today, the likeliest first
+        if (c.enemies(me, n)) {
+            // Where the most must be that nobody has seen, as near to us as our aircraft fly.
+            double most = 0;
+            int at = cell;
+            if (at < 0 || !c.mayPhotograph(me, at)) { at = -1; for (auto& s : c.believed(me)) if (s.unit < 0 && s.nation == n && s.strength > most && c.mayPhotograph(me, s.cell)) most = s.strength, at = s.cell; }
+            if (at >= 0) { best.what = Gap::Photograph, best.cell = at, best.answer = "Photograph " + c.place(at); return; }
+        } else if (c.maySendEnvoy(me, n)) { best.what = Gap::Envoy, best.answer = "Send our attaché travelling"; return; }
+        if (c.mayPlant(me, n)) { best.what = Gap::Plant, best.answer = "Send an agent to " + c.city(n); return; }
+        best.what = Gap::Nothing, best.answer.clear();
+    };
     double most = 0;
-    if (c.war(g.nation)) {
-        struct Army { int divisions = 0, hour = -1, last = -1; double near = 1e18; bool peace = true; };
-        std::map<int, Army> armies;
-        std::vector<int> ours;
-        for (auto& u : c.units) if (c.friends(g.nation, u.nation) && u.inField()) if (ours.empty() || std::none_of(ours.begin(), ours.end(), [&](int k) { return c.ground->apart(k, u.cell) < 12; })) ours.push_back(u.cell);
-        for (auto& k : all) if (c.enemies(g.nation, k.nation) && !k.name.empty() && !k.brigade) {
-            int h = k.hq;
-            while (h >= 0 && c.hqs[size_t(h)].level < 2) h = c.hqs[size_t(h)].parent;
-            if (h < 0 || c.hqs[size_t(h)].level != 2) continue;
-            Army& a = armies[h];
-            ++a.divisions;
-            if (k.hour > a.hour) a.hour = k.hour, a.last = k.cell;
-            a.peace &= k.peacetime;
-            for (int o : ours) a.near = std::min(a.near, c.ground->metres(o, k.cell));
-        }
-        for (auto& [h, a] : armies) if (a.divisions >= 2 && (a.peace || c.hour - a.hour >= 4 * kDays)) {
-            const double v = a.divisions * (a.peace ? 14 : std::min(30, (c.hour - a.hour) / kDays)) / (1 + a.near / 400e3);
-            if (v <= most) continue;
-            most = v, best.of = c.hqs[size_t(h)].nation, best.cell = a.last;
-            best.text = "Nobody has seen the " + people(c.nations[best.of].name) + " " + c.hqs[size_t(h)].name + " " + (a.peace ? "since it left its barracks." : "since " + day(a.hour) + ", " + words_.at(c.ground->mapX(a.last), c.ground->mapY(a.last)) + ".");
-        }
+    struct Army { int divisions = 0, hour = -1, last = -1; double near = 1e18; bool peace = true; };
+    std::map<int, Army> armies;
+    std::vector<int> ours;
+    for (auto& u : c.units) if (c.friends(me, u.nation) && u.inField()) if (std::none_of(ours.begin(), ours.end(), [&](int k) { return c.ground->apart(k, u.cell) < 12; })) ours.push_back(u.cell);
+    for (auto& k : all) if ((c.enemies(me, k.nation) || (!c.war(me) && !countries.empty() && k.nation == countries[0] && (c.war(k.nation) || c.called(k.nation) >= 0))) && !k.name.empty() && !k.brigade) {
+        int h = k.hq;
+        while (h >= 0 && c.hqs[size_t(h)].level < 2) h = c.hqs[size_t(h)].parent;
+        if (h < 0 || c.hqs[size_t(h)].level != 2) continue;
+        Army& a = armies[h];
+        ++a.divisions, a.peace &= k.peacetime;
+        if (k.hour > a.hour) a.hour = k.hour, a.last = k.cell;
+        for (int o : ours) a.near = std::min(a.near, c.ground->metres(o, k.cell));
     }
-    if (best.of) {
-        std::string why;
-        if (c.mayPhotograph(g.nation, best.cell, &why)) best.what = Gap::Photograph, best.answer = "Photograph " + c.place(best.cell);
-        else if (c.mayPlant(g.nation, best.of)) best.what = Gap::Plant, best.answer = "Send an agent to " + c.city(best.of);
-        return best;
+    for (auto& [h, a] : armies) if (a.divisions >= 2 && (a.peace || c.hour - a.hour >= 4 * kDays)) {
+        const double v = a.divisions * (a.peace ? 14 : std::min(30, (c.hour - a.hour) / kDays)) / (1 + a.near / 400e3);
+        if (v <= most) continue;
+        const Hq& q = c.hqs[size_t(h)];
+        most = v, best.of = q.nation, best.cell = a.last;
+        best.text = "Nobody has seen the " + people(c.nations[best.of].name) + " " + q.name + " since " + (a.peace ? "it left its barracks." : day(a.hour) + ", " + words_.at(c.ground->mapX(a.last), c.ground->mapY(a.last)) + ".");
     }
+    if (best.of) { act(best.of, best.cell); return best; }
     // Most of an army of which we do not know where it lies.
-    for (uint8_t n : intelCountries(g)) {
-        const auto& e = c.reckoned(g.nation, n);
+    const int us = c.cabinets ? c.cabinets.power[me] : -1;
+    for (uint8_t n : countries) {
+        const auto& e = c.reckoned(me, n);
         int placed = 0;
         for (auto& k : all) placed += k.nation == n && !k.brigade && (k.peacetime || c.hour - k.hour < 30 * kDays);
-        const int lack = e.divisions / 10 - placed;
-        const double v = lack * (c.enemies(g.nation, n) ? 4 : 1);
+        const int lack = e.divisions / 10 - placed, him = c.cabinets ? c.cabinets.power[n] : -1;
+        const double v = lack * (c.enemies(me, n) ? 8 : us >= 0 && him >= 0 ? std::clamp(c.cabinets.states.alarm(us, him) / 200.0, 0.1, 3.0) : 0.3);
         if (lack < 4 || v <= most) continue;
-        most = v, best.of = n, best.cell = c.seat(n);
+        most = v, best.of = n;
         best.text = "We do not know where " + std::string(lack * 3 > e.divisions / 10 ? "about " + std::to_string(fives(lack)) + " of the " + std::to_string(fives(e.divisions / 10)) : "some " + std::to_string(fives(lack))) + " " + people(c.nations[n].name) + " divisions are.";
-        if (c.maySendEnvoy(g.nation, n)) best.what = Gap::Envoy, best.answer = "Send our attaché travelling";
-        else if (c.mayPlant(g.nation, n)) best.what = Gap::Plant, best.answer = "Send an agent to " + c.city(n);
-        else best.what = Gap::Nothing, best.answer.clear();
     }
+    best.cell = -1;
+    if (best.of) act(best.of, -1);
     return best;
 }
 void Ui::intelDo(app::Game& g, const Gap& k) {
@@ -99,8 +106,9 @@ void Ui::intelDo(app::Game& g, const Gap& k) {
     case Gap::Envoy: ok = c.sendEnvoy(g.nation, k.of, &why); break;
     default: return;
     }
-    intel_.said = ok ? "" : why, intel_.at = -1;
+    intel_.said = ok ? "" : why, intel_.at = intel_.gapAt = -1;
     sound::play(ok ? sound::Cue::Stamp : sound::Cue::Slide);
+    if (ok) ++did_["intelligence"];
     g.report("intelligence: " + (ok ? k.answer : why));
 }
 
@@ -108,7 +116,7 @@ void Ui::intelOpen(app::Game& g, int nation) {
     if (!g.war || !g.front || !begun_ || (modal() && !intel_.open)) return;
     if (intel_.open) { intel_.open = false, sound::play(sound::Cue::Slide); return; }
     const auto all = intelCountries(g);
-    intel_.open = true, intel_.seen = true, intel_.picks = Pointing::None, intel_.at = -1, intel_.said.clear();
+    intel_.open = true, intel_.seen = true, intel_.picks = Pointing::None, intel_.at = intel_.gapAt = -1, intel_.said.clear();
     if (nation > 0) intel_.of = uint8_t(nation); else if (std::find(all.begin(), all.end(), intel_.of) == all.end()) { const Gap k = intelGap(g); intel_.of = k.of ? k.of : all.empty() ? uint8_t(0) : all[0]; }
     g.paused = true, sound::play(sound::Cue::Paper), g.report("intelligence");
 }
@@ -134,6 +142,15 @@ void Ui::intelMap(Paint& p, app::Game& g, Rect b) {
     if (intel_.at != c.hour || intel_.drawn != of) {
         intel_.at = c.hour, intel_.drawn = of, intel_.seen_ = c.believed(me, false), intel_.cards = c.sightings(me);
         std::erase_if(intel_.seen_, [&](auto& k) { return k.nation != of; }), std::erase_if(intel_.cards, [&](auto& k) { return k.nation != of; });
+        // Where a company that goes over tonight would have the best chances: a dozen places before our own men, by what we know.
+        intel_.raid = {};
+        if (c.calms && c.enemies(me, of)) {
+            std::vector<int> asked;
+            for (size_t i = 0; i < c.units.size() && asked.size() < 12; i += 3) if (const Unit& u = c.units[i]; u.nation == me && u.inField() && c.faced(u) && std::none_of(asked.begin(), asked.end(), [&](int k) { return q.apart(k, u.cell) < 5; })) {
+                asked.push_back(u.cell);
+                if (const auto v = c.considerForay(u.cell, false); v && v.odds > intel_.raid.odds && c.owner[size_t(v.cell)] == of) intel_.raid = v;
+            }
+        }
         int x0 = q.w, y0 = q.h, x1 = 0, y1 = 0;
         for (int k : q.landCells) if (c.owner[size_t(k)] == of || c.law[size_t(k)] == of) x0 = std::min(x0, q.x(k)), x1 = std::max(x1, q.x(k)), y0 = std::min(y0, q.y(k)), y1 = std::max(y1, q.y(k));
         for (auto& k : intel_.cards) if (c.enemies(me, of) || q.apart(k.cell, c.seat(of) >= 0 ? c.seat(of) : k.cell) < 200) x0 = std::min(x0, q.x(k.cell)), x1 = std::max(x1, q.x(k.cell)), y0 = std::min(y0, q.y(k.cell)), y1 = std::max(y1, q.y(k.cell));
@@ -178,10 +195,11 @@ void Ui::intelMap(Paint& p, app::Game& g, Rect b) {
         if (!near) blobs.push_back({}), near = &blobs.back();
         near->x += x * u.size, near->y += y * u.size, near->size += u.size;
     }
+    std::vector<Rect> rings;                                    // x0, y0: the middle; x1: the radius
     for (auto& o : blobs) if (o.size >= 7) {
         const float x = px(o.x / o.size + 0.5), y = py(o.y / o.size + 0.5), r = std::clamp(6.5f + 2.6f * std::sqrt(float(o.size) / 10), 8.0f, 20.0f) * s;
         for (int i = 0; i < 18; i += 2) { const float a = float(i) * 0.349f, e = a + 0.349f; p.t.line(x + r * std::cos(a), y + r * std::sin(a), x + r * std::cos(e), y + r * std::sin(e), 1.3f * s, alpha(kInk, 0.75f)); }
-        p.t.disc(x, y, r - s, alpha(kInk, 0.09f), 0);
+        p.t.disc(x, y, r - s, alpha(kInk, 0.09f), 0), rings.push_back({x, y, r, r});
         p.sign(x, y + 4.2f * s, say("%d?", std::max(1, int(std::lround(o.size / 10)))), 12, alpha(kInk, 0.85f), Centre);
     }
     // Towns to go by.
@@ -191,9 +209,11 @@ void Ui::intelMap(Paint& p, app::Game& g, Rect b) {
     std::vector<Rect> taken;
     for (auto* t : towns) {
         const float x = px(q.x(t->cell) + 0.5), y = py(q.y(t->cell) + 0.5), tw = p.t.width(t->name, {10.5f * s, 0, 0, 0.012f, Text::Sign});
-        const Rect r{x + 3 * s, y - 9 * s, x + 6 * s + tw, y + 3 * s};
+        float aside = 0;                                        // past the ring that lies on it
+        for (auto& o : rings) if (std::hypot(o.x0 - x, o.y0 - y) < o.x1) aside = std::max(aside, o.x0 + o.x1 - x);
+        const Rect r{x + aside + 3 * s, y - 9 * s, x + aside + 6 * s + tw, y + 3 * s};
         if (r.x1 > b.x1 - 3 * s || r.y0 < b.y0 + 2 * s || std::any_of(taken.begin(), taken.end(), [&](auto& o) { return r.x0 < o.x1 && r.x1 > o.x0 - 6 * s && r.y0 < o.y1 && r.y1 > o.y0; }) || taken.size() >= 12) continue;
-        taken.push_back(r), p.t.disc(x, y, 1.6f * s, alpha(kInk, 0.7f), 0), p.sign(x + 5 * s, y + 1.5f * s, t->name, 10.5f, alpha(kInk, 0.62f));
+        taken.push_back(r), p.t.disc(x, y, 1.6f * s, alpha(kInk, 0.7f), 0), p.sign(x + aside + 5 * s, y + 1.5f * s, t->name, 10.5f, alpha(kInk, 0.62f));
     }
     // What we have placed: a small sign each, those of one square side by side.
     std::map<int, int> at_;
@@ -228,7 +248,7 @@ void Ui::intelMap(Paint& p, app::Game& g, Rect b) {
             Campaign& w = *g.war;
             std::string why_;
             const bool done = photo ? w.orderPhotograph(g.nation, cell, &why_) : w.deceive(g.nation, of, cell, intel_.picks == Pointing::Rumour ? Ruse::Rumour : Ruse::Camp, 8, -1, &why_);
-            intel_.said = done ? "" : why_, intel_.picks = Pointing::None, sound::play(done ? sound::Cue::Stamp : sound::Cue::Slide);
+            intel_.said = done ? "" : why_, intel_.gapAt = -1, intel_.picks = Pointing::None, sound::play(done ? sound::Cue::Stamp : sound::Cue::Slide);
             g.report(std::string("intelligence: ") + (done ? (photo ? "photograph " : "deceive ") + w.place(cell) : why_));
         }, {}, "intel:map"});
     }
@@ -257,12 +277,13 @@ void Ui::intelSheet(Paint& p, app::Game& g) {
 
     // ---- The gap that matters
     const Rect strip{x, top + 12 * s, e, top + 60 * s};
-    const Gap gap = intelGap(g);
+    if (intel_.gapAt != c.hour) intel_.gap = intelGap(g), intel_.gapAt = c.hour;
+    const Gap gap = intel_.gap;
     p.t.box(strip.x0, strip.y0, strip.x1, strip.y1, alpha(gap.of ? kTicket : kWell, 0.10f)), p.t.box(strip.x0, strip.y0, strip.x0 + 4 * s, strip.y1, gap.of ? kTicket : kWell);
     if (gap.of) {
         const float bw = gap.answer.empty() ? 0 : std::min(300 * s, p.t.width(gap.answer, {15 * s, 0, 0, 0.012f, Text::Sign}) + 40 * s);
         p.sign(x + 18 * s, strip.y0 + 19 * s, "What we most need to know", 12.5f, kFaint), p.type(x + 18 * s, strip.y0 + 39 * s, fits(p, gap.text, 16, e - x - bw - 50 * s, true), 16);
-        if (bw > 0) button(p, {e - bw - 12 * s, strip.y0 + 10 * s, e - 12 * s, strip.y1 - 10 * s}, gap.answer.c_str(), 0, true, [this, &g, gap] { intelDo(g, gap); }, kInk, "intel:gap");
+        if (bw > 0) button(p, {e - bw - 12 * s, strip.y0 + 10 * s, e - 12 * s, strip.y1 - 10 * s}, gap.answer.c_str(), 0, true, [this, &g, gap] { intelDo(g, gap); }, kRed, "intel:gap");
     } else p.type(x + 18 * s, strip.y0 + 30 * s, "There is no great gap in what we know today.", 16);
 
     // ---- The countries
@@ -298,7 +319,7 @@ void Ui::intelSheet(Paint& p, app::Game& g) {
     const float ky = y1 - 6 * s;
     auto mark = [&](auto draw, const std::string& t) { draw(kx + 5 * s, ky - 4 * s), kx += 14 * s, p.sign(kx, ky, t, 11.5f, kFaint), kx += p.t.width(t, {11.5f * s, 0, 0, 0.012f, Text::Sign}) + 13 * s; };
     mark([&](float a, float b) { p.t.box(a - 4 * s, b - 3 * s, a + 4 * s, b + 3 * s, alpha(kHis, 0.85f)); }, "seen these days");
-    mark([&](float a, float b) { p.t.frame(a - 4 * s, b - 3 * s, a + 4 * s, b + 3 * s, 1.1f * s, alpha(kHis, 0.5f)); }, "older, paler with age");
+    mark([&](float a, float b) { p.t.frame(a - 4 * s, b - 3 * s, a + 4 * s, b + 3 * s, 1.1f * s, alpha(kHis, 0.5f)); }, "older, or from the files of peace");
     mark([&](float a, float b) { p.t.disc(a, b, 5 * s, alpha(kInk, 0.25f), 0); }, "must be somewhere here");
     mark([&](float a, float b) { p.t.disc(a, b, 4 * s, kOurs, 0); }, "our agents");
 
@@ -365,7 +386,10 @@ void Ui::intelSheet(Paint& p, app::Game& g) {
     }
     if (fights && c.calms) {
         const auto quiet = lulls(g);
-        row("Patrols and raids", quiet.empty() ? "They go out where a front has been quiet for some days." : "Prisoners know who lies opposite, and what they have heard. A raid costs some of its men.", {{"Go to them", [this, &g] { intel_.open = false; lullOpen(g); }, quiet.empty() ? "None of our fronts is quiet." : "", "intel:raid"}});
+        const auto& v = intel_.raid;
+        const bool ordered = v.cell >= 0 && std::any_of(c.forays.begin(), c.forays.end(), [&](auto& f) { return c.units[size_t(f.unit)].nation == me && c.ground->apart(f.cell, v.cell) <= 1; });
+        row("Patrols and raids", v.cell >= 0 ? say("Prisoners know who lies opposite, and what they have heard. Best chance tonight %s: %d in 10, with about %d of %d men lost.", words_.at(c.ground->mapX(v.cell), c.ground->mapY(v.cell)).c_str(), std::max(1, (v.odds + 5) / 10), v.lose, v.men) : quiet.empty() ? "They go out where a front has been quiet for some days." : "Prisoners know who lies opposite, and what they have heard.",
+            {{ordered ? "Ordered" : "Raid", [this, &g, cell = v.cell] { if (g.war->foray(cell, false)) sound::play(sound::Cue::Stamp), g.report("intelligence: raid " + g.war->place(cell)); intel_.at = -1; }, ordered ? "They go at four in the morning." : v.cell < 0 ? "Nobody of ours lies before a place where it would be worth it." : "", "intel:foray"}, {"Fronts", [this, &g] { intel_.open = false; lullOpen(g); }, quiet.empty() ? "None of our fronts is quiet." : "", "intel:raid"}});
     }
     {
         const Key* key = nullptr;

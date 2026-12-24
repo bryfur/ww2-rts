@@ -6,6 +6,7 @@
 #include <algorithm>
 #include <bit>
 #include <cmath>
+#include <cstring>
 
 namespace campaign {
 namespace {
@@ -238,13 +239,19 @@ std::vector<Campaign::Seen> Campaign::believed(uint8_t n, bool works) const {
 }
 
 // ---- The borders of peace -------------------------------------------------------------------------------------------------------
-// At the end of every hour in which land has changed hands, and for a war read from a file.
+// Whose land is within 16 km of a square. At the end of every hour, and for a war read from a file: only what has changed hands is looked at again.
 void Campaign::rims() {
     const Ground& g = *ground;
-    if (rimAt_ == version && rim_.size() == g.size()) return;
-    rim_.assign(g.size(), 0), rimAt_ = version;
-    auto see = [&](int c, uint8_t a) { for (int y = std::max(0, g.y(c) - 2); y <= std::min(g.h - 1, g.y(c) + 2); ++y) for (int x = std::max(0, g.x(c) - 2); x <= std::min(g.w - 1, g.x(c) + 2); ++x) rim_[size_t(y * g.w + x)] |= 1ull << a; };
-    for (int c : g.landCells) if (const uint8_t a = owner[size_t(c)]) for (int q : {g.x(c) + 1 < g.w ? c + 1 : -1, c + g.w < int(g.size()) ? c + g.w : -1}) if (q >= 0) if (const uint8_t b = owner[size_t(q)]; b && b != a) see(c, a), see(q, b);
+    auto look_ = [&](int q) { uint64_t all = 0; for (int y = std::max(0, g.y(q) - 2); y <= std::min(g.h - 1, g.y(q) + 2); ++y) for (int x = std::max(0, g.x(q) - 2); x <= std::min(g.w - 1, g.x(q) + 2); ++x) if (const size_t k = size_t(y * g.w + x); g.land[k] && owner[k]) all |= 1ull << owner[k]; rim_[size_t(q)] = all; };
+    if (rim_.size() != g.size() || rimOf_.size() != g.size()) {
+        rim_.assign(g.size(), 0), rimOf_ = owner;
+        for (int c : g.landCells) look_(c);
+        return;
+    }
+    for (int row = 0; row < g.h; ++row) if (const size_t from = size_t(row) * size_t(g.w); std::memcmp(&owner[from], &rimOf_[from], size_t(g.w))) for (int x = 0; x < g.w; ++x) if (const size_t c = from + size_t(x); owner[c] != rimOf_[c]) {
+        rimOf_[c] = owner[c];
+        for (int qy = std::max(0, row - 2); qy <= std::min(g.h - 1, row + 2); ++qy) for (int qx = std::max(0, x - 2); qx <= std::min(g.w - 1, x + 2); ++qx) if (const int q = qy * g.w + qx; g.land[size_t(q)]) look_(q);
+    }
 }
 // Everybody sees what stands within 16 km of his land, whoever it is for; attachés see when a garrison has left its barracks, and that somebody new has moved in.
 void Campaign::watchBorders() {

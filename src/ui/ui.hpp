@@ -216,7 +216,7 @@ private:
     bool awayCan_ = false;
     std::vector<std::string> landState(const app::Game&, const campaign::Landing&) const;
     // bouts.cpp: the fights of the war as marks on the map: how each goes, and what came of it
-    struct Bout { int key = -1, cell = -1, since = 0, lost = 0, men = 0, men0 = 0; bool attack = false; float us = 1, them = 1, us0 = 1, them0 = 1, lean = 0; double born = 0; Spot at{}; std::vector<int> ours, theirs; };       // us, them: what each has left until it gives way, 0..1; lean: from -1, they win, to 1
+    struct Bout { int key = -1, cell = -1, since = 0, lost = 0; std::map<int, std::pair<int, int>> men; bool attack = false; float us = 1, them = 1, us0 = 1, them0 = 1, lean = 0; double born = 0; Spot at{}; std::vector<int> ours, theirs; };       // men: of each of ours, when it came and when it was last there; us, them: what each has left until it gives way, 0..1; lean: from -1, they win, to 1
     struct BoutEnd { Spot at; double time; int hour, lost; bool won, attack; };
     std::vector<Bout> bouts_;
     std::vector<BoutEnd> ends_;                                 // of the last seven days
@@ -231,7 +231,7 @@ private:
     std::vector<March> marches_;                                // of this picture
     float marchRows(Paint&, app::Game&, float y);               // at the head of the diary; where it ends
     void dayDone(app::Game&, int hour);                         // the day that has gone by, in one line of the diary
-    int groundWas_ = -1;                                        // squares our side held a day ago
+    std::vector<uint8_t> groundWas_;                            // who held each square a day ago
     // The slips that stop the clock, slips.hpp: which lies on top, who may start it again, what Return signs. Whoever adds one: a name here, slips_.lay() where it comes,
     // slips_.shows() before it is drawn, slips_.close() when it is answered, and signs() before Return does anything.
     enum : int { kGarrison, kGroup, kQuestion, kNewDivisions, kLull, kRaid, kResearch, kLanding };

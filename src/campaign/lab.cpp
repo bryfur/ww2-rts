@@ -20,7 +20,7 @@ float Campaign::wingCraft(const Wing& w) const {
     const int cell = w.zone < 0 ? -1 : std::min(ground->h - 1, w.zone / zonesWide_ * kZone + kZone / 2) * ground->w + std::min(ground->w - 1, w.zone % zonesWide_ * kZone + kZone / 2);
     return craft(w.nation, Fighter) * craft(w.nation, Sweep) * (cell >= 0 && friends(w.nation, law[size_t(cell)]) ? craft(w.nation, Warning) : 1.0f);
 }
-int Campaign::drilled(const Unit& u, sim::Branch b, int experience) const {
+int Campaign::skilled(const Unit& u, sim::Branch b, int experience) const {
     if (!science[u.nation]) return experience;
     const float f = b == sim::Branch::Tank || b == sim::Branch::Tankette || b == sim::Branch::ArmouredCar ? craft(u.nation, Tank) : b == sim::Branch::AntiTank ? craft(u.nation, AntiTank) : b == sim::Branch::Artillery ? craft(u.nation, Artillery) : craft(u.nation, Foot);
     return f == 1 ? experience : std::clamp(int(std::lround(float(experience) * f)), 100, 950);

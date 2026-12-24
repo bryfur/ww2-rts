@@ -7,6 +7,7 @@
 
 namespace campaign {
 namespace {
+float fires(const Unit& u) { return 0.6f + 0.4f * std::min(1.0f, float(u.ammo) / 300); }          // ours; below 300 power() falls as well
 constexpr float kLoose = 0.35f, kBank = 400;                    // across(): the part that is always there; Unit::dug with which a bank is held: two days' work. Ours
 }
 
@@ -170,7 +171,11 @@ void Campaign::fight() {
         // Men. At Mokra a brigade of 7,000 behind a railway lost 500 in a day to a panzer division, and cost it about as many.
         // What the defence costs the attacker is what it has to shoot with, and how near the ground lets him come unseen by it. How deep it sits is in its own losses and in how long it holds, not once more in his.
         const float fire = kFire * defence / std::max(1.0f, shield_) * (land == Land::Mountain ? 1.8f : land == Land::Plain ? 1.0f : 1.3f);
-        const float hurtD = 3.0f * (1.25f - 0.75f * ready) * attack / std::max(1.0f, shield_) * tempo, hurtA = 1.5f * (0.4f + 1.6f * ready) * std::min(fire, attack * 3) * tempo * (skies_ ? 0.5f + 0.5f * std::max(1.0f, bare_) : 1.0f);         // half of what fire costs goes by the time spent coming on
+        // Most wounds are made by shells: whoever has none left still holds and still pushes, with half his strength (power()), but he kills fewer than that.
+        float shellsA = 0, shellsD = 0;
+        for (size_t k = a; k < b; ++k) shellsA += fires(units[size_t(attacks[k].second)]) / float(b - a);
+        for (int j : defenders) shellsD += fires(units[size_t(j)]) / float(defenders.size());
+        const float hurtD = 3.0f * shellsA * (1.25f - 0.75f * ready) * attack / std::max(1.0f, shield_) * tempo, hurtA = 1.5f * shellsD * (0.4f + 1.6f * ready) * std::min(fire, attack * 3) * tempo * (skies_ ? 0.5f + 0.5f * std::max(1.0f, bare_) : 1.0f);         // half of what fire costs goes by the time spent coming on
         for (size_t k = 0; k < defenders.size(); ++k) {
             Unit& u = units[size_t(defenders[k])];
             float share = stand[k] / std::max(0.01f, [&] { float s = 0; for (float v : stand) s += v; return s; }());

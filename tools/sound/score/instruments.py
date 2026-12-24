@@ -4,7 +4,7 @@ Of every recording: its true pitch, where the tone begins, how long it holds, ho
 name says except the name of the note: octaves are counted differently by everybody."""
 import glob, os, pickle, re
 import numpy as np, soundfile as sf
-from scipy.signal import butter, sosfilt, sosfiltfilt
+from scipy.signal import butter, hilbert, sosfilt, sosfiltfilt
 
 SAMPLES = os.environ.get('WW2_SAMPLES', '/home/bryan/ww2-scratch/sound/samples')
 S = 'VSCO-2-CE/Strings/'
@@ -117,6 +117,32 @@ def measure(files, how):
     return [s for s in out if s['midi'] is not None]
 
 
+def refine(s):
+    """The slow part of what a player does by himself in a recording: how its pitch wanders and its level swells, ten times a second from
+    `full` to `end`. Both are taken out again, vibrato and bow stay in: what swells and when is the score's affair."""
+    x, rate = sf.read(s['file'], dtype='float32', always_2d=True)
+    x = x.mean(1)[s['full']:s['end']].astype(float)
+    n = rate // 10
+    k = len(x) // n
+    if k < 6: return dict(wander=np.full(max(k, 1), s['cents']), swell=np.zeros(max(k, 1)))
+    f0 = 440 * 2 ** ((s['midi'] - 69 + s['cents'] / 100) / 12)
+    top, c, w = -1, None, None
+    for h in (1, 2, 3):
+        f = f0 * h
+        y = sosfiltfilt(butter(3, [f * 0.955, f * 1.047], 'band', fs=rate, output='sos'), x)
+        if (y ** 2).mean() / h <= top: continue
+        top = (y ** 2).mean() / h
+        z = hilbert(y)
+        d, q = np.diff(np.unwrap(np.angle(z)), append=0) * rate / 2 / np.pi, np.abs(z) ** 2
+        d, q = d[:k * n].reshape(k, n), q[:k * n].reshape(k, n)
+        c, w = s['cents'] + 1200 * np.log2(np.clip((d * q).sum(1) / (q.sum(1) + 1e-20), f * 0.96, f * 1.04) / f), q.sum(1)
+    slow = np.hanning(9); slow /= slow.sum()
+    fold = lambda v: np.convolve(np.pad(v, 4, 'reflect'), slow, 'valid')
+    c = fold(c * w) / (fold(w) + 1e-20)
+    e = 10 * np.log10(np.maximum(fold((weighted(x, rate)[:k * n].reshape(k, n) ** 2).mean(1)), 1e-12)) - 20 * np.log10(s['level'])
+    return dict(wander=np.clip(c, s['cents'] - 30, s['cents'] + 30), swell=np.clip(e, -9, 9))
+
+
 def load(name):
     """Measured recordings of an instrument: a list of layers, each {midi: [recording, ...]}, without the sound itself."""
     where, layers, how = KIT[name]
@@ -124,6 +150,9 @@ def load(name):
     if os.path.exists(cache): got = pickle.load(open(cache, 'rb'))
     else:
         got = measure(glob.glob(os.path.join(glob.escape(SAMPLES), where)), how)
+        pickle.dump(got, open(cache, 'wb'))
+    if how == 'bow' and got and 'wander' not in got[0]:
+        for s in got: s.update(refine(s))
         pickle.dump(got, open(cache, 'wb'))
     out = [{} for _ in layers or [0]]
     for s in got:

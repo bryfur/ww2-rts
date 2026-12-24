@@ -12,7 +12,7 @@ EAR = np.array([8.5, 9.0, 3.1])                    # the microphones; the player
 SEATS = {'violins1': (-4.2, 4.6, 2.6), 'violins2': (-1.6, 6.0, 2.4), 'violas': (1.7, 5.8, 2.4), 'cellos': (4.2, 4.8, 2.4), 'basses': (5.2, 7.4, 1.6),
          'piano': (-1.0, 5.2, 2.0), 'solo': (0.9, 3.4, 0.6), 'solo2': (-1.4, 3.6, 0.6), 'winds': (-0.4, 8.2, 0.8), 'winds2': (1.0, 8.4, 0.8), 'horn': (-3.4, 10.0, 0.8), 'drums': (2.8, 11.2, 1.2), 'harp': (-4.8, 8.0, 1.0),
          'near': (0.0, 2.2, 1.5), 'far': (0.0, 13.0, 5.0)}
-BANDS = [(0, 250, 2.15), (250, 1000, 2.05), (1000, 3000, 1.65), (3000, 7000, 1.05), (7000, 24000, 0.55)]     # seconds to -60 dB
+BANDS = [(0, 250, 2.15), (250, 1000, 2.05), (1000, 3000, 1.65), (3000, 7000, 1.25), (7000, 24000, 0.75)]     # seconds to -60 dB
 LENGTH = 2.6
 
 
@@ -81,7 +81,7 @@ def answers(seat, wide=1.0, wet=1.0):
         for k in range(h.shape[0]):
             e = h[k]
             if k:                                               # wood and plaster take a little of the top at each touch
-                e = sosfilt(butter(1, max(2200, 11000 * 0.72 ** k), 'low', fs=RATE, output='sos'), e, axis=1) * (wet if k else 1)
+                e = sosfilt(butter(1, max(2200, 12500 * 0.76 ** k), 'low', fs=RATE, output='sos'), e, axis=1) * (wet if k else 1)
             got[:, :e.shape[1]] += e
         got += tail() * wet if side < 0 else tail()[::-1] * wet
         # the direct sound of whoever sits near is no louder than of whoever sits far: seats are for place and air, levels for the score

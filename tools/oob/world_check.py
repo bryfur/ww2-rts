@@ -540,7 +540,7 @@ def check_states():
                 wrong(where, "no such power:", i)
 
     def fact(where, text):                          # the words of parse() in src/states/load.cpp; a|b: one of them is enough
-        for w in filter(None, re.replace("|", ",").split("[,|]", text)):          # a|b: one of the two
+        for w in filter(None, re.split("[,|]", text)):          # a|b: one of the two
             w = w.lstrip("!")
             kind, _, of = w.partition(":")
             if not of:

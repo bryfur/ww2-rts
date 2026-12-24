@@ -240,14 +240,14 @@ std::vector<Navy::Lane> Navy::lanes(const Waters& w, uint8_t nation, bool his, c
     }
     return out;
 }
-int Navy::trade(const Waters& w, uint8_t nation, bool his, const Shore& s, int* heavy, int* any) const {
+int Navy::trade(const Waters& w, uint8_t nation, bool his, const Shore& s, int* heavy, int* any, bool own) const {
     int all = 0, whole = 0;
     double weight = 0;
     if (w) for (size_t k = 0; k < book->routes.size() && k < traffic.size(); ++k) {
         const Route& r = book->routes[k];
         if (r.ships <= 0 || r.kind == Route::Ferry || !beside(r, w) || traffic[k].why == uint8_t(Stop::War) || traffic[k].why == uint8_t(Stop::Lost)) continue;
         bool counts = false;
-        for (int e = 0; e < 2; ++e) if (const uint8_t n = r.ends[e] >= 0 ? holder(s, book->ports[size_t(r.ends[e])]) : r.nations[e]) counts |= his ? s.enemies(nation, n) : s.allied(nation, n);
+        for (int e = 0; e < 2; ++e) if (const uint8_t n = r.ends[e] >= 0 ? holder(s, book->ports[size_t(r.ends[e])]) : r.nations[e]) counts |= his ? s.enemies(nation, n) : own ? n == nation : s.allied(nation, n);
         if ((counts || any) && through(r, w)) whole += 2 * r.ships * traffic[k].open / 1000;
         if (counts && through(r, w)) all += 2 * r.ships * traffic[k].open / 1000, weight += 2.0 * r.ships * traffic[k].open / 1000 * r.tons / 4500; // there and back
     }
@@ -643,11 +643,24 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
         for (Point p : havens) mine = std::min(mine, apart(p, w.middle()));
         return his < 450000 && mine > his * 1.33;
     };
+    // A sea at a friend's door is his to guard, if he has a fleet: where a harbour of his is nearer by a third than any of ours, only cargoes of our own harbours call for our ships. Paris does not send its first escorts
+    // into the Irish Sea.
+    std::vector<uint8_t> sails(kNations);
+    for (auto& f : fleets) if (f.nation < kNations) sails[f.nation] = 1;
+    auto afar = [&](const Waters& w) {
+        double mine = 1e18, his = 1e18;
+        for (auto& p : book->ports) if (!p.station && p.size >= 2) {
+            const uint8_t n = holder(s, p);
+            if (n == nation) mine = std::min(mine, apart(p.at, w.middle()));
+            else if (n < kNations && sails[n] && s.allied(nation, n)) his = std::min(his, apart(p.at, w.middle()));
+        }
+        return his * 1.33 < mine;
+    };
     for (const Waters& w : book->seas) {
         Advice a;
-        a.order.where = w;
+        a.order.where = w, a.own = afar(w);
         int heavy = 0;                                          // counted by what they carry: a tanker is worth four colliers
-        const int ours_ = trade(w, nation, false, s, &heavy), b = book->basin(w.middle());
+        const int ours_ = trade(w, nation, false, s, &heavy, nullptr, a.own), b = book->basin(w.middle());
         int guards = 0;
         for (auto& q : squadrons) if (s.allied(nation, q.nation) && q.sea() && (q.task.order == Order::Escort || q.task.order == Order::Hunt || q.task.order == Order::Patrol) && q.kind != Kind::Submarine && w.has(along(q, q.gone))) guards += fit(q);
         for (auto& f : fleets) if (s.allied(nation, f.nation) && f.order.what != Charge::None && f.order.where && w.has(f.order.where.middle())) guards += 100;

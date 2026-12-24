@@ -200,7 +200,7 @@ void Campaign::onward(int h) {
                 q.chosen = {};
                 if (!approve(h, o)) break;
                 hqs[size_t(h)].cost = cost;
-                say(Event::Done, me, goal, 1, s + (about ? ", though the enemy is still close," : "") + " and goes on to " + aim(hqs[size_t(h)], next) + "." + losses(cost), true).hq = h;
+                say(Event::Done, me, goal, 1, s + (about ? ", though the enemy is still close," : s.find(", ") != std::string::npos ? "," : "") + " and goes on to " + aim(hqs[size_t(h)], next) + "." + losses(cost), true).hq = h;
                 return;
             }
         }

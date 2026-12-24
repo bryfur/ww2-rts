@@ -230,7 +230,10 @@ void Campaign::govern() {
             // An attack begins before the next dawn; a declaration is handed over in the course of the day.
             if (q && a.by == k.states.crisis(a.question).claimant) t.what = Turn::Enter, t.hour = (hour / 24 + 1) * 24;
             else {
-                auto noted = [&](uint8_t n) { return hour / 24 * 24 + int(unit(n, 90) * 9) - 2; };         // 9 to 17 o'clock: history() adds eleven
+                auto noted = [&](uint8_t n) {                   // 9 to 17 o'clock: history() adds eleven. London at eleven and Paris at five, as on 3 September 1939 (data/oob/timeline.tsv)
+                    const std::string id = k.power[n] >= 0 ? d.powers[size_t(k.power[n])].id : std::string();
+                    return hour / 24 * 24 + (id == "GB" ? 0 : id == "FR" ? 6 : int(unit(n, 90) * 9) - 2);
+                };
                 t.what = Turn::War, t.hour = noted(by);
                 // Whoever joins a war follows those who have made it theirs that day: New Zealand after London, not seven hours before it.
                 if (!q) for (auto& w : today) if (w.what == states::What::War && w.question >= 0 && w.about == a.about && w.by >= 0 && k.nation[size_t(w.by)]) t.hour = std::max(t.hour, noted(k.nation[size_t(w.by)]) + 1);

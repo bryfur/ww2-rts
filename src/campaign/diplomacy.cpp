@@ -359,7 +359,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
             return sum;
         };
         const auto lane = c.laneTo(c.player, n);
-        const std::string way = !lane.days ? "" : lane.sea ? " By ship, about " + std::to_string(lane.days) + " days" + (lane.safe < 990 ? ", and " + std::to_string((1000 - lane.safe) / 10) + " in a hundred are lost on the way." : ".") : " By rail, about " + std::to_string(lane.days) + " days.";
+        const std::string way = !lane.days ? "" : lane.sea ? " By ship, about " + std::to_string(lane.days) + " days" + (lane.safe < 990 ? ", and " + std::to_string((1000 - lane.safe) / 10) + " in a hundred do not arrive." : ".") : " By rail, about " + std::to_string(lane.days) + " days.";
         auto send = [&](Help::Goods g, Help::Price p_, const char* title, const char* price) {
             Deed x;
             std::string no_;

@@ -791,7 +791,7 @@ static void staffs() {
         if (kind == 2) { Guess g; g.x = 5000, g.y = 6000, g.type = typeByName("Polish rifle company"); q.guesses.push_back(g); }
         b.headquarters.push_back(q);
         for (int k = 0; k < 60; ++k) b.step();
-        const bool goes = std::any_of(b.events.begin(), b.events.end(), [](const Event& e) { return e.text.find("follows, nobody") != std::string::npos; });
+        const bool goes = std::any_of(b.events.begin(), b.events.end(), [](const Event& e) { return e.text.find("follows, with no enemy") != std::string::npos; });
         check(goes == (kind == 0), kind == 0 ? "where nobody stands in the way it marches" : kind == 1 ? "but not before its hour" : "and not where it expects somebody");
     }
     // A division on wheels sends a forward detachment to the crossing on its way; the others set out when it has had time.
@@ -1418,14 +1418,14 @@ static void meetings() {
     for (int k : {0, 1, 2}) { auto& c = b.companies[b.companies.size() - 3 + size_t(k)]; c.arms[0] = 0, c.men = 5; b.events.push_back({b.tick - 200 + k * 30, c.name + " breaks and runs", 1, int(b.companies.size()) - 3 + k}); }
     check(decided(b, Side::Germany, true).say == "Their guns were silenced by 09:10.", "guns that fell silent are named, with the hour");
     check(decided(b, Side::Poland, false).say == "Our guns were silenced by 09:10.", "and by the other side as its own");
-    check(decided(b, Side::Germany, false).say == "None of our battalions went in.", "who did not go in cannot win");
+    check(decided(b, Side::Germany, false).say == "None of our battalions attacked.", "who did not go in cannot win");
     {   // Who leads the attack himself is not told that nobody went in, neither while he leads nor when he has let go.
         Battle h = b;
         h.tell(0, Order::Assault, 5500, 6000, 1);
-        check(decided(h, Side::Germany, false).say.find("went in") == std::string::npos, "whom he leads himself has gone in");
+        check(decided(h, Side::Germany, false).say.find(" attacked") == std::string::npos, "whom he leads himself has gone in");
         h.release({0});
         h.battalions[0].held = false;
-        check(!h.companies[0].held && decided(h, Side::Germany, false).say.find("went in") == std::string::npos, "and it is remembered when he has given them back");
+        check(!h.companies[0].held && decided(h, Side::Germany, false).say.find(" attacked") == std::string::npos, "and it is remembered when he has given them back");
     }
     b.events.push_back({b.tick - 5, "x: fall back to the next line", -1, -1, int(Side::Poland)});
     const Decided d = standing(b, Side::Germany, b.tick - 10);
@@ -1573,7 +1573,7 @@ static void hands() {
     b.headquarters[0].battalions.push_back(4);
     for (int k = 0; k < 6; ++k) b.add("German rifle company", "m", 0, 4600 + 60 * k, 7600, 500, 0);
     for (int k = 0; k < 25; ++k) { for (Company& q : b.companies) if (q.side == Side::Germany) q.seen = 900, q.knownX = q.x, q.knownY = q.y, q.knownTick = b.tick, q.knownAs = q.type; b.changed(), b.step(); }
-    check(says(b, " stand thick") >= 1 && !b.fires.empty() && std::hypot(b.fires[0].x - 4750, b.fires[0].y - 7600) < 500, "five companies in one place draw every gun in reach");
+    check(says(b, " thickest mass") >= 1 && !b.fires.empty() && std::hypot(b.fires[0].x - 4750, b.fires[0].y - 7600) < 500, "five companies in one place draw every gun in reach");
     // Who fires on from one place is found by their guns; a few minutes tell nobody anything.
     b = held(true, true);
     for (int n : {0, 1}) { b.battalions.push_back(b.battalions[size_t(n)]), b.battalions.back().companies.clear(), b.battalions.back().plan = {{b.tick, Mission::Support, n ? 10500 : 1500, 9000, 0, 0, 900, 0}}, b.battalions.back().triggers.clear(); }

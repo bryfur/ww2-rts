@@ -61,7 +61,7 @@ wait 0.5
 shot strikefr5
 meet @strike:hold
 click @strike:on
-expect answer: 4th Army goes on, at any price
+expect answer: 4th Army continues, at any price
 wait 0.3
 key 4
 key space

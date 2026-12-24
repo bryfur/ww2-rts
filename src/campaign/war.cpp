@@ -42,7 +42,7 @@ std::unique_ptr<War> begin(map::World& world, const Files& files, const Ground& 
 std::unique_ptr<War> open(map::World& world, const Files& files, const Ground& base, const savefile::File& f, const War* like, std::string& error) {
     const auto* bytes = f.find("theatre");
     int seconds = 0;
-    if (!bytes) return error = "there is no war in it", nullptr;
+    if (!bytes) return error = "the file holds no saved war", nullptr;
     if (!number(f, "clock", seconds)) return error = "it has no clock", nullptr;
     auto w = begin(world, files, base, {text(f, "start"), text(f, "country"), 0, false}, like, error);
     if (!w) return nullptr;

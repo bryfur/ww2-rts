@@ -825,7 +825,7 @@ int main(int, char** argv) {
         auto pick = [&](const char* group) { for (auto& w : all) if (w.group == group) return w.of[0]; check(false, id + " has " + group); return Work{}; };
         // What is foreseen is what comes, as long as the fronts ask for what they asked for.
         Economy a = e;
-        const int tanks = a.start(pick("Tanks")), division = a.start(pick("Armoured division")), shells = a.start(pick("Shells laid by"));
+        const int tanks = a.start(pick("Tanks")), division = a.start(pick("Armoured division")), shells = a.start(pick("Shell reserves"));
         check(tanks > 0 && division > 0 && shells > 0 && a.running() == 3, id + ": three programmes run");
         const Outlook o = foresee(g, a, true, 365, last);
         check(o.day(tanks) > day && o.day(division) > day && (early || o.day(shells) > day), id + say(": each has its day: %.0f, %.0f, %.0f", o.day(tanks), o.day(division), o.day(shells)));
@@ -864,7 +864,7 @@ int main(int, char** argv) {
         check(std::llabs(depot - plain) <= 40000 + plain / 50 && std::llabs(all2 - plain2) < 20000 + plain2 / 2000, id + say(": weapons in the depots after a division was stopped: %.0f, without it %.0f", double(depot) / 1000, double(plain) / 1000));
         // Shells are not laid by twice.
         Economy s2 = e;
-        const Work lay = pick("Shells laid by");
+        const Work lay = pick("Shell reserves");
         const int s1 = s2.start(lay);
         check(s2.start(lay) == s1 && s2.running() == 1 && s2.works()[0].amount == lay.amount * 2, id + ": a second order of shells makes the first longer");
         // What is turned into something smaller hands back what is over.
@@ -884,7 +884,7 @@ int main(int, char** argv) {
         }
         // Struck off, new workshops free the place, and what goes first is nothing any more; nor does an old plan bring it back.
         Economy f2 = e;
-        const int shop = f2.start(pick("New workshops"));
+        const int shop = f2.start(pick("Factory space"));
         const Policy old = f2.policy;
         for (int i = 0; i < 45; ++i) f2.day(last);
         f2.stop(shop);
@@ -893,7 +893,7 @@ int main(int, char** argv) {
         check(std::all_of(std::begin(f2.policy.first), std::end(f2.policy.first), [](int v) { return v == 0; }), id + ": and nothing goes first any more");
         Economy d2 = e;
         for (int i = 0; i < kPlaces; ++i) check(d2.start(pick("Infantry division")) > 0, id + ": five at a time");
-        check(d2.start(pick("Shells laid by")) < 0, id + ": and no sixth");
+        check(d2.start(pick("Shell reserves")) < 0, id + ": and no sixth");
         const Outlook five = foresee(g, d2, true, 365, last);
         check(five.day(1) > 0 && (five.day(2) < 0 || five.day(2) >= five.day(1) + 14) && (five.day(5) < 0 || five.day(5) >= five.day(1) + 60), id + say(": five divisions are not taught in the time of one: %.0f, %.0f, %.0f", five.day(1) - day, five.day(2) - day, five.day(5) - day));
         // None begun: byte for byte what it was.

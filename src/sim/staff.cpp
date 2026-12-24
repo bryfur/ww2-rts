@@ -783,7 +783,7 @@ Option Battle::everybodyAt(int index, int32_t atX, int32_t atY, const std::vecto
         if (holds) { Task home{s + 125, Mission::Reserve, int32_t(gx), int32_t(gy), 0, 0, 1000, 0, true, index}; home.home = true, o.tasks.push_back({m.n, home}); }        // and back behind the line
     }
     for (auto [x, y] : foes) if (std::hypot(x - tx, y - ty) < 900) o.fires.push_back({h.side, T - 15, T + 15, int32_t(x), int32_t(y)});
-    o.name = holds ? "the reserve is thrown in" : "everybody goes in", o.start = T;
+    o.name = holds ? "the reserve is thrown in" : "every battalion attacks", o.start = T;
     return o;
 }
 std::vector<int> Battle::throwIn(int index, int32_t x, int32_t y, const std::vector<int>& only) {
@@ -904,7 +904,7 @@ bool Battle::follow(int index) {
         send(all[k].n, Task{tick + h.delay / 2 + wait + int(k / 2) * 15, Mission::Reserve, int32_t(gx - ux * back + uy * side), int32_t(gy - uy * back - ux * side), 0, 0, 800, 0, true, index});
     }
     h.look = tick + h.delay / 2 + wait + 30;
-    events.push_back({tick, h.name + (all_ ? " follows, nobody in the way" : " closes up to the enemy") + (fore.empty() ? "" : ", a forward detachment ahead"), -1, -1, int(h.side), h.goalX, h.goalY});
+    events.push_back({tick, h.name + (all_ ? " follows, with no enemy in the way" : " closes up to the enemy") + (fore.empty() ? "" : ", a forward detachment ahead"), -1, -1, int(h.side), h.goalX, h.goalY});
     return true;
 }
 
@@ -1022,7 +1022,7 @@ void Battle::staff(int index) {
         const Option& best = h.options[0];
         if (h.mission == Mission::Attack && best.score < (h.plays || h.asks ? -250 : -60)) {        // nothing looks worth it: gather and think again
             h.step = Headquarters::Watching, h.look = tick + 40;
-            events.push_back({tick, h.name + " sees no good way and waits", -1, -1, int(h.side), h.goalX, h.goalY});
+            events.push_back({tick, h.name + " sees no good way forward and waits", -1, -1, int(h.side), h.goalX, h.goalY});
             return;
         }
         if (h.asks) {                                           // on the player's table until the staff thinks again

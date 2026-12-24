@@ -95,7 +95,7 @@ void Ui::clockSheet(Paint& p, app::Game& g) {
     hots_.push_back({stop, [&g] { g.paused = !g.paused; }, {}, "clock"});
     if (!run_.on) p.type(x + 50 * s, 31 * s, clock(g.minutes()), 24, kInk);        // while the days go by the calendar below has it: quiet.cpp
     const std::string sky = g.now() && !aloft_ ? weather(*g.now()) : "";
-    if (run_.on) p.type(x + 50 * s, 29 * s, "Time runs on", 17, kInk);
+    if (run_.on) p.type(x + 50 * s, 29 * s, "Running on", 17, kInk);
     else p.type(x + 128 * s, (sky.empty() ? 28 : 21) * s, campaign::dateOf(int(g.minutes()) / 1440), 14, kFaint);
     if (!sky.empty()) p.sign(x + 129 * s, 35 * s, sky, 11.5f, kFaint);
     // Four rising notches: the player's own speed, on the field or on the map. Those that closeness holds back are pale.

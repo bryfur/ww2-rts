@@ -53,8 +53,8 @@ std::vector<states::Tie> ties(const Campaign& c, uint8_t nation) {
         // Whose troops go with another's though the two have signed nothing: a dependency, or a country that the other has taken.
         if ((!c.friends(nation, uint8_t(i)) && !c.friends(uint8_t(i), nation)) || t.bond == Bond::Allied || t.bond == Bond::Guaranteed || t.bond == Bond::Held) continue;
         const std::string x = me >= 0 ? s.the(me) : c.nations[nation].name, y = p >= 0 ? s.the(p) : c.nations[i].name;
-        if (p < 0) { const bool his = c.nations[i].start > c.nations[nation].start || (me < 0 && c.cabinets && c.cabinets.power[i] >= 0); t = {Bond::Held, upper(his ? x : y) + " follows " + (his ? y : x)}; continue; }
-        for (auto [who, whom] : {std::pair{me, p}, {p, me}}) if (const auto& l = c.cabinets.data->powers[size_t(who)].leans; t.bond != Bond::Held && !l.empty() && l[0] == whom && s.view().side[whom].day30 > 5 * s.view().side[who].day30) t = {Bond::Held, upper(s.the(who)) + " follows " + s.the(whom)};
+        if (p < 0) { const bool his = c.nations[i].start > c.nations[nation].start || (me < 0 && c.cabinets && c.cabinets.power[i] >= 0); t = {Bond::Held, nation != c.player ? upper(his ? x : y) + " follows " + (his ? y : x) : his ? "We follow " + y : upper(y) + " follows us"}; continue; }
+        for (auto [who, whom] : {std::pair{me, p}, {p, me}}) if (const auto& l = c.cabinets.data->powers[size_t(who)].leans; t.bond != Bond::Held && !l.empty() && l[0] == whom && s.view().side[whom].day30 > 5 * s.view().side[who].day30) t = {Bond::Held, nation != c.player ? upper(s.the(who)) + " follows " + s.the(whom) : who == me ? "We follow " + s.the(whom) : upper(s.the(who)) + " follows us"};
     }
     return out;
 }

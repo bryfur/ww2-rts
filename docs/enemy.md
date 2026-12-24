@@ -128,6 +128,15 @@ rules for those who are shut in.
 | mouth of the Somme | 20, never, 12 | 12, 15, 15 | 22, 14, 18 | 12, 21, 21 | 11 |
 | no way from Dunkirk to Paris, days in a row | 13, 0, 0 | 4, 11, 4 | 12, 0, 16 | 22, 19, 18 | 15 |
 
+With the rivers armies have fought over in the squares too (map47b), as handed in; the same seeds:
+
+| | | Should |
+|---|---|---|
+| Poland: before Warsaw; Warsaw falls; end | 7, 7, 10, 9, 9; 31, 33, 30, 32, 29; 33, 36, 32, 33, 30 | 7 to 10; 25 to 31; 32 to 38 |
+| May 1940: Sedan; mouth of the Somme | 5, 6, 6; 21, 25, 26 | 4; 11 |
+| no way from Dunkirk to Paris, days in a row; Calais falls | 7, 20, 15; 26, 31, 35 | 15; 17 |
+| divisions cut off at once, at the most | 15, 24, 6 | some 45 |
+
 - **A siege did not begin**: the ring round Warsaw cannot close over the Vistula, and its clock ran back with every gap.
 - **The staff called its own panzers back.** From the sixth day of May 1940 it prepared a second offensive, for June, against the countries its armies were attacking, with those armies; `deploy()` fetched everybody who had gone farther than 120 km from where he was
   to stand for it. Whoever attacks a country already plans no attack on it (`offensives()`). It could happen to every country with plans of its own.

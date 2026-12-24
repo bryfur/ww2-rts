@@ -10,7 +10,7 @@
 namespace campaign {
 namespace {
 // Ours. The first five are those of resolve.cpp, for the same questions.
-constexpr double kMass = 0.8, kComes = 0.3, kHere = 3, kWorks = 3, kWater = 2.5;
+constexpr double kMass = 0.8, kComes = 0.3, kHere = 3, kWorks = 3, kWater = 1.7;
 constexpr double kManned = 100, kEmptyWorks = 0.35;            // strength points round about with which works count whole; and what they are worth with nobody in them
 constexpr int kWide = 5;                                        // squares to either side of the place
 constexpr double kBound = 0.1;                                  // of what he has before somebody else, a day's journey away, is there in time

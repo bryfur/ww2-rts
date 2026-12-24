@@ -619,6 +619,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     const float h = bare + float(last ? fits : lines) * 19 * s, x0 = std::floor(p.v.w - 12 * s - w), y0 = std::floor(std::max(8 * s, std::min(56 * s, p.v.h - 12 * s - h)));       // at the right: the map it speaks of stays in sight
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.state ? 34 : 20));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, [this](int d) { readTop_ -= d * 3; }});
+    hots_.push_back({{12 * s, 6 * s, 45 * s, kHud * s}, [this] { openMenu(); }});       // the menu of hud.cpp: whoever wants to save or to leave need not decide first
     const Laid laid = lay(p, 19);
     clipped(p, g, {x0, y0, x0 + w, y0 + h}, q.id);
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);

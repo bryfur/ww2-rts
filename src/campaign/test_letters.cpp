@@ -1,6 +1,7 @@
 // Who writes to a country (data/countries/<ID>/letters.txt), without a map: the rough world of src/states and the books of that country, side by side, two years in a second. From 1936 where it
 // keeps books from then on, else from 1939; until its own war, or two years into the great one.
-//   out/test_letters [ID]                    the checks, for every country that has letters, or that one; without an ID also that whatever anybody can sign is saved and opened again as it was
+//   out/test_letters [ID]                    the checks, for every country that has letters, or that one, five to thirty seconds each; without an ID also the next
+//   out/test_letters saves                   whatever anybody can sign, in every country and from both starts, is saved and opened again as it was: ten seconds
 //   out/test_letters show [ID] [SEED] [N]    every paper with its day, and how the bread stands; N: he always gives the Nth answer, 4: now this, now that, 0: he never answers
 #include "nation/compare.hpp"
 #include "states/rough.hpp"
@@ -106,9 +107,10 @@ int main(int argc, char** argv) {
         const std::string id = starts[1]->powers[size_t(me)].id;
         if (only && id != only) continue;
         nation::Files f;
-        const bool early = nation::load("data/countries/" + id + "/economy", f, error, "1936-01-01");
+        const std::string folder_ = id == "DE" ? "data/nation" : "data/countries/" + id + "/economy";
+        const bool early = nation::load(folder_, f, error, "1936-01-01");
         if (!early) f = {};
-        if (!early && !nation::load("data/countries/" + id + "/economy", f, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+        if (!early && !nation::load(folder_, f, error)) return printf("FAIL  %s\n", error.c_str()), 1;
         const std::shared_ptr<const Data> d = starts[!early];
         const int first = early ? 0 : calendar::dayOf(1939, 9, 1), until = calendar::dayOf(early ? 1939 : 1941, 9, 1);
         if (show) {
@@ -192,7 +194,7 @@ int main(int argc, char** argv) {
         check(!strange, "programmes that a letter speaks of and nobody knows", strange);
     }
     // Whatever anybody can sign, in every country and from both starts: saved in the same hour and opened again it is the same world, byte for byte; and on the next morning, when the orders are out.
-    for (auto& d : starts) if (!only) {
+    for (auto& d : starts) if (!only || !std::strcmp(only, "saves")) {
         int signed_ = 0, differ = 0;
         int day = 0;
         calendar::read(d->start.c_str(), day);

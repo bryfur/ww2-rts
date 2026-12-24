@@ -643,14 +643,14 @@ void Ui::seaWatch(app::Game& g) {
     const auto& n = g.war->sea;
     // A cheap look first: hardly an hour has a fight of ours in it.
     const bool any = std::any_of(n.clashes.begin(), n.clashes.end(), [&](auto& c) { return std::any_of(c.squadrons.begin(), c.squadrons.end(), [&](int k) { return n.squadrons[size_t(k)].nation == g.nation && n.squadrons[size_t(k)].kind != navy::Kind::Submarine; }); });
-    if (!any) { if (fight_.open && fight_.hour < n.hour) fight_.over = true; return; }
+    if (!any) { if (fight_.open && fight_.hour < n.hour) fight_.over = true, fight_.asks = false; return; }        // the clock has run on without his word: they have done as they saw fit
     const auto all = app::seaFights(g);
     auto take = [&](const app::SeaFight& f) { fight_.shows = f, fight_.over = f.over, fight_.hour = n.hour, fight_.from = f.from; };
     auto shared = [&](const app::SeaFight& f) { return std::any_of(f.squadrons.begin(), f.squadrons.end(), [&](int k) { return std::find(fight_.shows.squadrons.begin(), fight_.shows.squadrons.end(), k) != fight_.shows.squadrons.end(); }); };
     // The one he is looking at, in this hour or as it goes on in the next.
     const app::SeaFight* now = nullptr;
     if (fight_.open) for (auto& f : all) if (f.ours && f.on && (fight_.hour == n.hour ? f.from == fight_.from : !fight_.asks && shared(f))) { now = &f; break; }
-    if (now) take(*now); else if (fight_.open && fight_.hour < n.hour) fight_.over = true;
+    if (now) take(*now); else if (fight_.open && fight_.hour < n.hour) fight_.over = true, fight_.asks = false;
     if (fight_.asks || modal()) return;
     // Another in which it is his word that counts.
     const int second = (minute - n.hour * 60) * 60 + 59;

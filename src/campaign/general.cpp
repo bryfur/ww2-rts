@@ -27,9 +27,13 @@ constexpr double kSpare = 0.2;                                  // of what holds
 constexpr double kBetter = 1.15;                                // a move has to make the thinnest place so much stronger than the place that is left would be
 constexpr double kBare = 3;                                     // so many times stronger is the place that gives: then it is urgent
 constexpr int kQuiet = 8;                                       // squares: an enemy known within that is before it
+constexpr float kStake = 4;                                     // the greatest town counts so many times a small one
+constexpr int kBefore = 60;                                     // squares, 480 km: a place farther than that he does not make for yet
 constexpr int kLost = 12;                                       // squares in the enemy's hands, its own or its friends': its front is broken
 constexpr int kHouse = 48;                                      // squares, 3,000 square km, of its own land: then nobody there sets out for somebody else's
 constexpr int kLies = 14 * 24;                                  // hours of war before anybody thinks of it: until then the plans of peace run
+constexpr int kCalls = 5 * 24;                                  // hours of war in which the trains have reservists to carry, and nobody else
+constexpr int kWon = 20;                                        // squares, 160 km: what is known within that has still to be beaten
 constexpr int kAhead = 11;                                      // squares, 88 km: so far before him the relief gets off its trains. It takes two days, and he makes 40 to 50 km a day
 constexpr int kSends = 21 * 24, kRelieves = 5 * 24;              // hours in which those he has said yes to go; who could not by then stays
 constexpr int kStep = 6, kWalks = 20;                            // squares: on foot; and no further where no train goes
@@ -57,6 +61,14 @@ bool Campaign::mayTake(const Unit& u, bool asked, int32_t since) const {
 std::vector<Campaign::Piece> Campaign::loosePieces(uint8_t n, bool every) const {
     std::vector<Piece> out;
     const bool rests_ = commanded && war(n) && quiet_[n];       // whoever has beaten all his enemies attacks nobody, whatever his armies have been told
+    const Book* book = bookOf(n);
+    // As good as won: three times what is still known there, and six times while a great town holds out, which nobody storms with less (command.cpp, drill()).
+    auto settled_ = [&](int cell) {
+        float has = 0;
+        for (auto& u : units) if (u.nation == n && u.inField() && u.state != State::Mobilising && ground->apart(u.cell, cell) <= kWon) has += power(u, true);
+        const bool siege = std::any_of(ground->cities.begin(), ground->cities.end(), [&](const City& t) { return t.strong && enemies(n, owner[size_t(t.cell)]) && ground->apart(t.cell, cell) <= kWon; });
+        return has > (siege ? 6 : 3) * expected(n, cell, kWon);
+    };
     std::vector<int> at_(hqs.size(), -1);
     std::vector<uint8_t> no(hqs.size());
     std::vector<uint8_t> waits_for(hqs.size());                 // those that are gathered for an attack with a day. Those that only guard a border can be missed there as anybody
@@ -70,8 +82,10 @@ std::vector<Campaign::Piece> Campaign::loosePieces(uint8_t n, bool every) const 
         bool holds = mayTake(u, every, hour);
         int army = -1;
         for (int h = u.hq, k = 0; h >= 0 && k < 6; h = hqs[size_t(h)].parent, ++k) holds &= !waits_for[size_t(h)], army = army < 0 && hqs[size_t(h)].level == 2 ? h : army;
-        holds &= army >= 0 && (hqs[size_t(army)].stance == Stance::Hold || hqs[size_t(army)].stance == Stance::Stand || rests_);
-        const bool fit = holds && !u.dismissed && !cadre(u) && u.inField() && u.state == State::Ready && !u.held && u.fresh < 0 && !u.goes && u.train == Rail::None && hour >= u.detached && u.assault < 0 && u.post < 0 && u.stand < 0 && u.cut == 0 && u.cohesion > 600 && u.mission != Mission::Attack && !sea.voyage(int(i)) && waitsFor(int(i)) < 0 && !hostileNear(u.cell, n);
+        // Or its army attacks, but nobody is before it any more and the book has more there than it takes: the front that is as good as won gives to the one that is not.
+        const bool won = army >= 0 && commanded && war(n) && hqs[size_t(army)].stance == Stance::Attack && book && theatreOf(u) > 0 && spares(*book, theatreOf(u)) > 0 && expected(n, u.cell, kQuiet) <= 0 && settled_(u.cell);
+        holds &= army >= 0 && (hqs[size_t(army)].stance == Stance::Hold || hqs[size_t(army)].stance == Stance::Stand || rests_ || won);
+        const bool fit = holds && !u.dismissed && !cadre(u) && u.inField() && u.state == State::Ready && !u.held && u.fresh < 0 && !u.goes && u.train == Rail::None && hour >= u.detached && u.assault < 0 && u.post < 0 && u.stand < 0 && u.cut == 0 && u.cohesion > 600 && (u.mission != Mission::Attack || won) && !sea.voyage(int(i)) && waitsFor(int(i)) < 0 && !hostileNear(u.cell, n);
         const int corps = q.level == 1 ? u.hq : -1;
         if (corps >= 0 && !fit) { no[size_t(corps)] = 1; continue; }
         if (!fit) continue;
@@ -301,12 +315,18 @@ Campaign::Move Campaign::cover(uint8_t n, bool every, const std::vector<int32_t>
 // Broken: somebody strong is inside, and nobody before him.
 Campaign::Move Campaign::relief(uint8_t n, bool every) const {
     const Ground& g = *ground;
-    int capital = -1;
-    for (auto& t : g.cities) if (t.capital && country(t) == n && friends(n, owner[size_t(t.cell)])) capital = t.cell;
-    if (capital < 0) return {};
+    // What he makes for: the greatest place of ours before him, as his own staff would choose it (command.cpp, options()). Not the capital alone: it lies 500 km behind most fronts.
+    const int seat_ = seat(n);
+    auto goal = [&](int from) {
+        int to = -1;
+        double best = -1e9;
+        for (auto& t : g.cities) if ((t.people >= 80 || t.capital) && (owner[size_t(t.cell)] == n || (country(t) == n && friends(n, owner[size_t(t.cell)]))) && g.apart(from, t.cell) <= kBefore && g.byLand(from, t.cell))
+            if (const double v = std::min(70.0, 10 + double(t.people) / 12) + (t.cell == seat_ ? 25 : 0) - 1.6 * g.apart(from, t.cell); v > best) best = v, to = t.cell;
+        return to;
+    };
     auto ours = [&](int cell, int reach) { float s = 0; for (auto& u : units) if (!u.gone_() && friends(n, u.nation) && u.state != State::Mobilising && !types[size_t(u.type)].local) if (g.apart(u.train != Rail::None || u.mission == Mission::Withdraw ? std::max(0, u.target) : u.cell, cell) <= reach) s += power(u, false); return s; };
-    // Whom he has on the straight way to the capital, 30 km to either side, from where he stands now.
-    auto barred = [&](int from) {
+    // Whom he has on the straight way there, 30 km to either side, from where he stands now.
+    auto barred = [&](int from, int capital) {
         const double ax = g.x(capital) - g.x(from), ay = g.y(capital) - g.y(from), l = std::max(1.0, std::hypot(ax, ay));
         float s = 0;
         for (auto& u : units) if (!u.gone_() && friends(n, u.nation) && u.state != State::Mobilising && !types[size_t(u.type)].local) {
@@ -319,14 +339,20 @@ Campaign::Move Campaign::relief(uint8_t n, bool every) const {
     int to = -1;
     float worst = 0;
     for (auto& s : seen_[n]) {
+        const int capital = goal(s.first);
+        if (capital < 0) continue;
         const int home = g.apart(s.first, capital);
-        if (home > 60 || !(law[size_t(s.first)] == n || friends(n, law[size_t(s.first)]) || nations[law[size_t(s.first)]].fallen) || !g.byLand(s.first, capital)) continue;
-        const float lack = (kMatch * expected(n, s.first, 3) - barred(s.first)) * 20 / float(10 + home);
+        const uint8_t whose = law[size_t(s.first)];
+        // On our land or a friend's, or on his own where we hold the towns behind him: elsewhere he is at home, and has broken nothing.
+        if (!(whose == n || friends(n, whose) || nations[whose].fallen || enemies(n, law[size_t(capital)]))) continue;
+        // How much is missing there, how near he is to what he makes for, and how much that is: a million people or the government before a market town.
+        const City& aim_ = g.cities[size_t(g.city[size_t(capital)])];
+        const float lack = (kMatch * expected(n, s.first, 3) - barred(s.first, capital)) * 20 / float(10 + home) * std::min(kStake, 1 + float(aim_.people) / 500 + (capital == seat_ ? 1.0f : 0.0f));
         if (lack <= worst) continue;
         // The place on his way where the relief can be before him, on its own land; the capital itself when he is as near as that.
         for (int far = kAhead;; far += 3) {
             const int p = home <= far + 3 ? capital : landing(int(std::lround(g.y(s.first) + double(g.y(capital) - g.y(s.first)) * far / home)) * g.w + int(std::lround(g.x(s.first) + double(g.x(capital) - g.x(s.first)) * far / home)), n);
-            if (p >= 0 && law[size_t(p)] == n && friends(n, owner[size_t(p)]) && !hostileNear(p, n)) { worst = lack, to = p; break; }
+            if (p >= 0 && (law[size_t(p)] == n || owner[size_t(p)] == n) && friends(n, owner[size_t(p)]) && !hostileNear(p, n)) { worst = lack, to = p; break; }
             if (p == capital) break;
         }
     }
@@ -386,7 +412,9 @@ void Campaign::generals() {
     const std::vector<int> all = at_war_;                       // shift() has it made anew
     for (int i : all) {
         const auto n = uint8_t(i);
-        if (nations[n].fallen || hour < nations[n].warSince + kLies) continue;
+        if (nations[n].fallen) continue;
+        const bool young = hour < nations[n].warSince + kLies;
+        if (hour < nations[n].warSince + kCalls) continue;
         int holds_ = 0, lost = 0;
         for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && !under_[h].empty()) holds_ += q.stance == Stance::Hold || (commanded && quiet_[n]);
         if (!holds_) continue;                                  // those that attack have other cares: resolve.cpp. A country may do both, on two fronts
@@ -394,9 +422,13 @@ void Campaign::generals() {
         Nations near = Nations{n};
         for (int c : ground->landCells) if (law[size_t(c)] == n) for (int d = 0; d < 8; ++d) if (const int q = ground->step(c, d); q >= 0 && friends(n, law[size_t(q)]) && !nations[law[size_t(q)]].fallen) near.add(law[size_t(q)]);
         for (int c : ground->landCells) lost += near.has(law[size_t(c)]) && enemies(n, owner[size_t(c)]);
-        const bool broken = lost >= kLost;
+        // Or it holds land of the enemy's, and he comes back there.
+        bool abroad = false;
+        for (size_t h = 0; h < hqs.size() && !abroad; ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.stance == Stance::Hold && q.cell >= 0 && !under_[h].empty()) abroad = enemies(n, law[size_t(q.cell)]);
+        const bool broken = lost >= kLost || (abroad && relief(n, false).to >= 0);
+        if (young && !broken) continue;                         // until then the plans of peace run
         const int went = carry(n, broken, false);
-        if (broken && went < kLoads) carry(n, false, false);    // and elsewhere, on another front of its own, it may still be quiet
+        if (broken && !young && went < kLoads) carry(n, false, false);    // and elsewhere, on another front of its own, it may still be quiet
         if (waits && n == player) dispatch(), counsels(broken);
     }
     // At peace, and with its divisions still under arms, a country goes by its book too: before those it has a claim on, and where somebody could come.

@@ -601,7 +601,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     auto states_ = std::make_shared<states::Data>();
     states_->world = !std::getenv("WW2_NO_WORLD");               // and the powers beyond the chart: beyond.cpp
     if (std::string bad; std::getenv("WW2_NO_STATES")) notes.push_back("no governments: the timeline decides");
-    else if (!states::read(f.own + "/../states", at.id, *states_, bad)) notes.push_back("no governments: " + bad);
+    else if (!states::read(f.own + "/../states", at.file("states", at.id), *states_, bad)) notes.push_back("no governments: " + bad);
     else {
         Cabinets& k = c.cabinets;
         readBeyond(f.own + "/../world", world, at.day, *states_, c, notes);

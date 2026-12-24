@@ -852,8 +852,10 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     }
     if (!open_.empty() || attack_ > 0) {
         if (k == SDLK_ESCAPE) {
-            attack_ = 0;
-            for (auto& q : g.papers) if (q.id == open_ && !q.state) { open_.clear(), paperDone(g); break; }                       // the others can wait in the tray; war cannot
+            const bool slip = std::exchange(attack_, 0) > 0;
+            const auto q = std::find_if(g.papers.begin(), g.papers.end(), [&](auto& k) { return k.id == open_; });
+            if (q != g.papers.end() && !q->state) open_.clear(), paperDone(g);       // the others can wait in the tray; war cannot, but he may save, or leave
+            else if (!slip) openMenu();
         }
         return k != SDLK_F11;
     }

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""Make the distance-field font: every character used in the place names, plus Latin.   font.py VECTORS OUT [TTF [WEIGHT]]   (VECTORS "-": Latin only; WEIGHT thickens the letters, in 40ths of an em)"""
-import struct, sys
+"""Make the distance-field font: every character used in the place names, plus Latin.   font.py VECTORS OUT [TTF [WEIGHT [AXIS]]]   (VECTORS "-": Latin only; WEIGHT thickens the letters, in 40ths of an em;
+AXIS: the weight of a variable font, 700 is bold; EM=64 in the environment: finer, for headlines)"""
+import os, struct, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy import ndimage as nd
 FONT = sys.argv[3] if len(sys.argv) > 3 else "/usr/share/fonts/truetype/noto/NotoSans-Regular.ttf"          # SIL Open Font License
 WEIGHT = float(sys.argv[4]) if len(sys.argv) > 4 else 0
-EM, UP, PAD = 40, 6, 6                                                # cell size of an em, oversampling, margin
+EM, UP, PAD = int(os.environ.get('EM', 40)), 6, 6                                                # cell size of an em, oversampling, margin
 f = ImageFont.truetype(FONT, EM * UP)
+if len(sys.argv) > 5: f.set_variation_by_axes([float(sys.argv[5])])
 chars = set(range(32, 127)) | set(range(0xA0, 0x180)) | {0x2013, 0x2014, 0x2019, 0x2026, 0x00B0}
 b = open(sys.argv[1], "rb").read() if sys.argv[1] != "-" else bytes(16)
 at = 8

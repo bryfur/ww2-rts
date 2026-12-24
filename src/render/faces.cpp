@@ -1,5 +1,6 @@
-// The interface's two typefaces, built into the program: a typewriter's (Special Elite, Apache License 2.0) and a drawing
-// office's (Barlow Semi Condensed, SIL Open Font License). Made by tools/map/font.py from the files in data/ui.
+// The interface's typefaces, built into the program: a typewriter's (Special Elite, Apache License 2.0), a drawing office's (Barlow Semi
+// Condensed, SIL Open Font License) and a newspaper's (Libre Caslon Condensed, SIL Open Font License), bold for headlines and lighter for text.
+// Made by tools/map/font.py from the files in data/ui.
 #include "text.hpp"
 namespace {
 const unsigned char kTypewriter[] = {
@@ -8,5 +9,14 @@ const unsigned char kTypewriter[] = {
 const unsigned char kSign[] = {
 #embed "../../data/ui/sign.fnt"
 };
+const unsigned char kHeadline[] = {
+#embed "../../data/ui/headline.fnt"
+};
+const unsigned char kPrint[] = {
+#embed "../../data/ui/print.fnt"
+};
 }
-std::span<const unsigned char> Text::builtIn(int face) { return face == Typewriter ? std::span<const unsigned char>(kTypewriter) : std::span<const unsigned char>(kSign); }
+std::span<const unsigned char> Text::builtIn(int face) {
+    if (face == Typewriter) return kTypewriter;
+    return face == Sign ? std::span<const unsigned char>(kSign) : face == Headline ? std::span<const unsigned char>(kHeadline) : std::span<const unsigned char>(kPrint);
+}

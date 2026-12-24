@@ -100,6 +100,9 @@ an order starts nothing before it has arrived.** Texts: `words(Answer)`, `words(
 | Know how it gets on | `progress(unit)`: doing, target, hours left, the order still on its way and when it arrives, why it rests or is stuck |
 | Command a corps, army or army group | `Directive` {stance, objective, axis, line, left and right boundary}: `consider(hq, d)`, `direct(hq, d)`. `Attack` needs an objective or leaves it to the staff; `Hold`, `Delay` and `Withdraw` take a line of squares; `Halt` stops |
 | See the plans a staff weighs | `Hq::options`, best first, as of its last look; `weigh(hq)` for now. Each has a name, score, chance, days and one arrow for each corps |
+| Send divisions to an ally over the sea without having been asked | `maySend(ally)` how many, six at most; `sendTo(ally, many)`; `keepHome(ally)` those that have not sailed; `dispatch(c, ally, many)` who, and the day each is ashore. Page: `src/ui/abroad.cpp`, both ways |
+| Call the heavy guns of quiet fronts to an attack | `heavies(hq)`, `bring(hq, ...)`: with the slip of the attack |
+| Give new divisions to the general staff | `give(list, -1)`: to the army with most before it for what it has; an army of the player's is full at `kFull`, eighteen. `test_given` holds these three |
 | Move corps troops | `lendTo(troop, unit)`, -1 back to the staff; `aid(unit)`: what they add there |
 | Decide | `approve(hq, option)`, as it is or with other squares in its arrows. `ask(hq, true)`: from then on the staff asks (`Event::Asks`) before it changes its plan |
 | Give a headquarters back | `releaseHq(hq)`: its staff returns to what it had in mind before |
@@ -723,3 +726,9 @@ Poland 230,000 and 284,000 prisoners; Łódź on the 27th (9th), Warsaw still ho
 - Timeline actions other than `war` and `mobilise` (annexations, bases, cessions, peace) are told, not carried out.
 - Countries fight with one skill for everyone; training differs only by kind of division.
 - An army has no courses to show on the eve of war, before the first hour has passed.
+
+## What asks the player, and when
+
+Three places: a paper of state on the table; "What is asked of you" (`src/ui/steps.cpp`, `data/countries/steps.tsv`) in the first weeks; one proposal of one staff (`src/ui/propose.cpp`). Slips that stop the clock are the table in `src/ui/slips.hpp`. Whoever adds a voice adds a key to `proposalOf()` and a line
+to the tables in `propose()`: it speaks when it has been silent longest, never twice in a row, for four days at most; "Not now" rests it a week, in peace a month. `id` names the matter, not the sentence. A red number stands on a button only for armies that wait for a word; the blue point belongs to the page
+the proposal speaks of. What lies over the map holds the clock (`pageLies()`), what lies beside it does not.

@@ -13,12 +13,17 @@ wait 0.3
 key 2
 go
 until 6:30
+# The front page of the attack on Poland stops the clock first.
+try @story:on
+wait 0.4
+go
+meet @answer:1
 wait 0.5
 click @answer:1
 click @decide:yes
 key 4
 go
-until 60:00
+until 68:00 later
 expect war held: We declare war on Germany
 key 4
 key space

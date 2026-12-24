@@ -63,7 +63,7 @@ bool Ui::landTag(Paint& p, app::Game& g) {
     const float s = p.s;
     const bool self = n == landsFor_;
     const std::string name = g.war->nations[size_t(n)].name;
-    const auto lines = self ? std::vector<std::string>{} : p.lines(ties_[size_t(n)].why + ".", 12.5f, 290 * s);
+    const auto lines = self || ties_[size_t(n)].why.empty() ? std::vector<std::string>{} : p.lines(ties_[size_t(n)].why + ".", 12.5f, 290 * s);
     float wide = p.t.width(name, {14 * s, 0, 0, 0.012f, Text::Sign}) + (self ? 0 : p.t.width(words(ties_[size_t(n)].bond), {13 * s, 0, 0, 0.012f, Text::Sign}) + 34 * s);
     for (auto& t : lines) wide = std::max(wide, p.t.width(t, {12.5f * s, 0, 0, 0.012f, Text::Sign}));
     const float w = wide + 18 * s, h = (24 + 16 * float(lines.size())) * s, edge = landOf(g) ? p.v.w - 442 * s : p.v.w - 6 * s, x = std::floor(mx_ + 16 * s + w < edge ? mx_ + 16 * s : std::max(6 * s, mx_ - 12 * s - w)), y = std::floor(std::min(my_ + 18 * s, p.v.h - h - 6 * s));
@@ -83,7 +83,10 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
     static const int order[] = {7, 3, 4, 5, 6, 1, 0, 2};           // of the bonds: war first, then who is against it, who is with it, the rest
     for (size_t i = 1; i < c.nations.size(); ++i) {
         if (int(i) == who || c.nations[i].name.empty() || (c.nations[i].start <= 0 && !c.keeper(uint8_t(i)))) continue;
-        rows.push_back({order[size_t(i) < ties_.size() ? int(ties_[i].bond) : 0], int(i)});
+        const int o = order[size_t(i) < ties_.size() ? int(ties_[i].bond) : 0];
+        const peace::Treaty* t = c.truce(uint8_t(i));
+        const bool ours = c.holdOf(uint8_t(i), g.nation) || (t && c.cabinets.power[g.nation] >= 0 && ((t->first | t->second) >> c.cabinets.power[g.nation] & 1));
+        rows.push_back({ours ? std::min(o, 1) : o, int(i)});    // a land we hold, and one that lives under our armistice: right below the wars
     }
     std::stable_sort(rows.begin(), rows.end(), [&](auto& a, auto& b) { return a.first != b.first ? a.first < b.first : c.nations[size_t(a.second)].start > c.nations[size_t(b.second)].start; });
     // Those with whom it has nothing stand below, and only when he wants to see them; those at its border always.

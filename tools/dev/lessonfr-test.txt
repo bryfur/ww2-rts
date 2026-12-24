@@ -15,7 +15,7 @@ shot lessonfr1
 click @read:away
 wait 1
 no @lesson:yes
-click @tonight:away
+try @tonight:away
 meet @lesson:yes
 click @lesson:yes
 wait 1

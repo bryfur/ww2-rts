@@ -8,8 +8,7 @@ click @choose:begin
 wait 1
 meet @read:away
 click @read:away
-meet @tonight:away
-click @tonight:away
+try @tonight:away
 key 4
 go
 until 400:00 later
@@ -35,8 +34,7 @@ click @choose:begin
 wait 0.1
 meet @read:away
 click @read:away
-meet @tonight:away
-click @tonight:away
+try @tonight:away
 key 4
 go
 until 200:00 later

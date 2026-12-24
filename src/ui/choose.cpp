@@ -8,10 +8,11 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <fstream>
+#include <map>
 
 namespace ui {
 using namespace campaign;
-struct Who { std::string id, name, start, line, lacks, later; };          // later: why it cannot be begun yet
+struct Who { std::string id, name, start, line, lacks, later; bool more = false; int hard = 0; std::string hardly; };          // later: why it cannot be begun yet; more: one of the others, whose books are made by the rule
 static const char* const kIds[] = {"1936-01-01", "1939-09-01"};
 
 static const std::vector<Who>& whos() {
@@ -24,12 +25,20 @@ static const std::vector<Who>& whos() {
             for (std::string* t : {&w.id, &w.name, &w.start, &w.line, &w.lacks, &w.later}) { const size_t e = std::min(l.find('\t', at), l.size()); *t = at < l.size() ? l.substr(at, e - at) : "", at = e + 1; }
             v.push_back(std::move(w));
         }
+        // Everybody else, in the order of the table: src/nation/lands.hpp.
+        const std::string folder = nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2") + "/../countries";
+        std::ifstream words(folder + "/lands_words.tsv"), front(folder + "/lands_front.tsv");
+        std::map<std::string, std::string> name;
+        auto cells = [](const std::string& l) { std::vector<std::string> c; for (size_t at = 0;;) { const size_t e = l.find('\t', at); c.push_back(l.substr(at, e - at)); if (e == std::string::npos) return c; at = e + 1; } };
+        for (std::string l; std::getline(words, l);) if (const auto c = cells(l); l[0] != '#' && c.size() > 1) name[c[0]] = c[1];
+        for (std::string l; std::getline(front, l);) if (const auto c = cells(l); l[0] != '#' && c.size() > 4 && c[0] != "id" && name.count(c[0])) v.push_back({c[0], name[c[0]], c[1], c[2], "", "", true, std::atoi(c[3].c_str()), c[4]});
         if (v.empty()) for (const char* start : kIds) v.push_back({"DE", "Germany", start, "", "data/countries/choose.tsv is missing.", ""});           // never a page on which nothing can be begun
         return v;
     }();
     return all;
 }
-static std::vector<const Who*> of(int year) { std::vector<const Who*> v; for (auto& w : whos()) if (w.start == kIds[year]) v.push_back(&w); return v; }
+static std::vector<const Who*> of(int year) { std::vector<const Who*> v; for (auto& w : whos()) if (w.start == kIds[year]) v.push_back(&w); return v; }      // the six first, then the others
+static int six(const std::vector<const Who*>& all) { return int(std::count_if(all.begin(), all.end(), [](auto* w) { return !w->more; })); }
 
 // Over the player's own country, where its army stands.
 // A war that is opened again begins where his front is, unless he had left it with an eye on some place near there.
@@ -67,9 +76,9 @@ void Ui::overOwn(app::Game& g) const {
     g.lookAt(x, y, peace ? 1.7e6 : 1.15e6);
 }
 void Ui::beginAs(app::Game& g) {
-    const auto six = of(year_);
-    if (six.empty()) return;
-    const Who& w = *six[size_t(std::clamp(who_, 0, int(six.size()) - 1))];
+    const auto all = of(year_);
+    if (all.empty()) return;
+    const Who& w = *all[size_t(std::clamp(who_, 0, int(all.size()) - 1))];
     if (!w.later.empty()) { sound::play(sound::Cue::Paper); return; }
     if (!parting(g)) return;
     g.start = year_ ? "" : kIds[0], g.country = w.name == "Germany" ? "" : w.name;
@@ -80,13 +89,23 @@ void Ui::beginAs(app::Game& g) {
     overOwn(g), sound::play(sound::Cue::Paper);
 }
 bool Ui::chooseKey(int k, app::Game& g) {
-    const int n = int(of(year_).size());
-    if (!n) return false;
-    if (k == SDLK_UP || k == SDLK_DOWN) who_ = (who_ + (k == SDLK_DOWN ? 1 : n - 1)) % n, sound::play(sound::Cue::Pencil);
-    else if (k == SDLK_LEFT || k == SDLK_RIGHT) year_ = k == SDLK_RIGHT, sound::play(sound::Cue::Paper);
+    const auto all = of(year_);
+    if (all.empty()) return false;
+    const int first = wide_ ? six(all) : 0, n = wide_ ? int(all.size()) - first : six(all);
+    if ((k == SDLK_UP || k == SDLK_DOWN) && n > 0) who_ = first + ((who_ - first + (k == SDLK_DOWN ? 1 : n - 1)) % n + n) % n, sound::play(sound::Cue::Pencil);
+    else if (k == SDLK_LEFT || k == SDLK_RIGHT) chooseYear(k == SDLK_RIGHT), sound::play(sound::Cue::Paper);
     else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) beginAs(g);
     else return false;
     return true;
+}
+
+// The same country in the other year, if it is there; else the first of the six.
+void Ui::chooseYear(int year) {
+    const auto was = of(year_), now = of(year);
+    const std::string id = was.empty() ? "" : was[size_t(std::clamp(who_, 0, int(was.size()) - 1))]->id;
+    year_ = year, who_ = 0;
+    for (size_t i = 0; i < now.size(); ++i) if (now[i]->id == id) who_ = int(i);
+    wide_ = !now.empty() && now[size_t(who_)]->more;
 }
 
 // The words about one country and start: data/countries/front.tsv.
@@ -101,6 +120,9 @@ const Face* face(const std::string& id, const std::string& start) {
             for (std::string* t : {&w.id, &w.start, &w.who, &w.hard, &w.hardly, &w.face, &w.attempt, &w.now, &w.ask[0], &w.ask[1], &w.ask[2]}) { const size_t e = std::min(l.find('\t', at), l.size()); *t = at < l.size() ? l.substr(at, e - at) : "", at = e + 1; }
             v.push_back(std::move(w));
         }
+        // Of the others there is one sentence, and what is asked of everybody.
+        for (auto& w : whos()) if (w.more) v.push_back({w.id, w.start, w.line, std::to_string(w.hard), w.hardly, "", "", w.line + " Its works, its trade and its men stand in books that are made by one rule for every country. It has no letters, no lesson and no record of its own yet.",
+            {"Give every army a front, and keep a reserve.", "Look what the works make, and order abroad what they cannot.", "Decide whom you promise help, and whose word you take."}});
         return v;
     }();
     for (auto& f : all) if (f.id == id && f.start == start) return &f;
@@ -109,10 +131,11 @@ const Face* face(const std::string& id, const std::string& start) {
 
 void Ui::choosePage(Paint& p, app::Game& g) {
     const float s = std::min(std::max(p.s, p.v.h / 840), std::min(p.v.h / 690, p.v.w / 1240)), z = s / p.s, map = std::max(1.0f, p.v.h / 900), W = p.v.w, H = p.v.h;
-    const auto six = of(year_);
-    if (six.empty() || !g.war) return;
-    who_ = std::clamp(who_, 0, int(six.size()) - 1);
-    const Who& on = *six[size_t(who_)];
+    const auto all = of(year_);
+    if (all.empty() || !g.war) return;
+    const int first = six(all);
+    who_ = std::clamp(who_, 0, int(all.size()) - 1);
+    const Who& on = *all[size_t(who_)];
     const auto& world = p.v.world;
     // The map of that day: the chosen country in the red of what will be begun, those one could have instead in ochre, the others as paper.
     static int day = -1;
@@ -122,41 +145,51 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     auto idOf = [&](const std::string& name) { for (auto& c : world.countries) if (c.name == name) return int(c.id); return -1; };
     int over_ = -1;                                             // whose land or name the pointer is over
     Spot at;
-    if (!hot(mx_, my_) && p.v.pick(mx_, my_, at.x, at.y)) if (const uint8_t a = world.areaAt(at.x, at.y); a && a != 255 && a < holders.size()) for (size_t i = 0; i < six.size(); ++i) if (idOf(six[i]->name) == holders[a]) over_ = int(i);
+    if (!hot(mx_, my_) && p.v.pick(mx_, my_, at.x, at.y)) if (const uint8_t a = world.areaAt(at.x, at.y); a && a != 255 && a < holders.size()) for (size_t i = 0; i < all.size(); ++i) if (idOf(all[i]->name) == holders[a]) over_ = int(i);
     const float ph = p.v.h, x = std::max(44 * s, W * 0.032f);
-    auto row = [&](size_t i) { return Rect{x - 14 * s, 0.5f * (ph - 640 * s) + (262 + 45 * float(i)) * s, x + 60 * s + p.headWidth(six[i]->name, 25 * z), 0.5f * (ph - 640 * s) + (307 + 45 * float(i)) * s}; };
-    for (size_t i = 0; i < six.size(); ++i) if (over(row(i))) over_ = int(i);
+    // The six in one column; the others in two, smaller.
+    const float top_ = 0.5f * (ph - 640 * s), high = 27 * s, wide = 158 * s;
+    const int half = (int(all.size()) - first + 1) / 2;
+    auto row = [&](size_t i) {
+        if (int(i) < first) return Rect{x - 14 * s, top_ + (262 + 45 * float(i)) * s, x + 60 * s + p.headWidth(all[i]->name, 25 * z), top_ + (307 + 45 * float(i)) * s};
+        const int k = int(i) - first;
+        const float x0 = x - 14 * s + float(k / half) * wide, y0 = top_ + 262 * s + float(k % half) * high;
+        return Rect{x0, y0, x0 + wide - 6 * s, y0 + high};
+    };
+    auto listed = [&](size_t i) { return (int(i) >= first) == wide_; };
+    for (size_t i = 0; i < all.size(); ++i) if (listed(i) && over(row(i))) over_ = int(i);
     g.lands.assign(256, rgb(0xb3ad9b));
-    for (size_t i = 0; i < six.size(); ++i) if (const int n = idOf(six[i]->name); n >= 0) g.lands[size_t(n)] = int(i) == who_ ? rgb(0xc4513f) : int(i) == over_ ? rgb(0xe2c283) : rgb(0xcfb375);
+    auto tone = [&](size_t i) { return int(i) == who_ ? rgb(0xc4513f) : int(i) == over_ ? rgb(0xe2c283) : listed(i) ? rgb(0xcfb375) : rgb(0xc0b491); };
+    for (size_t i = 0; i < all.size(); ++i) if (const int n = idOf(all[i]->name); n >= 0) g.lands[size_t(n)] = tone(i);
     // The same for the whole world: what belongs to the chosen one in a pale tone of its red, everybody else's colonies as paper like the rest.
     if (const auto& globe = p.v.terrain.globe; globe.there()) {
-        const auto& all = globe.map().realms;
+        const auto& realms = globe.map().realms;
         const int e = year_ ? 1 : 0;
-        g.realms.assign(all.size(), rgb(0xb3ad9b));
-        for (size_t k = 1; k < all.size(); ++k) {
-            const std::string& kind = all[k].kind[e];
+        g.realms.assign(realms.size(), rgb(0xb3ad9b));
+        for (size_t k = 1; k < realms.size(); ++k) {
+            const std::string& kind = realms[k].kind[e];
             const bool held = kind == "colony" || kind == "protectorate" || kind == "mandate" || kind == "territory" || kind == "department" || kind == "condominium" || kind == "leased" || kind == "occupied" || kind == "company";
-            if (held && all[all[k].holder[e]].name[e] == on.name) g.realms[k] = rgb(0xcd8e79);
-            for (size_t i = 0; i < six.size(); ++i) if (all[k].name[e] == six[i]->name) g.realms[k] = int(i) == who_ ? rgb(0xc4513f) : int(i) == over_ ? rgb(0xe2c283) : rgb(0xcfb375);
-            if (const int n = idOf(all[k].name[e]); n >= 0) g.lands[size_t(n)] = g.realms[k];
+            if (held && realms[realms[k].holder[e]].name[e] == on.name) g.realms[k] = rgb(0xcd8e79);
+            for (size_t i = 0; i < all.size(); ++i) if (realms[k].name[e] == all[i]->name) g.realms[k] = tone(i);
+            if (const int n = idOf(realms[k].name[e]); n >= 0) g.lands[size_t(n)] = g.realms[k];
         }
     }
-    hots_.push_back({{0, 0, W, H}, [this, over_] { if (over_ >= 0) who_ = over_, sound::play(sound::Cue::Pencil); }, {}});
+    hots_.push_back({{0, 0, W, H}, [this, over_, first] { if (over_ >= 0) who_ = over_, wide_ = over_ >= first, sound::play(sound::Cue::Pencil); }, {}});
     menuShade(p, 0, 1);
 
     // Their emblems over their capitals.
-    for (int pass = 0; pass < 2; ++pass) for (size_t i = 0; i < six.size(); ++i) for (auto& t : g.war->ground->cities) if (const bool sel = int(i) == who_; sel == (pass == 1) && t.capital && g.war->nations[t.country].name == six[i]->name) {
+    for (int pass = 0; pass < 2; ++pass) for (size_t i = 0; i < all.size(); ++i) if (listed(i) || int(i) == who_) for (auto& t : g.war->ground->cities) if (const bool sel = int(i) == who_; sel == (pass == 1) && t.capital && g.war->nations[t.country].name == all[i]->name) {
         const Pixel q = p.at({g.war->ground->mapX(t.cell), g.war->ground->mapY(t.cell)});
         if (!q.ok) continue;
-        const float r = (sel ? 21 : int(i) == over_ ? 17 : 14.5f) * map, y = q.y - 9 * map - r, a = six[i]->later.empty() ? 1 : 0.55f;
+        const float r = (sel ? 21 : int(i) == over_ ? 17 : wide_ ? 11.5f : 14.5f) * map, y = q.y - 9 * map - r, a = all[i]->later.empty() ? 1 : 0.55f;
         p.t.line(q.x, q.y, q.x, y + r, 1.6f * map, alpha(rgb(0x2b2520), a));
         if (sel) p.t.disc(q.x, y, r + 3.2f * map, kCream, 0);
-        p.emblem(q.x, y, r, six[i]->name, a);
+        p.emblem(q.x, y, r, all[i]->name, a);
         hots_.push_back({{q.x - r, y - r, q.x + r, q.y + 4 * map}, [this, &g, i] {
             const bool again = who_ == int(i) && time_ - choseAt_ < 0.45;
             who_ = int(i), choseAt_ = time_, sound::play(sound::Cue::Pencil);
             if (again) beginAs(g);
-        }, {}, "choose:" + six[i]->id});
+        }, {}, "choose:" + all[i]->id});
     }
 
     // At the left: when, and as whom.
@@ -174,23 +207,39 @@ void Ui::choosePage(Paint& p, app::Game& g) {
         p.t.box(r.x0, r.y0, r.x1, r.y0 + 25 * s, sel ? kTicket : alpha(rgb(0x5b5344), 0.75f));
         p.sign(mid, r.y0 + 17 * s, i ? "1 SEPTEMBER" : "1 JANUARY", 12.5f * z, kCream, Centre), p.head(mid, r.y0 + 78 * s, i ? "1939" : "1936", 58 * z, alpha(kInk, a), Centre);
         p.sign(mid, r.y0 + 101 * s, i ? "The war begins" : "Before the war", 12.5f * z, alpha(kInk, a * 0.75f), Centre);
-        hots_.push_back({r, [this, i] { year_ = i, sound::play(sound::Cue::Paper); }, {}, i ? "menu:New_war" : "menu:Before_the_war"});
+        hots_.push_back({r, [this, i] { chooseYear(i), sound::play(sound::Cue::Paper); }, {}, i ? "menu:New_war" : "menu:Before_the_war"});
     }
-    for (size_t i = 0; i < six.size(); ++i) {
+    for (size_t i = 0; i < all.size(); ++i) if (listed(i)) {
         const Rect r = row(i);
-        const bool sel = int(i) == who_, near = int(i) == over_, live = six[i]->later.empty();
-        float& k = wayLit_["who:" + six[i]->id];
+        const bool sel = int(i) == who_, near = int(i) == over_, live = all[i]->later.empty();
+        float& k = wayLit_["who:" + all[i]->id];
         k = moves_ ? k + std::clamp((sel ? 1.0f : near ? 0.5f : 0.0f) - k, -p.v.dt * 8, p.v.dt * 8) : sel ? 1.0f : near ? 0.5f : 0.0f;
-        if (sel) p.t.shade(r.x0, r.y0 + 2 * s, x + 270 * s, r.y1 - 2 * s, alpha(kTicket, 0.55f * k), alpha(kTicket, 0));
+        if (sel) p.t.shade(r.x0, r.y0 + 2 * s, all[i]->more ? r.x1 : x + 270 * s, r.y1 - 2 * s, alpha(kTicket, 0.55f * k), alpha(kTicket, 0));
         if (k > 0.01f) p.t.box(r.x0, r.y0 + 2 * s, r.x0 + 3.5f * s, r.y1 - 2 * s, alpha(kTicket, k));
+        if (all[i]->more) {                                     // a line of the small list
+            p.emblem(r.x0 + 25 * s, (r.y0 + r.y1) / 2, 9 * s, all[i]->name), p.head(r.x0 + 42 * s, (r.y0 + r.y1) / 2 + 6 * s, all[i]->name, 17 * z, mix(rgb(0xcfc4ad), kCream, k));
+            hots_.push_back({r, [this, &g, i] {
+                const bool again = who_ == int(i) && time_ - choseAt_ < 0.45;
+                who_ = int(i), choseAt_ = time_, sound::play(sound::Cue::Pencil);
+                if (again) beginAs(g);
+            }, {}, "list:" + all[i]->id});
+            continue;
+        }
         const float in = x + 7 * s * k;
-        p.emblem(in + 15 * s, (r.y0 + r.y1) / 2, 14.5f * s, six[i]->name, live ? 1 : 0.55f);
-        p.head(in + 42 * s, (r.y0 + r.y1) / 2 + 9 * s, six[i]->name, 25 * z, alpha(mix(rgb(0xcfc4ad), kCream, k), live ? 1 : 0.6f));
+        p.emblem(in + 15 * s, (r.y0 + r.y1) / 2, 14.5f * s, all[i]->name, live ? 1 : 0.55f);
+        p.head(in + 42 * s, (r.y0 + r.y1) / 2 + 9 * s, all[i]->name, 25 * z, alpha(mix(rgb(0xcfc4ad), kCream, k), live ? 1 : 0.6f));
         hots_.push_back({r, [this, &g, i] {
             const bool again = who_ == int(i) && time_ - choseAt_ < 0.45;
             who_ = int(i), choseAt_ = time_, sound::play(sound::Cue::Pencil);
             if (again) beginAs(g);
-        }, {}, "list:" + six[i]->id});
+        }, {}, "list:" + all[i]->id});
+    }
+    if (int(all.size()) > first) {                              // from the one list to the other
+        const char* const word = wide_ ? "The six great powers" : "Another country";
+        const Rect r{x - 14 * s, y + 540 * s, x + 24 * s + p.headWidth(word, 21 * z), y + 576 * s};
+        const bool near = over(r);
+        p.head(x + 1 * s, y + 565 * s, word, 21 * z, near ? kCream : rgb(0xd9b96f)), p.t.box(x + 1 * s, y + 570 * s, x + 1 * s + p.headWidth(word, 21 * z), y + 570 * s + std::max(1.0f, s), alpha(near ? kCream : rgb(0xd9b96f), 0.7f));
+        hots_.push_back({r, [this, first] { wide_ = !wide_, who_ = wide_ ? first : 0, sound::play(sound::Cue::Paper); }, {}, "choose:others"});
     }
     const Rect back{x - 14 * s, y + 594 * s, x + 110 * s, y + 632 * s};
     const bool nb = over(back);
@@ -204,7 +253,9 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     std::vector<Part> parts;
     const bool can = on.later.empty();
     parts.push_back({"", p.lines(f && !f->who.empty() ? f->who : on.line, 17 * z, inner), 17});
-    if (f && can) parts.push_back({"Difficulty", p.lines(f->hardly, 15 * z, inner), 15}), parts.push_back({"What you face", p.lines(f->face, 15 * z, inner), 15}), parts.push_back({"What you could try", p.lines(f->attempt, 15 * z, inner), 15});
+    if (f && can) parts.push_back({"Difficulty", p.lines(f->hardly, 15 * z, inner), 15});
+    if (on.more) parts.push_back({"What it lacks here", p.lines("Letters, a lesson and a record of its own. Its books are made by one rule for every country.", 15 * z, inner), 15});
+    if (f && can && !on.more) parts.push_back({"What you face", p.lines(f->face, 15 * z, inner), 15}), parts.push_back({"What you could try", p.lines(f->attempt, 15 * z, inner), 15});
     if (can) if (const std::string t = pathNames(on.id, year_ != 0); !t.empty()) {          // and where one could lead it, where there is room for that
         parts.push_back({"Its paths", p.lines(t, 14 * z, inner), 14});
         float all = 200 * s;

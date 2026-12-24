@@ -1,0 +1,31 @@
+#!/bin/bash
+# The folder "map" that a player needs beside the game, on a Mac and on Windows: map, weather, letters, models, music, and files.tsv, the list with sizes and sums
+# by which the game sees whether all has come over (ww2 --check-map reads every byte).
+#   tools/ports/pack FOLDER [MAP]      MAP: where the map's files are; else ~/ww2-SET or ~/ww2-data/SET, the set named in tools/dev/map
+# On the same disk nothing is copied, the files are linked. The sums take a minute or two; of a file that has not changed since the last time they are kept.
+set -e
+[ -n "$1" ] || { sed -n 2,5p "$0"; exit 2; }
+mkdir -p "$1"; to=$(readlink -f "$1") from=${2:+$(readlink -f "$2")}
+cd "$(dirname "$(readlink -f "$0")")/../.."
+set=$(cat tools/dev/map)
+for d in ~/ww2-"$set" ~/ww2-data/"$set"; do [ -n "$from" ] || [ ! -f "$d/europe.map" ] || from=$d; done
+[ -f "$from/europe.map" ] || { echo "no europe.map: say where the map's files are" >&2; exit 1; }
+put() { [ "$1" -ef "$to/$2" ] || { rm -f "$to/$2"; mkdir -p "$(dirname "$to/$2")"; ln -L "$1" "$to/$2" 2> /dev/null || cp -pL "$1" "$to/$2"; }; names+=("$2"); }
+names=() bad=0
+for f in europe.map south.map europe.{net,vec,land,areas,depth,sky,squares,sea} world.globe names-1936.tsv forts.tsv font.bin rail-{odbl,bysa,gaps,africa,missing}.lin; do
+  if [ -f "$from/$f" ]; then put "$from/$f" "$f"; else echo "not there: $from/$f" >&2; bad=1; fi
+done
+m=${MODELS:-out/assets/models.pack}
+if [ -s "$m" ]; then put "$m" models.pack; else echo "no $m: the game would draw its simple shapes" >&2; bad=1; fi
+music=${MUSIC:-$(tools/sound/music)} || true
+if [ -n "$music" ]; then for f in "$music"/*; do put "$f" "music/${f##*/}"; done; else bad=1; fi
+old=$to/files.tsv new=$to/files.tsv.new
+{ echo "# $set, packed $(date +%F). Name, bytes, SHA-256."
+  for f in "${names[@]}"; do
+    n=$(stat -c %s "$to/$f") sum=
+    [ ! -f "$old" ] || [ "$to/$f" -nt "$old" ] || sum=$(awk -F'\t' -v f="$f" -v n="$n" '$1 == f && $2 == n {print $3}' "$old")
+    printf '%s\t%s\t%s\n' "$f" "$n" "${sum:-$(sha256sum < "$to/$f" | cut -d' ' -f1)}"
+  done; } > "$new"
+mv "$new" "$old"
+awk -F'\t' '!/^#/ {s += $2; n++} END {printf "%d files, %.1f GB\n", n, s / 1e9}' "$old"; echo "$to"
+exit $bad

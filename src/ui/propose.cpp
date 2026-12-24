@@ -66,7 +66,7 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         int year = 0, then = 1000;
         if (!c.war(g.nation) && k->files->data->get("grain_spread", 0)) then = breadAhead(g, *k, year);
         if ((ration > 0 && ration < 900) || then < 800) {       // bread before guns, and before it is gone
-            q.who = ration < 900 ? "The country goes hungry" : "The barns will not last", q.text = (ration < 900 ? say("The bread ration is %d %% of what people need.", ration / 10) : "There is bread now.") + (then < std::min(ration, 800) ? say(" In June %d it will be %d %%.", year, then / 10) : ""), q.what = "More grain can be bought abroad, for gold or by treaty.", q.id = "bread";
+            q.who = ration < 750 ? "The country goes hungry" : ration < 900 ? "Bread is short" : "The barns will not last", q.text = (ration < 900 ? say("The bread ration is %d %% of what people need.", ration / 10) : "There is bread now.") + (then < std::min(ration, 800) ? say(" In June %d it will be %d %%.", year, then / 10) : ""), q.what = "More grain can be bought abroad, for gold or by treaty.", q.id = "bread";
             q.page = Trade, q.go = [this, &g] { worksOpen(g, Trade), works_.good = "grain"; };
             return q;
         }

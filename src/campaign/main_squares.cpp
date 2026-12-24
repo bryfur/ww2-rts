@@ -1,6 +1,7 @@
-// squares [--data DIR] [--check]: writes DIR/europe.squares, what the campaign knows of the map's tiles (src/campaign/ground.cpp), and
+// squares [--data DIR] [--chart asia] [--check]: writes DIR/europe.squares, what the campaign knows of the map's tiles (src/campaign/ground.cpp), and
 // DIR/europe.sea, where ships can go (src/navy/water.cpp), so that
 // neither the game nor a browser has to go through all of them at the start. A step of the map's build, after europe.map, .net and .vec.
+// --chart asia: DIR/asia.squares instead, out of asia.map, .areas and .vec; there is no sea to go with it yet.
 // --check: only looks whether the file there says the same as the map; 1 if not, or if there is none.
 // --as DIR --blocks FILE: heights and water of DIR/europe.map have been put right in the blocks of 128 km that FILE lists ([[x, y], ...]), and in nothing else. Then this map is to
 // count as that one for whoever fights on it: with the squares and the sea of DIR beside it (hard links) it writes europe.same, which World::open reads. It says how many squares
@@ -116,17 +117,21 @@ int count(const std::string& data, const std::string& as, const std::string& lis
 int main(int argc, char** argv) {
     std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".", error, as, blocks;
     bool look = false;
+    int chart = 0;
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
         if (a == "--check") look = true;
         else if (a == "--data" && i + 1 < argc) data = argv[++i];
+        else if (a == "--chart" && i + 1 < argc) { const std::string name = argv[++i]; for (int k = 1; k < map::kCharts; ++k) if (name == map::charts[k].name) chart = k; if (!chart) return fprintf(stderr, "no further chart %s\n", name.c_str()), 2; }
         else if (a == "--as" && i + 1 < argc) as = argv[++i];
         else if (a == "--blocks" && i + 1 < argc) blocks = argv[++i];
-        else return fprintf(stderr, "squares [--data DIR] [--check | --as DIR --blocks FILE]\n"), 2;
+        else return fprintf(stderr, "squares [--data DIR] [--chart asia] [--check | --as DIR --blocks FILE]\n"), 2;
     }
     if (!as.empty()) return count(data, as, blocks);
     map::World world;
-    if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
+    const std::string of = data + "/" + map::charts[chart].name;
+    if (chart) map::openCharts(chart + 1), world.chart = chart;
+    if (!world.open(of + ".map", of + ".vec", error)) return fprintf(stderr, "%s\n", error.c_str()), 1;
     using Clock = std::chrono::steady_clock;
     if (world.lent) {                                           // they are the other map's and never written here: they may be the same files
         const auto t = Clock::now();
@@ -141,11 +146,12 @@ int main(int argc, char** argv) {
     double slow = 0, quick = 0;
     const auto g = timed(true, slow);
     if (!g) return fprintf(stderr, "%s\n", error.c_str()), 1;
-    if (!look && !campaign::writeSquares(world, *g)) return fprintf(stderr, "cannot write %s/europe.squares\n", data.c_str()), 1;
+    if (!look && !campaign::writeSquares(world, *g)) return fprintf(stderr, "cannot write %s.squares\n", of.c_str()), 1;
     const auto h = timed(false, quick);
     const bool same = g->land == h->land && g->wood == h->wood && g->river == h->river && g->great == h->great && g->home == h->home && g->rail == h->rail && g->landCells == h->landCells;
     const bool used = quick * 4 < slow;
     printf("%zu squares, %zu of land: %.0f ms from the tiles, %.0f ms %s; %s\n", g->size(), g->landCells.size(), slow, quick, used ? "from the file" : "WITHOUT A FILE OF THIS MAP", same ? "the same" : "DIFFERENT");
+    if (chart) return !(same && used);
     // The sea: made again from the tiles, and byte by byte the same file or not.
     navy::Water sea;
     const std::string path = data + "/europe.sea", now = std::string(std::getenv("TMPDIR") ? std::getenv("TMPDIR") : "/tmp") + "/europe.sea." + std::to_string(Clock::now().time_since_epoch().count());

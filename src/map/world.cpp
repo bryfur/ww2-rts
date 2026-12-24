@@ -143,6 +143,12 @@ bool World::open(const std::string& terrain, const std::string& vectors, std::st
 }
 
 namespace { std::vector<std::unordered_map<std::string, std::string>> rowsOf(const std::string& path); }
+uint16_t World::areaKm(int x, int y) const {
+    if (x < 0 || y < 0 || size_t(y) + 1 >= rows_.size() || uint32_t(x) >= ownerSide) return 0;
+    const auto from = runs_.begin() + rows_[size_t(y)], to = runs_.begin() + rows_[size_t(y) + 1];
+    const auto at = std::upper_bound(from, to, x, [](int v, const Run& r) { return v < int(r.x); });
+    return at == from ? uint16_t(0) : std::prev(at)->area;
+}
 // A further chart: asia.map, and beside it asia.areas (whose land each kilometre is, by the rows of world.globe's table, so that data/world/owners.tsv, cuts.tsv and occupied.tsv
 // say it for the globe and the chart at once) and asia.vec (towns and dated lines). Both are made by tools/map/chart_vectors.py, where their forms stand. Without them there is
 // bare land. What Europe's chart has in tables of its own (forts, works, harbours) is not read.

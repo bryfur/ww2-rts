@@ -124,17 +124,18 @@ std::string reason(const Research& r, int c, const Proposal& q) {
     const auto& d = *r.data;
     const std::string them = q.whose >= 0 ? from(d.countries[size_t(q.whose)].name) : "";
     const std::string what = q.whose >= 0 && q.by >= 0 ? r.title(q.whose, q.by) : "";
+    const bool tried = q.whose >= 0 && q.by >= 0 && !r.has(q.whose, q.by);         // no troops have it yet: one has heard of its trials
     switch (q.why) {
-    case Proposal::Pierce: return them + say(" tanks carry %d mm of armour (", q.theirs) + what + say("). Our best gun goes through %d mm at 500 m.", q.ours);
-    case Proposal::Armour: return "The " + them + " " + what + say(" goes through %d mm of armour at 500 m. Our best tank has %d.", q.theirs, q.ours);
-    case Proposal::Speed: return "The " + them + " " + what + say(" flies %d km/h", q.theirs) + (q.ours ? say(". Our fastest aircraft makes %d.", q.ours) : ". Our biplanes do not catch it.");
+    case Proposal::Pierce: return them + (tried ? say(" engineers are trying out a tank with %d mm of armour (", q.theirs) : say(" tanks carry %d mm of armour (", q.theirs)) + what + (q.ours > 0 ? say("). Our best anti-tank gun goes through %d mm at 500 m.", q.ours) : "). No anti-tank gun of ours goes through it.");
+    case Proposal::Armour: return "The " + them + " " + what + (tried ? ", still on trial," : "") + say(" goes through %d mm of armour at 500 m. Our best tank has %d.", q.theirs, q.ours);
+    case Proposal::Speed: return "The " + them + " " + what + (tried ? ", still on trial," : "") + say(" flies %d km/h", q.theirs) + (q.ours ? say(". Our fastest aircraft makes %d.", q.ours) : ". Our biplanes do not catch it.");
     case Proposal::Boats: return upper(them) + " submarines can stay at sea for six weeks, and we live on what comes by ship.";
     case Proposal::Blind: return upper(them) + " bombers carry " + say("%.1f tonnes", q.theirs / 1000.0) + ". Today we hear them when they are over the coast.";
     case Proposal::Wounded: return "Most of those who die of wounds die on the way, or a week later of fever.";
     case Proposal::Orders: return d.programmes[size_t(q.programme)].id == "armyradio" ? "Our tanks are led by flags. Nobody sees them once the dust rises." : "The infantry is led by runners and wire, and both are gone after the first barrage.";
     case Proposal::Bread: return "Half of our lorries stand still for want of a part that fits no other. What does not run brings no flour.";
     case Proposal::Lice: return "Lice come with hunger and carry typhus. The hospitals of the south ask for anything that helps.";
-    case Proposal::Petrol: return say("Our tanks hold petrol for %d days, and all of it comes by sea.", q.theirs);
+    case Proposal::Petrol: return say("Our tanks hold petrol for %d days, and most of it is bought abroad.", q.theirs);
     default: return "The ministries mean to begin it in " + month(q.theirs) + ". A team can begin today.";
     }
     (void)c;

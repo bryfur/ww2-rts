@@ -247,6 +247,9 @@ def check_forces():
     check_journeys()
     check_made()
     check_ways()
+    check_rivers()
+    check_motor_roads()
+    check_harvests()
     for y in ("1939", "1941"):
         sides(y)
 
@@ -332,6 +335,11 @@ def check_made():
             wrong(w, "two rows for one time")
         last.setdefault(k, []).append((r["from"], r["to"]))
         said(w, r, keys)
+    for r in table("china_arsenals.tsv"):
+        w = "china_arsenals: " + r["id"]
+        if not (60 < float(r["lon"]) < 180 and -13 < float(r["lat"]) < 62) or not all(r[c].isdigit() for c in ("men", "cartridges", "rifles", "machine_guns", "mortars", "guns")):
+            wrong(w, "place or numbers")
+        said(w, r, keys)
     if rows:
         print(len(rows), "rows of arms made,", len(last), "series,", sum(r["confidence"] == "low" for r in rows), "of them low")
 
@@ -358,6 +366,76 @@ def check_ways():
         said(w, r, keys)
     for r in table("china_arms_in.tsv"):
         said(f"china_arms_in {r['line']}", r, keys)
+
+
+def check_rivers():
+    """China's rivers for ships and its dykes: places in Asia, twelve depths, a flood that is not lower than the dry months, days, and that a shut river and a broken dyke are ones the tables know."""
+    keys = {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}
+    here = lambda t: all(60 < float(p.split()[0]) < 180 and -13 < float(p.split()[1]) < 62 for p in t.split(";"))
+    rivers, dykes = {r["id"]: r for r in table("china_rivers.tsv")}, {r["id"]: r for r in table("china_dykes.tsv")}
+    for r in rivers.values():
+        w, deep = "china_rivers: " + r["id"], [int(x) for x in r["draught_dm"].split()]
+        if len(deep) != 12 or not here(r["points"]) or max(deep[4:9]) < max(deep) or bool(max(deep)) != bool(int(r["ship_t"])):
+            wrong(w, "places, depths or ships")
+        said(w, r, keys)
+    for r in table("china_rivers_shut.tsv"):
+        w = f"china_rivers_shut {r['line']}: {r['river']}"
+        if r["river"] not in rivers or r["to"] and r["to"] < r["from"] or not here(r["lon"] + " " + r["lat"]):
+            wrong(w, "no such river, days or place")
+        said(w, r, keys)
+    for r in dykes.values():
+        if not here(r["points"]):
+            wrong("china_dykes: " + r["id"], "places")
+        said("china_dykes: " + r["id"], r, keys)
+    for r in table("china_breaches.tsv"):
+        w = f"china_breaches {r['line']}: {r['dyke']}"
+        if r["dyke"] not in dykes and r["dyke"] != "hai" or not here(r["lon"] + " " + r["lat"]) or not re.fullmatch(r"19\d\d-\d\d-\d\d", r["day"]):
+            wrong(w, "no such dyke, place or day")
+        said(w, r, keys)
+
+
+def check_motor_roads():
+    """China's motor roads: ids that roads.tsv does not have, places in Asia, words, and the sums by province as the Bureau of Roads printed them."""
+    keys = {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}
+    rows, known = table("china_roads.tsv"), {r["id"] for r in table("roads.tsv")}
+    for r in rows:
+        w = "china_roads: " + r["id"]
+        spots = [tuple(map(float, p.split())) for p in r["points"].split(";")]
+        if r["id"] in known or len(spots) < 2 or any(not (60 < x < 180 and -13 < y < 62) for x, y in spots) or r["surface"] not in ("metalled", "gravel", "earth", "track", "sand") \
+                or not r["tons_day"].isdigit() or r["opened"] and not re.fullmatch(r"19\d\d(-\d\d)?", r["opened"]):
+            wrong(w, "id, places or words")
+        known.add(r["id"])
+        said(w, r, keys)
+    sums = table("china_road_sums.tsv")
+    if sums and [sum(int(r[c]) for r in sums) for c in ("surfaced_km", "earth_km", "cars", "buses", "lorries", "others")] != [24259, 85490, 25549, 7904, 9147, 2445]:
+        wrong("china_road_sums: not the sums of the book")
+    for r in sums:
+        said("china_road_sums: " + r["province"], r, keys)
+
+
+def check_harvests():
+    """China's rice and wheat: the provinces add up to the sums the books give, the seasons of a crop to the whole, and nothing is cut before it is sown."""
+    keys = {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}
+    rows, years, seasons = table("china_harvests.tsv"), table("china_harvest_years.tsv"), {}
+    for crop, inland in (("rice", 39456), ("wheat", 8458)):
+        total = sum(int(r["kt"]) for r in years if r["area"] == "all without Manchuria" and r["crop"] == crop)
+        for what, have, want in (("all", sum(int(r[crop + "_kt"]) for r in rows if r["group"] != "Manchuria"), total), ("interior", sum(int(r[crop + "_kt"]) for r in rows if r["group"] == "interior"), inland)):
+            if rows and abs(have - want) > want * 0.001:
+                wrong("china_harvests:", crop, what, have, "and not", want)
+    for r in rows:
+        said("china_harvests: " + r["province"], r, keys)
+    for r in years:
+        said(f"china_harvest_years {r['line']}", r, keys)
+    for r in table("china_harvest_months.tsv"):
+        w, days = f"china_harvest_months {r['line']}: {r['province']} {r['crop']}", [r[c] for c in ("sown", "transplanted", "harvest_from", "harvest_to") if r[c]]
+        if any(not re.fullmatch(r"(0[1-9]|1[0-2])-[0-3]\d", d) for d in days) or (days[1:] if r["season"] == "winter" else days) != sorted(days[1:] if r["season"] == "winter" else days):
+            wrong(w, "days", *days)
+        seasons[r["province"], r["crop"]] = seasons.get((r["province"], r["crop"]), 0) + int(r["share"])
+        said(w, r, keys)
+    for r in rows:
+        for crop in ("rice", "wheat"):
+            if int(r[crop + "_kt"]) >= 100 and seasons.get((r["province"], crop), 0) != 100:
+                wrong("china_harvest_months:", r["province"], crop, "adds up to", seasons.get((r["province"], crop), 0))
 
 
 def said(where, r, keys):

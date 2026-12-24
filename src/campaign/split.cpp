@@ -57,11 +57,19 @@ int Campaign::leash(const Unit& u) const {
 }
 // Where whoever lives on the town behind him goes when he is sent to `cell`: there, or, if his column has lorries, as near to it as he gets, from town to town. -1: he stays.
 int Campaign::asFar(const Unit& u, int cell) const {
-    const int far = leash(u);
-    if (!far || ground->apart(cell, u.camp) <= std::max(far, ground->apart(u.cell, u.camp))) return cell;
-    if (types[size_t(u.type)].speed < Schism::kLorries) return -1;      // on foot nobody leaves his province
+    const int far = leash(u), whole = ground->apart(cell, u.camp);
+    if (!far || whole <= std::max(far, ground->apart(u.cell, u.camp))) return cell;
+    const Type& t = types[size_t(u.type)];
+    if (t.men >= Schism::kDivision) {                           // it goes on by the same way, as far as its carts bring bread and shells up from the railway; next week from there
+        for (int k = far; k > 0; --k) {
+            const int x = ground->x(u.camp) + (ground->x(cell) - ground->x(u.camp)) * k / whole, y = ground->y(u.camp) + (ground->y(cell) - ground->y(u.camp)) * k / whole, c = y * ground->w + x;
+            if (ground->land[size_t(c)] && ground->byLand(c, u.cell) && ground->apart(c, cell) < ground->apart(u.cell, cell)) return c;
+        }
+        return -1;
+    }
+    if (t.speed < Schism::kLorries) return -1;                  // on foot nobody leaves his province
     int to = -1, best = ground->apart(u.cell, cell) - 2;
-    for (auto& t : rowOf(*splitOf(u.nation))->towns) if (ground->apart(t.cell, u.camp) <= far && ground->byLand(t.cell, u.cell)) if (const int d = ground->apart(t.cell, cell); d < best) best = d, to = t.cell;
+    for (auto& q : rowOf(*splitOf(u.nation))->towns) if (ground->apart(q.cell, u.camp) <= far && ground->byLand(q.cell, u.cell)) if (const int d = ground->apart(q.cell, cell); d < best) best = d, to = q.cell;
     return to;
 }
 void Campaign::sways(uint8_t n, const std::string& what, int size) {

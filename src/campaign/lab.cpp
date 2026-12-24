@@ -58,7 +58,7 @@ void Campaign::study() {
     for (int c = 0; c < n; ++c) if (const Country* k = who[size_t(c)] ? books(who[size_t(c)]) : nullptr) {
         const nation::Month m = k->economy.months().empty() ? k->economy.now() : k->economy.months().back();
         if (m.ration > 0) w.of[size_t(c)].bread = m.ration / 10;
-        if (m.used[nation::Petrol] > 0) w.of[size_t(c)].petrol = int(std::min<int64_t>(999, k->economy.stock(nation::Petrol) * std::max(1, m.days) / m.used[nation::Petrol]));
+        if (m.used[nation::Petrol] > 0 && m.made[nation::Petrol] * 2 < m.used[nation::Petrol]) w.of[size_t(c)].petrol = int(std::min<int64_t>(999, k->economy.stock(nation::Petrol) * std::max(1, m.days) / m.used[nation::Petrol]));
         auto& b = lab.built[size_t(c)];
         b.assign(d.programmes.size(), -1);
         const nation::Data& e = *k->files->data;

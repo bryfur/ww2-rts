@@ -53,7 +53,7 @@ struct Country {
     std::string id, name;
     int war = 1 << 20, until = 1 << 20;
     std::vector<std::pair<int, int>> teams;
-    bool away = false;
+    bool away = false, closed = false;           // beyond the map; no foreigner hears of what is tried out there
     std::vector<std::pair<int, int>> friends;   // country, from which day on
 };
 struct Way { std::string id, name, line, tells; Arm arm = Armour; int days = 0, needs = -1; std::vector<Gain> gives; };
@@ -160,7 +160,7 @@ public:
     static int does(const Facts& f, Key k) { return k == Pierces ? f.pierce[1] : k == Front ? f.front : k == Speed ? f.speed : k == Reach ? f.reach : f.bombs; }
     bool friends(int a, int b) const;
     bool foes(int a, int b) const { return size_t(a) < world_.of.size() && (world_.of[size_t(a)].foes >> b & 1); }
-    bool rumour(int o, int p) const { const Run* r = run(o, p); return r && stage(*r) >= 2 && !secret(p) && roll(o, p, 7) < 600; }
+    bool rumour(int o, int p) const { const Run* r = run(o, p); return r && stage(*r) >= 2 && !secret(p) && !data->countries[size_t(o)].closed && roll(o, p, 7) < 600; }
     bool secret(int p) const { for (auto& g : data->programmes[size_t(p)].gives) if (g.what == Read) return true; return false; }       // whoever reads a cipher tells nobody but his friends
     int later(int c, int p, int more) const;    // days by which one of the ministries' programmes comes later if so many more teams are taken from them
     int edge(int c, Measure m) const { return size_t(c * kMeasures + m) < edge_.size() ? edge_[size_t(c * kMeasures + m)] : 1000; }

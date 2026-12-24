@@ -2,6 +2,7 @@
 // line takes the map there and it goes with those men until he moves it himself; N runs on to just before the next line that has an hour. A question lies there for some minutes of the battle and then
 // lapses, with what was done instead in the diary; it holds up nothing else. All of it from what he can know: his own plans and men, and the enemy who has been seen. docs/design.md, section 6.
 #include "ui.hpp"
+#include "attack.hpp"
 #include "sound/cue.hpp"
 #include <algorithm>
 #include <cmath>
@@ -12,7 +13,7 @@ namespace {
 constexpr double kClose = 520;                                  // metres of camera distance
 constexpr int kBefore = 3, kGap = 12;                           // minutes before its hour that a run ends; between two questions
 constexpr float kWideStrip = 640;
-bool line(const Company& c) { const Branch k = types[c.type].branch; return k != Branch::Artillery && k != Branch::Train && k != Branch::AntiAir; }
+bool front(const Company& c) { const Branch k = types[c.type].branch; return k != Branch::Artillery && k != Branch::Train && k != Branch::AntiAir; }
 std::string some(int n, const char* one, const char* more) { static const char* const w[] = {"no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"}; return (n >= 0 && n <= 12 ? std::string(w[n]) : std::to_string(n)) + " " + (n == 1 ? one : more); }
 std::string word(int n) { std::string s = some(n, "", ""); s.pop_back(); return s; }
 std::string companies(int n) { return some(n, "company", "companies"); }
@@ -66,9 +67,9 @@ void Ui::moments(const app::Game& g) {
         case H::Attack: m.text = who + " attacks" + (h.metres > 250 ? ", " + far_(h.metres) + " to go" : ", at its objective"), m.weight = 60, m.key += 1; break;
         case H::Next: m.kind = Moment::Next, m.text = who + " attacks", m.key += 2; break;
         case H::Forming: m.kind = Moment::Forming, m.text = who + " is still forming up to attack", m.weight = 45, m.key += 7; break;
-        case H::Shaking: m.kind = Moment::Shaking, m.text = Words::bare(g, b.companies[size_t(h.company)]) + " is close to breaking", m.weight = 75, m.key += 3; break;
+        case H::Shaking: m.kind = Moment::Shaking, m.text = Words::bare(g, b.companies[size_t(h.company)]) + (shelled(g, h.company) ? " is close to breaking under shells" : " is close to breaking"), m.weight = 75, m.key += 3; break;
         case H::Coming: m.kind = Moment::Coming, m.text = capital(companies(h.coming)) + (h.coming == 1 ? " is approaching " : " are approaching ") + who + ", " + far_(h.metres) + " away", m.weight = 58 + 3 * std::min(5, h.coming), m.key += 4; break;
-        case H::UnderFire: m.kind = Moment::Coming, m.text = who + " is under fire", m.weight = line(b.companies[size_t(h.company)]) ? 35 : 50, m.key += 5; break;
+        case H::UnderFire: m.kind = Moment::Coming, m.text = who + " is under fire", m.weight = front(b.companies[size_t(h.company)]) ? 35 : 50, m.key += 5; break;
         }
         put(std::move(m));
     }
@@ -77,13 +78,13 @@ void Ui::moments(const app::Game& g) {
     for (auto& [n, all] : gone) {
         const auto& r = *all.back();                            // the last of them
         bool stands = false;                                    // somebody of ours who has not run
-        for (const Company& c : b.companies) stands |= c.side == g.player && line(c) && (c.state == State::Ready || c.state == State::Stalled) && std::hypot(g.scene.x + c.x / 10.0 - r.at.x, g.scene.y + c.y / 10.0 - r.at.y) < 1000;
+        for (const Company& c : b.companies) stands |= c.side == g.player && front(c) && (c.state == State::Ready || c.state == State::Stalled) && std::hypot(g.scene.x + c.x / 10.0 - r.at.x, g.scene.y + c.y / 10.0 - r.at.y) < 1000;
         const std::string text = all.size() > 1 && n >= 0 ? capital(companies(int(all.size()))) + " of " + Words::bare(g, b.battalions[size_t(n)]) + " have broken and run, the last at " + clock(r.tick) : Words::bare(g, b.companies[size_t(r.company)]) + " has broken and run, " + clock(r.tick);
         put({Moment::Broken, -1, text, r.at, -1, int32_t(r.at.x - g.scene.x), int32_t(r.at.y - g.scene.y), 66 - (b.tick - r.tick) + 4 * int(all.size()), size_t(r.company) * 8 + 6, 0, 0, 0, {}, !stands});
     }
     for (const Strike& s : plans.strikes) if (s.side == g.player && s.tick > b.tick && !s.picked) { put({Moment::Raid, s.tick, "Dive bombers", {g.scene.x + s.x, g.scene.y + s.y}, -1, s.x, s.y, 0, size_t(s.tick) * 8 + 7}); break; }
     const FireTask* fire = nullptr;
-    for (const FireTask& f : plans.fires) if (f.side == g.player && !f.smoke && (f.his || f.firm) && f.start > b.tick && (!fire || f.start < fire->start)) fire = &f;
+    for (const FireTask& f : plans.fires) if (f.side == g.player && !f.smoke && f.firm && !f.his && f.start > b.tick && (!fire || f.start < fire->start)) fire = &f;
     if (fire) put({Moment::Fire, fire->start, "Our artillery opens fire", {g.scene.x + fire->x, g.scene.y + fire->y}, -1, fire->x, fire->y, 0, size_t(fire->start) * 8});
     std::stable_sort(w.all.begin(), w.all.end(), [](const Moment& a, const Moment& c) { return (a.at >= 0) != (c.at >= 0) ? a.at < 0 : a.at < 0 ? a.weight > c.weight : a.at < c.at; });
     // A thing that has been gone for ten minutes is a new one when it comes again.
@@ -93,7 +94,7 @@ void Ui::moments(const app::Game& g) {
     const bool begun = w.shotAt >= 0;
     w.first = -1;
     std::vector<std::pair<int, int>> now;                       // battalion, company
-    for (int n : ours) for (int i : b.battalions[size_t(n)].companies) if (const Company& c = b.companies[size_t(i)]; !c.gone() && line(c) && ((c.fired && c.target >= 0) || c.lost > 0 || c.suppression > 150)) { now.push_back({n, i}); break; }
+    for (int n : ours) for (int i : b.battalions[size_t(n)].companies) if (const Company& c = b.companies[size_t(i)]; !c.gone() && front(c) && ((c.fired && c.target >= 0) || c.lost > 0 || c.suppression > 150)) { now.push_back({n, i}); break; }
     for (auto [n, i] : now) {
         const Company& c = b.companies[size_t(i)];
         const auto was = w.shot.find(n);
@@ -115,7 +116,15 @@ void Ui::moments(const app::Game& g) {
 Ui::Advice Ui::remedy(const app::Game& g, const Moment& m) const {
     const Watching& w = watching_;
     const Battle& b = *g.now();
-    if (m.kind == Moment::Broken) return m.open && !w.look.hand.empty() ? Advice{Advice::Reserve, "A battalion of the reserve goes there", m.x, m.y} : Advice{};
+    // A proposal is taken at its word by whoever does not know the game: played through as such a one on 24 December 2026 it sent a whole reserve to one place, and one tank company into the guns. So only what is
+    // likely to help: one battalion to a place, and only if it is there within the hour; the guns on one target at a time; nobody at whoever he cannot hurt, or who would knock him out first.
+    if (m.kind == Moment::Broken) {
+        if (!m.open || w.look.hand.empty() || b.tick - w.reserved < 60) return {};
+        float near = 1e9f;
+        for (int n : w.look.hand) for (int i : b.battalions[size_t(n)].companies) if (const Company& c = b.companies[size_t(i)]; !c.gone()) near = std::min(near, std::hypot(float(c.x / 10 - m.x), float(c.y / 10 - m.y)) / float(std::max(1, types[c.type].march)));
+        if (near > 45) return {};
+        return {Advice::Reserve, "The nearest battalion of the reserve goes there, about " + std::to_string(std::max(5, int(near) / 5 * 5 + 15)) + " minutes", m.x, m.y};
+    }
     if ((m.kind != Moment::Shaking && m.kind != Moment::Coming) || m.company < 0 || size_t(m.company) >= b.companies.size()) return {};
     const Company& c = b.companies[size_t(m.company)];
     if (c.gone() || !own(g, m.company) || c.held) return {};
@@ -124,20 +133,40 @@ Ui::Advice Ui::remedy(const app::Game& g, const Moment& m) const {
     for (auto& [who, a] : w.aims) if (who.second == m.company && size_t(who.first) < b.companies.size() && !b.companies[size_t(who.first)].gone() && b.companies[size_t(who.first)].seen >= 300 && a.much > most) most = a.much, foe = who.first;
     if (foe >= 0 && std::none_of(w.errands.begin(), w.errands.end(), [&](const Errand& d) { return !d.over && d.foe == foe; })) {
         const Company& e = b.companies[size_t(foe)];
-        const bool laid = std::any_of(b.fires.begin(), b.fires.end(), [&](const FireTask& f) { return f.side == g.player && f.his && !f.smoke && f.end > b.tick && std::hypot(double(f.x - e.x / 10), double(f.y - e.y / 10)) < 600; });        // they are to fire there already
-        if (!laid && shootAt(g, e.x / 10, e.y / 10).can()) return {Advice::Shell, "Our guns on " + (e.seen >= 600 ? "the " + foeName(g, foe) : std::string("whoever")) + (e.seen >= 600 ? " that fires at " : " fires at ") + Words::bare(g, c), e.x / 10, e.y / 10, -1, foe};
-        if (const int k = helper(g, foe, {m.company}, true); k >= 0) return {Advice::Help, Words::bare(g, b.companies[size_t(k)]) + " goes at the " + foeName(g, foe) + " that fires at " + Words::bare(g, c), e.x / 10, e.y / 10, k, foe};
+        const bool train = types[e.type].branch == Branch::Train;       // it is gone before the first shell falls
+        const bool laid = std::any_of(b.fires.begin(), b.fires.end(), [&](const FireTask& f) { return f.side == g.player && f.his && !f.smoke && f.end > b.tick; });       // they have something to do
+        if (!laid && !train && shootAt(g, e.x / 10, e.y / 10).can()) return {Advice::Shell, "Our guns on " + (e.seen >= 600 ? "the " + foeName(g, foe) : std::string("whoever")) + (e.seen >= 600 ? " that fires at " : " fires at ") + Words::bare(g, c), e.x / 10, e.y / 10, -1, foe};
+        if (const int k = train ? -1 : helper(g, foe, {m.company}, true); k >= 0 && helps(g, k, foe)) return {Advice::Help, Words::bare(g, b.companies[size_t(k)]) + " goes at the " + foeName(g, foe) + " that fires at " + Words::bare(g, c), e.x / 10, e.y / 10, k, foe};
     }
     if (m.kind == Moment::Shaking && c.state == State::Ready && c.order != Order::FallBack && !c.under(Word::Back, b.tick)) return {Advice::Back, Words::bare(g, c) + " goes back into cover before it breaks", c.x / 10, c.y / 10, m.company};
     return {};
+}
+// Would this company go in at him with some hope?
+bool Ui::helps(const app::Game& g, int company, int foe) const {
+    const Battle& b = *g.now();
+    const Company &c = b.companies[size_t(company)], &e = b.companies[size_t(foe)];
+    const Assault a = attackOn(b, {company}, foe);
+    if (!a.known || !a.useless.empty() || (a.bites && !a.rush) || (a.hard && !armoured(c))) return false;
+    if (std::hypot(float(c.x - e.x), float(c.y - e.y)) > 12000 || (armoured(c) ? c.vehiclesRunning() < 8 : c.men < e.men * 2 / 3)) return false;
+    int others = 0;                                             // whoever of his stands about him
+    for (const Company& o : b.companies) others += o.side == e.side && &o != &e && !o.gone() && o.state != State::Routed && o.seen >= 300 && ::ui::line(o) == 0 && std::hypot(float(o.x - e.x), float(o.y - e.y)) < 5000;
+    return others < 2;
 }
 void Ui::follow(app::Game& g, const Advice& a) {
     g.report("advice: " + a.word);
     if (a.kind == Advice::Shell) gunsOn(g, a.x, a.y);
     if (a.kind == Advice::Help) strikeAt(g, {a.company}, a.foe);
-    if (a.kind == Advice::Reserve) sendReserve(g, a.x, a.y);
+    if (a.kind == Advice::Reserve) watching_.reserved = g.now()->tick, sendReserve(g, a.x, a.y);
     if (a.kind == Advice::Back) if (Battle* b = tell(g)) b->call(a.company, Word::Back), sound::play(sound::Cue::Pencil), call(g, Words::bare(g, b->companies[size_t(a.company)]) + " is called back into cover.", "", {}), note(b->tick, "You: " + a.word, 0, {g.scene.x + a.x, g.scene.y + a.y});
     watching_.advice = {};
+}
+
+// Is it shells that fall on this company, most of all?
+bool Ui::shelled(const app::Game& g, int company) const {
+    float guns = 0, others = 0;
+    for (auto& [who, a] : watching_.aims) if (who.second == company && size_t(who.first) < g.now()->companies.size()) (types[g.now()->companies[size_t(who.first)].type].branch == Branch::Artillery ? guns : others) += a.much;
+    if (const Company& c = g.now()->companies[size_t(company)]; true) for (auto& [who, a] : watching_.aims) if (who.second < 0 && std::hypot(double(a.x - c.x / 10), double(a.y - c.y / 10)) < 300) guns += a.much / 4;
+    return guns > others;
 }
 
 // There, and with them.
@@ -590,7 +619,8 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
     }
     auto resume = [this, &g, h] { if (Battle* t = tell(g)) t->headquarters[size_t(h)].calm = 0, t->headquarters[size_t(h)].look = t->tick + 1, watching_.look.quiet = -1; call(g, "The staff may attack again.", "", {}), g.report("on again"); };
     if (w.look.quiet >= 0 && !w.look.attacks) state("No attacks before " + clock(w.look.quiet), "take back", "The staff may attack again", "fight:resume", resume);
-    for (const Errand* d : mine) {
+    for (size_t k = 0; k < mine.size(); ++k) {
+        const Errand* d = mine[k];
         const Rect row{x0 + 8 * s, y, x1 - 8 * s, y + 18.5f * s};
         if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash), hint_ = d->what;
         const uint32_t ink = d->mark == 1 ? kWell : d->mark == 2 ? kRed : kInk;
@@ -598,7 +628,7 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
         std::string t = "You: " + d->what;
         while (t.size() > 8 && p.t.width(t, {12.5f * s, 0, 0, 0, Text::Typewriter}) > x1 - 26 * s - says - x) chop(t);
         p.type(x, y + 14 * s, t, 12.5f, kBlue), p.sign(x1 - 14 * s, y + 14 * s, d->says, 12.5f, ink, Right);
-        hots_.push_back({row, [this, &g, at = d->at] { if (backDist_ <= 0) back_ = {lookX_, lookY_}, backDist_ = lookDist_; stay(), g.lookAt(at.x, at.y, std::min(lookDist_, 1500.0)); }, {}, say("fight:you:%zu", size_t(&d - &mine[0]) + 1)});
+        hots_.push_back({row, [this, &g, at = d->at] { if (backDist_ <= 0) back_ = {lookX_, lookY_}, backDist_ = lookDist_; stay(), g.lookAt(at.x, at.y, std::min(lookDist_, 1500.0)); }, {}, say("fight:you:%zu", k + 1)});
         y += 19 * s;
     }
     if (aided) {
@@ -699,6 +729,29 @@ void Ui::fightAway(app::Game& g) {
 void Ui::drawMoments(Paint& p, app::Game& g) {
     if (watching_.table != table(g) || !papers_) return;
     const float s = p.s;
+    // What the strip speaks of and the picture does not show: a small arrow at the edge, with what is there and how far. Red to him, blue to ours.
+    if (p.v.camera.dist < 4000) {
+        const Rect in{306 * s, 104 * s, p.v.w - 306 * s, p.v.h - 236 * s};
+        const Pixel mid = p.at({lookX_, lookY_});
+        int n = 0;
+        for (const Moment& m : watching_.all) if (m.at < 0 && mid.ok && n < 3) {
+            const bool his = m.kind == Moment::Coming && m.coming > 0;
+            const Spot to = his ? Spot{g.scene.x + m.x, g.scene.y + m.y} : m.place;
+            const double dx = to.x - lookX_, dy = to.y - lookY_, l = std::hypot(dx, dy);
+            if (const Pixel q = p.at(to); l < 60 || (q.ok && q.x > in.x0 && q.x < in.x1 && q.y > in.y0 && q.y < in.y1)) continue;
+            const double step = std::min(0.15 * p.v.camera.dist, l);
+            const Pixel q = p.at({lookX_ + dx / l * step, lookY_ + dy / l * step});
+            const float ux = q.x - mid.x, uy = q.y - mid.y, ul = std::hypot(ux, uy);
+            if (!q.ok || ul < 0.5f) continue;
+            const float cx = (in.x0 + in.x1) / 2, cy = (in.y0 + in.y1) / 2, k = std::min((in.x1 - cx) / std::max(1e-3f, std::fabs(ux / ul)), (in.y1 - cy) / std::max(1e-3f, std::fabs(uy / ul)));
+            const float ex = cx + ux / ul * k, ey = cy + uy / ul * k;
+            const uint32_t ink = his ? kRed : kBlue;
+            const Text::Pen pen{ink, kHalo, 1.5f * s, 0, false};
+            p.t.line(ex - ux / ul * 26 * s, ey - uy / ul * 26 * s, ex - ux / ul * 11 * s, ey - uy / ul * 11 * s, 3 * s, 3 * s, pen), p.t.line(ex - ux / ul * 12 * s, ey - uy / ul * 12 * s, ex, ey, 13 * s, 0, pen);
+            const std::string word = (his ? companies(m.coming) + ", " : m.company >= 0 && size_t(m.company) < g.now()->companies.size() ? Words::bare(g, g.now()->companies[size_t(m.company)]) + ", " : std::string()) + far_(l);
+            p.sign(std::clamp(ex - ux / ul * 34 * s, in.x0 + 50 * s, in.x1 - 50 * s), ey - uy / ul * 34 * s + (uy > 0 ? -4 : 12) * s, word, 12.5f, ink, Centre, kHalo), ++n;
+        }
+    }
     for (const Moment& m : watching_.all) if (m.at >= 0 || m.kind == Moment::Broken) if (const Pixel q = p.at({g.scene.x + m.x, g.scene.y + m.y}); q.ok && p.v.camera.dist > 700) {
         p.t.disc(q.x, q.y, 5 * s, m.kind == Moment::Broken ? kRed : kBlue, kPaper);
         p.sign(q.x + 9 * s, q.y + 4 * s, m.at >= 0 ? clock(m.at) : m.open ? "open" : "", 12, m.kind == Moment::Broken ? kRed : kBlue, Left, kHalo);

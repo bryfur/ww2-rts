@@ -17,7 +17,7 @@ burma_road	1939-03	1939-05	arrived	1050	frus1939v03: d723	high	900 to 1,200 tonn
 burma_road	1939-06	1939-12	arrived	3460	zhwiki: 滇缅公路 (27,980 tonnes in the year); ours (what is left of it)	low	The French ambassador put it at no more than 1,500 a month in December (frus1939v03: d687). With the lower count the year comes to some 14,000
 burma_road	1940-01	1940-07	arrived	7000	zhwiki: 滇缅公路 (61,934 tonnes in the year); ours (by the months in which it was open)	medium	From Rangoon to Lashio 96,808 long tons and 2,669 lorries went from February 1939 to 28 October 1940, a quarter of it arms and ammunition, a quarter petrol (frus1940v04: d737). An exact count of the railway, and more than arrived
 burma_road	1940-08	1940-09	arrived	0	zhwiki: 滇缅公路	high	Shut from 18 July to 17 October
-burma_road	1940-10	1940-12	arrived	4300	zhwiki: 滇缅公路; ours (what is left of the year)	low	Open again on 18 October; hardly any arms had come to Rangoon since April
+burma_road	1940-10	1940-12	arrived	4300	zhwiki: 滇缅公路; chb43: ch. VI; ours (what is left of the year)	low	Open again on 18 October, with sixty lorries seven minutes after midnight; hardly any arms had come to Rangoon since April
 burma_road	1941-01	1941-03	arrived	8000	zhwiki: 滇缅公路 (132,193 tonnes in the year); ours (split)	low	
 burma_road	1941-04	1941-04	arrived	10500	frus1941v05: d684	high	At Kunming in the month to 17 April
 burma_road	1941-05	1941-05	arrived	13000	frus1941v05: d689	high	19,500 tonnes over the border, two thirds of it at Kunming
@@ -26,6 +26,7 @@ burma_road	1941-09	1941-09	arrived	9000	frus1941v05: d771	high
 burma_road	1941-10	1941-10	arrived	14000	zhwiki: 滇缅公路; ours (split)	low	
 burma_road	1941-11	1941-11	arrived	17500	zhwiki: 滇缅公路	high	Its best month. 7,580 lorries were on the road at the end of the year
 burma_road	1941-12	1941-12	arrived	14200	zhwiki: 滇缅公路; ours (what is left of the year)	low	
+burma_road	1941-09	1941-11	could	15000	chb43: ch. VI	high	Of the road; 9,000 a month were brought on the average before
 burma_road	1941-07	1941-07	lies	79000	stilwell1: chapter I	high	At Rangoon, of it only 22,000 that a lorry could take; 30,000 more at Lashio
 northwest	1937-10	1938-04	arrived	750	frus1938v03: d600	medium	Less than 25 tonnes a day at Lanchow. The same report counts 120 to 150 lorries of three tonnes a week, which would be 1,600 to 1,950 a month: we take the lower. Aircraft flew in: 300 by April 1938
 northwest	1938-05	1940-12	arrived	1500	ours	low	Between the counts of 1938 and 1941

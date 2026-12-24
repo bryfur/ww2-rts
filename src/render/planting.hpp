@@ -10,7 +10,7 @@ namespace render {
 
 struct Planted {
     static constexpr int kSide = 16, kSquares = kSide * kSide;
-    struct Group { uint32_t model, first; float fit; uint16_t at[kSquares + 1]; };          // things [first + at[q], first + at[q + 1]) stand in square q; fit: the model's scale at the thing's scale 1
+    struct Group { uint32_t model, first; float fit; uint16_t at[kSquares + 1]; uint8_t kind; };          // kind: map::ThingKind of the first of them; things [first + at[q], first + at[q + 1]) stand in square q; fit: the model's scale at the thing's scale 1
     std::vector<Group> groups;
 };
 

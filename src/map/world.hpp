@@ -32,7 +32,7 @@ enum LineKind : uint8_t { Border, River, Rail, Road, Coast, kLineKinds, Erased =
 enum ThingKind : uint8_t { Spruce, Pine, Broadleaf, Birch, Poplar, Olive, Bush, Wall,
                            Cottage, Barn, TownHouse, Tenement, Church, EastChurch, Factory, Windmill, Castle, Bunker,
                            Stable, Shed, Yard, Well, Rick, Fence, Synagogue, Mosque, Watermill, PostMill, School, Inn, FireStation, TownHall, Manor, Cross,
-                           Station, GoodsShed, WaterTower, SignalBox, Monument,         // Monument: one of World::landmarks, by `variant`
+                           Station, GoodsShed, WaterTower, SignalBox, Monument,         // Monument: one of World::landmarks: markOf()
                            Willow, Alder, Lime, Hedge, Thicket, Fern, Reed,
                            Stook, Haycock, Hayrack,       // stand for some weeks after the harvest: see Thing::region and Thing::style
                            Fixture,        // of a harbour: the model World::fixtureModels[region], always the size it was made
@@ -53,6 +53,7 @@ struct Thing {                          // 16 bytes, read as is by the shaders
 static_assert(sizeof(Thing) == 16);
 
 inline ThingKind kindOf(const Thing& t) { return ThingKind(t.kind); }
+inline size_t markOf(const Thing& t) { return size_t(t.region) << 8 | t.variant; }             // of a Monument: which of World::landmarks. Its `tint` is the turn between two of the 256 steps
 struct Footprint { float x, y; };       // whole length and width on the ground at scale 1, metres, along the shape's own axes
 struct KindInfo {
     const char* name;                   // the first half of a model's name: Cottage_Polish_1
@@ -149,6 +150,8 @@ struct Landmark {
     float turn = 0, clear = 0;          // radians from east; metres from the middle kept free of invented things
     float length = 0, depth = 0, height = 0;
     int spans = 0;
+    int from = -1000000, to = 1000000;  // of a building: the days on which it stands there
+    bool whole() const { return bridge && model.starts_with("Landmark_"); }          // one model for all of the bridge
 };
 
 // A bridge as it stands on the map. Made from a Crossing and the ground; only `state` ever changes.
@@ -301,6 +304,9 @@ public:
     std::vector<Fixture_> fixtures;
     std::vector<std::string> fixtureModels;
     std::vector<Landmark> landmarks;
+    bool stands(const Landmark& l) const { return day_ >= l.from && day_ < l.to; }          // on the day the map shows
+    bool famous(double x, double y, double margin = 0) const;   // on the ground of one of them
+    std::vector<Landmark> grounds;                              // rows `ground` of the same table: open places in towns, `model` says of what: lawn, grove, gravel, square
     std::vector<Region> regions;                                            // in the file's order; the first that fits a place is its region
     std::shared_ptr<Globe> globe;               // the whole earth, if world.globe is there; its pictures come in later
     bool numbered() const { return !chart; }    // are `countries` numbered as the war numbers its nations
@@ -400,6 +406,17 @@ private:
     void workGround(int level, double x0, double y0, Tile& t) const;        // the trodden ground of works that are begun: for the picture, so in load() and not in bare()
     std::vector<Front> fronts(double x0, double y0, double size, const std::vector<const Core*>& near) const;
     void openHarbours(const std::string& path);
+    // The quays of rivers in a paved city: src/map/banks.cpp.
+    struct Banks;
+    struct Bank { struct Point { double x, y; float left, right, z; }; std::vector<Point> points; };
+    std::shared_ptr<const std::vector<Bank>> chunkBanks(int64_t x, int64_t y) const;
+    mutable std::mutex bankMutex_;
+    mutable std::unordered_map<uint64_t, std::shared_ptr<const std::vector<Bank>>> bankCache_;
+    struct Piece { double x, y; float turn, z; uint32_t dice; };                // the middle of a piece of wall 12 m long and 12 deep, the water towards its -y; z: its paving
+    std::unique_ptr<Banks> banks(double X, double Y, double size, double g) const;
+    void shapeBanks(int level, double X, double Y, Tile& t) const;
+    std::vector<Piece> embankments(double X, double Y, double size) const;
+    int wall_[2] = {-1, -1};                                                    // Embankment_1 and _2 among fixtureModels
     void openStreets(const std::string& path);
     void mend(int level, double x0, double y0, Chunk& c) const;             // puts mends_ into a square of europe.net
     // Clear: `line` is a polygon. Gone: its width is to either side. Span: a road and its bridge. Rails: a railway bridge that stands already; its rails are brought up to `deck`

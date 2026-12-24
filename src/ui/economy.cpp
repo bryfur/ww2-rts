@@ -22,7 +22,8 @@ std::string tonnes(int64_t kg) {
     const int64_t t = kg / 1000;
     return thousands(t >= 20000 ? (t + 500) / 1000 * 1000 : t >= 1000 ? (t + 50) / 100 * 100 : (t + 5) / 10 * 10);
 }
-int runsOut(const std::vector<nation::Month>& course, nation::Mat m) {
+int runsOut(const nation::Month& last, const std::vector<nation::Month>& course, nation::Mat m) {
+    if (last.used[m] <= 0 || ((m == nation::Ore || m == nation::Steel) && std::max<int64_t>(0, last.imported[m] - last.seized[m]) * 20 < last.used[m])) return -1;
     for (auto& c : course) {
         // Coal is burnt as it comes out of the pits, and its heap is small every spring: it runs out when the works stand still for want of it.
         if (m == nation::Coal) { int days = 0; for (auto& shop : c.limit) days += shop[nation::ByCoal]; if (days * 4 >= c.days * int(nation::kShops)) return c.month; }

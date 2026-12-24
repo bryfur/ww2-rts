@@ -32,3 +32,25 @@ stooks.py
 city.py
 mill.py
 city_broken.py
+stone.py
+paris.py 0
+paris.py 1
+paris.py 2
+paris.py 3
+paris.py 4
+paris.py 5
+homes_paris.py page
+homes_paris.py
+bridges.py
+london.py 0
+london.py 1
+london.py 2
+london.py 3
+homes_london.py page
+homes_london.py
+berlin.py 0
+berlin.py 1
+berlin.py 2
+homes_berlin.py page
+homes_berlin.py
+quays.py

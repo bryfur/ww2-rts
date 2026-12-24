@@ -73,12 +73,13 @@ void Bridges::prepare(double x, double y, double dist) {
     // The works change with the day and with bombs, in the thread that draws: the builder gets those near as they are now.
     std::vector<map::Work> works;
     for (auto& w : world_->works) if (std::hypot(w.x - x, w.y - y) <= reach * 1.2) works.push_back(w);
-    busy_ = std::async(std::launch::async, [world = world_, works = std::move(works), x, y, reach] {
+    busy_ = std::async(std::launch::async, [world = world_, made = made, works = std::move(works), x, y, reach] {
         Built b;
         b.x = x, b.y = y, b.reach = reach, b.changes = world->bridgeChanges(), b.plots = world->plotChanges();
         auto all = world->bridges(x - reach, y - reach, x + reach, y + reach, reach > 7000 ? 25 : reach > 4000 ? 10 : 0);
         std::sort(all.begin(), all.end(), [&](auto& p, auto& q) { return std::hypot(p.x - x, p.y - y) - p.length * 20 < std::hypot(q.x - x, q.y - y) - q.length * 20; });
         for (auto& r : all) {
+            if (r.known && r.known->whole() && r.state == map::BridgeState::Whole && made && made(r.known->model)) { b.marks.push_back({r.x, r.y, r.deck, r.turn, r.known, r.id}); continue; }
             if (b.vertices.size() > 900000) break;
             const auto first = uint32_t(b.vertices.size());
             makeBridge(r, b.vertices);

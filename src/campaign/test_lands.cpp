@@ -72,7 +72,16 @@ int main(int argc, char** argv) {
                 for (size_t r = 0; r < k.regions.size(); ++r) held += k.economy.held(int(r));
                 printf(" | %s %lld th men, shells %lld in store %lld at the front, with the troops %lld, regions %d", k.id.c_str(), (long long)(men / 1000), [&] { long long s = 0; for (int i = 0; i < nation::kShells; ++i) s += k.economy.shells(nation::Shell(i)) / 1000; return s; }(), (long long)(shells / 1000), (long long)(ammo / std::max<int64_t>(1, n)), k.regions.empty() ? 0 : held / int(k.regions.size()));
             }
-            printf("\n"), fflush(stdout);
+            printf("\n");
+            // How the troops of the two who fight hardest are, with books or without: to be laid beside the same war without them.
+            for (size_t n = 1; n < size_t(kFar); ++n) if (c.nations[n].foes && c.nations[n].dead > 1000 && !c.nations[n].fallen) {
+                int64_t k = 0, men = 0, heart = 0, bread = 0, ammo = 0, dug = 0, moves = 0, lost = 0;
+                for (auto& u : c.units) if (u.nation == n && u.inField()) ++k, men += u.men, heart += u.cohesion, bread += u.supply, ammo += u.ammo, dug += u.dug, moves += u.next >= 0;
+                for (int q : c.ground->landCells) lost += c.law[size_t(q)] == n && c.owner[size_t(q)] != n && c.enemies(uint8_t(n), c.owner[size_t(q)]);
+                printf("        %-14s %3lld in the field, %6lld men, heart %4lld bread %4lld shells %4lld dug %4lld, %3lld on the move, %5lld squares lost, %d dead %d prisoners\n", c.nations[n].name.c_str(), (long long)k, (long long)men, (long long)(heart / std::max<int64_t>(1, k)), (long long)(bread / std::max<int64_t>(1, k)), (long long)(ammo / std::max<int64_t>(1, k)), (long long)(dug / std::max<int64_t>(1, k)), (long long)moves, (long long)lost, c.nations[n].dead, c.nations[n].prisoners);
+            }
+            if (std::getenv("WW2_UNITS")) for (auto& u : c.units) if (c.nations[u.nation].name == std::getenv("WW2_UNITS")) printf("    unit %s state %d men %d start %d guns %d tanks %d ammo %d supply %d cell %d ready %d\n", u.name.c_str(), int(u.state), u.men, u.start, int(u.guns), int(u.tanks), int(u.ammo), int(u.supply), u.cell, u.ready);
+            fflush(stdout);
         }
         // How they stand at the end, with books or without: the same words, to be laid side by side.
         for (size_t n = 1; n < size_t(kFar); ++n) if (c.nations[n].foes) {

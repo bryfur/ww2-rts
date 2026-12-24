@@ -1,6 +1,8 @@
 // "Government": the long aims of a country, side by side, and the steps that lead there (docs/paths.md, src/states/paths.cpp); at their right what can be decided today (could.cpp). Above the paths as columns: a
 // photograph, what it is about, and its steps on one line, done, open and shut. Below what one looks at: what a step brings and takes, how long it is, what it needs and what those who are asked would say. One click begins it. F2.
 #include "calendar.hpp"
+#include "economy.hpp"
+#include "nation/lands.hpp"
 #include "campaign/campaign.hpp"
 #include "campaign/chancellery.hpp"
 #include "sound/cue.hpp"
@@ -8,6 +10,8 @@
 #include "words.hpp"
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
+#include <fstream>
 #include <map>
 
 namespace ui {
@@ -111,12 +115,7 @@ void Ui::governmentSheet(Paint& p, app::Game& g) {
     button(p, {e - 84 * s, y0 + 16 * s, e, y0 + 41 * s}, "Close", 0, false, [this, &g] { sound::play(sound::Cue::Slide), pathsOpen_ = couldOpen_ = false, g.refused.clear(); }, kInk, act ? "could:away" : "paths:away");
     p.sign(e - 98 * s, y0 + 34 * s, calendar::words(g.war->hour / 24), 14.5f, kFaint, Right);
     p.t.box(x, y0 + 50 * s, e, y0 + 50 * s + l, alpha(kInk, 0.7f));
-    if (bare) {                                                 // whoever has no path of its own: the decisions alone, a list and what one of them is
-        const float mid = x + 330 * s;
-        p.t.box(mid - 20 * s, y0 + 66 * s, mid - 20 * s + l, low, alpha(kInk, 0.2f));
-        couldList(p, {x, y0 + 60 * s, mid - 34 * s, low});
-        return couldDetail(p, g, {mid, y0 + 66 * s, e, low});
-    }
+    if (bare) return bareSheet(p, g, {x, y0 + 60 * s, e, low});
     const auto& d = *g.war->cabinets.data;
     laneAt_ = std::clamp(laneAt_, 0, int(lanes_.size()) - 1);
 
@@ -197,6 +196,126 @@ void Ui::governmentSheet(Paint& p, app::Game& g) {
     // ---- What he looks at ----
     const Rect room{x, bottom + 14 * s, e, low};
     if (act) couldDetail(p, g, room); else laneDetail(p, g, room);
+}
+// A country without paths: once a day, for every government is asked in turn what it would say.
+void Ui::bareTell(app::Game& g) {
+    const auto& c = *g.war;
+    if (bareDay_ == c.hour / 24) return;
+    const uint64_t begun = SDL_GetTicksNS();
+    bareDay_ = c.hour / 24, consents_.clear(), consentAt_ = -1, bare_ = campaign::country(c, g.nation);
+    for (auto& [n, d] : campaign::consents(c)) consents_.push_back({n, std::move(d)});
+    // Those at its border first, then the others by the size of their armies.
+    Nations beside;
+    for (int q : c.ground->landCells) if (c.law[size_t(q)] == g.nation) for (int e = 0; e < 8; ++e) if (const int o = c.ground->step(q, e); o >= 0 && c.law[size_t(o)] && c.law[size_t(o)] < 64) beside.add(c.law[size_t(o)]);
+    auto order = [&](const Consent& a) { return (a.nation < 64 && beside.has(a.nation) ? 0 : 4) + (a.deed.answer.starts_with("It will") ? 0 : a.deed.answer.starts_with("Prob") ? 1 : 2); };
+    std::stable_sort(consents_.begin(), consents_.end(), [&](auto& a, auto& b) { return order(a) != order(b) ? order(a) < order(b) : c.nations[a.nation].start > c.nations[b.nation].start; });
+    if (could_.empty() && !consents_.empty() && couldSaid_.empty()) consentAt_ = 0;
+    // What kind of state it is, as the front page says it. Written for the first day of a war, so it is told in the first weeks alone.
+    bareState_.clear();
+    std::string id;
+    if (nation::hasLand(countries(), c.nations[g.nation].name, &id); !id.empty() && c.hour - c.start < 24 * 60) {
+        const std::string first = calendar::dateOf(c.start / 24).year < 1939 ? "1936" : "1939";
+        std::ifstream in(countries() + "/lands_front.tsv");
+        for (std::string l; std::getline(in, l);) if (l.starts_with(id + "\t" + first)) { const size_t a = l.find('\t', id.size() + 1) + 1; bareState_ = l.substr(a, l.find('\t', a) - a); }
+    }
+    barePicture_.clear();
+    std::string town = english(c.city(g.nation));
+    std::transform(town.begin(), town.end(), town.begin(), [](unsigned char k) { return char(std::tolower(k)); });
+    if (std::error_code none; std::filesystem::exists(countries() + "/../pictures/" + town + ".jpg", none)) barePicture_ = town;
+    g.report(say("government: %zu would agree, %.1f ms", consents_.size(), double(SDL_GetTicksNS() - begun) / 1e6));
+}
+void Ui::bareSheet(Paint& p, app::Game& g, Rect r) {
+    bareTell(g);
+    const auto& c = *g.war;
+    const float s = p.s, l = std::max(1.0f, std::floor(s)), gap = 26 * s, wide = (r.x1 - r.x0 - 2 * gap) / 3, x1 = r.x0, x2 = x1 + wide + gap, x3 = x2 + wide + gap, foot = r.y1 - 196 * s, top = r.y0;
+    for (float x : {x2, x3}) p.t.box(x - gap / 2, top + 6 * s, x - gap / 2 + l, foot - 12 * s, alpha(kInk, 0.2f));
+    auto heading = [&](float x, float& y, const std::string& word) { p.head(x, y += 16 * s, word, 14.5f, kFaint), y += 4 * s; };
+
+    // ---- Who governs ----
+    float y = top;
+    if (!barePicture_.empty()) photograph(p, {x1, y + 6 * s, x1 + wide, y + 126 * s}, barePicture_, kInk, rgb(0xe9e0cb)), y += 132 * s;
+    heading(x1, y, "Who governs");
+    for (size_t i = 0; i < bare_.leader.size();) {              // one to a line
+        const size_t n = std::min(bare_.leader.find(';', i), bare_.leader.size());
+        for (auto& t : p.lines(bare_.leader.substr(i, n - i), 16, wide)) p.sign(x1, y += 19 * s, t, 16);
+        i = n + 1;
+        while (i < bare_.leader.size() && bare_.leader[i] == ' ') ++i;
+    }
+    if (bare_.leader.empty()) p.sign(x1, y += 19 * s, "Its ministers", 16);
+    y += 5 * s;
+    for (auto& t : p.lines(bareState_, 13.5f, wide)) p.sign(x1, y += 17 * s, t, 13.5f);
+    auto part = [&](float x, float& at, const campaign::CountryPage::Part& q, float low) {
+        if (std::all_of(q.lines.begin(), q.lines.end(), [](auto& t) { return t.none; }) || at + 40 * s > low) return;
+        at += 7 * s, heading(x, at, q.head);
+        for (auto& k : q.lines) {
+            bool first = true;
+            for (auto& t : p.lines(k.text, 13, wide - 12 * s)) {
+                if (at + 16.5f * s > low) return;
+                if (first && k.tone) p.t.box(x, at + 8 * s, x + 4 * s, at + 15 * s, k.tone > 0 ? kBlue : kRed);
+                p.sign(x + (k.tone ? 11 : 0) * s, at += 16.5f * s, t, 13), first = false;
+            }
+        }
+    };
+    for (auto& q : bare_.parts) if (q.head == "Army" || q.head == "Abroad" || q.head == "Occupied") part(x1, y, q, foot - 14 * s);
+
+    // ---- What binds it ----
+    y = top - 7 * s;
+    for (auto& q : bare_.parts) if (q.head == "At war" || q.head == "Would fight" || q.head == "Support" || q.head == "Promises" || q.head == "We want" || q.head == "We fear" || q.head == "Treaty" || q.head == "Armistice") part(x2, y, q, foot - 14 * s);
+
+    // ---- What can be decided ----
+    y = top;
+    heading(x3, y, could_.empty() ? "Decisions" : say(could_.size() == 1 ? "%zu decision open today" : "%zu decisions open today", could_.size()));
+    if (could_.empty()) p.sign(x3, y += 16.5f * s, "Nothing of our own waits for a signature today.", 13), y += 4 * s;
+    else { const float end = consents_.empty() ? foot - 14 * s : std::min(foot - 130 * s, y + 25 * s * float(could_.size()) + 8 * s); couldList(p, {x3, y + 2 * s, x3 + wide, end}), y = end; }
+    y += 7 * s, heading(x3, y, consents_.empty() ? "Others" : "What others would agree to");
+    if (consents_.empty()) for (auto& t : p.lines("Our embassies know of nothing that somebody would sign with us today. What each country thinks of us stands on Diplomacy.", 13, wide)) p.sign(x3, y += 16.5f * s, t, 13);
+    const float row = 23 * s;
+    const int room = std::max(1, int((foot - 12 * s - y) / row));
+    consentTop_ = std::clamp(consentTop_, 0, std::max(0, int(consents_.size()) - room));
+    hots_.push_back({{x3 - 8 * s, y, r.x1, foot - 12 * s}, {}, [this](int d) { consentTop_ -= d; }, "consent:list"});
+    for (int i = consentTop_; i < int(consents_.size()) && i < consentTop_ + room; ++i, y += row) {
+        const Consent& k = consents_[size_t(i)];
+        const Rect at{x3 - 8 * s, y + 2 * s, r.x1, y + row};
+        const bool on = i == consentAt_;
+        if (on) p.t.box(at.x0, at.y0, at.x1, at.y1, kWash); else if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.07f));
+        const float a = p.sign(at.x1 - 5 * s, y + 16 * s, k.deed.answer.starts_with("It will") ? "yes" : k.deed.answer.starts_with("Prob") ? "likely yes" : "open", 12, kFaint, Right);
+        p.emblem(x3 + 7 * s, y + 12 * s, 7.5f * s, c.nations[k.nation].name);
+        p.sign(x3 + 21 * s, y + 16.5f * s, within(p.t, c.nations[k.nation].name + ": " + char(std::tolower(static_cast<unsigned char>(k.deed.title[0]))) + k.deed.title.substr(1), 13.5f * s, at.x1 - a - x3 - 36 * s), 13.5f, on ? kBlue : kInk);
+        hots_.push_back({at, [this, i] { consentAt_ = i, couldOpen_ = false, pathsOpen_ = true, couldSaid_.clear(), sound::play(sound::Cue::Paper); }, [this](int d) { consentTop_ -= d; }, say("consent:%d", i + 1)});
+    }
+
+    // ---- What he looks at ----
+    p.t.box(r.x0, foot, r.x1, foot + l, alpha(kRule, 0.9f));
+    const Rect below{r.x0, foot + 12 * s, r.x1, r.y1};
+    if (couldOpen_ && !could_.empty()) consentAt_ = -1;
+    if (consentAt_ >= 0 && consentAt_ < int(consents_.size())) consentDetail(p, g, below);
+    else if (!could_.empty() || !couldSaid_.empty()) couldDetail(p, g, below);
+    else {
+        p.sign(r.x0, below.y0 + 14 * s, consents_.empty() ? "What the country makes, buys and drafts is decided on Production, Trade and Recruitment." : "Choose what we ask for. Whoever is asked answers within a few days.", 14, kFaint);
+        if (!g.refused.empty()) p.sign(r.x0, below.y0 + 36 * s, g.refused, 13, kRed);
+    }
+}
+// A deed of the page of a country (diplomacy.cpp), with the reasons of whoever is asked and its price.
+void Ui::consentDetail(Paint& p, app::Game& g, Rect r) {
+    const Consent& k = consents_[size_t(consentAt_)];
+    const float s = p.s, l = std::max(1.0f, std::floor(s)), third = (r.x1 - r.x0 - 44 * s) / 3, x2 = r.x0 + third + 22 * s, x3 = x2 + third + 22 * s;
+    const std::string& who = g.war->nations[k.nation].name;
+    float y = r.y0 + 18 * s, size = 23;
+    p.emblem(r.x0 + 9 * s, y - 7 * s, 9 * s, who), p.head(r.x0 + 25 * s, y, who, size), y += 4 * s;
+    for (auto& t : p.lines(k.deed.title, 15, third)) p.sign(r.x0, y += 19 * s, t, 15);
+    p.t.box(x2 - 12 * s, r.y0, x2 - 12 * s + l, r.y1, alpha(kInk, 0.2f)), p.t.box(x3 - 12 * s, r.y0, x3 - 12 * s + l, r.y1, alpha(kInk, 0.2f));
+    y = r.y0 + 14 * s;
+    p.head(x2, y, k.deed.answer, 13.5f, kFaint), y += 4 * s;
+    for (auto& q : k.deed.why) { bool first = true; for (auto& t : p.lines(q.text, 13, third - 14 * s)) if (y < r.y1 - 14 * s) { if (first && q.tone) p.t.box(x2, y + 8 * s, x2 + 4 * s, y + 15 * s, q.tone > 0 ? kBlue : kRed); p.sign(x2 + 11 * s, y += 16.5f * s, t, 13), first = false; } }
+    y = r.y0 + 14 * s;
+    if (!k.deed.price.empty()) { p.head(x3, y, "If it says yes", 13.5f, kFaint), y += 4 * s; for (auto& t : p.lines(k.deed.price, 13, third)) if (y < r.y1 - 58 * s) p.sign(x3, y += 16.5f * s, t, 13); }
+    ticket(p, {x3, r.y1 - 38 * s, x3 + 176 * s, r.y1}, "Ask", s * 0.86f, [this, &g, n = k.nation, id = k.deed.id] {
+        std::string why;
+        const bool ok = campaign::undertake(*g.war, n, id, &why);
+        if (ok) did("deed");
+        g.refused = ok ? "" : why, couldSaid_ = ok ? "Our envoy is with " + the(g.war->nations[n].name) + ". The answer comes within a few days." : "", bareDay_ = landsAt_ = -1, couldAt_ = -1;
+        g.report((ok ? "deed " : "no deed ") + id), sound::play(ok ? sound::Cue::Stamp : sound::Cue::Slide);
+    }, "consent:ask");
 }
 void Ui::laneDetail(Paint& p, app::Game& g, Rect r_) {
     const auto& d = *g.war->cabinets.data;

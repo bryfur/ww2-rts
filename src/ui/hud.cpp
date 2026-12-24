@@ -49,6 +49,10 @@ void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground)
         for (float a : {-4.0f, -1.0f, 2.0f}) box(-3.6f, a, 3.6f, a + 1.3f, ink);
         box(-3.6f, 4.6f, 1, 5.9f, ink);
         break;
+    case Sign::Sun:
+        p.t.disc(x, y, 4.2f * s, ink, 0);
+        for (int k = 0; k < 8; ++k) { const float a = 0.7854f * float(k), c = std::cos(a), d = std::sin(a); line(6 * c, 6 * d, 8.6f * c, 8.6f * d, 1.6f); }
+        break;
     case Sign::Moon: p.t.disc(x - s, y, 7 * s, ink, 0), p.t.disc(x + 2.6f * s, y - 1.6f * s, 6 * s, ground, 0); break;
     case Sign::Bars: for (float a : {-5.6f, -0.9f, 3.8f}) box(-7, a, 7, a + 1.9f, ink); break;
     case Sign::Europe:                                          // a folded map with a way on it
@@ -235,6 +239,7 @@ void Ui::hudViews(Paint& p, app::Game& g) {
         all.push_back({Sign::Arrow, "", aloft_ ? "Plans of other armies: faint, clear, off" : "Plans of other battalions: faint, clear, off", "view:plans", "", "", SDLK_O, true, plans_ == 1, {}});
     }
     if (g.now() && !aloft_) all.push_back({Sign::Eye, "", "Who fires at whom (while X is held)", "view:fire", "", "", 0, true, aimsOn_, [this, &g] { aimsOn_ = !aimsOn_, g.report(aimsOn_ ? "fire shown" : "fire hidden"); }});
+    if (papers_) all.push_back({Sign::Sun, "", g.now() ? "Daylight at any hour, at battles you lead" : "Daylight at any hour", "view:daylight", "", "", SDLK_F4, true, g.daylight(), {}});
     all.push_back({Sign::Papers, "", papers_ ? "Hide all papers" : "Show the papers", "view:papers", "", "", SDLK_TAB, true, false, {}});
     const float s = p.s, w = 35 * s, x1 = p.v.w - 246 * s, x0 = std::floor(x1 - w * float(all.size())), y1 = p.v.h - 10 * s, y0 = y1 - 31 * s;        // signs alone, each with its words under the pointer: the map and the scale beside it need the room
     p.t.paper(x0, y0, x1, y1, kPaper, 7 * s, s, 42);

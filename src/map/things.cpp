@@ -69,6 +69,9 @@ struct Taken {
         for (auto [a, b] : {std::pair{0.0f, 0.0f}, {-0.3f, -0.3f}, {0.3f, -0.3f}, {0.3f, 0.3f}, {-0.3f, 0.3f}}) if (std::min(w, d) > 9 && at(x + a * w * c - b * d * s, y + a * w * s + b * d * c)) return false;
         bool ok = true; each(x, y, turn, w, d, [&](size_t k) { return ok = !cells[k]; }); return ok; }
     void take(float x, float y, float turn, float w, float d) { each(x, y, turn, w, d, [&](size_t k) { cells[k] = 1; return true; }); }
+    // An open place: no house comes there, but trees do, once it is lifted.
+    void lay(float x, float y, float turn, float w, float d) { each(x, y, turn, w, d, [&](size_t k) { if (!cells[k]) cells[k] = 2; return true; }); }
+    void lift() { for (uint8_t& c : cells) if (c == 2) c = 0; }
     bool at(float x, float y) const { int i = int(x / 2) + M, j = int(y / 2) + M; return i >= 0 && j >= 0 && i < N && j < N && cells[size_t(j) * N + size_t(i)]; }
 };
 }  // namespace
@@ -139,10 +142,16 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         const Landmark& m = landmarks[i];
         const auto x = float(m.x - X), y = float(m.y - Y);
         const float w = std::max(m.length + 8, 1.8f * m.clear), d = std::max(m.depth + 8, 1.8f * m.clear), reach = std::hypot(w, d) / 2;       // clear: from the middle
-        if (m.bridge || !inside(x, y, reach)) continue;
+        if (m.bridge || !stands(m) || !inside(x, y, reach)) continue;
         taken.take(x, y, m.turn, w, d);
-        put(Monument, x, y, 1, m.turn, 0, int(i));
+        const size_t before = kinds[Monument].size();
+        put(Monument, x, y, 1, m.turn, 0, int(i & 255));
+        if (kinds[Monument].size() == before) continue;
+        Thing& t = kinds[Monument].back();                      // a long front shows a turn of a degree
+        const float turns = m.turn / (2 * kPi), step = std::floor(turns * 256);
+        t.region = uint8_t(i >> 8), t.turn = uint8_t(int(step) & 255), t.tint = uint8_t(std::clamp((turns * 256 - step) * 256, 0.0f, 255.0f));
     }
+    for (auto& m : grounds) if (std::fabs(m.x - X - size / 2) < size / 2 + m.length && std::fabs(m.y - Y - size / 2) < size / 2 + m.length) taken.lay(float(m.x - X), float(m.y - Y), m.turn, m.length, m.depth);
     for (auto& c : near) for (auto& s : c->sites) {
         const auto x = float(s.x - X), y = float(s.y - Y);
         if (!inside(x, y, 40)) continue;
@@ -177,6 +186,14 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         Thing& t_ = kinds[Fixture].back();
         t_.region = f.model;
         if (f.on != 1) t_.z = f.on == 0 ? kPaving : 0;
+    }
+
+    if (wall_[0] >= 0) for (auto& e : embankments(X, Y, size)) {
+        const auto x = float(e.x - X), y = float(e.y - Y);
+        taken.take(x, y, e.turn, 13, 14);
+        const size_t before = kinds[Fixture].size();
+        put(Fixture, std::clamp(x, 0.0f, size - 0.01f), std::clamp(y, 0.0f, size - 0.01f), 1, e.turn, 128, 0);
+        if (kinds[Fixture].size() > before) kinds[Fixture].back().region = uint8_t(wall_[e.dice % 15 == 0]), kinds[Fixture].back().z = e.z + 0.04f;
     }
 
     // Bunkers of the fortified lines: as many as there were, but each one's place is made up.
@@ -257,7 +274,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         auto wetBehind = [&](const Front& f) {
             if (f.corner) return false;
             const float nx = -std::sin(f.turn), ny = std::cos(f.turn);
-            for (float d = 6; d < std::min(48.0f, f.room); d += 7) if (wet(f.x + nx * d, f.y + ny * d)) return true;
+            for (float d = 6; d < std::min(85.0f, f.room); d += 7) if (wet(f.x + nx * d, f.y + ny * d)) return true;
             return false;
         };
         const std::vector<Front> all = fronts(X, Y, size, cores);
@@ -518,6 +535,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     }
 
     // Woods, and single trees elsewhere: one candidate per square of a grid.
+    taken.lift();
     const int G = 136;                                                                      // about 7.5 m apart
     const float needles = float(here.conifer) / 255;
     for (int j = 0; j < G; ++j) for (int i = 0; i < G; ++i) {

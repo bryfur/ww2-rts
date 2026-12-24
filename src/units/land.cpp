@@ -35,7 +35,7 @@ std::shared_ptr<Land::Tile> Land::read(map::World& world, int64_t tx, int64_t ty
         const float x = float(h.x) / 65535 * side, y = float(h.y) / 65535 * side;
         auto cell = [&](int n) { return size_t(std::min(n - 1, int(y / side * float(n)))) * size_t(n) + size_t(std::min(n - 1, int(x / side * float(n)))); };
         map::Footprint f = map::footprint(map::kindOf(h));
-        if (map::kindOf(h) == map::Monument && h.variant < world.landmarks.size()) f = {world.landmarks[h.variant].length, world.landmarks[h.variant].depth};
+        if (map::kindOf(h) == map::Monument && map::markOf(h) < world.landmarks.size()) f = {world.landmarks[map::markOf(h)].length, world.landmarks[map::markOf(h)].depth};
         if (const map::ThingKind k = map::kindOf(h); f.x <= 0) {       // what has a trunk to stand behind; not fern, reeds, stooks that are carted off
             if (map::kindInfo(k).plant && k != map::Fern && k != map::Reed) trees[cell(kGrid)].push_back({x, y});
             continue;

@@ -5,7 +5,7 @@
 #include <set>
 #include <sstream>
 
-static_assert(map::Stook == 46 && map::Hayrack == 48);           // shaders/models.glsl knows them by number
+static_assert(map::Stook == 46 && map::Hayrack == 48 && map::Monument == 38);           // shaders/models.glsl knows them by number
 namespace render {
 namespace {
 constexpr int kMany = 9;                                        // plants in a square of 60 m that make a wood
@@ -42,7 +42,7 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::vector
     marks_.clear();
     for (auto& m : world.landmarks) marks_.push_back(m.bridge ? -1 : pack.find(m.model));
     fixtures_.clear();
-    for (auto& m : world.fixtureModels) fixtures_.push_back(pack.find(m));
+    for (auto& m : world.fixtureModels) { const int k = pack.find(m); fixtures_.push_back(k >= 0 || !m.starts_with("Embankment") ? k : pack.find("Quay_1")); }        // until the pack has them
     std::set<uint32_t> own;                                     // models whose height a row of its own has given
     for (const std::string& path : plants) {
         std::ifstream in(path);
@@ -76,7 +76,7 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::vector
 int Planting::modelOf(const map::Thing& t, int many, float& fit) const {
     fit = 1;
     if (t.kind == map::Fixture) return t.region < fixtures_.size() ? fixtures_[t.region] : -1;
-    if (t.kind == map::Monument) return t.variant < marks_.size() ? marks_[t.variant] : -1;
+    if (t.kind == map::Monument) return map::markOf(t) < marks_.size() ? marks_[map::markOf(t)] : -1;
     if (t.kind == map::Bunker && t.state & 1) if (const auto& of = ruins_[std::min<uint32_t>(t.region, 63)]; !of.empty()) { const uint32_t m = pick(of, uint32_t(t.variant) << 16); fit = fit_[m]; return int(m); }
     const std::vector<uint32_t>& of = !map::kindInfo(map::ThingKind(t.kind)).plant ? houses_[t.kind][std::min<uint32_t>(t.region, 63)] : plants_[t.kind][t.scale < 72 && many < 4 * kMany ? Small_ : many >= kMany ? Wood : Field][std::min<uint32_t>(t.region, 63)];
     if (of.empty()) return -1;

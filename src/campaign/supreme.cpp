@@ -113,7 +113,7 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
     std::vector<Nations> joins(kNations);
     for (int o = 1; o < here(); ++o) joins[size_t(o)] = Nations{o};
     if (foes) {
-        for (int c : g.landCells) if (const uint8_t a = master(owner[size_t(c)]); foes.has(a)) for (int d = 0; d < 3; ++d) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)]) if (const uint8_t b = master(owner[size_t(q)]); b != a && foes.has(b) && friends(a, b)) joins[a].add(b), joins[b].add(a);
+        for (int c : seams().cells) if (const uint8_t a = master(owner[size_t(c)]); foes.has(a)) for (int d = 0; d < 3; ++d) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)]) if (const uint8_t b = master(owner[size_t(q)]); b != a && foes.has(b) && friends(a, b)) joins[a].add(b), joins[b].add(a);
         for (int k = 1; k < here(); ++k) if (foes.has(k)) for (int o = 1; o < here(); ++o) if (joins[size_t(o)].has(k)) joins[size_t(o)] = joins[size_t(o)] | joins[size_t(k)];
     }
     // Of each enemy the strongest on his side whose land hangs together with his, and how strong they are together.
@@ -144,9 +144,14 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
         if (!ally[b] && (a == n || (near[size_t(c)] && ally[a] && foes.has(b)))) edge.push_back({c, b});
     };
     auto whose = [&](size_t q) { return bound.empty() ? owner[q] : master(owner[q]); };       // a colony's border is that of its power
-    for (int c : g.landCells) {
+    const Seams& m = seams();
+    for (size_t o = 0; o < size_t(kHolders); ++o) {
+        const size_t a = bound.empty() || !o ? o : master(uint8_t(o));
+        steep[a] += m.steep[o];
+        for (size_t l = 0; l < size_t(kHolders); ++l) land[a] += m.count[l * kHolders + o];
+    }
+    for (int c : m.cells) {
         const uint8_t a = whose(size_t(c));
-        ++land[a], steep[a] += g.land[size_t(c)] == uint8_t(Land::Mountain);
         if (!a) continue;
         if (c + 1 < int(g.size()) && g.x(c) + 1 < g.w) if (const uint8_t b = whose(size_t(c) + 1); b != a && b && g.land[size_t(c) + 1]) beside(c, a, b), beside(c + 1, b, a);
         if (c + g.w < int(g.size())) if (const uint8_t b = whose(size_t(c + g.w)); b != a && b && g.land[size_t(c + g.w)]) beside(c, a, b), beside(c + g.w, b, a);
@@ -226,8 +231,8 @@ Campaign::Picture Campaign::picture(uint8_t n, const Resolve* also) const {
         std::vector<int32_t> coast;
         bool any = false;
         auto shore = [&](int c) { for (int d = 0; d < 8; d += 2) if (const int q = g.step(c, d); q >= 0 && !g.land[size_t(q)]) return true; return false; };
-        for (int c : g.landCells) if (foes.has(owner[size_t(c)]) && shore(c) && (g.x(c) + g.y(c)) % 3 == 0) { any = true; for (int y = std::max(0, g.y(c) - kOver); y <= std::min(g.h - 1, g.y(c) + kOver); ++y) std::fill_n(his.begin() + long(y * g.w + std::max(0, g.x(c) - kOver)), size_t(std::min(g.w - 1, g.x(c) + kOver) - std::max(0, g.x(c) - kOver) + 1), uint8_t(1)); }
-        if (any) for (int c : g.landCells) if (law[size_t(c)] == n && owner[size_t(c)] == n && his[size_t(c)] && shore(c)) {
+        for (int c : m.shores) if (foes.has(owner[size_t(c)]) && (g.x(c) + g.y(c)) % 3 == 0) { any = true; for (int y = std::max(0, g.y(c) - kOver); y <= std::min(g.h - 1, g.y(c) + kOver); ++y) std::fill_n(his.begin() + long(y * g.w + std::max(0, g.x(c) - kOver)), size_t(std::min(g.w - 1, g.x(c) + kOver) - std::max(0, g.x(c) - kOver) + 1), uint8_t(1)); }
+        if (any) for (int c : m.shores) if (law[size_t(c)] == n && owner[size_t(c)] == n && his[size_t(c)]) {
             bool front = false;
             for (auto& t : parts) for (size_t i = 0; i < t.cells.size() && !front; i += 3) front = g.apart(t.cells[i], c) <= kOver;
             if (!front) coast.push_back(c);
@@ -458,7 +463,7 @@ uint64_t Campaign::worldOf(uint8_t n, const std::vector<int>& lost) const {
 void Campaign::supreme() {
     if (!commanded) { if (!ledger.empty()) ledger.clear(); return; }
     std::vector<int> lost(kNations), army(kNations);
-    if (!at_war_.empty()) for (int c : ground->landCells) if (const uint8_t o = owner[size_t(c)], l = law[size_t(c)]; o != l && l) lost[l] += enemies(l, o);
+    if (!at_war_.empty()) { const Seams& m = seams(); for (int l = 1; l < kHolders; ++l) for (int o = 0; o < kHolders; ++o) if (const int32_t k = o == l ? 0 : m.count[size_t(l) * kHolders + size_t(o)]) lost[size_t(l)] += enemies(uint8_t(l), uint8_t(o)) ? k : 0; }
     for (auto& u : units) if (!u.gone_() && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress) army[u.nation] += size(types[size_t(u.type)]);
     std::erase_if(ledger, [&](const Book& b) { const bool over = nations[b.nation].fallen || army[b.nation] < 10; if (over) for (auto& u : units) if (u.nation == b.nation) u.theatre = -1; return over; });
     const int today = hour / 24;
@@ -572,7 +577,7 @@ std::vector<states::Can> Campaign::answers_(uint8_t n, const Picture& p) const {
     std::vector<uint8_t> through(kNations);
     for (int o = 1; o < here(); ++o) through[size_t(o)] = passes(n, uint8_t(o));
     auto cross = [&](int c, uint8_t a, uint8_t b) { if (through[a] && whom.has(b)) edges[b].push_back(c); };
-    for (int c : g.landCells) if (const uint8_t a = owner[size_t(c)]) {
+    for (int c : seams().cells) if (const uint8_t a = owner[size_t(c)]) {
         if (g.x(c) + 1 < g.w) if (const uint8_t b = owner[size_t(c) + 1]; b != a && b && g.land[size_t(c) + 1]) cross(c, a, b), cross(c + 1, b, a);
         if (c + g.w < int(g.size())) if (const uint8_t b = owner[size_t(c + g.w)]; b != a && b && g.land[size_t(c + g.w)]) cross(c, a, b), cross(c + g.w, b, a);
     }

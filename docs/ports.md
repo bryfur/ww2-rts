@@ -37,7 +37,7 @@ CMake fetches Dawn by itself and checks it (`tools/mac/dawn.cmake`): the release
 ## Is it the same war?
 
 `out/alike` works out invented battles, an invented war, an economy, governments, the mixer and our mathematics in some seconds, without a map, and ends in one sum. It has to be the same for the
-same commit on every machine. `tools/ports/tests FOLDER` runs it and the 24 tests that need no map.
+same commit on every machine. `tools/ports/tests FOLDER` runs it and the 21 quick tests that need no map.
 
 ## On GitHub's machines
 

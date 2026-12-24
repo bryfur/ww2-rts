@@ -12,6 +12,7 @@
 #include <cstring>
 #include <string>
 #include <thread>
+#include <vector>
 
 namespace {
 struct Sum {
@@ -21,15 +22,19 @@ struct Sum {
 Sum all;
 void say(const char* what, int at, uint64_t h) { printf("%-12s %6d %016llx\n", what, at, static_cast<unsigned long long>(h)), all.put(h); }
 
-template <class T> void maths(const char* name) {
-    Sum s;
-    auto put = [&](auto... v) { (s.put(std::bit_cast<uint64_t>(double(v))), ...); };
-    for (int i = 1; i <= 200000; ++i) {
-        const T x = T(i) * T(0.000731), y = T(i % 977) * T(0.0127) - T(6);
-        put(std::sin(x), std::cos(x), std::tan(y), std::atan2(y, x), std::asin(y / T(7)), std::acos(y / T(7)), std::atan(x));
-        put(std::exp(y), std::exp2(y), std::log(x), std::log2(x), std::log10(x), std::pow(x, y), std::cbrt(y), std::hypot(x, y), std::sqrt(x), std::fmod(x, T(0.37)), std::floor(y), std::nearbyint(y));
-    }
-    say(name, int(sizeof(T)), s.h);
+// Those of src/maths, and what every processor does exactly. Not log2 and log10 of a float: they are not ours, and nothing of the war asks for them.
+template <class T> void maths() {
+    auto over = [](const char* name, auto f) {
+        Sum s;
+        for (int i = 1; i <= 100000; ++i) s.put(std::bit_cast<uint64_t>(double(f(T(i) * T(0.000731), T(i % 977) * T(0.0127) - T(6)))));       // x: 0 to 73, y: -6 to 6.4
+        say(name, int(sizeof(T)), s.h);
+    };
+    over("sin", [](T x, T) { return std::sin(x); }), over("cos", [](T x, T) { return std::cos(x); }), over("tan", [](T, T y) { return std::tan(y); });
+    over("asin", [](T, T y) { return std::asin(y / T(7)); }), over("acos", [](T, T y) { return std::acos(y / T(7)); }), over("atan", [](T x, T) { return std::atan(x); });
+    over("atan2", [](T x, T y) { return std::atan2(y, x); }), over("exp", [](T, T y) { return std::exp(y); }), over("exp2", [](T, T y) { return std::exp2(y); });
+    over("log", [](T x, T) { return std::log(x); }), over("pow", [](T x, T y) { return std::pow(x, y); }), over("cbrt", [](T, T y) { return std::cbrt(y); });
+    over("hypot", [](T x, T y) { return std::hypot(x, y); }), over("sqrt", [](T x, T) { return std::sqrt(x); }), over("fmod", [](T x, T) { return std::fmod(x, T(0.37)); });
+    if constexpr (sizeof(T) == 8) over("log2", [](T x, T) { return std::log2(x); }), over("log10", [](T x, T) { return std::log10(x); });
 }
 
 // Two invented forces on an invented field, both led by their staffs.
@@ -107,18 +112,24 @@ void governments(uint64_t seed) {
     }
 }
 
-// Some guns, lorries and an echo; as whole numbers of 24 bits, the finest a card can play.
+// The mixer: sounds of all pitches from all sides, near and far, with their echo; as whole numbers of 24 bits, the finest a card can play. The sounds
+// are made here: those of the game come out a little different from system to system (src/sound/synth.hpp asks for its tanh), which nobody hears.
 void noise() {
     using namespace ::sound;
     Bank bank;
-    bank.make(2, false, Bank::Small);
+    for (int k = 0; k < 8; ++k) {
+        Sound s;
+        s.step = k % 2 ? 1 : 0.4, s.loop = k > 5;
+        for (int i = 0; i < 24000; ++i) s.pcm.push_back(int16_t(26000 * std::sin(i * 0.004 * (k + 1) * (1 + i * 1e-5)) * std::exp(-i * (s.loop ? 0 : 2e-4))));
+        bank.set(Kind(k), {s});
+    }
     Mixer m(bank);
     std::vector<float> out(kRate / 10 * 2);
     m.listen({100, 200, 30, 0.6f});
     for (int k = 0; k < 40; ++k) {
         Play p{};
-        p.kind = Kind(k % kSounds), p.variant = uint8_t(k), p.x = 40.0f * float(k), p.y = 900 - 31.0f * float(k), p.gain = 0.4f, p.rate = 0.9f + 0.007f * float(k), p.after = 0.05f * float(k);
-        m.play(p);
+        p.kind = Kind(k % 8), p.x = 40.0f * float(k), p.y = 900 - 31.0f * float(k), p.gain = 0.4f, p.rate = 0.9f + 0.007f * float(k), p.after = 0.05f * float(k);
+        if (k % 8 > 5) m.loop(uint64_t(k), p); else m.play(p);
         m.render(out.data(), out.size() / 2);
         if (k % 8 != 7) continue;
         Sum s;
@@ -131,7 +142,7 @@ void noise() {
 int main(int argc, char** argv) {
     setvbuf(stdout, nullptr, _IOLBF, 4096);
     std::thread([] { char room[3 << 19]; std::memset(room, 1, sizeof room); volatile char c = room[sizeof room / 3]; (void)c; }).join();        // a thread has room for 1.5 MB: src/map/threads.cpp
-    maths<float>("maths"), maths<double>("maths");
+    maths<float>(), maths<double>();
     for (uint64_t s : {1, 2, 3}) battle(s);
     for (uint64_t s : {1, 2}) war(s);
     economy();

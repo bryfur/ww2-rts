@@ -87,6 +87,14 @@ if(WW2_SANITIZE)
   add_link_options(-fsanitize=${WW2_SANITIZE})
 endif()
 
+if(APPLE OR WIN32)                              # their libc++ names less than the GNU library does by accident, as in a browser
+  add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:SHELL:-include ${CMAKE_SOURCE_DIR}/web/std.hpp>")
+endif()
+if(WIN32)
+  enable_language(RC)
+  add_compile_definitions(_USE_MATH_DEFINES)    # M_PI
+  add_link_options(-static -Wl,--stack,8388608) # nothing but what every Windows has; as much stack as on Linux, the threads take theirs from this too
+endif()
 if(APPLE OR WIN32 OR CMAKE_CROSSCOMPILING)        # nothing of the machine it was built on may be asked for on another
   include(src/zstd.cmake)
 else()
@@ -113,6 +121,8 @@ endforeach()
 
 if(APPLE)
   set(OWN_RUNTIME)                              # every Mac has the library of C++
+elseif(WIN32)
+  set(OWN_RUNTIME)                              # above, for all programs
 else()
   set(OWN_RUNTIME -static-libstdc++ -static-libgcc)
 endif()
@@ -123,6 +133,10 @@ if(WW2_VULKAN)
   target_link_libraries(ww2 PRIVATE ${AREAS} SDL3::SDL3 Vulkan::Headers ${CMAKE_DL_LIBS})
   target_link_options(ww2 PRIVATE ${OWN_RUNTIME})
   list(APPEND PROGRAMS ww2)
+  if(WIN32)                                     # no black window behind it; an icon, and names of files in UTF-8
+    set_target_properties(ww2 PROPERTIES WIN32_EXECUTABLE ON)
+    target_sources(ww2 PRIVATE tools/windows/ww2.rc)
+  endif()
 endif()
 
 foreach(t ${PROGRAMS})

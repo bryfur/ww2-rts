@@ -147,7 +147,7 @@ void Ui::warBegin(app::Game& g) {
     skies_ = waters_ = tonight_ = couldOpen_ = pathsOpen_ = false, lanes_.clear(), pathsDay_ = worksDay_ = -1, land_ = 0, landsAt_ = deed_ = -1, landHeard_.clear(), works_ = {}, weeks_.clear(), weeksAt_ = earlyDay_ = -1, finished_.clear(), couldDay_ = -1, couldAt_ = 0, helpsAt_ = -1, airHq_ = -1, flights_.clear(), harbour_.clear(), offers_.clear();
     if (g.squadron >= 0) g.squadron = -1;
     noAir_.clear(), noGuns_.clear(), help_.clear();
-    heardOut_.clear(), couldSeen_.clear(), turn_ = {}, turnHour_ = turnWar_ = warWord_ = -1, turnFrom_ = 0, abroad_ = {}, theirLead_ = 0;
+    heardOut_.clear(), noes_.clear(), couldSeen_.clear(), turn_ = {}, turnHour_ = turnWar_ = warWord_ = -1, turnFrom_ = 0, abroad_ = {}, theirLead_ = 0;
     slips_.clear(), lodge_ = {}, band_ = {}, intel_ = {}, stoodAt_ = -1, posts_.clear(), thinFor_.clear();
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
     wentOn_.clear(), evening_.anew(), toStaffs_ = false, lullAt_ = -1000, calledFor_.clear(), owed_.clear(), stoodStill_ = -1, nowAt_ = -1, lessonAsked_ = false, asked_.clear(), newsAt_ = -1, paperRan_ = false, dutyOf_.clear(), leadRan_ = clockRan_ - 1e6;
@@ -162,6 +162,8 @@ void Ui::warBegin(app::Game& g) {
 static bool concerns(const Campaign& c, uint8_t me, const Event& e) {
     if (e.nation == me || e.other == me) return true;
     const bool foe = c.enemies(me, e.nation), third = e.other && !c.enemies(me, e.other);          // an enemy of ours, busy with somebody else
+    // Of the wars that the governors of China's provinces declare on Manchukuo, one after the other, no paper in Europe has a line.
+    if (e.what == Event::War && c.cabinets && e.nation && e.other && c.cabinets.power[e.nation] < 0 && c.cabinets.power[e.other] < 0) return foe || c.friends(me, e.nation);
     switch (e.what) {
     case Event::War: case Event::Fallen: case Event::Demand: case Event::Treaty: case Event::Exile: case Event::Freed: case Event::Broken: return true;
     case Event::TownFalls: return e.weight >= 2 || (e.other && c.enemies(me, e.other));
@@ -334,7 +336,8 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (e.what == Event::Sea && t.find(" mines laid ") != std::string::npos) n.weight = 0, n.small = true;
     n.others = e.nation != me && e.other != me && (e.what == Event::Sea || e.what == Event::Raid || e.what == Event::Note || e.what == Event::Lost || e.what == Event::Interned);
     if (e.what == Event::Note && e.nation >= kFar && e.other != me) n.afar = t.find(" million people live under ") != std::string::npos ? 2 : 1;
-    news_.push_back(n);
+    // One attack on three countries is three wars and one line: "We attack France through Belgium, the Netherlands and Luxembourg" stood there three times.
+    if (e.what != Event::War || std::none_of(news_.rbegin(), news_.rbegin() + std::min<ptrdiff_t>(ptrdiff_t(news_.size()), 6), [&](const News& o) { return o.hour == n.hour && o.text == n.text; })) news_.push_back(n);
     const bool fresh = warHeard_ >= warOld_ && c.hour - e.hour < 24;       // not read up after a war has been opened
     if (e.what == Event::Fought && fresh && e.nation == me) boutOver(g, e);
     if (e.what == Event::Line && fresh) lullHear(g, e);         // what he had not read then lies in the file: desk.cpp

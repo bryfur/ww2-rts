@@ -12,7 +12,7 @@
 # Sober: the fact first, three to seven words, present tense, no exclamation, no praise. Victory in the tone of defeat, the dead of both sides in one sentence. Persecution and camps never stand
 # here: they have the monthly record, in words alone.
 key	part	needs	text
-war.on_us	picture	-	march guns road fields
+war.on_us	picture	-	march guns airfield road fields
 war.on_us	head	attack	{Who} [attacks|attack] us
 war.on_us	head	-	{Who} [declares|declare] war on us
 war.on_us	text	undeclared	[Its|Their] troops crossed the border {when}, without a declaration of war.
@@ -43,7 +43,7 @@ war.by_us	means	border	Decide where we attack: {ours} divisions stand near the b
 war.by_us	means	-	It has no border with us. Decide whether troops go by sea, or whether we wait.
 war.by_us	go	border	See the border
 war.by_us	go	-	See the map
-war.with_us	picture	-	march tanks road fields
+war.with_us	picture	-	march tanks airfield road fields
 war.with_us	head	-	{Who} [enters|enter] the war on our side
 war.with_us	text	-	[It is|They are] at war with {whom}.
 war.with_us	text	-	{why}

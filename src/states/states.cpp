@@ -18,6 +18,10 @@ constexpr int kDaily[111] = {
     354, 432, 527, 644, 786, 959, 1170, 1428, 1742, 2124, 2589, 3156, 3844, 4679, 5691, 6917, 8398, 10183, 12329, 14900, 17969, 21617, 25929, 30998, 36913, 43765, 51634, 60585, 70667, 81899,
     94276, 107760, 122283, 137752, 154054, 171061, 188638, 206648, 224962, 243458, 262026, 280571, 299010, 317275, 335309, 353067, 370513, 387621, 404371, 420748, 436744, 452354, 467576, 482410, 496859, 510928, 524621, 537945, 550908, 563516,
     575777, 587700, 599292, 610562, 621518, 632168, 642521, 652583, 662364, 671870, 681109, 690088, 698815, 707297, 715540, 723552, 731338, 738904, 746258, 753405, 760351};
+// What its supreme command answers ("can we?", View::can) weighs so much. All ours. Of its army that fights already on other fronts: from an eighth on, 40 points when all of it does. Of the summer that is
+// missing when the campaign takes longer than what is left once the troops stand there: a point for each hundredth, 30 at most.
+constexpr int kBusy = 125, kBusyMost = 400, kLateMost = 300;
+int busy(int bound) { return std::max(0, bound - kBusy) * kBusyMost / (1000 - kBusy); }
 constexpr int kLess[71] = {
     1000000, 904837, 818731, 740818, 670320, 606531, 548812, 496585, 449329, 406570, 367879, 332871, 301194, 272532, 246597, 223130, 201897, 182684, 165299, 149569, 135335, 122456, 110803, 100259, 90718, 82085, 74274, 67206, 60810, 55023,
     49787, 45049, 40762, 36883, 33373, 30197, 27324, 24724, 22371, 20242, 18316, 16573, 14996, 13569, 12277, 11109, 10052, 9095, 8230, 7447, 6738, 6097, 5517, 4992, 4517, 4087, 3698, 3346, 3028, 2739,
@@ -543,12 +547,27 @@ Urge States::urge(int r) const {
         }
         const bool war = std::any_of(a.needs.begin(), a.needs.end(), [](const Fact& f) { return f.kind == Fact::War || f.kind == Fact::AtWar || f.kind == Fact::Beaten || f.kind == Fact::Losing; });
         if (me.foes && !war) u.burden += 250;
+        // Can we? An open attack, and any claim while there is a war, asks the supreme command first (src/campaign/supreme.cpp). A demand in peace goes by what others would do, as before.
+        const bool attack_ = data->questions[size_t(q)].form == Question::Attack;
+        if (attack_ || me.foes) {
+            int late = 0, weak = 0, bound = 0;
+            for (int x : a.about) if (const int o = data->questions[size_t(x)].target; o >= 0 && !last_.side[o].beaten) if (const Can* c = last_.answer(a.power, o)) {
+                weak = std::max(weak, std::clamp(-int(c->odds), 0, 400)), bound = std::max(bound, int(c->bound));
+                if (c->days > 0 && attack_) late = std::max(late, std::clamp((100 - (int(c->left) - std::max(int(c->gather), a.lead)) * 100 / c->days) * 10, 0, kLateMost));
+                if (attack_ && !open_) u.unready = std::max(u.unready, std::clamp(1000 - int(c->ready), 0, 1000) / 2);
+            }
+            // The war that it is made for is not one that holds it back.
+            for (int p = 0; p < n; ++p) if (open_ && (whole & bit(p))) if (const Can* c = last_.answer(a.power, p)) bound = std::min(bound, int(c->bound));
+            u.burden += busy(bound);
+            if (!open_) u.unready = std::max(u.unready, weak), u.ground -= late;
+        }
         if (t >= 0) for (auto& w : treaties_) if (w.kind == 0 && ((w.a == a.power && w.b == t) || (w.b == a.power && w.a == t))) u.burden += 60 * data->powers[size_t(a.power)].bold / 10 / (1 + 2 * broken_[a.power]);        // its own signature stands against it: for whoever has broken one it counts for little
     }
     if (a.what == Row::Vouch) {                                 // it gives its word out of alarm, a step beyond that when he who is to have it is being asked for something
         for (int o = 0; o < n; ++o) if (o != a.power && o != a.about[0] && !last_.side[o].beaten) u.want = std::max(u.want, int(alarm_[a.power][o]) * 12 / 10);
         for (size_t q = 0; q < crises_.size(); ++q) if (data->questions[q].target == a.about[0] && crises_[q].stage >= Talks && crises_[q].stage < Settled) u.chance = 80;
     }
+    if (a.what == Row::Join) if (const Can* c = last_.answer(a.power, a.about[0])) u.burden += busy(c->bound);        // whoever fights for his life somewhere joins nobody's war elsewhere
     if (open_) return u;
     // A leaning towards history: twelve points at most, near its month, and only while the world looks as it did then.
     int hold = 0;
@@ -577,7 +596,7 @@ Urge States::offensive(const Push& a) const {
     const int odds = a.odds;                                    // who is told little of a risk hears little of bad odds
     u.chance = odds < 0 ? std::max(-400, 2 * odds) * me.bold / 10 : std::min(300, 2 * odds);
     u.unready = std::clamp(1000 - int(a.ready), 0, 1000) / 2 + std::clamp(1000 - int(a.fed), 0, 1000) / 5;
-    u.burden = a.stormed + a.elsewhere + (a.around ? 400 : 0) + std::clamp((int(a.needs) - int(a.lasts)) * 10, 0, 150);
+    u.burden = a.stormed + a.elsewhere + a.bare + (a.around ? 400 : 0) + std::clamp((int(a.needs) - int(a.lasts)) * 10, 0, 150);
     u.time = -std::clamp(int(a.time), -80, 80) + std::clamp(int(a.window), 0, 150);
     int ours = 0, theirs = 0;                                   // who has the sea and the money can wait; the other cannot for ever
     for (int p = 0; p < int(data->powers.size()); ++p) if (!last_.side[p].beaten) { if (p == a.by || (last_.side[p].foes & bit(a.foe))) ours += data->powers[size_t(p)].weight; else if (own.foes & bit(p)) theirs += data->powers[size_t(p)].weight; }

@@ -110,7 +110,17 @@ The lines between two such names are not known to the map: each name simply stan
   churches, mills and castles are where they are; houses stand along the streets where the land cover sees houses.
   **Each single house, tree, field and hedge is invented**, by rules that depend on region and size of place.
 - Fields are drawn by the shader (`shaders/fields.glsl`), and hedges stand along the same edges (`src/map/land.hpp`): the
-  two must stay alike.
+  two must stay alike. What grows on one, how high, and when it is cut and ploughed stands in three places that must agree too: `grownOn()` in
+  fields.glsl, `tilth()` in land.hpp, `tilled()` in `src/render/cover.cpp` (the plants near by).
+- **The height of a crop** from 100 m on is worked out for each point of the ground (terrain_land.glsl, "What stands on a field"): where the eye's way down, and the
+  sun's, meet a taller field, one sees its flank or its top, or lies in its shade. Nearer the plants themselves do that. No mesh has it: men stand on the ground and are drawn over it.
+- **Two shaders for the land**: `terrain_close.frag` for the finest tiles, where no pixel is wider than three metres, `terrain.frag` for all others; both are `terrain_land.glsl`.
+  What only shows from higher up stands there under `#ifndef CLOSE` or `BEYOND(metres)`, and must be nothing at all below three metres, or one sees a seam.
+- **Noise as fine as the picture** (`crisp()`): two or three octaves whose knots are always some four points of the picture apart, so that the ground is as crisp from a kilometre as at one's feet.
+- **A strip is a meadow or a field as its middle line is**, all across (the texel of the land cover there), in the shader and in cover.vert: so the borders between them are the borders of strips.
+- On a still, clear morning mist lies in the hollows (`Terrain::light`), noon is hard, evening gold (`graded()` in post.frag); all of it fades out as one rises to the map.
+- `tools/dev/close-test.txt` makes nine pictures of an attack at Mokra from 40, 200 and 1,000 m at three hours of the day, in half a minute. In a script `light 6.5` sets the hour of the light alone,
+  `look there 200` goes to the company looked at last. Cost on the small Radeon (Vega), 1280x720, 4 samples, 24 December 2026: 13 ms from 40 m, 17 from 200, 30 from 1,000.
 - Heights in the source include treetops and roofs. `build.py` estimates how high those stand, locally, and removes them.
 
 - What stands by a farm, a brook, a wood's edge or a railway is placed by rules in `things.cpp` too: stables, yards, wells, ricks, fences, a school or inn

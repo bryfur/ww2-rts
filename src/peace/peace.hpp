@@ -250,7 +250,7 @@ template <class A> void visit(A& a, Article& x) { a.number(x.kind), a.number(x.b
 template <class A> void visit(A& a, Treaty& t) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
     all(t.id, t.day, t.over, t.armistice, t.chair, t.broke, t.first, t.second);
-    for (int p = 0; p < a.powers; ++p) all(t.cost[p]);
+    for (int p : a.powers) all(t.cost[p]);
     every(a, t.draft, [&](Article& x) { visit(a, x); });
     every(a, t.lines, [&](std::string& l) { a.text(l); });
 }

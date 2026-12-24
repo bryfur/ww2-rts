@@ -27,6 +27,14 @@ int Data::add(Power p) {
     powers.push_back(std::move(p)), fill(*this, size_t(on(n)) + 1), questions[size_t(on(n))] = attackOn(powers.back(), n);
     return n;
 }
+int Data::half(Power p) {
+    const int n = rifted(rifts.size());
+    if (n >= kPowers || own() > kHalf) return -1;
+    if (rifts.empty()) tabled = powers.size();
+    powers.resize(size_t(n) + 1);
+    powers[size_t(n)] = std::move(p), fill(*this, size_t(on(n)) + 1), questions[size_t(on(n))] = attackOn(powers[size_t(n)], n);
+    return n;
+}
 bool Data::add(Question q) {
     fill(*this, size_t(kLater));
     if (questions.size() >= size_t(kQuestions)) return false;
@@ -71,6 +79,9 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
         } else if (word == "said") {                            // "said:es_cotton": that letter has been answered; "said:es_cotton-2": with its second answer
             if ((f.a = int16_t(d.letter(a))) < 0 || (!b.empty() && !std::isdigit(static_cast<unsigned char>(b[0])))) return bad();
             f.kind = Fact::Said, f.b = int16_t(b.empty() ? 0 : std::atoi(b.c_str()));
+        } else if (word == "since") {                           // "since:neutrality-6": that act came about six months ago or more
+            if ((f.a = int16_t(d.row(a))) < 0 || b.empty() || !std::isdigit(static_cast<unsigned char>(b[0]))) return bad();
+            f.kind = Fact::Since, f.b = int16_t(std::atoi(b.c_str()));
         } else if (word == "season") {
             f.kind = Fact::Season, f.a = int16_t(std::atoi(a.c_str())), f.b = int16_t(std::atoi(b.c_str()));
             if (f.a < 1 || f.b > 12 || f.a > f.b) return bad();
@@ -133,6 +144,14 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
         else if (t[0] == "troops") {                            // "troops 2 -5.45 36.13 Algeciras"
             e.kind = E::Troops, ok = t.size() >= 5 && value(1) && e.value > 0;
             for (size_t k = 2; ok && k < t.size(); ++k) e.key += (k > 2 ? " " : "") + t[k];
+        }
+        else if (t[0] == "dig") {                               // "dig 550 4.94 49.70 25 Sedan": for 25 km round it
+            e.kind = E::Dig, ok = t.size() >= 6 && value(1) && e.value > 0 && e.value <= 1000 && std::atoi(t[4].c_str()) > 0;
+            for (size_t k = 2; ok && k < t.size(); ++k) e.key += (k > 2 ? " " : "") + t[k];
+        } else if (t[0] == "raise") {                           // "raise 4.36 49.13 Mourmelon = 1st Armoured Division = French armoured division"
+            e.kind = E::Raise, e.value = 1;
+            for (size_t k = 1; k < t.size(); ++k) e.key += (k > 1 ? " " : "") + t[k];
+            ok = split(e.key, '=').size() == 3 && t.size() > 6;
         }
         else if (t[0] == "gold") e.kind = E::Gold, ok = t.size() == 2 && value(1);
         else if (t[0] == "goods") {                             // "goods grain 30 in 60d"
@@ -351,7 +370,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
     for (size_t i = 0; i < t.rows.size(); ++i) {
         d.powers.push_back(powerOf(t, i));
     }
-    if (d.powers.size() > size_t(kPowers)) { error = "more powers than there is room for"; return false; }
+    if (d.powers.size() > size_t(kHalf)) { error = "more powers than there is room for"; return false; }
     for (size_t i = 0; i < t.rows.size(); ++i) if (!looks(d, t, i, error)) return false;           // these name each other
     if (!open("questions.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {

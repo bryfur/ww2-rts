@@ -47,7 +47,7 @@ By the rules there are: an army with nothing left (`Nation::fallen`), or a gover
 
 ## In the save
 
-Part 28 of the campaign (docs/campaign.md, Saving): `Split`, its lifts, and whose each square is by right. Written only where a state has split; the mark stays. A war in which nobody splits has the bytes it had.
+Part 28 of the campaign (docs/campaign.md, Saving): `Split`, its lifts, and whose each square is by right. Written only where a state has split; the mark stays. A war in which nobody splits has the bytes it had. The new government is written with the others, with its own row, and has a place that is kept for it (docs/powers.md), so the war opens in a program whose tables have more powers: `out/test_split` tries it with three.
 
 ## What is told and never chosen
 

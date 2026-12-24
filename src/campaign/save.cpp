@@ -18,9 +18,9 @@ struct Writer {
     std::vector<uint8_t> out;
     static constexpr bool reading = false;
     bool ok = true;
-    int powers = 32;                                            // governments there is room for in what is written of them: States::width
+    states::Seats powers;                                       // the governments that what is written speaks of: States::width
     template <int N, class T> void number(Set<N, T>& s) { visitSet(*this, s); }
-    void number(states::Bits& b) { if (powers > 32) { visitSet(*this, b); return; } auto w = uint32_t(b.word(0)); number(w); if constexpr (reading) b = {}, b.word(0, w); }
+    void number(states::Bits& b) { if (powers.wide()) { visitSet(*this, b); return; } auto w = uint32_t(b.word(0)); number(w); if constexpr (reading) b = {}, b.word(0, w); }
     template <class T> void number(T& v) { static_assert(std::is_trivially_copyable_v<T>); auto* p = reinterpret_cast<const uint8_t*>(&v); out.insert(out.end(), p, p + sizeof v); }
     void text(std::string& s) { auto n = uint32_t(s.size()); number(n), out.insert(out.end(), s.begin(), s.end()); }
     // Big grids are mostly long runs of the same value.
@@ -37,9 +37,9 @@ struct Reader {
     const uint8_t *p, *end;
     static constexpr bool reading = true;
     bool ok = true;
-    int powers = 32;                                            // governments there is room for in what is written of them: States::width
+    states::Seats powers;                                       // the governments that what is written speaks of: States::width
     template <int N, class T> void number(Set<N, T>& s) { visitSet(*this, s); }
-    void number(states::Bits& b) { if (powers > 32) { visitSet(*this, b); return; } auto w = uint32_t(b.word(0)); number(w); if constexpr (reading) b = {}, b.word(0, w); }
+    void number(states::Bits& b) { if (powers.wide()) { visitSet(*this, b); return; } auto w = uint32_t(b.word(0)); number(w); if constexpr (reading) b = {}, b.word(0, w); }
     template <class T> void number(T& v) { if (size_t(end - p) < sizeof v) { ok = false, v = T{}; return; } std::memcpy(&v, p, sizeof v), p += sizeof v; }
     void number(bool& v) { uint8_t b = 0; number(b), v = b != 0; }          // a damaged file may have anything there
     void text(std::string& s) { uint32_t n = 0; number(n); if (n > size_t(end - p)) { ok = false; return; } s.assign(reinterpret_cast<const char*>(p), n), p += n; }

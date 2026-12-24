@@ -138,6 +138,41 @@ int main(int argc, char** argv) {
     const auto early = start.save();
     Campaign e = c;
     check(e.load(early) && e.splits.empty() && e.hash() == start.hash() && e.cabinets.data->powers.size() == start.cabinets.data->powers.size(), "a file of before opens onto it, and nobody has split");
+    // A program whose tables have three powers more opens the same war, and it goes on as it would have. The three stand behind those of today, beyond the chart, and do nothing yet.
+    {
+        Campaign wide = start;
+        auto more = std::make_shared<states::Data>(*start.cabinets.data);
+        for (int i = 0; i < 3; ++i) {
+            const uint8_t n = uint8_t(kNations - 1 - i);
+            states::Power p;
+            p.id = "NEW" + std::to_string(i), p.name = "New state " + std::to_string(i), p.will = 60;
+            wide.nations[n].name = p.name, wide.cabinets.nation.push_back(n), wide.cabinets.power[n] = int8_t(more->add(p));
+        }
+        wide.cabinets.data = more, wide.cabinets.plain = nullptr, wide.cabinets.gives.resize(more->questions.size());
+        Campaign was = start;
+        was.load(bytes);
+        const bool opens = wide.load(bytes);
+        const auto &S = was.cabinets, &W = wide.cabinets;
+        const int p = was.splits[0].power;
+        check(opens && wide.splits.size() == 1 && wide.splits[0].power == p && W.nation[size_t(p)] == b && W.power[b] == p && W.data->powers[size_t(p)].id == S.data->powers[size_t(p)].id && W.data->own() == S.data->own() + 3, "with three powers more in its tables a program opens it: the place of the new state", p);
+        if (opens) {
+            auto alike = [&] {
+                int apart = 0;
+                for (int x = 0; x < int(S.data->powers.size()); ++x) if (S.nation[size_t(x)]) {
+                    for (int y = 0; y < int(S.data->powers.size()); ++y) if (S.nation[size_t(y)]) apart += S.states.alarm(x, y) != W.states.alarm(x, y) || S.states.pledged(x, y, -1) != W.states.pledged(x, y, -1);
+                    apart += S.states.view().side[x].foes != W.states.view().side[x].foes || S.states.view().side[x].beaten != W.states.view().side[x].beaten || S.states.crisis(S.data->on(x)).stage != W.states.crisis(W.data->on(x)).stage;
+                }
+                for (size_t i = 0; i < was.units.size() || i < wide.units.size(); ++i) apart += i >= was.units.size() || i >= wide.units.size() || was.units[i].cell != wide.units[i].cell || was.units[i].men != wide.units[i].men || was.units[i].nation != wide.units[i].nation || was.units[i].cohesion != wide.units[i].cohesion;
+                return apart + (was.owner != wide.owner);
+            };
+            check(!alike(), "its governments, its troops and its land are the same", alike());
+            for (int h = 0; h < 72; ++h) was.step(), wide.step();
+            check(!alike(), "and three days later still", alike());
+            const auto again = wide.save();
+            Campaign third = wide;
+            check(third.load(again) && third.hash() == wide.hash(), "what that program writes it opens again");
+        }
+    }
     // The rising wins: the old number, the old name, one country, nobody at war; and nothing of what the old state had signed.
     Campaign w = c;
     w.unite(0, true);

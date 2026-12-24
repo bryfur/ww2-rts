@@ -261,6 +261,8 @@ private:
     void drawFront(Paint&, app::Game&, const Directive&, const campaign::FrontView*, float ink, bool pencil), drawFronts(Paint&, app::Game&), drawWorks(Paint&, app::Game&);
     struct DugIn { std::vector<Spot> line; int made = 0; };     // a stretch of field works of ours, per cent
     std::vector<DugIn> dugIn_;
+    struct Stronghold { Spot at; int made = 0; std::string name; };          // works round a place that is not at a border: a harbour, a town, a pass behind one
+    std::vector<Stronghold> strongholds_;
     int worksDay_ = -1;
     const campaign::Campaign* worksOf_ = nullptr;
     std::map<int, campaign::FrontView> fronts_;                 // as they were at that hour, for the picture

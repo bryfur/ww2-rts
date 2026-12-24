@@ -381,6 +381,7 @@ int App::play() {                                       // sixty frames to the s
         save("shots/" + n + ".png");
     };
     p.sky = [&](const std::string& day) { int to = 0; campaign::Campaign::skyShift = calendar::read(day.c_str(), to) ? to - int(std::floor(game_.minutes() / 1440)) : 0; };
+    p.light = [&](double hour) { opt_.hour = hour < 0 ? -1 : std::floor(game_.minutes() / 1440) * 24 + hour - game_.begins / 60; };
     p.look = [&](double x, double y, double dist, double yaw, double tilt) {
         cam_.x = x, cam_.y = y, cam_.dist = goal_ = dist, cam_.yaw = yaw * 0.0174533, cam_.tilt = tilt * 0.0174533, anchorX_ = anchorY_ = 0, game_.look.wanted = false;
         game_.pace.snap(dist), game_.speed = game_.pace.times() / 60;

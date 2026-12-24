@@ -60,7 +60,7 @@ float unit(uint h) { return float(h >> 8) * (1.0 / 16777216.0); }
 int floorDiv(int a, int b) { return a >= 0 ? a / b : -((-a + b - 1) / b); }
 
 float square(float x) { return x * x; }          // pow() of what is below zero is not a number, on some cards
-vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
+vec3 srgb(vec3 c) { return c * c * (0.715 + 0.285 * c); }          // pow(c, 2.2) to a hundredth, for a third of its price
 vec3 skyColour(vec3 d) {
     vec3 c = mix(frame.horizon, frame.zenith, pow(max(d.z, 0.0), 0.5));
     float s = max(dot(d, frame.sun), 0.0), clear = 1.0 - frame.cloud;
@@ -70,7 +70,7 @@ vec3 skyColour(vec3 d) {
     return c + frame.sunlit * clear * (0.10 * pow(s, 8.0) + mix(4.5, 2.6, low) * smoothstep(0.9995, 0.9999, s));
 }
 // Shadows of clouds passing over the land: 1 in the sun.
-float cloudKnot(ivec2 q) { return unit(hash(q & 31, 88u)); }        // 32 knots of 2,048 m go round in 65,536 m
+float cloudKnot(ivec2 q) { q &= 31; return fract(sin(float(q.x + q.y * 32) * 12.9898 + 1.7) * 43758.547); }        // 32 knots of 2,048 m go round in 65,536 m. Not hash(): eight of these for every pixel, and that is slow at whole numbers
 float cloudNoise(vec2 p) {
     ivec2 i = ivec2(floor(p)); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
     return mix(mix(cloudKnot(i), cloudKnot(i + ivec2(1, 0)), f.x), mix(cloudKnot(i + ivec2(0, 1)), cloudKnot(i + ivec2(1, 1)), f.x), f.y);

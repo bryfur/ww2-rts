@@ -1,0 +1,31 @@
+# start: --front
+# The papers of the commanders (docs/commanders.md) at any size: the card with a sheet beside it, the list for a post, the page of all of them. MORE="--size 2560x1440".
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+click @decide:yes
+try @ask:later
+wait 0.3
+click @army:10th_Army
+wait 0.4
+click @plate
+wait 0.4
+shot people1
+click @person:replace
+wait 0.3
+meet @post
+shot people2
+click @person:close
+wait 0.2
+click @army:commanders
+wait 0.3
+click @roll:Hermann_Hoth
+wait 0.3
+shot people3
+click @roll:Free
+wait 0.3
+click @person:close

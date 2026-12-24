@@ -32,6 +32,7 @@ struct Class {                                                  // a row of data
     int belt = 0, deck = 0;
     Guns guns, second;
     int flak = 0, tubes = 0, torpedoes = 0, mines = 0, asw = 0, men = 100;
+    bool boat = false;                                          // a submarine: its row has tubes and, after a slash, torpedoes
 };
 struct Model { std::string name; float length = 100, draught = 4; };             // data/units/ship_looks.tsv: what it is drawn as
 

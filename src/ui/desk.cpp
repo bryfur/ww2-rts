@@ -523,7 +523,11 @@ void Ui::desk(app::Game& g) {
     for (auto& q : g.papers) {
         const bool aim = q.id.starts_with("aim:") && heed(Matter::AimDecided) == Heed::Stops && aloft_;          // he has set it himself, and is told so when it is decided
         if (aim && !put_.count(q.id) && (((ask_ || pool_ || lull_ || slips_.his()) && g.paused) || end_ || !open_.empty())) continue;        // after what he is about; a slip he lets lie while the clock runs is no reason
-        if ((q.state || aim) && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) paperRan_ = !run_.on && (!g.paused || newsAt_ == g.minutes()), paperAt_ = g.minutes(), open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
+        if ((q.state || aim) && open_.empty() && !menu_ && !end_ && !put_.count(q.id)) {
+            paperRan_ = !run_.on && (!g.paused || newsAt_ == g.minutes()), paperAt_ = g.minutes(), open_ = q.id, put_[q.id] = 1, choice_ = -1, g.paused = true, sound::play(sound::Cue::Paper);
+            // It speaks of a place: the map goes there, so that the place lies in what the paper leaves free of it.
+            if (q.placed && !q.sign.empty()) g.flyTo(q.x + 0.13 * 1.25e6, q.y, 1.25e6, moves_ ? 0.9 : 0.01);
+        }
         if (q.quiet) { put_[q.id] = 2; continue; }               // he has begun it himself: it lies there, and calls nobody
         if (!put_.count(q.id)) {
             put_[q.id] = 1, sound::play(sound::Cue::Typewriter), g.report("paper: " + q.title);

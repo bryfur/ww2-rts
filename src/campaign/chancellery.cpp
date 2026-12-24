@@ -198,7 +198,7 @@ struct Desk {
             std::string said = does({e});
             if (said.size() < 2) continue;
             said.erase(0, 1);
-            const std::string later = e.in ? " in " + std::to_string(E::days(e.in)) + " days" : "", who = e.a >= 0 && (e.kind == E::Alarm || e.kind == E::Favour || e.kind == E::Guard) ? d.powers[size_t(e.a)].name : "";
+            const std::string later = e.in < 0 ? " in " + std::to_string(-e.in) + " days" : e.in ? " in " + std::to_string(e.in * 3) + " months" : "", who = e.a >= 0 && (e.kind == E::Alarm || e.kind == E::Favour || e.kind == E::Guard) ? d.powers[size_t(e.a)].name : "";
             Memo::Sign s{"", who, said, e.value > 0};
             switch (e.kind) {
             case E::Alarm: s.text = (e.a < 0 ? "Everybody " : "") + points(-e.value) + later, s.good = e.value < 0; break;
@@ -209,6 +209,9 @@ struct Desk {
             case E::Staff: s.text = "Orders " + std::to_string(std::abs(e.value - 100)) + (e.value > 100 ? " % slower" : " % faster"), s.good = e.value < 100; break;
             case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; s.text = std::to_string(e.value) + (e.value > 1 ? " divisions to " : " division to ") + e.key.substr(at); break; }
             case E::Gold: s.text = (e.value > 0 ? "+" : "-") + coin(e.value); break;
+            case E::Pace: s.text = (e.a == me ? std::string("New divisions ") : "Its new divisions ") + std::to_string(std::abs(e.value)) + (e.value > 0 ? " % sooner" : " % later") + (e.quarters ? ", " + time(e) : ""), s.country = e.a == me ? "" : d.powers[size_t(e.a)].name; break;
+            case E::Send: s.country = d.powers[size_t(e.a)].name, s.text = std::to_string(e.value) + " more divisions for it"; break;
+            case E::Works: s.country = d.powers[size_t(e.a)].name, s.text = "field works at its border"; break;
             case E::Goods: {
                 int all = 0;
                 bool first = true;
@@ -223,6 +226,9 @@ struct Desk {
                 break;
             }
             case E::Dial: {                                     // "Ore sold to Germany: 70 % more for a year."
+                const std::string key = e.key.substr(e.key[0] == '='), so_long = e.quarters ? ", " + time(e) : "";
+                if (key == "week") { s.text = std::to_string(e.value) + " hours a week" + so_long + later, s.good = e.value >= 48; break; }
+                if (key == "plan.most") { s.text = (e.value ? "At most " + std::to_string(e.value) : std::string("No")) + " new divisions a year" + so_long + later, s.good = false; break; }
                 const size_t colon = said.find(": ");
                 if (colon == said.npos || e.key[0] == '=') break;
                 s.text = said.substr(0, colon) + " " + points(e.value - 100) + " %" + (e.quarters ? ", " + time(e) : "") + later, s.good = e.value >= 100;
@@ -246,7 +252,7 @@ struct Desk {
         if (s.bread < 95) {
             const nation::Date t = nation::dateOf(e.today());
             const int year = t.year + (t.month > 5), then = nation::foresee(*books()->files, e, books()->following != 0, nation::dayOf({year, 7, 1}) - e.today(), nation::usual(e, books()->asked)).ration / 10;
-            l.push_back({"Bread " + std::to_string(s.bread) + " %, in June " + std::to_string(then) + " %", "", "Of what the people need. In June as things stand today, before the next harvest is in.", s.bread >= 80});
+            l.push_back({"Bread " + std::to_string(s.bread) + (year > t.year ? " %, in June " + std::to_string(year) + ": " : " %, in June: ") + std::to_string(then) + " %", "", "Of what the people need. In June as things stand today, before the next harvest is in.", s.bread >= 80});
         }
         if (s.petrol < 365) l.push_back({"Petrol for " + std::to_string(s.petrol) + " days", "", "At the rate of last month.", s.petrol >= 90});
         if (s.trains < 90) l.push_back({"Trains for " + std::to_string(s.trains) + " % of the loads", "", "What the railway moved last month of what waited.", false});

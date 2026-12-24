@@ -33,7 +33,7 @@ from FR
 writer The French Government
 title A question to be passed on
 need losing:FR, !beaten:FR, war:FR-DE, !war:ES, !losing:DE
-weight 93
+weight 98
 days 3
 text In the night a French minister has asked our Ambassador to pass a question on to Berlin: under what conditions would Germany let the guns be silent? He has asked us because he can no longer ask anybody else.
 text The Ambassador is waiting beside the telephone. It is the first time in a hundred years that France needs something from Spain by morning.
@@ -80,7 +80,7 @@ letter es_cold
 from DE
 writer The German Ambassador
 title He has taken note
-need said:es_offer-1, war:DE-GB, !war:ES, !losing:DE, bread:ES-76|petrol:ES-90|wary:DE-ES-14
+need said:es_offer-1, war:DE-GB, !war:ES, !losing:DE, bread:ES-76|petrol:ES-90
 weight 92
 days 10
 text Hitler has received the General kindly. His staff has put three questions: for how many days the petrol lasts, what the people eat, and how many divisions can march.
@@ -99,6 +99,30 @@ answer Turn to London while it still listens
 costs The Ambassador there has read the letter to Hitler too.
 gives alarm GB -6;alarm DE 6;dial route.oil_america 112% for 2;will -1
 told Spain turns to London again
+
+letter es_cool
+from DE
+writer The German Ambassador
+title He has read our other letters
+need said:es_offer-1, war:DE-GB, !war:ES, !losing:DE, !bread:ES-76, !petrol:ES-90, wary:DE-ES-14
+weight 92
+days 10
+text Hitler has received the General for a quarter of an hour. Nobody has asked for how many days our petrol lasts. Berlin knows, and it knows whose petrol it is.
+text Beside the General's letter lay what we have signed with London since the war began, one paper after another. The Ambassador asks, in a friendly way, which of these signatures is the one that counts.
+source GARCIAPEREZ07 p. 100: the offer was received coolly. That Berlin had our papers with London on the table is the game's: it comes out of what was signed
+answer This one, and here is the proof
+costs The proof is a trade paper, torn in two. London is shown the halves.
+gives alarm DE -8;favour DE 5 tore up a paper with London for it;alarm GB 9;dial route.oil_america 60% for 2;dial route.grain_plate 75% for 2
+told Spain breaks with London over trade, to please Berlin
+answer All of them
+stands
+costs It is the first honest answer of the week, and nobody believes it.
+gives alarm DE 1;will 1
+told Spain tells Berlin that it keeps to what it has signed with everybody
+answer The ones that bring bread
+costs He writes it down word for word.
+gives alarm DE 4;alarm GB -4
+told Spain tells Berlin that it signs with whoever sends bread
 
 letter es_warm
 from DE
@@ -128,7 +152,7 @@ letter es_nothing
 from GB
 writer The British Ambassador
 title What it is worth that nothing happens
-need losing:FR|beaten:FR, war:GB-DE, !war:ES, !losing:GB
+need losing:FR|beaten:FR, war:GB-DE, !war:ES, !beaten:GB
 weight 87
 days 8
 text London has sent a former minister to Madrid, who is not used to waiting in corridors. He has been told that all of us are in German pay, and he is polite about it.

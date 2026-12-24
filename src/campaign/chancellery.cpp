@@ -508,7 +508,10 @@ std::vector<Memo> memos(const Campaign& c) {
         m.id = "hold:" + std::to_string(int(h.of)) + ":" + std::to_string(h.since), m.due = (h.since + Campaign::kAskHold + 14) * 24, m.title = "Who governs " + land + "?", m.standing = int(h.rule), m.calm = m.waits = true;
         int people = 0;
         for (size_t a = 1; a < c.affairs.land.size(); ++a) if (c.affairs.land[a] >= 0) for (int q : c.ground->landCells) if (c.ground->area[size_t(q)] == a) { if (c.law[size_t(q)] == c.cabinets.nation[size_t(h.of)]) people += c.affairs.data->lands[size_t(c.affairs.land[a])].people; break; }
-        m.text = "Our troops hold " + (h.of >= 0 ? land : std::string("the country")) + ". " + (people >= 1000 ? "Some " + std::to_string((people + 500) / 1000) + " million people live there. " : std::string()) + "It takes " + std::to_string((h.need + 9) / 10) + (h.need <= 10 ? " division" : " divisions") + " to hold it as things are, and " + std::to_string(h.there / 10) + " are there.";
+        // It is asked when a fifth of the land is ours: its army may still be fighting.
+        const uint8_t his = h.of >= 0 ? c.cabinets.nation[size_t(h.of)] : uint8_t(0);
+        const bool fights = his && !c.nations[his].fallen && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == his && u.inField() && u.cell >= 0 && c.law[size_t(u.cell)] == his; });
+        m.text = "Our troops hold " + std::string(fights ? "part of " : "") + (h.of >= 0 ? land : std::string("the country")) + (fights ? ", and its army still fights. " : ". ") + (people >= 1000 ? "Some " + std::to_string((people + 500) / 1000) + " million people live " + (fights ? "in the country. " : "there. ") : std::string()) + "It takes " + std::to_string((h.need + 9) / 10) + (h.need <= 10 ? " division" : " divisions") + " to hold it as things are, and " + std::to_string(h.there / 10) + " are there.";
         m.text += "\nHow many will be needed in a year depends on what is done there, on the war, and on who governs.";
         m.answers = {{"The army", "Orders are carried out, and nobody has to be found for it. The works stand still oftener."},
                      {"A commissioner of ours", "He answers to us alone. More comes out of the works, and more people will hate him than an army that is only there."},

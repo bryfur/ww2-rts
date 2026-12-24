@@ -124,6 +124,13 @@ struct Desk {
         if (many > 1000) out.push_back({"-" + thousands(many / 1000 * 1000) + " men at work", "", thousands(many / 1000 * 1000) + " men leave their work, most of them within two weeks.", false});
     }
     // The books reckon in millions of Reichsmark; he reads his own money: "34 million pesetas".
+    // Of "mast 1.40 51.99 Bawdsey": what it is, and where.
+    static std::pair<std::string, std::string> landmark(const std::string& key) {
+        const std::string sign = key.substr(0, key.find(' '));
+        size_t at = 0;
+        for (int k = 0; k < 3; ++k) at = key.find(' ', at) + 1;
+        return {sign == "mast" ? "masts" : sign == "factory" ? "a works" : sign == "anchor" ? "a harbour" : sign == "train" ? "a railway" : sign, key.substr(at)};
+    }
     std::string programme(const std::string& id) const { const int p = c.lab ? c.lab.data->programme(id) : -1; return p < 0 ? id : c.lab.data->programmes[size_t(p)].name; }
     // Of "4.36 49.13 Mourmelon = 1st Armoured Division = French armoured division": where, and its name.
     static std::pair<std::string, std::string> founds(const std::string& key) {
@@ -135,6 +142,7 @@ struct Desk {
     std::string coin(int millions) const {
         const nation::Names& n = books()->files->data->names;
         const double v = std::abs(millions) * (n.german ? 1.0 : n.rate);
+        if (v < 0.95) return thousands(std::max(1, int(v * 100 + 0.5)) * 10) + ",000 " + (n.german ? "Reichsmark" : n.money);        // "80,000 pounds"
         const int whole = v >= 20 ? int(v / 5 + 0.5) * 5 : std::max(1, int(v + 0.5));
         return thousands(whole) + " million " + (n.german ? "Reichsmark" : n.money);
     }
@@ -206,6 +214,7 @@ struct Desk {
         case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; t += " " + std::to_string(e.value) + (e.value > 1 ? " divisions go to " : " division goes to ") + e.key.substr(at) + " and" + (e.value > 1 ? " have their" : " has its") + " garrison there."; break; }
         case E::Dig: { size_t at = 0; for (int k = 0; k < 3; ++k) at = e.key.find(' ', at) + 1; t += std::string(e.value >= 700 ? " Wire, mines and concrete" : e.value >= 400 ? " Trenches, wire and small works of concrete" : " Trenches and wire") + " go up around " + e.key.substr(at) + ". They stay there."; break; }
         case E::Raise: { const auto [place, name] = founds(e.key); t += " " + name + " is raised at " + place + "."; break; }
+        case E::Landmark: { const auto [what, where] = landmark(e.key); t += " " + upper(what) + (what.ends_with('s') && !what.ends_with("works") ? " stand" : " stands") + " at " + where + "."; break; }
         case E::Study: t += " " + programme(e.key) + ": " + std::to_string(std::abs(e.value) / 10) + " % " + (e.value > 0 ? "less" : "more") + " work is left for our laboratories."; break;
         case E::Strength: t += " Our divisions keep " + std::to_string(e.value) + " % of their men with the colours."; break;
         case E::Again: case E::kKinds: break;
@@ -261,6 +270,7 @@ struct Desk {
             case E::Staff: s.text = "Orders " + std::to_string(std::abs(e.value - 100)) + (e.value > 100 ? " % slower" : " % faster"), s.good = e.value < 100; break;
             case E::Strength: s.text = "Divisions at " + std::to_string(e.value) + " % of their men", s.good = e.value >= 60; break;
             case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; s.text = std::to_string(e.value) + (e.value > 1 ? " divisions to " : " division to ") + e.key.substr(at); break; }
+            case E::Landmark: { const auto [what, where] = landmark(e.key); s.text = upper(what) + " at " + where + later; break; }
             case E::Study: s.text = programme(e.key) + (e.value > 0 ? ", " + std::to_string(e.value / 10) + " % sooner" : ", " + std::to_string(-e.value / 10) + " % later") + later; break;
             case E::Dig: { size_t at = 0; for (int k = 0; k < 3; ++k) at = e.key.find(' ', at) + 1; s.text = "Works around " + e.key.substr(at) + later; break; }
             case E::Raise: s.text = "+1 division at " + founds(e.key).first + later; break;

@@ -3,6 +3,7 @@
 #include "campaign.hpp"
 #include "map/world.hpp"
 #include <cstdlib>
+#include <cstring>
 #include "chancellery.hpp"
 #include <algorithm>
 #include <cstdlib>
@@ -49,6 +50,9 @@ void Campaign::ordered(const states::Act& a) {
         map::project(lon, lat, x, y);
         auto mine = [&](uint8_t n) { return n == me || (n && cabinets.power[n] < 0 && friends(me, n)); };       // a land under its protection that has no government in these tables: Tunisia
         for (int c : ground->landCells) if (mine(law[size_t(c)]) && mine(owner[size_t(c)]) && std::hypot(ground->mapX(c) - x, ground->mapY(c) - y) <= far) dig(c, me, a.row);
+        // Their name, for the map.
+        while (*end == ' ') ++end;
+        if (const char* name = std::strchr(end, ' '); name && me == player && std::none_of(landmarks.begin(), landmarks.end(), [&](const Landmark& o) { return o.sign == "works" && o.name == name + 1; })) landmarks.push_back({int32_t(x), int32_t(y), hour / 24, "works", name + 1});
     } else if (a.text.starts_with("raise:")) {                  // a division that no calendar has: with the men and officers of the nearest, as one of growth.cpp
         const std::string key = a.text.substr(6);
         const size_t is = key.find(" = "), then = key.find(" = ", is + 3);
@@ -66,6 +70,14 @@ void Campaign::ordered(const states::Act& a) {
         g.unit.id = "founded:" + key.substr(is + 3, then - is - 3), g.unit.name = key.substr(is + 3, then - is - 3), g.unit.cell = cell, g.unit.hq = like ? like->hq : int16_t(-1), g.unit.experience = like ? like->experience : int16_t(500);
         g.unit.start = g.unit.men = t.men, g.unit.tanks = int16_t(t.tanks), g.unit.guns = int16_t(t.guns), g.from = like ? like->id : "";
         if (std::none_of(units.begin(), units.end(), [&](const Unit& u) { return u.id == g.unit.id; }) && join(g, false)) say(Event::Note, me, units.back().cell, 0, nations[me].name + " has a new division: " + units.back().name).unit = int(units.size()) - 1;
+    } else if (a.text.starts_with("landmark:")) {
+        const size_t gap = a.text.find(' ');
+        char* end = nullptr;
+        const double lon = std::strtod(a.text.c_str() + gap, &end), lat = std::strtod(end, &end);
+        double x, y;
+        map::project(lon, lat, x, y);
+        Landmark m{int32_t(x), int32_t(y), hour / 24, a.text.substr(9, gap - 9), *end ? end + 1 : ""};
+        if (me == player && std::none_of(landmarks.begin(), landmarks.end(), [&](const Landmark& o) { return o.sign == m.sign && o.name == m.name; })) landmarks.push_back(std::move(m));
     } else if (a.text.starts_with("study:")) {
         if (lab && science[me]) lab.spur(science[me] - 1, lab.data->programme(a.text.substr(6)), a.row);
     } else if (a.text.starts_with("goods:") || a.text == "gold") {     // of a letter: what somebody sends, or is sent, at once

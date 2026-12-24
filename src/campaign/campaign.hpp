@@ -1542,6 +1542,8 @@ public:
     void tell(int hq, Duty d);                                  // the player's word to an army, or to all under an army group; Usual: as its staff thinks right
     struct Earth { int32_t cell = -1; uint8_t nation = 0; int16_t made = 0; };      // field works: wire, mines, posts of logs and concrete, thousandths of what men can build there in some months. They stay with the place, and are nothing to whoever takes it
     std::vector<Earth> earth;                                   // by cell
+    struct Landmark { int32_t x = 0, y = 0, day = 0; std::string sign, name; };         // what his government has built that is no work of war: masts, a works, a yard. It is seen, and does nothing by itself (src/states, Effect::Landmark)
+    std::vector<Landmark> landmarks;
     void dig(int cell, uint8_t nation, int made);               // works that stand there from now on, at least so good
     void nod(int hq) { if (hq >= 0 && size_t(hq) < hqs.size()) hqs[size_t(hq)].wish = Hq::Content; }       // heard, and it goes on as it is
     int made(int cell, uint8_t nation) const;                   // for whoever defends that square; 0 where they are not his or his friend's

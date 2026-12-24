@@ -259,9 +259,9 @@ private:
     std::map<int, std::pair<int, Directive>> joins_;           // whose front an army in hand is to share, and as it was then
     const campaign::FrontView& frontOf(const app::Game&, int hq);
     void drawFront(Paint&, app::Game&, const Directive&, const campaign::FrontView*, float ink, bool pencil), drawFronts(Paint&, app::Game&), drawWorks(Paint&, app::Game&);
-    struct DugIn { std::vector<Spot> line; int made = 0; };     // a stretch of field works of ours, per cent
+    struct DugIn { std::vector<Spot> line; int made = 0; std::string name; };     // a stretch of field works of ours, per cent
     std::vector<DugIn> dugIn_;
-    struct Stronghold { Spot at; int made = 0; std::string name; };          // works round a place that is not at a border: a harbour, a town, a pass behind one
+    struct Stronghold { Spot at; int made = 0; std::string name; bool marked = false; };          // works round a place that is not at a border: a harbour, a town, a pass behind one
     std::vector<Stronghold> strongholds_;
     int worksDay_ = -1;
     const campaign::Campaign* worksOf_ = nullptr;

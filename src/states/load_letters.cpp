@@ -22,7 +22,8 @@ bool lettersNamed(const std::string& folder, Data& d, std::string& error) {
         for (auto& x : l) if (x.word == "letter") {
             if (x.rest.empty() || d.letter(x.rest) >= 0 || d.row(x.rest) >= 0) return error = file + ":" + std::to_string(x.number) + ": a letter without a name, or one that is there twice", false;
             Data::Matter m;
-            m.letter = true, m.id = x.rest, m.power = int(p), m.star = -1;
+            m.letter = true, m.id = x.rest, m.power = int(p), m.star = -1, m.dice = 931;
+            for (char c : m.id) m.dice = (m.dice * 33 + uint8_t(c)) & 0xfffffff;
             d.matters.push_back(m);
         }
     }

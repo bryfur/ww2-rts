@@ -41,7 +41,7 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
     const auto& bodies = field.bodies(i);
     int raisers = 0;                                            // where many drive together one cloud hides the next, and no more of the men than one alone
     for (size_t k = 0; k < cast.items.size(); ++k) raisers += (cast.items[k].role == Item::Fighting || cast.items[k].role == Item::Transport || cast.items[k].role == Item::Mount) && bodies[k].far > 55 * m.secs / 60;
-    const float thick = std::clamp(3.2f / std::max(1.0f, float(raisers)), 0.10f, 1.0f) * (0.75f + 0.25f * ramp(900, 300, d));
+    const float thick = std::clamp(21.0f / std::max(1.0f, float(raisers)), 0.14f, 1.0f) * (0.75f + 0.25f * ramp(900, 300, d));
     for (size_t k = 0; k < cast.items.size(); ++k) {
         const Item& it = cast.items[k];
         const Body& o = bodies[k];

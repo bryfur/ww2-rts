@@ -119,7 +119,7 @@ need !from:1936-08-01
 weight 49
 text In autumn the thousandth kilometre of motorway is to be opened. Dr Todt has concrete, gravel, and a hundred and twenty thousand people with shovels. The General Staff has looked at his map and found that the roads go where people live. It would like two of them to go where nobody lives, from east to west and up to the frontiers.
 text Lorries for a whole army corps could drive there in one night. For that, the Quartermaster adds, somebody would have to have the lorries. At present the roads are used by gentlemen from Frankfurt who are in a hurry.
-source memory: a thousand kilometres open in September 1936 and what the army thought of the roads; PLANZ. The gentlemen are ours
+source WP_AUTOBAHN: the first thousand kilometres on 23 September 1936; memory: what the army thought of the roads; PLANZ. The gentlemen are ours
 answer East and west, as the General Staff asks
 costs Paris and Prague have the same map. In Darmstadt people go on driving through the town.
 gives staff 94;dial steel.building 92% for 6;alarm FR 3;alarm CZ 3;alarm PL 2;alarm BE 2

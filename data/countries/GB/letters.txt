@@ -71,7 +71,7 @@ need from:1936-03-05, !from:1936-10-01, !beaten:GB
 weight 68
 text On 5 March a small blue-grey aircraft flew for eight minutes over Eastleigh. The test pilot climbed out and said that he did not want anything touched. Its designer, Mr Mitchell, is said not to like the name that the firm has given it. He calls it a bloody silly one.
 text Nobody has measured yet how fast it is. The firm has never built more than a few dozen of anything. Its wing has a shape that every foreman will hate.
-source memory: first flight of the prototype K5054 at Eastleigh, 5 March 1936, and what pilot and designer said; 310 ordered on 3 June
+source WP_SPITFIRE: first flight at Eastleigh, 5 March 1936, eight minutes, that nothing was to be touched, 310 ordered on 3 June, and the delay with the wings; memory: what the designer said of the name
 answer Order three hundred before the trials are over
 stands
 costs It takes two years before the first squadron has one. Half of that is the wing.
@@ -1413,14 +1413,14 @@ told London assures Rome of its peaceful intentions in the Mediterranean
 letter gbw_leaflets
 from GB
 writer The Air Officer Commanding, Bomber Command
-title Fourteen tons of paper
+title Paper for Hamburg
 place 9.99 53.55 Hamburg
 sign plane
 need war:GB-DE, !war:BE-DE, !war:NL-DE, !losing:FR, !beaten:GB
 weight 74
 text By night our bombers fly to Hamburg and the Ruhr and drop paper. It says that Germans are being lied to. It is well printed. The crews come home with frost on their moustaches, and an officer who threw out a bundle without untying it was asked whether he wanted to hurt somebody.
 text The Air Marshal has other things on his shelf. But the first who drops something else on a town may not be the last, and the aircraft works of Coventry lie in the open as well.
-source memory: the leaflet flights from 3 September 1939 and the story of the bundle; and the restraint of that winter
+source NICKEL39: the first flight in the night of 3 September 1939, five to six million leaflets on Hamburg, Bremen and the Ruhr; memory: the story of the bundle, and the restraint of that winter
 answer Go on with paper
 stands
 costs It is good practice for the navigators. Some of them find Hamburg.
@@ -1651,7 +1651,7 @@ need war:GB-DE, since:guarantee-30
 weight 75
 text Since spring women have been going to the Labour Exchange on Saturdays, a year at a time, to write down what they do. The works are still short of half a million people. Mr Bevin would now have the unmarried ones between twenty and thirty called up like the men: for the services, for civil defence or for the works, as they choose. No country has done it.
 text In the Cabinet it has been said that the soldiers would not like it. Mr Bevin has asked whether anybody had asked the women.
-source memory: registration from April 1941 on, the debates of that autumn, and the National Service (No. 2) Act of 18 December 1941. The last sentence is ours
+source HC_WOMEN41: registration by years of birth from 19 April 1941 on; memory: the debates of that autumn, and the National Service (No. 2) Act of 18 December 1941. The last sentence is ours
 answer Call them up, and let them choose
 stands
 costs Most choose the works or the Air Force. At Birmingham some ask for a lathe, and for the pay of the man who had stood at it.
@@ -1676,7 +1676,7 @@ need war:GB-DE, since:guarantee-25, !losing:GB
 weight 71
 text Half of the mills in Lancashire weave for uniforms. What the other half makes for forty-seven million people would fill a third of the shops. The Board of Trade has printed coupons in secret, and as nobody was to know, it has printed them as margarine: twenty-six for a man's suit, two for a pair of stockings, sixty-six a year for everybody, the King included.
 text The Prime Minister is against it. He says that he will not see the people in rags. The President says that this is what he wants to prevent.
-source memory: clothes rationing from 1 June 1941, the unused margarine coupons and Churchill's objection; HANCOCK
+source IWM_CLOTHES: clothes rationing from 1 June 1941, sixty-six coupons, and that Churchill had been against it; memory: the margarine coupons, and what a suit and stockings cost; HANCOCK
 answer Sixty-six, from Whit Sunday on
 stands
 costs The queue is at the shops on Tuesday, and polite. Some mills close, and their women go to the aircraft works.

@@ -121,7 +121,7 @@ need from:1936-02-10, !from:1936-12-01
 weight 52
 text Since the League counts what we buy, everything has to come out of our own ground. Under a malaria plain in Sardinia lies coal. It is young and full of sulphur, and in Rome a stove was heated with it in the presence of three Ministers, who afterwards opened the windows themselves.
 text The company would dig it, drain the plain, and build a town for twenty-four thousand people, with a square and a tower. English coal costs half as much and does not smell. It comes when England wants it to.
-source memory: the coal of the Sulcis, the Azienda Carboni Italiani of 1935, and Carbonia, founded in 1937 and opened in December 1938; the stove is ours
+source WP_CARBONIA: Carbonia, begun in 1937 and opened on 18 December 1938 for the miners of the Sulcis; memory: the Azienda Carboni Italiani of 1935; the stove is ours
 answer Dig, and build the town
 costs Miners come from the Marche and the Veneto and get a house, a garden and malaria tablets. The railway gets a coal that eats its grates.
 gives goods coal 60 in 180d;goods coal 90 in 360d;goods coal 120 in 540d;gold -24;dial steel.building 95% for 6;landmark factory 8.52 39.17 The pits of the Sulcis in 300d
@@ -146,7 +146,7 @@ need !from:1936-08-01
 weight 50
 text In the mountains of Ethiopia divisions with three regiments of infantry are too long for their own roads. General Pariani has thought about it. Take away one regiment of each, he writes, and you have half as many divisions again, without a single man, gun or lira more. They would also be faster.
 text An older General has written on the margin that a division with two regiments has one in front and one behind, and nothing for the afternoon.
-source memory: the binary division, tried from 1936 on and introduced in 1938 under Pariani; IT_ROCHAT85. The remark is ours
+source WP_BINARIA: two regiments instead of three, from 1938 on, an idea of the war in Ethiopia; IT_ROCHAT85; memory: Pariani as its father. The remark is ours
 answer Try it with one division, in the manoeuvres
 stands
 costs It is very fast. The umpires had not been told when to stop it.
@@ -1133,7 +1133,7 @@ need from:1939-09-10, war:DE-GB, !war:IT, !beaten:GB
 weight 71
 text Since September our ships have been stopped off Gibraltar, Haifa and Port Said, a dozen a week, and wait while somebody turns over the cotton. What might be meant for Germany stays behind. The Duce has seen the list. He has underlined every day on it.
 text Sir Percy, who is sorry, proposes that it could be settled ashore: our word for what stays in the country, theirs that they believe it. London would then also buy something from us: aircraft, guns, and as many lemons as we like.
-source memory: the contraband control and Italian ships from September 1939, Loraine, and the offers of British orders that winter. The underlining is ours
+source PP_COAL40: Italian ships and the British control, and the coal by rail over the Alps in March 1940; memory: Loraine, and the offers of British orders that winter. The underlining is ours
 answer Give him our word, and sell him what he wants
 costs Berlin asks who is allied with whom. Breda and Isotta Fraschini have never had such customers.
 gives gold 38;alarm GB -10;alarm FR -7;alarm DE 9;dial floor.planes 94% for 4;pace IT -5 for 3;goods copper 5 in 40d

@@ -46,7 +46,7 @@ need !held:rhineland, !open:rhineland, !from:1936-07-01, !beaten:DE
 weight 66
 text Our Ambassador in Berlin has now written three times that the Germans will move their garrisons across the Rhine, this spring or the next. General Gamelin has been asked what the army would do then. It would, he says, man the Line. It could do more after the general mobilisation, which costs thirty million francs a day and puts the whole country on trains.
 text Between the Line and the whole country there is nothing. He says so without regret. He had never been asked for anything.
-source memory: François-Poncet's reports of the winter 1935 to 1936, the army's memorandum of February 1936 and what it could not do short of a call-up; WP_RHINELAND
+source WP_MAURIN: Maurin's letter of 17 February 1936, and that without a full call-up nothing could be done; WP_RHINELAND; memory: François-Poncet's reports of that winter
 answer Then make something: six divisions that can go tomorrow
 costs They take their horses, lorries and best sergeants from the twenty that cannot. In Metz the barracks are full at the weekend.
 gives troops 3 7.02 49.11 Sarreguemines;staff 95;drill -9;gold -16;stake rhineland 9;alarm DE 5;alarm PL -4;alarm CZ -4

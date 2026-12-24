@@ -984,7 +984,7 @@ need !from:1936-06-30
 weight 54
 text In the basin of El Ferrol lie the Canarias and the Baleares. They are the newest ships that we have, and they have been nearly finished for four years. Of the guns some are there. The instruments that aim them have been ordered in England, and not been paid for.
 text The Dockyard could deliver one of them in autumn. Its director asks where the ship will then be based, so that he can send the mattresses there.
-source memory: Canarias, launched in 1931 and finished in September 1936 without her fire control, and Baleares, finished in December; the mattresses are ours
+source WP_CANARIAS: Canarias, launched in 1931, commissioned in September 1936, her fire control only in the winter, and Baleares, commissioned on 28 December without her fourth turret; memory: the order in England; the mattresses are ours
 answer Finish them, and base them at Cartagena
 costs The money for it had been meant for the rifles of the Assault Guards. The ship is moved in tow, with half her guns and all her mattresses.
 gives within gold -16;within loyal 5;within guns -10
@@ -1010,7 +1010,7 @@ weight 96
 days 4
 text On Sunday Spain voted. The Popular Front has won, not by much in votes, and by a great deal in seats. Mr Portela had been made Prime Minister in December so that somebody in the middle would win. He would like to go home, and today rather than tomorrow.
 text In the night the Chief of the General Staff rang up twice, General Franco. He proposed to declare a state of war before the crowds came into the streets. Mr Portela answered that he would sleep on it. He has not slept.
-source memory: the election of 16 February 1936, Franco's calls, and Portela's resignation on the 19th; WP_ELECTION36_ES
+source WP_ELECTION36_ES: the election of 16 February 1936, that Franco proposed martial law to Portela, and that Portela went before all was counted, on the 19th; memory: that he would sleep on it
 answer Mr Azaña, at once
 stands
 costs He had expected to have a week to find his ministers. He finds them in an evening.
@@ -1061,7 +1061,7 @@ need from:1936-03-10
 weight 59
 text Everything that the fleet says goes through a small house in Ciudad Lineal, in the east of Madrid. The operators sit there day and night. They are petty officers. What they hear they hand to an officer, and what he thinks they do not hear.
 text Petty Officer Balboa has written, by the ordinary post and with his name. If one evening something were to come that is not meant for the government, he says, it would be good to know to whom he may ring up.
-source memory: Benjamín Balboa at the wireless station of Ciudad Lineal, who on 18 July 1936 rang up the Ministry and not his superior. That he had asked before is ours
+source BALBOA16: Benjamín Balboa on duty at Ciudad Lineal on 18 July 1936, when Franco's telegram came; memory: that he rang up the Ministry and not his superior. That he had asked before is ours
 answer Give him a number
 costs He learns it by heart. On most of the ships somebody else learns it from him. The admirals find out that something is being whispered, and by whom.
 gives within loyal 8;within hours -2;urge rising 5
@@ -1213,7 +1213,7 @@ weight 79
 days 6
 text From 5 July on the whole Army of Africa is to be on manoeuvres in a high valley beyond Ketama, called Llano Amarillo for its flowers: the Legion, the Moroccan regiments, the guns, eighteen thousand men, all their officers, and a banquet at the end.
 text The High Commissioner notes that so many officers have not sat at one table for years. He has been told that they will talk about mules. He would like to know whether anybody in Madrid would rather that they did not.
-source memory: the manoeuvres of 5 to 12 July 1936 at Llano Amarillo, where those who rose on the 17th took leave of each other; the mules are ours
+source VSCW_LLANO: the manoeuvres of 5 to 12 July 1936, 15,000 to 18,000 men, the banquet, and the last orders for the rising; the mules are ours
 answer No manoeuvres. Everybody stays in his garrison
 costs The mules stay where they are. The cancellation is discussed in every garrison, at smaller tables.
 gives urge rising -14;within hours 2;within skill -3
@@ -1247,7 +1247,7 @@ weight 90
 days 5
 text The Army of Africa stands on the wrong side of the Strait, and the fleet has stayed with Madrid. Ten German transport aircraft have come, by way of Seville. General Kindelán reckons with some hundreds of men a day, with their rifles. Guns, lorries and mules would have to go by sea.
 text The crews of the ships have locked up or shot their officers, and sail badly. A small convoy could try it, on a hazy afternoon, under everything that can fly.
-source memory: the airlift from the end of July 1936, some 14,000 men until October, and the convoy of 5 August; WP_NONINT
+source WP_AIRLIFT36; WP_CONVOY36: the airlift from the end of July 1936, some 12,000 to 16,000 men according to the source, and the convoy of 5 August with 1,600 to 3,000; WP_NONINT
 answer By air, a few hundred each day
 stands
 costs It takes until autumn.
@@ -1273,7 +1273,7 @@ weight 88
 days 7
 text Burgos has a Junta, of generals and two colonels, with the oldest of them in the chair. Mola commands in the north, Franco in the south, and Queipo de Llano commands Seville and does not ask anybody. Berlin and Rome would like to know to whom they are delivering.
 text General Kindelán has a paper with one sentence about one supreme commander for the time of the war. Whether he would give it back afterwards is not in it. One of the generals has asked.
-source memory: the meetings near Salamanca of 21 and 28 September 1936, Kindelán's draft and Cabanellas's warning; WP_ESWAR
+source VSCW_MATILLA: the meetings near Salamanca of 21 and 28 September 1936, Kindelán's proposal, and Cabanellas alone against it; memory: the warning; WP_ESWAR
 answer One commander
 stands
 costs From now on there is somebody who decides, and nobody who may ask him why.
@@ -1371,9 +1371,9 @@ place -5.66 40.97 Salamanca
 sign crowd
 need since:rising-9
 weight 69
-text Two militias fight for us, in blue shirts and in red berets. One wants a revolution, the other a king, and not the one who had been there. At Salamanca they have shot at each other in a hotel. At the front they are the best regiments, and do not speak with each other there either.
+text Two militias fight for us, in blue shirts and in red berets. One wants a revolution, the other a king, and not the one who had been there. In one night at Salamanca the blue ones have shot at each other over who leads them, and two are dead. At the front both are among the best regiments, and do not speak with each other there either.
 text The Secretariat has a decree that makes one party out of both, with both on the hat and nobody in it who has a will of his own.
-source memory: the shots at Salamanca on 16 April 1937, and the decree of unification of the 19th
+source WP_UNIFICATION37: the shots of April 1937 between two camps of the Falange, two dead, and the decree of 19 April
 answer One party, by decree
 stands
 costs Both leaders are against it. One is in prison soon, the other in Portugal.
@@ -1448,7 +1448,7 @@ need since:rising-12, season:6-12
 weight 60
 text The wheat of Castile grows on our side of the front, and most of the people live on the other. Our farmers have two harvests in the barn, and the price falls. Over there people queue for lentils.
 text The Service would buy all of it at a fixed price and store it. It says that one day we shall need it for those whom we shall then have to feed. The army would rather have the money now.
-source memory: the Servicio Nacional del Trigo of 23 August 1937; BREAD38 on the bread of the two zones
+source BOE_TRIGO37: the Servicio Nacional del Trigo by decree-law of 23 August 1937; BREAD38 on the bread of the two zones
 answer Buy it all, at a fixed price
 stands
 costs It is dear, and mice get their share.
@@ -1474,7 +1474,7 @@ weight 89
 days 5
 text It may come to war over somebody else's borders within days. We would then lie between France and French Morocco, with German aircraft on our airfields. Paris would have to do something about it, and has two army corps for that. General Jordana would like to tell Paris and London now that we should be neutral.
 text Berlin has not been asked. It has not asked us either.
-source memory alone: Franco's assurance of neutrality to London and Paris in the last days of September 1938, and the anger in Berlin and Rome; looked for on 24 December 2026 and not found
+source TUSELL_JORDANA: Jordana for a public word of neutrality at the worst of the Czech crisis, and how deeply it annoyed Italy; memory: the two army corps, and the anger in Berlin
 answer Tell them, and tell Berlin afterwards
 costs The Ambassador of the Reich says that he finds it understandable. The next crates come later.
 gives alarm FR -11;alarm GB -9;alarm DE 7;alarm IT 5;within guns -20
@@ -1499,7 +1499,7 @@ need since:rising-22, !beaten:GB, !beaten:IT
 weight 73
 text The Committee in London has worked out how foreign soldiers might leave Spain, on both sides and in equal numbers. The other side has announced that it will send all of its own home, and has given them a parade. From us it would like to have ten thousand Italians at the least.
 text General Berti would let those go who have been here for longest. They are in any case, he says, the ones who write most letters.
-source PP_CADIZ38: the ten thousand Italians who sailed from Cádiz in October 1938; memory: the plan of 5 July 1938 and the farewell of the International Brigades
+source PP_CADIZ38: the ten thousand Italians who sailed from Cádiz in October 1938; IB_FAREWELL38: the word of 21 September 1938 at Geneva and the parade at Barcelona on 28 October; memory: the plan of 5 July 1938
 answer Ten thousand, and a band on the quay
 costs Naples has bands as well. Their lorries stay here, as had been agreed.
 gives within men -8000;within guns 30;alarm GB -8;alarm FR -6;alarm IT 1

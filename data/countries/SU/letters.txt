@@ -1293,7 +1293,7 @@ need pactberlin, war:DE-GB, from:1939-10-26, !beaten:DE, !war:SU-DE
 weight 70
 text Sixty of our engineers have been going through German works for a week with notebooks. They have seen Messerschmitts, Krupp's gun shop, a heavy cruiser without its upper half, and a good many doors that were just being closed. They would like to buy one of everything, and of the cruiser the plans as well.
 text General Keitel finds the list impudent. The engineers think that so much would not be shown to them if it were the latest.
-source memory: Tevosyan's commission from the end of October 1939, its list, and the cruiser Lützow that was sold in February 1940; WP_ECON40
+source WP_LUTZOW39: the wish of October 1939 for three cruisers, plans of battleships and guns, and the Lützow, sold in February 1940; WP_ECON40; memory: Tevosyan's sixty engineers and Keitel's word
 answer One of each, and take it apart
 stands
 costs Thirty aircraft come in crates. In Moscow the Germans' best is put on the scales, and is lighter than had been hoped.

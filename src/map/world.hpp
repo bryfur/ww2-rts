@@ -462,9 +462,15 @@ private:
 struct Chart { const char* name; double lat, lon, east; };
 inline constexpr int kCharts = 2;
 extern const Chart charts[kCharts];                             // [0] Europe
-int chart();                                                    // the row that is open. One at a time so far
+int chart();                                                    // the one that stands alone, for tools and --chart; 0: Europe, or the charts that are open together
 bool useChart(const std::string& name);                         // before anything is projected or opened; false: no such chart
-// Longitude and latitude (degrees) to map metres and back.
+// Which charts lie on the table together. Until Asia's is opened there is none but Europe's, and every place on earth is on its plane, as it always was.
+void openCharts(int many);
+int openCharts();
+// Whose a place is: every place belongs to one chart. The line runs from the Arabian Sea along 60 E, and north of 34 N, where Europe's land goes on a little, along 62 E.
+int whose(double lon, double lat);
+// Longitude and latitude (degrees) to metres on the table and back: on that chart, on the one whose the place is, and by x.
+void project(int chart, double lon, double lat, double& x, double& y);
 void project(double lon, double lat, double& x, double& y);
 void unproject(double x, double y, double& lon, double& lat);
 

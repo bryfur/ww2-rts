@@ -4,6 +4,13 @@
 #include <algorithm>
 #include <cmath>
 
+namespace map {
+// The charts lie side by side on one table of map metres: chart k about x = k * kTable, each on a plane of its own (charts[] in world.hpp). Europe is chart 0 and keeps every number it has.
+constexpr double kTable = 32768000;                             // metres from one chart to the next
+constexpr double east(int chart) { return chart * kTable; }
+constexpr int chartOf(double x) { return x < kTable / 2 ? 0 : int((x + kTable / 2) / kTable); }
+}  // namespace map
+
 namespace map::ball {
 
 struct Dir { double x = 0, y = 0, z = 0; };

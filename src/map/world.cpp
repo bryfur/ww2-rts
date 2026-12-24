@@ -62,24 +62,30 @@ struct Laea {
     double d = A * std::cos(lat * DEG) / std::sqrt(1 - E2 * s0 * s0) / (rq * std::cos(b0));
 };
 const Laea planes[kCharts] = {{52, 20, 0}, {22, 112, 640000}};
-int here = 0;                                               // the chart that is open
+int here = 0;                                               // the chart that stands alone
+int many = 1;                                               // on the table together
 }  // namespace
 int chart() { return here; }
 bool useChart(const std::string& name) {
     for (int i = 0; i < kCharts; ++i) if (name == charts[i].name) return here = i, true;
     return false;
 }
-void project(double lon, double lat, double& x, double& y) {
-    const Laea& P = planes[here];
+void openCharts(int n) { many = std::clamp(n, 1, kCharts); }
+int openCharts() { return many; }
+int whose(double lon, double lat) { return here ? here : many > 1 && lon >= (lat > 34 ? 62 : 60) ? 1 : 0; }
+void project(int k, double lon, double lat, double& x, double& y) {
+    const Laea& P = planes[k];
     double b = std::asin(q(std::sin(lat * DEG)) / P.qp), l = (lon - P.lon) * DEG;
     double B = P.rq * std::sqrt(2 / (1 + std::sin(P.b0) * std::sin(b) + std::cos(P.b0) * std::cos(b) * std::cos(l)));
     x = B * P.d * std::cos(b) * std::sin(l);
     y = B / P.d * (std::cos(P.b0) * std::sin(b) - std::sin(P.b0) * std::cos(b) * std::cos(l));
-    if (here) x += P.east;
+    if (k) x += P.east + east(k);
 }
+void project(double lon, double lat, double& x, double& y) { project(whose(lon, lat), lon, lat, x, y); }
 void unproject(double x, double y, double& lon, double& lat) {
-    const Laea& P = planes[here];
-    if (here) x -= P.east;
+    const int k = std::min(chartOf(x), kCharts - 1);
+    const Laea& P = planes[k];
+    if (k) x -= P.east + east(k);
     double u = x / P.d, v = y * P.d, r = std::hypot(u, v);
     if (r < 1e-6) { lon = P.lon, lat = P.lat; return; }
     double c = 2 * std::asin(std::min(1.0, r / (2 * P.rq)));
@@ -87,8 +93,8 @@ void unproject(double x, double y, double& lon, double& lat) {
     lon = P.lon + std::atan2(u * std::sin(c), r * std::cos(P.b0) * std::cos(c) - v * std::sin(P.b0) * std::sin(c)) / DEG;
     double t = b;                                         // authalic to geographic latitude
     for (int i = 0; i < 6; ++i) {
-        double s = std::sin(t), k = 1 - E2 * s * s;
-        t += k * k / (2 * std::cos(t)) * (P.qp * std::sin(b) / (1 - E2) - s / k + std::log((1 - E1 * s) / (1 + E1 * s)) / (2 * E1));
+        double s = std::sin(t), k_ = 1 - E2 * s * s;
+        t += k_ * k_ / (2 * std::cos(t)) * (P.qp * std::sin(b) / (1 - E2) - s / k_ + std::log((1 - E1 * s) / (1 + E1 * s)) / (2 * E1));
     }
     lat = t / DEG;
 }

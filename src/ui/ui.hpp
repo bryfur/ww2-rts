@@ -39,7 +39,7 @@ std::string thousands(int64_t n);                               // 12,345
 std::string fitting(Paint& p, std::string t, float size, float room);       // an order on one line: shorter words first, then no more of them
 
 // hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout
-enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade };
+enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade, Stones };
 void glyph(Paint&, float x, float y, Sign what, uint32_t ink, uint32_t ground);
 constexpr float kSaved = 60;                                    // a saved war on the page that opens them
 constexpr float kHud = 54;
@@ -151,6 +151,7 @@ private:
     bool great(app::Game&, const campaign::Event&, const std::string& why);        // it has gone on the front page
     bool tellStory(app::Game&, Story);
     void pictureFor(app::Game&, Story&, const std::string& wants, uint8_t shown);
+    void storyPaths(app::Game&);
     void storyTry(app::Game&), storyHour(app::Game&), storyLay(app::Game&), storyClose(app::Game&, bool go), storySheet(Paint&, app::Game&), storyPage(Paint&, app::Game&, Story&);
     bool storyKey(app::Game&, int key);
     // review.cpp: the end of a campaign and of a war, one sheet for every country
@@ -244,7 +245,11 @@ private:
     void catchUp(const app::Game&, int hq, Directive&);
     std::map<int, std::pair<int, Directive>> joins_;           // whose front an army in hand is to share, and as it was then
     const campaign::FrontView& frontOf(const app::Game&, int hq);
-    void drawFront(Paint&, app::Game&, const Directive&, const campaign::FrontView*, float ink, bool pencil), drawFronts(Paint&, app::Game&);
+    void drawFront(Paint&, app::Game&, const Directive&, const campaign::FrontView*, float ink, bool pencil), drawFronts(Paint&, app::Game&), drawWorks(Paint&, app::Game&);
+    struct DugIn { std::vector<Spot> line; int made = 0; };     // a stretch of field works of ours, per cent
+    std::vector<DugIn> dugIn_;
+    int worksDay_ = -1;
+    const campaign::Campaign* worksOf_ = nullptr;
     std::map<int, campaign::FrontView> fronts_;                 // as they were at that hour, for the picture
     int frontsAt_ = -1;
     int32_t frontsOf_ = -1;
@@ -459,6 +464,18 @@ private:
     int couldDay_ = -1, couldAt_ = 0, couldTop_ = 0, couldRead_ = 0;
     bool couldOpen_ = false;
     std::string couldSaid_;                                    // what was begun last, while nothing is looked at
+    // paths.cpp: the long aims of his country, F2
+    void pathsOpen(app::Game&), pathsTell(app::Game&), pathsSheet(Paint&, app::Game&);
+    static std::string pathNames(const std::string& id, bool war);
+    bool pathsKey(app::Game&, int k), pathsFresh(const app::Game&);         // fresh: a step can be begun on the path he is on, or he has not seen the page yet
+    struct Said { std::string who, why; int yes = 0; uint8_t sure = 0; };       // what somebody who has to be asked would say
+    struct Stone { int step = -1, due = -1, from = -1, odds = 100; bool done = false, next = false, asked = false, lost = false; std::string shut, word; std::vector<std::pair<std::string, bool>> gives, takes, needs; std::vector<std::pair<std::string, int>> more; std::vector<Said> says; };
+    struct Lane { int path = -1; states::States::Walk::State_ state = {}; std::string barred; std::vector<Stone> stones; std::vector<std::string> ends; };
+    std::vector<Lane> lanes_;
+    int pathsDay_ = -1, laneAt_ = 0, stoneAt_ = -1;
+    bool pathsOpen_ = false, pathsCall_ = false;
+    int freshDay_ = -1;
+    const void* pathsSeen_ = nullptr;                           // of which war he has seen the page
     std::map<int, std::string> helps_;                         // [country]: who would fight for it
     int helpsAt_ = -1;
 
@@ -937,7 +954,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || seaPage_ || airPage_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || seaPage_ || airPage_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || tonight_ || couldOpen_ || pathsOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     void opened(app::Game&);                                    // the view after a war has been read from a file
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written

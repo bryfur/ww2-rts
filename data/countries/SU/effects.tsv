@@ -1,0 +1,134 @@
+# What the answers to questions.tsv do, and those to acts of this state (docs/questions.md; columns and words: data/countries/FR/effects.tsv). All sizes are ours; none was fitted to a date.
+# What history chose (the star there) does nothing: the world as it is reckoned without a player is already the one in which it was chosen. An answer that is missing here is not offered, because the program cannot make it true.
+# act, ID, 2 and 3: the second and the third answer to an act of acts.tsv (papers.tsv: later, no). 1: what an act of the kind `own` does.
+# Dials wait for this country's books (data/countries/economies.tsv): without them an answer that has nothing else is not on the paper. Such answers are marked `books` in the note. The list: docs/questions.md, section 5.
+quarter	topic	choice	needs	effects	text	note
+1936-Q1	Money for the army	1	!war:SU			
+1936-Q1	Money for the army	2		pace SU 15 for 4;alarm DE 2;alarm PL 2;dial floor.tanks 120% for 4;dial floor.planes 120% for 4;dial steel.civil 85% for 4		
+1936-Q1	Money for the army	3		pace SU -20 for 4;dial floor.tanks 80% for 4;dial steel.civil 115% for 4		
+1936-Q2	A fleet for the oceans	1	!war:SU			
+1936-Q2	A fleet for the oceans	2		pace SU 8 for 8;alarm GB -1;dial floor.ships 70% for 8;dial steel.tanks 115% for 8		Ships and drawings from abroad: not in the war at sea yet (navy)
+1936-Q2	Divisions of two thousand men	1	!war:SU			
+1936-Q2	Divisions of two thousand men	2		pace SU 6 for 4;drill -12		
+1936-Q2	Divisions of two thousand men	3		drill 30;pace SU -20 for 8		
+1936-Q3	Arms for Spain	1	rising,!moscowhelps,!war:SU			
+1936-Q3	Arms for Spain	2		fact moscowhelps;alarm GB 3;alarm FR 3;alarm IT 4;alarm DE 2		
+1936-Q3	Arms for Spain	3		rest moscowhelps;alarm GB -2;alarm FR -2		
+1936-Q3	Called up at nineteen	1	!sovietage,!war:SU			
+1936-Q3	Called up at nineteen	2		rest sovietage;drill 25;pace SU -8 for 8		
+1936-Q3	Called up at nineteen	3		rest sovietage;pace SU -20 for 12		
+1936-Q4	How much for Madrid	1	moscowhelps,!war:SU			
+1936-Q4	How much for Madrid	2		drill 12;alarm GB -1;alarm IT -2;dial route.spain_tanks 10% for 8;dial route.spain_fighters 20% for 8;dial route.spain_bombers 10% for 8		
+1936-Q4	How much for Madrid	3		alarm FR 2;alarm GB 1;offer alliance -2		
+1936-Q4	Talks with the French staff	1	chamber,!pactberlin,!war:SU			
+1936-Q4	Talks with the French staff	2		offer alliance -2;alarm FR 1		
+1936-Q4	Talks with the French staff	3		offer alliance -6;alarm FR 4;alarm CZ 4		
+1937-Q1	How we would come	1	chamber,!pactberlin,!war:SU			
+1937-Q1	How we would come	2		alarm FR -2;offer alliance 1		
+1937-Q1	How we would come	3		alarm PL 3;alarm FR -1;offer alliance 3		
+1937-Q1	Tanks or aircraft	1	!war:SU			
+1937-Q1	Tanks or aircraft	2		dial floor.tanks 150% for 4;dial floor.planes 80% for 4		
+1937-Q1	Tanks or aircraft	3		dial floor.tanks 75% for 8;dial floor.planes 80% for 8;dial invest.floor 140% for 8		books
+1937-Q2	Our pilots over Spain	1	moscowhelps,!war:SU			
+1937-Q2	Our pilots over Spain	2		drill 10;alarm DE 1;alarm IT 2;dial route.spain_fighters 180% for 4		
+1937-Q2	Our pilots over Spain	3		alarm IT -3;alarm DE -2;alarm FR 2;drill 8;dial route.spain_tanks 0% for 8;dial route.spain_fighters 0% for 8;dial route.spain_bombers 0% for 8		
+1937-Q2	How large a battleship	1	!war:SU			
+1937-Q2	How large a battleship	2		alarm GB -3		
+1937-Q2	How large a battleship	3		alarm GB 3;dial floor.ships 115% for 8		
+1937-Q3	Submarines without a flag	1	rising,!war:SU			
+1937-Q3	Submarines without a flag	2		alarm IT 5;alarm GB 1		
+1937-Q3	Submarines without a flag	3		alarm FR -2;alarm IT -1		
+1937-Q4	What Spain has shown	1	!war:SU			
+1937-Q4	What Spain has shown	2		dial floor.tanks 130% for 8;dial steel.tanks 130% for 8		
+1937-Q4	What Spain has shown	3		dial floor.tanks 60% for 8;dial floor.guns 120% for 8		books
+1938-Q1	After Austria	1	held:austria,!pactberlin,!open:sudetenland,!war:SU			
+1938-Q1	After Austria	2		word CZ 18 DE;alarm CZ -4;alarm DE 5;alarm PL 3		
+1938-Q1	After Austria	3		offer alliance -3;alarm CZ 2		
+1938-Q2	Soldiers for some weeks a year	1	!cadrearmy,from:1938-04-01,!war:SU			
+1938-Q2	Soldiers for some weeks a year	2		rest cadrearmy;pace SU -12 for 6		
+1938-Q2	Soldiers for some weeks a year	3		rest cadrearmy;drill 30;staff 92;pace SU -20 for 8		
+1938-Q3	Prague asks	1	open:sudetenland,!pactberlin,!war:SU			
+1938-Q3	Prague asks	2		alarm CZ -6;alarm RO 4;alarm DE 3;pace CZ 15 for 4		To say yes and move nobody is missing: what Berlin can count is what stands at the border (campaign)
+1938-Q4	One hand over all arms	1	!war:SU			
+1938-Q4	One hand over all arms	2		dial floor.guns 112% for 4;dial floor.planes 95% for 4		
+1938-Q4	One hand over all arms	3		dial floor.guns 115% for 8;dial floor.tanks 115% for 8;dial steel.civil 85% for 8		books
+1938-Q4	Guns, or shells for them	1	!war:SU			
+1938-Q4	Guns, or shells for them	2		dial floor.guns 180% for 4;dial floor.ammo 60% for 4		
+1938-Q4	Guns, or shells for them	3		dial invest.powder 200% for 8;dial floor.ammo 80% for 4		books
+1939-Q1	A credit from Berlin	1	held:austria,!pactberlin,!alliance,!war:SU			
+1939-Q1	A credit from Berlin	2		offer pactberlin -10;offer alliance 4;alarm DE 2;alarm FR -2		
+1939-Q1	A credit from Berlin	3		offer pactberlin 8;alarm GB 3;alarm FR 3		
+1939-Q1	One division makes three	1	cadrearmy,!threefold,!war:SU			
+1939-Q1	One division makes three	2		rest threefold;drill 25;pace SU -15 for 8		
+1939-Q1	One division makes three	3		rest threefold;pace SU 20 for 4;will 2;alarm DE 3;alarm PL 3;dial steel.civil 85% for 4		
+1939-Q2	What London asks for	1	broken:DE,!pactberlin,!alliance,!moscow,!war:SU			
+1939-Q2	What London asks for	2		offer alliance 7;alarm GB -4;word PL 12 DE		
+1939-Q2	What London asks for	3		offer pactberlin 8;alarm GB 2;alarm FR 2		
+1939-Q4	What became of the tank corps	1	held:polandeast,!tankbrigades			
+1939-Q4	What became of the tank corps	2		rest tankbrigades;drill 25;staff 94;dial floor.trucks 130% for 6;dial floor.tanks 85% for 6		
+1939-Q4	What became of the tank corps	3		rest tankbrigades;drill -5		
+1940-Q1	What goes to Germany	1	pactberlin,war:DE-GB,!war:SU			
+1940-Q1	What goes to Germany	2		alarm DE 3;dial freeexport 105% for 4;dial route.germany_grain 60% for 4;dial route.germany_oil 60% for 4;dial route.germany_petrol 60% for 4		
+1940-Q1	What goes to Germany	3		alarm DE 8;alarm GB -4;alarm FR -4;dial route.germany_oil 0% for 8;dial route.germany_petrol 0% for 8;dial route.germany_grain 60% for 8		
+1940-Q2	After France	1	losing:FR,!war:SU			
+1940-Q2	After France	2		drill 30;staff 94;pace SU -10 for 4		
+1940-Q2	After France	3		drill 12;works DE 350		
+1940-Q2	Four million men	1	from:1940-04-01,!war:SU			
+1940-Q2	Four million men	2		pace SU 18 for 4;alarm DE 4;drill -6;dial steel.civil 90% for 4		
+1940-Q2	Four million men	3		pace SU -25 for 6;alarm DE -3;dial steel.civil 110% for 4		
+1940-Q3	Two borders, one army	1	held:polandeast,!war:SU			
+1940-Q3	Two borders, one army	2		drill 10;alarm DE -3;stake bessarabia -5		
+1940-Q3	Two borders, one army	3		drill 20;alarm DE -1;dial floor.trucks 125% for 6		
+1940-Q3	Better tanks, fewer of them	1	!war:SU			
+1940-Q3	Better tanks, fewer of them	2		dial floor.tanks 60% for 2;dial floor.tanks 125% for 6 in 2		
+1940-Q3	Better tanks, fewer of them	3		dial floor.tanks 75% for 3		books
+1940-Q4	A share of the world	1	pactberlin,beaten:FR,war:DE-GB,!war:SU			
+1940-Q4	A share of the world	2		alarm DE 8;alarm GB -7;alarm FI -2		
+1940-Q4	A share of the world	3		alarm DE -3;alarm GB 1		
+1940-Q4	Four hulls on the slips	1	!war:SU			
+1940-Q4	Four hulls on the slips	2		dial floor.ships 40% for 8;dial steel.tanks 120% for 8		
+1940-Q4	Four hulls on the slips	3		dial floor.ships 150% for 8;dial steel.ships 150% for 8;dial steel.tanks 80% for 8		books
+1941-Q1	Twenty more corps	1	from:1941-01-01,!war:SU			
+1941-Q1	Twenty more corps	2		drill 35;pace SU -12 for 4		
+1941-Q1	Twenty more corps	3		drill 15;pace SU -5 for 4		
+1941-Q1	Two and a half million tons	1	pactberlin,war:DE-GB,!war:SU			
+1941-Q1	Two and a half million tons	2		alarm DE 2;dial route.germany_grain 45% for 2;dial route.germany_oil 60% for 2		
+1941-Q1	Two and a half million tons	3		alarm DE 9;alarm GB -4;dial route.germany_grain 0% for 4;dial route.germany_oil 0% for 4;dial route.germany_petrol 0% for 4		
+1941-Q2	Warnings	1	pactberlin,beaten:FR,from:1941-04-01,!war:SU-DE			
+1941-Q2	Warnings	2		call 3;alarm DE 10;works DE 500		To strike first is an attack: that he orders on the map
+1941-Q3	The works go east	1	war:DE-SU			
+1941-Q3	The works go east	2		pace SU 12 for 2;pace SU -25 for 6 in 2;dial floor.tanks 130% for 2		
+1941-Q3	The works go east	3		pace SU -10 for 8;will 2;dial floor.tanks 60% for 8		
+1941-Q4	The divisions of Siberia	1	war:DE-SU			
+1941-Q4	The divisions of Siberia	2		pace SU -25 for 3;will -2		
+1941-Q4	The divisions of Siberia	3		pace SU -10 for 3		
+act	helpprague	1		call 2;alarm DE 5;alarm PL 6;alarm CZ -6;alarm FR -4;offer alliance 4		
+act	frenchstaff	1		offer alliance 5;alarm FR -3;favour FR 5 answered its questions with numbers		
+act	tripleoffer	1		offer alliance 9;offer pactberlin -4;alarm PL 3;alarm GB -2		
+act	newline	1		works DE 600;pace SU -10 for 4;alarm DE 2		
+act	bordersilence	1		alarm PL -3;alarm RO -3;favour PL 4 kept our troops back from its border;pace SU -6 for 4		
+# Added on 24 December 2026, with their questions
+1937-Q4	The autumn manoeuvres	1	!war:SU			
+1937-Q4	The autumn manoeuvres	2		drill 25;alarm PL 2;alarm DE 1		
+1937-Q4	The autumn manoeuvres	3		drill -8;pace SU 6 for 2		
+1938-Q1	Regiments led by captains	1	!war:SU			
+1938-Q1	Regiments led by captains	2		drill 25;pace SU -15 for 6		
+1938-Q1	Regiments led by captains	3		staff 95;drill 8		
+1939-Q3	What the troops do this autumn	1	!war:SU			
+1939-Q3	What the troops do this autumn	2		drill 25;alarm PL 5;alarm DE 3;alarm RO 3		
+1939-Q3	What the troops do this autumn	3		drill -6;alarm PL -2		
+1940-Q1	Two lines to the border	1	!war:SU			
+1940-Q1	Two lines to the border	2		staff 92;pace SU -8 for 4;alarm DE 2		
+1940-Q1	Two lines to the border	3		staff 95;pace SU -4 for 2		
+1940-Q3	What war asks	1				
+1940-Q3	What war asks	2		drill 45;pace SU -8 for 3		
+1940-Q3	What war asks	3		drill -8		
+1940-Q4	A week with the commanders	1	!war:SU-DE			
+1940-Q4	A week with the commanders	2		staff 90;works DE 250;will 1		
+1940-Q4	A week with the commanders	3		staff 94;alarm DE 5		
+1941-Q2	Summer camps	1	!war:SU			
+1941-Q2	Summer camps	2		drill -10;alarm DE 4;works DE 350		
+1941-Q2	Summer camps	3		drill 10;alarm DE -2		
+1937-Q3	Aircraft for China	1	from:1937-08-21,!war:SU			
+1937-Q3	Aircraft for China	2		dial route.china_fighters 50% for 8;dial route.china_bombers 50% for 8;drill 6		
+1937-Q3	Aircraft for China	3		dial route.china_fighters 0% for 8;dial route.china_bombers 0% for 8;drill 10;will -1		

@@ -18,6 +18,7 @@ int Campaign::draw(float e, int who, int purpose, int k) const {        // round
 }
 
 void Campaign::begin() {
+    std::fill(std::begin(staffs_), std::end(staffs_), int16_t(100));
     raiseWorks();
     rights();
     known.resize(kNations);

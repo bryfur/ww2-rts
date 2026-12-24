@@ -98,6 +98,10 @@ void Ui::records(app::Game& g) {
     if (calendar::dayOf(calendar::dateOfMonth(month + 1)) <= c.start / 24) return;              // nothing of this war is over yet
     const std::string id = say("record:%d", month);
     if (put_.count(id) || std::any_of(g.papers.begin(), g.papers.end(), [&](auto& q) { return q.id == id; })) return;
+    // A state that has ended has no record after that month; in the month itself stands what became of it.
+    const int over = c.cabinets && c.cabinets.power[g.nation] >= 0 ? c.cabinets.states.ended(c.cabinets.power[g.nation]) : -1;
+    if (over >= 0 && month > calendar::monthOf(over)) return;
+    const bool last = over >= 0 && month == calendar::monthOf(over);
     std::erase_if(g.papers, [](auto& q) { return q.id.starts_with("record:"); });
     app::Paper q;
     q.id = id, q.kind = app::Paper::Record, q.from = "The record", q.title = monthWords(month);
@@ -116,6 +120,12 @@ void Ui::records(app::Game& g) {
         if (!f->by.empty()) e.text = f->by + ". " + e.text;
         if (f->placed) e.placed = true, map::project(f->lon, f->lat, e.x, e.y);
         q.entries.push_back(std::move(e));
+    }
+    if (last) {
+        q.text = "What was done in this month, as history has it.";        // the other sentence is not true any more
+        // What was to be done in the weeks after it was not done.
+        if (calendar::dateOf(over).day <= 15) q.entries = {{"Until that day everything went on as before. For part of a month there are no figures.", ""}};
+        for (auto& s : c.cabinets.data->steps) if (s.ends && c.cabinets.states.doneOn(s.row) == over) q.entries.push_back({s.record, ""});
     }
     if (!q.entries.empty()) g.report(say("record of %s: %zu lines", q.title.c_str(), q.entries.size())), g.papers.push_back(std::move(q));
 }

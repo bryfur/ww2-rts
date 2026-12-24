@@ -1,0 +1,82 @@
+# What the answers to questions.tsv do, and those to acts of this state (docs/questions.md; columns and words: data/countries/FR/effects.tsv). All sizes are ours; none was fitted to a date.
+# What history chose (the star there) does nothing: the world as it is reckoned without a player is already the one in which it was chosen. An answer that is missing here is not offered, because the program cannot make it true.
+# act, ID, 2 and 3: the second and the third answer to an act of acts.tsv (papers.tsv: later, no). 1: what an act of the kind `own` does.
+# Dials wait for this country's books (data/countries/economies.tsv): without them an answer that has nothing else is not on the paper. Such answers are marked `books` in the note. The list: docs/questions.md, section 5.
+quarter	topic	choice	needs	effects	text	note
+1939Q3	War in Europe	1	war:DE-PL,!war:ES	alarm GB -5;alarm FR -5;alarm DE 3		
+1939Q3	War in Europe	2				
+1939Q3	War in Europe	3		alarm GB 3;alarm FR 2;alarm DE -1;works GB 500		
+1939Q3	The fleet programme	1	!war:ES			
+1939Q3	The fleet programme	2		dial floor.ships 80% for 8		
+1939Q3	The fleet programme	3		dial floor.ships 50% for 8;dial steel.civil 108% for 8		books
+1939Q4	Trade with London	1	war:DE-GB,!war:ES			
+1939Q4	Trade with London	2		alarm GB 2;alarm DE -1;dial route.coal_britain 80% for 4;dial route.ore_britain 80% for 4		
+1939Q4	Trade with London	3		alarm GB 5;alarm DE -3;will -1;dial route.coal_britain 50% for 6;dial route.ore_britain 40% for 6;dial route.ore_germany 160% for 6		
+1939Q4	Wheat	1	!war:ES	dial steel.civil 96% for 4;dial abroad.food 85% for 4		
+1939Q4	Wheat	2		dial abroad.food 140% for 4;dial abroad.fibres 80% for 4;dial route.grain_plate 140% for 4		
+1939Q4	Wheat	3		dial steel.civil 90% for 4;dial callup.army 85% for 4		books
+1940Q1	Petrol	1	war:DE-GB,!war:ES	dial abroad.oil 180% for 2;dial abroad.fibres 70% for 2;dial route.oil_america 150% for 2;dial route.avgas_america 150% for 2;dial route.gasoil_america 150% for 2;dial route.fueloil_america 150% for 2		
+1940Q1	Petrol	2		dial steel.civil 94% for 4;dial abroad.oil 85% for 4		
+1940Q1	Petrol	3		dial release 60% for 4		books
+1940Q1	Cotton	1	!war:ES			
+1940Q1	Cotton	2		dial steel.civil 106% for 3;dial route.grain_plate 85% for 3		
+1940Q1	Cotton	3		dial steel.civil 108% for 3;dial route.oil_america 85% for 3		books
+1940Q2	France falls	1	losing:FR,war:DE-GB,!war:ES	alarm GB 10;alarm DE -8;alarm FR 8;favour DE 6 offered to enter the war at its side		
+1940Q2	France falls	2				
+1940Q2	France falls	3		alarm GB -6;alarm DE 4;alarm FR -4		
+1940Q2	The Balearics	1	war:IT-GB,!war:ES			
+1940Q2	The Balearics	2		alarm IT -3;guard IT -3;alarm GB 2		To leave the garrison as it is changes nothing
+1940Q3	The first embargo	1	war:DE-GB,beaten:FR,!war:ES			
+1940Q3	The first embargo	2		alarm GB 5;alarm DE -3;staff 110;dial route.oil_america 70% for 4;dial route.avgas_america 70% for 4;dial route.gasoil_america 70% for 4;dial route.fueloil_america 70% for 4		
+1940Q3	The first embargo	3		staff 115;alarm GB 1;drill -5;dial route.oil_america 80% for 2;dial route.avgas_america 80% for 2;dial route.gasoil_america 80% for 2;dial route.fueloil_america 80% for 2;dial steel.civil 94% for 2		
+1940Q3	The price in Berlin	1	war:DE-GB,beaten:FR,!war:ES			
+1940Q3	The price in Berlin	2		alarm GB 12;alarm DE -8;favour DE 10 given it a base in the Canaries;dial route.grain_plate 130% for 4		
+1940Q3	The price in Berlin	3		alarm DE 2;alarm GB -2		
+1940Q4	Hendaye	1	war:DE-GB,beaten:FR,!war:ES			
+1940Q4	Hendaye	3		alarm DE 9;alarm GB -9;works FR 450;will 2		To name a day is war: that he declares in Diplomacy, or by the path
+1940Q4	A million tons	1	war:DE-GB,!war:ES			
+1940Q4	A million tons	2		alarm GB -1;will 1;dial abroad.food 125% for 3;dial abroad.oil 80% for 3;dial route.grain_plate 160% for 3		
+1940Q4	A million tons	3		alarm GB 5;alarm DE -4;will -2;dial route.grain_plate 70% for 4		
+1941Q1	Where to put the army	1	war:DE-GB,beaten:FR,!war:ES	alarm DE -4;alarm GB 4;works GB 400		
+1941Q1	Where to put the army	2		works FR 600;alarm DE 6;alarm GB -5		
+1941Q1	Where to put the army	3		works FR 250;works GB 200;alarm DE 1		
+1941Q1	Bordighera	1	war:DE-GB,war:IT-GB,!war:ES			
+1941Q1	Bordighera	3		alarm IT 4;alarm DE 3;alarm GB -3		
+1941Q2	Generals and Falange	1	!war:ES			
+1941Q2	Generals and Falange	2		will -4;alarm DE -4;alarm GB 3;staff 108		
+1941Q2	Generals and Falange	3		staff 105;will -1		
+1941Q2	London's second loan	1	war:DE-GB,!war:ES	alarm GB -4;alarm DE 2;will 1;dial route.grain_plate 115% for 4;dial route.rubber 120% for 4		
+1941Q2	London's second loan	2				
+1941Q2	London's second loan	3		alarm GB 6;alarm DE -3;will -2;dial route.grain_plate 75% for 4;dial route.coal_britain 80% for 4		
+1941Q2	The Soviet Union attacked	1	war:DE-SU,!war:ES			
+1941Q2	The Soviet Union attacked	3		alarm DE 4;alarm GB -5;alarm SU -5		War on Moscow he declares in Diplomacy
+1941Q3	The squeeze	1	war:DE-GB,!war:ES	alarm GB -5;alarm DE 3;staff 95;dial route.oil_america 130% for 4;dial route.avgas_america 130% for 4;dial route.gasoil_america 130% for 4;dial route.fueloil_america 130% for 4		
+1941Q3	The squeeze	2		alarm GB 5;staff 115;drill -10;dial route.oil_america 40% for 4;dial route.avgas_america 40% for 4;dial route.gasoil_america 40% for 4;dial route.fueloil_america 40% for 4		
+1941Q3	The squeeze	3				
+1941Q4	Wolfram	1	war:DE-GB,!war:ES			
+1941Q4	Wolfram	2		alarm GB 7;alarm DE -5;favour DE 6 sold it all the ore for hard steel;dial route.oil_america 70% for 4;dial route.avgas_america 70% for 4;dial route.gasoil_america 70% for 4;dial route.fueloil_america 70% for 4;dial route.ore_germany 140% for 4		
+1941Q4	Wolfram	3		alarm GB -6;alarm DE 6;favour GB 6 sold it all the ore for hard steel;dial route.oil_america 125% for 4;dial route.avgas_america 125% for 4;dial route.gasoil_america 125% for 4;dial route.fueloil_america 125% for 4;dial route.ore_germany 60% for 4		
+act	esneutral	2		alarm GB 3;alarm FR 3;alarm DE -1;wait 30		
+act	esneutral	3		alarm GB 10;alarm FR 10;alarm DE -8;favour DE 5 stood by it openly when the war began		
+act	esdemob	2		drill 15;alarm FR 1;will 1;dial callup.army 80% for 8	Spain sends half of its divisions home	
+act	esdemob	3		drill 25;will 2;alarm FR 3;alarm GB 2;staff 105;dial callup.army 125% for 8;dial abroad.food 110% for 8		
+act	estrade	2		wait 60;alarm GB 1		
+act	estrade	3		alarm GB 6;alarm DE -4;will -2;dial route.coal_britain 50% for 8;dial route.ore_britain 40% for 8;dial route.grain_plate 80% for 8		
+act	esnonbelligerent	2		alarm GB -5;alarm DE 3;alarm IT 2	Spain stays neutral, and says so	
+act	esnonbelligerent	3		alarm GB 7;alarm DE -5;favour DE 5 asked what it would pay for more		
+act	estangier	2		alarm GB -3;alarm FR -2	Spain offers London and Paris a joint guard in Tangier	
+act	estangier	3		alarm GB -4;alarm FR -2;alarm DE 1;will -1		
+act	esdivision	2		alarm GB -2;alarm SU -3;alarm DE 1	Spanish doctors and airmen go to the front in the east	
+act	esdivision	3		alarm GB -5;alarm SU -6;alarm DE 5		
+act	esschools	1		drill 30;will 1		
+act	esroads	1		staff 85;drill -5		
+# Added on 24 December 2026, with their questions
+1940Q1	Lorries for whom	1	!war:ES			
+1940Q1	Lorries for whom	2		staff 92;drill 12;will -2		
+1940Q1	Lorries for whom	3		staff 112;will 3		
+1941Q3	Winter camps	1	!war:ES			
+1941Q3	Winter camps	2		drill 30;will -1		
+1941Q3	Winter camps	3		drill -12;will 2		
+1941Q4	Coast guns	1	!war:ES			
+1941Q4	Coast guns	2		works GB 500;alarm GB 5;alarm DE -2		
+1941Q4	Coast guns	3		alarm GB -2;alarm DE 1;will 1		

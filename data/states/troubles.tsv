@@ -7,10 +7,10 @@ FR	1938-03-10	1938-04-10	8		the fall of one cabinet after another	Chautemps resi
 GB	1936-01-20	1936-02-28	2		a new king and a new Foreign Secretary	
 IT	1935-10-03	1936-12-31	20	!ethiopia	the war in Ethiopia	Begun on 3 October 1935
 IT	1936-05-01	1939-06-01	8	romehelps	its troops in Spain	
-SU	1937-06-01	1939-12-31	12	purge	the killing of its army's commanders	
+SU	1937-06-01	1939-12-31	12	purge,!su_healed2	the killing of its army's commanders	
 AT	1936-01-01	1938-12-31	15		its own National Socialists	Forbidden since June 1933, in the cabinet from February 1938
 CZ	1936-01-01	1939-12-31	10		the claims of its three million Germans	
 ES	1936-02-16	1936-07-31	15		strikes and political murders	
 ES	1936-07-01	1939-04-01	40	rising	its civil war	
 FR	1936-06-05	1938-11-30	8		strikes and a falling franc	The franc was devalued in September 1936, June 1937 and May 1938. Taken as given until French cabinets have a rule
-SU	1936-01-01	1942-01-01	20	!held:polandeast	Poland and Romania, which let no Soviet troops through	Both refused to let its troops through, Poland to the last talks in Moscow in August 1939. Ends when it has a border with Germany. Without it Moscow declared war on Germany in 46 of 100 worlds, as soon as France did. Size ours: somewhat more than an equal army
+SU	1936-01-01	1942-01-01	20	!held:polandeast,!fr_east5,!gb_moscow3,!su_secure4	Poland and Romania, which let no Soviet troops through	Both refused to let its troops through, Poland to the last talks in Moscow in August 1939. Ends when it has a border with Germany. Without it Moscow declared war on Germany in 46 of 100 worlds, as soon as France did. Size ours: somewhat more than an equal army

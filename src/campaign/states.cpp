@@ -102,6 +102,10 @@ void Campaign::govern() {
         const bool ours = by == player || about == player;
         auto note = [&](int weight) { auto& e = say(Event::Note, by, -1, weight, a.text); e.other = about; };
         switch (a.what) {
+        case states::What::Order: ordered(a); break;
+        case states::What::Step:                                // of a path: his own, or one of another government, which is news everywhere
+            if (by != player || !a.due) { note(ours ? 2 : 1); break; }
+            [[fallthrough]];
         case states::What::Told:                                // what he took up himself: he sees what came of it
             if (const std::string more = by == player ? outcome(*this, a.row) : ""; more.empty()) note(2);
             else say(Event::Note, by, -1, 2, a.text + "." + more).other = about;

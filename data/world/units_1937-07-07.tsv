@@ -1,0 +1,421 @@
+id	parent	nation	level	type	name	commander	lat	lon	strength_pct	available	source	confidence	native	place	note	now
+# Asia on 7 July 1937, the evening before the shooting at the Marco Polo Bridge: China in its garrisons, Japan at peace, the Red Army in the Far East, the colonies. Asia only; no start of the game stands on this day, and no program reads the file yet.
+# Columns as in units_1939-09-01.tsv. Nations as countries.tsv has them for 1936: Shantung, Shansi, Kwangsi, Szechwan, Yunnan and the rest were their generals'; Kwangtung had come over to Nanking in July 1936 and the North-eastern Army stood under Nanking's ministry since March 1937.
+# Where a Chinese division lay in its garrison is known for some only: "place" in a source with memory or ours says so, and the row is low. Its corps and commander come from the pages named.
+chn_hq		China	army_group		Military Affairs Commission	Chiang Kai-shek	32.062	118.778			zhwiki: 1937年國民革命軍戰鬥序列	high	軍事委員會	Nanking	182 divisions of foot, 46 brigades, nine divisions and six brigades of horse and 1.7 million men on the rolls in the summer, those of all generals together. In July most stood in garrisons, many still on the borders of the Communists' land; the war areas came on 20 August. A division named without its own town stands at its corps's	Nanjing
+chn_cap	chn_hq	China	army		Nanking and Shanghai Defence	Zhang Zhizhong	31.310	120.620			zhwiki: 淞沪会战; memory	medium	京滬警備	Soochow	Zhang prepared the war for Shanghai in secret, for the armistice of 1932 allowed no troops there	Suzhou
+chn_87	chn_cap	China	division	Chinese reorganised division, 1936	87th Division	Wang Jingjiu	31.650	120.750	90	1937-07-07	zhwiki: 调整师; memory (place); generalsdk: Wang Jingjiu; ours (strength)	low	第八十七師	Changshu	Trained by the German mission, with 88 and 36 the model for all others	Changshu
+chn_88	chn_cap	China	division	Chinese reorganised division, 1936	88th Division	Sun Yuanliang	31.570	120.300	90	1937-07-07	zhwiki: 调整师; memory (place); generalsdk: Sun Yuanliang; ours (strength)	low	第八十八師	Wusih		Wuxi
+chn_tr	chn_cap	China	division	Chinese Training Division, 1937	Training Division	Gui Yongqing	32.062	118.778	85	1937-07-07	zhwiki: 调整师; ours (strength)	medium	教導總隊	Nanking	13,517 men by its establishment, the only one wholly on the German pattern	Nanjing
+chn_rtk	chn_cap	China	brigade	Chinese armoured regiment, 1937	Armoured Regiment	Du Yuming	32.062	118.778	80	1937-07-07	zhwiki: 國民革命軍第五軍; ours (strength)	medium	陸軍裝甲兵團	Nanking	Three companies of tanks, a battalion of scouts, one of anti-tank guns, set up in April 1937	Nanjing
+chn_txp	chn_cap	China	division	Chinese Tax Police, 1937	Tax Police General Regiment	Huang Jie	34.580	119.130	85	1937-07-07	zhwiki: 调整师; memory (place, strength); ours (strength)	low	稅警總團	Haichow	The Ministry of Finance's own, best armed after the model divisions; to Shanghai in August as the 8th Corps	Lianyungang
+chn_d57	chn_cap	China	division	Chinese reorganised division, 1936	57th Division	Ruan Zhaochang	30.752	120.750	80	1937-07-07	zhwiki: 调整师; memory (place); generalsdk: Ruan Zhaochang; ours (strength)	low	第五十七師	Kashing		Jiaxing
+chn_c39	chn_cap	China	corps		39th Corps	Liu Heding	30.752	120.750			zhwiki: 國民革命軍第三十九軍	high	第三十九軍	Kashing	Watching over the works between Kashing and Pinghu since March 1937	Jiaxing
+chn_d56	chn_c39	China	division	Chinese reorganised division, 1936	56th Division	Liu Shangzhi	30.700	121.020	80	1937-07-07	zhwiki: 國民革命軍第三十九軍; memory (commander); ours (strength)	medium	第五十六師	Pinghu		Pinghu
+chn_b34	chn_c39	China	brigade	Chinese independent brigade, 1938	34th Independent Brigade	Luo Qijiang	30.752	120.750	80	1937-07-07	zhwiki: 國民革命軍第三十九軍; generalsdk: Luo Qijiang; ours (strength)	medium	獨立第三十四旅	Kashing		Jiaxing
+chn_ag10	chn_hq	China	army		4th Route Army	Liu Jianxu	29.107	119.644			zhwiki: 國民革命軍第二十八軍	medium	第四路軍	Kinhwa	He Jian's Hunan troops, led out of Hunan to western Chekiang in January 1937	Jinhua
+chn_c28	chn_ag10	China	corps		28th Corps	Tao Guang	29.107	119.644			zhwiki: 國民革命軍第二十八軍	medium	第二十八軍	Kinhwa		Jinhua
+chn_d16	chn_c28	China	division	Chinese reorganised division, 1936	16th Division	Peng Songling	29.107	119.644	75	1937-07-07	zhwiki: 國民革命軍第十八軍; generalsdk: Peng Songling; ours (strength)	low	第十六師	Kinhwa	On the new establishment since March 1937	Jinhua
+chn_d62	chn_c28	China	division	Chinese second-line division, 1937	62nd Division	Tao Liu	29.107	119.644	75	1937-07-07	zhwiki: 國民革命軍第二十八軍; generalsdk: Tao Liu; ours (strength)	low	第六十二師	Kinhwa		Jinhua
+chn_d63	chn_c28	China	division	Chinese second-line division, 1937	63rd Division	Chen Guangzhong	29.107	119.644	75	1937-07-07	zhwiki: 國民革命軍第二十八軍; generalsdk: Chen Guangzhong; ours (strength)	low	第六十三師	Kinhwa		Jinhua
+chn_d19	chn_c28	China	division	Chinese second-line division, 1937	19th Division	Li Jue	29.878	121.549	75	1937-07-07	zhwiki: 國民革命軍第七十軍; generalsdk: Li Jue; ours (strength)	medium	第十九師	Ningpo		Ningbo
+chn_d128	chn_c28	China	division	Chinese division of the old pattern, 1937	128th Division	Gu Jiaqi	29.878	121.549	65	1937-07-07	generalsdk: Gu Jiaqi; memory (place); ours (strength)	low	第一百二十八師	Ningpo	Miao of western Hunan, the New 34th Division until then	Ningbo
+chn_d58	chn_c28	China	division	Chinese reorganised division, 1936	58th Division	Yu Jishi	30.294	120.161	75	1937-07-07	generalsdk: Yu Jishi; memory (place); ours (strength)	low	第五十八師	Hangchow	Out of Chekiang's guards	Hangzhou
+chn_d55	chn_c28	China	division	Chinese second-line division, 1937	55th Division	Li Songshan	30.752	120.750	75	1937-07-07	generalsdk: Li Songshan; memory (place); ours (strength)	low	第五十五師	Kashing		Jiaxing
+chn_fuk	chn_hq	China	army		Fukien Pacification Office	Chen Yi	26.080	119.300			memory	low	福建綏靖公署	Foochow		Fuzhou
+chn_d80	chn_fuk	China	division	Chinese reorganised division, 1936	80th Division	Chen Qi	26.080	119.300	75	1937-07-07	zhwiki: 调整师; memory (place); ours (strength)	low	第八十師	Foochow		Fuzhou
+chn_d75	chn_fuk	China	division	Chinese second-line division, 1937	75th Division	Song Tiancai	24.513	117.656	70	1937-07-07	zhwiki: 國民革命軍第一百軍; generalsdk: Song Tiancai; ours (strength)	medium	第七十五師	Lungki		Zhangzhou
+chn_d52	chn_fuk	China	division	Chinese second-line division, 1937	52nd Division	Lu Xingrong	26.640	118.170	65	1937-07-07	generalsdk: Lu Xingrong; memory (place); ours (strength)	low	第五十二師	Nanping	A local power of northern Fukien	Nanping
+chn_kia	chn_hq	China	army		Kiangsi and the south-east	Xiong Shihui	28.684	115.853			memory	low	江西保安司令部	Nanchang	Governor of Kiangsi; the troops there took their orders from Nanking	
+chn_d9	chn_kia	China	division	Chinese reorganised division, 1936	9th Division	Li Yannian	28.684	115.853	80	1937-07-07	zhwiki: 调整师; memory (place); generalsdk: Li Yannian; ours (strength)	low	第九師	Nanchang		
+chn_d26	chn_kia	China	division	Chinese second-line division, 1937	26th Division	Liu Yuqing	27.240	111.460	70	1937-07-07	generalsdk: Liu Yuqing; memory (place); ours (strength)	low	第二十六師	Shaoyang	43rd Corps, Szechwan men in Hunan and Kweichow	Shaoyang
+chn_d50	chn_kia	China	division	Chinese second-line division, 1937	50th Division	Cheng Guangyao	28.684	115.853	70	1937-07-07	generalsdk: Cheng Guangyao; memory (place); ours (strength)	low	第五十師	Nanchang		
+chn_d18	chn_kia	China	division	Chinese second-line division, 1937	18th Division	Zhu Yaohua	29.260	115.100	75	1937-07-07	zhwiki: 國民革命軍第五十四軍; memory (place); generalsdk: Zhu Yaohua; ours (strength)	low	第十八師	Wuning		Wuning
+chn_d97	chn_kia	China	division	Chinese second-line division, 1937	97th Division	Kong Lingxun	25.847	114.933	70	1937-07-07	generalsdk: Kong Lingxun; memory (place); ours (strength)	low	第九十七師	Kanchow		Ganzhou
+chn_d40	chn_kia	China	division	Chinese second-line division, 1937	40th Division	Liu Peixu	28.684	115.853	65	1937-07-07	generalsdk: Liu Peixu; memory (place); ours (strength)	low	第四十師	Nanchang		
+chn_c18	chn_hq	China	corps		18th Corps	Luo Zhuoying	26.890	112.619			zhwiki: 國民革命軍第十八軍	medium	第十八軍	Hengyang	Along the railway from Canton to Hankow since Kwangtung had come over in July 1936	
+chn_d11	chn_c18	China	division	Chinese reorganised division, 1936	11th Division	Peng Shan	24.800	113.583	85	1937-07-07	zhwiki: 调整师; generalsdk: Peng Shan; ours (strength)	medium	第十一師	Kükong		Shaoguan
+chn_d14	chn_c18	China	division	Chinese reorganised division, 1936	14th Division	Huo Kuizhang	26.890	112.619	85	1937-07-07	zhwiki: 國民革命軍第十八軍; generalsdk: Huo Kuizhang; ours (strength)	low	第十四師	Hengyang		
+chn_d67	chn_c18	China	division	Chinese reorganised division, 1936	67th Division	Li Shusen	26.890	112.619	85	1937-07-07	zhwiki: 國民革命軍第十八軍; generalsdk: Li Shusen; ours (strength)	low	第六十七師	Hengyang		
+chn_d98	chn_c18	China	division	Chinese reorganised division, 1936	98th Division	Xia Chuzhong	26.890	112.619	80	1937-07-07	zhwiki: 國民革命軍第十八軍; generalsdk: Xia Chuzhong; ours (strength)	low	第九十八師	Hengyang		
+chn_d60	chn_c18	China	division	Chinese second-line division, 1937	60th Division	Chen Pei	26.890	112.619	75	1937-07-07	generalsdk: Chen Pei; memory (place); ours (strength)	low	第六十師	Hengyang		
+chn_hun	chn_hq	China	army		Hunan	He Jian	28.199	112.971			memory	low	湖南省保安司令部	Changsha	Governor, who had Yang Kaihui, Mao Zedong's wife, shot in 1930	
+chn_d15	chn_hun	China	division	Chinese second-line division, 1937	15th Division	Wang Dongyuan	28.199	112.971	75	1937-07-07	zhwiki: 國民革命軍第七十三軍; generalsdk: Wang Dongyuan; ours (strength)	medium	第十五師	Changsha		
+chn_d77	chn_hun	China	division	Chinese second-line division, 1937	77th Division	Luo Lin	29.375	113.095	70	1937-07-07	generalsdk: Luo Lin; memory (place); ours (strength)	low	第七十七師	Yoyang		Yueyang
+chn_d53	chn_hun	China	division	Chinese second-line division, 1937	53rd Division	Li Yunheng	27.620	113.850	70	1937-07-07	generalsdk: Li Yunheng; memory (place); ours (strength)	low	第五十三師	Pingsiang		Pingxiang
+chn_d23	chn_hun	China	division	Chinese second-line division, 1937	23rd Division	Li Bifan	26.890	112.619	65	1937-07-07	zhwiki: 國民革命軍第二十七軍; memory (place); generalsdk: Li Bifan; ours (strength)	low	第二十三師	Hengyang		
+chn_wh	chn_hq	China	army		Wuhan Headquarters	He Chengjun	30.600	114.270			zhwiki: 1937年國民革命軍戰鬥序列	medium	武漢行營	Hankow		Wuhan
+chn_c10	chn_wh	China	corps		10th Corps	Xu Yuanquan	30.714	111.285			generalsdk: Xu Jiwu; memory	low	第十軍	Ichang		Yichang
+chn_d41	chn_c10	China	division	Chinese second-line division, 1937	41st Division	Huang Baitao	30.310	112.240	70	1937-07-07	generalsdk: Xu Jiwu; memory; ours (strength)	low	第四十一師	Shasi		Jingzhou
+chn_d48	chn_c10	China	division	Chinese second-line division, 1937	48th Division	Xu Jiwu	30.714	111.285	70	1937-07-07	generalsdk: Xu Jiwu; memory; ours (strength)	low	第四十八師	Ichang		Yichang
+chn_c26	chn_wh	China	corps		26th Corps	Xiao Zhichu	30.600	114.270			generalsdk: Xiao Zhichu; ours (place)	low	第二十六軍	Hankow		Wuhan
+chn_d44	chn_c26	China	division	Chinese second-line division, 1937	44th Division	Chen Yong	30.600	114.270	75	1937-07-07	generalsdk: Xiao Zhichu; ours (strength)	low	第四十四師	Hankow		Wuhan
+chn_d94	chn_c26	China	division	Chinese second-line division, 1937	94th Division	Zhu Huaibing	30.714	111.285	70	1937-07-07	zhwiki: 國民革命軍第九十三軍; memory (place); generalsdk: Zhu Huaibing; ours (strength)	low	第九十四師	Ichang	Its arms are on record: 2,456 rifles, 56 light and 29 heavy machine guns, 12 mortars, two 37 mm guns	Yichang
+chn_d13	chn_c26	China	division	Chinese reorganised division, 1936	13th Division	Wu Liangchen	30.600	114.270	75	1937-07-07	generalsdk: Wu Liangchen; memory (place); ours (strength)	low	第十三師	Hankow		Wuhan
+chn_ho1	chn_hq	China	army		Honan and Anhwei Pacification Office	Liu Zhi	34.799	114.307			zhwiki: 國民革命軍第四十九軍	high	豫皖綏靖公署	Kaifeng		
+chn_d2	chn_ho1	China	division	Chinese reorganised division, 1936	2nd Division	Zheng Dongguo	34.264	117.190	85	1937-07-07	zhwiki: 國民革命軍第五十二軍; 调整师; generalsdk: Zheng Dongguo; ours (strength)	medium	第二師	Süchow		Xuzhou
+chn_c1	chn_ho1	China	corps		1st Corps	Hu Zongnan	34.264	117.190			zhwiki: 國民革命軍第一軍; memory (place)	low	第一軍	Süchow	Back from Kansu in the spring	Xuzhou
+chn_d1	chn_c1	China	division	Chinese reorganised division, 1936	1st Division	Li Tiejun	34.264	117.190	85	1937-07-07	zhwiki: 國民革命軍第一軍; generalsdk: Li Tiejun; ours (strength)	low	第一師	Süchow		Xuzhou
+chn_d78	chn_c1	China	division	Chinese reorganised division, 1936	78th Division	Li Wen	34.264	117.190	80	1937-07-07	zhwiki: 國民革命軍第一軍; generalsdk: Li Wen; ours (strength)	low	第七十八師	Süchow		Xuzhou
+chn_d3	chn_c1	China	division	Chinese reorganised division, 1936	3rd Division	Li Yutang	32.941	117.361	80	1937-07-07	zhwiki: 调整师; memory (place); generalsdk: Li Yutang; ours (strength)	low	第三師	Pengpu		Bengbu
+chn_d6	chn_c1	China	division	Chinese reorganised division, 1936	6th Division	Zhou Yan	31.864	117.281	80	1937-07-07	zhwiki: 调整师; memory (place); generalsdk: Zhou Yan; ours (strength)	low	第六師	Hofei		Hefei
+chn_d51	chn_c1	China	division	Chinese reorganised division, 1936	51st Division	Wang Yaowu	33.075	107.022	75	1937-07-07	zhwiki: 國民革命軍第七十四軍; memory (place); generalsdk: Wang Yaowu; ours (strength)	low	第五十一師	Nancheng		Hanzhong
+chn_c14	chn_ho1	China	corps		14th Corps	Wei Lihuang	36.096	114.383			zhwiki: 國民革命軍第十四軍	high	第十四軍	Anyang	Went north from Anyang in the middle of July, too late for Peiping	
+chn_d10	chn_c14	China	division	Chinese reorganised division, 1936	10th Division	Li Moan	36.096	114.383	85	1937-07-07	zhwiki: 國民革命軍第十四軍; generalsdk: Li Moan; ours (strength)	medium	第十師	Anyang		
+chn_d83	chn_c14	China	division	Chinese reorganised division, 1936	83rd Division	Liu Kan	36.096	114.383	85	1937-07-07	zhwiki: 國民革命軍第十四軍; generalsdk: Liu Kan; ours (strength)	medium	第八十三師	Anyang		
+chn_d85	chn_c14	China	division	Chinese reorganised division, 1936	85th Division	Chen Tie	36.096	114.383	80	1937-07-07	zhwiki: 國民革命軍第十四軍; generalsdk: Chen Tie; ours (strength)	medium	第八十五師	Anyang		
+chn_c9	chn_ho1	China	corps		9th Corps	Hao Mengling	34.673	112.437			zhwiki: 國民革命軍第九軍; ours (place)	low	第九軍	Loyang	Hao fell at Hsinkow in October 1937. The page has the corps in Kweichow until July	Luoyang
+chn_d47	chn_c9	China	division	Chinese second-line division, 1937	47th Division	Pei Changhui	34.673	112.437	75	1937-07-07	zhwiki: 國民革命軍第九軍; generalsdk: Pei Changhui; ours (strength)	low	第四十七師	Loyang		Luoyang
+chn_d54	chn_c9	China	division	Chinese second-line division, 1937	54th Division	Liu Jiaqi	34.673	112.437	75	1937-07-07	zhwiki: 國民革命軍第九軍; ours (strength)	low	第五十四師	Loyang	Fell beside his corps commander	Luoyang
+chn_c15	chn_ho1	China	corps		15th Corps	Liu Maoen	32.130	115.050			zhwiki: 國民革命軍第十五軍; memory (place)	low	第十五軍	Hwangchwan	Men of western Honan, against guerrillas in the Tapieh mountains	Huangchuan
+chn_d64	chn_c15	China	division	Chinese second-line division, 1937	64th Division	Wu Tinglin	32.130	115.050	75	1937-07-07	zhwiki: 國民革命軍第十五軍; generalsdk: Wu Tinglin; ours (strength)	low	第六十四師	Hwangchwan		Huangchuan
+chn_d65	chn_c15	China	division	Chinese second-line division, 1937	65th Division	Liu Maoen	32.130	115.050	75	1937-07-07	zhwiki: 國民革命軍第十五軍; generalsdk: Liu Maoen; ours (strength)	low	第六十五師	Hwangchwan		Huangchuan
+chn_d45	chn_c15	China	division	Chinese second-line division, 1937	45th Division	Dai Minquan	32.130	115.050	70	1937-07-07	generalsdk: Dai Minquan; memory (place); ours (strength)	low	第四十五師	Hwangchwan		Huangchuan
+chn_d76	chn_c15	China	division	Chinese second-line division, 1937	76th Division	Wang Diange	33.740	112.910	65	1937-07-07	zhwiki: 國民革命軍第七十九軍; memory (place); generalsdk: Wang Diange; ours (strength)	low	第七十六師	Lushan (Honan)		Lushan
+chn_d32	chn_c15	China	division	Chinese second-line division, 1937	32nd Division	Wang Xiushen	31.670	115.880	70	1937-07-07	zhwiki: 國民革命軍第二十六軍; memory (place); generalsdk: Wang Xiushen; ours (strength)	low	第三十二師	Lihwang		Jinzhai
+chn_d33	chn_c15	China	division	Chinese second-line division, 1937	33rd Division	Zhao Dingchang	31.670	115.880	70	1937-07-07	generalsdk: Zhao Dingchang; memory (place); ours (strength)	low	第三十三師	Lihwang		Jinzhai
+chn_d166	chn_c15	China	division	Chinese second-line division, 1937	166th Division	Liu Xicheng	34.799	114.307	70	1937-07-07	zhwiki: 國民革命軍第九十一軍; ours (place)	low	第一百六十六師	Kaifeng	Made out of the bandit suppression army's second column in January 1937	
+chn_dn35	chn_c15	China	division	Chinese second-line division, 1937	New 35th Division	Wang Jinzhai	34.799	114.307	45	1937-07-07	zhwiki: 國民革命軍第五十軍; ours (place)	low	新編第三十五師	Kaifeng	Had left Yang Hucheng in February 1937 with less than two thousand men	
+chn_d106	chn_c15	China	division	Chinese division of the North-eastern Army, 1937	106th Division	Shen Ke	34.758	113.649	60	1937-07-07	zhwiki: 國民革命軍第四十軍; ours (place); memory (commander)	low	第一百〇六師	Chengchow		Zhengzhou
+chn_c30	chn_ho1	China	corps		26th Route Army	Sun Lianzhong	32.123	114.066			zhwiki: 國民革命軍第三十軍; memory (place)	low	第二十六路軍	Sinyang	Feng Yuxiang's men of old; went north in the middle of July	Xinyang
+chn_d27	chn_c30	China	division	Chinese reorganised division, 1936	27th Division	Feng Anbang	32.123	114.066	80	1937-07-07	zhwiki: 國民革命軍第三十軍; generalsdk: Feng Anbang; ours (strength)	low	第二十七師	Sinyang		Xinyang
+chn_d30	chn_c30	China	division	Chinese second-line division, 1937	30th Division	Zhang Jinzhao	32.123	114.066	75	1937-07-07	zhwiki: 國民革命軍第三十軍; generalsdk: Zhang Jingao; ours (strength)	low	第三十師	Sinyang		Xinyang
+chn_d31	chn_c30	China	division	Chinese second-line division, 1937	31st Division	Chi Fengcheng	32.123	114.066	75	1937-07-07	zhwiki: 國民革命軍第三十軍; generalsdk: Chi Fengcheng; ours (strength)	low	第三十一師	Sinyang		Xinyang
+chn_b44	chn_c30	China	brigade	Chinese independent brigade, 1938	44th Independent Brigade	Zhang Huatang	32.123	114.066	80	1937-07-07	zhwiki: 國民革命軍第三十軍; generalsdk: Zhang Huatang; ours (strength)	low	獨立第四十四旅	Sinyang		Xinyang
+nea_67	chn_ho1	China	corps		67th Corps	Wu Keren	32.890	115.810			zhwiki: 國民革命軍第六十七軍	high	第六十七軍	Fowyang	The army of Manchuria without its marshal, whom Chiang kept prisoner since Sian. Wang Yizhe, its commander, was murdered by his own young officers on 2 February 1937. Wu fell at Sungkiang in November	Fuyang
+chn_d107	nea_67	China	division	Chinese division of the North-eastern Army, 1937	107th Division	Jin Kuibi	32.890	115.810	75	1937-07-07	zhwiki: 國民革命軍第六十七軍; generalsdk: Jin Kuibi; ours (strength)	medium	第一百〇七師	Fowyang		Fuyang
+chn_d108	nea_67	China	division	Chinese division of the North-eastern Army, 1937	108th Division	Zhang Wenqing	33.160	115.620	75	1937-07-07	zhwiki: 國民革命軍第六十七軍; generalsdk: Zhang Wenqing; ours (strength)	medium	第一百〇八師	Taiho		Taihe
+nea_57	chn_ho1	China	corps		57th Corps	Miao Chengliu	33.620	114.650			zhwiki: 國民革命軍第五十七軍	high	第五十七軍	Chowkiakow		Zhoukou
+chn_d111	nea_57	China	division	Chinese division of the North-eastern Army, 1937	111th Division	Chang Enduo	33.620	114.650	75	1937-07-07	zhwiki: 國民革命軍第五十七軍; generalsdk: Chang Enduo; ours (strength)	medium	第一百一十一師	Chowkiakow		Zhoukou
+chn_d112	nea_57	China	division	Chinese division of the North-eastern Army, 1937	112th Division	Huo Shouyi	33.620	114.650	75	1937-07-07	zhwiki: 國民革命軍第五十七軍; generalsdk: Huo Shouyi; ours (strength)	medium	第一百一十二師	Chowkiakow		Zhoukou
+chn_c49	chn_ho1	China	corps		49th Corps	Liu Duoquan	33.005	112.547			zhwiki: 國民革命軍第四十九軍	high	第四十九軍	Nanyang		
+chn_d105	chn_c49	China	division	Chinese division of the North-eastern Army, 1937	105th Division	Gao Pengyun	33.005	112.547	80	1937-07-07	zhwiki: 國民革命軍第四十九軍; memory (commander); ours (strength)	medium	第一百〇五師	Nanyang	Zhang Xueliang's bodyguard of old, the best armed of them	
+chn_d109	chn_c49	China	division	Chinese division of the North-eastern Army, 1937	109th Division	Zhao Yi	33.005	112.547	75	1937-07-07	zhwiki: 國民革命軍第四十九軍; generalsdk: Zhao Yi; ours (strength)	medium	第一百〇九師	Nanyang		
+nea_51	chn_hq	China	corps		51st Corps	Yu Xuezhong	33.590	119.020			zhwiki: 國民革命軍第五十一軍	high	第五十一軍	Hwaiyin	Kiangsu Pacification Office since April 1937	Huai'an
+chn_d113	nea_51	China	division	Chinese division of the North-eastern Army, 1937	113th Division	Zhou Guanglie	33.590	119.020	75	1937-07-07	zhwiki: 國民革命軍第五十一軍; memory (commander); ours (strength)	medium	第一百一十三師	Hwaiyin		Huai'an
+chn_d114	nea_51	China	division	Chinese division of the North-eastern Army, 1937	114th Division	Mou Zhongheng	33.590	119.020	75	1937-07-07	zhwiki: 國民革命軍第五十一軍; generalsdk: Mou Zhonheng; ours (strength)	medium	第一百一十四師	Hwaiyin		Huai'an
+nea_53	chn_hq	China	corps		53rd Corps	Wan Fulin	38.873	115.463			zhwiki: 國民革命軍第五十三軍	high	第五十三軍	Paoting	Two of its divisions had been struck out in June	Baoding
+chn_d91	nea_53	China	division	Chinese division of the North-eastern Army, 1937	91st Division	Feng Zhanhai	37.600	114.610	75	1937-07-07	zhwiki: 國民革命軍第五十三軍; generalsdk: Feng Zhanhai; ours (strength)	medium	第九十一師	Kaoyi		Gaoyi
+chn_d116	nea_53	China	division	Chinese division of the North-eastern Army, 1937	116th Division	Zhou Fucheng	38.873	115.463	75	1937-07-07	zhwiki: 國民革命軍第五十三軍; generalsdk: Zhou Fucheng; ours (strength)	medium	第一百一十六師	Paoting		Baoding
+chn_d130	nea_53	China	division	Chinese division of the North-eastern Army, 1937	130th Division	Zhu Hongxun	39.320	116.500	75	1937-07-07	zhwiki: 國民革命軍第五十三軍; generalsdk: Zhu Hongxun; ours (strength)	medium	第一百三十師	Yungching		Yongqing
+chn_cd4	nea_53	China	division	Chinese cavalry division, 1938	4th Cavalry Division	Wang Qifeng	38.873	115.463	65	1937-07-07	zhwiki: 國民革命軍騎兵第三軍; generalsdk: Wang Jifeng; ours (strength)	medium	騎兵第四師	Paoting		Baoding
+chn_c32	chn_hq	China	corps		32nd Corps	Shang Zhen	36.610	114.488			zhwiki: 國民革命軍第三十二軍	medium	第三十二軍	Hantan		Handan
+chn_d139	chn_c32	China	division	Chinese second-line division, 1937	139th Division	Huang Guanghua	38.041	114.479	75	1937-07-07	zhwiki: 國民革命軍第三十二軍; generalsdk: Huang Guanghua; ours (strength)	medium	第一百三十九師	Shihkiachwang		Shijiazhuang
+chn_d141	chn_c32	China	division	Chinese second-line division, 1937	141st Division	Song Kentang	36.610	114.488	75	1937-07-07	zhwiki: 國民革命軍第三十二軍; generalsdk: Song Kendang; ours (strength)	low	第一百四十一師	Hantan		Handan
+chn_d142	chn_c32	China	division	Chinese second-line division, 1937	142nd Division	Lü Ji	36.610	114.488	75	1937-07-07	zhwiki: 國民革命軍第三十二軍; ours (strength)	low	第一百四十二師	Hantan		Handan
+chn_c40	chn_hq	China	corps		40th Corps	Pang Bingxun	35.020	110.990			zhwiki: 國民革命軍第四十軍	high	第四十軍	Yuncheng		
+chn_d39	chn_c40	China	division	Chinese second-line division, 1937	39th Division	Pang Bingxun	35.020	110.990	75	1937-07-07	zhwiki: 國民革命軍第四十軍; generalsdk: Pang Bingxun; ours (strength)	medium	第三十九師	Yuncheng	Five regiments, all he had	
+hoc_29		Hopei-Chahar	corps		29th Army	Song Zheyuan	39.907	116.397			zhwiki: 國民革命軍第二十九軍; nafziger	high	第二十九軍	Peiping	Feng Zhian led for Song, who had gone to his village on 11 May to get out of the way of Japan's demands. Song ruled Hopei and Chahar between Nanking and Tokyo and wanted no war	Beijing
+hoc_37	hoc_29	Hopei-Chahar	division	Chinese division of the 29th Army	37th Division	Feng Zhian	39.907	116.397	105	1937-07-07	jawiki: 盧溝橋事件; generalsdk: Feng Zhian; ours (strength)	medium	第三十七師	Peiping	15,750 men. Its 219th Regiment under Ji Xingwen held Wanping and the Marco Polo Bridge, where the shooting began on the night of 7 July	Beijing
+hoc_38	hoc_29	Hopei-Chahar	division	Chinese division of the 29th Army	38th Division	Zhang Zizhong	39.790	116.390	103	1937-07-07	jawiki: 盧溝橋事件; memory (commander); ours (strength)	medium	第三十八師	Nanyuan	15,400 men, a part of them at Tientsin, whose mayor Zhang was	Nanyuan, Beijing
+hoc_132	hoc_29	Hopei-Chahar	division	Chinese division of the 29th Army	132nd Division	Zhao Dengyu	38.440	116.100	100	1937-07-07	jawiki: 盧溝橋事件; generalsdk: Zhao Dengyu; ours (strength)	medium	第一百三十二師	Hokien	15,000 men. Zhao fell on 28 July	Hejian
+hoc_143	hoc_29	Hopei-Chahar	division	Chinese division of the 29th Army	143rd Division	Liu Ruming	40.783	114.871	101	1937-07-07	jawiki: 盧溝橋事件; generalsdk: Liu Ruming; ours (strength)	medium	第一百四十三師	Kalgan	15,100 men. Liu governed Chahar	Zhangjiakou
+hoc_b39	hoc_29	Hopei-Chahar	brigade	Chinese independent brigade, 1938	39th Independent Brigade	Ruan Xuanwu	39.907	116.397	67	1937-07-07	jawiki: 盧溝橋事件; generalsdk: Ruan Xuanwu; ours (strength)	medium	獨立第三十九旅	Peiping	3,200 men	Beijing
+hoc_b40	hoc_29	Hopei-Chahar	brigade	Chinese independent brigade, 1938	40th Independent Brigade	Xia Ziming	40.783	114.871	71	1937-07-07	jawiki: 盧溝橋事件; generalsdk: Xia Ziming; ours (strength)	medium	獨立第四十旅	Kalgan	3,400 men	Zhangjiakou
+hoc_bs	hoc_29	Hopei-Chahar	brigade	Chinese independent brigade, 1938	Special Service Brigade	Sun Yutian	39.790	116.390	83	1937-07-07	jawiki: 盧溝橋事件; ours (strength)	medium	特務旅	Nanyuan	4,000 men	Nanyuan, Beijing
+hoc_pp	hoc_29	Hopei-Chahar	brigade	Chinese independent brigade, 1938	Hopei Peace Preservation Corps	Shi Yousan	39.907	116.397	42	1937-07-07	jawiki: 盧溝橋事件; ours (strength)	medium	河北邊區保安隊	Peiping	2,000 men	Beijing
+hoc_cb13	hoc_29	Hopei-Chahar	brigade	Chinese cavalry brigade, 1938	13th Cavalry Brigade	Yao Jingchuan	40.610	115.050	83	1937-07-07	jawiki: 盧溝橋事件; memory (commander); ours (strength)	medium	騎兵第十三旅	Süanhwa	1,500 men	Xuanhua, Zhangjiakou
+chn_cd9	hoc_29	Hopei-Chahar	division	Chinese cavalry division, 1938	9th Cavalry Division	Zheng Dazhang	39.790	116.390	94	1937-07-07	jawiki: 盧溝橋事件; generalsdk: Zheng Dazhang; ours (strength)	medium	騎兵第九師	Nanyuan	3,000 men	Nanyuan, Beijing
+chn_sian	chn_hq	China	army		Sian Headquarters	Gu Zhutong	34.260	108.930			memory	medium	西安行營	Sian	Set up after Chiang's kidnapping of December 1936, over all who stood round the Communists; Jiang Dingwen from the summer	Xi'an
+chn_36	chn_sian	China	division	Chinese reorganised division, 1936	36th Division	Song Xilian	34.260	108.930	85	1937-07-07	zhwiki: 调整师; memory (place); generalsdk: Song Xilian; ours (strength)	low	第三十六師	Sian		Xi'an
+chn_c52	chn_sian	China	corps		25th Division and the staff of the 52nd Corps	Guan Linzheng	34.330	108.710			zhwiki: 國民革命軍第五十二軍	high	第五十二軍	Sienyang	The corps was made there in July, with the 2nd Division from Süchow, and sent to Paoting	Xianyang
+chn_d25	chn_c52	China	division	Chinese reorganised division, 1936	25th Division	Zhang Yaoming	34.330	108.710	85	1937-07-07	zhwiki: 國民革命軍第五十二軍; generalsdk: Zhang Yaoming; ours (strength)	medium	第二十五師	Sienyang		Xianyang
+chn_c4g	chn_sian	China	corps		38th Corps	Sun Weiru	34.610	108.930			zhwiki: 國民革命軍第三十八軍; memory (place)	medium	第三十八軍	Sanyuan	What was left of the 17th Route Army. Yang Hucheng had been sent abroad on 29 June 1937	Sanyuan
+chn_d17	chn_c4g	China	division	Chinese division of the 17th Route Army, 1937	17th Division	Zhao Shoushan	34.610	108.930	80	1937-07-07	zhwiki: 國民革命軍第三十八軍; generalsdk: Zhao Shoushan; ours (strength)	low	第十七師	Sanyuan		Sanyuan
+chn_d177	chn_c4g	China	division	Chinese division of the 17th Route Army, 1937	177th Division	Li Xingzhong	34.610	108.930	75	1937-07-07	zhwiki: 國民革命軍第三十八軍; generalsdk: Li Xingzhong; ours (strength)	low	第一百七十七師	Sanyuan		Sanyuan
+chn_c98	chn_sian	China	corps		27th Route Army	Feng Qinzai	34.800	109.940			zhwiki: 國民革命軍第九十八軍; memory (place)	medium	第二十七路軍	Tali (Shensi)	Had left Yang Hucheng in December 1936	Dali, Shaanxi
+chn_d42	chn_c98	China	division	Chinese second-line division, 1937	42nd Division	Liu Yanbiao	34.800	109.940	75	1937-07-07	zhwiki: 國民革命軍第九十八軍; ours (strength)	low	第四十二師	Tali (Shensi)		Dali, Shaanxi
+chn_d169	chn_c98	China	division	Chinese second-line division, 1937	169th Division	Wu Shimin	34.800	109.940	70	1937-07-07	zhwiki: 國民革命軍第九十八軍; generalsdk: Wu Shimin; ours (strength)	low	第一百六十九師	Tali (Shensi)		Dali, Shaanxi
+chn_c46	chn_sian	China	corps		46th Corps	Fan Songfu	34.500	109.510			zhwiki: 國民革命軍第四十六軍	medium	第四十六軍	Weinan		Weinan
+chn_d28	chn_c46	China	division	Chinese second-line division, 1937	28th Division	Dong Zhao	34.500	109.510	75	1937-07-07	zhwiki: 國民革命軍第四十六軍; generalsdk: Dong Zhao; ours (strength)	low	第二十八師	Weinan		Weinan
+chn_d79	chn_c46	China	division	Chinese second-line division, 1937	79th Division	Chen Anbao	34.500	109.510	75	1937-07-07	zhwiki: 國民革命軍第四十六軍; generalsdk: Chen Anbao; ours (strength)	low	第七十九師	Weinan		Weinan
+chn_c36	chn_sian	China	corps		36th Corps	Zhou Hunyuan	35.540	106.680			zhwiki: 國民革命軍第三十六軍; ours (place)	low	第三十六軍	Pingliang	Kansu	Pingliang
+chn_d5	chn_c36	China	division	Chinese second-line division, 1937	5th Division	Xie Pufu	35.540	106.680	75	1937-07-07	zhwiki: 國民革命軍第三十六軍; memory (commander); ours (strength)	low	第五師	Pingliang		Pingliang
+chn_d96	chn_c36	China	division	Chinese second-line division, 1937	96th Division	Zhao Xiguang	35.540	106.680	75	1937-07-07	zhwiki: 國民革命軍第三十六軍; generalsdk: Zhao Xiguang; ours (strength)	low	第九十六師	Pingliang		Pingliang
+chn_c37	chn_sian	China	corps		37th Corps	Mao Bingwen	34.580	105.742			zhwiki: 國民革命軍第三十七軍; ours (place)	low	第三十七軍	Tienshui	Kansu	Tianshui
+chn_d8	chn_c37	China	division	Chinese second-line division, 1937	8th Division	Tao Zhiyue	34.580	105.742	75	1937-07-07	zhwiki: 國民革命軍第三十七軍; generalsdk: Tao Zhiyue; ours (strength)	low	第八師	Tienshui		Tianshui
+chn_d24	chn_c37	China	division	Chinese second-line division, 1937	24th Division	Li Ying	34.580	105.742	75	1937-07-07	zhwiki: 國民革命軍第三十七軍; generalsdk: Li Ying; ours (strength)	low	第二十四師	Tienshui		Tianshui
+chn_d43	chn_c37	China	division	Chinese second-line division, 1937	43rd Division	Zhou Xiangchu	34.580	105.742	70	1937-07-07	generalsdk: Zhou Xiangchu; memory (place); ours (strength)	low	第四十三師	Tienshui		Tianshui
+chn_c3	chn_sian	China	corps		3rd Corps	Zeng Wanzhong	34.580	105.742			zhwiki: 國民革命軍第三軍; ours (place)	low	第三軍	Tienshui	To Chengchow in August	Tianshui
+chn_d7	chn_c3	China	division	Chinese second-line division, 1937	7th Division	Zeng Wanzhong	34.580	105.742	75	1937-07-07	zhwiki: 國民革命軍第三軍; generalsdk: Zeng Wanzhong; ours (strength)	low	第七師	Tienshui		Tianshui
+chn_d12	chn_c3	China	division	Chinese second-line division, 1937	12th Division	Tang Huaiyuan	34.580	105.742	75	1937-07-07	zhwiki: 國民革命軍第三軍; generalsdk: Tang Huaiyuan; ours (strength)	low	第十二師	Tienshui		Tianshui
+chn_c4	chn_sian	China	corps		4th Corps	Wu Qiwei	36.000	107.880			generalsdk: Wu Qiwei; memory (place)	low	第四軍	Kingyang		Qingyang
+chn_d59	chn_c4	China	division	Chinese second-line division, 1937	59th Division	Han Hanying	36.000	107.880	75	1937-07-07	generalsdk: Wu Qiwei; memory (commander); ours (strength)	low	第五十九師	Kingyang		Qingyang
+chn_d90	chn_c4	China	division	Chinese second-line division, 1937	90th Division	Ou Zhen	36.000	107.880	75	1937-07-07	generalsdk: Wu Qiwei; ours (strength)	low	第九十師	Kingyang		Qingyang
+chn_d49	chn_c4	China	division	Chinese second-line division, 1937	49th Division	Zhou Shimian	34.580	105.742	70	1937-07-07	generalsdk: Zhou Shimian; memory (place); ours (strength)	low	第四十九師	Tienshui		Tianshui
+chn_d61	chn_c4	China	division	Chinese second-line division, 1937	61st Division	Yang Bufei	34.368	107.237	70	1937-07-07	generalsdk: Yang Bufei; memory (place); ours (strength)	low	第六十一師	Paoki		Baoji
+chn_d165	chn_c4	China	division	Chinese division of the old pattern, 1937	165th Division	Lu Dachang	35.380	103.860	60	1937-07-07	zhwiki: 國民革命軍第二十五軍; generalsdk: Lu Dachang; ours (strength)	medium	第一百六十五師	Lintao		Lintao
+chn_d95	chn_c4	China	division	Chinese second-line division, 1937	95th Division	Luo Qi	34.540	110.250	70	1937-07-07	generalsdk: Luo Qi; memory (place); ours (strength)	low	第九十五師	Tungkwan (Shensi)		Tongguan
+chn_c17	chn_sian	China	corps		Northern Shensi	Gao Guizi	37.510	110.260			zhwiki: 國民革命軍第十七軍; memory (place)	low	第十七軍	Suiteh	Made the 17th Corps in August	Suide
+chn_d21	chn_c17	China	division	Chinese second-line division, 1937	21st Division	Li Xianzhou	37.510	110.260	75	1937-07-07	zhwiki: 國民革命軍第十七軍; generalsdk: Li Xianzhou; ours (strength)	low	第二十一師	Suiteh		Suide
+chn_d84	chn_c17	China	division	Chinese second-line division, 1937	84th Division	Gao Guizi	37.510	110.260	75	1937-07-07	zhwiki: 國民革命軍第十七軍; generalsdk: Gao Guizhi; ours (strength)	low	第八十四師	Suiteh		Suide
+chn_d86	chn_c17	China	division	Chinese second-line division, 1937	86th Division	Gao Shuangcheng	38.290	109.740	75	1937-07-07	zhwiki: 國民革命軍第二十二軍; generalsdk: Gao Shuangcheng; ours (strength)	medium	第八十六師	Yulin (Shensi)		Yulin
+chn_cn1	chn_sian	China	corps		New 1st Corps	Deng Baoshan	36.057	103.840			zhwiki: 國民革命軍新編第一軍	medium	新編第一軍	Lanchow		Lanzhou
+chn_bn10	chn_cn1	China	brigade	Chinese independent brigade, 1938	New 10th Brigade	Li Guiqing	36.057	103.840	70	1937-07-07	zhwiki: 國民革命軍新編第一軍; generalsdk: Li Guiqing; ours (strength)	low	新編第十旅	Lanchow		Lanzhou
+chn_bn11	chn_cn1	China	brigade	Chinese independent brigade, 1938	New 11th Brigade	Liu Baotang	36.057	103.840	70	1937-07-07	zhwiki: 國民革命軍新編第一軍; generalsdk: Liu Baotang; ours (strength)	low	新編第十一旅	Lanchow		Lanzhou
+nea_cav	chn_sian	China	corps		North-eastern cavalry	He Zhuguo	36.010	106.280			zhwiki: 國民革命軍騎兵第二軍; memory (place)	low	東北軍騎兵	Kuyuan (Kansu)		Guyuan, Ningxia
+chn_cd3	nea_cav	China	division	Chinese cavalry division, 1938	3rd Cavalry Division	Xu Liang	36.010	106.280	75	1937-07-07	zhwiki: 國民革命軍騎兵第二軍; generalsdk: Xu Liang; ours (strength)	low	騎兵第三師	Kuyuan (Kansu)		Guyuan, Ningxia
+chn_cd6	nea_cav	China	division	Chinese cavalry division, 1938	6th Cavalry Division	Liu Guiwu	36.010	106.280	70	1937-07-07	zhwiki: 國民革命軍騎兵第二軍; generalsdk: Liu Guiwu; ours (strength)	low	騎兵第六師	Kuyuan (Kansu)		Guyuan, Ningxia
+chn_cd10	nea_cav	China	division	Chinese cavalry division, 1938	10th Cavalry Division	Tan Zixin	34.960	109.580	60	1937-07-07	zhwiki: 國民革命軍騎兵第四軍; generalsdk: Tan Zixin; ours (strength)	medium	騎兵第十師	Pucheng	Had sold himself to Nanking in February 1937	Pucheng
+chn_ck	chn_hq	China	army		Chungking Headquarters	He Guoguang	29.560	106.558			memory	medium	重慶行營	Chungking	Nanking's hand on Szechwan and Kweichow. He Yingqin opened a conference there on 6 July on cutting Szechwan's armies by a third; it closed on the 9th with news of the war	Chongqing
+chn_d102	chn_ck	China	division	Chinese division of the old pattern, 1937	102nd Division	Bai Huizhang	28.890	105.426	70	1937-07-07	zhwiki: 國民革命軍第二十五軍; ours (place); generalsdk: Bai Huizhang	low	第一百〇二師	Luhsien		Luzhou
+chn_d103	chn_ck	China	division	Chinese division of the old pattern, 1937	103rd Division	He Zhizhong	30.810	108.380	70	1937-07-07	zhwiki: 國民革命軍第二十五軍; ours (place); generalsdk: He Zhizhong	low	第一百〇三師	Wanhsien		Wanxian
+chn_d121	chn_ck	China	division	Chinese division of the old pattern, 1937	121st Division	Wu Jianping	27.700	106.920	65	1937-07-07	generalsdk: Wu Jianping; ours (place)	low	第一百二十一師	Tsunyi		Zunyi
+chn_d140	chn_ck	China	division	Chinese division of the old pattern, 1937	140th Division	Wang Wenyan	26.583	106.717	65	1937-07-07	zhwiki: 國民革命軍第二十五軍; ours (place)	low	第一百四十師	Kweiyang		Guiyang
+chn_d99	chn_ck	China	division	Chinese second-line division, 1937	99th Division	Fu Zhongfang	26.583	106.717	75	1937-07-07	zhwiki: 國民革命軍第九軍; ours (strength)	medium	第九十九師	Kweiyang		Guiyang
+chn_d93	chn_ck	China	division	Chinese second-line division, 1937	93rd Division	Gan Lichu	26.583	106.717	75	1937-07-07	generalsdk: Gan Lichu; ours (place)	low	第九十三師	Kweiyang		Guiyang
+chn_d92	chn_ck	China	division	Chinese second-line division, 1937	92nd Division	Liang Hanming	26.583	106.717	70	1937-07-07	generalsdk: Liang Hanming; ours (place)	low	第九十二師	Kweiyang		Guiyang
+chn_dn8	chn_ck	China	division	Chinese division of the old pattern, 1937	New 8th Division	Jiang Zaizhen	27.700	106.920	65	1937-07-07	zhwiki: 國民革命軍第九十三軍; ours (place); generalsdk: Jiang Zaizhen	low	新編第八師	Tsunyi		Zunyi
+chn_ag12	chn_hq	China	army		4th Route Army, Kwangtung	Yu Hanmou	23.117	113.250			zhwiki: 國民革命軍第六十五軍	high	廣東綏靖公署、第四路軍	Canton	Chen Jitang's army, which went over to Nanking in July 1936: ten divisions, each cut from six regiments to four this year	Guangzhou
+chn_d151	chn_ag12	China	division	Kwangtung division, 1937	151st Division	Mo Xide	23.110	114.415	80	1937-07-07	zhwiki: 國民革命軍第六十二軍; ours (place); generalsdk: Mo Xide	low	第一百五十一師	Waichow		Huizhou
+chn_d152	chn_ag12	China	division	Kwangtung division, 1937	152nd Division	Chen Zhang	20.034	110.347	80	1937-07-07	zhwiki: 國民革命軍第六十二軍; ours (place); generalsdk: Chen Zhang	low	第一百五十二師	Hoihow		Haikou
+chn_d153	chn_ag12	China	division	Kwangtung division, 1937	153rd Division	Zhang Ruigui	24.800	113.583	80	1937-07-07	zhwiki: 國民革命軍第六十三軍; ours (place); generalsdk: Zhang Ruigui	low	第一百五十三師	Kükong		Shaoguan
+chn_d154	chn_ag12	China	division	Kwangtung division, 1937	154th Division	Wu Jianxiong	23.117	113.250	80	1937-07-07	zhwiki: 國民革命軍第六十三軍; generalsdk: Wu Jianxiong; ours (strength)	medium	第一百五十四師	Canton		Guangzhou
+chn_d155	chn_ag12	China	division	Kwangtung division, 1937	155th Division	Li Hanhun	23.654	116.623	80	1937-07-07	zhwiki: 國民革命軍第六十四軍; memory (place); ours (strength)	low	第一百五十五師	Chaochow		Chaozhou
+chn_d156	chn_ag12	China	division	Kwangtung division, 1937	156th Division	Deng Longguang	23.117	113.250	80	1937-07-07	zhwiki: 國民革命軍第六十四軍; generalsdk: Deng Longguang; ours (strength)	medium	第一百五十六師	Canton		Guangzhou
+chn_d157	chn_ag12	China	division	Kwangtung division, 1937	157th Division	Huang Tao	23.355	116.679	80	1937-07-07	zhwiki: 國民革命軍第六十五軍; memory (place); generalsdk: Huang Tao; ours (strength)	low	第一百五十七師	Swatow		Shantou
+chn_d158	chn_ag12	China	division	Kwangtung division, 1937	158th Division	Zeng Youren	23.050	112.460	80	1937-07-07	zhwiki: 國民革命軍第六十五軍; ours (place); generalsdk: Zeng Youren	low	第一百五十八師	Shiuhing		Zhaoqing
+chn_d159	chn_ag12	China	division	Kwangtung division, 1937	159th Division	Tan Sui	23.117	113.250	80	1937-07-07	zhwiki: 國民革命軍第六十六軍; ours (strength)	medium	第一百五十九師	Canton		Guangzhou
+chn_d160	chn_ag12	China	division	Kwangtung division, 1937	160th Division	Ye Zhao	23.550	113.580	80	1937-07-07	zhwiki: 國民革命軍第六十六軍; ours (place); generalsdk: Ye Zhao	low	第一百六十師	Tsungfa		Conghua, Guangzhou
+chn_b9	chn_ag12	China	brigade	Chinese independent brigade, 1938	9th Independent Brigade	Zhang Jiansun	23.117	113.250	90	1937-07-07	generalsdk: Zhang Jiansun; ours (strength)	medium	獨立第九旅	Canton		Guangzhou
+chn_b20	chn_ag12	China	brigade	Chinese independent brigade, 1938	20th Independent Brigade	Chen Mianwu	23.117	113.250	90	1937-07-07	generalsdk: Chen Mianwu; ours (strength)	medium	獨立第二十旅	Canton		Guangzhou
+kws_ag16		Kwangsi	army		5th Route Army	Li Zongren	25.280	110.296			zhwiki: 國民革命軍第七軍	high	第五路軍	Kweilin	Kwangsi's own, some 50,000 men in two corps, who took Nanking's name in February 1937. Bai Chongxi flew to Nanking on 4 August. The page names six divisions; the 175th is from generals.dk	Guilin
+kws_c7	kws_ag16	Kwangsi	corps		7th Corps	Liao Lei	24.324	109.407			zhwiki: 國民革命軍第七軍; ours (place)	low	第七軍	Liuchow		Liuzhou
+kws_d170	kws_c7	Kwangsi	division	Kwangsi division, 1937	170th Division	Xu Qiming	24.324	109.407	85	1937-07-07	zhwiki: 國民革命軍第七軍; generalsdk: Xu Qiming; ours (strength)	low	第一百七十師	Liuchow		Liuzhou
+kws_d171	kws_c7	Kwangsi	division	Kwangsi division, 1937	171st Division	Yang Junchang	24.324	109.407	85	1937-07-07	zhwiki: 國民革命軍第七軍; generalsdk: Yang Junchang; ours (strength)	low	第一百七十一師	Liuchow		Liuzhou
+kws_d172	kws_c7	Kwangsi	division	Kwangsi division, 1937	172nd Division	Cheng Shufen	24.324	109.407	85	1937-07-07	zhwiki: 國民革命軍第七軍; generalsdk: Cheng Shufen; ours (strength)	low	第一百七十二師	Liuchow		Liuzhou
+kws_c48	kws_ag16	Kwangsi	corps		48th Corps	Xia Wei	22.817	108.317			generalsdk: Xia Wei; ours (place)	low	第四十八軍	Nanning		
+kws_d173	kws_c48	Kwangsi	division	Kwangsi division, 1937	173rd Division	He Weizhen	22.817	108.317	85	1937-07-07	generalsdk: Xia Wei; ours (strength)	low	第一百七十三師	Nanning		
+kws_d174	kws_c48	Kwangsi	division	Kwangsi division, 1937	174th Division	Wang Zanbin	22.817	108.317	85	1937-07-07	generalsdk: Xia Wei; ours (strength)	low	第一百七十四師	Nanning		
+kws_d175	kws_c48	Kwangsi	division	Kwangsi division, 1937	175th Division	Mo Shujie	22.817	108.317	85	1937-07-07	generalsdk: Xia Wei; ours (strength)	low	第一百七十五師	Nanning		
+kws_d176	kws_c48	Kwangsi	division	Kwangsi division, 1937	176th Division	Qu Shounian	22.817	108.317	75	1937-07-07	zhwiki: 國民革命軍第四軍; generalsdk: Qu Shounian; ours (strength)	low	第一百七十六師	Nanning	What was left of the 19th Route Army of Shanghai, 1932	
+shn_ty		Shansi and Suiyuan	army		Taiyuan Pacification Office	Yan Xishan	37.869	112.560			zhwiki: 國民革命軍第三十三軍; 國民革命軍第十九軍	high	太原綏靖公署	Yangku	More guns than any other army of China, out of its own arsenal	Taiyuan
+shn_c19	shn_ty	Shansi and Suiyuan	corps		19th Corps	Wang Jingguo	40.090	113.300			zhwiki: 國民革命軍第十九軍; ours (place)	low	第十九軍	Tatung		Datong
+shn_d70	shn_c19	Shansi and Suiyuan	division	Shansi division, 1937	70th Division	Du Kun	40.090	113.300	85	1937-07-07	zhwiki: 國民革命軍第十九軍; generalsdk: Du Kun; ours (strength)	low	第七十師	Tatung		Datong
+shn_d72	shn_c19	Shansi and Suiyuan	division	Shansi division, 1937	72nd Division	Chen Changjie	40.090	113.300	85	1937-07-07	zhwiki: 國民革命軍第十九軍; generalsdk: Chen Changjie; ours (strength)	low	第七十二師	Tatung		Datong
+shn_c33	shn_ty	Shansi and Suiyuan	corps		33rd Corps	Sun Chu	37.869	112.560			zhwiki: 國民革命軍第三十三軍	medium	第三十三軍	Yangku		Taiyuan
+shn_d73	shn_c33	Shansi and Suiyuan	division	Shansi division, 1937	73rd Division	Liu Fengbin	37.869	112.560	85	1937-07-07	zhwiki: 國民革命軍第三十三軍; generalsdk: Liu Fengbin; ours (strength)	low	第七十三師	Yangku		Taiyuan
+shn_b3	shn_c33	Shansi and Suiyuan	brigade	Chinese independent brigade, 1938	3rd Independent Brigade	Zhang Zhengyu	37.869	112.560	90	1937-07-07	zhwiki: 國民革命軍第三十三軍; generalsdk: Zhang Zhengyu; ours (strength)	low	獨立第三旅	Yangku		Taiyuan
+shn_b8	shn_c33	Shansi and Suiyuan	brigade	Chinese independent brigade, 1938	8th Independent Brigade	Meng Qingji	37.869	112.560	90	1937-07-07	zhwiki: 國民革命軍第三十三軍; generalsdk: Meng Qingji; ours (strength)	low	獨立第八旅	Yangku		Taiyuan
+shn_c34	shn_ty	Shansi and Suiyuan	corps		34th Corps	Yang Chengyuan	36.184	113.105			zhwiki: 國民革命軍第三十四軍; ours (place)	low	第三十四軍	Changchih		Changzhi
+shn_d69	shn_c34	Shansi and Suiyuan	division	Shansi division, 1937	69th Division	Yang Chengyuan	36.184	113.105	85	1937-07-07	zhwiki: 國民革命軍第三十四軍; generalsdk: Yang Chengyuan; ours (strength)	low	第六十九師	Changchih		Changzhi
+shn_d71	shn_c34	Shansi and Suiyuan	division	Shansi division, 1937	71st Division	Guo Zongfen	36.184	113.105	85	1937-07-07	zhwiki: 國民革命軍第三十四軍; generalsdk: Guo Zongfen; ours (strength)	low	第七十一師	Changchih		Changzhi
+shn_b2	shn_c34	Shansi and Suiyuan	brigade	Chinese independent brigade, 1938	2nd Independent Brigade	Fang Keyou	36.184	113.105	90	1937-07-07	zhwiki: 國民革命軍第三十四軍; generalsdk: Fang Keyou; ours (strength)	low	獨立第二旅	Changchih		Changzhi
+shn_c61	shn_ty	Shansi and Suiyuan	corps		61st Corps	Li Fuying	40.370	113.740			zhwiki: 國民革命軍第六十一軍; ours (place)	low	第六十一軍	Yangkao	Yan had Li shot in October for giving up Tienchen	Yanggao
+shn_d101	shn_c61	Shansi and Suiyuan	division	Shansi division, 1937	101st Division	Li Jungong	40.370	113.740	85	1937-07-07	zhwiki: 國民革命軍第六十一軍; generalsdk: Li Jungong; ours (strength)	low	第一百〇一師	Yangkao		Yanggao
+shn_d68	shn_c61	Shansi and Suiyuan	division	Shansi division, 1937	68th Division	Li Fuying	40.370	113.740	85	1937-07-07	zhwiki: 國民革命軍第六十一軍; generalsdk: Li Fuying; ours (strength)	low	第六十八師	Yangkao		Yanggao
+shn_b7	shn_c61	Shansi and Suiyuan	brigade	Chinese independent brigade, 1938	7th Independent Brigade	Ma Yanshou	40.370	113.740	90	1937-07-07	zhwiki: 國民革命軍第六十一軍; generalsdk: Ma Yanshou; ours (strength)	low	獨立第七旅	Yangkao		Yanggao
+shn_d66	shn_c61	Shansi and Suiyuan	division	Shansi division, 1937	66th Division	Du Chunyi	37.869	112.560	85	1937-07-07	zhwiki: 國民革命軍暫編第一軍; ours (place); generalsdk: Du Chunyi	low	第六十六師	Yangku		Taiyuan
+shn_sy	shn_ty	Shansi and Suiyuan	corps		35th Corps, Suiyuan	Fu Zuoyi	40.811	111.652			zhwiki: 國民革命軍第三十五軍	high	第三十五軍	Kweisui	Had beaten Prince De's Mongols and their Japanese officers at Pailingmiao in November 1936	Hohhot
+shn_b211	shn_sy	Shansi and Suiyuan	brigade	Chinese independent brigade, 1938	211th Independent Brigade	Sun Lanfeng	40.811	111.652	100	1937-07-07	zhwiki: 國民革命軍第三十五軍; ours (strength)	medium	獨立第二百一十一旅	Kweisui		Hohhot
+shn_b218	shn_sy	Shansi and Suiyuan	brigade	Chinese independent brigade, 1938	218th Independent Brigade	Dong Qiwu	41.030	113.100	100	1937-07-07	zhwiki: 國民革命軍第三十五軍; generalsdk: Dong Qiwu; ours (strength)	medium	獨立第二百一十八旅	Pingtichuan		Jining, Ulanqab
+shn_dn2	shn_sy	Shansi and Suiyuan	division	Chinese second-line division, 1937	New 2nd Division	Jin Xianzhang	40.811	111.652	60	1937-07-07	zhwiki: 國民革命軍第三十五軍; generalsdk: Jin Xianzhang; ours (strength)	medium	新編第二師	Kweisui	Came over from Prince De in December 1936	Hohhot
+shn_cc1	shn_ty	Shansi and Suiyuan	corps		Shansi cavalry	Zhao Chengshou	41.030	113.100			zhwiki: 國民革命軍騎兵第一軍	medium	晉綏軍騎兵司令部	Pingtichuan	Brigades until 1938	Jining, Ulanqab
+shn_cd1	shn_cc1	Shansi and Suiyuan	division	Chinese cavalry division, 1938	1st Cavalry Division	Peng Yubin	41.030	113.100	65	1937-07-07	zhwiki: 國民革命軍騎兵第一軍; generalsdk: Peng Yubin; ours (strength)	low	騎兵第一師	Pingtichuan		Jining, Ulanqab
+shn_cd2	shn_cc1	Shansi and Suiyuan	division	Chinese cavalry division, 1938	2nd Cavalry Division	Sun Changsheng	41.030	113.100	65	1937-07-07	zhwiki: 國民革命軍騎兵第一軍; generalsdk: Sun Changsheng; ours (strength)	low	騎兵第二師	Pingtichuan		Jining, Ulanqab
+chn_cd7	chn_hq	China	division	Chinese cavalry division, 1938	7th Cavalry Division	Men Bingyue	41.030	113.100	85	1937-07-07	zhwiki: 國民革命軍騎兵第六軍; generalsdk: Men Bingyue; ours (strength)	medium	騎兵第七師	Pingtichuan	Nanking's own, in eastern Suiyuan since October 1936	Jining, Ulanqab
+chn_c13	chn_hq	China	corps		13th Corps	Tang Enbo	41.030	113.100			zhwiki: 國民革命軍第十三軍; memory (place)	medium	第十三軍	Pingtichuan	Sent to Suiyuan in the autumn of 1936; held the pass of Nankow for a fortnight in August 1937	Jining, Ulanqab
+chn_d4	chn_c13	China	division	Chinese reorganised division, 1936	4th Division	Wang Wanling	41.030	113.100	85	1937-07-07	zhwiki: 國民革命軍第十三軍; generalsdk: Wang Wanling; ours (strength)	low	第四師	Pingtichuan		Jining, Ulanqab
+chn_d89	chn_c13	China	division	Chinese reorganised division, 1936	89th Division	Wang Zhonglian	41.030	113.100	85	1937-07-07	zhwiki: 國民革命軍第十三軍; generalsdk: Wang Zhonglian; ours (strength)	low	第八十九師	Pingtichuan		Jining, Ulanqab
+sht_3		Shantung	army		3rd Route Army	Han Fuju	36.668	116.997			zhwiki: 國民革命軍第十二軍	high	第三路軍	Tsinan	Shantung was Han's own. He bargained with the Japanese until December, left the province without a fight and was shot for it	Jinan
+chn_d20	sht_3	Shantung	division	Shantung division, 1937	20th Division	Sun Tongxuan	35.550	116.830	90	1937-07-07	zhwiki: 國民革命軍第十二軍; ours (place); generalsdk: Sun Tongxuan	low	第二十師	Yenchow		Yanzhou, Jining
+chn_d22	sht_3	Shantung	division	Shantung division, 1937	22nd Division	Gu Liangmin	36.668	116.997	90	1937-07-07	zhwiki: 國民革命軍第十二軍; generalsdk: Gu Liangmin; ours (strength)	medium	第二十二師	Tsinan		Jinan
+chn_d29	sht_3	Shantung	division	Shantung division, 1937	29th Division	Cao Fulin	36.710	119.102	90	1937-07-07	zhwiki: 國民革命軍第十二軍; ours (place); generalsdk: Cao Fulin	low	第二十九師	Weihsien		Weifang
+chn_d74	sht_3	Shantung	division	Shantung division, 1937	74th Division	Li Hanzhang	35.060	118.340	90	1937-07-07	zhwiki: 國民革命軍第十二軍; ours (place); generalsdk: Li Hanzhang	low	第七十四師	Lini		Linyi
+chn_d81	sht_3	Shantung	division	Shantung division, 1937	81st Division	Zhan Shutang	37.447	116.367	90	1937-07-07	zhwiki: 國民革命軍第十二軍; generalsdk: Zhan Shutang; ours (strength)	medium	第八十一師	Tehhsien		Dezhou
+szc_21		Szechwan	army		Szechwan armies	Liu Xiang	30.667	104.067			zhwiki: 国军德械师; memory	medium	川康綏靖公署	Chengtu	The conference at Chungking of 6 to 9 July cut 170 regiments by 57 and made seven corps out of them, 23 divisions and nine brigades. They marched for the front in September, in straw sandals	Chengdu
+chn_c21	szc_21	Szechwan	corps		21st Corps	Tang Shizun	29.560	106.558			zhwiki: 國民革命軍第二十一軍; ours (place)	low	第二十一軍	Chungking		Chongqing
+chn_d145	chn_c21	Szechwan	division	Szechwan division, 1937	145th Division	Rao Guohua	29.560	106.558	80	1937-07-07	zhwiki: 國民革命軍第二十一軍; generalsdk: Rao Guohua; ours (strength)	low	第一百四十五師	Chungking	Rao shot himself at Kwangteh on 30 November 1937 when his men had given way	Chongqing
+chn_d146	chn_c21	Szechwan	division	Szechwan division, 1937	146th Division	Fan Shaozeng	29.560	106.558	80	1937-07-07	zhwiki: 國民革命軍第二十一軍; ours (strength)	low	第一百四十六師	Chungking		Chongqing
+chn_d162	chn_c21	Szechwan	division	Szechwan division, 1937	162nd Division	Peng Han	30.667	104.067	75	1937-07-07	zhwiki: 國民革命軍第二十一軍; generalsdk: Peng Han; ours (strength)	medium	第一百六十二師	Chengtu		Chengdu
+chn_c23	szc_21	Szechwan	corps		23rd Corps	Pan Wenhua	30.667	104.067			zhwiki: 國民革命軍第二十三軍	medium	第二十三軍	Chengtu		Chengdu
+chn_d144	chn_c23	Szechwan	division	Szechwan division, 1937	144th Division	Guo Xunqi	30.667	104.067	80	1937-07-07	zhwiki: 國民革命軍第五十軍; generalsdk: Guo Xunqi; ours (strength)	low	第一百四十四師	Chengtu		Chengdu
+chn_d147	chn_c23	Szechwan	division	Szechwan division, 1937	147th Division	Yang Guozhen	30.667	104.067	80	1937-07-07	zhwiki: 國民革命軍第二十三軍; generalsdk: Yang Guozhen; ours (strength)	low	第一百四十七師	Chengtu		Chengdu
+chn_d148	chn_c23	Szechwan	division	Szechwan division, 1937	148th Division	Chen Wanren	30.667	104.067	80	1937-07-07	zhwiki: 國民革命軍第二十三軍; memory (commander); ours (strength)	low	第一百四十八師	Chengtu		Chengdu
+chn_c44	szc_21	Szechwan	corps		44th Corps	Wang Zuanxu	30.795	106.085			generalsdk: Wang Zuanxu; ours (place)	low	第四十四軍	Nanchung		Nanchong
+chn_d149	chn_c44	Szechwan	division	Szechwan division, 1937	149th Division	Guo Changming	30.795	106.085	80	1937-07-07	generalsdk: Wang Zuanxu; ours (strength)	low	第一百四十九師	Nanchung		Nanchong
+chn_d150	chn_c44	Szechwan	division	Szechwan division, 1937	150th Division	Liao Zhen	30.795	106.085	80	1937-07-07	generalsdk: Wang Zuanxu; memory (commander); ours (strength)	low	第一百五十師	Nanchung		Nanchong
+chn_d161	chn_c44	Szechwan	division	Szechwan division, 1937	161st Division	Xu Shaozong	30.795	106.085	80	1937-07-07	generalsdk: Xu Shaozong; memory (place); ours (strength)	low	第一百六十一師	Nanchung		Nanchong
+chn_dn7	chn_c44	Szechwan	division	Szechwan division, 1937	New 7th Division	Tian Zhongyi	28.890	105.426	75	1937-07-07	zhwiki: 國民革命軍第五十軍; ours (place); memory (commander)	low	新編第七師	Luhsien		Luzhou
+chn_d163	chn_c44	Szechwan	division	Szechwan division, 1937	163rd Division	Chen Lanting	30.810	108.380	75	1937-07-07	generalsdk: Chen Lanting; ours (place)	low	第一百六十三師	Wanhsien		Wanxian
+chn_d164	chn_c44	Szechwan	division	Szechwan division, 1937	164th Division	Zhang Bangben	31.550	105.994	75	1937-07-07	generalsdk: Zhang Bangben; ours (place)	low	第一百六十四師	Langchung		Langzhong
+chn_c45	szc_21	Szechwan	corps		45th Corps	Deng Xihou	30.667	104.067			generalsdk: Deng Xihou; ours (place)	low	第四十五軍	Chengtu		Chengdu
+chn_d125	chn_c45	Szechwan	division	Szechwan division, 1937	125th Division	Chen Dingxun	30.667	104.067	80	1937-07-07	generalsdk: Deng Xihou; ours (strength)	low	第一百二十五師	Chengtu		Chengdu
+chn_d126	chn_c45	Szechwan	division	Szechwan division, 1937	126th Division	Huang Yin	30.667	104.067	80	1937-07-07	generalsdk: Deng Xihou; ours (strength)	low	第一百二十六師	Chengtu		Chengdu
+chn_d127	chn_c45	Szechwan	division	Szechwan division, 1937	127th Division	Ma Yuzhi	30.667	104.067	75	1937-07-07	generalsdk: Deng Xihou; ours (strength)	low	第一百二十七師	Chengtu		Chengdu
+chn_c41	szc_21	Szechwan	corps		41st Corps	Sun Zhen	31.460	104.750			zhwiki: 國民革命軍第四十一軍; ours (place)	low	第四十一軍	Mienyang (Szechwan)		Mianyang
+chn_d122	chn_c41	Szechwan	division	Szechwan division, 1937	122nd Division	Wang Mingzhang	31.460	104.750	80	1937-07-07	zhwiki: 國民革命軍第四十一軍; generalsdk: Wang Mingzhang; ours (strength)	low	第一百二十二師	Mienyang (Szechwan)	Wang fell with his men in Tenghsien on 17 March 1938	Mianyang
+chn_d123	chn_c41	Szechwan	division	Szechwan division, 1937	123rd Division	Zeng Xiandong	31.460	104.750	75	1937-07-07	zhwiki: 國民革命軍第四十一軍; generalsdk: Zeng Xiandong; ours (strength)	low	第一百二十三師	Mienyang (Szechwan)		Mianyang
+chn_d124	chn_c41	Szechwan	division	Szechwan division, 1937	124th Division	Sun Zhen	31.460	104.750	80	1937-07-07	zhwiki: 國民革命軍第四十一軍; memory (commander); ours (strength)	low	第一百二十四師	Mienyang (Szechwan)		Mianyang
+chn_c47	szc_21	Szechwan	corps		47th Corps	Li Jiayu	27.890	102.260			zhwiki: 國民革命軍第四十七軍; memory (place)	low	第四十七軍	Sichang	Li fell in May 1944	Xichang
+chn_d104	chn_c47	Szechwan	division	Szechwan division, 1937	104th Division	Li Jiayu	27.890	102.260	80	1937-07-07	zhwiki: 國民革命軍第四十七軍; ours (strength)	low	第一百〇四師	Sichang		Xichang
+chn_d178	chn_c47	Szechwan	division	Szechwan division, 1937	178th Division	Li Zongfang	27.890	102.260	75	1937-07-07	zhwiki: 國民革命軍第四十七軍; memory (commander); ours (strength)	low	第一百七十八師	Sichang		Xichang
+chn_c20	szc_21	Szechwan	corps		20th Corps	Yang Sen	26.250	105.930			memory; generalsdk: Yang Hanzhong, Xia Jiong	low	第二十軍	Anshun	In western Kweichow	Anshun
+chn_d133	chn_c20	Szechwan	division	Szechwan division, 1937	133rd Division	Yang Hanyu	26.250	105.930	80	1937-07-07	memory; generalsdk: Yang Hanyu; ours (strength)	low	第一百三十三師	Anshun		Anshun
+chn_d134	chn_c20	Szechwan	division	Szechwan division, 1937	134th Division	Xia Jiong	26.250	105.930	80	1937-07-07	memory; generalsdk: Xia Jiong; ours (strength)	low	第一百三十四師	Anshun		Anshun
+chn_d135	chn_c20	Szechwan	division	Szechwan division, 1937	135th Division	Yang Hanzhong	26.250	105.930	75	1937-07-07	memory; generalsdk: Yang Hanzhong; ours (strength)	low	第一百三十五師	Anshun		Anshun
+skg_24		Sikang	corps		24th Corps	Liu Wenhui	29.980	103.010			zhwiki: 國民革命軍第二十四軍; generalsdk: Tang Ying	medium	第二十四軍	Yaan		Ya'an
+chn_d136	skg_24	Sikang	division	Szechwan division, 1937	136th Division	Chen Guangzao	29.980	103.010	65	1937-07-07	zhwiki: 國民革命軍第二十四軍; generalsdk: Chen Guangzao; ours (strength)	low	第一百三十六師	Yaan		Ya'an
+chn_d137	skg_24	Sikang	division	Szechwan division, 1937	137th Division	Liu Yuantang	29.980	103.010	65	1937-07-07	zhwiki: 國民革命軍第二十四軍; ours (strength)	low	第一百三十七師	Yaan		Ya'an
+chn_d138	skg_24	Sikang	division	Szechwan division, 1937	138th Division	Tang Ying	29.980	103.010	60	1937-07-07	zhwiki: 國民革命軍第二十四軍; generalsdk: Tang Ying; ours (strength)	low	第一百三十八師	Yaan		Ya'an
+yun_1		Yunnan	army		Yunnan army	Long Yun	25.039	102.718			zhwiki: 國民革命軍第六十軍	high	滇黔綏靖公署	Kunming	Six brigades of two regiments; they became the 60th Corps in August	
+yun_d182	yun_1	Yunnan	division	Yunnan brigades, two, 1937	Brigades that became the 182nd Division	An Enpu	25.039	102.718	85	1937-07-07	zhwiki: 國民革命軍第六十軍; generalsdk: An Enpu; ours (strength)	medium	滇軍獨立旅	Kunming	22nd Brigade and another	
+yun_d183	yun_1	Yunnan	division	Yunnan brigades, two, 1937	Brigades that became the 183rd Division	Yang Hongguang	25.039	102.718	85	1937-07-07	zhwiki: 國民革命軍第六十軍; generalsdk: Yang Hongguang; ours (strength)	medium	滇軍獨立旅	Kunming	23rd Brigade and another	
+yun_d184	yun_1	Yunnan	division	Yunnan brigades, two, 1937	Brigades that became the 184th Division	Zhang Chong	25.039	102.718	85	1937-07-07	zhwiki: 國民革命軍第六十軍; generalsdk: Zhang Chong; ours (strength)	medium	滇軍獨立旅	Kunming	Zhang was a Yi and later a Communist	
+mns_15		Ningsia	corps		15th Route Army	Ma Hongkui	38.468	106.273			zhwiki: 國民革命軍第十一軍	high	第十五路軍	Ningsia		Yinchuan
+mns_d168	mns_15	Ningsia	division	Division of the Ma family, 1938	168th Division	Ma Hongkui	38.468	106.273	90	1937-07-07	zhwiki: 國民革命軍第十一軍; memory (commander); ours (strength)	medium	第一百六十八師	Ningsia	New 7th Division until February 1937	Yinchuan
+mns_cb1	mns_15	Ningsia	brigade	Division of the Ma family, 1938	1st Cavalry Brigade, Ningsia	Ma Guangzong	38.468	106.273	90	1937-07-07	zhwiki: 國民革命軍第十一軍; ours (strength)	medium	寧夏騎兵第一旅	Ningsia		Yinchuan
+mns_35	mns_15	Ningsia	division	Division of the Ma family, 1938	35th Division	Ma Hongbin	37.510	105.190	80	1937-07-07	zhwiki: 國民革命軍第八十一軍; generalsdk: Ma Hongbin; ours (strength)	medium	第三十五師	Chungwei	A family of its own	Zhongwei
+mts_n2		Tsinghai	corps		New 2nd Corps	Ma Bufang	36.626	101.757			zhwiki: 國民革命軍第八十二軍	high	新編第二軍	Sining	Destroyed the Communists' Western Route Army between November 1936 and March 1937; thousands of prisoners were shot, enslaved or sold, women among them	Xining
+mts_100	mts_n2	Tsinghai	division	Division of the Ma family, 1938	100th Division	Ma Bufang	36.626	101.757	100	1937-07-07	zhwiki: 國民革命軍第八十二軍; memory (commander); ours (strength)	medium	第一百師	Sining		Xining
+mts_5	mts_n2	Tsinghai	division	Cavalry division of the Ma family, 1938	5th Cavalry Division	Ma Buqing	37.930	102.640	90	1937-07-07	zhwiki: 國民革命軍騎兵第五軍; generalsdk: Ma Buqing; ours (strength)	medium	騎兵第五師	Liangchow		Wuwei
+ccp_8		Communist China	army		Red Army	Zhu De	34.610	108.930			zhwiki: 八路军; enwiki: Eighth Route Army	high	中國工農紅軍	Sanyuan	Became the 8th Route Army on 25 August 1937, 45,000 men in three divisions by what Nanking paid for. By their own count there were more, some 80,000 with the guards of the border region. Here Nanking's number	Sanyuan
+ccp_1	ccp_8	Communist China	division	Red Army division, 1937	First Front Army and 15th Corps	Lin Biao	34.610	108.930	90	1937-07-07	zhwiki: 八路军; ours (strength)	medium	紅一方面軍、紅十五軍團	Sanyuan	The 115th Division of August. 15,500 men in August; it struck a Japanese column at Pinghsingkwan on 25 September	Sanyuan
+ccp_2	ccp_8	Communist China	division	Red Army division, 1937	Second Front Army	He Long	34.750	109.180	82	1937-07-07	zhwiki: 八路军; ours (strength)	medium	紅二方面軍	Fuping (Shensi)	The 120th Division of August	Fuping
+ccp_4	ccp_8	Communist China	division	Red Army division, 1937	Fourth Front Army	Liu Bocheng	34.610	108.930	78	1937-07-07	zhwiki: 八路军; ours (strength)	medium	紅四方面軍	Sanyuan	What the march and the Ma family had left of 80,000: the 129th Division of August	Sanyuan
+ccp_yan	ccp_8	Communist China	division	Red Army division, 1937	Garrison of the border region	Xiao Jinguang	36.600	109.490	50	1937-07-07	zhwiki: 國民革命軍第十八集團軍; ours (strength)	medium	陝甘寧邊區留守部隊	Yenan		Yan'an
+# Japan: seventeen divisions at peace strength on the evening of 7 July 1937; four of them in Manchuria
+jpn_home		Japan	army_group		Home Army		35.685	139.760			nafziger; memory	medium	内地	Tokyo	The first three divisions were called up on 27 July	
+jpn_d1g	jpn_home	Japan	division	Japanese square division, 1937	1st Guards Division	Iida Sadakata	35.685	139.760	47	1937-07-07	jawiki: 近衛師団; ours (strength)	high	近衛師団	Tokyo	A division in peace had 11,000 to 12,000 men	
+jpn_d3	jpn_home	Japan	division	Japanese square division, 1937	3rd Division	Ito Masayoshi	35.181	136.906	47	1937-07-07	jawiki: 第3師団 (日本軍); ours (strength)	high	第3師団	Nagoya	Landed at Shanghai on 23 August	
+jpn_d5	jpn_home	Japan	division	Japanese square division, 1937	5th Division	Itagaki Seishiro	34.400	132.450	47	1937-07-07	jawiki: 第5師団 (日本軍); ours (strength)	high	第5師団	Hiroshima		
+jpn_d6	jpn_home	Japan	division	Japanese square division, 1937	6th Division	Tani Hisao	32.806	130.692	47	1937-07-07	jawiki: 第6師団 (日本軍); ours (strength)	high	第6師団	Kumamoto	At Nanking in December	
+jpn_d7	jpn_home	Japan	division	Japanese square division, 1937	7th Division	Mike Kazuo	43.771	142.365	47	1937-07-07	jawiki: 第7師団 (日本軍); ours (strength)	high	第7師団	Asahikawa		
+jpn_d8	jpn_home	Japan	division	Japanese square division, 1937	8th Division	Shimomoto Kumaya	40.593	140.472	47	1937-07-07	jawiki: 第8師団 (日本軍); ours (strength)	high	第8師団	Hirosaki		
+jpn_d9	jpn_home	Japan	division	Japanese square division, 1937	9th Division	Hasunuma Shigeru	36.600	136.617	47	1937-07-07	jawiki: 第9師団 (日本軍); ours (strength)	high	第9師団	Kanazawa	Back from Manchuria since February 1937	
+jpn_d10	jpn_home	Japan	division	Japanese square division, 1937	10th Division	Isogai Rensuke	34.817	134.700	47	1937-07-07	jawiki: 第10師団 (日本軍); ours (strength)	high	第10師団	Himeji		
+jpn_d11	jpn_home	Japan	division	Japanese square division, 1937	11th Division	Tada Hayao	34.230	133.790	47	1937-07-07	jawiki: 第11師団 (日本軍); ours (strength)	high	第11師団	Zentsuji		Zentsuji
+jpn_d14	jpn_home	Japan	division	Japanese square division, 1937	14th Division	Doihara Kenji	36.567	139.883	47	1937-07-07	jawiki: 第14師団 (日本軍); ours (strength)	high	第14師団	Utsunomiya		
+jpn_d16	jpn_home	Japan	division	Japanese square division, 1937	16th Division	Kodama Tomoo	35.021	135.754	47	1937-07-07	jawiki: 第16師団 (日本軍); ours (strength)	high	第16師団	Kyoto	Back from Manchuria since July 1936	
+jpn_t1h	jpn_home	Japan	brigade	Japanese tank regiment, 1935	1st Tank Regiment		33.317	130.517	100	1937-07-07	memory; ours (strength)	low	戦車第1連隊	Kurume		
+jpn_t2h	jpn_home	Japan	brigade	Japanese tank regiment, 1935	2nd Tank Regiment		35.600	140.117	100	1937-07-07	memory; ours (strength)	low	戦車第2連隊	Chiba		
+jpn_kor		Japan	corps		Chosen Army	Koiso Kuniaki	37.566	126.978			jawiki: 朝鮮軍 (日本軍)	high	朝鮮軍	Keijo		Seoul
+jpn_d19	jpn_kor	Japan	division	Japanese square division, 1937	19th Division	Odaka Kamezo	41.720	129.700	50	1937-07-07	jawiki: 第19師団 (日本軍); ours (strength)	high	第19師団	Ranan		Chongjin
+jpn_d20	jpn_kor	Japan	division	Japanese square division, 1937	20th Division	Kawagishi Bunzaburo	37.566	126.978	50	1937-07-07	jawiki: 第20師団 (日本軍); ours (strength)	high	第20師団	Keijo	In North China from 11 July on	Seoul
+jpn_tai		Japan	corps		Formosa Army	Hata Shunroku	25.053	121.526			jawiki: 台湾軍 (日本軍)	high	台湾軍	Taihoku		Taipei
+jpn_btai	jpn_tai	Japan	brigade	Japanese garrison unit	Garrison of Formosa		25.053	121.526	90	1937-07-07	enwiki; ours (strength)	high	台湾守備隊	Taihoku	Two regiments of infantry	Taipei
+# Kwantung Army
+jpn_kwa		Japan	army_group		Kwantung Army	Ueda Kenkichi	43.880	125.323			jawiki: 関東軍; nafziger	high	関東軍	Hsinking	Tojo Hideki its chief of staff. At Pingfang near Harbin Unit 731 under Ishii Shiro was at its murders on prisoners, see facts.tsv. Towns of its divisions are ours where the note does not name a source	Changchun
+jpn_d1	jpn_kwa	Japan	division	Japanese square division, 1937	1st Division	Kawamura Kyosuke	48.240	126.500	65	1937-07-07	jawiki: 第1師団 (日本軍); memory (place); ours (strength)	low	第1師団	Peian	In Manchuria since the spring of 1936, to have its young officers away from Tokyo	Bei'an
+jpn_d2	jpn_kwa	Japan	division	Japanese square division, 1937	2nd Division	Okamura Yasuji	45.750	126.650	65	1937-07-07	jawiki: 第2師団 (日本軍); memory (place); ours (strength)	low	第2師団	Harbin		
+jpn_d4	jpn_kwa	Japan	division	Japanese square division, 1937	4th Division	Matsui Mikoto	46.797	130.311	65	1937-07-07	jawiki: 第4師団 (日本軍); memory (place); ours (strength)	low	第4師団	Kiamusze	In Manchuria since February 1937	Jiamusi
+jpn_d12	jpn_kwa	Japan	division	Japanese square division, 1937	12th Division	Yamada Otozo	44.548	129.626	65	1937-07-07	jawiki: 第12師団 (日本軍); memory (place); ours (strength)	low	第12師団	Mutankiang		Mudanjiang
+jpn_bm1	jpn_kwa	Japan	brigade	Japanese mechanised brigade, 1934	1st Independent Mixed Brigade	Sakai Koji	43.500	124.820	90	1937-07-07	jawiki: 独立混成第1旅団; ours (strength)	high	独立混成第1旅団	Kungchuling	Japan's only motorised brigade. In North China within days	Gongzhuling
+jpn_bm11	jpn_kwa	Japan	brigade	Japanese independent mixed brigade	11th Independent Mixed Brigade	Suzuki Shigeyasu	40.952	117.959	110	1937-07-07	jawiki: 独立混成第11旅団; ours (strength)	high	独立混成第11旅団	Jehol	In North China within days; became the 26th Division	Chengde
+jpn_cg	jpn_kwa	Japan	brigade	Japanese cavalry brigade	Cavalry Group (1st and 4th Brigades)	Kasai Heijuro	49.210	119.740	180	1937-07-07	jawiki: 騎兵集団; memory (place); ours (strength)	low	騎兵集団	Hailar		
+jpn_c3	jpn_kwa	Japan	brigade	Japanese cavalry brigade	3rd Cavalry Brigade	Ishida Morihide	46.330	132.200	90	1937-07-07	generalsdk: Ishida; memory (place); ours (strength)	low	騎兵第3旅団	Paoching		Baoqing
+jpn_ig	jpn_kwa	Japan	brigade	Japanese garrison unit	1st to 5th Independent Garrison Units	Sonobe Waichiro	41.792	123.433	400	1937-07-07	generalsdk: Sonobe, Komatsubara, Ogushi, Kobayashi, Ando; ours (strength)	high	第1～第5独立守備隊	Mukden	Along the railways, against the partisans. Sonobe led the 1st	Shenyang
+jpn_cga		Japan	corps		China Garrison Army	Tashiro Kanichiro	39.142	117.177			nafziger; jawiki: 支那駐屯軍	high	支那駐屯軍	Tientsin	Some 5,600 men (jawiki: 盧溝橋事件), three times as many as before May 1936, by the protocol after the Boxer rising. Tashiro lay dying; Katsuki Kiyoshi came on 12 July	Tianjin
+jpn_cgb	jpn_cga	Japan	brigade	Japanese independent mixed brigade	China Garrison Infantry Brigade	Kawabe Masakazu	39.907	116.397	45	1937-07-07	nafziger; jawiki: 盧溝橋事件; ours (strength)	high	支那駐屯歩兵旅団	Peiping	Its staff and the 1st Regiment under Mutaguchi Renya, a battalion of it at Fengtai, which was at a night exercise by the Marco Polo Bridge on 7 July	Beijing
+jpn_cgt	jpn_cga	Japan	brigade	Japanese independent mixed brigade	China Garrison Army, Tientsin		39.142	117.177	67	1937-07-07	nafziger; jawiki: 盧溝橋事件; ours (strength)	high	支那駐屯歩兵第2連隊他	Tientsin	The 2nd Regiment with companies along the railway to Shanhaikwan, a battalion of the 1st, guns, tanks, horsemen	Tianjin
+jpn_snlf	jpn_home	Japan	brigade	Japanese naval landing force, 1937	Shanghai Special Naval Landing Force	Okochi Denshichi	31.230	121.480	100	1937-07-07	enwiki: Battle of Shanghai order of battle; memory; ours (strength)	low	上海海軍特別陸戦隊	Shanghai	2,000 to 2,500 men in the barracks of Hongkew and at the mills; the shooting began there on 13 August	
+# Manchukuo, Inner Mongolia, East Hopei
+mck_army		Manchukuo	army		Manchukuo Imperial Army	Yu Zhishan	43.880	125.323			zhwiki: 滿洲國軍	medium	滿洲國軍	Hsinking	The page gives 66,565 men for the first five districts and 5,600 for the sixth, set up in July 1936	Changchun
+mck_fen	mck_army	Manchukuo	division	Manchukuo mixed brigades	1st Army District, Fengtien	Yu Zhishan	41.792	123.433	95	1937-07-07	zhwiki: 滿洲國軍; ours (strength)	medium	第一軍管區	Mukden	12,321 men	Shenyang
+mck_kir	mck_army	Manchukuo	division	Manchukuo mixed brigades	2nd Army District, Kirin	Ji Xing	43.846	126.561	101	1937-07-07	zhwiki: 滿洲國軍; ours (strength)	medium	第二軍管區	Kirin	13,185 men	Jilin
+mck_tsi	mck_army	Manchukuo	division	Manchukuo mixed brigades	3rd Army District, Tsitsihar	Zhang Wenzhu	47.339	123.962	107	1937-07-07	zhwiki: 滿洲國軍; ours (strength)	medium	第三軍管區	Tsitsihar	13,938 men	Qiqihar
+mck_san	mck_army	Manchukuo	division	Manchukuo mixed brigades	4th Army District, Pinkiang	Yu Chencheng	45.750	126.650	137	1937-07-07	zhwiki: 滿洲國軍; ours (strength)	medium	第四軍管區	Harbin	17,827 men	
+mck_jeh	mck_army	Manchukuo	division	Manchukuo mixed brigades	5th Army District, Jehol	Xing Shilian	40.952	117.959	71	1937-07-07	zhwiki: 滿洲國軍; ours (strength)	medium	第五軍管區	Jehol	9,294 men; from Jehol against the pass of Nankow in August	Chengde
+mck_mut	mck_army	Manchukuo	division	Manchukuo mixed brigades	6th Army District, Mutankiang	Wang Dianzhong	44.548	129.626	43	1937-07-07	zhwiki: 滿洲國軍; ours (strength)	medium	第六軍管區	Mutankiang	5,600 men	Mudanjiang
+mck_hsi	mck_army	Manchukuo	division	Mongol cavalry division	Hsingan cavalry		49.210	119.740	100	1937-07-07	enwiki: Manchukuo Imperial Army; ours (strength)	medium	興安軍	Hailar	Mongols	
+mgk_army		Inner Mongolia	army		Army of the Mongol Military Government	Demchugdongrub	41.900	114.010			zhwiki: 蒙古军	high	蒙古軍	Huateh	Prince De with nine small divisions of horse, 20,000 men by enwiki, 10,000 of them the year before	Huade
+mgk_1a	mgk_army	Inner Mongolia	division	Mongol cavalry division	1st Corps: 1st to 3rd Divisions	Li Shouxin	41.160	114.700	160	1937-07-07	zhwiki: 蒙古军; ours (strength)	medium	第一軍	Changpei	Chinese, most of them	Zhangbei
+mgk_2a	mgk_army	Inner Mongolia	division	Mongol cavalry division	2nd Corps: 4th to 9th Divisions and the guard	Demchugdongrub	41.900	114.010	230	1937-07-07	zhwiki: 蒙古军; ours (strength)	medium	第二軍	Huateh	Mongols	Huade
+eho_pp		East Hopei	corps		East Hopei Peace Preservation Corps	Yin Rukeng	39.910	116.660			enwiki: Battle of Beiping–Tianjin order of battle	high	冀東保安隊	Tungchow	18,000 men by that page in four corps and a school. Rose on 29 July 1937 against its masters, see facts.tsv	Tongzhou, Beijing
+eho_1	eho_pp	East Hopei	division	Manchukuo mixed brigades	1st and 3rd Corps, Tungchow	Zhang Qingyu	39.910	116.660	77	1937-07-07	enwiki: Battle of Beiping–Tianjin order of battle; ours (strength)	medium	第一、第三總隊	Tungchow	Two times 4,000 men and 2,000 of the school	Tongzhou, Beijing
+eho_2	eho_pp	East Hopei	division	Manchukuo mixed brigades	2nd and 4th Corps, Tsunhwa	Zhang Yantian	40.190	117.960	62	1937-07-07	enwiki: Battle of Beiping–Tianjin order of battle; ours (strength)	medium	第二、第四總隊	Tsunhwa	Two times 4,000 men	Zunhua
+# Mongolia
+mon_army		Mongolia	corps		Mongolian People's Army	Gelegdorjiin Demid	47.920	106.910			enwiki; memory	medium	Монгол Ардын Хувьсгалт Цэрэг	Ulan Bator	Demid died on the way to Moscow on 22 August 1937, poisoned it was said; Choibalsan's terror began in September	
+mon_c1	mon_army	Mongolia	division	Mongolian cavalry division	Cavalry at Ulan Bator		47.920	106.910	150	1937-07-07	memory; ours (strength)	low		Ulan Bator		
+mon_c5	mon_army	Mongolia	division	Mongolian cavalry division	Cavalry in the east		48.070	114.530	250	1937-07-07	memory; ours (strength)	low		Bayan Tumen		Choibalsan
+# The Soviet Far East, with the men each division had by its establishment of 1 January 1937; places by the same table
+sov_okdva		Soviet Union	army_group		Special Red Banner Far Eastern Army	Vasily Blyukher	48.462	135.097			rkka; enwiki	high	Особая Краснознамённая Дальневосточная армия	Khabarovsk	Beaten to death in prison in November 1938	
+sov_sd12	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	12th Rifle Division		50.280	127.530	100	1937-07-07	rkka	high	12-я стрелковая дивизия	Blagoveshchensk	13,000 men	
+sov_sd21	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	21st Rifle Division		44.590	132.790	77	1937-07-07	rkka	high	21-я стрелковая дивизия	Spassk-Dalny	10,000 men	Spassk-Dal'niy
+sov_sd26	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	26th Rifle Division		43.805	131.957	77	1937-07-07	rkka	high	26-я стрелковая дивизия	Voroshilov	10,000 men	Ussuriysk
+sov_sd32	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	32nd Rifle Division		43.550	131.900	100	1937-07-07	rkka	high	32-я стрелковая дивизия	Razdolnoye	13,000 men	
+sov_sd34	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	34th Rifle Division		48.120	132.470	100	1937-07-07	rkka	high	34-я стрелковая дивизия	Babstovo	13,000 men	Babstovo
+sov_sd35	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	35th Rifle Division		46.820	134.250	77	1937-07-07	rkka	high	35-я стрелковая дивизия	Bikin	10,000 men	
+sov_sd39	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	39th Rifle Division		43.106	131.874	77	1937-07-07	rkka	high	39-я стрелковая дивизия	Vladivostok	10,000 men	
+sov_sd40	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	40th Rifle Division		42.860	131.380	77	1937-07-07	rkka	high	40-я стрелковая дивизия	Slavyanka	10,000 men	
+sov_sd59	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	59th Rifle Division		44.430	132.070	77	1937-07-07	rkka	high	59-я стрелковая дивизия	Khorolsk	10,000 men	Khorol
+sov_sd66	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	66th Rifle Division		45.300	133.400	77	1937-07-07	rkka	high	66-я стрелковая дивизия	Shmakovka	10,000 men	Kirovsky
+sov_sd69	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	69th Rifle Division		53.147	103.082	77	1937-07-07	rkka	high	69-я стрелковая дивизия	Cheremkhovo	10,000 men. The table has it at Cheremkhovo beyond Irkutsk	
+sov_sd92	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	92nd Rifle Division		43.190	131.490	77	1937-07-07	rkka	high	92-я стрелковая дивизия	Barabash	10,000 men	
+sov_sd105	sov_okdva	Soviet Union	division	Soviet rifle division, 1936	105th Rifle Division		49.620	127.980	77	1937-07-07	rkka	high	105-я стрелковая дивизия	Konstantinovka	10,000 men	
+sov_cd8	sov_okdva	Soviet Union	division	Soviet cavalry division, 1936	8th Cavalry Division		43.805	131.957	80	1937-07-07	rkka; ours (strength)	medium	8-я кавалерийская дивизия	Voroshilov		Ussuriysk
+sov_mbfe	sov_okdva	Soviet Union	brigade	Soviet mechanised brigade, 1936	2nd and 23rd Mechanised Brigades		48.462	135.097	180	1937-07-07	memory; ours	low	2-я и 23-я механизированные бригады	Khabarovsk		
+sov_zab		Soviet Union	army		Transbaikal Military District	Mikhail Velikanov	52.043	113.492			rkka; memory	medium	Забайкальский военный округ	Chita	Velikanov was shot in 1938	
+sov_sd36	sov_zab	Soviet Union	division	Soviet rifle division, 1936	36th Rifle Division		52.043	113.492	54	1937-07-07	rkka	high	36-я стрелковая дивизия	Chita	7,000 men	
+sov_sd57	sov_zab	Soviet Union	division	Soviet rifle division, 1936	57th Rifle Division		50.940	115.570	54	1937-07-07	rkka	high	57-я стрелковая дивизия	Olovyannaya	7,000 men	
+sov_sd93	sov_zab	Soviet Union	division	Soviet rifle division, territorial, 1936	93rd Rifle Division		52.296	104.291	24	1937-07-07	rkka	high	93-я стрелковая дивизия	Irkutsk	3,100 men	
+sov_cd15	sov_zab	Soviet Union	division	Soviet cavalry division, 1936	15th Cavalry Division		49.930	116.850	80	1937-07-07	rkka; ours (strength)	medium	15-я кавалерийская дивизия	Dauriya		
+sov_cd22	sov_zab	Soviet Union	division	Soviet cavalry division, 1936	22nd Cavalry Division		50.600	116.300	70	1937-07-07	rkka; ours (strength)	medium	22-я кавалерийская дивизия	Khada-Bulak		
+sov_mbz	sov_zab	Soviet Union	brigade	Soviet mechanised brigade, 1936	32nd Mechanised Brigade and others		50.390	116.520	150	1937-07-07	memory; ours	low	32-я механизированная бригада	Borzya		
+sov_sib		Soviet Union	army		Siberian Military District	Ivan Gailit	55.023	82.932			rkka; memory	low	Сибирский военный округ	Novosibirsk	Gailit was shot in 1938	
+sov_sd71b	sov_sib	Soviet Union	division	Soviet rifle division, territorial, 1936	71st Rifle Division		55.354	86.104	24	1937-07-07	rkka	high	71-я стрелковая дивизия	Kemerovo	3,100 men	
+sov_sd73	sov_sib	Soviet Union	division	Soviet rifle division, territorial, 1936	73rd Rifle Division		54.992	73.369	24	1937-07-07	rkka	high	73-я стрелковая дивизия	Omsk	3,100 men	
+sov_sd78	sov_sib	Soviet Union	division	Soviet rifle division, territorial, 1936	78th Rifle Division		53.362	83.728	24	1937-07-07	rkka	high	78-я стрелковая дивизия	Barnaul	3,100 men	
+sov_sd94	sov_sib	Soviet Union	division	Soviet rifle division, territorial, 1936	94th Rifle Division		56.037	92.931	24	1937-07-07	rkka	high	94-я стрелковая дивизия	Krasnoyarsk	3,100 men	
+# Unchanged since the table of 1 January 1936: Sinkiang, Tibet, Khotan, the partisans; India, Burma, Malaya, Hong Kong, Indochina, Siam, the Indies, the Philippines. Garrisons at peace, strengths low
+sov_sd68	sov_savo	Soviet Union	division	Soviet mountain division, 1936	68th Mountain Rifle Division		37.230	67.280	40	1937-07-07	rkka	high	68-я горнострелковая дивизия	Termez	3,599 men	
+sov_sd83	sov_savo	Soviet Union	division	Soviet mountain division, 1936	83rd Mountain Rifle Division		37.950	58.380	40	1937-07-07	rkka	high	83-я горнострелковая дивизия	Ashkhabad	3,599 men	
+sov_savo		Soviet Union	army		Central Asian Military District	Ivan Gryaznov	41.310	69.280			memory	medium	Среднеазиатский военный округ	Tashkent		
+sik_army		Sinkiang	division	Sinkiang army	Army of Sinkiang	Sheng Shicai	43.830	87.610	110	1937-07-07	memory,ours	low	新疆邊防軍	Tihwa	Russian emigrants, soldiers from Manchuria, Kazakhs, with Soviet arms and advisers	Urumqi
+kho_36		Khotan	division	Ma corps	36th Division	Ma Hushan	37.110	79.930	80	1937-07-07	enwiki,memory	medium	第三十六師	Khotan	Tungans from Kansu, once Ma Zhongying's	Hotan
+tib_army		Tibet	division	Tibetan army	Tibetan Army		29.650	91.120	100	1937-07-07	memory,ours	low	བོད་དམག	Lhasa		
+ccp_s		Communist China	brigade	Communist guerrilla detachment	Red guerrillas in the south	Xiang Ying, Chen Yi	25.350	114.600	60	1937-07-07	enwiki,memory	medium	南方三年游擊戰爭	Youshan, Kiangsi	Left behind in 1934 in eight provinces' mountains; of these the New Fourth Army was made in 1937	
+ccp_ne		Communist China	brigade	Communist guerrilla detachment	Partisans of Manchuria	Yang Jingyu	42.380	126.800	80	1937-07-07	enwiki,memory	medium	東北人民革命軍	Mengkiang, Kirin	United in the Anti-Japanese United Army in February 1936	Jingyu
+ind_hq		British India	army_group		Army in India	Robert Cassels	28.610	77.210			memory	medium	Army in India	New Delhi	Some 190,000 men, 55,000 of them British	
+ind_nc	ind_hq	British India	corps		Northern Command		33.600	73.050			memory	medium	Northern Command	Rawalpindi		
+ind_pes	ind_nc	British India	brigade	Indian frontier brigade	Peshawar and Landi Kotal Brigades		34.010	71.580	230	1937-07-07	memory,ours	low	Peshawar District	Peshawar		
+ind_now	ind_nc	British India	brigade	Indian frontier brigade	Nowshera Brigade and 1st Cavalry Brigade		34.010	71.980	170	1937-07-07	memory,ours	low	Nowshera, Risalpur	Nowshera		
+ind_koh	ind_nc	British India	brigade	Indian frontier brigade	Kohat and Thal Brigades		33.590	71.440	140	1937-07-07	memory,ours	low	Kohat District	Kohat		
+ind_raz	ind_nc	British India	brigade	Indian frontier brigade	Razmak, Bannu and Wana Brigades		32.690	69.830	290	1937-07-07	memory,ours	low	Waziristan District	Razmak	The rising of the Faqir of Ipi began in November 1936	
+ind_rwp	ind_nc	British India	division	Indian infantry division, 1939	1st Indian Division		33.630	73.070	80	1937-07-07	memory,ours	low	Rawalpindi District	Rawalpindi		
+ind_lah	ind_nc	British India	division	Indian infantry division, 1939	Lahore District		31.550	74.340	100	1937-07-07	memory,ours	low	Lahore District	Lahore		
+ind_ec	ind_hq	British India	corps		Eastern Command		29.390	79.450			memory	medium	Eastern Command	Naini Tal		
+ind_mee	ind_ec	British India	division	Indian infantry division, 1939	3rd Indian Division		28.980	77.710	90	1937-07-07	memory,ours	low	Meerut District	Meerut		
+ind_luc	ind_ec	British India	division	Indian infantry division, 1939	Lucknow District and Delhi		26.850	80.950	80	1937-07-07	memory,ours	low	Lucknow District	Lucknow		
+ind_ben	ind_ec	British India	brigade	Indian frontier brigade	Presidency and Assam District		22.570	88.360	170	1937-07-07	memory,ours	low	Presidency and Assam District	Calcutta		Kolkata
+ind_sc	ind_hq	British India	corps		Southern Command		18.520	73.860			memory	medium	Southern Command	Poona		Pune
+ind_d4	ind_sc	British India	division	Indian infantry division, 1939	4th Indian Division, Deccan		17.440	78.500	60	1937-07-07	memory,ours	low	Deccan District	Secunderabad		
+ind_bom	ind_sc	British India	division	Indian infantry division, 1939	Bombay, Mhow and Madras Districts		18.960	72.820	100	1937-07-07	memory,ours	low	Bombay District	Bombay		Mumbai
+ind_que	ind_hq	British India	division	Indian infantry division, 1939	Western Independent District		30.180	67.000	100	1937-07-07	memory,ours	low	Quetta	Quetta		
+nep_army		Nepal	division	Nepalese army	Nepalese Army		27.710	85.320	100	1937-07-07	memory,ours	low	नेपाली सेना	Kathmandu		
+afg_kab		Afghanistan	division	Afghan division	1st and 2nd Corps, Kabul		34.530	69.180	320	1937-07-07	memory,ours	low	اردوی افغانستان	Kabul		
+afg_kan		Afghanistan	division	Afghan division	Kandahar and Herat		31.610	65.710	240	1937-07-07	memory,ours	low		Kandahar		
+afg_maz		Afghanistan	division	Afghan division	Mazar-i-Sharif		36.710	67.110	160	1937-07-07	memory,ours	low		Mazar-i-Sharif		Mazar-e Sharif
+bur_ran		United Kingdom	brigade	British colonial brigade, Asia	Rangoon Brigade		16.900	96.130	90	1937-07-07	memory,ours	low	Army in Burma	Rangoon		Yangon
+bur_may		United Kingdom	brigade	British colonial brigade, Asia	Maymyo Brigade		22.030	96.470	100	1937-07-07	memory,ours	low	Army in Burma	Maymyo		Pyin Oo Lwin
+bur_ff		United Kingdom	brigade	British colonial brigade, Asia	Burma Frontier Force		20.590	96.050	180	1937-07-07	memory,ours	low	Burma Frontier Force	Pyawbwe		
+gbr_mal		United Kingdom	corps		Malaya Command		1.300	103.850			memory	medium	Malaya Command	Singapore		
+mal_sin	gbr_mal	United Kingdom	brigade	British colonial brigade, Asia	Malaya Infantry Brigade		1.350	103.900	70	1937-07-07	memory,ours	low	Malaya Infantry Brigade	Singapore		
+mal_n	gbr_mal	United Kingdom	brigade	British colonial brigade, Asia	Penang and Taiping		4.850	100.740	85	1937-07-07	memory,ours	low		Taiping		
+mal_v	gbr_mal	United Kingdom	brigade	British colonial brigade, Asia	Volunteer Forces of Malaya		3.150	101.690	150	1937-07-07	memory,ours	low	Straits Settlements and Federated Malay States Volunteer Forces	Kuala Lumpur		
+gbr_hkg		United Kingdom	brigade	British colonial brigade, Asia	Hong Kong Brigade		22.340	114.170	110	1937-07-07	memory,ours	low	China Command	Hong Kong		
+gbr_cey		United Kingdom	brigade	British colonial brigade, Asia	Ceylon Defence Force		6.930	79.850	70	1937-07-07	memory,ours	low	Ceylon Defence Force	Colombo		
+fra_ind		France	corps		Troops of Indochina		21.030	105.850			memory	medium	Troupes du groupe de l'Indochine	Hanoi		
+fra_ton	fra_ind	France	division	French colonial division, Indochina	Division of Tonkin		21.050	105.800	99	1937-07-07	memory,ours	low	Division du Tonkin	Hanoi		
+fra_ann	fra_ind	France	division	French colonial division, Indochina	Brigade of Annam		16.470	107.580	45	1937-07-07	memory,ours	low	Brigade d'Annam-Laos	Hué		Hue
+fra_coc	fra_ind	France	division	French colonial division, Indochina	Division of Cochinchina-Cambodia		10.780	106.700	63	1937-07-07	memory,ours	low	Division de Cochinchine-Cambodge	Saigon		Ho Chi Minh City
+sia_1		Siam	corps		Royal Siamese Army		13.750	100.500			memory	medium	กองทัพบกไทย	Bangkok		
+sia_d1	sia_1	Siam	division	Siamese division	Bangkok Division		13.790	100.520	56	1937-07-07	memory,ours	low	กองพลกรุงเทพ	Bangkok		
+sia_d3	sia_1	Siam	division	Siamese division	Korat Division		14.970	102.100	40	1937-07-07	memory,ours	low	กองพลนครราชสีมา	Korat		Nakhon Ratchasima
+sia_d4	sia_1	Siam	division	Siamese division	Pitsanulok and Nakhon Sawan		15.700	100.120	40	1937-07-07	memory,ours	low		Nakhon Sawan		
+sia_d5	sia_1	Siam	division	Siamese division	The south		8.430	99.960	24	1937-07-07	memory,ours	low		Nakhon Si Thammarat		
+nei_hq		Netherlands	corps		Royal Netherlands East Indies Army		-6.910	107.610			memory	medium	Koninklijk Nederlandsch-Indisch Leger	Bandoeng	Some 33,000 men, four in five of them of the islands	Bandung
+nei_1	nei_hq	Netherlands	division	Dutch colonial division	1st Division, West Java		-6.180	106.830	90	1937-07-07	memory,ours	low	1e Divisie	Batavia		Jakarta
+nei_2	nei_hq	Netherlands	division	Dutch colonial division	2nd Division, Central and East Java		-7.480	110.220	90	1937-07-07	memory,ours	low	2e Divisie	Magelang		
+nei_sum	nei_hq	Netherlands	brigade	Dutch colonial garrison	Sumatra		3.590	98.670	108	1937-07-07	memory,ours	low	Territoriaal Commando Sumatra	Medan		
+nei_bor	nei_hq	Netherlands	brigade	Dutch colonial garrison	Borneo		-1.270	116.830	72	1937-07-07	memory,ours	low		Balikpapan		
+nei_eas	nei_hq	Netherlands	brigade	Dutch colonial garrison	Celebes, Moluccas, Timor		-3.700	128.180	72	1937-07-07	memory,ours	low	Troepencommando Groote Oost	Amboina		Ambon
+pt_tim		Portugal	battalion	African colonial battalion	Portuguese Timor		-8.560	125.570	50	1937-07-07	memory,ours	low		Dilly		Dili
+pt_mac		Portugal	battalion	African colonial battalion	Macao		22.200	113.540	80	1937-07-07	memory,ours	low		Macao		Macau
+pt_goa		Portugal	battalion	African colonial battalion	Goa		15.500	73.830	150	1937-07-07	memory,ours	low		Nova Goa		Panaji
+usa_phi		United States	brigade	American infantry brigade, overseas	Philippine Department		14.530	121.050	155	1937-07-07	memory,ours	low	Philippine Division	Fort McKinley, Manila		
+phi_army		Philippines	brigade	Philippine Army cadres	Philippine Army	Douglas MacArthur, adviser	14.610	121.000	20	1937-07-07	enwiki,memory,ours	low	Hukbong Katihan ng Pilipinas	Manila	The law of December 1935 that founded it was ten days old; the first men were called up on 1 January 1937	
+gbr_tsi		United Kingdom	brigade	British colonial brigade, Asia	British troops in North China		39.130	117.200	32	1937-07-07	jawiki: 盧溝橋事件	medium		Tientsin	1,008 men by treaty: 772 at Tientsin, 236 at Peiping	Tianjin
+gbr_sha		United Kingdom	brigade	British colonial brigade, Asia	Shanghai Defence Force		31.230	121.460	28	1937-07-07	memory; ours (strength)	low		Shanghai	One battalion; two more came in August	
+fra_sha		France	brigade	French colonial brigade, Africa	French concessions in China		39.130	117.200	36	1937-07-07	jawiki: 盧溝橋事件; memory	medium	Troupes françaises de Chine	Tientsin	1,823 men by treaty: 1,375 at Tientsin, 227 at Peiping; others in the concession at Shanghai are not counted here. An Italian company of marines stood there too, 328 men	Tianjin
+usa_mcc		United States	brigade	American infantry brigade, overseas	American troops in North China		39.130	117.200	20	1937-07-07	jawiki: 盧溝橋事件; memory	medium		Tientsin	1,227 men by treaty: 658 of the 15th Infantry at Tientsin, 508 marines at Peiping. The 4th Marines at Shanghai beside them are not in this row	Tianjin

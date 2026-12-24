@@ -216,13 +216,14 @@ void Ui::hear(app::Game& g, const Event& e) {
     const std::string whose = c.nations[e.nation].name;
     if (!whose.empty() && starts(t, whose + ": ")) {            // "France: Declares war" reads better as a sentence
         const size_t verb = whose.size() + 2, end = std::min(t.find(' ', verb), t.size());
-        if (t[end - 1] == 's' && end > verb + 3) t = whose + " " + char(t[verb] | 32) + t.substr(verb + 1);
+        const std::string word = t.substr(verb, end - verb);
+        if (word == "Is" || word == "Has" || (t[end - 1] == 's' && end > verb + 3)) t = whose + " " + char(t[verb] | 32) + t.substr(verb + 1);
     }
     const bool ours = c.friends(me, e.nation), foe = c.enemies(me, e.nation);
     int kind = -1;
     bool told = false, great = false;                           // a slip, and the clock goes on; or it stands: slips.hpp
     switch (e.what) {
-    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = follows(c, e) ? -1 : e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && (e.other == me || (!c.war(me) && idOf(c, me) != "DE")); break;       // wars among others go into the diary only, but whoever is at peace himself is told
+    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = follows(c, e) ? -1 : e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && (e.other == me || (!c.war(me) && idOf(c, me) != "DE" && !follows(c, e) && (c.seat(e.nation) >= 0 || c.seat(e.other) >= 0))); break;       // two from beyond the map: the diary has it. Wars among others go into the diary only, but whoever is at peace himself is told
     case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; great = heed(Matter::CapitalFalls) == Heed::Stops && std::any_of(c.ground->cities.begin(), c.ground->cities.end(), [&](auto& k) { return k.capital && k.cell == e.cell; }); break;
     case Event::Lost: case Event::Interned:
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
@@ -294,6 +295,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         const size_t dot = t.find(". "), first = t.find(": ");
         if (const size_t cut = std::min(dot, first); cut != std::string::npos) {
             why = capital(t.substr(cut + 2)), t.resize(cut);
+            if (t == whose) t += " goes to war";                    // "Szechwan: fight Japan beside Chiang": a name alone says nothing
             if (const size_t colon = why.find(": "); cut == dot && colon != std::string::npos) why = capital(why.substr(colon + 2));
             if (why.back() != '.') why += '.';
         }
@@ -314,6 +316,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     }
     // Our own country is "we".
     if (e.what == Event::Note && e.nation == me && starts(t, whose + " ")) t = "We" + phrase::ours(t.substr(whose.size()));
+    if (e.what == Event::Note && e.nation == me && starts(t, whose + ": ") && t.size() > whose.size() + 2) t = capital(t.substr(whose.size() + 2));       // his own diary: whose it is he knows
     if (e.what == Event::TownFalls && e.nation == me) for (auto [by, we] : {std::pair{" falls to ", "We take "}, {" is retaken by ", "We retake "}}) if (const size_t i = t.find(by + whose); i != std::string::npos) t = we + t.substr(0, i);
     if (e.what == Event::War || e.what == Event::Note || e.what == Event::TownFalls) {
         for (const char* w : {"United Kingdom", "Soviet Union", "Netherlands"}) for (size_t i = 0; (i = t.find(w, i)) != std::string::npos; i += 5) if (i < 4 || (t.compare(i - 4, 4, "the ") && t.compare(i - 4, 4, "The "))) t.insert(i, i ? "the " : "The ");
@@ -326,6 +329,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (g.trace && c.hour - e.hour < 24 && warHeard_ >= warOld_ && ((kind == WarDeclared && (e.other == me || e.nation == me) && warHolds_[WarDeclared] == 2) || (matterOf(c, e) != Matter::kAll && e.what != Event::Asks && e.nation == me && heed(matterOf(c, e)) == Heed::Stops))) owed_.push_back({c.hour, n.text});
     if (e.what == Event::Sea && t.find(" mines laid ") != std::string::npos) n.weight = 0, n.small = true;
     n.others = e.nation != me && e.other != me && (e.what == Event::Sea || e.what == Event::Raid || e.what == Event::Note || e.what == Event::Lost || e.what == Event::Interned);
+    if (e.what == Event::Note && e.nation >= kFar && e.other != me) n.afar = t.find(" million people live under ") != std::string::npos ? 2 : 1;
     news_.push_back(n);
     const bool fresh = warHeard_ >= warOld_ && c.hour - e.hour < 24;       // not read up after a war has been opened
     if (e.what == Event::Fought && fresh && e.nation == me) boutOver(g, e);
@@ -1108,7 +1112,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     std::vector<const News*> shown;
     for (auto& n : news_) {
         const bool close = n.placed && std::hypot(n.at.x - p.v.camera.x, n.at.y - p.v.camera.y) < reach;
-        if (n.weight >= (war && n.others ? 3 : dist > 2.6e6 ? 2 : 1) || (dist < (n.small || n.others ? 1.5e5 : 1.2e6) && close)) shown.push_back(&n);
+        if (n.afar ? n.afar == 2 || (n.weight >= 1 && (!war || dist > 2.6e6)) : n.weight >= (war && n.others ? 3 : dist > 2.6e6 ? 2 : 1) || (dist < (n.small || n.others ? 1.5e5 : 1.2e6) && close)) shown.push_back(&n);
     }
     warScroll_ = std::clamp(warScroll_, 0, std::max(0, int(shown.size()) - 3));
     const float room = r.y1 - head - 14 * s, wide = r.x1 - 12 * s - rule - 8 * s;
@@ -1155,7 +1159,7 @@ void Ui::lossesPage(Paint& p, app::Game& g) {
     p.sign(c1, y, "men", 12, kFaint, Right), p.sign(c2, y, "prisoners", 12, kFaint, Right), p.sign(r, y, "tanks", 12, kFaint, Right);
     y += 5 * s;
     std::vector<int> at;
-    for (size_t i = 1; i < c.nations.size(); ++i) if (c.war(uint8_t(i)) || c.nations[i].dead + c.nations[i].prisoners > 0) at.push_back(int(i));
+    for (size_t i = 1; i < c.nations.size(); ++i) if ((i < kFar && c.war(uint8_t(i))) || c.nations[i].dead + c.nations[i].prisoners > 0) at.push_back(int(i));
     std::stable_sort(at.begin(), at.end(), [&](int a, int b) { return (a == g.nation) > (b == g.nation) || ((a == g.nation) == (b == g.nation) && c.nations[size_t(a)].dead + c.nations[size_t(a)].prisoners > c.nations[size_t(b)].dead + c.nations[size_t(b)].prisoners); });
     for (int i : at) {
         const Nation& n = c.nations[size_t(i)];

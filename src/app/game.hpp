@@ -172,6 +172,7 @@ public:
     bool supplyShown = false, landsShown = true, groundShown = false;                // what the map shows, as its layers last said
     std::vector<uint32_t> lands;                                // colours for the countries in place of their own, by id, 0xAABBGGRR; empty: their own
     std::vector<uint32_t> realms;                               // the same for all lands of the world, by map::Globe::realms; then the globe's sheet alone is drawn, from edge to edge, and no chart. Empty: their own
+    std::vector<std::pair<uint16_t, uint16_t>> taken;           // Campaign::farTaken: land beyond the chart that another holds than on the first day
     std::vector<uint32_t> beyond;                               // colours for the lands beyond the chart alone, by map::Globe::realms: the chart keeps its own. Empty: their own
     int askedLand = 0;                                          // the page of this country is wanted: whoever draws the globe asks, the interface opens it and empties this
     int bordersOf = -1;                                         // the map shows whose land was whose on this day, and nothing of the war; -1: as it stands in the war
@@ -198,7 +199,11 @@ public:
 
     // Whole games: saves.cpp
     std::vector<Layer*> layers;                                 // all of them; main.cpp fills these two in
-    map::World* world = nullptr;
+    map::World* world = nullptr;                                // Europe's
+    // The charts that are open, side by side on one table of metres (map::kTable). [1], Asia's, is null until it has been read, and another object once the day has come from
+    // which its rivers and railways are others: keep the pointer for as long as you read.
+    std::shared_ptr<map::World> worlds[map::kCharts];
+    std::shared_ptr<map::World> worldAt(double x) const { const int c = map::chartOf(x); return c < map::kCharts ? worlds[c] : nullptr; }
     const map::Weather* weather = nullptr;                      // of the whole war; its hours count from 1 January 1936
     struct Saved { std::string path, line; int64_t minutes, written; };
     std::string folder() const;

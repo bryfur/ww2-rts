@@ -59,7 +59,7 @@ public:
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air, Raid, SendIn, GunsOn, Stretch, Sea };      // Stretch: a place of our front for an ally's army, could.cpp
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air, Raid, SendIn, GunsOn, SmokeOn, DiveOn, Stretch, Sea };      // Stretch: a place of our front for an ally's army, could.cpp
     enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; int hq = -1; };     // hq: whose line on the paper of the armies. Live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
@@ -84,6 +84,9 @@ private:
     void release(app::Game&);
     void select(app::Game&, std::vector<int> who, bool add);
     void selectBattalion(app::Game&, int battalion, bool add);
+    struct Sighted { int tick; Spot at; std::map<std::string, int> kinds; std::string text; };
+    std::vector<Sighted> sighted_;                              // whom one has made out in the last minutes, as the diary has it
+    static std::string rollOf(const std::map<std::string, int>& kinds);
     void typed();                                              // the typewriter, now and then
     double typedAt_ = -10;
     void note(int tick, std::string text, int mark, Spot at);
@@ -121,7 +124,7 @@ private:
     void shiftFire(app::Game&, bool end, int minutes);
 
     // war.cpp: the war above the battles. The same table, other papers.
-    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; int country = 0; bool others = false, day = false; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely
+    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; int country = 0; bool others = false, day = false; int afar = 0; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely. afar: of the powers beyond the chart, for whoever looks from high above; 2: how a war there stands, a line a month for everybody
     struct Morning { int hour; std::vector<campaign::Nation> nations; std::vector<int32_t> frozen; };                        // the books as they stood
     enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, OrderDone, StaffAsks, MorningReport, kWarHappenings };
     void warBegin(app::Game&);
@@ -1016,6 +1019,22 @@ private:
         std::vector<Choice> choices;
         std::function<bool(const sim::Battle&)> holds;          // is it still about something? If not it goes without a word
     };
+    // aim.cpp: what he has told companies himself, until its end; and who fires at whom
+    struct Errand {
+        enum Kind : uint8_t { Strike, Go, Guns, Smoke } kind = Go;
+        std::vector<int> who;                                   // companies
+        int foe = -1, since = 0, until = 0, called = 0, lastSeen = -1, told = -1;       // minutes; told: when it was over
+        Spot at;                                                // on the map
+        std::string what, says, help;                           // the order; how it stands; what they cannot do
+        int aid = -1;                                           // a company that could help
+        bool smoke = false, shells = false, over = false;       // these would help too
+        int mark = 0, men = 0, machines = 0;                    // 1 well, 2 badly; ours when it began
+        std::map<int, int> under = {};                          // of guns: the enemies there, and their men
+        double shown = 0;
+    };
+    struct Shots { float much = 0; int tick = 0, beat = -1; double when = 0; int32_t x = 0, y = 0; };
+    struct Effect { std::string word; int much; };              // 0 none .. 4 gone
+    struct Advice { enum Kind : uint8_t { None, Shell, Help, Reserve, Back } kind = None; std::string word = {}; int32_t x = 0, y = 0; int company = -1, foe = -1; };       // metres of the ground
     struct Watching {
         int table = -1, tick = -1, hq = -1;                     // hq: the staff he speaks to
         sim::Battle::Outlook look;                              // all that is said of it below the lines: src/sim/outlook.cpp
@@ -1039,7 +1058,25 @@ private:
         int32_t laterX = 0, laterY = 0;
         std::set<std::pair<int, int>> told;
         std::map<int, int> came;
+        std::vector<Errand> errands;                                // the last one behind
+        std::map<std::pair<int, int>, Shots> aims;                // who fires at whom: companies; a target below 0 is a place
+        std::map<int, int> were;                                // vehicles that ran when the fire on them began
+        int shotAt = -1, first = -1, errandsAt = -1;              // first: the company that has just met him, for N
+        Advice advice;                                          // about the worst of the lines
+        std::map<int, int> shot;                                // battalions, and when one of theirs last fired at somebody or was fired at
     } watching_;
+    std::string names(const app::Game&, const std::vector<int>& companies) const, foeName(const app::Game&, int company) const;
+    Effect effect(const app::Game&, int company) const;
+    int helper(const app::Game&, int foe, const std::vector<int>& but, bool against) const;       // the nearest of ours that could go in beside them; against: that has something against him
+    void strikeAt(app::Game&, std::vector<int> who, int foe, bool more = false), sendTo(app::Game&, Spot), errand(app::Game&, Errand), errands(app::Game&), stay();
+    Advice remedy(const app::Game&, const Moment&) const;
+    void follow(app::Game&, const Advice&), drawPointing(Paint&, app::Game&);
+    bool smokeOn(app::Game&, int32_t x, int32_t y), diveOn(app::Game&, int32_t x, int32_t y);
+    int allowed(const app::Game&, int32_t& x, int32_t& y) const;    // moves the place away from our own men, half a kilometre at most; how far, -1: there is none
+    void fireHour(const app::Game&), drawFire(Paint&, app::Game&);
+    bool aimTag(const app::Game&, std::string& a, std::string& b, uint32_t& ink);
+    bool aimKey_ = false, aimsOn_ = false;                      // X is held; the sign at the foot is pressed
+    struct { int foe = -1; std::vector<int> who; double at = 0; std::string says; } aimed_;
     void moments(const app::Game&), watchMoment(app::Game&, const Moment&, bool back), fightFollow(app::Game&), fightAsk(app::Game&), fightStrip(Paint&, app::Game&), drawMoments(Paint&, app::Game&);
     bool fightRuns(app::Game&, double gone);
     void fightOff(app::Game&, int hq), fightStand(app::Game&, int hq, bool yes), fightBack(app::Game&, int hq);

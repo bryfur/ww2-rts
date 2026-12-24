@@ -98,7 +98,7 @@ private:
     std::set<std::string> told_;
     uint8_t player_ = 0;
     std::vector<Sighting> seen_;                                // by unit; `unit` -1 where nothing is known
-    int seenHour_ = -1;
+    int seenHour_ = -1, takenOn_ = -1;                          // takenOn_: of what day Game::taken is
     bool all_ = false, supply_ = false;
     Stage stage_;                                               // the divisions near the camera, company by company
     bool eve_ = false, asked_ = false;                          // Mokra stands ready and is not joined to the war yet; the interface says by Game::focus what it wants
@@ -157,6 +157,7 @@ void Theatre::update(View& v, Game& g) {
         const Unit& u = war_->units[size_t(i)];
         return u.state == State::Away || (g.now() && eve_ && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
+    if (const int day = war_->hour / 24; day != takenOn_) takenOn_ = day, g.taken = war_->farTaken();
     borders_.follow(*war_, v.world, v.terrain, player_, g.patient || version_ < 0, g.bordersOf), version_ = war_->version;
 }
 
@@ -224,6 +225,7 @@ bool Theatre::read(Game& g, const Opening& o, std::string& error) {
         if (!north_) north_ = readGround(*g.world, error, false, true);
         if (north_) next_ = battlefield::open(*g.world, findFiles("."), *north_, *o.file, all_of_it_.get(), error);
         if (!next_) fprintf(stderr, "the war cannot be opened: %s; on the ground without the south: %s\n", here.c_str(), error.c_str());
+        if (!next_) error = here;                               // the reason he is told is the first one: that it does not fit the older ground either says nothing
         return next_ != nullptr;
     }
     next_ = o.file ? battlefield::open(*g.world, findFiles("."), *base_, *o.file, all_of_it_.get(), error)
@@ -246,7 +248,7 @@ void Theatre::enter(Game& g, std::unique_ptr<battlefield::War> w) {
     g.war = war_, g.nation = player_ = war_->player, g.start = all_of_it_->start, g.country = all_of_it_->country, g.begins = war_->midnight() * 60;
     g.player = battlefield::camps(*war_)[player_] ? sim::Side::Poland : sim::Side::Germany;
     g.word.clear();
-    version_ = seenHour_ = -1, desk_ = ~0ull, seen_.clear(), told_.clear(), memory_.clear(), names_.clear(), opened_.clear(), shown_.clear(), asked_ = false, borders_.forget();
+    takenOn_ = -1, version_ = seenHour_ = -1, desk_ = ~0ull, seen_.clear(), told_.clear(), memory_.clear(), names_.clear(), opened_.clear(), shown_.clear(), asked_ = false, borders_.forget();
     if (!spans_.empty() && g.world) g.world->setBridgeStates(spans_ = {});
     if (!ruins_.empty() && g.world) g.world->setRuins(ruins_ = {});
 }
@@ -787,6 +789,8 @@ void Theatre::counters(View& v, Game& g) {
         Piece& p = s.piece;
         p.x = s.px, p.y = s.py, p.fx = s.sx, p.fy = s.sy, p.alpha = s.alpha, p.fill = g.shade(fill(s.key >= kStaff ? c.hqs[size_t(s.key - kStaff)].nation : c.units[size_t(s.key)].nation));
         p.look |= uint32_t(ours) << 16 | uint32_t(s.key == g.pointed) << 17;
+        const uint8_t of = s.key >= kStaff ? c.hqs[size_t(s.key - kStaff)].nation : c.units[size_t(s.key)].nation;
+        p.look |= (c.friends(player_, of) ? 1u : c.nations[player_].foes.has(of) ? 2u : 0u) << 26;         // a blue foot under ours and our friends', a red one under his
         pieces.push_back(p);
     }
     if (!pieces.empty()) {

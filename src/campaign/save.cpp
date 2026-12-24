@@ -55,16 +55,18 @@ struct Reader {
 };
 }  // namespace
 
-uint64_t Campaign::books() const {
+// Out of the data files with only so many of the kinds of division they have today: the tables grow at their end.
+static uint64_t booksWith(const Campaign& c, size_t kinds) {
     uint64_t h = 1469598103934665603ull;
     auto put = [&](const std::string& s) { for (char k : s) h = (h ^ uint8_t(k)) * 1099511628211ull; h = (h ^ 255) * 1099511628211ull; };
-    for (auto& t : types) if (t.own < 0) put(t.id);             // those he has drawn up are in the file
-    for (auto& t : troopTypes) put(t.id);
-    for (auto& q : changes) put(q.id), h = (h ^ uint64_t(q.what)) * 1099511628211ull;
-    for (auto& u : later) put(u.id);
-    for (auto& q : growth) put(q.unit.id);
+    for (auto& t : c.types) if (t.own < 0 && kinds) put(t.id), --kinds;         // those he has drawn up are in the file
+    for (auto& t : c.troopTypes) put(t.id);
+    for (auto& q : c.changes) put(q.id), h = (h ^ uint64_t(q.what)) * 1099511628211ull;
+    for (auto& u : c.later) put(u.id);
+    for (auto& q : c.growth) put(q.unit.id);
     return h;
 }
+uint64_t Campaign::books() const { return booksWith(*this, types.size()); }
 
 template <class A> void Campaign::visit(A& a) {
     auto all = [&](auto&... v) { (a.number(v), ...); };
@@ -74,7 +76,12 @@ template <class A> void Campaign::visit(A& a) {
     const uint64_t files = books();
     uint64_t were = files;
     a.number(were);
-    if (were != files) a.ok = false;
+    int kinds = 0, more = 0;                                    // of a program before this one: how many kinds of division its tables had, and how many have come since
+    if (were != files) {
+        for (auto& t : types) kinds += t.own < 0;
+        for (const int today = kinds; more < today && booksWith(*this, size_t(kinds)) != were;) ++more, --kinds;
+        if (booksWith(*this, size_t(kinds)) != were) a.ok = false;
+    }
     // Countries beyond the chart are in the file only where there are any; in a war from before there were, they stand as they do on its first day.
     auto rows = uint32_t(!A::reading && std::all_of(nations.begin() + kFar, nations.end(), [](auto& n) { return n.name.empty(); }) ? kFar : kNations);
     a.number(rows);
@@ -148,6 +155,7 @@ template <class A> void Campaign::visit(A& a) {
     a.list(units, [&](Unit& u) {
         a.text(u.id), a.text(u.name);
         all(u.type, u.hq, u.nation, u.state, u.mission, u.train, u.held, u.cell, u.next, u.gone, u.target, u.assault, u.ready, u.wave, u.dismissed, u.camp, u.peace, u.detached, u.men, u.start, u.tanks, u.broken, u.guns);
+        if constexpr (A::reading) if (more && u.type >= kinds) u.type = int16_t(u.type + more);          // one he has drawn up himself: those stand behind the tables
         all(u.cohesion, u.supply, u.fatigue, u.dug, u.experience, u.wait, u.facing, u.front, u.cut, u.siege, u.lost, u.endCell, u.endHour, u.ammo, u.fuel, u.formation, u.toll, u.spent, u.lay);
         all(u.nextMission, u.nextTarget, u.nextIn, u.told, u.nextTold, u.waited, u.post, u.spare, u.origin, u.reason, u.was, u.sector, u.home);
         a.list(u.path, [&](int32_t& c) { a.number(c); });
@@ -199,7 +207,7 @@ template <class A> void Campaign::visit(A& a) {
             if (!k.plain) k.plain = k.data;
             for (size_t p = k.plain->powers.size(); p < k.nation.size(); ++p) if (k.nation[p]) k.power[k.nation[p]] = -1;
             k.nation.resize(k.plain->powers.size());
-            if (!k.states.load(bytes, k.plain)) a.ok = false; else k.data = k.states.data, k.nation.resize(k.data->powers.size(), 0), k.gives.resize(k.data->questions.size());
+            if (!k.states.load(bytes, k.plain, &unfit)) a.ok = false; else k.data = k.states.data, k.nation.resize(k.data->powers.size(), 0), k.gives.resize(k.data->questions.size());
         }
         a.powers = A::reading ? cabinets.states.had : cabinets.states.width();
         a.list(acts, [&](states::Act& q) { all(q.day, q.by, q.about, q.what, q.question, q.row, q.due), a.text(q.text); if (A::reading && a.ok && q.what != states::What::Decree && q.what != states::What::Order) q.row = int16_t(cabinets.states.standsNow(q.row)); });
@@ -608,6 +616,26 @@ template <class A> void Campaign::visit(A& a) {
         if (skyReal < 0 || (!frozen.empty() && frozen.size() != kNations)) a.ok = false;
         for (auto& q : grounds) if (q.hq < 0 || size_t(q.hq) >= hqs.size() || q.what >= Going::kGoings) a.ok = false;
     } else grounds.clear();
+    // Wars beyond the chart, afield.cpp: only where land has changed hands or an army is in the field. It begins with a 30. Pieces and countries by their names, so that later tables may have more of them.
+    bool far_ = !farHosts.empty() || !farPushes.empty();
+    if (farLand) for (size_t k = 0; k < farHolds.size(); ++k) far_ |= farHolds[k] != farLand->pieces[k].first;
+    if constexpr (A::reading) {
+        far_ = a.ok && a.p != a.end && *a.p == 30, farHosts.clear(), farPushes.clear();
+        if (farLand) for (size_t k = 0; k < farHolds.size(); ++k) farHolds[k] = farLand->pieces[k].first;
+    }
+    if (far_) {
+        uint8_t mark = 30, version = 1;
+        all(mark, version);
+        if (version != 1) a.ok = false;
+        auto who = [&](uint8_t& n) { std::string s; if constexpr (!A::reading) s = beyondOf(n) ? beyondOf(n)->id : nations[n].name; a.text(s); if constexpr (A::reading) { n = 0; for (size_t i = 1; i < nations.size() && !n; ++i) if (beyondOf(uint8_t(i)) ? beyondOf(uint8_t(i))->id == s : nations[i].name == s && !s.empty()) n = uint8_t(i); } };
+        auto where = [&](int16_t& k) { std::string s; if constexpr (!A::reading) s = farLand->pieces[size_t(k)].key; a.text(s); if constexpr (A::reading) { k = -1; if (farLand) for (size_t i = 0; i < farLand->pieces.size() && k < 0; ++i) if (farLand->pieces[i].key == s) k = int16_t(i); } };
+        std::vector<std::pair<int16_t, uint8_t>> taken;
+        if constexpr (!A::reading) for (size_t k = 0; k < farHolds.size(); ++k) if (farHolds[k] != farLand->pieces[k].first) taken.push_back({int16_t(k), farHolds[k]});
+        a.list(taken, [&](std::pair<int16_t, uint8_t>& t) { where(t.first), who(t.second); if constexpr (A::reading) if (t.first >= 0 && t.second) farHolds[size_t(t.first)] = t.second; });
+        a.list(farHosts, [&](FarHost& h) { who(h.nation), all(h.men, h.calls, h.lost, h.owed, h.band, h.raid, h.took); });
+        a.list(farPushes, [&](FarPush& p) { where(p.piece), who(p.by), all(p.town, p.since, p.done); });
+        if constexpr (A::reading) std::erase_if(farHosts, [](auto& h) { return !h.nation || h.men < 0; }), std::erase_if(farPushes, [](auto& p) { return !p.by || p.piece < 0; });
+    }
     // What stands on the map since a letter was answered: masts, works, yards. Only if there are any. It begins with a 31.
     bool marked = !landmarks.empty();
     if constexpr (A::reading) marked = a.ok && a.p != a.end && *a.p == 31, landmarks.clear();
@@ -747,6 +775,7 @@ bool Campaign::sound() const {
 }
 
 bool Campaign::load(const std::vector<uint8_t>& b) {
+    unfit.clear();
     if (!ground || b.size() < 16 || !ours(b.data())) return false;
     uint64_t check;
     std::memcpy(&check, b.data() + b.size() - 8, 8);
@@ -757,6 +786,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     if (!r.ok || r.p != r.end || !c.sound()) {                  // for whoever has to find out why
         fprintf(stderr, "this war does not fit: %s; %zu units, %zu stores for %zu towns, %zu zones for %d x %d squares\n", !r.ok ? "a part cannot be read" : r.p != r.end ? "something is left over" : "something in it is not on this map or in these armies", c.units.size(),
                 c.stock.size(), ground->cities.size(), c.zones_.size(), ground->w, ground->h);
+        unfit = c.unfit;
         return false;
     }
     for (auto& f : c.fear_) f.clear();                          // forget what was worked out for the other state
@@ -765,6 +795,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
     forts_.clear(), raiseWorks(), rights(), skies_.reset(), monthsSet_ = false, weather(), rebuild(), believe(), outfit();
+    if (cabinets) cabinets.states.renew(view());
     eras();
     if (reports) rims();
     return true;

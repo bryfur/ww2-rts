@@ -35,7 +35,7 @@ void World::openCores(const std::string& path) {
         if (kind == std::end(names)) continue;
         Core o;
         o.kind = Core::Kind(kind - names);
-        project(std::atof(c[2].c_str()), std::atof(c[3].c_str()), o.x, o.y);
+        project(chart, std::atof(c[2].c_str()), std::atof(c[3].c_str()), o.x, o.y);
         o.length = std::strtof(c[4].c_str(), nullptr), o.width = std::strtof(c[5].c_str(), nullptr), o.turn = std::strtof(c[6].c_str(), nullptr) * kPi / 180;
         if (!c[7].empty()) o.grid = std::strtof(c[7].c_str(), nullptr) * kPi / 180;
         // Whose houses, if not those of the region around: a region of its own that lies nowhere.

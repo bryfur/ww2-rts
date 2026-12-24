@@ -2,7 +2,7 @@
 // keeps books from then on, else from 1939; until its own war, or two years into the great one.
 //   out/test_letters [ID]                    the checks, for every country that has letters, or that one, five to thirty seconds each; without an ID also the next
 //   out/test_letters saves                   whatever anybody can sign, in every country and from both starts, is saved and opened again as it was: ten seconds
-//   out/test_letters show [ID] [SEED] [N]    every paper with its day, and how the bread stands; N: he always gives the Nth answer, 4: now this, now that, 0: he never answers
+//   out/test_letters show [ID] [SEED] [N] [war]    every paper with its day, and how the bread stands; N: he always gives the Nth answer, 4: now this, now that, 0: he never answers; war: from September 1939, his own war too
 #include "nation/compare.hpp"
 #include "states/rough.hpp"
 #include <cstdio>
@@ -77,7 +77,9 @@ struct Home {
         if (!answer) return;
         std::vector<int> there;
         for (size_t i = 0; i < q.answers.size(); ++i) if (w.states.offered(now.matter, int(i))) there.push_back(int(i));
-        int n = answer < 4 ? answer : 1 + w.luck(q.letter ? q.dice : now.matter * 31 + 7) % 3;           // 4: now this, now that
+        int dice = 7;                                           // by its name and not by its place in the list: one letter more must not make other worlds of these
+        for (char c : q.letter ? q.id : q.topic) dice = (dice * 33 + uint8_t(c)) & 0xffffff;
+        int n = answer < 4 ? answer : 1 + w.luck(dice) % 3;                               // 4: now this, now that
         if (answer == 5) {                                      // 5: one who feeds his country out of London's hand, keeps his army, and offers himself to Berlin all the same
             auto worth = [&](int i) { int v = 0; for (auto& x : q.answers[size_t(there[size_t(i)])].effects) v += x.kind == Effect::Goods ? x.value * (x.key == "petrol" ? 3 : 1) : x.kind == Effect::Alarm && x.a == w.p("GB") ? -4 * x.value : 0; return v; };
             n = 1;
@@ -115,13 +117,16 @@ int main(int argc, char** argv) {
         const int first = early ? 0 : calendar::dayOf(1939, 9, 1), until = calendar::dayOf(early ? 1939 : 1941, 9, 1);
         if (show) {
             Home h;
-            h.begin(d, f, me, argc > 3 ? std::strtoull(argv[3], nullptr, 10) : 1);
-            while (h.w.view.day < until && !h.w.view.side[me].beaten) h.day(argc > 4 ? std::atoi(argv[4]) : 0, true);
+            nation::Files late;                                 // "show FR 2 1 war": from 1 September 1939 on, its own war too
+            const bool own = argc > 5;
+            if (own && !nation::load(folder_, late, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+            h.begin(own ? starts[1] : d, own ? late : f, me, argc > 3 ? std::strtoull(argv[3], nullptr, 10) : 1);
+            while (h.w.view.day < (own ? calendar::dayOf(1942, 1, 1) : until) && !h.w.view.side[me].beaten) h.day(argc > 4 ? std::atoi(argv[4]) : 0, true);
             for (auto& m : h.e.months()) printf("%s bread %d trains %d\n", nation::monthName(m.month).c_str(), m.ration / 10, m.railWant ? 100 * m.railDone / m.railWant : 0);
             continue;
         }
-        std::set<int> all, letters;
-        for (size_t i = 0; i < d->matters.size(); ++i) if (d->matters[i].letter && d->matters[i].power == me) letters.insert(int(i));
+        std::set<int> all, letters, war;                        // war: those that come only while it fights itself
+        for (size_t i = 0; i < d->matters.size(); ++i) if (const auto& m = d->matters[i]; m.letter && m.power == me) (std::any_of(m.needs.begin(), m.needs.end(), [&](const Fact& f) { return f.kind == Fact::AtWar && f.a == me && !f.no && !f.either; }) ? war : letters).insert(int(i));
         int worst = 0, slow = 0, least = 1 << 30, papers = 0;
         double low[6] = {};
         int lasted = 0, months = 0, empty = 0;                  // months of peace in worlds that lasted, and those in which nothing came
@@ -139,7 +144,7 @@ int main(int argc, char** argv) {
             const bool whole = h.w.view.day >= until;
             for (int day = first; day + 30 <= h.w.view.day; day += 30) ++months, empty += std::none_of(h.days.begin(), h.days.end(), [&](int x) { return x > day && x <= day + 30; });
             lasted += whole;
-            for (auto& [k, n] : h.came) all.insert(k);
+            for (auto& [k, n] : h.came) if (letters.count(k)) all.insert(k);
             for (size_t i = 1; i < h.days.size(); ++i) (answer ? worst : slow) = std::max(answer ? worst : slow, h.days[i] - h.days[i - 1]);
             if (whole) least = std::min(least, int(h.days.size()));
             papers += int(h.days.size());
@@ -155,6 +160,31 @@ int main(int argc, char** argv) {
         check(least >= 20, id + ": papers in worlds without a war of its own, the fewest", least);
         printf("      %s: months with nothing to sign: %d of %d\n", id.c_str(), empty, months);
         printf("      %s: %.1f papers a world; the worst month's bread, per cent: silent %.1f, always the first answer %.1f, the second %.1f, the third %.1f\n", id.c_str(), papers / 50.0, low[0], low[1], low[2], low[3]);
+        if (!war.empty()) {                                     // Its own war: from 1 September 1939 to the end of 1941, or until it is beaten.
+            nation::Files late;
+            if (!nation::load(folder_, late, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+            std::set<int> came;
+            int days = 0, silent = 0, longest = 0, got = 0;
+            std::string when;
+            for (int answer = 0; answer < 5; ++answer) for (uint64_t seed = 1; seed <= (answer == 4 ? 18 : 3); ++seed) {
+                Home h;
+                h.begin(starts[1], late, me, seed);
+                int last = h.w.view.day;
+                size_t seen = 0;
+                while (h.w.view.day < calendar::dayOf(1942, 1, 1) && !h.w.view.side[me].beaten) {
+                    h.day(answer, false);
+                    if (!h.w.view.side[me].foes || h.days.size() > seen) { got += int(h.days.size() - seen), seen = h.days.size(), last = h.w.view.day; continue; }
+                    ++days, silent += h.w.view.day - last > 45;
+                    if (h.w.view.day - last > longest) longest = h.w.view.day - last, when = calendar::words(h.w.view.day) + ", seed " + std::to_string(seed) + ", answer " + std::to_string(answer);
+                }
+                for (auto& [k, n] : h.came) came.insert(k);
+            }
+            int there = 0;
+            for (int m : war) if (came.count(m)) ++there; else printf("      never in its war: %s\n", d->matters[size_t(m)].id.c_str());
+            check(there == int(war.size()), id + ": letters in its own war that came in one of 30 worlds, of " + std::to_string(war.size()), there);
+            check(longest <= 95 || id == "DE", id + ": the longest time in its own war without a paper" + (id == "DE" ? ", its papers about steel each quarter not counted" : "") + ", days (" + when + ")", longest);
+            printf("      %s: %.1f papers in a world from September 1939 on; days of war that came after 45 without one, per cent: %.1f\n", id.c_str(), got / 30.0, 100.0 * silent / std::max(1, days));
+        }
         {   // Out of a file at any moment: the same war.
             Home a;
             a.begin(d, f, me, 5);

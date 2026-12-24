@@ -290,6 +290,18 @@ void Ui::airThink(const app::Game& g) {
         if (under) { AirOrder o; o.what = Sortie::Superiority, o.hq = under->hq; offer(best(Role::Fighter, Role::Fighter, under->cell, 40), o, "The enemy's fighters hold the sky over " + theHq(bare(c.hqs[size_t(under->hq)].name)) + "."); }
         if (alone) { AirOrder o; o.what = Sortie::Support, o.hq = alone->hq; offer(best(Role::Dive, Role::Bomber, alone->cell, 40), o, capital(theHq(bare(c.hqs[size_t(alone->hq)].name))) + " attacks, and no aircraft helps it."); }
         for (size_t i = c.bombings.size(); i-- > 0 && c.hour - c.bombings[i].hour < 6 * 24;) if (const auto& s = c.bombings[i]; c.friends(g.nation, s.on)) { AirOrder o; o.what = Sortie::Home, o.cell = s.cell, o.reach = 150; offer(best(Role::Fighter, Role::Fighter, s.cell, 150), o, c.place(s.cell) + " was bombed, and no fighters are told off to guard our towns."); break; }
+        // Whose army meets nobody can still reach the enemy's fleet at anchor: Wilhelmshaven on 4 September 1939.
+        if (armies.empty() && c.sea && g.nation < c.sea.known.size()) {
+            const navy::Port* there = nullptr;
+            int most = 0;
+            for (auto& p : c.sea.book->ports) if (!p.station && p.size >= 2) {
+                int n = 0;
+                const auto& k = c.sea.known[g.nation];
+                for (size_t i = 0; i < k.size() && i < c.sea.squadrons.size(); ++i) if (const navy::Sight& x = k[i]; x.hour >= 0 && (x.flags & navy::Sight::Port) && x.ships && navy::Kind(x.kind) <= navy::Kind::Cruiser && c.enemies(g.nation, c.sea.squadrons[i].nation) && std::hypot(double(x.at.x) - p.at.x, double(x.at.y) - p.at.y) < 30e3) n += x.ships;
+                if (n > most) most = n, there = &p;
+            }
+            if (there && most >= 2) { AirOrder o; o.what = Sortie::Ports, o.cell = c.ground->cellAt(there->at.x, there->at.y), o.reach = 60; if (o.cell >= 0) offer(best(Role::Bomber, Role::Bomber, o.cell, 400), o, "The enemy's great ships lie in harbour at " + english(there->name) + ", and nothing of ours can touch them there but bombers."); }
+        }
         int junction = -1;
         for (auto& q : c.ground->cities) if (q.people >= 60 && c.ground->rail[size_t(q.cell)] && c.against(g.nation, c.owner[size_t(q.cell)]) && c.track[size_t(q.cell)] >= 100 && c.foesNear(g.nation, q.cell, 20) > 0 && (junction < 0 || c.trains[size_t(q.cell)] > c.trains[size_t(junction)])) junction = q.cell;
         if (junction >= 0 && c.trains[size_t(junction)] > 1) { AirOrder o; o.what = Sortie::Rails, o.cell = junction, o.reach = 80; offer(best(Role::Bomber, Role::Bomber, junction, 80), o, "The enemy's trains for the front run through " + c.place(junction) + "."); }

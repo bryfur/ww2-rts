@@ -28,9 +28,28 @@ states::View Campaign::view() const {
         const Nation& a = nations[n];
         if (const Beyond* w = beyondOf(n)) {                    // beyond the chart: what it had, and what of it is here
             if (asleep) { s.beaten = true; continue; }
-            s.day30 = int32_t(int64_t(w->men) * 10 / kDivision), s.here = int32_t(soon[n] * 10 / kDivision), s.beaten = a.fallen;
+            const Afield::Way* like = wayOf(n);                // two hundred Chinese divisions are not two hundred
+            const int64_t worth = like && !asleep ? like->worth : 100;
+            s.day30 = int32_t((int64_t(w->men) + (like && !asleep ? like->called : 0)) * worth / 100 * 10 / kDivision), s.here = int32_t(soon[n] * 10 / kDivision), s.beaten = a.fallen;
             for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::bit(int(q));
             s.level = s.foes ? states::Level::General : states::Level::Peace;
+            if (const FarHost* h = farHost(n); h && a.foes && farLand) {          // a war out there: what is left of its army and of its land, and whether its government still sits where it sat
+                s.day30 = int32_t(int64_t(h->men) * worth / 100 * 10 / kDivision), s.lost = int16_t(std::min<int64_t>(1000, int64_t(h->owed) * 1000 / std::max<int64_t>(1, int64_t(h->men) + h->owed)));         // places that nobody has filled yet: an army that is made good is not lost
+                int64_t all = 0, gone = 0;
+                for (size_t i = 0; i < farHolds.size(); ++i) if (const campaign::Piece& q = farLand->pieces[i]; q.owner == n) all += q.people, gone += enemies(n, farHolds[i]) ? q.people : 0;
+                s.land = int16_t(all ? gone * 1000 / all : 0), s.capital = gone * 5 < all;          // it has moved when a fifth of the people are under the enemy
+                // Where it could go on from, and who fights beside it: while there is both, no government lays down its arms.
+                s.refuge = int16_t(all ? (all - gone) * 1000 / all : 0);
+                int64_t help = 0;
+                for (auto& o : farHosts) if (o.nation != n && friends(n, o.nation) && wayOf(o.nation)) help += int64_t(o.men) * wayOf(o.nation)->worth / 100 * 10 / kDivision;
+                s.help = int16_t(std::min<int64_t>(help, 3000));
+            }
+            // Days of oil in store, for whoever has to buy it and is sold none: until he holds wells.
+            if (const Afield::Way* q = wayOf(n); q && q->store) if (const int cut = k.states.since(q->stop); !asleep && cut >= 0) {
+                bool wells = false;
+                for (size_t i = 0; i < farHolds.size(); ++i) wells |= farHolds[i] == n && farLand->pieces[i].oil;
+                s.petrol = int16_t(wells ? 999 : std::max(0, q->store - (hour / 24 - cut)));
+            }
             v.near[p] |= w->near;
             for (int o : w->near) v.near[o] |= states::bit(int(p));
             continue;
@@ -148,6 +167,8 @@ void Campaign::govern() {
     Cabinets& k = cabinets;
     const auto& d = *k.data;
     k.states.player = player ? k.power[player] : -1, k.states.books = player && books(player), k.states.tables = bool(affairs);
+    if (farLand && !asleep) farSettled();
+    if (farLand && hour / 24 % 7 == 3) farWar();
     if (affairs) tables(), abroad(), holds(), guardLands(), helpers(), keep(), weariness(), reckoning();
     std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
     states::View v = view();
@@ -172,7 +193,9 @@ void Campaign::govern() {
         for (auto& w : waves) waves_ += w.nation == by;
         // What touches the player's country is worth stopping for, a war more than a protest.
         const bool ours = by == player || about == player;
-        auto note = [&](int weight) { auto& e = say(Event::Note, by, -1, weight, a.text); e.other = about; };
+        // And what two do to each other an ocean away is for the diary, not for the bell; that one of them calls up men there is for nobody but them.
+        const bool away = !ours && by >= kFar && (!about || about >= kFar);
+        auto note = [&](int weight) { auto& e = say(Event::Note, by, -1, away ? std::clamp(weight - 1, 0, 1) : weight, a.text); e.other = about; };
         switch (a.what) {
         case states::What::Order: ordered(a); break;
         case states::What::Step:                                // of a path: his own, or one of another government, which is news everywhere
@@ -207,7 +230,10 @@ void Campaign::govern() {
             // An attack begins before the next dawn; a declaration is handed over in the course of the day.
             if (q && a.by == k.states.crisis(a.question).claimant) t.what = Turn::Enter, t.hour = (hour / 24 + 1) * 24;
             else {
-                auto noted = [&](uint8_t n) { return hour / 24 * 24 + int(unit(n, 90) * 9) - 2; };         // 9 to 17 o'clock: history() adds eleven
+                auto noted = [&](uint8_t n) {                   // 9 to 17 o'clock: history() adds eleven. London at eleven and Paris at five, as on 3 September 1939 (data/oob/timeline.tsv)
+                    const std::string id = k.power[n] >= 0 ? d.powers[size_t(k.power[n])].id : std::string();
+                    return hour / 24 * 24 + (id == "GB" ? 0 : id == "FR" ? 6 : int(unit(n, 90) * 9) - 2);
+                };
                 t.what = Turn::War, t.hour = noted(by);
                 // Whoever joins a war follows those who have made it theirs that day: New Zealand after London, not seven hours before it.
                 if (!q) for (auto& w : today) if (w.what == states::What::War && w.question >= 0 && w.about == a.about && w.by >= 0 && k.nation[size_t(w.by)]) t.hour = std::max(t.hour, noted(k.nation[size_t(w.by)]) + 1);

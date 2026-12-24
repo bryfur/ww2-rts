@@ -3,9 +3,11 @@
 #include <algorithm>
 #include "pack.cpp"
 #include "shelf.hpp"
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 
 // Three places for six things: what covers most is there, what is few is told of, nothing goes to and fro.
 static bool shelf() {
@@ -79,7 +81,7 @@ int main(int argc, char** argv) {
         std::vector<char> all;
         for (char b[65536]; size_t n = fread(b, 1, sizeof b, f);) all.insert(all.end(), b, b + n);
         fclose(f);
-        const std::string tmp = "/tmp/test_pack." + std::to_string(getpid());
+        const std::string tmp = (std::filesystem::temp_directory_path() / ("test_pack." + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()))).string();
         auto broken = [&](size_t length, size_t at) {
             std::vector<char> c(all.begin(), all.begin() + long(length));
             if (at < c.size()) c[at] = char(c[at] ^ 0x5a);

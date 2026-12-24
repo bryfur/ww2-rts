@@ -202,8 +202,10 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         if (!d.closed.empty()) first = true, part("Not now", d.closed, 0, first);
     } else {
         // What there is to say, and no more: a part that says there is nothing is left out, what stands in numbers above is not said again, and lands are flags.
-        auto parts = [&](bool attitude) { for (auto& q : page.parts) {
-            if ((q.head == "Attitude" || q.head == "Support") != attitude) continue;
+        // How it stands to us and the war it is in come first, then the record and what we can do, so that they lie on the first page; what is told beside that comes behind them.
+        auto near = [](const std::string& head) { return head == "Attitude" || head == "At war" || head == "The war" || head == "Occupied"; };       // whose land lies under foreign troops, and what they do there, never lies below the fold
+        auto parts = [&](bool first_) { for (auto& q : page.parts) {
+            if ((own ? first_ : near(q.head) == first_) == false) continue;
             if (!own && std::all_of(q.lines.begin(), q.lines.end(), [](auto& t) { return t.none; })) continue;
             const size_t before = rows.size();
             bool first = true;
@@ -220,6 +222,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             if (rows.size() > before) rows.back().high += 8 * s;
         } };
         parts(true);
+        if (landLines_) rows.push_back({"", say(g.war->beyondOf(uint8_t(land_)) ? "The record of what was done there and by it: %d entr%s" : "The record of what was done there: %d entr%s", landLines_, landLines_ == 1 ? "y" : "ies"), 0, 27 * s, -4});
         if (!deeds_.empty()) rows.push_back({"What we can do", "", 0, 24 * s, -2});
         // What it would agree to stands first, and what it is sure to refuse last; the groups below.
         auto word = [](const Deed& d) -> std::string { return d.paper ? "answer" : !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer == "It will come" ? "yes" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"; };
@@ -234,10 +237,12 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             if (!d.group.empty() && deedGroup_ != d.group) continue;
             rows.push_back({"", d.title, 0, 21 * s, int(i), word(d), word(d).ends_with("no") || word(d) == "asked" ? mix(kInk, kFaint, 0.6f) : kBlue});
         }
-        // What he can do stands before the rest: a long page would push it out of sight.
-        if (!deeds_.empty()) rows.back().high += 8 * s, rows.push_back({"What we know", "", 0, 24 * s, -2});
-        if (landLines_) rows.push_back({"", say(g.war->beyondOf(uint8_t(land_)) ? "The record of what was done there and by it: %d entr%s" : "The record of what was done there: %d entr%s", landLines_, landLines_ == 1 ? "y" : "ies"), 0, 27 * s, -4});
-        parts(false);
+        if (!own) {
+            if (!rows.empty()) rows.back().high += 6 * s;
+            const size_t before = rows.size();
+            rows.push_back({"What is known of it", "", 0, 24 * s, -2}), parts(false);
+            if (rows.size() == before + 1) rows.pop_back();
+        }
         if (!rows.empty() && (rows.back().deed == -1 || rows.back().deed == -5)) rows.back().high -= 8 * s;
     }
     // In one sentence how we stand, unless the reasons stand below.
@@ -278,7 +283,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};
             if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
             p.sign(x, y + 14.5f * s, r.head, 13, kBlue), p.sign(e, y + 14 * s, r.small, 12, kFaint, Right);
-            hots_.push_back({row, [this, g_ = r.head] { deedGroup_ = deedGroup_ == g_ ? "" : g_, sound::play(sound::Cue::Paper); }, [this](int d) { landTop_ -= d * 2; }, "land:group:" + r.head});
+            hots_.push_back({row, [this, g_ = r.head, i_ = i] { deedGroup_ = deedGroup_ == g_ ? "" : g_, landTop_ = deedGroup_.empty() ? landTop_ : int(i_), sound::play(sound::Cue::Paper); }, [this](int d) { landTop_ -= d * 2; }, "land:group:" + r.head});
             continue;
         }
         if (r.deed == -2) { p.sign(x, y + 13 * s, r.head, 12, kFaint), p.t.box(x, y + 17 * s, e, y + 17 * s + l, kRule); continue; }
@@ -341,7 +346,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         button(p, {e - 90 * s, by, e, by + 24 * s}, "Back", 0, false, [this] { deed_ = -1, landTop_ = 0, sound::play(sound::Cue::Slide); }, kInk, "land:back");
         return;
     }
-    if (!own && page.power >= 0 && !g.war->beyondOf(uint8_t(land_)) && !g.war->enemies(g.nation, uint8_t(land_)) && !g.war->friends(g.nation, uint8_t(land_)) && !g.war->nations[size_t(land_)].fallen)
+    if (!own && page.power >= 0 && !g.war->enemies(g.nation, uint8_t(land_)) && !g.war->friends(g.nation, uint8_t(land_)) && !g.war->nations[size_t(land_)].fallen)
         button(p, {x, by, x + 110 * s, by + 24 * s}, "Declare war", 0, false, !decides() ? std::function<void()>{} : [this] { attack_ = land_; }, kRed, "land:war");
     button(p, {e - 90 * s, by, e, by + 24 * s}, "Close", 0, false, [this] { land_ = 0, landsAt_ = -1, sound::play(sound::Cue::Slide); }, kInk, "land:away");
 }

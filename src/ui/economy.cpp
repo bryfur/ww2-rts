@@ -7,6 +7,8 @@
 #include "nation/build.hpp"
 #include "sound/cue.hpp"
 #include "words.hpp"
+#include <fstream>
+#include <set>
 #include <algorithm>
 #include <cmath>
 #include <filesystem>
@@ -228,8 +230,9 @@ Rect Ui::second(Paint& p, Rect page, const char* title, float w, float h) {
 
 // Our own models, taken on open ground: tools/pictures/arms. A weapon that has none is shown by another of its kind; what nobody has taken is not shown.
 std::string Ui::pictured(const app::Game& g, const std::string& what, int kind) const {
-    static std::map<std::string, bool> there;
-    auto is = [](const std::string& name) { auto [at, fresh] = there.try_emplace(name, false); if (fresh) at->second = std::filesystem::exists(pictureFolder() + "/" + name + ".jpg"); return at->second; };
+    // By the list and not by the files: a browser has a picture only once somebody has asked for it (src/render/photos.cpp).
+    static const std::set<std::string> there = [] { std::set<std::string> l; std::ifstream f(pictureFolder() + "/all.txt"); for (std::string n; std::getline(f, n);) if (!n.empty() && n[0] != '#') l.insert(n); return l; }();
+    auto is = [](const std::string& name) { return there.count(name) > 0; };
     std::string land = idOf(*g.war, g.nation), name;
     for (char& c : land) c = char(std::tolower(static_cast<unsigned char>(c)));
     for (const std::string& n : {"arm-" + land + "-" + what, "arm-any-" + what, what}) if (name.empty() && is(n)) name = n;

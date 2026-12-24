@@ -45,6 +45,7 @@ inline std::string verb(std::string s) {
 // The same with everything that is its own: " keeps its word" is " keep our word". Where "its" is somebody else's, take verb().
 inline std::string ours(std::string s) {
     s = verb(std::move(s));
+    for (auto [a, b] : {std::pair{" and calls up ", " and call up "}, {" and brings ", " and bring "}, {" and sends ", " and send "}, {" and takes ", " and take "}, {" and gives ", " and give "}, {" and orders ", " and order "}, {" and lays ", " and lay "}, {" and prepares ", " and prepare "}}) if (const size_t i = s.find(a); i != std::string::npos) s.replace(i, std::string(a).size(), b);          // a second verb: the few that the tables use
     for (auto [a, b] : {std::pair{" its ", " our "}, {" it says", " we say"}, {" itself", " ourselves"}}) for (size_t i = 0; (i = s.find(a, i)) != std::string::npos;) s.replace(i, std::string(a).size(), b);
     return s;
 }

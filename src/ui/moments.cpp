@@ -134,6 +134,7 @@ bool Ui::tellStory(app::Game& g, Story s) {
     if (c.cabinets && whom && whom != me && who) {
         const int us = c.cabinets.power[me], him = c.cabinets.power[whom], by = c.cabinets.power[who];
         if (us >= 0 && him >= 0 && by >= 0 && c.cabinets.states.pledged(us, him, by) >= 12) s.facts.insert("vow");
+        if (idOf(c, me) == "SU" && whom && idOf(c, whom) == "PL" && idOf(c, who) == "DE" && !c.war(me) && c.cabinets.states.since("pactberlin") >= 0) s.facts.insert("spoils");       // the secret protocol of 23 August 1939
     }
     if (who && c.friends(me, who)) s.facts.insert("friend");
     if (who && c.enemies(me, who)) s.facts.insert("foe");

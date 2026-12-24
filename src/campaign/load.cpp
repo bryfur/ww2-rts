@@ -3,6 +3,7 @@
 #include "campaign.hpp"
 #include "calendar.hpp"
 #include "kin.hpp"
+#include "map/self.hpp"
 #include "map/weather.hpp"
 #include "map/world.hpp"
 #include <algorithm>
@@ -107,7 +108,7 @@ Files findFiles(const std::string& program) {
     std::error_code e;
     std::vector<fs::path> roots;
     if (const char* d = std::getenv("WW2_GAME")) roots.push_back(d);
-    for (fs::path p : {fs::absolute(fs::path(program), e).parent_path(), fs::current_path(e), fs::read_symlink("/proc/self/exe", e).parent_path()})
+    for (fs::path p : {fs::absolute(fs::path(program), e).parent_path(), fs::current_path(e), map::self().parent_path()})
         for (int i = 0; i < 4 && !p.empty(); ++i, p = p.parent_path()) roots.push_back(p);
     for (auto& r : roots)
         if (fs::exists(r / "data/campaign/plans.tsv", e)) {
@@ -617,6 +618,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             }
         }
         k.data = k.plain = states_;
+        readAfield(f.own + "/../world", world, at.day, *states_, c, notes);
         // Countries that may split in two: data/split.
         auto schisms_ = std::make_shared<std::vector<Schism>>();
         if (std::string worse; !readSchisms(f, *g, c, *schisms_, worse)) { error = worse; return false; }
@@ -849,6 +851,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     }
     if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed), c.dawn();
     c.reports = !std::getenv("WW2_NO_REPORTS");
+    if (const char* w = std::getenv("WW2_AFIELD")) c.farAhead(std::atoi(w)), c.events.clear();
     if (const char* on = std::getenv("WW2_RISING")) if (int d = 0; calendar::read(std::string(on).substr(0, 10).c_str(), d)) c.riseOn = d, c.riseId = std::string(on).size() > 11 ? on + 11 : "";       // tests and pictures: 1936-04-20, or 1939-10-20:coup for another row of data/split/splits.tsv than the first
     c.begin(), c.eras();
     if (c.lab) c.study();                                       // the first morning: who is whose friend

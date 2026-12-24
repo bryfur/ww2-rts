@@ -82,6 +82,7 @@ war.others	text	-	{why}
 war.others	text	-	{Who} [has|have] about {army} men under arms, {whom} about {army2}.
 war.others	brief	-	{Who} [is|are] at war with {whom} too.
 war.others	means	coming	The decision is made: our own declaration of war follows.
+war.others	means	spoils	The secret protocol with Berlin gives us the eastern half of Poland. You will have to decide whether the Red Army marches.
 war.others	means	vow	We have promised to stand by {whom}. You will have to decide whether we keep our word.
 war.others	means	foe	{Whom} stood outside our war until today. Decide whether we send help.
 war.others	means	war	We are not at war with {whom}. Our own front stays as it is.

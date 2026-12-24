@@ -432,6 +432,9 @@ private:
     const std::vector<campaign::Hq::Option>& coursesOf(const app::Game&, int hq);
     std::string courseFacts(const app::Game&, int hq, const campaign::Hq::Option&) const;       // how far, who has been seen on the way, how strong
     std::string stateOf(const app::Game&, int hq) const;       // of an order: pencil, on its way, running, held up by what
+    struct Aside { std::string word, hint; std::function<void()> click; std::string name; };
+    float choiceRow(Paint&, Rect, const std::string& number, const std::string& word, const std::vector<std::string>& facts, bool lit, std::function<void()> click, const std::string& name);         // orders.cpp: one of several answers; its height
+    void asideRow(Paint&, Rect, std::vector<Aside>), turnRow(Paint&, float right, float y, int at, int many, std::function<void(int)> go);
     void askSheet(Paint&, app::Game&), poolSheet(Paint&, app::Game&), ordersPage(Paint&, app::Game&), drawCourses(Paint&, app::Game&);
     bool waitsOrRuns(const app::Game&, int hq) const;          // an army without his order that is not led by its staff either: it waits, or is on a course
     int waitingFor(const app::Game&) const;                    // how many matters wait for his word

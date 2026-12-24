@@ -225,6 +225,9 @@ public:
     bool asksKey = false;                                       // the settings wait for the next one, whichever it is
     float travel = 1;                                           // how fast the map moves under the keys and the wheel
     int quality = -1;                                           // of the picture: 0 plain, 1 middle, 2 fine; -1: as the card is judged
+    bool keepSettings = false;                                  // one of them has been changed outside their page: the interface writes them down
+    bool dayMap = true, dayBattle = false;                      // the land is drawn as at eleven in the morning, whatever the clock says: over the map, and at a battle one leads. For the eyes alone
+    bool& daylight() { return now_ ? dayBattle : dayMap; }
     bool clearColours = false;                                  // for those who cannot tell red from green: the enemy's counters are yellow, ours a cold dark grey
     uint32_t shade(uint32_t c) const {                          // of a counter, 0xAABBGGRR
         if (!clearColours) return c;

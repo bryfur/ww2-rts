@@ -395,6 +395,17 @@ private:
     void workGround(int level, double x0, double y0, Tile& t) const;        // the trodden ground of works that are begun: for the picture, so in load() and not in bare()
     std::vector<Front> fronts(double x0, double y0, double size, const std::vector<const Core*>& near) const;
     void openHarbours(const std::string& path);
+    // The quays of rivers in a paved city: src/map/banks.cpp.
+    struct Banks;
+    struct Bank { struct Point { double x, y; float left, right, z; }; std::vector<Point> points; };
+    std::shared_ptr<const std::vector<Bank>> chunkBanks(int64_t x, int64_t y) const;
+    mutable std::mutex bankMutex_;
+    mutable std::unordered_map<uint64_t, std::shared_ptr<const std::vector<Bank>>> bankCache_;
+    struct Piece { double x, y; float turn, z; uint32_t dice; };                // the middle of a piece of wall 12 m long and 12 deep, the water towards its -y; z: its paving
+    std::unique_ptr<Banks> banks(double X, double Y, double size, double g) const;
+    void shapeBanks(int level, double X, double Y, Tile& t) const;
+    std::vector<Piece> embankments(double X, double Y, double size) const;
+    int wall_[2] = {-1, -1};                                                    // Embankment_1 and _2 among fixtureModels
     void openStreets(const std::string& path);
     void mend(int level, double x0, double y0, Chunk& c) const;             // puts mends_ into a square of europe.net
     // Clear: `line` is a polygon. Gone: its width is to either side. Span: a road and its bridge. Rails: a railway bridge that stands already; its rails are brought up to `deck`

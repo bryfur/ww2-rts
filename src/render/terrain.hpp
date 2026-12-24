@@ -121,7 +121,7 @@ private:
         int32_t world[2];
         uint32_t layer, parent;
         float parentOffset[2]; float fade; uint32_t level;
-        uint32_t roofs[4];              // of a city with houses of its own: tile and slate, sRGB, the share of tile in the first's highest byte; its walls; 1 if there is one
+        uint32_t roofs[4];              // of a city with houses of its own: tile and slate, sRGB, the share of tile in the first's highest byte; its walls; 1 if there is one, and above that which cut of the shader is enough for it
     };
     struct ThingDraw { int slot; float x, y, size, fade, dist, z0, z1, reach; };
     void visit(int level, uint32_t x, uint32_t y, int parent);
@@ -131,7 +131,7 @@ private:
     void light(const Camera& cam, double dt);
     void work();
     void drawThings(const Pipeline& p, Textures land, float farthest);
-    void drawGround(const Pipeline& p, const Pipeline& dug, Textures land, int finerThan, int part = 0);        // part 1: those wholly on the chart, 2: those at its rim
+    void drawGround(bool sun, Textures land, int finerThan, int part = 0);        // part 1: those wholly on the chart, 2: those at its rim
     void dig(const Camera& cam);
     static bool beyond(const Camera& cam, double aspect);
     bool outside(float x0, float y0, float x1, float y1, float z0, float z1) const;
@@ -162,7 +162,7 @@ private:
     std::vector<uint32_t> squares_[4];              // as in shaders/terrain_dug.vert, by pieces
     Buffer cutIndex_, pieceIndex_;
     uint32_t pieceCount_[4] = {}, pieceFirst_[4] = {};
-    Pipeline dug_, dugShadow_;
+    Pipeline dugShadow_;
     Image heights_, covers_, lines_, marks_, skies_, noise_, shadow_;
     Buffer things_, meshes_, index_;
     std::vector<uint32_t> palette_;                 // as last given
@@ -171,7 +171,12 @@ private:
     ShapeRange mesh_[map::kThingKinds][2];
     uint32_t indexCount_ = 0;
     Textures sunless_;
-    Pipeline near_, nearDug_, ground_, over_, thing_, sky_, rain_, groundShadow_, thingShadow_;
+    // The ground's shader for one chart, cut to what can show at a distance. ground, over: everything; pixels wider than 2.8 metres; wider than 20.
+    struct Ground { Pipeline near, nearDug, dug, ground[3], over[3]; } grounds_[2];       // Europe, Asia
+    void grounds(int chart);
+    Format colour_{}, depth_{};
+    int samples_ = 1;
+    Pipeline thing_, sky_, rain_, groundShadow_, thingShadow_;
 
     std::vector<Slot> slots_;
     std::unordered_map<uint64_t, int> resident_;

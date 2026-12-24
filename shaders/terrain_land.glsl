@@ -15,33 +15,57 @@ layout(location = 5) in vec4 vWide;                                 // wideAt() 
 layout(location = 6) in vec4 vSky;
 layout(location = 0) out vec4 outColour;
 
+// One shader for all distances kept 188 numbers a pixel at hand, and a small card then works on half as many pixels at once as with 128, a quarter as many as with 64. So it comes
+// in several cuts, chosen tile by tile (Terrain::visit), and each leaves out only what cannot show: LEAST_FOOT is the narrowest pixel it is ever asked for, metres.
+// WITHIN and BEYOND take plain numbers, so that the compiler sees what falls away.
+#ifndef LEAST_FOOT
+#define LEAST_FOOT 0.0
+#endif
+#define WITHIN(metres) ((metres) > LEAST_FOOT && foot < (metres))
 #ifdef CLOSE
 #define BEYOND(metres) false                                        // metres to a pixel, three at least
 #else
-#define BEYOND(metres) (foot > metres)
+#define BEYOND(metres) ((metres) < LEAST_FOOT || foot > (metres))
+#endif
+#ifdef RICE                                                         // the farming of Asia's chart
+#define IS(layout_, which) ((layout_) == (which))
+#else
+#define IS(layout_, which) false
 #endif
 
 // Shares of water, wood, crop, town / grass, bare, snow, marsh for each cover class.
 const vec4 SHARE_A[16] = vec4[16](vec4(1,0,0,0), vec4(0,1,0,0), vec4(0,.35,0,0), vec4(0), vec4(0,0,1,0), vec4(0,0,0,1),
-    vec4(0), vec4(0), vec4(0), vec4(0), vec4(0,0,0,1), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0));      // 10, City, counts as town; `city` has its share too
+    vec4(0), vec4(0), vec4(0), vec4(0), vec4(0,0,0,1), vec4(0), vec4(0,0,0,1), vec4(0), vec4(0), vec4(0));      // 10, City, and 12, Setts, count as town; `city` has the share of both, `stone` that of setts
 const vec4 SHARE_B[16] = vec4[16](vec4(0), vec4(0), vec4(.65,0,0,0), vec4(1,0,0,0), vec4(0), vec4(0),
     vec4(0,1,0,0), vec4(0,0,1,0), vec4(0,0,0,1), vec4(0,.5,0,.5), vec4(0), vec4(1,0,0,0), vec4(0), vec4(0), vec4(0), vec4(0));
 
 float city = 0.0;              // how much of the ground is a city's paved inside: class 10 of map::Cover
+float stone = 0.0;             // laid with setts: squares, quays; class 12
 float turf = 0.0;              // and how much is mown: class 11, counted as grass
 void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
     vec2 c = p * 256.0 + 0.5;
     ivec2 i = ivec2(floor(c));
     vec2 f = c - vec2(i);
+    uvec2 four[4];
+    for (int k = 0; k < 4; ++k) four[k] = texelFetch(covers, ivec3(clamp(i + ivec2(k & 1, k >> 1), ivec2(0), ivec2(257)), layer), 0).rg;
+    if (four[0].y + four[1].y + four[2].y + four[3].y == 0u && four[0].x == four[1].x && four[0].x == four[2].x && four[0].x == four[3].x) {      // most pixels lie in one kind of land: one look into the tables
+        uint c0 = four[0].x & 15u;
+        a += w * SHARE_A[c0], b += w * SHARE_B[c0];
+        if (c0 == 10u || c0 == 12u) city += w;
+        if (c0 == 12u) stone += w;
+        if (c0 == 11u) turf += w;
+        return;
+    }
     for (int k = 0; k < 4; ++k) {
         ivec2 o = ivec2(k & 1, k >> 1);
-        uvec2 v = texelFetch(covers, ivec3(clamp(i + o, ivec2(0), ivec2(257)), layer), 0).rg;
+        uvec2 v = four[k];
         float s = w * (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
         float second = float(v.y) / 510.0;
         uint c0 = v.x & 15u, c1 = v.x >> 4;
         a += s * mix(SHARE_A[c0], SHARE_A[c1], second);
         b += s * mix(SHARE_B[c0], SHARE_B[c1], second);
-        city += s * mix(float(c0 == 10u), float(c1 == 10u), second);
+        city += s * mix(float(c0 == 10u || c0 == 12u), float(c1 == 10u || c1 == 12u), second);
+        stone += s * mix(float(c0 == 12u), float(c1 == 12u), second);
         turf += s * mix(float(c0 == 11u), float(c1 == 11u), second);
     }
 }
@@ -96,7 +120,7 @@ float comb(float x, float every, float half_, float foot) {         // 1 on a li
     return exp(-square((fract(x / every) - 0.5) * every / wide)) * half_ / wide;
 }
 vec3 earthOf(int style, float v) {                                  // dry on top
-    if (style == LOESS) return mix(vec3(0.505, 0.435, 0.325), vec3(0.570, 0.500, 0.390), v);
+    if (IS(style, LOESS)) return mix(vec3(0.505, 0.435, 0.325), vec3(0.570, 0.500, 0.390), v);
     return style == RUSSIAN ? mix(vec3(0.285, 0.240, 0.200), vec3(0.355, 0.300, 0.245), v) : style == SOUTH ? mix(vec3(0.515, 0.400, 0.300), vec3(0.585, 0.475, 0.360), v) : mix(vec3(0.410, 0.355, 0.285), vec3(0.505, 0.450, 0.370), v);
 }
 // What the fields look like through the year; which is which: grownOn(). near_: the plants themselves stand there (cover.vert), and one sees the soil between them. slope: of the
@@ -162,7 +186,7 @@ vec3 tilled(Field q, Grown g, float foot, int style, float n2, float n3, float g
         else col = mix(col, col * 0.62 + vec3(0.13, 0.11, 0.09), 0.5 * smoothstep(0.55, 0.75, band * 0.6 + n3 * 0.4));                            // mown by the armful, for the cow
         slope = 0.22 * (grit - 0.5) * fine;
     }
-    if ((g.kind == F_STUBBLE) && g.m < g.cut + 0.5 + 0.9 * unit(q.id * 53u) && foot < 2.0) col = sheaves(col, q, foot);
+    if ((g.kind == F_STUBBLE) && g.m < g.cut + 0.5 + 0.9 * unit(q.id * 53u) && WITHIN(2.0)) col = sheaves(col, q, foot);
     col = mix(col, vec3(0.480, 0.450, 0.335), 0.17 * smoothstep(0.35, 1.3, foot));                 // from higher up one light lies over them all
     return srgb(max(col, vec3(0.02)));
 }
@@ -268,27 +292,34 @@ void main() {
 
     uvec2 land = texelFetch(lands, clamp(cell / 2, ivec2(0), ivec2(4095)), 0).rg;
     int fieldKind = int(land.r >> 3 & 3u), divide = int(land.r >> 5 & 3u);        // src/map/things.cpp plants its hedges by the same square
+#ifdef RICE
     int water_ = -1;                                                // Asia's farming, 128 set: map::Look. When the rice stands in water; -1: Europe's
     float most_ = 0.0;
+#else
+    const int water_ = -1;
+    const float most_ = 0.0;
+#endif
     // The tint of the ground and the kinds of trees are read up to a mile to one side, in waves: where one ends no square of two kilometres shows.
     vec2 q2 = vec2(w - MAP_ORIGIN) * 0.0005;
     vec2 aside = vec2(sin(q2.y * 3.7 + 2.1 * sin(q2.x * 1.3)), sin(q2.x * 4.1 + 2.3 * sin(q2.y * 1.1))) * 0.55 + vec2(sin(q2.y * 11.0 + 1.7 * sin(q2.x * 5.3)), sin(q2.x * 12.7 + 1.9 * sin(q2.y * 4.9))) * 0.22;
     land = texelFetch(lands, clamp(ivec2(q2 + aside), ivec2(0), ivec2(4095)), 0).rg;
     int style = int(land.r & 7u), earth_ = style;
+#ifdef RICE
     if (land.r > 127u) {                                            // no hedges there that would have to stand by the square: the farming changes along the same waves
         int kind_ = int(land.r >> 3 & 3u);
         water_ = int(land.r >> 5 & 3u), divide = 0, most_ = (land.r & 4u) != 0u ? 0.52 : 0.86, fieldKind = kind_ == 0 ? NARROW : kind_ == 1 ? PADDY : SMALL;
     }
     if (land.r > 127u) style = (land.r & 3u) == 1u ? SOUTH : (land.r & 3u) == 2u ? RUSSIAN : 0, earth_ = fieldKind == NARROW && style != RUSSIAN ? LOESS : style;
+#endif
     float needles = float(land.g) / 255.0;
     float grit = BEYOND(60.0) ? 0.5 : crisp(w, f, foot);
     Field field;
-    bool known = foot < 2.0;
+    bool known = WITHIN(2.0);
     if (known && a.x < 0.99) field = fieldAt(w, f, fieldKind);
     if (known) {                                                    // no edge of a wood or a field runs along the squares of the land cover: look a few metres aside. Water stays where it is. As in cover.vert
         vec4 c = vec4(0), d_ = vec4(0);
-        float paved = city, mown = turf;
-        city = turf = 0.0;
+        float paved = city, mown = turf, laid = stone;
+        city = turf = stone = 0.0;
         cover(t.layer, vP + (vec2(n3, noise(w, f, 5, 53u, foot)) - 0.5) * 15.0 * astray(foot) / t.size, c, d_, 1.0);
         float both = c.z + d_.x;
         if (both > 0.01) {                                // but a strip is a meadow or a field as its middle line is, all across: the borders between them are the borders of strips
@@ -296,7 +327,7 @@ void main() {
             float k = mix(c.z / both, q == 4u ? 1.0 : q == 3u || q == 11u ? 0.0 : c.z / both, astray(foot));
             c.z = both * k, d_.x = both - c.z;
         }
-        if (c.x < 0.01) { float dry = 1.0 - a.x; a = vec4(a.x, c.yzw * dry), b = d_ * dry, city *= dry, turf *= dry; } else city = paved, turf = mown;
+        if (c.x < 0.01) { float dry = 1.0 - a.x; a = vec4(a.x, c.yzw * dry), b = d_ * dry, city *= dry, turf *= dry, stone *= dry; } else city = paved, turf = mown, stone = laid;
     }
     float open_ = a.x;                                               // water by the cover alone: fades within a cell of the bank
     if (!BEYOND(60.0)) {                                            // rivers and brooks, with an even edge
@@ -309,7 +340,7 @@ void main() {
     // Colours of the ground.
     float n0 = by_ ? vWide.x : noise(w, f, 5200, 4u, foot);
     float vary = 0.82 + 0.36 * mix(n0, mix(n1, mix(n2, n3, 0.3), 0.5), 0.6);
-    float close = BEYOND(5.0) ? 1.0 - smoothstep(5.0, 20.0, foot) : 1.0, steep = length(g);
+    float close = LEAST_FOOT >= 20.0 ? 0.0 : BEYOND(5.0) ? 1.0 - smoothstep(5.0, 20.0, foot) : 1.0, steep = length(g);
     float reached = 1.0, furrow = 0.0;          // reached: of the sun that no corn takes
     float lawn = b.x > 0.0 ? min(1.0, turf / b.x) : 0.0, broad = 0.0, lod = 0.0;
     vec4 wide = vec4(0);
@@ -321,7 +352,7 @@ void main() {
         if (here < 1.0 && vFar.x > 0.65 && a.x < 0.5 && NEAR(farCoast, vFar, lod, frame.globe.z).r * 255.0 < 127.0) here = 0.0;         // the Aral Sea lies half beyond the rim, and the chart's half has dried up since
     }
 #endif
-    float lat_ = vFar.y * 180.0 - 90.0, tropic_ = frame.sheet.z > 0.5 && frame.globe.y > 0.0 ? 1.0 - smoothstep(24.0, 31.0, lat_) : 0.0;      // green all the year; there the grass is dead in the dry months
+    float lat_ = vFar.y * 180.0 - 90.0, tropic_ = IS(frame.sheet.z > 0.5, true) && frame.globe.y > 0.0 ? 1.0 - smoothstep(24.0, 31.0, lat_) : 0.0;      // green all the year; there the grass is dead in the dry months
     // Each kind that has a share in the pixel is worked out and added; most pixels have one or two.
     vec3 ground = vec3(0), rock = vec3(0), h_ = vec3(0);
     vec2 lie_ = vec2(0);
@@ -334,12 +365,12 @@ void main() {
         if (!known) field = fieldAt(w, f, fieldKind);
         bool steps = false;                                         // terraces
         if (a.z > 0.01) {
-            if (fieldKind == PADDY && steep > 0.035 && unit(field.id_ * 88339u) < most_) steps = true, terrace(field, high_, g, 0.35 * (n3 - 0.5) + 0.8 * (n2 - 0.5));
+            if (IS(fieldKind, PADDY) && steep > 0.035 && unit(field.id_ * 88339u) < most_) steps = true, terrace(field, high_, g, 0.35 * (n3 - 0.5) + 0.8 * (n2 - 0.5));
             grown = grownAt(field, frame.season, style, fieldKind, water_, most_);
         }
         // What stands on a field has its height in the picture: from here to where the eye's way down, and the sun's, met it. Close by the plants themselves do that (cover.vert).
         float tall = smoothstep(42.0, 100.0, d) * (1.0 - smoothstep(0.9, 1.5, foot));
-        if (a.z > 0.5 && foot < 2.2 && fieldKind != PADDY) {
+        if (a.z > 0.5 && WITHIN(2.2) && !IS(fieldKind, PADDY)) {
             float far_ = max(length(vPos.xy), 0.1), at_ = 0.0;
             vec2 go = -vPos.xy / far_;
             float fall = max(-vPos.z / far_ - dot(g, go), 0.10);
@@ -374,7 +405,7 @@ void main() {
         if (a.z > 0.01) {
             float worn = n3 * 0.5 + n2 * 0.5, baulk = 1.0 - smoothstep(BAULK - 0.25, BAULK + 0.15 + 0.7 * foot, field.edge + 1.3 * (worn - 0.5) + 0.5 * (grit - 0.5));
             baulk *= clamp(1.6 * (0.55 + worn) / max(foot, 0.01), 0.0, 1.0);
-            float near_ = 1.0 - smoothstep(35.0, 95.0, d);
+            float near_ = LEAST_FOOT > 1.0 ? 0.0 : 1.0 - smoothstep(35.0, 95.0, d);
             vec3 sown = tilled(field, grown, foot, earth_, n2, n3, grit, near_, furrow);
             lot_ = unit(field.id * 401u), stick = max(0.85 * baulk, grown.kind == F_STUBBLE ? 0.42 : grown.kind == F_EARTH ? 0.34 : grown.kind == F_FALLOW ? 0.55 : grown.kind == F_CORN ? 0.8 : 0.25);
             if (side_ >= 0.0) sown *= mix(0.34, 0.86, side_) * (0.8 + 0.4 * grit), furrow = 0.0;           // stalks, darker towards the ground
@@ -397,7 +428,7 @@ void main() {
         if (close < 1.0) {
             float gold = smoothstep(6.4, 7.4, frame.season) * (1.0 - smoothstep(10.0, 11.0, frame.season)), sprout = smoothstep(3.8, 5.0, frame.season) * (1.0 - gold);
             vec3 crop = srgb(mix(mix(vec3(0.44, 0.38, 0.27), vec3(0.42, 0.45, 0.22), max(sprout, 0.25)), style == SOUTH ? mix(vec3(0.58, 0.50, 0.33), vec3(0.62, 0.53, 0.36), n0) : mix(vec3(0.500, 0.470, 0.320), vec3(0.538, 0.482, 0.334), n0), gold)) * (0.9 + 0.2 * n1);
-            if (water_ >= 0) {                                      // Asia: the plots run together to their mean, block by block as long as one sees blocks
+            if (IS(water_ >= 0, true)) {                                      // Asia: the plots run together to their mean, block by block as long as one sees blocks
                 float lot = mix(n1, n0, BEYOND(60.0) ? smoothstep(60.0, 400.0, foot) : 0.0);
                 lot = mix(lot, 0.5, BEYOND(600.0) ? smoothstep(600.0, 2000.0, foot) : 0.0);
                 Grown far_ = fieldKind == PADDY ? riceOn(1979346392u, 3483815742u, frame.season + 0.7 * (lot - 0.5) + 0.6 * (n2 - 0.5), water_) : Grown(F_EARTH, 0.0, 0.0, 0.0, 0.5, 0.0);
@@ -406,7 +437,7 @@ void main() {
                 float green_ = tropic ? max(0.75 * YEAR(6.9, 8.2, 10.0, 11.0), 0.30 * (1.0 - smoothstep(2.6, 3.4, frame.season) + smoothstep(11.6, 12.6, frame.season))) : max(0.62 * YEAR(3.2, 4.4, 5.5, 6.1), 0.80 * YEAR(6.9, 7.8, 8.7, 9.5));
                 float gold_ = tropic ? 0.5 * YEAR(10.0, 10.8, 11.2, 12.2) : max(0.6 * YEAR(5.5, 6.1, 6.5, 6.9), 0.5 * YEAR(8.7, 9.3, 9.6, 10.2));
                 vec3 dry_ = mix(mix(mix(earthOf(earth_, n0), vec3(0.52, 0.46, 0.33), 0.35), vec3(0.345, 0.390, 0.195), green_), vec3(0.585, 0.500, 0.300), gold_);
-                if (fieldKind == PADDY) {
+                if (IS(fieldKind, PADDY)) {
                     vec3 rice_ = far_.kind == F_FLOOD ? vec3(0.385, 0.365, 0.290) : far_.kind == F_PADDY || far_.kind == F_EARTH ? vec3(0.500, 0.450, 0.315) :
                         far_.kind == F_RICE ? mix(mix(vec3(0.375, 0.390, 0.240), vec3(0.285, 0.360, 0.165), smoothstep(0.1, 1.0, far_.cut)), vec3(0.545, 0.485, 0.305), smoothstep(1.35, 2.0, far_.cut)) : vec3(0.400, 0.430, 0.215);
                     if (water_ == 0) rice_ = mix(rice_, vec3(0.360, 0.420, 0.190), 0.40 * float(far_.kind != F_RICE && far_.kind != F_FLOOD) * smoothstep(2.4, 4.2, frame.season) * (1.0 - smoothstep(5.0, 5.6, frame.season)));
@@ -426,10 +457,10 @@ void main() {
         green = mix(green, style == SOUTH ? vec3(0.42, 0.45, 0.24) : vec3(0.45, 0.42, 0.28), clamp(dead, 0.0, 1.0) * 0.75);
         if (style != SOUTH) green = mix(green, vec3(0.36, 0.47, 0.17), smoothstep(4.3, 5.2, frame.season) * (1.0 - smoothstep(6.0, 7.3, frame.season)) * 0.6);
         if (fieldKind == SMALL && close > 0.0) green *= mix(1.0, 0.88 + 0.26 * each, close * (1.0 - lawn));         // each meadow grazed or mown in its own time
-        if (foot < 20.0) green = mix(green, meadow(green, damp(w, f, foot), frame.season), 1.0 - smoothstep(6.0, 20.0, foot));
+        if (WITHIN(20.0)) green = mix(green, meadow(green, damp(w, f, foot), frame.season), 1.0 - smoothstep(6.0, 20.0, foot));
         green = mix(green, green * vec3(0.99, 1.02, 0.95), lawn * (1.0 - clamp(dead, 0.0, 1.0)));          // short grass is young grass
         float blades = 0.5, tuft = 0.0;
-        if (foot < 0.5) {
+        if (WITHIN(0.5)) {
             blades = noise(w, f, 1, 33u, foot) * 0.35 + grain(w, f, foot) * 0.65;
             tuft = smoothstep(0.05, 0.6, tussock(w, f) + 0.7 * (blades - 0.5)) * (1.0 - smoothstep(0.2, 0.5, foot)) * (1.0 - lawn);
             blades = mix(blades, 0.5, 0.45 * lawn);
@@ -437,7 +468,7 @@ void main() {
         // Farther off its tussocks and bare places as fine as the picture can show them, and darker where it is lush.
         float tufts = (1.0 - lawn * 0.45) * (0.5 * smoothstep(0.25, 0.75, grit) + 0.5 * grit - 0.5) * smoothstep(0.05, 0.35, foot) * (1.0 - smoothstep(12.0, 50.0, foot));
         vec3 grass = srgb(green * (1.0 + 0.42 * tufts)) * vary * (0.70 + 0.60 * blades) * (1.0 - 0.22 * tuft);
-        if (foot < 1.5) {                                           // a path trodden through it, and bare patches about the yards
+        if (WITHIN(1.5)) {                                           // a path trodden through it, and bare patches about the yards
             float way = mix(way_, 99.0, lawn), bare_ = (1.0 - smoothstep(0.05, 0.50 + foot, way + 0.6 * (blades - 0.5))) * (0.45 + 0.55 * smoothstep(0.35, 0.6, n3));
             bare_ = max(bare_, smoothstep(0.02, 0.30, a.w) * smoothstep(0.50, 0.66, n3 * 0.6 + n2 * 0.4));
             grass = mix(grass, srgb(vec3(0.50, 0.43, 0.30)) * (0.85 + 0.3 * n3), bare_ * 0.75 * (1.0 - smoothstep(0.5, 1.5, foot)));
@@ -465,7 +496,7 @@ void main() {
     }
     if (a.w > 0.0) {
         // Yards: sandy earth where people, carts and hens go, worn into the grass and with grass coming back everywhere.
-        float fine = foot < 0.5 ? grain(w, f, foot) - 0.5 : 0.0, yard = foot < 8.0 ? smoothstep(0.30, 0.70, n2 * 0.50 + n3 * 0.28 + 0.30 * grit - 0.04 + 0.35 * fine) : 0.45;
+        float fine = WITHIN(0.5) ? grain(w, f, foot) - 0.5 : 0.0, yard = WITHIN(8.0) ? smoothstep(0.30, 0.70, n2 * 0.50 + n3 * 0.28 + 0.30 * grit - 0.04 + 0.35 * fine) : 0.45;
         yard = max(yard, 0.30);
         vec3 trod = mix(vec3(0.500, 0.445, 0.350), vec3(0.560, 0.505, 0.405), n1);
         vec3 town = mix(srgb(trod * (0.84 + 0.16 * grit + 0.12 * n3 + 0.20 * fine)), srgb(mix(vec3(0.360, 0.395, 0.215), vec3(0.430, 0.430, 0.260), n2) * (0.78 + 0.34 * grit + 0.2 * n3 + 0.40 * fine)), yard);
@@ -479,7 +510,7 @@ void main() {
         vec3 bare_town = mix(town, paved, dense);
         if (gone > 0.0) {
             dense = max(dense, 0.75 * smoothstep(0.52, 0.72, 0.6 * n1 + 0.4 * n2));              // among the gardens of a suburb quarters as close as in a town
-            float cells = t.size * (1.0 + m) / 256.0, known_ = max((1.0 - smoothstep(6.8, 7.8, near.w / cells)) * step(cells, 40.0), t.roofs.w > 0u ? step(cells, 40.0) : smoothstep(6.0, 10.0, foot));       // a coarse tile, while the fine ones are on their way, does not know the small streets
+            float cells = t.size * (1.0 + m) / 256.0, known_ = max((1.0 - smoothstep(6.8, 7.8, near.w / cells)) * step(cells, 40.0), (t.roofs.w & 1u) != 0u ? step(cells, 40.0) : smoothstep(6.0, 10.0, foot));       // a coarse tile, while the fine ones are on their way, does not know the small streets
             vec3 c = vec3(0), garden = mix(town, srgb(vec3(0.315, 0.350, 0.215) * (0.85 + 0.3 * n2)), 0.5);               // with its trees
             if (known_ > 0.0) c = blocks(w, f, foot, near.w, street, dense, n1, n2, style, garden, paved, t.roofs) * known_;
             if (known_ < 1.0) c += (1.0 - known_) * (dense > 0.0 ? mix(suburb(w, f, foot, n1, n2, n3, style, garden), roofs(w, f, foot, n1, n2, n0, style), dense) : suburb(w, f, foot, n1, n2, n3, style, garden));
@@ -487,6 +518,7 @@ void main() {
         }
         town = bare_town;
 #endif
+        if (stone > 0.0) town = mix(town, setts(w, f, near.w, n2, n3, foot), min(1.0, stone / a.w));
         ground += a.w * town;
     }
     if (b.y > 0.0) {
@@ -497,7 +529,7 @@ void main() {
         if (frame.sheet.z < 0.5 && frame.sheet.x < 30.0 && vFar.y < 0.7028) {     // the desert south of 36.5 N: no beach below sixty metres, sand and gravel all over, bare rock where it is steep
             float dry = smoothstep(0.35, 0.85, NEAR(farGround, vFar, log2(max(foot, 60.0) * 2.5e-8), frame.globe.z).b) * smoothstep(0.7028, 0.6920, vFar.y);
             vec3 sand = srgb(mix(vec3(0.655, 0.570, 0.430), vec3(0.735, 0.645, 0.490), n0 * 0.6 + n1 * 0.4)) * (0.90 + 0.2 * mix(n2, n3, 0.4));
-            if (foot < 3.0) {                                       // seen from near by: gravel in shoals, sand blown into ripples between, and low thorny scrub, each bush on its hummock
+            if (WITHIN(3.0)) {                                       // seen from near by: gravel in shoals, sand blown into ripples between, and low thorny scrub, each bush on its hummock
                 float shoal = smoothstep(0.42, 0.62, 0.6 * n2 + 0.4 * n3), fade = 1.0 - smoothstep(1.4, 3.0, foot);
                 sand *= 1.0 + fade * (0.34 * (grit - 0.5) * mix(0.7, 1.5, shoal) - 0.10 * shoal);
                 for (int k = 0; k < 2; ++k) {
@@ -527,7 +559,7 @@ void main() {
     ground += b.z * vec3(0.86, 0.89, 0.93) * (0.93 + 0.1 * n1);
     float landShare = 1.0 - a.x;
     if (landShare > 0.001) ground /= landShare;
-    if (foot < 6.0) {                                               // a beach where land meets the sea, mud and reeds by rivers
+    if (WITHIN(6.0)) {                                               // a beach where land meets the sea, mud and reeds by rivers
         if (high_ < 5.0 && landShare > 0.02) {
             float sea = 0.0;
             for (int i = 0; i < 4; ++i) {
@@ -543,8 +575,8 @@ void main() {
     // What was dug or blown out of it: earth from below, blacker where it burned.
     float bare_ = 0.0, deep_ = 0.0;
     vec2 crumbs = vec2(0);
-    if (foot < 9.0) {
-        for (int l = foot < 0.35 ? 0 : foot < 1.6 ? 1 : 2; l < 3; ++l) {
+    if (WITHIN(9.0)) {
+        for (int l = WITHIN(0.35) ? 0 : WITHIN(1.6) ? 1 : 2; l < 3; ++l) {
             vec2 q = abs(vPos.xy - frame.earth[l].xy);
             float in_ = frame.earth[l].z, share = 1.0 - smoothstep(0.88 * in_, in_, max(q.x, q.y));
             if (share <= 0.0) continue;
@@ -561,7 +593,7 @@ void main() {
             bare_ = soil.r;
             vec3 below = style == RUSSIAN ? mix(vec3(0.235, 0.195, 0.160), vec3(0.315, 0.265, 0.215), n3) : style == SOUTH ? mix(vec3(0.505, 0.390, 0.280), vec3(0.590, 0.480, 0.360), n3) : mix(vec3(0.365, 0.310, 0.240), vec3(0.480, 0.420, 0.335), n3);
             float clods = 0.5;
-            if (foot < 0.4) {                                       // four knots of the noise in one reading, and their slope with it
+            if (WITHIN(0.4)) {                                       // four knots of the noise in one reading, and their slope with it
                 vec2 at = vec2(w & 255) + f;
                 vec4 k = textureGather(sampler2D(noises, REPEAT), at / 256.0 + vec2(0.37, 0.11), 0);
                 float fine = 1.0 - smoothstep(0.1, 0.4, foot);
@@ -605,7 +637,7 @@ void main() {
     float mud = sky.g;                                               // frost in the ground is reckoned with already; sky.b is the ice on lakes, which lies long into the thaw
     ground *= 1.0 - (0.30 * mud + 0.12 * min(1.0, sky.a * 4.0)) * (1.0 - a.y);
     float puddle = 0.0;
-    if (mud > 0.15 && foot < 1.5) puddle = smoothstep(0.78 - 0.22 * mud, 0.84 - 0.22 * mud, n3 * 0.55 + n2 * 0.45) * (1.0 - smoothstep(0.02, 0.10, steep)) * (1.0 - foot / 1.5) * (a.z * smoothstep(0.0, 0.3, abs(furrow)) + 0.6 * a.w);
+    if (mud > 0.15 && WITHIN(1.5)) puddle = smoothstep(0.78 - 0.22 * mud, 0.84 - 0.22 * mud, n3 * 0.55 + n2 * 0.45) * (1.0 - smoothstep(0.02, 0.10, steep)) * (1.0 - foot / 1.5) * (a.z * smoothstep(0.0, 0.3, abs(furrow)) + 0.6 * a.w);
     if (mud > 0.3 && deep_ < 0.0) puddle = max(puddle, smoothstep(0.03, -0.03, deep_ + mix(1.6, 0.30, smoothstep(0.3, 0.8, mud))));         // water stands in the holes
     ground = mix(ground, mix(vec3(0.70, 0.75, 0.83), vec3(0.83, 0.85, 0.88), smoothstep(0.25, 0.70, combed)) * (0.92 + 0.10 * n1 + 0.05 * lot_), white * 0.96);
 
@@ -614,7 +646,7 @@ void main() {
     vec3 nrm = normalize(vec3(-g * relief * (1.0 - 0.85 * level_), 1.0));
     if (close > 0.0 && a.z > 0.0) nrm = normalize(nrm - vec3(lie_ * furrow * a.z, 0));
     nrm = normalize(nrm + vec3(crumbs, 0));
-    if (foot < 1.0) {                                               // unevenness, from the slope of one noise with knots of two metres
+    if (WITHIN(1.0)) {                                               // unevenness, from the slope of one noise with knots of two metres
         vec4 k = textureGather(sampler2D(noises, REPEAT), (vec2(w & 511) + f) / 512.0 + vec2(0.21, 0.57), 0);
         nrm = normalize(nrm + vec3(k.x + k.w - k.y - k.z, k.z + k.w - k.x - k.y, 0) * 0.13 * (1.0 - foot));
     }
@@ -622,7 +654,7 @@ void main() {
     vec3 sun = BEYOND(2.7) ? normalize(mix(frame.sun, normalize(vec3(-0.55, 0.55, 0.62)), high)) : frame.sun;
     float lit = max(dot(nrm, sun), 0.0) / max(sun.z, 0.2);
     if (lit > 1.0) lit = 1.0 + (lit - 1.0) / (0.55 + 0.45 * lit + 0.6 * (lit - 1.0));             // a bank that faces the low sun is bright, not white
-    lit *= (foot > 1.5 ? sunlightFar(vPos, frame.shadeTexel, frame.shade) : sunlight(vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade)) * (by_ ? vWide.w : cloudShade(vPos)) * mix(1.0, reached, a.z);
+    lit *= (LEAST_FOOT > 1.5 || foot > 1.5 ? sunlightFar(vPos, frame.shadeTexel, frame.shade) : sunlight(vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade)) * (by_ ? vWide.w : cloudShade(vPos)) * mix(1.0, reached, a.z);
     vec3 light = frame.sunlit * vec3(0.62, 0.64, 0.69) * lit + frame.skylit * (0.55 + 0.45 * nrm.z) / (1.0 + 0.7 * max(-deep_, 0.0));
     // Further off the mesh has no walls that could shade a trench: little light gets into it all the same.
     if (deep_ < -0.15) light *= 1.0 - 0.55 * smoothstep(0.15, 0.8, -deep_) * smoothstep(90.0, 190.0, d);
@@ -631,7 +663,7 @@ void main() {
 
     if (puddle > 0.0) { vec3 r = reflect(normalize(vPos), vec3(0, 0, 1)); col = mix(col, mix(srgb(vec3(0.27, 0.23, 0.18)) * light, skyColour(r), 0.45), puddle * (1.0 - white)); }
 
-    if (wet_ > 0.003) {                                             // plots under water: brown where one looks down on them, the sky where one looks along
+    if (IS(wet_ > 0.003, true)) {                                             // plots under water: brown where one looks down on them, the sky where one looks along
         vec3 to_ = normalize(vPos), up_ = reflect(to_, vec3(0, 0, 1));
         float along = pow(clamp(1.0 + to_.z, 0.0, 1.0), 2.0);
         col = mix(col, mix(srgb(vec3(0.300, 0.285, 0.225)) * light, min(skyColour(up_), vec3(1.5)), mix(0.30, 0.80, along) * (1.0 - 0.45 * high)), min(wet_, 1.0) * (1.0 - white));
@@ -643,7 +675,7 @@ void main() {
         vec3 wn = vec3(0, 0, 1);
         bool sea = abs(high_) < 0.3 && near.y > min(20.0, t.size * 7.9 / 256.0);         // distances to rivers end at 8 cells, 16 m close up
         float foam = 0.0;
-        if (foot < 6.0) {
+        if (WITHIN(6.0)) {
             float s = frame.time;
             ivec2 drift = ivec2(int(s * 1.0), int(s * 0.6));
             vec2 e = vec2(noise(w + drift, f + fract(vec2(s, s * 0.6)), 7, 20u, foot) - 0.5, noise(w - drift, f + 1.0 - fract(vec2(s, s * 0.6)), 9, 21u, foot) - 0.5);
@@ -669,9 +701,9 @@ void main() {
 #endif
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));
-        if (foot < 5.0 && open_ < 1.0) {                            // by the banks, and all across a brook, one sees the bed
+        if (WITHIN(5.0) && open_ < 1.0) {                            // by the banks, and all across a brook, one sees the bed
             float shoal = (1.0 - smoothstep(0.35, 0.95, open_ + 0.3 * (n2 - 0.5))) * (1.0 - foot / 5.0);
-            vec3 bed = srgb(mix(vec3(0.36, 0.32, 0.23), vec3(0.50, 0.45, 0.33), smoothstep(0.35, 0.65, n3))) * (0.8 + 0.4 * (foot < 0.35 ? noise(w, f, 1, 52u, foot) : 0.5));
+            vec3 bed = srgb(mix(vec3(0.36, 0.32, 0.23), vec3(0.50, 0.45, 0.33), smoothstep(0.35, 0.65, n3))) * (0.8 + 0.4 * (WITHIN(0.35) ? noise(w, f, 1, 52u, foot) : 0.5));
             water = mix(water, bed * light * (1.0 - 0.3 * silt), shoal * 0.62 * (1.0 - fres));
         }
         water = mix(water, vec3(0.80, 0.84, 0.86) * light, foam);
@@ -716,20 +748,20 @@ void main() {
         // Roads: their real width close up, never thinner than a pixel or so, and small ones fade out with height.
         int kind = int(mark.x & 7u), surface = int(mark.x >> 3 & 7u);
         float wide = float(mark.y) / 8.0;
-        if (mark.y > 0u) {
+        if (mark.y > 0u && near.w < 3.5 * px + 6.0) {              // further from its edge nothing of a road is drawn
             const float LEAST[6] = float[6](1.0, 0.95, 0.7, 0.5, 0.42, 0.38);           // half a line's least width, pixels
             const float GONE[6] = float[6](1400.0, 900.0, 170.0, 34.0, 22.0, 11.0);     // metres a pixel at which it is gone
             // From higher up they are lines on a map: thin, pale and see-through, so that land, towns and troops come first.
             const float CALM[6] = float[6](0.86, 0.76, 0.50, 0.38, 0.32, 0.30);
             float chart_ = smoothstep(1.5, 9.0, foot);
-            float grow = max(0.0, LEAST[kind] * (1.0 - 0.15 * chart_) * px - wide), e = near.w - grow + (surface >= MACADAM && foot < 1.0 ? (1.6 * (grit - 0.5) + 0.8 * (n3 - 0.5)) * min(0.6, 0.3 * wide) * (1.0 - foot) : 0.0);
+            float grow = max(0.0, LEAST[kind] * (1.0 - 0.15 * chart_) * px - wide), e = near.w - grow + (surface >= MACADAM && WITHIN(1.0) ? (1.6 * (grit - 0.5) + 0.8 * (n3 - 0.5)) * min(0.6, 0.3 * wide) * (1.0 - foot) : 0.0);
             float on = 1.0 - smoothstep(-0.5, 0.5, e / px);
             float seen = (1.0 - smoothstep(GONE[kind] * 0.4, GONE[kind], foot)) * mix(1.0, mix(CALM[kind], kind <= SECONDARY ? 0.72 : 0.55, inner * (1.0 - smoothstep(7.0, 16.0, foot))), chart_);            // in a town they are what one tells it by
             const vec3 SURFACE[5] = vec3[5](vec3(0.66, 0.64, 0.59), vec3(0.36, 0.36, 0.36), vec3(0.47, 0.44, 0.41), vec3(0.60, 0.555, 0.465), vec3(0.575, 0.505, 0.395));
             vec3 c = srgb(SURFACE[surface] * (0.86 + 0.16 * n3 + 0.14 * grit));
             if (surface == DIRT || surface == MACADAM) c *= 1.0 - 0.38 * mud * (surface == DIRT ? 1.0 : 0.5);
             float out_ = near.w + wide;                             // metres from the middle
-            if (foot < 0.6) {
+            if (WITHIN(0.6)) {
                 float fine = 1.0 - smoothstep(0.2, 0.6, foot);
                 if (surface == DIRT || surface == MACADAM) {        // wheel tracks, and grass between them
                     float at_ = out_ + 0.5 * (n3 - 0.5), rut = exp(-square((at_ - 0.75) / 0.24)) + 0.6 * exp(-square((at_ - 1.9) / 0.22)) * step(2.4, wide), crown = exp(-square(at_ / 0.38));       // two pairs of them on a broad one
@@ -748,7 +780,7 @@ void main() {
             // A worn verge, and from higher up a dark edge that lifts the road off light fields.
             float dry = 1.0 - smoothstep(0.3, 0.7, a.x) * (1.0 - smoothstep(4.0, 9.0, foot));       // over water a bridge carries it, and is drawn as one
             float verge = dry - dry * smoothstep(0.0, kind == TRACK ? 0.7 : 1.6, near.w + 0.8 * (n3 - 0.5));
-            if (foot < 2.0) col = mix(col, srgb(mix(vec3(0.395, 0.405, 0.235), vec3(0.520, 0.475, 0.335), clamp(0.2 + 0.9 * (0.6 * grit + 0.4 * n3) - 0.35 * min(near.w, 1.6), 0.0, 1.0)) * (0.72 + 0.5 * grit)) * light, verge * 0.85 * (1.0 - min(1.0, city)) * (1.0 - smoothstep(0.8, 2.0, foot)));
+            if (WITHIN(2.0)) col = mix(col, srgb(mix(vec3(0.395, 0.405, 0.235), vec3(0.520, 0.475, 0.335), clamp(0.2 + 0.9 * (0.6 * grit + 0.4 * n3) - 0.35 * min(near.w, 1.6), 0.0, 1.0)) * (0.72 + 0.5 * grit)) * light, verge * 0.85 * (1.0 - min(1.0, city)) * (1.0 - smoothstep(0.8, 2.0, foot)));
             float casing = dry * (1.0 - smoothstep(0.4, 1.5, e / px)) * smoothstep(2.0, 6.0, foot) * (kind <= SECONDARY ? 0.30 : 0.10);
             col = mix(col, srgb(vec3(0.20, 0.17, 0.13)), casing * seen);
             on *= dry * (1.0 - smoothstep(0.15, 0.6, bare_));

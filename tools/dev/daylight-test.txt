@@ -1,0 +1,23 @@
+# start: --front
+# Daylight: the land as at eleven in the morning, whatever the clock says. On over the map, off by its key and its button, and kept.
+wait 1
+click @menu:New_war
+wait 0.6
+click @choose:FR
+wait 0.3
+click @choose:begin
+wait 1
+try @read:away
+try @tonight:away
+try @aims:away
+look 2.345:48.862 4000
+wait 1.5
+shot daylight01
+key f4
+expect the light of the hour
+wait 1
+shot daylight02
+click @view:daylight
+expect daylight
+wait 1
+shot daylight03

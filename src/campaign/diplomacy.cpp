@@ -83,7 +83,7 @@ void heldBy(const Campaign& c, const states::States& s, uint8_t n, int p, std::v
         parts.push_back({"Occupied", std::move(l)});
     }
     if (const peace::Exile* e = c.exileOf(n)) {
-        std::string t = (e->lawful ? "Its government sits in " : "Some of its officers fight on from ") + c.city(c.cabinets.nation[size_t(e->host)]) + ".";
+        std::string t = (e->lawful && c.unionOf(n) == c.cabinets.nation[size_t(e->host)] ? "One government sits for both countries, in " : e->lawful ? "Its government sits in " : "Some of its officers fight on from ") + c.city(c.cabinets.nation[size_t(e->host)]) + ".";
         if (e->ships >= 50) t += " " + thousands(e->ships) + ",000 tons of its warships are with it.";
         if (e->men >= 1000) t += " Some " + thousands(e->men / 1000 * 1000) + " men have followed it.";
         parts.push_back({"Abroad", {{t}}});

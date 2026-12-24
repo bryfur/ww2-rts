@@ -91,6 +91,12 @@ peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
         if (s.replaced(p) >= 0) q.votes = s.heldBy(p) < 0, q.hunts = false;
         v.parties.push_back(q);
     }
+    // Two that have declared themselves one state have one voice: the player's, else that of the one whose land is not lost, else of the stronger.
+    for (auto& q : v.parties) if (const uint8_t o = unionOf(k.nation[size_t(q.power)])) for (auto& r : v.parties) if (r.power == k.power[o] && r.side == q.side && q.with < 0 && r.with < 0) {
+        const int me = player ? k.power[player] : -1;
+        const bool he = r.power == me || (q.power != me && (q.fallen != r.fallen ? q.fallen : r.strength > q.strength));
+        (he ? q.with : r.with) = he ? r.power : q.power;
+    }
     // The lands: whose by right, who stands there, whose before. Those of a party, or taken by one of them.
     const size_t areas = affairs.land.size();
     std::vector<int32_t> right(areas * kNations), hold(areas * kNations);

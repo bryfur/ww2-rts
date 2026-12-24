@@ -125,6 +125,17 @@ int main(int argc, char** argv) {
         Table::put(more, {Article::Give, int8_t(r.p("DE")), int8_t(r.p("FR")), int16_t(r.land("Demilitarised Rhineland"))});
         check(t.worth(r.p("DE"), t.draft) == before && t.worth(r.p("DE"), more) < before, "what is taken from him costs him", t.worth(r.p("DE"), more) - before);
     }
+    {   // Two that have declared themselves one state: whoever has lost its land does not speak a second time.
+        Room r = france(true);
+        r.v.armistice = false;
+        auto& gb = r.sit("GB", 1, 700, -100, 60);
+        gb.fears[r.p("DE")] = 500, gb.word = bit(r.p("FR")), gb.ships = 100, gb.days = 290;
+        for (auto& q : r.v.parties) if (q.power == r.p("FR")) q.fallen = q.exile = true, q.with = int8_t(r.p("GB"));
+        Table t;
+        t.open(r.data, r.s, r.v, r.p("DE")), t.lay(r.p("DE"), t.first(r.p("DE"))), print(t);
+        const auto *a = t.answer(r.p("FR")), *b = t.answer(r.p("GB"));
+        check(a->says == b->says && a->sum == b->sum && t.must(r.p("GB")) && !t.must(r.p("FR")), "one state has one voice at the table", a->sum);
+    }
     printf("%d faults\n", faults);
     return faults != 0;
 }

@@ -170,7 +170,7 @@ std::string Table::rules(int p, const Draft& d) const {
     for (auto& x : data->regimes) if (x.power == p && words->holds(x.needs)) { r = &x; break; }
     const Article* a = nullptr;
     for (auto& x : d) if (x.kind == Article::Rule && x.by == p && x.size) a = &x;
-    if (!a) return r ? r->stays : "";
+    if (!a) return r && words->replaced(p) < 0 ? r->stays : "";
     if (a->size == 1) return "Those who live there choose a government that answers to a parliament. Troops of the victors see to it that the vote is free, and then go home.";
     if (a->size == 3) return (a->to == player() ? "We name" : words->The(a->to) + " names") + std::string(" a government. It signs what is laid before it, and lasts as long as foreign troops guard it.");
     return "";

@@ -152,7 +152,13 @@ void Campaign::guardLands() {
 
 // ---- From abroad -------------------------------------------------------------------------------------------------------------------------------
 // The army has laid down its arms, but not all have: the government goes where a friend still fights, if it had fought itself and there is a way out.
+uint8_t Campaign::unionOf(uint8_t n) const {
+    const int p = cabinets.power[n];
+    if (affairs && p >= 0) for (auto& u : affairs.data->unions) if ((u.a == p || u.b == p) && cabinets.states.holds(u.needs)) return cabinets.nation[size_t(u.a == p ? u.b : u.a)];
+    return 0;
+}
 uint8_t Campaign::shelter(uint8_t n) const {
+    if (const uint8_t o = unionOf(n); o && !nations[o].fallen) return o;
     uint8_t host = 0;
     const int p = cabinets.power[n];
     for (size_t o = 1; o < nations.size(); ++o) if (o != n && cabinets.power[o] >= 0 && !nations[o].fallen && (nations[o].foes & nations[n].foes) && (friends(n, uint8_t(o)) || cabinets.states.pledged(cabinets.power[o], p, -1) >= 12))
@@ -174,7 +180,7 @@ bool Campaign::goOverseas() {
 void Campaign::goAbroad(uint8_t n, bool lawful) {
     const Cabinets& k = cabinets;
     const int p = k.power[n];
-    if (p < 0 || !affairs || exileOf(n)) return;
+    if (p < 0 || !affairs || exileOf(n) || (!lawful && unionOf(n))) return;
     const uint8_t host = shelter(n);
     if (!host || nations[n].dead < 500) return;
     // Out over a coast, or over the border of somebody who lets them pass.
@@ -187,7 +193,7 @@ void Campaign::goAbroad(uint8_t n, bool lawful) {
     for (auto& q : sea.ships) if (q.nation == n && !q.gone()) e.ships += q.tons / 1000;
     affairs.exiles.push_back(e);
     nations[n].friends |= 1ull << host, nations[host].friends |= 1ull << n;
-    say(lawful ? Event::Exile : Event::Note, n, seat(host), lawful ? 3 : 2, lawful ? "The government of " + k.states.the(p) + " goes to " + city(host) + " and fights on from there" : "Some of the officers of " + k.states.the(p) + " do not accept the armistice and go to " + city(host)).other = host;
+    say(lawful ? Event::Exile : Event::Note, n, seat(host), lawful ? 3 : 2, lawful && unionOf(n) == host ? "The ministers of " + k.states.the(p) + " go to " + city(host) + ", where one government sits for both countries" : lawful ? "The government of " + k.states.the(p) + " goes to " + city(host) + " and fights on from there" : "Some of the officers of " + k.states.the(p) + " do not accept the armistice and go to " + city(host)).other = host;
 }
 // Once a day: whose host has fallen moves on, and every quarter those who have come form a division, armed by the host.
 void Campaign::abroad() {

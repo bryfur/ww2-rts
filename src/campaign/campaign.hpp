@@ -957,6 +957,7 @@ public:
     void leaveTable();                                          // the player gets up: the war goes on
     // Neither sign nor fight on at home: his government and his fleet go to an ally who fights on, the army at home lays down its arms. whoever would shelter it; 0: nobody.
     uint8_t shelter(uint8_t nation) const;
+    uint8_t unionOf(uint8_t nation) const;                      // with whom it has declared itself one state, 0: nobody. data/peace/unions.tsv
     bool goOverseas();
     // Would the two come to a table today? They come if there is a treaty that everybody who has to would sign, as far as each knows himself. open: and there they sit, the player at it.
     bool talks(uint8_t a, uint8_t b, std::string* why = nullptr, bool open = false);

@@ -227,6 +227,8 @@ struct View {
     // whose ships and lands over the sea would go on fighting beside another. Not saved.
     bool ruled = false;
     Bits whole[kPowers] = {}, silent = 0, overseas = 0;
+    int8_t one[kPowers];                                        // with whom it has declared itself one state, -1
+    View() { std::fill(std::begin(one), std::end(one), int8_t(-1)); }
 };
 
 // ---- What comes out -------------------------------------------------------------------------------------------------

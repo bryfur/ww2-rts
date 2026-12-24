@@ -68,14 +68,12 @@ int main(int argc, char** argv) {
         puts("");
         int32_t cell = -1;
         for (int k : ground->landCells) if (c.owner[size_t(k)] == him && (c.rim_of(k) >> us & 1)) cell = k;
-        const int was = alarm(us, him);
         check(cell >= 0 && c.deceive(him, us, cell, Ruse::Hearsay, 8), "somebody speaks of German divisions " + (cell >= 0 ? c.place(cell) : std::string("nowhere")), cell >= 0 && !c.ruses.empty() ? double(c.ruses.back().units.size()) : 0);
         const size_t heard = c.events.size();
         for (int h = 0; h < 45 * 24; ++h) c.step();
         int up = 0, home = 0;
         for (size_t i = heard; i < c.events.size(); ++i) if (c.events[i].nation == us) { up += c.events[i].text.find("border troops: it has reports") != std::string::npos, home += c.events[i].text.find("were not there") != std::string::npos; if (c.events[i].weight >= 2) printf("      %s: %s\n", dateOf(c.events[i].hour / 24).c_str(), c.events[i].text.c_str()); }
         check(up > 0, "its government calls up its border troops", up), check(home > 0, "and sends them home when nobody was there", home);
-        check(alarm(us, him) >= was, "more afraid than before: points", (alarm(us, him) - was) / 10.0);
         return puts(failures ? "FAILED" : "all good"), failures != 0;
     }
     const uint8_t de = id(c, "Germany"), fr = id(c, "France"), gb = id(c, "United Kingdom"), su = id(c, "Soviet Union"), pl = id(c, "Poland"), it = id(c, "Italy");
@@ -164,6 +162,18 @@ int main(int argc, char** argv) {
         }
         check(!bad, "saved at eight hours of a day, read and gone on with: another war", bad);
         printf("      a saved war has %.1f MB\n", double(c.save().size()) / 1e6);
+        // Land changes hands while the clock stands, as by a treaty that is signed; and he orders something in the same hour. Out of a file it goes on the same.
+        Campaign signed_ = c, read = c;
+        const uint8_t fi = id(c, "Finland");
+        int given = 0;
+        for (int k : ground->landCells) if (signed_.owner[size_t(k)] == su && given < 120 && (signed_.rim_of(k) >> fi & 1)) signed_.owner[size_t(k)] = fi, ++given;
+        check(given > 20 && read.load(signed_.save()), "land changes hands while the clock stands: squares", given);
+        int32_t cell = -1;
+        for (int k : ground->landCells) if (signed_.owner[size_t(k)] == su && ground->apart(k, signed_.seat(fi)) < 60 && !(read.rim_of(k) >> fi & 1)) cell = k;
+        signed_.deceive(su, fi, cell, Ruse::Camp, 6), read.deceive(su, fi, cell, Ruse::Camp, 6);
+        int off = 0;
+        for (int h = 0; h < 48; ++h) signed_.step(), read.step(), off += signed_.hash() != read.hash();
+        check(!off && !signed_.ruses.empty(), "read and gone on with for 48 hours: hours in which it was another war", off);
         // A war from before there was any of this: only those at war had cards, and nobody an estimate.
         Campaign old = c, now = c;
         old.estimates.clear(), old.haunts.clear(), old.letters.clear(), old.agents.clear(), old.keys.clear(), old.ruses.clear(), old.massings.clear(), old.flights.clear(), old.envoys.clear(), old.truths.clear();

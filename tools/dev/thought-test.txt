@@ -1,18 +1,20 @@
 # start: --country Poland
-# The account of a lost war: at its end what we thought of the enemy's army and what there was, side by side.
+# The account of a lost war: at its end what we thought of the enemy's army and what there was, side by side. The last days one by one, so that the account is not put away unread.
 wait 2
 try @read:away
 wait 0.3
 try @tonight:away
 wait 0.3
-days 700:00
-key 4
-go
-until 60:00 later
-wait 0.5
+days 712:00
 key N
-wait 2
+wait 4
 key N
-wait 2
-expect the account
+wait 4
+key N
+wait 4
+try @story:on
+wait 1
 shot thought1
+key N
+wait 4
+shot thought2

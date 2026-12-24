@@ -414,6 +414,7 @@ bool Campaign::mayDeceive(uint8_t by, uint8_t on, int cell, std::string* why) co
     return true;
 }
 bool Campaign::deceive(uint8_t by, uint8_t on, int cell, Ruse::Way way, int many, int hides, std::string* why) {
+    wides();
     if (way != Ruse::Hearsay && !mayDeceive(by, on, cell, why)) return false;
     Ruse r;
     r.by = by, r.on = on, r.way = way, r.cell = cell, r.hides = hides, r.since = hour, r.until = hour + (way == Ruse::Camp ? kBluff : 14) * kDay;
@@ -422,7 +423,7 @@ bool Campaign::deceive(uint8_t by, uint8_t on, int cell, Ruse::Way way, int many
     for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == by && !u.gone_() && big(u) && types[size_t(u.type)].kind != Type::Fortress && !types[size_t(u.type)].local && ground->apart(u.cell, cell) > 8) {
         const Report& k = known[on][i];
         if (k.cell >= 0 && !(k.flags & (Report::Lie | Report::Peace)) && hour - k.hour < 5 * kDay) continue;
-        pool.push_back({ground->metres(u.cell, cell) * (0.5 + double(unit(int(i), 390, on))) + (hides >= 0 && ground->apart(u.cell, hides) <= 15 ? -300e3 : 0) + (!wide_.empty() && wide_[size_t(k.cell >= 0 ? k.cell : u.cell)] >> on & 1 ? 400e3 : 0), int32_t(i)});         // best of all those who are to be missed at the true place; those he believes at his border anyway would be no news
+        pool.push_back({ground->metres(u.cell, cell) * (0.5 + double(unit(int(i), 390, on))) + (hides >= 0 && ground->apart(u.cell, hides) <= 15 ? -300e3 : 0) + (wide_[size_t(k.cell >= 0 ? k.cell : u.cell)] >> on & 1 ? 400e3 : 0), int32_t(i)});         // best of all those who are to be missed at the true place; those he believes at his border anyway would be no news
     }
     std::sort(pool.begin(), pool.end());
     many = std::min({many, kMost, int(pool.size())});
@@ -493,15 +494,19 @@ void Campaign::hides(uint8_t n, uint8_t foe, int cell) {
 }
 
 // ---- What gathers at a border ------------------------------------------------------------------------------------------------------
+// Whose land is within 96 km of a square: made anew when it is asked for and rims() has seen land change hands, so that a war read from a file has the same.
+void Campaign::wides() {
+    const Ground& g = *ground;
+    rims();
+    if (wideAt_ >= 0 && wide_.size() == g.size()) return;
+    wide_.assign(g.size(), 0), wideAt_ = version;
+    for (int c : g.landCells) if ((g.x(c) + g.y(c)) % 3 == 0) if (const uint8_t a = owner[size_t(c)]; a && (rim_[size_t(c)] & ~(1ull << a))) for (int y = std::max(0, g.y(c) - kWide); y <= std::min(g.h - 1, g.y(c) + kWide); ++y) for (int x = std::max(0, g.x(c) - kWide); x <= std::min(g.w - 1, g.x(c) + kWide); ++x) wide_[size_t(y * g.w + x)] |= 1ull << a;
+}
 // Of anybody, by anybody: what the cards say, against what is usual there. (The player's own army is looked at in station.cpp, which knows what he has moved himself.)
 void Campaign::gatherings() {
     if (!cabinets || rim_.empty()) return;
-    const Ground& g = *ground;
     const int day = hour / kDay;
-    if (wideAt_ < 0 || wide_.size() != g.size()) {              // rims() has seen land change hands
-        wide_.assign(g.size(), 0), wideAt_ = version;
-        for (int c : g.landCells) if ((g.x(c) + g.y(c)) % 3 == 0) if (const uint8_t a = owner[size_t(c)]; a && (rim_[size_t(c)] & ~(1ull << a))) for (int y = std::max(0, g.y(c) - kWide); y <= std::min(g.h - 1, g.y(c) + kWide); ++y) for (int x = std::max(0, g.x(c) - kWide); x <= std::min(g.w - 1, g.x(c) + kWide); ++x) wide_[size_t(y * g.w + x)] |= 1ull << a;
-    }
+    wides();
     std::erase_if(massings, [&](auto& q) { return enemies(q.by, q.of) || friends(q.by, q.of) || nations[q.of].fallen || nations[q.by].fallen; });
     for (int m = 1; m < kNations; ++m) if (const auto n = uint8_t(m); pictures(n) && cabinets.power[n] >= 0 && known[n].size() == units.size()) {
         const int me = cabinets.power[n];

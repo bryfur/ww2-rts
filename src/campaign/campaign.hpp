@@ -1441,7 +1441,8 @@ private:
     Event& whispers(uint8_t nation, int cell, int weight, std::string text, uint8_t other = 0);
     bool skilled_(uint8_t nation, const char* programme) const;
     std::vector<uint64_t> wide_;                                // [cell]: whose land is within 96 km
-    int wideAt_ = -1;
+    int wideAt_ = -1;                                           // -1: land has changed hands since
+    void wides();
     void unmasked(uint8_t by, int unit, bool seen);             // service.cpp: a lie has been found out; seen: by somebody who was there
     double trust(const Report& r) const;                        // 0 to 1
     void rims();

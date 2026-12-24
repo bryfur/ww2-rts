@@ -1102,6 +1102,8 @@ private:
     void attackSheet(Paint&, app::Game&);
     // diplomacy.cpp: the other countries, the page of one of them, and the map as a picture of who stands how to it
     void countriesPage(Paint&, app::Game&, Rect), landSheet(Paint&, app::Game&), landsTell(app::Game&);
+    void landShow(app::Game&, int country);                     // turns the earth to it, if it lies beyond the chart
+    bool landFar_ = false;                                      // it has been
     void openLand(app::Game&, int country);                     // his own: 0
     bool landAt(app::View&, app::Game&, float x, float y, int& country) const;
     bool landTag(Paint&, app::Game&);                           // under the pointer: who that is, how it stands, and why

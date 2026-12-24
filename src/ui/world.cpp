@@ -1,5 +1,7 @@
 // The world beyond the chart, under the pointer: whose land that is, and at a click a card about it. All of it from data/world, by way of map::Globe.
 #include "paint.hpp"
+#include "campaign/campaign.hpp"
+#include "campaign/diplomacy.hpp"
 #include "sound/cue.hpp"
 #include <algorithm>
 #include <cctype>
@@ -41,10 +43,14 @@ public:
         const bool left = (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN || e.type == SDL_EVENT_MOUSE_BUTTON_UP) && e.button.button == SDL_BUTTON_LEFT;
         if (e.type == SDL_EVENT_KEY_DOWN && e.key.key == SDLK_ESCAPE && card_) return card_ = 0, true;
         if (!left || !open(v, g)) return false;
-        if (card_ && box_.has(e.button.x, e.button.y)) { if (e.type == SDL_EVENT_MOUSE_BUTTON_UP) card_ = 0; return true; }
+        if (card_ && box_.has(e.button.x, e.button.y)) { if (e.type == SDL_EVENT_MOUSE_BUTTON_UP) { if (page_ && link_.has(e.button.x, e.button.y)) g.askedLand = page_; card_ = 0; } return true; }
         if (e.type == SDL_EVENT_MOUSE_BUTTON_DOWN) { downX_ = e.button.x, downY_ = e.button.y; return false; }
         if (std::hypot(e.button.x - downX_, e.button.y - downY_) > 5 || g.pointX < 0) return false;       // the globe was turned, or a paper was meant
         const uint16_t a = landUnder(v, e.button.x, e.button.y);
+        if (a && g.war && !g.lands.empty()) {                   // the pages of the countries lie open: to this one
+            const auto& m = v.terrain.globe.map();
+            if (const int n = campaign::landOf(*g.war, m, m.areas[a].owner[v.terrain.globe.era()], v.terrain.globe.era(), true)) { g.askedLand = n, card_ = 0; return false; }
+        }
         if (a && a != card_) card_ = a, cardX_ = e.button.x, cardY_ = e.button.y, sound::play(sound::Cue::Paper), g.report("land " + v.terrain.globe.map().realms[v.terrain.globe.map().areas[a].owner[v.terrain.globe.era()]].name[v.terrain.globe.era()]);
         else card_ = 0;
         return false;                                           // the interface has seen the button go down and must see it come up
@@ -52,7 +58,7 @@ public:
     void overlay(app::View& v, app::Game& g) override {
         if (!open(v, g)) { card_ = 0; return; }
         Paint p(v);
-        if (card_) card(p);
+        if (card_) card(p, g);
         else if (g.pointX >= 0) if (const uint16_t a = landUnder(v, g.pointX, g.pointY)) tag(p, a, g.pointX, g.pointY);
     }
 
@@ -90,7 +96,7 @@ private:
         for (int i = 0; i < 4; ++i) p.t.box(x, y + h * float(i) / 4, x + w, y + h * float(i + 1) / 4, i & 1 ? held : own);
         p.t.frame(x, y, x + w, y + h, std::max(1.0f, p.s * 0.8f), alpha(kInk, 0.6f));
     }
-    void card(Paint& p) {
+    void card(Paint& p, app::Game& g) {
         const auto& m = p.v.terrain.globe.map();
         const int e = p.v.terrain.globe.era();
         const uint16_t realm = m.areas[card_].owner[e];
@@ -108,7 +114,11 @@ private:
         if (r.people[e] > 0) facts += (facts.empty() ? "" : "; ") + many(r.people[e]);
         if (!facts.empty()) put(facts + ".", 13, kInk, 3 * s);
         if (told) put(told->text, 13, kRed, 7 * s);
-        float h = 48 * s;
+        // Whoever governs there is one with whom one can deal, in a war: the way to his page.
+        page_ = g.war && !g.front ? campaign::landOf(*g.war, m, realm, e, true) : 0;
+        if (page_ == g.nation) page_ = 0;
+        const std::string way = page_ ? "Diplomacy with " + the(g.war->nations[size_t(page_)].name) : "";
+        float h = (page_ ? 72 : 48) * s;
         for (auto& l : rows) h += 16.5f * s + l.gap;
         box_ = {std::floor(std::clamp(cardX_ + 22 * s, 6 * s, p.v.w - w - 6 * s)), 0, 0, 0};
         if (cardX_ + 22 * s + w > p.v.w - 6 * s) box_.x0 = std::floor(std::max(6 * s, cardX_ - 22 * s - w));
@@ -119,8 +129,16 @@ private:
         p.sign(box_.x0 + 35 * s, box_.y0 + 28 * s, r.name[e], 18);
         float y = box_.y0 + 46 * s;
         for (auto& l : rows) y += l.gap, p.type(box_.x0 + 15 * s, y, l.text, l.size, l.colour), y += 16.5f * s;
+        link_ = {};
+        if (page_) {
+            y += 6 * s, link_ = {box_.x0 + 9 * s, y - 12 * s, box_.x1 - 9 * s, y + 8 * s};
+            if (link_.has(g.pointX, g.pointY)) p.t.box(link_.x0, link_.y0, link_.x1, link_.y1, alpha(kInk, 0.08f));
+            p.type(box_.x0 + 15 * s, y + 2 * s, way, 13, kBlue), g.targets.push_back({"land:page:open", (link_.x0 + link_.x1) / 2, (link_.y0 + link_.y1) / 2});
+        }
     }
     uint16_t card_ = 0;
+    int page_ = 0;                                              // the country whose page the card leads to
+    Rect link_{};
     float cardX_ = 0, cardY_ = 0, downX_ = -99, downY_ = -99;
     Rect box_{};
 };

@@ -88,7 +88,7 @@ void Campaign::happen(size_t index) {
     if (t.what == Turn::Note && a.foes && t.choice <= 0) return;
     const bool war_ = (t.what == Turn::War || t.what == Turn::Enter) && t.against;
     if (war_ && enemies(t.nation, t.against)) return;           // already so
-    say(war_ ? Event::War : Event::Note, t.nation, -1, war_ ? 3 : 1, a.name + ": " + t.text, contains(low(t.text), {"hidden", "secret", "without announcement"})).other = t.against;
+    say(war_ ? Event::War : Event::Note, t.nation, -1, war_ ? (leader(t.nation) ? 2 : 3) : 1, a.name + ": " + t.text, contains(low(t.text), {"hidden", "secret", "without announcement"})).other = t.against;
     if (!war_) return;
     Nation& b = nations[t.against];
     const bool busy = bool(b.foes);                                  // at war with somebody else before this
@@ -110,6 +110,7 @@ void Campaign::happen(size_t index) {
         for (int c : ground->landCells) line |= ground->pact[size_t(c)] && law[size_t(c)] == t.against;
         if (line) pactHour = hour;
     }
+    stand();
     rebuild();
     outbreak(t.nation, t.against, t.what == Turn::Enter);
     if (cabinets) {

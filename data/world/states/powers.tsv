@@ -1,4 +1,5 @@
 # The governments outside Europe that decide; columns and points as in data/states/powers.tsv. ids: countries.tsv. All sizes are ours, argued in `reason`, and none has been tried in a run yet: first values to be fitted.
+# New rows only at the end: a saved war is full of their numbers (docs/powers.md).
 # China's powers stand here each by itself for 1936; by September 1939 those of the south and west fight under Chiang and keep their own will.
 id	name	will	abroad	dread	alarm	weight	sees	bold	attack	haste	leans	reason
 US	United States	50	2	70	JP:10 DE:8 IT:4	60	100	10	8	0	GB	Will of its own land beyond doubt; for others none in 1936: seven in ten Americans thought in 1937 that entering the last war had been a mistake (Gallup). Weight is its fleet, its money and its factories, not the 168,000 soldiers it had. What moves its opinion stands in opinion.tsv
@@ -41,3 +42,16 @@ CO	Colombia	35	0	40	PE:8	0	100	10	3	0	US
 VE	Venezuela	30	0	50		0	100	10	0	0	US	
 CU	Cuba	30	0	40		0	100	10	0	0	US	
 PHI	Philippines	40	0	30	JP:14	0	100	10	3	0	US	
+BO	Bolivia	30	0	40	PY:10 CL:5	0	100	10	3	0	US	Has just lost the Chaco war; its officers rule and take over the oil company in 1937
+PY	Paraguay	35	0	30	BO:10	0	100	10	3	0	AR	
+UY	Uruguay	35	2	45	DE:4	0	100	10	0	0	US GB	
+PA	Panama	20	0	30		0	100	10	0	0	US	The Canal and its zone are America's
+HT	Haiti	25	0	30	DO:10	0	100	10	0	0	US	
+DO	Dominican Republic	30	0	30	HT:6	0	100	10	3	0	US	Trujillo's own; the massacre of Haitians in October 1937 is told in facts.tsv
+GT	Guatemala	30	0	30		0	100	10	0	0	US	
+HN	Honduras	25	0	30		0	100	10	0	0	US	
+SV	El Salvador	30	0	30		0	100	10	0	0	US	
+NI	Nicaragua	25	0	30	US:6	0	100	10	0	0	US	
+CR	Costa Rica	30	0	30		0	100	10	0	0	US	
+LR	Liberia	25	0	30	GB:5 FR:6	0	110	10	0	0	US	
+NP	Nepal	45	10	20	CN:4	0	100	10	3	0	GB	Its Gurkhas serve in India by treaty

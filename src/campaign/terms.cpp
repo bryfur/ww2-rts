@@ -47,6 +47,8 @@ void Campaign::peace(uint8_t a, uint8_t b) {
     }
     bind();                                                     // and the lands that went with either of them
     rebuild();
+    // A dominion that went to war for the Crown's sake has peace when the Crown has.
+    if (afar) for (auto [me, him] : {std::pair{a, b}, {b, a}}) for (auto& w : *afar) if (w.nation && enemies(w.nation, him) && leader(w.nation) == me) peace(w.nation, him);
 }
 
 // Troops of the one on the land of the other go home, and may cross it for a month to get there.

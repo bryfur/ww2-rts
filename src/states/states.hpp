@@ -184,6 +184,9 @@ struct Data {
     // later, by its number; from kLater on the questions that came later. What lies between has no id, no claimant and no target.
     static constexpr int kOn = 64, kLater = kOn + kPowers;
     size_t first = 0, table = 0;                                // powers and questions of data/states
+    bool world = false;                                         // read data/world/states as well: set before read()
+    size_t beyond = 0;                                          // the powers from `first` to before this one lie beyond the chart
+    bool far(int power) const { return size_t(power) >= first && size_t(power) < beyond; }
     std::vector<size_t> asked;                                  // all but the open attacks, in order
     bool attack(int question) const { return questions[size_t(question)].form == Question::Attack; }
     int on(int power) const { return size_t(power) < first ? int(table) + power : kOn + power; }
@@ -203,6 +206,7 @@ bool pathsNamed(const std::string& folder, Data& d, std::string& error), pathsRe
 enum class Level : uint8_t { Peace, Cover, Partial, General };  // called up
 struct Side {                                                   // of one power, as things are: its neighbours see it through their own staffs
     int32_t day30 = 0;                                          // strength thirty days after an order, tenths of a division
+    int32_t here = 0;                                           // of a power beyond the chart: those that have come to it. Not saved
     Level level = Level::Peace;
     Bits foes;                                              // at war with
     int16_t lost = 0;                                           // thousandths of its army lost in the war it is in
@@ -437,10 +441,11 @@ public:
     // ---- dealings.cpp: one government and another. All of it out of what is reckoned with, in words for whoever leads the player's state.
     std::vector<Cause> regards(int by, int of) const;           // what `by` thinks of `of`, the heaviest cause first
     int regard(int by, int of) const;                           // all of it together
+    bool greater(int p, int than) const;
     Tie tie(int a, int b) const;                                // the same from both ends
     std::vector<Pledge> pledges(int by) const;
     std::vector<Wish> wishes(int p) const;
-    int dreads(int p, int next = 0) const;                      // whom it fears most, -1; next 1: and after that one
+    int dreads(int p, int next = 0, bool all = false) const;    // whom it fears most, -1; next 1: and after that one. all: also whoever lies beyond the sea and is not at war with it: for its page
     std::vector<std::pair<int, int>> fightsFor(int p) const;    // whom it would fight for, by what an outsider reckons, and against whom: each against the one he has most to fear from
     bool pact(int a, int b) const;                              // they have signed not to attack each other, and it holds
     const std::string& leader(int p) const;
@@ -537,6 +542,9 @@ private:
     bool holds(const Fact& f, const View& v) const;
     int seen(int by, int of) const;                             // tenths of divisions
     int fear(int by, int of, Bits with) const;
+    // Whether `p` stands in the sums of `by`. An ocean lies between the powers of the chart and those beyond it: one of these counts for one of those once they are at war, and not before. Among themselves
+    // everybody counts, and for those beyond everybody of the chart too.
+    bool counts(int by, int p) const { return !data->far(p) || data->far(by) || last_.side[by].foes.has(p); }
     int promised(int by, int to, int against) const;
     int stake(int power, int question) const;
     int trouble(int power) const;
@@ -560,6 +568,11 @@ private:
     void letDown(int power, int question);                      // it had promised more than it does
     bool fights(int question, int deed);
     void strike(int question, int deed);
+    // Fights far from the chart that make no war between two states: a border fight (`limited` 1) that a power beyond it begins, and what such a power wants of a colony whose master sits in Europe.
+    // On its day it is decided by what stands there: the claimant has a fifth of his army for it, the other all of his, and half of those to whom it matters as much as a buffer does. Ours
+    bool colony(int question) const { const auto& k = data->questions[size_t(question)]; const int by = crises_[size_t(question)].claimant; return by >= 0 && k.target >= 0 && data->far(by) && !data->far(k.target) && k.form != Question::Attack; }
+    bool skirmish(int question) const { const int by = crises_[size_t(question)].claimant; return by >= 0 && data->far(by) && (data->questions[size_t(question)].limited == 1 || colony(question)); }
+    bool prevails(int question) const;
     void yield(int question);
     void home(int question);
     void callOff(int question);

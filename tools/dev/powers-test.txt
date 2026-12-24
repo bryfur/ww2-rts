@@ -1,0 +1,55 @@
+# start: --front --size 1600x900
+# The powers beyond the chart, as Britain in September 1939: the list, their pages, the whole earth in the colours of the bonds, what can be asked of them.
+wait 1
+click @menu:New_war
+wait 0.3
+click @choose:GB
+click @choose:begin
+wait 3
+try @read:away
+wait 0.3
+try @tonight:away
+key 4
+key space
+until 66:00 later
+key space
+wait 0.3
+try @decide:later
+try @read:away
+wait 0.3
+click @countries
+wait 1.5
+shot powers1
+click @country:United_States
+expect country United States
+wait 2.5
+shot powers2
+click @land:group:Help_and_trade
+wait 0.4
+shot powers3
+click @land:away
+wait 0.4
+click @country:Japan
+expect country Japan
+wait 2.5
+shot powers4
+click @land:away
+wait 0.4
+click @country:Canada
+expect country Canada
+wait 2.5
+shot powers5
+click @land:away
+wait 0.4
+click @country:China
+expect country China
+wait 2.5
+shot powers6
+click @land:away
+wait 0.4
+click @country:more
+wait 0.4
+click @country:Brazil
+expect country Brazil
+wait 2.5
+shot powers7

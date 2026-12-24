@@ -408,6 +408,8 @@ public:
     void refused(int by, int target);                           // the player does not want what was planned against this one: whatever is open between them rests
     void show(const View& v) { last_ = v; }                     // for questions between two mornings
     const View& view() const { return last_; }
+    // After a war has been opened: what a view has and no file keeps, of today. Without it Germany and Belgium are "far apart" until the next morning.
+    void renew(const View& v) { for (int p = 0; p < kPowers; ++p) last_.near[p] = v.near[p], last_.stands[p] = v.stands[p], last_.can[p] = v.can[p], last_.whole[p] = v.whole[p]; last_.ruled = v.ruled, last_.silent = v.silent, last_.overseas = v.overseas; }
     std::vector<int> wouldFight(int by, int target) const;      // who would, for the target, if it were attacked now: nobody's temper is known
     // Would it take up arms if it were attacked now, or give way within hours as Denmark did?
     bool resists(int p, int against) const;

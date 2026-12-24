@@ -6,7 +6,7 @@
 
 namespace campaign {
 namespace {
-constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', 'z'};        // after MP0 to MPz
+constexpr char kMagic[8] = {'W', 'W', '2', 'C', 'A', 'M', 'Q', '4'};        // after MP0 to MPz, Q0 to Q3
 
 uint64_t sum(const uint8_t* p, size_t n) { uint64_t h = 1469598103934665603ull; for (size_t i = 0; i < n; ++i) h = (h ^ p[i]) * 1099511628211ull; return h; }
 
@@ -232,7 +232,7 @@ template <class A> void Campaign::visit(A& a) {
         for (size_t i = 0; i < units.size(); ++i) if (units[i].stand >= 0) which.push_back(int32_t(i));
         a.list(which, [&](int32_t& i) { a.number(i); if (i < 0 || size_t(i) >= units.size()) { a.ok = false; return; } all(units[size_t(i)].stand); });
     }
-    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, waits 1, in this order.
+    // Fronts on which nothing moves, quiet.cpp: only where that is set. It begins with a 5; the optional parts are peace 2, strike 3, armies 4, quiet 5, the cost of counter-attacks 6, what is resolved 7, the general staffs 9, allies 8, dealings 10, designs 11, attacks 12, paths 16, waits 1, in this order.
     bool still_ = calms;
     if constexpr (A::reading) {
         still_ = a.ok && a.p != a.end && *a.p == 5, calms = still_, earth.clear(), forays.clear();
@@ -314,6 +314,19 @@ template <class A> void Campaign::visit(A& a) {
         a.number(mark);
         a.list(appeals, [&](Appeal& p) { all(p.ally, p.by, p.due, p.heard, p.again), a.text(p.said); });
         for (auto* l : {&rested, &spoken}) a.list(*l, [&](Rested& r) { all(r.until, r.nation, r.foe); });
+    }
+    // Paths, and what governments have ordered on them, paths.cpp here and in src/states: only if there is any of it. It begins with a 16.
+    bool walks = pathed();
+    if constexpr (A::reading) { walks = a.ok && a.p != a.end && *a.p == 16; if (walks && !cabinets) a.ok = false; sends_.clear(), std::fill(std::begin(staffs_), std::end(staffs_), int16_t(100)); if (cabinets) cabinets.states.forgetPaths(); }
+    if (walks && a.ok) {
+        uint8_t mark = 16;
+        a.number(mark), cabinets.states.visitPaths(a);
+        a.list(sends_, [&](Sends& s) { all(s.nation, s.host, s.many); });
+        for (auto& s : staffs_) a.number(s);
+        bool dug = !calms;                                      // with quiet fronts they are saved up there
+        a.number(dug);
+        if (dug) a.list(earth, [&](Earth& e) { all(e.cell, e.nation, e.made); });
+        if constexpr (A::reading) a.ok = a.ok && cabinets.states.soundPaths() && std::all_of(sends_.begin(), sends_.end(), [](auto& s) { return s.nation < kNations && s.host < kNations; });
     }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;

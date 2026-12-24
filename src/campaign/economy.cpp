@@ -83,7 +83,7 @@ void Campaign::account(Country& home) {
     if (e.today() != hour / 24) return;                         // it began on the same morning
     if (home.following) nation::decide(*home.files, e); else nation::lapse(*home.files, e);
     // Too few officers: every order takes longer from staff to staff, a quarter where there are 70 in a hundred. Ours.
-    if (home.planHours && e.officers() > 0) nations[home.nation].planHours = int8_t(std::min<int64_t>(100, home.planHours * (1000 + std::clamp<int64_t>((900 - e.led()) * 5 / 4, 0, 500)) / 1000));
+    if (home.planHours && e.officers() > 0) nations[home.nation].planHours = int8_t(std::min<int64_t>(100, home.planHours * staffs_[home.nation] / 100 * (1000 + std::clamp<int64_t>((900 - e.led()) * 5 / 4, 0, 500)) / 1000));
 
     // Which regions are held, and what is taken with them. Bombing, trade and the rest follow the calendar.
     for (size_t r = 0; r < home.regions.size(); ++r) {

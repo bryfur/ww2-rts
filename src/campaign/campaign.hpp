@@ -1101,6 +1101,12 @@ private:
     void rebuild();
     void history();
     void govern();                                              // states.cpp: once a day at six
+    // paths.cpp: what a government orders beside that, and what stays of it.
+    struct Sends { uint8_t nation = 0, host = 0; int16_t many = 0; };           // divisions more than it would send that ally by itself
+    void ordered(const states::Act& a);
+    bool pathed() const;                                        // there is anything of it to be saved
+    std::vector<Sends> sends_;
+    int16_t staffs_[kNations] = {};                             // per cent of the time its orders took on the first day; begin() sets 100
     void rights();
     void handOver();
     void barracks();

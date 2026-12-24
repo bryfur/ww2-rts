@@ -72,6 +72,7 @@ uint8_t rung(int firm, bool force) { return firm >= kWar && force ? Fights : fir
 template <class V> int find(const V& v, const std::string& id) { for (size_t i = 0; i < v.size(); ++i) if (v[i].id == id) return int(i); return -1; }
 }  // namespace
 
+int less(int points) { return kLess[std::clamp(points, 0, 70)]; }
 int Data::power(const std::string& id) const { return find(powers, id); }
 int Data::question(const std::string& id) const { return find(questions, id); }
 int Data::row(const std::string& id) const { return find(acts, id); }
@@ -115,7 +116,9 @@ bool States::holds(const Fact& f, const View& v) const {
     return false;
 }
 bool States::holds(const Facts& l, const View& v) const {
-    return std::all_of(l.begin(), l.end(), [&](const Fact& f) { return holds(f, v) != f.no; });
+    bool one = false;                                           // of those joined by |, one has to hold
+    for (auto& f : l) { one |= holds(f, v) != f.no; if (f.either) continue; if (!one) return false; one = false; }
+    return true;
 }
 int States::since(const std::string& fact) const {
     if (int r = data->row(fact); r >= 0) return done_[size_t(r)];
@@ -150,7 +153,9 @@ int States::pledged(int by, int to, int against) const {
 }
 int States::stake(int power, int question) const {
     const auto& k = data->questions[size_t(question)];
-    return k.stake[power] ? k.stake[power] * 10 : k.target == power ? 500 : 0;
+    int more = 0;
+    for (auto& w : stakes_) if (w.of == power && w.what == question) more += w.size;
+    return std::max(0, (k.stake[power] ? k.stake[power] * 10 : k.target == power ? 500 : 0) + more * 10);
 }
 int States::trouble(int p) const {
     int sum = 0;
@@ -523,6 +528,7 @@ Urge States::urge(int r) const {
     const int n = int(data->powers.size());
     Urge u;
     u.aim = a.aim * 10;
+    for (auto& w : urges_) if (w.what == r) u.aim += w.size * 10;
     const Outlook& o = last_.outlook[a.power];
     bool open_ = false;                                         // an offensive its staff has weighed
     if (a.what == Row::Claim) {
@@ -615,6 +621,7 @@ bool States::aims(const Row& a) const {
 }
 void States::row(int r) {
     const Row& a = data->acts[size_t(r)];
+    if (a.step >= 0) return;
     if (a.told || a.dated) {                                               // a crime of the state: no urge and no chance, but its day. Nobody orders, hastens or prevents it, and it is missing from no world in which that state exists
         if (done_[size_t(r)] < 0 && !last_.side[a.power].beaten && holds(a.needs, last_)) carry(r);
         return;
@@ -648,7 +655,7 @@ std::vector<int> States::may() const {
     std::vector<int> l;
     if (player >= 0 && !last_.side[player].beaten) for (size_t i = 0; i < data->acts.size(); ++i) {
         const Row& a = data->acts[i];
-        if (a.power != player || a.told || (a.needsBooks && !books) || leadOf(int(i)) <= 0 || asked_[i] >= 0 || !holds(a.needs, last_)) continue;
+        if (a.power != player || a.step >= 0 || a.told || (a.needsBooks && !books) || leadOf(int(i)) <= 0 || asked_[i] >= 0 || !holds(a.needs, last_)) continue;
         if (a.what == Row::Claim) { if (const Crisis& c = crises_[size_t(a.about[0])]; data->questions[size_t(a.about[0])].form == Question::Attack || (c.stage != Quiet && c.stage != Dropped)) continue; } else if (done_[i] >= 0) continue;
         l.push_back(int(i));
     }
@@ -684,7 +691,7 @@ void States::carry(int r) {
     done_[size_t(r)] = last_.day;
     if (a.what != Row::Choose) event(a.id, a.power);
     switch (a.what) {
-    case Row::Mark: act(What::Told, a.power, -1, -1, r, told(signed_for_[size_t(r)] == 3 && !a.middleText.empty() ? a.middleText : a.text)); if (a.power == player) for (auto& e : a.effects) effect(e); break;
+    case Row::Mark: act(a.step >= 0 ? What::Step : What::Told, a.power, -1, -1, r, told(signed_for_[size_t(r)] == 3 && !a.middleText.empty() ? a.middleText : a.text), a.step >= 0); if (a.power == player || a.step >= 0) for (auto& e : a.effects) effect(e, a.power); break;
     case Row::Claim: for (int q : a.about) open(q, a.power, r); break;
     case Row::Vouch: word_[a.power][a.about[0]] = int16_t(a.size), wordAgainst_[a.power][a.about[0]] = int8_t(a.against), act(What::Vouch, a.power, a.about[0], -1, r, told(a.text)); break;
     case Row::Join: {                                           // and with those who fight beside it and have given it their word
@@ -750,26 +757,45 @@ std::vector<Act> States::morning(const View& v) {
     ends();
     dealing();
     for (size_t r = 0; r < data->acts.size(); ++r) row(int(r));
+    std::erase_if(boosts_, [&](const Boost& b) { return last_.day >= b.until; });
+    for (auto& [day, e] : std::vector<std::pair<int32_t, Effect>>(later_)) if (last_.day >= day) effect(e, e.by);
+    std::erase_if(later_, [&](auto& x) { return last_.day >= x.first; });
+    paths();
     matters();
     return std::move(out_);
 }
 
 // ---- The question of the quarter ---------------------------------------------------------------------------------------------------------
-void States::effect(const Effect& e) {
-    if (e.in) { Effect later = e; later.in = 0; later_.push_back({last_.day + e.in * 91, later}); return; }
+void States::effect(const Effect& e, int by) {
+    if (by < 0) return;
+    if (e.in) { Effect later = e; later.in = 0, later.by = by; later_.push_back({last_.day + e.in * 91, later}); return; }
     using E = Effect;
     const int until = last_.day + (e.quarters ? e.quarters * 91 : 100000);
     switch (e.kind) {
     case E::Pace: boosts_.push_back({int8_t(e.a), int16_t(e.value), until}); break;
-    case E::Word: word_[player][e.a] = int16_t(std::max<int>(word_[player][e.a], e.value)), wordAgainst_[player][e.a] = int8_t(e.against); break;        // given anew after a breach it counts again, and only it: the old treaty stays dead
+    case E::Word: word_[by][e.a] = int16_t(std::max<int>(word_[by][e.a], e.value)), wordAgainst_[by][e.a] = int8_t(e.against); break;        // given anew after a breach it counts again, and only it: the old treaty stays dead
     case E::Press: alone_ |= bit(e.a); for (size_t q = 0; q < crises_.size(); ++q) if (data->questions[q].target == e.a && crises_[q].stage >= Talks && crises_[q].stage < Agreed) crises_[q].pressed = 1, crises_[q].news = 0; break;
-    case E::Alarm: alarm_[e.a][player] = int16_t(std::clamp(alarm_[e.a][player] + e.value * 10, 0, 800)); break;
-    case E::Will: will_[player] = int16_t(will_[player] + e.value * 10); break;
+    case E::Alarm: for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && (e.a < 0 || e.a == p)) alarm_[p][by] = int16_t(std::clamp(alarm_[p][by] + e.value * 10, 0, 800)); break;
+    case E::Guard: for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && (e.a < 0 || e.a == p)) alarm_[by][p] = int16_t(std::clamp(alarm_[by][p] + e.value * 10, 0, 800)); break;
+    case E::Will: will_[by] = int16_t(will_[by] + e.value * 10); break;
     case E::Offer: for (size_t o = 0; o < extra_.size(); ++o) if (data->offers[o].id == data->offers[size_t(e.a)].id) extra_[o] = int16_t(extra_[o] + e.value); break;        // the same offer lies on two tables
     case E::Done: if (done_[size_t(e.a)] < 0) carry(e.a); break;
-    case E::Call: act(e.value >= 3 ? What::General : e.value == 2 ? What::Partial : What::Cover, player, -1, -1, -1, e.value >= 3 ? "We mobilise" : e.value == 2 ? "We call up reservists" : "We man our border"); break;
-    case E::Dial: act(What::Decree, player, -1, -1, e.value, e.key, e.quarters ? until : INT32_MAX); break;        // row: the value, text: the dial
-    case E::Wait: case E::Instead: break;
+    case E::Call: act(e.value >= 3 ? What::General : e.value == 2 ? What::Partial : What::Cover, by, -1, -1, -1, does(by, e.value >= 3 ? " mobilises" : e.value == 2 ? " calls up reservists" : " mans its border")); break;
+    case E::Dial: act(What::Decree, by, -1, -1, e.value, e.key, e.quarters ? until : INT32_MAX); break;        // row: the value, text: the dial
+    case E::Drill: act(What::Order, by, -1, -1, e.value, "drill"); break;
+    case E::Staff: act(What::Order, by, -1, -1, e.value, "staff"); break;
+    case E::Works: act(What::Order, by, e.a, -1, e.value, "works"); break;
+    case E::Send: act(What::Order, by, e.a, -1, e.value, "send"); break;
+    case E::Stake: stakes_.push_back({int8_t(by), -1, int16_t(e.a), int16_t(e.value), {}}); break;
+    case E::Rest: wait_[size_t(e.a)] = last_.day + 100000; if (asked_[size_t(e.a)] >= 0 && !own(e.a)) asked_[size_t(e.a)] = -1; break;
+    case E::Urge: urges_.push_back({int8_t(by), -1, int16_t(e.a), int16_t(e.value), {}}); break;
+    case E::Favour: favours_.push_back({int8_t(by), int8_t(e.a), 0, int16_t(e.value), e.key}); break;
+    case E::Drop: if (const Crisis& c = crises_[size_t(e.a)]; c.claimant == by && c.stage >= Talks && c.stage < Settled && c.stage != Fighting) callOff(e.a); break;
+    case E::Firm: will_[e.a] = int16_t(will_[e.a] + e.value * 10); break;
+    case E::Renounce: if (pledged(by, e.a, -1) > 0 || pact(by, e.a)) renounce(by, e.a); break;
+    case E::War: if (e.a != by) war(by, e.a, -1, does(by, " declares war on ") + us(e.a)), attacked(by, e.a); break;
+    case E::Anew: broken_[by] = hollow_[by] = 0, backed_[by] = slow_[by] = -1; break;
+    case E::Wait: case E::Instead: case E::kKinds: break;
     }
 }
 void States::middle(int r) {
@@ -777,32 +803,35 @@ void States::middle(int r) {
     const auto l = data->acts[size_t(r)].middleBooks && !books ? std::vector<Effect>{} : data->acts[size_t(r)].middle;
     int days = l.empty() ? 90 : 0;
     bool instead = false;
-    for (auto& e : l) if (e.kind == Effect::Wait) days = e.value; else if (e.kind == Effect::Instead) instead = true; else effect(e);
+    for (auto& e : l) if (e.kind == Effect::Wait) days = e.value; else if (e.kind == Effect::Instead) instead = true; else effect(e, player);
     if (days) answer(r, Reply::Later, days);
     else if (instead) asked_[size_t(r)] = -1, wait_[size_t(r)] = last_.day + 100000;        // this and not that
     else signed_for_[size_t(r)] = 3;                            // the act, done in this way
 }
 void States::settle(int m, int answer) {
     if (player >= 0 && m == matter_ && m >= 0 && answer < 0) { settled_[size_t(m)] = 255, matter_ = matterDue_ = -1; return; }          // left as it is
-    if (player < 0 || m != matter_ || m < 0 || size_t(answer) >= data->matters[size_t(m)].answers.size()) return;
+    if (player < 0 || m != matter_ || m < 0 || size_t(answer) >= data->matters[size_t(m)].answers.size() || !offered(m, answer)) return;
     settled_[size_t(m)] = uint8_t(answer + 1), matter_ = matterDue_ = -1;
     const auto& a = data->matters[size_t(m)].answers[size_t(answer)];
     act(What::Told, player, -1, -1, -1, data->matters[size_t(m)].topic + ": " + a.word);
-    for (auto& e : a.effects) effect(e);
+    for (auto& e : a.effects) effect(e, player);
+}
+bool States::askable(int m) const {                             // without books the answers that turn dials are not there: is a question left?
+    const auto& l = data->matters[size_t(m)].answers;
+    int n = 0, real = 0;
+    for (size_t a = 0; a < l.size(); ++a) if (offered(m, int(a))) ++n, real += !l[a].effects.empty();
+    return real > 0 && n + (data->matters[size_t(m)].star < 0) > 1;
 }
 void States::matters() {
     if (player < 0) return;
     const int today = last_.day;
-    std::erase_if(boosts_, [&](const Boost& b) { return today >= b.until; });
-    for (auto& [day, e] : std::vector<std::pair<int32_t, Effect>>(later_)) if (today >= day) effect(e);
-    std::erase_if(later_, [&](auto& x) { return today >= x.first; });
     if (matter_ >= 0) { if (today >= matterDue_) { settle(matter_, data->matters[size_t(matter_)].star); return; } else if (!holds(data->matters[size_t(matter_)].needs, last_)) matter_ = matterDue_ = -1; return; }
     for (size_t r = 0; r < asked_.size(); ++r) if (asked_[r] >= 0 && data->acts[r].power == player) lastAsked_ = std::max(lastAsked_, today);        // something else lies there
     if (today - lastAsked_ < 14 || last_.side[player].beaten) return;
     for (auto& c : crises_) if (c.stage >= Talks && c.stage < Fighting && (c.claimant == player || c.rise || c.table == 1 || c.brief == 1)) return; else if (c.stage >= Marched && c.stage <= Fighting && (c.mine & 7) == 1) return;
     // Within two quarters of its own; and drawn forward by one, when nothing has been asked for eighty days.
     int best = -1;
-    for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.power == player && m.from + 91 > begins_ && !settled_[i] && (books || !m.books) && today >= m.from - (today - lastAsked_ >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_))
+    for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.power == player && m.from + 91 > begins_ && !settled_[i] && today >= m.from - (today - lastAsked_ >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_) && askable(int(i)))
         if (best < 0 || m.from < data->matters[size_t(best)].from) best = int(i);
     if (best >= 0) matter_ = best, matterDue_ = today + 14, lastAsked_ = today;
 }
@@ -810,6 +839,7 @@ void States::answer(int r, Reply reply, int days) {
     if (r < 0 || size_t(r) >= asked_.size() || asked_[size_t(r)] < 0) return;
     if (reply == Reply::Go) signed_for_[size_t(r)] = 1;         // it is done on its own day: signing early does not make the preparation shorter
     if (reply == Reply::Later) asked_[size_t(r)] = -1, wait_[size_t(r)] = last_.day + std::max(7, days), again_[size_t(r)] = 1;
+    if (reply == Reply::No && data->acts[size_t(r)].power == player && !data->acts[size_t(r)].refuse.empty()) { asked_[size_t(r)] = -1, wait_[size_t(r)] = last_.day + 100000; for (auto& e : data->acts[size_t(r)].refuse) effect(e, player); return; }
     if (reply == Reply::No) asked_[size_t(r)] = -1, wait_[size_t(r)] = last_.day + 120 + int(roll(data->acts[size_t(r)].power, 10, r * 4096 + (last_.day & 4095)) % 150);
 }
 std::vector<States::Paper> States::prepares(int p) const {
@@ -1145,9 +1175,11 @@ std::string States::whyRow(int r) const {
 // ---- Beginning, and to bytes and back -----------------------------------------------------------------------------------------------------------
 void States::begin(std::shared_ptr<const Data> d, int day, uint64_t seed) {
     const int who = player, lean = leaning;
+    const bool keeps = keepsTo;
     *this = States{};
-    player = who, leaning = lean, data = std::move(d), begins_ = day, seed_ = seed, last_.day = day;
+    player = who, leaning = lean, keepsTo = keeps, data = std::move(d), begins_ = day, seed_ = seed, last_.day = day;
     lastAsked_ = day, done_.assign(data->acts.size(), -1), asked_ = done_, signed_for_.assign(data->acts.size(), 0), again_.assign(data->acts.size(), 0), picks_.assign(data->acts.size(), -1), settled_.assign(data->matters.size(), 0), extra_.assign(data->offers.size(), 0), wait_.assign(data->acts.size(), 0), chosen_.assign(data->offers.size(), -1), crises_.assign(data->questions.size(), {});
+    forgetPaths();
     std::fill(std::begin(backed_), std::end(backed_), -1), std::fill(&wordAgainst_[0][0], &wordAgainst_[0][0] + kPowers * kPowers, int8_t(-1)), std::fill(std::begin(slow_), std::end(slow_), -1), std::fill(std::begin(signed_), std::end(signed_), -1), std::fill(std::begin(atWar_), std::end(atWar_), -1);
     const int n = int(data->powers.size());
     for (int p = 0; p < n; ++p) {
@@ -1184,7 +1216,7 @@ namespace {
 struct Writer { std::vector<uint8_t> out; bool ok = true; void raw(void* p, size_t n) { auto* b = static_cast<const uint8_t*>(p); out.insert(out.end(), b, b + n); } };
 struct Reader { const uint8_t *p, *end; bool ok = true; void raw(void* q, size_t n) { if (size_t(end - p) < n) { ok = false; return; } std::memcpy(q, p, n), p += n; } };
 template <class A, class T> void one(A& a, T& v) { static_assert(std::is_trivially_copyable_v<T> && std::has_unique_object_representations_v<T>); a.raw(&v, sizeof v); }
-constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', 'B'};
+constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', 'C'};
 }  // namespace
 template <class A> void States::visit(A& a) {
     auto list = [&](auto& v) { auto n = uint32_t(v.size()); one(a, n); if (n != v.size()) { a.ok = false; return; } for (auto& e : v) one(a, e); };        // begun with the same data
@@ -1208,8 +1240,8 @@ template <class A> void States::visit(A& a) {
     for (auto& [day, e] : later_) {
         auto kind = uint8_t(e.kind);
         auto length = uint32_t(e.key.size());
-        one(a, day), one(a, kind), one(a, e.a), one(a, e.against), one(a, e.value), one(a, e.quarters), one(a, length);
-        if (length > 100 || kind > Effect::Instead) { a.ok = false; return; }
+        one(a, day), one(a, kind), one(a, e.a), one(a, e.against), one(a, e.value), one(a, e.quarters), one(a, e.by), one(a, length);
+        if (length > 200 || kind >= Effect::kKinds) { a.ok = false; return; }
         e.kind = Effect::Kind(kind), e.key.resize(length), a.raw(e.key.data(), length);
     }
     a.ok &= matter_ >= -1 && matter_ < int(data->matters.size());
@@ -1230,7 +1262,7 @@ template <class A> void States::visit(A& a) {
         if (length > 10000) { a.ok = false; return; }
         x.text.resize(length), a.raw(x.text.data(), length);
         x.by = int8_t(small[0]), x.about = int8_t(small[1]), x.what = What(small[2]);
-        a.ok &= x.what <= What::Side && (x.what == What::Decree || x.row < int(data->acts.size())) && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && x.row >= -1;
+        a.ok &= x.what <= What::Step && (x.what == What::Decree || x.what == What::Order || x.row < int(data->acts.size())) && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && x.row >= -1;
     }
     // The last view: a question may be asked about it before the next morning.
     one(a, last_.day), one(a, last_.held), one(a, last_.border), one(a, last_.seen);

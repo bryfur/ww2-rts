@@ -105,16 +105,32 @@ struct Desk {
         auto time = [](const E& e) { return e.quarters == 4 ? std::string(" for a year") : e.quarters == 8 ? " for two years" : e.quarters == 12 ? " for three years" : e.quarters ? " for " + std::to_string(e.quarters * 3) + " months" : ""; };
         auto more = [](int n) { return std::to_string(std::abs(n)) + (n > 0 ? " % more" : " % less"); };
         for (auto& e : effects) {
+        if (e.books() && !books()) continue;                    // it waits for the books of this country, and does nothing until then
         const size_t before = t.size();
         switch (e.kind) {
         case E::Wait: t += " The question comes back in " + std::to_string(e.value) + " days."; break;
         case E::Instead: t += " We do this instead of the other."; break;
-        case E::Pace: t += " " + upper(the(e.a)) + " raises its divisions " + std::to_string(std::abs(e.value)) + " % " + (e.value > 0 ? "faster" : "more slowly") + time(e) + "."; break;
+        case E::Pace: t += " " + (e.a == me ? std::string("We raise our") : upper(the(e.a)) + " raises its") + " new divisions " + std::to_string(std::abs(e.value)) + " % " + (e.value > 0 ? "faster" : "more slowly") + time(e) + "."; break;
         case E::Word: t += " We are bound more firmly to " + the(e.a) + ", and everybody will know it."; break;
         case E::Press: t += " " + upper(the(e.a)) + " will stand alone when demands are made on it."; break;
-        case E::Alarm: t += " " + upper(the(e.a)) + (e.value > 0 ? " trusts us less." : " trusts us more."); break;
+        case E::Alarm: t += " " + (e.a < 0 ? "Every government" : upper(the(e.a))) + (e.value > 0 ? " trusts us less" : " trusts us more") + (std::abs(e.value) >= 10 ? ", and by a great deal." : "."); break;
+        case E::Guard: t += e.value > 0 ? " We are more on our guard against " + (e.a < 0 ? "everybody" : the(e.a)) + "." : " We are less on our guard against " + (e.a < 0 ? "others" : the(e.a)) + "."; break;
+        case E::Drill: t += e.value > 0 ? " Every division is better trained" + std::string(e.value >= 60 ? ", and clearly so." : ".") : std::string(" The divisions learn less for a time."); break;
+        case E::Staff: t += e.value < 100 ? " Orders reach the troops " + std::to_string(100 - e.value) + " % faster." : " Orders take " + std::to_string(e.value - 100) + " % longer to reach the troops."; break;
+        case E::Works: t += " Field works stand along the border with " + the(e.a) + (e.value >= 700 ? ", wire, mines and concrete." : ", trenches and wire."); break;
+        case E::Send: t += " " + std::to_string(e.value) + " more divisions are meant for " + the(e.a) + "."; break;
+        case E::Stake: { const auto& q = d.questions[size_t(e.a)]; const std::string about = size_t(e.a) >= d.table ? "an attack on " + the(q.target) : low(q.title); t += e.value > 0 ? " Our government will go further over " + about + "." : " Our government will do less over " + about + "."; break; }
+        case E::Rest: { const auto& a = d.acts[size_t(e.a)]; t += a.what == states::Row::Claim ? " Our government raises no claim any more: " + low(d.questions[size_t(a.about[0])].title) + "." : " Our government will not come to this by itself any more: " + a.text + "."; break; }
+        case E::Urge: { const auto& a = d.acts[size_t(e.a)]; t += (e.value > 0 ? " Our government wants this more: " : " Our government wants this less: ") + (a.what == states::Row::Claim ? low(d.questions[size_t(a.about[0])].title) : a.text) + "."; break; }
+        case E::Favour: t += " " + (e.a < 0 ? "Everybody" : upper(the(e.a))) + " will remember that we have " + e.key + ". It counts whenever we ask it for something."; break;
+        case E::Drop: t += " We drop our claim: " + low(d.questions[size_t(e.a)].title) + "."; break;
+        case E::Firm: t += " " + upper(the(e.a)) + (e.value > 0 ? " will stand firmer in a crisis." : " will stand less firm in a crisis."); break;
+        case E::Renounce: t += " We take back what we promised " + the(e.a) + ", and everybody will see it."; break;
+        case E::War: t += " We are at war with " + the(e.a) + "."; break;
+        case E::Anew: t += " Others judge our word anew: what the old government broke no longer counts."; break;
+        case E::kKinds: break;
         case E::Will: t += e.value > 0 ? " The country will be more resolute in a crisis." : " The country will be less resolute in a crisis."; break;
-        case E::Offer: t += e.value > 0 ? " Moscow will be more inclined to choose us." : " Moscow will be less inclined to choose us."; break;
+        case E::Offer: if (d.acts[size_t(d.offers[size_t(e.a)].row)].power == me) { t += (e.value > 0 ? " Our government leans more towards this: " : " Our government leans less towards this: ") + low(d.offers[size_t(e.a)].text) + "."; break; } t += e.value > 0 ? " Moscow will be more inclined to choose us." : " Moscow will be less inclined to choose us."; break;
         case E::Done: t += " " + d.acts[size_t(e.a)].text + "."; break;
         case E::Call: t += e.value >= 3 ? " The whole army is mobilised." : e.value == 2 ? " Some of the reservists are called up." : " The border is manned."; break;
         case E::Dial: {
@@ -209,7 +225,7 @@ Memo paper(const Campaign& c, const Desk& k, const States::Paper& a, bool full =
     // The researchers' word for the way between yes and no stands only where the program knows what it does.
     const bool between = !r.middle.empty() && (!r.middleBooks || k.books());
     if (Campaign::playerDecides) m.answers = {{t && !t->yes.empty() ? t->yes : "Let it go ahead", yes},
-        {between && t && !t->later.empty() ? t->later : "Not yet", between ? k.does(r.middle).substr(1) : "The question returns in three months. " + waits()}, {t && !t->no.empty() ? t->no : "No", no}};
+        {between && t && !t->later.empty() ? t->later : "Not yet", between ? k.does(r.middle).substr(1) : "The question returns in three months. " + waits()}, {t && !t->no.empty() ? t->no : "No", r.refuse.empty() ? no : "It is not done, and the question does not return." + k.does(r.refuse)}};
     else m.text += "\n" + yes;
     return m;
 }
@@ -256,9 +272,10 @@ std::vector<Memo> memos(const Campaign& c) {
         const auto& q = k.d.matters[size_t(before.matter)];
         Memo m;
         m.id = "matter:" + q.id + ":" + std::to_string(before.due), m.due = before.due * 24, m.title = q.topic, m.text = q.text;
-        for (auto& a : q.answers) m.answers.push_back({a.word, a.price + (a.price.ends_with('.') ? "" : ".") + k.does(a.effects)});
+        int star = -1;
+        for (size_t i = 0; i < q.answers.size(); ++i) if (const auto& a = q.answers[i]; k.s.offered(before.matter, int(i))) star = int(i) == q.star ? int(m.answers.size()) : star, m.answers.push_back({a.word, a.price + (a.price.ends_with('.') ? "" : ".") + k.does(a.effects)});
         // What comes without him is not marked as history's: it is what his government would do. Where nothing was decided, that is an answer of its own.
-        m.standing = q.star;
+        m.standing = star;
         if (q.star < 0) m.standing = int(m.answers.size()), m.answers.push_back({"Leave things as they are", "Nothing changes for now, and the question does not return."});
         if (!Campaign::playerDecides) m.answers.clear();
         out.push_back(std::move(m));
@@ -417,6 +434,13 @@ std::vector<Memo> memos(const Campaign& c) {
     return out;
 }
 
+std::vector<std::string> effectsSaid(const Campaign& c, const std::vector<states::Effect>& l) {
+    std::vector<std::string> out;
+    if (!c.cabinets || !c.player || c.cabinets.power[c.player] < 0) return out;
+    const Desk k{c, *c.cabinets.data, c.cabinets.states, c.cabinets.power[c.player], {}};
+    for (auto& e : l) if (std::string t = k.does({e}); t.size() > 1) out.push_back(t.substr(1));
+    return out;
+}
 std::string outcome(const Campaign& c, int row) {
     if (!c.cabinets || row < 0 || !c.player || c.cabinets.power[c.player] < 0) return "";
     const auto& r = c.cabinets.data->acts[size_t(row)];
@@ -507,7 +531,9 @@ bool sign(Campaign& c, const std::string& id, int answer) {
     const auto& d = *c.cabinets.data;
     for (auto& f : c.overseas) if (f.nation == c.player && f.wants > 0 && "ally:" + std::to_string(int(f.host)) + ":" + std::to_string(f.until) == id) return c.agree(f.host, answer == 0);
     if (const auto b = c.cabinets.states.before(); b.matter >= 0 && "matter:" + d.matters[size_t(b.matter)].id + ":" + std::to_string(b.due) == id) {
-        c.cabinets.states.settle(b.matter, answer < int(d.matters[size_t(b.matter)].answers.size()) ? answer : -1);
+        int which = -1, n = 0;                                  // those that wait for the books of his country are not on the paper
+        for (size_t i = 0; i < d.matters[size_t(b.matter)].answers.size(); ++i) if (c.cabinets.states.offered(b.matter, int(i)) && n++ == answer) which = int(i);
+        c.cabinets.states.settle(b.matter, which);
         return true;
     }
     if (id.starts_with("deal:")) {

@@ -1,0 +1,114 @@
+# What the answers to questions.tsv do, and those to acts of this state (docs/questions.md; columns and words: data/countries/FR/effects.tsv). All sizes are ours; none was fitted to a date.
+# What history chose (the star there) does nothing: the world as it is reckoned without a player is already the one in which it was chosen. An answer that is missing here is not offered, because the program cannot make it true.
+# act, ID, 2 and 3: the second and the third answer to an act of acts.tsv (papers.tsv: later, no). 1: what an act of the kind `own` does.
+# Dials wait for this country's books (data/countries/economies.tsv): without them an answer that has nothing else is not on the paper. Such answers are marked `books` in the note. The list: docs/questions.md, section 5.
+quarter	topic	choice	needs	effects	text	note
+1936Q1	money	1	!war:GB			
+1936Q1	money	2		pace GB 20 for 8;alarm DE 3;dial floor.planes 125% for 8;dial floor.guns 125% for 8;dial steel.civil 88% for 8		
+1936Q1	money	3		pace GB -20 for 8;alarm DE -3;alarm FR 3;dial floor.planes 80% for 8		
+1936Q2	factories	1	!war:GB			
+1936Q2	factories	2		dial floor.planes 88% for 4;dial floor.planes 120% for 8 in 4		
+1936Q2	factories	3		dial invest.floor 60% for 8;dial steel.civil 106% for 8		books
+1936Q2	fleet	1	!war:GB			
+1936Q2	fleet	2		alarm DE 2;alarm IT 2;pace GB -12 for 8;dial floor.ships 140% for 12;dial steel.ships 140% for 12		Small ships first is missing: the list of ships to be laid down hangs on no paper yet (navy)
+1936Q3	spain	1	rising,!war:GB			
+1936Q3	spain	2		alarm DE 3;alarm IT 4;alarm SU -4;alarm FR -2		
+1936Q3	spain	3		alarm FR 3;alarm SU 2		
+1936Q3	fighters	1	!war:GB			
+1936Q3	fighters	2		dial floor.planes 120% for 6 in 4		
+1936Q3	fighters	3		dial floor.planes 80% for 4		books
+1936Q4	army	1	!war:GB			
+1936Q4	army	2		pace GB 30 for 12;alarm FR -6;alarm DE 2;dial floor.planes 85% for 8;dial floor.guns 150% for 8		
+1936Q4	army	3		alarm FR -2;drill 15;pace GB 8 for 8		
+1936Q4	belgium	1	neutrality,!war:GB			
+1936Q4	belgium	2		alarm DE 2;word BE 18 DE		
+1936Q4	belgium	3		alarm FR -3;alarm BE 4;stake on:BE -8		
+1937Q1	loan	1	!war:GB			
+1937Q1	loan	2		dial steel.civil 90% for 8;will 2		
+1937Q1	loan	3		pace GB -15 for 6;alarm FR 2;dial floor.planes 85% for 6;dial floor.ships 85% for 6		
+1937Q1	airdefence	1	!war:GB			
+1937Q1	airdefence	2		will 4;pace GB -12 for 8;dial floor.guns 125% for 8		
+1937Q1	airdefence	3		will -3;alarm DE 2;dial floor.planes 115% for 6		
+1937Q3	piracy	1	rising,!war:GB			
+1937Q3	piracy	2		alarm FR 2;alarm IT -1		
+1937Q3	piracy	3		alarm FR 3;alarm IT -2;alarm SU 2		
+1937Q3	trade	1	!war:GB			
+1937Q3	trade	2		pace GB 10 for 6;dial floor.planes 115% for 6;dial floor.guns 115% for 6;dial steel.civil 92% for 6		
+1937Q3	trade	3		pace GB 20 for 8;alarm DE 2;dial floor.planes 125% for 8;dial floor.guns 125% for 8;dial steel.civil 85% for 8		
+1937Q4	priorities	1	!war:GB			
+1937Q4	priorities	2		pace GB 25 for 8;alarm FR -5;send FR 2;dial floor.ships 85% for 8		
+1937Q4	priorities	3		pace GB 8 for 8;alarm FR -2;staff 105		
+1938Q1	czechoslovakia	1	held:austria,!open:sudetenland,!tried:sudetenland,!war:GB			
+1938Q1	czechoslovakia	2		word CZ 20 DE;alarm DE 6;alarm FR -5;alarm SU -3		
+1938Q1	czechoslovakia	3		press CZ;alarm FR 4;alarm CZ 8;alarm SU 4		
+1938Q2	aircraft	1	held:austria,!war:GB			
+1938Q2	aircraft	2		will 3;alarm FR 1;dial floor.planes 110% for 4		
+1938Q2	aircraft	3		will -3;alarm DE 2;dial floor.planes 85% for 6		
+1938Q4	fighters	1	!war:GB			
+1938Q4	fighters	2		dial floor.planes 110% for 4;dial steel.civil 90% for 4		
+1938Q4	fighters	3		dial floor.guns 130% for 4;dial floor.planes 85% for 4		books
+1939Q1	continent	1	held:austria,!war:GB			
+1939Q1	continent	2		pace GB -20 for 8;alarm FR 3;dial abroad.arms 150% for 4		
+1939Q1	continent	3		pace GB -40 for 8;alarm FR 6;alarm DE -3		
+1939Q1	promises	1	broken:DE,!guarantee,!war:GB			
+1939Q1	promises	2		offer alliance 9;alarm PL 4;alarm DE 3		
+1939Q1	promises	3		rest guarantee;alarm PL 4;alarm FR 5;alarm RO 3		
+1939Q2	callup	1	broken:DE,!war:GB			
+1939Q2	callup	2		pace GB -15 for 4;drill 25		
+1939Q2	callup	3		pace GB -8 for 4;alarm FR 1;dial protect 120% for 6		
+1939Q3	moscow	1	broken:DE,!pactberlin,!alliance,!moscow,!war:GB			
+1939Q3	moscow	2		offer alliance 12;alarm PL 6;alarm SU -4		
+1939Q3	moscow	3		offer alliance -15;alarm PL -3;alarm FR 3		
+1939Q4	warlength	1	war:GB-DE			
+1939Q4	warlength	2		pace GB 15 for 4;alarm FR -3;dial abroad.arms 300% for 4;dial abroad.arms 10% for 8 in 4		
+1939Q4	warlength	3		pace GB 30 for 8;send FR 4;alarm FR -5;dial floor.guns 125% for 8;dial steel.guns 125% for 8;dial floor.planes 88% for 8		
+1939Q4	peaceoffer	1	war:GB-DE,beaten:PL,!losing:FR			
+1939Q4	peaceoffer	2		alarm IT -3;alarm BE -2;alarm NL -2;alarm NO -2;alarm SE -2		
+1939Q4	peaceoffer	3		will -10;alarm FR 10;alarm DE -5		
+1940Q1	finland	1	war:SU-FI,war:GB-DE			
+1940Q1	finland	2		alarm NO 15;alarm SE 12;alarm SU 6;alarm FI -6		
+1940Q1	finland	3		alarm FI -8;alarm SU 2;pace FI 25 for 2		
+1940Q1	rations	1	war:GB-DE			
+1940Q1	rations	2		will 1;dial abroad.food 85% for 4		
+1940Q1	rations	3		will -3		
+1940Q2	terms	1	war:GB-DE,losing:FR			
+1940Q2	terms	2		will -12;alarm FR 4;alarm IT -4		
+1940Q2	terms	3		will -4		
+1940Q3	aircraft	1	war:GB-DE,losing:FR			
+1940Q3	aircraft	2		pace GB 10 for 4;dial floor.planes 88% for 2		
+1940Q3	aircraft	3		drill 10;dial floor.planes 92% for 2;dial spares 150% for 4		
+1940Q4	dollars	1	war:GB-DE			
+1940Q4	dollars	2		pace GB -15 for 4;dial abroad.arms 40% for 6		
+1940Q4	dollars	3		will -1;dial abroad.arms 140% for 8		
+1941Q1	atlantic	1	war:GB-DE			
+1941Q1	atlantic	3		will -2;dial steel.civil 85% for 4;dial abroad.ore 80% for 4		Aircraft to the ocean is missing: the map ends west of Ireland
+1941Q1	greece	1	war:GB,war:IT-GR			
+1941Q1	greece	2		alarm GR 10;alarm YU 4;alarm TR 3		
+1941Q1	greece	3		alarm TR -4;alarm GR 6		
+1941Q3	russia	1	war:DE-SU,war:GB-DE			
+1941Q3	russia	2		alarm SU 8;pace GB 10 for 4;dial floor.tanks 110% for 4		A landing in France is missing: no government here lands on an enemy coast by a paper
+1941Q4	women	1	war:GB-DE			
+1941Q4	women	2		dial comb 140% for 4;will -1		
+1941Q4	women	3		pace GB -30 for 8;drill 15;dial callup.army 75% for 8		
+act	sanctionslift	2		alarm IT 1;wait 60		
+act	sanctionslift	3		alarm IT 5;alarm FR -1;alarm SU -2		
+act	fleet1938	1		will 5;alarm DE 2;alarm FR -4;alarm CZ -4;call 1		
+act	stafftalks	1		send FR 2;alarm FR -4;alarm DE 2;favour FR 4 sat down with its General Staff		
+act	supplyministry	1		pace GB 18 for 8;alarm FR -2;alarm DE 2;dial floor.guns 125% for 8;dial steel.guns 125% for 8;dial steel.civil 90% for 8		
+act	greeceforce	1		send GR 4;alarm GR -5;alarm YU -2;alarm TR -2		
+act	territorialschools	1		drill 30;pace GB -10 for 4		
+# Added on 24 December 2026, with their questions
+1938Q1	regular army	1	!war:GB			
+1938Q1	regular army	2		drill 25;pace GB -5 for 4		The third changes nothing
+1939Q1	staffcollege	1	!war:GB			
+1939Q1	staffcollege	2		staff 88;drill 8		
+1939Q1	staffcollege	3		staff 95;alarm FR -2		
+1940Q3	homeguard	1	war:GB			
+1940Q3	homeguard	2		will 4;pace GB -8 for 2		
+1940Q3	homeguard	3		pace GB 10 for 4;will -1		
+1941Q2	trainingathome	1				
+1941Q2	trainingathome	2		drill 45;staff 94		
+1941Q2	trainingathome	3		drill -15;pace GB 10 for 3		
+1941Q4	battleschools	1				
+1941Q4	battleschools	2		drill 40;will -1		
+1941Q4	battleschools	3		drill -8;will 1		

@@ -1,0 +1,219 @@
+# The long aims of the Soviet Union: docs/paths.md and the head of data/countries/DE/paths.txt. No path here ends the regime: nobody who could have ended it was left alive, and we invent no such man. So the Report runs on in all of them.
+# Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
+
+path su_time
+title Time by a pact
+history
+weight 70
+aim Let the others fight each other first, and take what they cannot defend.
+text Berlin offers what London cannot: time, and other countries' land. The time is real. It is paid for by Poland, Finland, the Baltic states and Romania, and by those who live there; what is done to them is told in the Report.
+wanted Joseph Stalin and Vyacheslav Molotov, from the spring of 1939 on.
+source MELT ch. 2; NSR
+won The border has moved three hundred kilometres to the west, and the war has not come over it yet.
+fails war:DE-SU = Germany has attacked. The time is over.
+step su_time1
+title A new man for foreign affairs
+start 1936
+days 14
+need broken:DE|open:danzig = Prague is taken, or Danzig is being asked for
+need !moscow,!moscow2 = We have not chosen yet
+text Litvinov, a Jew and a friend of London, is dismissed at night, and his office is surrounded by troops. In Berlin they understand at once.
+gives offer pactberlin 14;offer alliance -4;alarm DE -5;alarm GB 3;alarm FR 3
+told Molotov takes Litvinov's place at the head of foreign affairs
+step su_time2
+when pactberlin
+title The signature
+text A pact with Germany and a paper beside it that is not to be spoken of. It says which countries belong to whom.
+step su_time3
+act polandeast
+title Eastern Poland
+text The army crosses the border while Warsaw still fights, and says that it has come to protect.
+step su_time4
+act bases
+title Bases on the Baltic
+text Estonia, Latvia and Lithuania are asked for harbours and airfields. They have seen what has become of Poland.
+step su_time5
+title Concrete on the Bug
+days 180
+need held:polandeast = We hold eastern Poland
+text New works on a new border, and the guns out of the old ones. For a year there is neither the one nor the other.
+takes pace SU -15 for 4;will -2
+gives works DE 650;will 4;alarm DE 2
+told The Red Army builds works along its new border with Germany
+step su_time6
+title Every train on time
+days 30
+need pactberlin,war:DE-GB = Germany is at war in the west
+text Oil, grain, manganese and phosphates to the day. As long as the trains come, somebody in Berlin has a reason to wait.
+takes will -2
+gives alarm DE -10;favour DE 10 sent the grain and oil it lived on;guard DE -6
+told Soviet grain and oil reach Germany on the day that was agreed
+
+path su_secure
+title Collective security
+against su_time su_alone
+weight 16
+more 16 fought:sudetenland
+picture alliance
+aim A treaty from the Atlantic to the Volga, before Berlin has made up its mind.
+text The enemies of Berlin are more than Berlin can fight, if they are one. But London does not trust a government that has its marshals shot, and Warsaw and Bucharest have had Russian garrisons before. The path has to buy trust with deeds, and trust is what Moscow has destroyed most of.
+text The regime stays. In 1937 and 1938 it kills hundreds of thousands of its own people while it speaks for peace in Geneva. The Report tells both.
+wanted Maxim Litvinov, People's Commissar for Foreign Affairs until 3 May 1939; Ivan Maisky in London and Yakov Surits in Paris.
+source MELT_POL2; VERSHININ
+won Nobody in Europe stands alone any more, and whoever begins a war has it on all sides.
+fails pactberlin = We have signed with Berlin.
+fails war:DE-SU = Germany has attacked before anybody signed.
+step su_secure1
+title Numbers for Paris
+days 40
+need chamber = The French Chamber has voted the pact
+text The French staff asks what the Red Army would send if Germany attacks. So far each side has waited for the other to be honest first.
+gives favour FR 10 answered its General Staff with numbers;alarm FR -4;offer alliance 5
+told Moscow tells the French General Staff what it would send
+step su_secure2
+title Back from the border
+days 60
+text All troops go back by a day's march from Poland and Romania, and foreign officers may come and count. If war comes, it costs four days.
+takes staff 106
+gives alarm PL -8;alarm RO -8;alarm FI -4;favour PL 16 moved our army back from its border;favour RO 16 moved our army back from its border;pace SU -5 for 4
+told The Red Army moves back from the borders of Poland and Romania
+step su_secure3
+title A word that waits for nobody
+days 21
+need !settled:sudetenland = Czechoslovakia still has its border
+text The treaty of 1935 says that Moscow helps if Paris does. This one says that Moscow helps.
+gives word CZ 24 DE;alarm CZ -6;firm CZ 8;firm FR 5;alarm DE 5;favour FR 6 promised Prague help without waiting for anybody
+told Moscow promises Prague its help, whatever others do
+step su_secure4
+title A road through somebody's country
+days 45
+text Warsaw or Bucharest, one of the two is enough. Each will weigh what it fears more, and what we have done to be believed.
+ask passage PL
+ask passage RO
+enough 1
+gives offer alliance 10;alarm DE 6;stake danzig 15;stake sudetenland 15
+page path.road
+told A neighbour in the west opens its roads to the Red Army
+step su_secure5
+title One treaty for three
+days 30
+text Britain, France and the Soviet Union, with a military part that names divisions and days. It is signed at once or not at all.
+ask alliance FR
+ask alliance GB
+gives rest moscow;rest moscow2;will 6
+page path.three
+told Britain, France and the Soviet Union sign one treaty
+step su_secure6
+title An army that is expected
+days 90
+text A treaty is as good as the trains. Bridges over the Dvina and the Dniester, dumps, and maps of a country in which one is a guest.
+takes pace SU -8 for 2
+gives staff 86;drill 18;will 6
+told The Red Army prepares to march through a friend's country
+
+path su_healed
+title An army healed
+weight 14
+more 10 held:polandeast
+more 16 fought:karelia
+aim An army that can think for itself again, before it has to.
+text In 1937 and 1938 the state shot or jailed most of those who led its army above the regiments. The dead do not come back, and nobody who had them killed is asked about it. What can be done is to teach those who are left, to let some out of prison, and to let officers decide without being afraid of it.
+text The regime stays, and with it the fear. The Report runs on.
+wanted Boris Shaposhnikov at the General Staff, Semyon Timoshenko as Commissar from May 1940, Nikolai Voronov of the artillery, and every regiment that was in Finland.
+source MELT ch. 9; memory
+won The army has learnt its trade again. What it lost in 1937 it has not got back.
+fails war:DE-SU = The war has come before the army was ready. What has been done stays done.
+step su_healed1
+title Files are opened again
+days 90
+need purge = The heads of the army have been shot
+text Some of those who were arrested sit in camps and prisons and are alive. About a third of all dismissed officers were taken back by 1941 in history, among them Konstantin Rokossovsky. Most of the generals are dead.
+gives staff 92;drill 8
+told Some of the dismissed officers of the Red Army are given regiments again
+step su_healed2
+title Schools for captains
+days 150
+need purge = The heads of the army have been shot
+text Regiments are led by men who led a company two years ago. They go to school for half a year, a third of them at a time.
+takes pace SU -15 for 4
+gives drill 32
+told The Red Army sends its commanders to school
+step su_healed3
+title The tanks stay together
+days 60
+text After Poland some wanted to break up the tank corps, because they had stood on the roads without fuel. This path gives them lorries instead.
+takes pace SU -6 for 4;dial floor.tanks 85% for 4
+gives rest tankbrigades;staff 90;drill 12;dial floor.trucks 140% for 6
+told The Red Army keeps its tank corps, and gives them lorries
+step su_healed4
+title One man commands
+days 45
+text Every order carries two signatures, the commander's and the commissar's. From now on one is enough. The Party grumbles, and can take it back any day.
+takes will -2
+gives staff 80
+told Commanders of the Red Army sign their orders alone
+step su_healed5
+title What war asks
+days 150
+text By night, in snow, without a timetable, with live shells overhead. Whoever only reports success is dismissed, for once with a pension.
+takes dial floor.ammo 92% for 2
+gives drill 45;will 3
+told The Red Army trains by day and by night, as if it were at war
+step su_healed6
+title Not where they expect it
+days 60
+text The first line thin and dug in, the mass of the army two hundred kilometres behind it, airfields that change. It means saying aloud that an enemy may come a long way.
+takes alarm DE 3
+gives works DE 450;works RO 300;will 6;staff 94
+told The Red Army puts its main forces behind the rivers
+
+path su_alone
+title Turn round in time
+against su_time
+weight 8
+more 14 beaten:FR,war:DE-GB
+aim Be on the other side before Berlin decides on which side we are.
+text France has fallen in six weeks, and the pact has given all that it can give. London is still at war, and has sent somebody to talk. To turn round needs a year, and Berlin has eyes at every station.
+text The regime stays, and holds what it has taken. The Report runs on.
+wanted Maxim Litvinov, who had lost his office for it; Sir Stafford Cripps asked for it in July 1940 and was heard politely.
+source memory
+won When it begins, it does not begin as Berlin has planned it.
+fails war:DE-SU,!su_alone5 = Germany has attacked first.
+step su_alone1
+start 1939
+title Listen to Cripps
+days 21
+need war:DE-GB,pactberlin = Britain is at war with Germany, and we are bound to it
+text Stalin receives him, and tells Berlin of it, as he has done until now. This time he does not tell all.
+gives alarm GB -6;favour GB 8 listened when it was alone;alarm DE 3
+told Moscow receives the British ambassador
+step su_alone2
+start 1939
+title The trains grow slower
+days 30
+text Snow, a broken bridge, a form that is missing. Berlin has made the same excuses for its machines.
+gives alarm DE 5;favour GB 6 held back Germany's oil;pace SU 8 for 4;will 2
+told Soviet trains to Germany run late
+step su_alone3
+start 1939
+title A word to Belgrade
+days 14
+text Berlin wants the Balkans quiet. A treaty of friendship with Yugoslavia says that Moscow is not indifferent. In history it was signed on a night in April 1941, hours before the bombs.
+gives word YU 16 DE;alarm DE 8;alarm YU -8;firm YU 8;favour GB 4 given Belgrade our word
+told Moscow gives Belgrade its word
+step su_alone4
+start 1939
+title Not surprised
+days 45
+text Blackout, ammunition in the tanks, families out of the garrisons, and aircraft that are not parked in rows. Nobody can do that in secret.
+gives call 3;works DE 600;alarm DE 10;drill 10;will 5
+told The Red Army calls up its reserves and mans the border
+step su_alone5
+start 1939
+title The other alliance
+days 14
+text London has nothing to offer but itself and what America will lend it. Moscow has nothing to offer but everything.
+ask alliance GB
+gives will 8;favour GB 6 joined it when it was alone
+page path.turn
+told Moscow and London sign an alliance

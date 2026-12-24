@@ -107,8 +107,12 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     const double need = std::clamp(foe / std::max(1.0, ours), 0.2, 1.5);
     w.need = int(std::lround(need * 100));
     w.want = int16_t(std::lround(kPlan * std::min(word, 20) / 20 * need));
+    int sent = 0;                                               // its government has resolved to do more for him: paths.cpp
+    for (auto& s : sends_) if (s.nation == n && s.host == host) sent = s.many * 10;
+    w.want = int16_t(w.want + sent);
     if (word < 10 || foe <= 0) w.want = 0;
     w.keep = int16_t((w.pressed ? kKeepsPressed : kKeeps) + (coast ? kAcross + across / 2 : 0));
+    w.keep = int16_t(std::max(0, w.keep - sent / 2));           // and to keep less at home for it
     if (land) w.keep = int16_t(std::min(30000.0, w.keep + across * 1.5));
     // Who is there, on his way, and who could go.
     const Overseas* old = force(n, host);

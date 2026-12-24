@@ -67,8 +67,8 @@ public:
     void draw(app::View& v, bool sun = false);
     void parade(app::View& v, const Moment& m); // all models in rows, to look at them; WW2_PARADE=1
     int count = 0;
-    struct Mark { float x, y, z, size, light; Nation nation; };
-    std::vector<Mark> marks;                    // a dark place under whoever stands there; light below 0
+    struct Mark { float x, y, z, size, dark; bool ours, chosen; };
+    std::vector<Mark> marks;                    // a dark place under whoever stands there, a little blue under ours and a little red under his; chosen: with a thin ring, for whom the player has picked
     struct Member { double x, y; float z, size; const Track* of; int16_t squad; };
     std::vector<Member> members;                // riflemen near the camera, only for the outline
     void outline(app::View& v, const app::Game& g, const std::vector<std::unique_ptr<Stage>>& stages) const;
@@ -105,6 +105,7 @@ private:
     bool packed(Model m, float dist, const Figure& f, const Pose& p);        // drawn from there; false if it is not in it
     render::Models* pack_ = nullptr;
     double clock_ = 0;                          // seconds on screen
+    bool ours_ = true, chosen_ = false;         // of the company being drawn
     void add(Model m, float dist, const Figure& f);
     void tread(Model m, const Figure& f, const Pose& p) const;      // the grass and corn under it: render/trodden.hpp
     render::Trodden* trodden_ = nullptr;

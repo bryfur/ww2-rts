@@ -20,7 +20,7 @@ float noise(vec2 p, uint s) {
 float cloud(vec2 p, uint s) { return noise(p, s) * 0.55 + noise(p * 2.1, s + 1u) * 0.3 + noise(p * 4.3, s + 2u) * 0.15; }
 void main() {
     outColour = vec4(0.0);
-    float glow = vMisc.x, r = length(vUv);
+    float glow = vMisc.x, r = length(vUv), wide = fwidth(r);
     uint s = uint(vMisc.y * 4096.0), kind = uint(vMisc.z);
     if (kind == 0u) {                           // smoke and dust: a lumpy ball lit by the sun
         if (r > 1.0) return;
@@ -58,7 +58,8 @@ void main() {
         outColour = vec4(mix(vec3(1.6, 0.26, 0.02), vec3(6.0, 3.3, 0.9), heat * heat) * a, a * 0.55);
     } else if (kind == 5u) {                    // lighter ground under a figure
         if (glow > 0.0) { float a = pow(max(1.0 - r, 0.0), 1.6) * vColour.a; outColour = vec4(srgb(vColour.rgb) * a, 0.0); return; }        // lit by a lamp or a fire
-        float a = smoothstep(1.0, 0.45, r) * vColour.a;
+        if (glow < 0.0) { float a = (1.0 - smoothstep(0.6 * wide, 1.5 * wide, abs(r - 0.88))) * vColour.a; outColour = vec4(srgb(vColour.rgb) * a, a); return; }        // a thin ring round whom the player has picked, as bright by night
+        float a = smoothstep(1.0, 0.35, r) * vColour.a;
         vec3 c = srgb(vColour.rgb) * (frame.sunlit * 0.75 + frame.skylit);
         outColour = vec4(haze(c, vPos) * a, a);
     } else {                                    // earth thrown up in spikes

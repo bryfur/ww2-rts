@@ -415,7 +415,9 @@ void main() {
         ground += a.w * town;
     }
     if (b.y > 0.0) {
-        vec3 bare = high_ > 60.0 || steep > 0.12 ? rock : srgb(mix(vec3(0.66, 0.60, 0.48), vec3(0.72, 0.66, 0.53), n1)) * (0.9 + 0.2 * n3);     // rock, or sand by the sea
+        // Bare ground: sand by the sea; inland the trodden earth of yards and lanes as long as it lies flat and low, and rock on what is steep or high.
+        vec3 trodden = srgb(mix(vec3(0.470, 0.415, 0.325), vec3(0.550, 0.490, 0.390), 0.5 * n1 + 0.5 * n2) * (0.80 + 0.16 * n3 + 0.24 * grit));
+        vec3 bare = high_ > 60.0 || steep > 0.12 ? mix(trodden, rock, smoothstep(0.16, 0.34, steep + 0.14 * smoothstep(700.0, 1500.0, high_) + 0.12 * (n2 - 0.5))) : srgb(mix(vec3(0.66, 0.60, 0.48), vec3(0.72, 0.66, 0.53), n1)) * (0.9 + 0.2 * n3);     // rock, or sand by the sea
         if (style == SOUTH && high_ > 60.0) bare = mix(bare, srgb(vec3(0.60, 0.51, 0.38)) * vary, 0.6);
         if (frame.sheet.x < 30.0 && vFar.y < 0.7028) {     // the desert south of 36.5 N: no beach below sixty metres, sand and gravel all over, bare rock where it is steep
             float dry = smoothstep(0.35, 0.85, NEAR(farGround, vFar, log2(max(foot, 60.0) * 2.5e-8), frame.globe.z).b) * smoothstep(0.7028, 0.6920, vFar.y);

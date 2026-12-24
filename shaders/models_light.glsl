@@ -152,6 +152,6 @@ void main() {
     if (kind == TREE) col += c * vec3(0.34, 0.36, 0.14) * pow(max(dot(-v, frame.sun), 0.0), 3.0) * lit;     // sun through leaves
 #endif
     // Whoever fights here stands out a little from what he stands on: the sky's light along his upper edge.
-    if (kind < HOUSE) col += (frame.skylit * 0.62 + frame.sunlit * 0.10 * reached) * square(1.0 - nv) * smoothstep(-0.25, 0.55, n.z) * mix(0.55, 1.0, small_);
+    if (kind < HOUSE) col += (frame.skylit * 0.62 + frame.sunlit * 0.10 * reached) * square(1.0 - nv) * smoothstep(-0.25, 0.55, n.z) * mix(0.55, 1.35, small_);
     outColour = vec4(haze(col, vPos, kind >= HOUSE ? 1.0 : 0.45), 1.0);
 }

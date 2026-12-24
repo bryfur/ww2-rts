@@ -515,11 +515,11 @@ void Fire::end(app::View& v, const std::vector<Figures::Mark>& marks) {
         if (d > reach * 0.75f && s.kind != Streak) s.size *= std::max(0.0f, (reach - d) / (reach * 0.25f));
     }
     std::sort(order_.begin(), order_.end());
-    sprites_ = v.gpu.alloc<Sprite>(list_.size() + marks.size());
+    sprites_ = v.gpu.alloc<Sprite>(list_.size() + marks.size() * 2);
     size_t at = 0;
     for (const Figures::Mark& k : marks) {
-        const Sprite s{{k.x, k.y, k.z + 0.15f}, k.size * 0.85f, {0, 0, 0}, 0, rgba(0.10f, 0.09f, 0.07f, -k.light), Ground, 0, 0};
-        sprites_.map[at++] = s;
+        if (k.dark > 0.01f) sprites_.map[at++] = {{k.x, k.y, k.z + 0.15f}, k.size, {0, 0, 0}, 0, k.ours ? rgba(0.075f, 0.105f, 0.165f, k.dark) : rgba(0.185f, 0.070f, 0.050f, k.dark), Ground, 0, 0};
+        if (k.chosen) sprites_.map[at++] = {{k.x, k.y, k.z + 0.18f}, k.size * 1.12f, {0, 0, 0}, -1, rgba(0.93f, 0.93f, 0.86f, 0.80f), Ground, 0, 0};
     }
     for (size_t i = 0; i < order_.size(); ++i) sprites_.map[at++] = list_[order_[i].second];
     count = int(at);

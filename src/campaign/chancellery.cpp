@@ -877,7 +877,7 @@ std::vector<Could> could(const Campaign& c) {
         Could x;
         x.id = "dig:0", x.days = 100, x.title = "Fortify part of the border", x.point = true;
         x.text = "Choose a place in our own country, no farther than forty kilometres from a border. For a hundred days builders and soldiers dig there, for twenty-six kilometres round it: trenches, wire, and concrete at the crossroads. The works stay.";
-        x.price = "Whoever attacks there later runs into them. Until they are done we build fewer guns and raise our divisions a little later, and the neighbour is on his guard.";
+        x.price = "Whoever attacks there later runs into them. For half a year we build fewer guns and raise our divisions a little later, and the neighbour is on his guard.";
         out.push_back(std::move(x));
     }
     if (c.mayVisit()) {

@@ -1644,20 +1644,20 @@ told The British government warns its newspapers
 letter gbw_register
 from GB
 writer Mr Bevin, Minister of Labour
-title Born in 1920
+title For the first time in any country
 place -1.89 52.48 Birmingham
 sign factory
-need war:GB-DE, since:guarantee-23|losing:GB
+need war:GB-DE, since:guarantee-30
 weight 75
-text The works are short of half a million people, and Mr Bevin knows where they are: at home, in shops, and in the kitchens of others. He would have every woman who was born in 1920 come to the Labour Exchange on a Saturday and write down what she does. In the next months the older ones would follow.
-text He calls it registering. Whoever has registered can be sent somewhere. In the Cabinet it has been said that the soldiers would not like it. He has asked who had asked the women.
-source memory: the Registration for Employment Order of March 1941, the first Saturday of 19 April for those born in 1920, and Bevin. The last sentence is ours
-answer They register, and are asked first
+text Since spring women have been going to the Labour Exchange on Saturdays, a year at a time, to write down what they do. The works are still short of half a million people. Mr Bevin would now have the unmarried ones between twenty and thirty called up like the men: for the services, for civil defence or for the works, as they choose. No country has done it.
+text In the Cabinet it has been said that the soldiers would not like it. Mr Bevin has asked whether anybody had asked the women.
+source memory: registration from April 1941 on, the debates of that autumn, and the National Service (No. 2) Act of 18 December 1941. The last sentence is ours
+answer Call them up, and let them choose
 stands
-costs Most say yes. At Birmingham some ask for a lathe, and for the pay of the man who had stood at it.
-gives dial floor.planes 103% for 4;will 1
-told Women register for work in Britain
-answer They register, and are sent
+costs Most choose the works or the Air Force. At Birmingham some ask for a lathe, and for the pay of the man who had stood at it.
+gives dial floor.planes 103% for 4;will -1
+told Britain calls up its women
+answer Call them up, and send them where they are short
 costs The hostels are built after the trains have arrived. There are rows, and then there are aircraft.
 gives dial floor.planes 109% for 6;dial floor.guns 107% for 6;dial floor.tanks 107% for 6;will -4;gold -9
 told Britain sends its women to the works
@@ -1672,8 +1672,8 @@ writer The President of the Board of Trade
 title Sixty-six coupons
 place -2.24 53.48 Manchester
 sign factory
-need war:GB-DE, since:nopeacealone-15|beaten:FR, !losing:GB
-weight 61
+need war:GB-DE, since:guarantee-25, !losing:GB
+weight 71
 text Half of the mills in Lancashire weave for uniforms. What the other half makes for forty-seven million people would fill a third of the shops. The Board of Trade has printed coupons in secret, and as nobody was to know, it has printed them as margarine: twenty-six for a man's suit, two for a pair of stockings, sixty-six a year for everybody, the King included.
 text The Prime Minister is against it. He says that he will not see the people in rags. The President says that this is what he wants to prevent.
 source memory: clothes rationing from 1 June 1941, the unused margarine coupons and Churchill's objection; HANCOCK

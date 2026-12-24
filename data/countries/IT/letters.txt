@@ -1104,7 +1104,7 @@ writer The Inspector of Engineers
 title The wall for which nobody gives a reason
 place 11.51 47.00 The Brenner
 sign bunker
-need war:DE-GB, held:austria, !war:IT, !beaten:DE, !war:DE-IT
+need from:1939-09-03, war:DE-GB, held:austria, !war:IT, !beaten:DE, !war:DE-IT
 weight 74
 text At the Brenner some thousand people pour concrete by day and by lamplight. It is for guns that look north. Our ally lives there. Count Ciano has told the German Ambassador that it had been ordered long ago and that contractors have to be paid.
 text In the valley the wall has a name already. It is called the line "I don't trust you". The engineers ask whether they should go on in winter, which is dear, and which can be seen from the Austrian side with the naked eye.
@@ -1129,7 +1129,7 @@ writer Sir Percy Loraine, British Ambassador
 title Ten days before Gibraltar
 place -5.35 36.12 Gibraltar
 sign ship
-need war:DE-GB, !war:IT, !beaten:GB
+need from:1939-09-10, war:DE-GB, !war:IT, !beaten:GB
 weight 71
 text Since September our ships have been stopped off Gibraltar, Haifa and Port Said, a dozen a week, and wait while somebody turns over the cotton. What might be meant for Germany stays behind. The Duce has seen the list. He has underlined every day on it.
 text Sir Percy, who is sorry, proposes that it could be settled ashore: our word for what stays in the country, theirs that they believe it. London would then also buy something from us: aircraft, guns, and as many lemons as we like.

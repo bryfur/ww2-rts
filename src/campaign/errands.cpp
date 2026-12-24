@@ -58,7 +58,7 @@ bool Campaign::sendVisit(double x, double y, std::string* why) {
     t.order = navy::Order::Move, t.port = v.port, t.until = navy::kVisit;
     const auto r = orderSea(v.squadron, t);
     if (!r.ok) { if (why) *why = "It cannot sail there: " + std::string(r.no) + "."; return false; }
-    say(Event::Note, player, ground->cellAt(x, y), 1, v.ship + " sails on a visit to " + v.place, true);
+    say(Event::Note, player, ground->cellAt(x, y), 1, "The " + v.ship + " sails on a visit to " + v.place, true);
     return true;
 }
 // They are there. A large ship says more than a small one, and whoever trusts us already is not won twice. Those who are asking something of the host at the time see it as well.
@@ -71,7 +71,7 @@ void Campaign::visited(int squadron, int port) {
     withShore([&](navy::Shore& s) { host = s.owner(p.at); });
     const int cell = ground->cellAt(p.at.x, p.at.y), me = cabinets.power[player], him = cabinets.power[host];
     const std::string ship = sea.ships[size_t(q.ships[0])].name;
-    std::string t = ship + " lies at " + p.name + " for five days, with flags, and open to visitors";
+    std::string t = "The " + ship + " lies at " + p.name + " for five days, with flags, and open to visitors";
     if (me >= 0 && him >= 0) {
         const auto& d = *cabinets.data;
         const int size = q.kind < navy::Kind::Cruiser ? 5 : 3, wins = std::min(size, std::max(1, cabinets.states.alarm(him, me) / 40));
@@ -130,7 +130,7 @@ bool Campaign::fortify(int cell, std::string* why) {
     std::string bad;
     if (!states::effects(d, me, words, l, bad)) return no("Nobody knows how: " + bad + ".");
     cabinets.states.carry(l);
-    say(Event::Note, player, cell, 1, "Work begins on trenches, wire and concrete round " + town, true);
+    say(Event::Note, player, cell, 1, "Work begins on trenches, wire and concrete " + std::string(town.find(" of ") == town.npos ? "round " : "") + town, true);
     return true;
 }
 }  // namespace campaign

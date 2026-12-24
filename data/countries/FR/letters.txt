@@ -473,8 +473,8 @@ writer General Georges
 title A line that looks at nobody
 place 6.93 49.20 The Maginot Line
 sign bunker
-need from:1938-06-01, beaten:DE
-weight 63
+need from:1939-03-01, beaten:DE
+weight 52
 text Germany is beaten. Along the Rhine eighty thousand people still sit thirty metres under the ground, run the pumps, oil the turrets and look out over a country that has no army. General Georges writes that they are among the best he has, and that they have begun to grow mushrooms.
 text The Treasury would switch off the light and send everybody home. The gunners say that a turret which is not turned for a year does not turn any more.
 source ours: a world in which Germany has lost before 1939. The crews and what a turret needs: WP_MAGINOT

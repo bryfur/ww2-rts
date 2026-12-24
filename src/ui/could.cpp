@@ -65,7 +65,7 @@ void Ui::couldDetail(Paint& p, app::Game& g, Rect r) {
     if (const std::string done = "It is done on "; price.starts_with(done)) if (const size_t n = price.find('.'); n != std::string::npos) on = ": done on " + price.substr(done.size(), n - done.size()), price = price.substr(std::min(price.size(), n + 2));
     float y = r.y0 + 18 * s, size = 23;
     while (size > 14 && p.headWidth(k.title, size) > 2 * third) size -= 0.5f;
-    p.head(r.x0, y, k.title, size), p.sign(r.x0, y += 17 * s, say(k.days == 1 ? "1 day" : "%d days", k.days) + on + ". It can be stopped until then.", 12.5f, kFaint), y += 6 * s;
+    p.head(r.x0, y, k.title, size), p.sign(r.x0, y += 17 * s, say(k.days == 1 ? "1 day" : "%d days", k.days) + on + (k.point ? "." : ". It can be stopped until then."), 12.5f, kFaint), y += 6 * s;
     std::vector<std::string> text;
     for (size_t i = 0; i < k.text.size();) { const size_t n = std::min(k.text.find('\n', i), k.text.size()); for (auto& t : p.lines(k.text.substr(i, n - i), 13, third)) text.push_back(t); i = n + 1; }
     const int fit = std::max(1, int((r.y1 - y) / (17 * s))), all = int(text.size());

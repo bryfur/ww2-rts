@@ -167,6 +167,46 @@ int main(int argc, char** argv) {
             for (int h = 0; h < 48; ++h) o.step();
             check(q.load(o.save()) && q.save() == o.save(), "two days later it is saved whole", double(o.save().size()));
         }
+        // Tables grow: a war of today opens where there is one power, one question and one act more, and goes on; one of there is refused here, with a sentence.
+        {
+            Campaign was = n, wide = n;
+            for (int h = 0; h < 30; ++h) was.step();
+            auto more = std::make_shared<states::Data>(*n.cabinets.data);
+            const uint8_t new_ = uint8_t(kFar + n.afar->size());
+            states::Power p;
+            p.id = "NEW", p.name = "Newland", p.will = 60;
+            const int seat = more->add(p);
+            states::Question q;
+            q.id = "newquarrel", q.title = "The Newland quarrel", q.claimant = seat, q.target = more->power("AU"), q.stake[size_t(q.target)] = 30;
+            const int quarrel = more->add(q);
+            states::Row a = more->acts[size_t(more->row("irelandstays"))];
+            a.id = "newlandstays", a.power = seat, a.dice = int(more->acts.size()) + 5000;
+            more->acts.push_back(a);
+            check(!wide.nations[new_].foes && wide.nations[new_].name.empty() && quarrel >= 0, "the next number is free", new_);
+            wide.nations[new_].name = p.name, wide.cabinets.nation.resize(more->powers.size(), 0), wide.cabinets.nation[size_t(seat)] = new_, wide.cabinets.power[new_] = int8_t(seat);
+            wide.cabinets.data = wide.cabinets.plain = more, wide.cabinets.gives.resize(more->questions.size()), wide.cabinets.states.begin(more, wide.hour / 24, wide.seed);
+            const auto bytes = was.save();
+            const bool opens = wide.load(bytes);
+            check(opens && wide.cabinets.data->power("NEW") == seat && wide.cabinets.states.crisis(quarrel).stage == states::Quiet, "a war saved today opens where there is a power, a question and an act more", seat);
+            if (opens) {
+                auto apart = [&] {
+                    int v = was.owner != wide.owner;
+                    for (int x = 0; x < seat; ++x) for (int y = 0; y < seat; ++y) v += was.cabinets.states.alarm(x, y) != wide.cabinets.states.alarm(x, y);
+                    for (size_t i = 0; i < n.cabinets.data->questions.size(); ++i) v += was.cabinets.states.crisis(int(i)).stage != wide.cabinets.states.crisis(int(i)).stage;
+                    for (size_t i = 1; i < was.nations.size(); ++i) v += was.nations[i].foes != wide.nations[i].foes;
+                    return v;
+                };
+                check(!apart(), "and everything in it is as it was", apart());
+                for (int h = 0; h < 48; ++h) was.step(), wide.step();
+                check(wide.cabinets.states.before().day == was.cabinets.states.before().day, "and it goes on, the new government with it", wide.hour);
+                const auto later = wide.save();
+                Campaign third = wide;
+                check(third.load(later) && third.save() == later, "what that program writes it opens again");
+                const uint64_t h = was.hash();
+                check(!was.load(later) && was.unfit.find("later edition") != was.unfit.npos && was.hash() == h, "and today's says that it cannot, and why, and stays as it was");
+                printf("      \"It cannot be loaded: %s\"\n", was.unfit.c_str());
+            }
+        }
         n.peace(gb, de);
         check(!n.enemies(au, de), "when Britain has peace, Australia has");
     }

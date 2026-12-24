@@ -48,8 +48,8 @@ std::unique_ptr<War> open(map::World& world, const Files& files, const Ground& b
     Campaign& c = *w->campaign;
     const int32_t start = c.start;
     const uint8_t player = c.player;
-    if (!c.load(bytes->bytes)) return error = "it is from another version", nullptr;
-    if (c.start != start || c.player != player) return error = "its war is not the one it says it is", nullptr;       // the bytes of one start on the ground of another
+    if (!c.load(bytes->bytes)) return error = c.unfit.empty() ? "it is from another version" : c.unfit, nullptr;
+    if (c.start != start || (c.player != player && std::none_of(c.splits.begin(), c.splits.end(), [&](auto& s) { return s.half[0] == player && s.half[1] == c.player; }))) return error = "its war is not the one it says it is", nullptr;       // the bytes of one start on the ground of another
     // The war is brought up to an hour ahead of the clock, and never lies behind it.
     if (seconds / 3600 > c.hour + 1 || seconds / 3600 < c.hour - 2) return error = "its clock and its war are apart", nullptr;
     if (w->fights ? !w->fights->load(f) : std::any_of(f.parts.begin(), f.parts.end(), [](auto& p) { return p.name.rfind("fight:", 0) == 0; })) return error = "its battles cannot be read", nullptr;

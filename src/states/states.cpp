@@ -115,6 +115,8 @@ bool States::holds(const Fact& f, const View& v) const {
     case Fact::Short: return side().purse <= 3;
     case Fact::Season: { const int m = calendar::dateOf(v.day).month; return m >= f.a && m <= f.b; }
     case Fact::From: return v.day >= f.a;
+    case Fact::Inside: for (size_t i = 0; i < data->rifts.size(); ++i) if (!data->rifts[i].over && (data->rifts[i].of == f.a || data->rifted(i) == f.a)) return true; return false;
+    case Fact::Anew: return replaced_[f.a] >= 0 || std::any_of(data->done.begin(), data->done.end(), [&](auto& b) { return b.fact == "anew:" + data->powers[size_t(f.a)].id; });
     case Fact::Bread: return side().bread < f.b;                // of whoever keeps no books nobody knows it: a hundred
     case Fact::Trains: return side().trains < f.b;
     case Fact::Petrol: return side().petrol < f.b;
@@ -859,6 +861,7 @@ void States::effect(const Effect& e, int by) {
     case E::Renounce: if (pledged(by, e.a, -1) > 0 || pact(by, e.a)) renounce(by, e.a); break;
     case E::War: if (e.a != by) war(by, e.a, -1, does(by, " declares war on ") + us(e.a)), attacked(by, e.a); break;
     case E::Anew: broken_[by] = hollow_[by] = 0, backed_[by] = slow_[by] = -1; break;
+    case E::Within: act(What::Order, by, -1, -1, e.value, "within:" + e.key); break;
     case E::Goods: act(What::Order, by, -1, -1, e.value, "goods:" + e.key); break;
     case E::Gold: act(What::Order, by, -1, -1, e.value, "gold"); break;
     case E::Strength: act(What::Order, by, -1, -1, e.value, "strength"); break;
@@ -1097,6 +1100,7 @@ Sum States::endures(int p, int against) const {
     c.claimant = int8_t(against), c.opened = atWar_[p];
     const uint8_t alone[kPowers] = {};                          // only who fights is company now
     Sum s = sum(p, data->on(p), c, 2, alone, false);
+    if (data->rift(p, against)) s.trouble = 0;                  // the war it is in is this one
     s.alarm = s.deed = 0;                                       // that he cannot be trusted and has used force was a reason to take up arms; it is none for thinking that they still help
     return s;
 }
@@ -1315,8 +1319,8 @@ void States::begin(std::shared_ptr<const Data> d, int day, uint64_t seed) {
     fade(day);
 }
 namespace {
-struct Writer { static constexpr bool reading = false; int version = 3, powers = 32; std::vector<uint8_t> out; bool ok = true; void raw(void* p, size_t n) { auto* b = static_cast<const uint8_t*>(p); out.insert(out.end(), b, b + n); } };
-struct Reader { static constexpr bool reading = true; const uint8_t *p, *end; int version = 3, powers = 32; bool ok = true; void raw(void* q, size_t n) { if (size_t(end - p) < n) { ok = false; return; } std::memcpy(q, p, n), p += n; } };
+struct Writer { static constexpr bool reading = false; int version = 3; Seats powers; std::vector<uint8_t> out; bool ok = true; void raw(void* p, size_t n) { auto* b = static_cast<const uint8_t*>(p); out.insert(out.end(), b, b + n); } };
+struct Reader { static constexpr bool reading = true; const uint8_t *p, *end; int version = 3; Seats powers; bool ok = true; void raw(void* q, size_t n) { if (size_t(end - p) < n) { ok = false; return; } std::memcpy(q, p, n), p += n; } };
 template <class A, int N, class T> void one(A& a, Set<N, T>& s, int old) {      // old: the bytes such a set had until there were more than 32 powers
     if (a.version >= 4) { for (int i = 0; i < s.kWords; ++i) { uint64_t w = s.word(i); a.raw(&w, sizeof w); if constexpr (A::reading) s.word(i, w); } return; }
     uint64_t w = s.word(0);
@@ -1324,7 +1328,12 @@ template <class A, int N, class T> void one(A& a, Set<N, T>& s, int old) {      
     if constexpr (A::reading) s = {}, s.word(0, w);
 }
 template <class A, class T> void one(A& a, T& v) { static_assert(std::is_trivially_copyable_v<T> && std::has_unique_object_representations_v<T>); a.raw(&v, sizeof v); }
-constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', 'C'};       // B: until 23 December 2026, without the names of the rows. C: with 32 powers at most. E: more, with their names. D is a state that has split
+constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', 'C'};       // B: until 23 December 2026, without the names of the rows. C: with 32 powers at most. E: more, with their names. D: some state has split, and its other half stands behind the powers of the tables; then it goes on like E
+template <class A> void rift_(A& a, Data::Rift& r) {
+    for (std::string* s : {&r.id, &r.name, &r.leader}) { auto n = uint32_t(s->size()); one(a, n); if (n > 200) { a.ok = false; return; } s->resize(n), a.raw(s->data(), n); }
+    auto over = uint8_t(r.over | r.won << 1);
+    one(a, r.of), one(a, r.since), one(a, r.will), one(a, r.stays), one(a, r.price), one(a, over), one(a, r.ended), r.over = over & 1, r.won = over >> 1 & 1;
+}
 uint32_t nameOf(const std::string& s) { uint32_t h = 2166136261u; for (char c : s) h = (h ^ uint8_t(c)) * 16777619u; return h; }
 }  // namespace
 // The rows of the tables are counted in a saved war, and the tables grow. So their names are saved with it: here, as numbers.
@@ -1357,10 +1366,9 @@ std::vector<int> States::rowsOf(const std::vector<uint32_t>& saved, int which, b
 template <class A> void States::visit(A& a) {
     auto list = [&](auto& v) { auto n = uint32_t(v.size()); one(a, n); if constexpr (A::reading) { if (n > 100000) { a.ok = false; return; } v.resize(n); } for (auto& e : v) one(a, e); };        // of as many rows as the tables had then: load() puts them where they stand now
     one(a, player), one(a, leaning), one(a, begins_), one(a, seed_), list(done_), list(chosen_), list(asked_), list(wait_), list(signed_for_), list(again_), list(picks_);
-    const int n = a.powers;
-    auto row = [&](auto* v) { for (int p = 0; p < n; ++p) one(a, v[p]); };
-    auto square = [&](auto (&v)[kPowers][kPowers]) { for (int p = 0; p < n; ++p) row(v[p]); };
-    auto sets = [&](Bits* v) { for (int p = 0; p < n; ++p) one(a, v[p], 4); };
+    auto row = [&](auto* v) { for (int p : a.powers) one(a, v[p]); };
+    auto square = [&](auto (&v)[kPowers][kPowers]) { for (int p : a.powers) row(v[p]); };
+    auto sets = [&](Bits* v) { for (int p : a.powers) one(a, v[p], 4); };
     for (size_t q = 0; q < (a.version < 4 ? data->table + data->first : crises_.size()); ++q) {
         Crisis& c = crises_[q];
         uint8_t small[] = {uint8_t(c.stage), c.deed, uint8_t(c.claimant), uint8_t(c.host), c.pressed, c.warned, c.fought, c.called, c.order, c.mine, c.rise, c.limit, c.table, c.floor, c.brief};
@@ -1409,16 +1417,23 @@ template <class A> void States::visit(A& a) {
     }
     // The last view: a question may be asked about it before the next morning.
     one(a, last_.day), one(a, last_.held, 8), row(last_.border), square(last_.seen);
-    for (int p = 0; p < n; ++p) { Side& s = last_.side[p]; uint8_t small[] = {uint8_t(s.level), uint8_t(s.capital), uint8_t(s.beaten)}; one(a, s.day30), one(a, small), one(a, s.foes, 4), one(a, s.lost), one(a, s.land), one(a, s.purse), s.level = Level(small[0] & 3), s.capital = small[1], s.beaten = small[2]; }
+    for (int p : a.powers) { Side& s = last_.side[p]; uint8_t small[] = {uint8_t(s.level), uint8_t(s.capital), uint8_t(s.beaten)}; one(a, s.day30), one(a, small), one(a, s.foes, 4), one(a, s.lost), one(a, s.land), one(a, s.purse), s.level = Level(small[0] & 3), s.capital = small[1], s.beaten = small[2]; }
 }
 std::vector<uint8_t> States::save() const {
     Writer w;
     w.out.insert(w.out.end(), kMagic, kMagic + 8);
-    if (width() > 32) {
-        w.out.back() = 'E', w.version = 4, w.powers = width();
-        auto n = uint32_t(data->powers.size()), m = uint32_t(data->questions.size());
+    if (!data->rifts.empty()) {                                 // D: first who they are
+        w.out.back() = 'D';
+        auto n = uint32_t(data->rifts.size());
         one(w, n);
-        for (auto& p : data->powers) { uint32_t x = nameOf(p.id); one(w, x); }
+        for (auto r : data->rifts) rift_(w, r);
+    }
+    if (data->own() > 32 || !data->rifts.empty()) {
+        if (data->rifts.empty()) w.out.back() = 'E';
+        w.version = 4, w.powers = width();
+        auto n = uint32_t(data->own()), m = uint32_t(data->questions.size());
+        one(w, n);
+        for (uint32_t i = 0; i < n; ++i) { uint32_t x = nameOf(data->powers[i].id); one(w, x); }
         one(w, m);
         for (auto& q : data->questions) { uint32_t x = nameOf(q.id); one(w, x); }
     }
@@ -1426,20 +1441,36 @@ std::vector<uint8_t> States::save() const {
     const_cast<States*>(this)->visit(w);                        // a Writer changes nothing
     return std::move(w.out);
 }
-bool States::load(const std::vector<uint8_t>& b, std::shared_ptr<const Data> d) {
+bool States::load(const std::vector<uint8_t>& b, std::shared_ptr<const Data> d, std::string* why) {
+    auto later = [&](const char* what) { if (why) *why = std::string("it was saved by a later edition of the game, which knows ") + what + " that this one does not have"; return false; };
     if (b.size() < 8 || std::memcmp(b.data(), kMagic, 7) || !d) return false;
+    Reader r{b.data() + 8, b.data() + b.size(), b[7] == 'D' || b[7] == 'E' ? 4 : b[7] == 'C' ? 3 : b[7] == 'B' ? 2 : 0};
+    if (!r.version) return false;
+    if (b[7] == 'D') {
+        uint32_t count = 0;
+        one(r, count);
+        if (count > uint32_t(kPowers)) return false;
+        for (; count; --count) { Data::Rift x; rift_(r, x); if (!r.ok || !(d = divided(*d, x))) return false; }
+    }
     States n;
     n.begin(d, 0, 1);
     const States fresh = n;
-    Reader r{b.data() + 8, b.data() + b.size(), b[7] == 'E' ? 4 : b[7] == 'C' ? 3 : b[7] == 'B' ? 2 : 0};
-    if (!r.version) return false;
+    std::vector<size_t> since;
     if (r.version >= 4) {                                       // powers and questions are counted all over a saved war: those of today must begin with those it had
         for (const bool who : {true, false}) {
             uint32_t count = 0;
             one(r, count);
-            if (!r.ok || count > (who ? d->powers.size() : d->questions.size())) return false;
-            for (uint32_t i = 0; i < count; ++i) { uint32_t x = 0; one(r, x); if (x != nameOf(who ? d->powers[i].id : d->questions[i].id)) return false; }
-            if (who) r.powers = int(count); else n.crises_.resize(count);
+            if (!r.ok || count > 100000) return false;
+            const char* const news = who ? "governments" : "quarrels between governments";
+            if (count > (who ? size_t(d->own()) : d->questions.size())) return later(news);
+            for (uint32_t i = 0; i < count; ++i) {
+                uint32_t x = 0;
+                one(r, x);
+                if (x == nameOf(who ? d->powers[i].id : d->questions[i].id)) continue;
+                if (who || x != nameOf("")) return later(news);
+                since.push_back(i);                             // nothing stood there, and today an attack on a power that has come since
+            }
+            if (who) r.powers = {int(count), int(d->rifts.size())}; else n.crises_.resize(count);
         }
     }
     std::vector<int> at[3];                                     // acts, offers, matters
@@ -1450,6 +1481,8 @@ bool States::load(const std::vector<uint8_t>& b, std::shared_ptr<const Data> d) 
     }
     n.visit(r);
     n.crises_.resize(d->questions.size()), n.had = r.powers;
+    for (size_t q : since) n.crises_[q] = fresh.crises_[q];
+    if (!d->rifts.empty()) for (int p = r.powers.table; p < kHalf; ++p) n.last_.side[p].beaten = true;        // nobody sits there; whoever is new does from the next morning on
     if (!r.ok || n.done_.size() != at[0].size() || n.chosen_.size() != at[1].size() || n.settled_.size() != at[2].size()) return false;
     // Every row goes where it stands today; what is new since then stands as it does in a war that begins.
     auto put = [&](auto& v, const auto& usual, const std::vector<int>& to) { auto all = usual; for (size_t i = 0; i < v.size() && i < to.size(); ++i) if (to[i] >= 0) all[size_t(to[i])] = v[i]; if (v.size() != to.size()) r.ok = false; v = std::move(all); };

@@ -85,8 +85,8 @@ std::string fill(const std::string& t, const std::map<std::string, std::string>&
     return out;
 }
 int rankOf(const std::string& key) {                             // which of two that come in one hour has the headline
-    static const char* const order[] = {"treaty.ours", "treaty.others", "broken", "freed", "falls.us", "capital.ours", "war.on_us", "war.by_us", "falls.foe", "falls.friend", "capital.theirs", "capital.friend", "war.turns", "war.with_us", "war.on_friend", "lost.ours", "shut.ours", "capital.free",
-        "shore.lost.ours", "shore.ours", "shore.on_us", "away.ours", "lost.theirs", "shut.theirs", "shore.lost.theirs", "away.theirs", "battle.lost", "battle.won", "exile", "falls.others", "war.others", "capital.others", "lands.ours", "lands.friend", "leaves.friend"};
+    static const char* const order[] = {"treaty.ours", "treaty.others", "broken", "freed", "falls.us", "capital.ours", "war.within.ours", "war.on_us", "war.by_us", "falls.foe", "falls.friend", "capital.theirs", "capital.friend", "war.turns", "war.with_us", "war.on_friend", "lost.ours", "shut.ours", "capital.free",
+        "shore.lost.ours", "shore.ours", "shore.on_us", "away.ours", "lost.theirs", "shut.theirs", "shore.lost.theirs", "away.theirs", "battle.lost", "battle.won", "exile", "falls.others", "war.within", "within.over", "war.others", "capital.others", "lands.ours", "lands.friend", "leaves.friend"};
     if (key.starts_with("path.")) return 99;
     for (int i = 0; i < int(std::size(order)); ++i) if (key == order[i]) return 100 - i;
     return 0;
@@ -288,6 +288,25 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     case Event::War: {
         if (!e.other || !e.nation || ((e.other == me || e.nation == me) && warHolds_[WarDeclared] != 2)) return false;         // he does not want to be stopped for it
         const bool with = c.enemies(me, e.other), against = c.enemies(me, e.nation);
+        if (const campaign::Split* h = c.splitOf(e.nation); h && h->half[1] == e.nation && h->half[0] == e.other) {     // a country at war with itself: split.cpp
+            s.key = e.other == me ? "war.within.ours" : "war.within", s.shows = e.other;
+            s.known["why"] = e.text + (e.text.ends_with('.') ? "" : ".");
+            // The largest towns of each, by name.
+            for (int k : {0, 1}) {
+                std::vector<const City*> towns;
+                for (auto& t : c.ground->cities) if (!t.suburb && t.people >= 40 && c.owner[size_t(t.cell)] == h->half[k] && (c.seat(h->half[k]) < 0 || c.ground->byLand(t.cell, c.seat(h->half[k])))) towns.push_back(&t);
+                std::stable_sort(towns.begin(), towns.end(), [](auto* a, auto* b) { return a->people > b->people; });
+                std::vector<std::string> names;
+                for (size_t i = 0; i < towns.size() && i < 4; ++i) names.push_back(english(towns[i]->name));
+                if (!names.empty()) s.known[k ? "towns2" : "towns1"] = list(names), s.known[k ? "Towns2" : "Towns1"] = list(names);
+            }
+            for (int k : {0, 1}) { int64_t men = 0; for (auto& u : c.units) if (u.nation == h->half[k] && !u.gone_()) men += u.men; if (men >= 5000) s.known[k ? "army" : "army2"] = rough(men); }
+            int64_t cut = 0;                                    // the men that the sea keeps from it
+            for (auto& u : c.units) if (u.nation == e.nation && !u.gone_() && u.cell >= 0 && c.types[size_t(u.type)].kind != Type::Fortress && c.seat(e.nation) >= 0 && !c.ground->byLand(u.cell, c.seat(e.nation))) cut += u.men;
+            if (cut >= 5000) s.known["Oversea"] = "Some " + rough(cut);
+            if (const int at = c.seat(e.other); at >= 0) s.town = at, s.at = {c.ground->mapX(at), c.ground->mapY(at)}, s.far = 1500e3;
+            break;
+        }
         auto beside = [&](uint8_t a, uint8_t b) { return a < books.size() && books[a].friends.has(b) && (books[a].foes & foesThen(books, b)); };
         s.key = e.other == me ? "war.on_us" : e.nation == me ? "war.by_us" : beside(e.nation, e.other) ? "war.turns" : with && !against ? "war.with_us" : c.friends(me, e.other) && c.war(me) ? "war.on_friend" : "war.others";
         if (s.key == "war.by_us") s.who = {e.other}, s.shows = me;
@@ -367,6 +386,14 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     case Event::Fallen: {
         if (std::any_of(c.affairs.treaties.begin(), c.affairs.treaties.end(), [&](auto& t) { return t.id == e.squadron; })) return false;         // the page of the treaty tells it
         const Nations was = foesThen(books, me);
+        for (auto& h : c.splits) if (h.half[0] == e.nation && !h.runs() && h.over == e.hour / 24 && e.text.starts_with("The war in ")) {       // and it is over: one is left
+            s.key = "within.over", s.shows = e.nation, s.whom = 0, s.facts.insert(h.won == 1 ? "other" : "state");
+            s.known["victor"] = the(h.won == 1 ? h.name : std::string("government"));
+            s.known["long"] = say("%d", std::max(1, (h.over - h.since) / 30));
+            break;
+        }
+        if (s.key.empty() && std::any_of(c.splits.begin(), c.splits.end(), [&](auto& h) { return (h.half[0] == e.nation || h.half[1] == e.nation) && (h.runs() || h.over == e.hour / 24); })) return false;         // the page of its end tells it
+        if (!s.key.empty()) break;
         if (!c.nations[e.nation].foes) s.facts.insert("truce");
         s.key = e.nation == me ? "falls.us" : c.enemies(me, e.nation) || was.has(e.nation) || (account_.foes.has(e.nation) && account_.open) ? "falls.foe" : c.friends(me, e.nation) ? "falls.friend" : "falls.others";
         s.whom = 0, s.shows = e.nation;

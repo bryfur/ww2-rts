@@ -29,7 +29,7 @@ A country is playable when all of this holds in both starts, 1 January 1936 and 
 | Italy | War in Ethiopia, soon Spain | Neutral: when to enter, or whether | Few raw materials, a good fleet without oil, wars chosen too early |
 | Spain | The Republic, until officers rise against it | Franco's state: ruined and courted by both sides | 1936 is a civil war on its own land; 1939 is the art of staying out |
 
-**Spain has two states.** In 1936 the player leads the government of the Republic; the rising is an act of others and comes when it comes. In 1939 he leads Franco's state. The rebels as a choice of their own from the day of the rising: later. `[ours]`
+**Spain has two states.** In 1936 the player leads the government of the Republic; the rising is an act of others and comes when it comes. In 1939 he leads Franco's state. On the day of the rising he may lead the other side instead (docs/civil-war.md). `[ours]`
 
 **Overseas.** The map is Europe. Empires are accounts: men, goods and ships that come from outside the map or are kept there. What was done in the colonies stands in the record like everything else.
 

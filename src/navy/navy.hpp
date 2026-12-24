@@ -439,6 +439,8 @@ public:
     bool reaches(const Squadron& q, const Waters& w, Point here) const;         // and comes back
     void assign(int fleet, const Standing& o, bool his);        // his: the player's; without it the order of a staff of the computer, which it may change every day
     void leave(int fleet);                                      // its staff leads it again
+    void layUp(int ship, int due);                              // into the dockyard until that hour, out of her squadron
+    void secede(const std::vector<uint8_t>& go, uint8_t to);    // those ships, by place in `ships`, serve another country from this hour on, in squadrons of their own
     int raise(uint8_t nation, const std::string& name, int base);               // a new, empty fleet
     void hand(int squadron, int fleet, bool home);              // to another fleet; home: and to its base
     int detach(const std::vector<int>& ships);                  // single ships in harbour become a squadron of their own; -1: they do not lie together

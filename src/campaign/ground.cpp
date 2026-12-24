@@ -405,6 +405,15 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         g->cities.back().suburb = twin;
     }
     if (!added) desert(world, *g);
+    if (g->south()) {
+        g->part.assign(n, 0);
+        for (int c : g->landCells) {
+            double lon, lat;
+            map::unproject(g->mapX(c), g->mapY(c), lon, lat);
+            if (lon < 32.3 && (lat < 35.95 || (lon > -1.5 && lon < 12 && lat < 37.6))) g->part[size_t(c)] = 2;         // Suez; the Strait of Gibraltar; the coast of Algeria and Tunisia
+            else if (lat > 43.8 || (lon < 26 && lat >= 35.95)) g->part[size_t(c)] = 1;                                // the Dardanelles; the Caucasus
+        }
+    }
     for (auto& b : world.bases) if (!b.port) if (const int c = g->cellAt(b.x, b.y); c >= 0 && g->land[size_t(c)]) g->fields.push_back({c, int16_t(std::clamp(b.size, 1, 5)), b.name});
     return g;
 }

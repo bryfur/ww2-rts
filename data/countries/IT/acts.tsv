@@ -8,3 +8,5 @@ nonbelligerent	IT	mark		0		war:DE-PL,war:DE-FR|war:DE-GB,!war:IT,!losing:FR	war:
 goodneighbour	IT	own		0		!held:albania,!war:IT		1937-03	0	0	30	Italy settles its quarrels with Belgrade and Athens	Ciano signed with Stojadinović on 25 March 1937; with Athens it stayed at words. That it goes further is ours
 brennerworks	IT	own		0		held:austria,!war:IT		1938-06	0	0	90	Italy builds works in the Alps against Germany	The Alpine Wall in the north, built in earnest from 1939 on and hardly hidden from Berlin: enwiki: Alpine Wall; the year from memory
 honestlists	IT	own		0		!war:IT		1939-11	0	0	30	Italy counts what its army really has	General Favagrossa's count of autumn 1939 and the lists of the new chief of the Air Force, 10 November 1939 (IT_DEROIT; IT_MHV)
+# ---- Spain at war with itself (docs/civil-war.md)
+itleaves	IT	own		0		romehelps,within:ES,!war:IT		1937-07	0	0	10	Italy brings its men and aircraft home from Spain	What London asked for in every talk of 1937 and 1938 (IT_PLAYFAIR). The sizes are ours

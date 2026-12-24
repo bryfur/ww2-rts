@@ -19,11 +19,11 @@ std::string countries() {
     return at;
 }
 std::string idOf(const Campaign& c, uint8_t n) {
-    if (c.cabinets && c.cabinets.power[n] >= 0) return c.cabinets.data->powers[size_t(c.cabinets.power[n])].id;
+    if (c.cabinets && c.cabinets.power[n] >= 0) return c.cabinets.data->home(c.cabinets.power[n]);
     return c.nations[n].name == "Germany" ? "DE" : "";
 }
 std::string office(const app::Game& g, const char* key, const char* other) {
-    const std::string s = g.war ? nation::Speech::of(countries(), idOf(*g.war, g.nation)).bare(g.war->hour / 24, key) : "";
+    const std::string s = g.war ? nation::Speech::of(countries(), idOf(*g.war, g.nation)).bare(g.war->speechDay(g.nation, g.war->hour / 24), key) : "";
     return s.empty() ? other : s;
 }
 

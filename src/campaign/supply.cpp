@@ -249,7 +249,8 @@ void Campaign::supplies() {
             for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q >= 0 && !area[size_t(q)] && g.land[size_t(q)] && owner[size_t(q)] && friends(o, owner[size_t(q)])) area[size_t(q)] = id, queue.push_back(q);
         }
         // A ring around one city is a siege; a country is something with land and several towns. 450 squares is 29,000 square km.
-        main.push_back(queue.size() >= 450 && sources >= 3), stores.push_back(store), eaters.push_back(0), byShip.push_back(-1), quay.push_back(0);
+        // In a country at war with itself every piece of it lives by itself for a while, on its own harvest, its workshops and its coast: a town and the land about it will do.
+        main.push_back((queue.size() >= 450 && sources >= 3) || (!splits.empty() && sources >= 1 && queue.size() >= 20 && splitOf(o))), stores.push_back(store), eaters.push_back(0), byShip.push_back(-1), quay.push_back(0);
         // In the desert a land lives by what is unloaded, and is no pocket as long as ships come.
         std::vector<int> open;
         for (auto& q : g.harbours) if (area[size_t(q.cell)] == id && q.tons > 0 && !hostileNear(q.cell, owner[size_t(q.cell)])) { open.push_back(int(&q - g.harbours.data())); if (!main.back()) quay.back() += std::max(1.0f, float(q.tons) * float(convoys(master(o))) / 1000); }
@@ -272,6 +273,8 @@ void Campaign::supplies() {
         std::vector<int> land(queue.begin(), queue.end());
         rail.clear();
         for (int c : land) if (int k = g.city[size_t(c)]; k >= 0 && g.cities[size_t(k)].people >= 40 && country(g.cities[size_t(k)]) == owner[size_t(c)] && g.rail[size_t(c)] && track[size_t(c)] >= 100) haul[size_t(c)] = 0, rail.push_back(c);
+        // Columns of some thousand men live on what lies at the next station, wherever that is.
+        if (!splits.empty() && splitOf(o)) for (int c : land) if (g.rail[size_t(c)] && track[size_t(c)] >= 100 && haul[size_t(c)] < 0 && !threat_[owner[size_t(c)]].empty() && !threat_[owner[size_t(c)]][size_t(c)]) haul[size_t(c)] = 0, rail.push_back(c);
         for (int c : quays) if (haul[size_t(c)] < 0) haul[size_t(c)] = 0, rail.push_back(c);
         for (int i : open) if (const auto& q = g.harbours[size_t(i)]; haul[size_t(q.cell)] < 0 && q.tons >= kQuays) haul[size_t(q.cell)] = 0, rail.push_back(q.cell);
         for (size_t i = 0; i < rail.size(); ++i) {

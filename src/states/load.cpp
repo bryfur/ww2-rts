@@ -27,6 +27,14 @@ int Data::add(Power p) {
     powers.push_back(std::move(p)), fill(*this, size_t(on(n)) + 1), questions[size_t(on(n))] = attackOn(powers.back(), n);
     return n;
 }
+int Data::half(Power p) {
+    const int n = rifted(rifts.size());
+    if (n >= kPowers || own() > kHalf) return -1;
+    if (rifts.empty()) tabled = powers.size();
+    powers.resize(size_t(n) + 1);
+    powers[size_t(n)] = std::move(p), fill(*this, size_t(on(n)) + 1), questions[size_t(on(n))] = attackOn(powers[size_t(n)], n);
+    return n;
+}
 bool Data::add(Question q) {
     fill(*this, size_t(kLater));
     if (questions.size() >= size_t(kQuestions)) return false;
@@ -48,7 +56,7 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
         auto bad = [&] { error = "nobody knows the fact '" + w + "'"; return false; };
         static const std::map<std::string, Fact::Kind> crises = {{"open", Fact::Open}, {"tried", Fact::Tried}, {"settled", Fact::Settled}, {"held", Fact::Held}, {"fought", Fact::Fought}, {"dropped", Fact::Dropped}};
         static const std::map<std::string, Fact::Kind> sides = {{"war", Fact::AtWar}, {"beaten", Fact::Beaten}, {"losing", Fact::Losing}, {"lost", Fact::Lost}, {"broken", Fact::Broken}, {"word", Fact::Word}, {"level", Fact::Level}, {"short", Fact::Short},
-            {"bread", Fact::Bread}, {"trains", Fact::Trains}, {"petrol", Fact::Petrol}, {"army", Fact::Army}, {"wary", Fact::Wary}, {"stands", Fact::Stands}};
+            {"bread", Fact::Bread}, {"trains", Fact::Trains}, {"petrol", Fact::Petrol}, {"army", Fact::Army}, {"wary", Fact::Wary}, {"stands", Fact::Stands}, {"within", Fact::Inside}, {"anew", Fact::Anew}};
         if (word.empty()) {
             if (const int r = d.row(of); r >= 0) f.kind = Fact::Done, f.a = int16_t(r);
             else if (const int o = d.offer(of); o >= 0) f.kind = Fact::Chosen, f.a = int16_t(o);
@@ -128,6 +136,7 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
         else if (t[0] == "firm") e.kind = E::Firm, ok = power() && value(2);
         else if (t[0] == "renounce") e.kind = E::Renounce, ok = t.size() == 2 && power();
         else if (t[0] == "war") e.kind = E::War, ok = t.size() == 2 && power();
+        else if (t[0] == "within") { e.kind = E::Within; ok = t.size() == 3 && value(2) && (t[1] == "loyal" || t[1] == "men" || t[1] == "guns" || t[1] == "militia" || t[1] == "hours" || t[1] == "skill" || t[1] == "gold" || t[1] == "theirs"); if (ok) e.key = t[1]; }
         else if (t[0] == "strength") e.kind = E::Strength, ok = t.size() == 2 && value(1) && e.value >= 10 && e.value <= 100;
         else if (t[0] == "troops") {                            // "troops 2 -5.45 36.13 Algeciras"
             e.kind = E::Troops, ok = t.size() >= 5 && value(1) && e.value > 0;
@@ -350,7 +359,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
     for (size_t i = 0; i < t.rows.size(); ++i) {
         d.powers.push_back(powerOf(t, i));
     }
-    if (d.powers.size() > size_t(kPowers)) { error = "more powers than there is room for"; return false; }
+    if (d.powers.size() > size_t(kHalf)) { error = "more powers than there is room for"; return false; }
     for (size_t i = 0; i < t.rows.size(); ++i) if (!looks(d, t, i, error)) return false;           // these name each other
     if (!open("questions.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {

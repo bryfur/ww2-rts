@@ -48,9 +48,9 @@ Agents were tortured and shot, by every side's police; resisters and those who h
 
 | | With reports | Everybody sees everything |
 |---|---|---|
-| Poland, seed 1: first Germans before Warsaw, Warsaw, the last resistance | day 7, 27, 29 | day 12, 28, 32 |
-| German killed and wounded; Polish prisoners | 43,000; 658,000 | 45,000; 644,000 |
-| The west, armies of October set into April 1940: resolved after, came after | 18 days, 47 days, 25 divisions | 18 days, 47 days, 24 divisions |
+| Poland, seed 1: first Germans before Warsaw, Warsaw, the last resistance | day 7, 31, 31 | day 12, 28, 32 |
+| German killed and wounded; Polish prisoners | 43,000; 646,000 | 45,000; 644,000 |
+| The west, armies of October set into April 1940: resolved after, came after | 18 days, 47 days, 20 to 25 divisions; seeds 2 and 4: 14 and 27, 43 and 56, 26 and 29, the last with a camp of tents on the upper Rhine that France saw through | 18 days, 47 days, 24 divisions |
 | From 1936, seed 1: Austria; the Sudetenland demanded; Albania | 23 May, 14 September, 12 October 1938 | 5 May, 14 September, 12 October 1938 |
 | From 1936 to September 1938, seeds 1 and 3: border troops called up for nothing | Austria in July 1936 (seed 1), Czechoslovakia in August 1938 (both), home again after nine to eighteen days | by a row of the table, June 1938 |
 | What France believes of the German army on 13 September 1939 | 108 divisions, 43 of them in the west | 108, 41 |

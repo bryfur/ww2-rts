@@ -135,8 +135,8 @@ falls.foe	text	-	It has cost us {ourdead} killed and wounded, and the enemy abou
 falls.foe	text	-	{Theirtaken} of their men are prisoners.
 falls.foe	text	-	{Foes} still at war with us.
 falls.foe	brief	-	{Who} lays down its arms.
-falls.foe	means	-	{Free} of our divisions are in the country and free for another task.
-falls.foe	means	-	Our divisions there are free for another task.
+falls.foe	means	-	{Free} of our divisions are in the country, and free. Decide where they go.
+falls.foe	means	-	Our divisions there are free. Decide where they go.
 falls.foe	go	-	The campaign in review
 falls.friend	picture	-	arms prisoners fields
 falls.friend	head	truce	{Who} signs an armistice

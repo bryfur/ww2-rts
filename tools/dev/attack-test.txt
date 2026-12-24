@@ -34,6 +34,6 @@ wait 0.5
 expect begun attack:.*
 click @could:away
 days 252:00
-expect slip: Warszawa says .*
+expect slip: Warsaw says .*
 wait 0.5
 shot attack4

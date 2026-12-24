@@ -29,7 +29,7 @@ expect air Luftflotte 4: released
 # The right button alone: whatever makes sense there, for bombers over the enemy's capital his railways or his field.
 click @city:Warszawa 3
 key Return
-expect air Luftflotte 4: Strike the (railways|airfields) near Warszawa
+expect air Luftflotte 4: Strike the (railways|airfields) near Warsaw
 wait 0.3
 shot air6
 key space

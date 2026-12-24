@@ -100,12 +100,12 @@ void Ui::reviewOpen(app::Game& g, int foe) {
         if (e.hour < r.from - 24 || e.hour > r.until + 1 || !c.hears(me, e)) continue;
         const bool his = e.nation < 64 && (foes >> e.nation & 1), about = !foe || int(e.nation) == foe || int(e.other) == foe || e.nation == me;
         if (e.what == Event::War && e.other && about) {         // several who do the same on one day are one line
-            const bool attack = e.text.find("ttack") != e.text.npos || e.text.find("nvade") != e.text.npos || e.text.find("nvasion") != e.text.npos, joins = e.other < 64 && (foes >> e.other & 1);
-            const int kind = e.other == me ? attack ? 0 : 1 : e.nation == me ? 2 : joins ? 3 : his ? 4 : -1;
+            const bool attack = e.text.find("eclares war") == e.text.npos, joins = e.other < 64 && (foes >> e.other & 1);
+            const int kind = e.other == me ? attack ? 0 : 1 : e.nation == me ? attack ? 5 : 2 : joins ? attack ? 6 : 3 : his ? 4 : -1;
             if (kind < 0) continue;
-            auto& w = wars[{e.hour / 24, kind, kind == 2 || kind == 0 || kind == 1 ? 0 : int(e.other)}];
+            auto& w = wars[{e.hour / 24, kind, kind <= 2 || kind == 5 ? 0 : int(e.other)}];
             if (w.first.empty()) w.second = e.hour;
-            const int one = kind == 2 ? e.other : e.nation;
+            const int one = kind == 2 || kind == 5 ? e.other : e.nation;
             if (std::find(w.first.begin(), w.first.end(), one) == w.first.end()) w.first.push_back(one);
         } else if (e.what == Event::Fallen && e.nation != me && about) turns.push_back({e.hour, 90, capital(the(c.nations[e.nation].name)) + " lays down its arms", his ? 1 : 2});
         else if (e.what == Event::TownFalls && e.cell >= 0 && c.ground->city[size_t(e.cell)] >= 0) {
@@ -123,10 +123,12 @@ void Ui::reviewOpen(app::Game& g, int foe) {
         if (kind == 0) turns.push_back({w.second, 96, capital(a) + (names.size() > 1 ? " attack us" : " attacks us"), 2});
         else if (kind == 1) turns.push_back({w.second, 95, capital(a) + be + "us", 2});
         else if (kind == 2) turns.push_back({w.second, 94, "We are at war with " + a, 0});
+        else if (kind == 5) turns.push_back({w.second, 94, "We attack " + a, 0});
+        else if (kind == 6) turns.push_back({w.second, 62, capital(a) + (names.size() > 1 ? " attack " : " attacks ") + b, 1});
         else if (kind == 3) turns.push_back({w.second, 62, capital(a) + be + b, 1});
         else turns.push_back({w.second, 50, capital(a) + (names.size() > 1 ? " attack " : " attacks ") + b, 2});
     }
-    for (auto& [k, n] : gone) if (n >= (k.first == me ? 3 : 4)) turns.push_back({k.second * 72 + 36, 40 + std::min(30, n * 2), k.first == me ? "We lose " + counted(n, "division", "divisions") + " in three days" : capital(counted(n, "division", "divisions")) + " of " + the(c.nations[size_t(k.first)].name) + " are destroyed or lay down their arms", k.first == me ? 2 : 1});
+    for (auto& [k, n] : gone) if (n >= (k.first == me ? 3 : 4)) turns.push_back({k.second * 72 + 36, 40 + std::min(30, n * 2), k.first == me ? "We lose " + counted(n, "division", "divisions") + " in three days" : capital(counted(n, "", "")).substr(0, counted(n, "", "").size()) + people(c.nations[size_t(k.first)].name) + " divisions are destroyed or lay down their arms", k.first == me ? 2 : 1});
     // Of days that say the same twice, once; of the rest the weightiest.
     std::stable_sort(turns.begin(), turns.end(), [](auto& a, auto& b) { return a.weight > b.weight; });
     std::vector<Turn> best;
@@ -139,12 +141,15 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     for (size_t i = 0; i < c.hqs.size(); ++i) if (c.hqs[i].nation == me && c.hqs[i].level == 2) armies.push_back(int(i));
     auto armyOf = [&](int h) { for (int n = 0; h >= 0 && n < 8; ++n) { if (c.hqs[size_t(h)].level == 2) return h; h = c.hqs[size_t(h)].parent; } return -1; };
     std::map<int, Review::Army> all;
+    std::set<int> there;                                        // who stood in that country
     for (auto& u : c.units) if (u.nation == me && !c.types.empty() && c.types[size_t(u.type)].men >= 3000) {
         const int a = armyOf(u.hq);
         if (a < 0) continue;
+        if (foe && (u.gone_() ? u.endCell : u.cell) >= 0 && c.ground->home[size_t(u.gone_() ? u.endCell : u.cell)] == foe) there.insert(a);
         auto& k = all[a];
         ++k.divisions, k.lost += u.gone_() && u.state != State::Disbanded, k.men += std::max(0, u.start - std::max(0, u.men)), k.fought += int(u.start - u.men > u.start / 10);
     }
+    if (foe) std::erase_if(all, [&](auto& k) { return !there.count(k.first); });
     for (auto& [h, k] : all) k.hq = h, k.name = c.hqs[size_t(h)].name, k.commander = c.hqs[size_t(h)].commander, r.armies.push_back(k);
     std::stable_sort(r.armies.begin(), r.armies.end(), [](auto& a, auto& b) { return a.men > b.men; });
     if (r.armies.size() > 5) r.armies.resize(5);
@@ -197,7 +202,7 @@ void Ui::endSheet(Paint& window, app::Game& g) {
     }
 
     if (!r.armies.empty() && y < y0 + h - 150 * s) {
-        y += 20 * s, p.sign(x, y, "Our armies", 13, kFaint), p.sign(a1, y, "men lost", 11.5f, kFaint, Right), y += 7 * s;
+        y += 20 * s, p.sign(x, y, "Our armies", 13, kFaint), p.sign(a1, y, "men short", 11.5f, kFaint, Right), y += 7 * s;
         for (auto& a : r.armies) {
             if (y > y0 + h - 92 * s) break;
             p.t.box(x, y, a1, y + l, kRule), y += 16 * s;
@@ -241,7 +246,7 @@ void Ui::endSheet(Paint& window, app::Game& g) {
     // Day by day: ours upwards, theirs downwards.
     int64_t most = 1;
     for (auto& d : r.daily) most = std::max({most, d.first, d.second});
-    const float gh = 58 * s, mid = y + 13 * s + gh, step = (e - c0) / float(r.daily.size());
+    const float gh = std::clamp((y0 + h - 100 * s - y) / 2, 40 * s, 100 * s), mid = y + 13 * s + gh, step = (e - c0) / float(r.daily.size());
     if (most > 20) {
         p.sign(c0, y + 6 * s, "Killed and wounded, day by day: ours above, the enemy's below", 11.5f, kFaint);
         for (size_t i = 0; i < r.daily.size(); ++i) {

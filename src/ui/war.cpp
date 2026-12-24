@@ -41,9 +41,9 @@ std::string Ui::near(const app::Game& g, double x, double y) const {
     if (!best) return "the field";
     const double dx = x - g.war->ground->mapX(best->cell), dy = y - g.war->ground->mapY(best->cell);
     d = std::hypot(dx, dy) / 1000;
-    if (d < 7) return best->name;
+    if (d < 7) return campaign::english(best->name);
     static const char* way[] = {"E", "NE", "N", "NW", "W", "SW", "S", "SE"};
-    return say("%d km %s of %s", d < 30 ? int(std::lround(d)) : int(std::lround(d / 5)) * 5, way[int(std::lround(std::atan2(dy, dx) / 0.785398)) & 7], best->name.c_str());
+    return say("%d km %s of %s", d < 30 ? int(std::lround(d)) : int(std::lround(d / 5)) * 5, way[int(std::lround(std::atan2(dy, dx) / 0.785398)) & 7], campaign::english(best->name).c_str());
 }
 static std::string at(const std::string& place) { return place.starts_with("the ") ? "in " + place : (place[0] >= '0' && place[0] <= '9') || (place[0] >= 'a' && place[0] <= 'z') ? place : "at " + place; }
 static std::string to(const std::string& place) { return place[0] >= '0' && place[0] <= '9' ? "a point " + place : place; }
@@ -241,7 +241,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     // What a government makes ready for: "France will fight: it trusts Germany no longer; ..." does not say for whom.
     if (const size_t fights = t.find(" will fight: "); fights != std::string::npos) if (const std::string whom = stands(); !whom.empty()) t = t.substr(0, fights) + " will fight for " + whom + ", as it promised.";
     // A war: who, against whom, and why, for somebody who does not know the summer of 1939.
-    std::string why;
+    std::string why, reason;                                    // reason: its own, for the front page; why also says how it stands to us
     if (e.what == Event::War) {
         // "France declares war on Germany: it has given ...; it trusts ...", or the older "... on Germany. France will fight: it trusts ..."
         const size_t dot = t.find(". "), first = t.find(": ");
@@ -250,6 +250,7 @@ void Ui::hear(app::Game& g, const Event& e) {
             if (const size_t colon = why.find(": "); cut == dot && colon != std::string::npos) why = capital(why.substr(colon + 2));
             if (why.back() != '.') why += '.';
         }
+        reason = why;
         const int by = c.cabinets ? c.cabinets.power[e.nation] : -1, us = c.cabinets ? c.cabinets.power[me] : -1;
         if (e.other == me) { if (const std::string whom = stands(); why.find(" its word") == std::string::npos && !whom.empty()) why = "It promised to defend " + whom + "."; }
         else if (e.nation == me) {                              // our own word: for whom, and no reasons of state
@@ -261,7 +262,7 @@ void Ui::hear(app::Game& g, const Event& e) {
                     if (const int p = c.cabinets.data->questions[q].target; p >= 0 && p != us && c.cabinets.states.vouched(us, int(q), him)) why = "We have promised to defend " + the(c.cabinets.data->powers[size_t(p)].name) + ".";
             }
         }
-        else if (by >= 0 && us >= 0 && c.enemies(me, e.other) && !c.enemies(me, e.nation)) why = std::string(c.cabinets.states.since("pactberlin") >= 0 && c.nations[e.nation].name == "Soviet Union" && idOf(c, me) == "DE" ? "It is taking the land east of the line that Berlin and Moscow agreed on. " : "") + (c.friends(me, e.nation) ? "We have the same enemy now." : "It is not at war with us.");
+        else if (by >= 0 && us >= 0 && c.enemies(me, e.other) && !c.enemies(me, e.nation)) why = std::string(c.cabinets.states.since("pactberlin") >= 0 && c.nations[e.nation].name == "Soviet Union" && idOf(c, me) == "DE" ? "It is taking the land east of the line that Berlin and Moscow agreed on. It is not at war with us." : "We have the same enemy now.");
     }
     // Our own country is "we".
     if (e.what == Event::Note && e.nation == me && starts(t, whose + " ")) t = "We" + phrase::ours(t.substr(whose.size()));
@@ -282,7 +283,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (e.what == Event::Line && fresh) lullHear(g, e);         // what he had not read then lies in the file: desk.cpp
     if (n.mark == 2 && n.weight > 1 && aloft_ && fresh) sound::play(sound::Cue::Telephone);
     else if (n.weight > 1 && aloft_ && fresh) typed();
-    if (fresh && this->great(g, e, why)) {                      // on the front page, moments.cpp; at a battle a slip says so, and the page lies there when he is back
+    if (fresh && this->great(g, e, e.what == Event::War && e.other != me && e.nation != me ? reason : why)) {                      // on the front page, moments.cpp; at a battle a slip says so, and the page lies there when he is back
         if (!owed_.empty() && owed_.back().second == n.text) owed_.pop_back();
         hush(g);
         if (aloft_) g.report("war held: " + t); else tellNow(g, t, why, n.at);

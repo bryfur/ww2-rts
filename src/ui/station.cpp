@@ -19,7 +19,7 @@ static std::string seers(const Campaign& c, const std::vector<Campaign::Witness>
     std::vector<std::string> who, answers;
     for (auto& w : all) if (already ? (already >> w.nation & 1) && w.now >= 30 && w.then < w.now : w.then > w.now) {
         std::string name = c.nations[w.nation].name;
-        for (auto& t : c.ground->cities) if (t.capital && c.country(t) == w.nation) name = t.name;
+        for (auto& t : c.ground->cities) if (t.capital && c.country(t) == w.nation) name = english(t.name);
         who.push_back(name);
         if (w.covers && c.called(w.nation) < 0) answers.push_back(name);
     }

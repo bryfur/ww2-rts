@@ -274,7 +274,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     const auto& books = mornings_.empty() ? c.nations : mornings_.back().nations;
     Story s;
     s.who = {e.nation}, s.whom = e.other;
-    if (!why.empty() && why != "It is not at war with us." && why != "We have the same enemy now.") s.known["why"] = why;
+    if (!why.empty()) s.known["why"] = why;
     switch (e.what) {
     case Event::War: {
         if (!e.other || !e.nation || ((e.other == me || e.nation == me) && warHolds_[WarDeclared] != 2)) return false;         // he does not want to be stopped for it
@@ -283,7 +283,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         s.key = e.other == me ? "war.on_us" : e.nation == me ? "war.by_us" : beside(e.nation, e.other) ? "war.turns" : with && !against ? "war.with_us" : c.friends(me, e.other) && c.war(me) ? "war.on_friend" : "war.others";
         if (s.key == "war.by_us") s.who = {e.other}, s.shows = me;
         if (s.key == "war.on_us") s.shows = me;
-        if (e.text.find("ttack") != e.text.npos || e.text.find("nvades ") != e.text.npos || e.text.find("nvasion") != e.text.npos || (e.nation < c.nations.size() && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == e.nation && u.inField() && u.cell >= 0 && c.ground->home[size_t(u.cell)] == e.other; }))) s.facts.insert("attack");
+        if (e.text.find("eclares war") == e.text.npos || (e.nation < c.nations.size() && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == e.nation && u.inField() && u.cell >= 0 && c.ground->home[size_t(u.cell)] == e.other; }))) s.facts.insert("attack");
         if (s.key == "war.others") {                            // of strangers' wars those that matter: a great power's, or a neighbour's
             const int64_t men = std::max(c.nations[e.nation].start, c.nations[e.other].start);
             if (men < 250000) return false;
@@ -313,8 +313,8 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         break;
     }
     case Event::Front: {
-        if (e.nation != me || (e.text.find(" divisions are shut in ") == e.text.npos && e.text.find(" divisions are surrounded ") == e.text.npos)) return false;
-        const int n = std::atoi(e.text.c_str());
+        if (e.nation != me || e.unit < 0 || e.hq >= 0) return false;         // front.cpp: divisions of ours are shut in; all other news of a front names a staff
+        const int n = int(std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == me && u.inField() && u.cell >= 0 && u.cut > 0 && c.types[size_t(u.type)].men >= 9000 && c.ground->apart(u.cell, e.cell) <= 12; }));
         if (n < 3) return false;
         s.key = "shut.ours", s.who = {me}, s.whom = 0, s.known["N"] = capital(number(n)), s.known["n"] = number(n), s.shows = me;
         const std::string at = c.place(e.cell);
@@ -324,10 +324,9 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     }
     case Event::Arrives:
         if (e.weight == 3 && e.other == me && e.nation != me) s.key = "leaves.friend", s.shows = e.nation;
-        else if (e.weight == 2 && e.text.find(" is ashore in ") != e.text.npos && e.other && (e.nation == me || c.friends(me, e.nation))) {
+        else if (e.weight == 2 && e.unit >= 0 && e.other && (e.nation == me || c.friends(me, e.nation))) {
             s.key = e.nation == me ? "lands.ours" : "lands.friend", s.shows = e.nation;
-            const size_t a = e.text.find(": "), b = e.text.find(" has landed");
-            if (a != e.text.npos && b != e.text.npos) s.known["unit"] = e.text.substr(a + 2, b - a - 2);
+            s.known["unit"] = c.units[size_t(e.unit)].name;
             s.known["whose"] = e.other == me ? "our country" : the(c.nations[e.other].name), s.known["Town"] = c.place(e.cell);
         } else return false;
         s.town = e.cell, s.townName = "";
@@ -336,7 +335,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     }
     // The page comes rarely: what is less than our own fate comes as a slip when its like was on the front page a day ago.
     const std::string key = s.key;
-    if (rankOf(key) < rankOf("war.turns") || key == "war.with_us") {
+    if (rankOf(key) < rankOf("war.with_us") || (key == "war.with_us" && c.nations[e.nation].start < 250000)) {         // a great power that comes in on our side is no lesser news because another did so this morning
         for (auto& [what, when] : told_) if (what == key && c.hour - when.first < 36 && !(stories_.size() && stories_.back().hour == c.hour)) return false;
     }
     if (!tellStory(g, std::move(s))) return false;
@@ -359,7 +358,7 @@ void Ui::storyHour(app::Game& g) {
         const uint8_t n = n_;
         const std::string key = n == me ? "lost.ours" : "lost.theirs";
         const int whole = int(std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == n && u.men > 3000; })), least = n == me ? std::max(3, whole / 20) : std::max(5, whole / 12);
-        if (int(all.size()) < least) continue;
+        if (int(all.size()) < least || std::none_of(all.begin(), all.end(), [&](auto* a) { return a->hour > warOldHour_ + 1; })) continue;       // what had happened when the war was opened he knows
         for (auto* a : all) {
             std::vector<const Event*> near;
             for (auto* b : all) if (c.ground->apart(a->cell, b->cell) <= 12) near.push_back(b);
@@ -400,6 +399,7 @@ void Ui::storyHour(app::Game& g) {
         const std::string at = c.place(u.cell);
         s.known["place"] = (at.find(" of ") != at.npos ? "" : "at ") + at;
         told_.push_back({"shut.theirs", {c.hour, u.cell}});
+        if (c.hour <= warOldHour_ + 6) continue;
         if (tellStory(g, std::move(s))) hush(g), g.report("war held: the front page, shut.theirs");
         return;
     }

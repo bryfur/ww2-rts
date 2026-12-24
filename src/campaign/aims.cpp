@@ -174,7 +174,7 @@ Row Book::row(const Campaign& c, const Aim& a) const {
     r.id = a.id;
     auto test = [](Test::Kind k, int n = 0) { Test t; t.kind = k, t.n = n; return t; };
     std::string town = "the town";
-    for (auto& q : c.ground->cities) if (q.cell == a.cell) town = q.name;
+    for (auto& q : c.ground->cities) if (q.cell == a.cell) town = english(q.name);
     const std::string at = a.cell >= 0 ? c.place(a.cell) : "", n = divisions(int(a.units.size())), day = dated(a.by - 1);
     Test here = test(Test::Hold);
     here.cell = std::max(0, a.cell);
@@ -330,7 +330,7 @@ std::string Book::how(const Campaign& c, const Aim& a) const {
         std::string one;
         if (t.kind == Test::Hold) {
             std::string town;
-            for (auto& q : c.ground->cities) if (q.cell == t.cell) town = q.name;
+            for (auto& q : c.ground->cities) if (q.cell == t.cell) town = english(q.name);
             double near = 1e18;
             for (auto& u : c.units) if (u.nation == me && u.inField() && u.cell >= 0) near = std::min(near, c.ground->metres(u.cell, t.cell));
             if (c.owner[size_t(t.cell)] == me) one = town + " is ours.";

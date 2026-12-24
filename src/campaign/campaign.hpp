@@ -442,6 +442,7 @@ struct Progress {                                               // how a divisio
 };
 const char* words(Reason r);                                    // "the enemy ahead is too strong"
 const char* words(Progress::Doing d);
+const std::string& english(const std::string& town);           // "Warsaw": the map has Warszawa, every sentence the name a reader of English knows
 const char* words(Duty d);                                      // "digs and builds"
 struct Decision { int turn; int hour; std::string text; bool taken, refused; };         // a step of the player's own country in the timeline
 

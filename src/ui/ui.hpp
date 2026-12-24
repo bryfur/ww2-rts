@@ -38,7 +38,7 @@ std::string people(const std::string& nation);                 // "German", "Fre
 std::string thousands(int64_t n);                               // 12,345
 
 // hud.cpp: small signs drawn with the pen, and the height of the row of buttons at the top, in units of layout
-enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade };
+enum class Sign { Flag, Aircraft, Anchor, Works, Flask, Aim, Ways, Troops, Page, Moon, Bars, Europe, Lorry, Lands, Arrow, Papers, Spade, Eye };
 void glyph(Paint&, float x, float y, Sign what, uint32_t ink, uint32_t ground);
 constexpr float kSaved = 60;                                    // a saved war on the page that opens them
 constexpr float kHud = 54;
@@ -153,7 +153,7 @@ private:
     void storyTry(app::Game&), storyHour(app::Game&), storyLay(app::Game&), storyClose(app::Game&, bool go), storySheet(Paint&, app::Game&), storyPage(Paint&, app::Game&, Story&);
     bool storyKey(app::Game&, int key);
     // review.cpp: the end of a campaign and of a war, one sheet for every country
-    struct Review { struct Price { int nation = 0; int64_t dead = 0, taken = 0, tanks = 0, planes = 0; bool ours = true; }; struct Turn { int hour; std::string text; int mark; }; struct Army { int hq = -1, divisions = 0, lost = 0, fought = 0; int64_t men = 0; std::string name, commander; };
+    struct Review { struct Thought { int hour = 0, of = 0, thought = 0, were = 0, placed = 0, right = 0; }; std::vector<Thought> thoughts; std::string deceived; struct Price { int nation = 0; int64_t dead = 0, taken = 0, tanks = 0, planes = 0; bool ours = true; }; struct Turn { int hour; std::string text; int mark; }; struct Army { int hq = -1, divisions = 0, lost = 0, fought = 0; int64_t men = 0; std::string name, commander; };
         int foe = 0, from = -1, until = -1, end = 0; bool whole = true; std::string title, dates, what, picture; std::vector<std::string> story; std::vector<Price> prices; std::vector<std::pair<int64_t, int64_t>> daily; std::vector<Turn> turns; std::vector<Army> armies; std::vector<std::pair<std::string, std::string>> aims; } review_;
     std::string kept_;                                          // the picture of it he has saved
     void reviewOpen(app::Game&, int foe), reviewClose(app::Game&);
@@ -522,6 +522,22 @@ private:
     std::vector<research::Event> labSlips_;                     // what his teams have brought, until he has read it
     uint32_t labTold_ = 0;
     int labWar_ = -1;
+    // intelligence.cpp: what we know of each country, and what one can do to know more
+    enum class Pointing : uint8_t { None, Photograph, Camp, Rumour };         // he is pointing at a place on its map
+    struct Gap { enum What : uint8_t { Nothing, Photograph, Plant, Envoy } what = Nothing; uint8_t of = 0; int cell = -1; std::string text, answer; };
+    struct {
+        bool open = false, seen = false;                        // seen: he has had it open in this war
+        uint8_t of = 0, drawn = 0;
+        Pointing picks = Pointing::None;
+        int at = -1, x0 = 0, y0 = 0, x1 = 0, y1 = 0;            // the hour and the squares its map is of
+        std::string said;                                       // why something could not be done
+        std::vector<campaign::Campaign::Seen> seen_;
+        std::vector<campaign::Sighting> cards;
+    } intel_;
+    std::vector<uint8_t> intelCountries(const app::Game&) const;
+    Gap intelGap(const app::Game&) const;
+    void intelDo(app::Game&, const Gap&), intelOpen(app::Game&, int nation = 0), intelSheet(Paint&, app::Game&), intelMap(Paint&, app::Game&, Rect);
+    bool intelKey(int key, app::Game&);
     // weeks.cpp: the next weeks, under the clock: his own dates, and a slip when one has come
     struct Date_ { int day = 0; Sign sign = Sign::Page; std::string text; Spot at{}; std::string paper; bool works = false, great = false; };
     std::vector<Date_> weeks_;                                  // of this day, by date
@@ -885,7 +901,7 @@ private:
     int creditsTop_ = 0;
     void openMenu() { menu_ = Menu, saved_.clear(), savesTop_ = 0, saidSaved_.clear(); }        // over a war: what was read of the disk may be old
     bool menuKey(int key, app::Game&);
-    bool modal() const { return menu_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
+    bool modal() const { return menu_ || (!stories_.empty() && stories_[0].open) || works_.open || lab_.open || intel_.open || tonight_ || couldOpen_ || ordersOpen_ || day_ || morning_ || end_ || !open_.empty() || attack_ > 0; }
     void opened(app::Game&);                                    // the view after a war has been read from a file
     std::string summary(const app::Game&) const;               // of this moment, for the list of saves
     bool autosave(app::Game&, const std::string& name);         // false: it could not be written

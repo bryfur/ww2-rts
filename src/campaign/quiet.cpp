@@ -102,7 +102,7 @@ Campaign::Calm Campaign::calm(int h) const {
     }
     if (!r.divisions) return r;
     r.made = int(made_ / r.divisions), r.skill = int(skill / r.divisions), r.heart = int(heart / r.divisions), r.weary = int(weary / r.divisions), r.away = int(away / r.divisions), r.nose = r.faced ? int(nose / r.faced) : 0;
-    if (me < known.size()) for (size_t i = 0; i < known[me].size(); ++i) if (const Report& k = known[me][i]; k.cell >= 0 && !(k.flags & Report::Peace) && enemies(me, units[i].nation) && std::any_of(near.begin(), near.end(), [&](int32_t c) { return ground->apart(c, k.cell) <= 3; })) ++r.foes, r.named += (k.flags & Report::Named) != 0;
+    if (me < known.size()) for (size_t i = 0; i < known[me].size(); ++i) if (const Report& k = known[me][i]; k.fresh() && !(k.flags & Report::Peace) && enemies(me, units[i].nation) && std::any_of(near.begin(), near.end(), [&](int32_t c) { return ground->apart(c, k.cell) <= 3; })) ++r.foes, r.named += (k.flags & Report::Named) != 0;
     r.quiet = war(me) && !quiet_[me] && hqs[size_t(h)].stirred >= 0 && hour - hqs[size_t(h)].stirred >= kQuietDays * kDay;
     return r;
 }
@@ -279,7 +279,7 @@ void Campaign::sally(int h) {
     std::vector<int> asked;
     for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; still(u) && faced(u) && asked.size() < 6) {
         int foe = -1;
-        for (size_t k = 0; k < known[q.nation].size() && foe < 0; ++k) if (const Report& r = known[q.nation][k]; r.cell >= 0 && enemies(q.nation, units[k].nation) && ground->apart(r.cell, u.cell) <= 2) foe = r.cell;
+        for (size_t k = 0; k < known[q.nation].size() && foe < 0; ++k) if (const Report& r = known[q.nation][k]; r.fresh() && enemies(q.nation, units[k].nation) && ground->apart(r.cell, u.cell) <= 2) foe = r.cell;
         if (foe < 0 || std::find(asked.begin(), asked.end(), foe) != asked.end()) continue;
         asked.push_back(foe);
         if (const Venture v = considerForay(foe, false, q.nation); v && v.odds > best.odds) best = v;
@@ -357,13 +357,14 @@ bool Campaign::dim(int by, const Unit& u, int look, Report& r, const std::vector
         const float notice = look == 2 ? 0.01f + 0.12f * float(n) / 1000 : 0.005f + 0.04f * float(n) / 1000;
         if (hour - r.hour > kStale || unit(i, 55, by) < notice) {
             if (by == player && look == 2 && (r.flags & Report::Named) && !(r.flags & Report::Peace) && hour - r.hour < kStale) say(Event::Line, player, r.cell, 2, "The " + plain(u.name) + " has left its position " + about(place(r.cell)) + ". We do not know yet who has relieved it.", true).other = u.nation;
+            if (r.flags & Report::Lie) unmasked(uint8_t(by), i, true);
             r = {};
         }
         return true;
     }
     if (!lies) return false;
     const float see = look == 2 ? 0.02f + 0.30f * float(n) / 1000 : 0.04f * float(n) / 1000, name = (look == 2 ? 0.002f : 0.0f) + (look == 2 ? 0.03f : 0.008f) * float(n) * float(n) / 1e6f;
-    if (r.cell >= 0 && hour - r.hour > kStale) r = {};
+    if (r.cell >= 0 && hour - r.hour > kStale) r.flags |= Report::Old;
     if (unit(i, 56, by) >= see) return true;
     const auto guess = [&](float v, int p) { return int16_t(std::min(30000.0f, v * (n > 600 ? 0.8f + 0.4f * unit(i, p, by) : 0.6f + 0.8f * unit(i, p, by)))); };
     const uint8_t flags = uint8_t((r.flags & (Report::Named | Report::Kind)) | (look == 2 ? Report::Kind : 0) | (unit(i, 53, by) < name ? Report::Named : 0));
@@ -454,7 +455,7 @@ Campaign::Venture Campaign::considerForay(int cell, bool big, uint8_t nation) co
     if (best < 0) return r;
     const Unit& u = units[size_t(best)];
     const Unit* foe = nullptr;                                  // as far as we know
-    for (size_t i = 0; i < known[me].size(); ++i) if (const Report& k = known[me][i]; k.cell >= 0 && enemies(me, units[i].nation) && ground->apart(k.cell, r.cell) <= 1 && (!foe || k.cell == r.cell)) foe = &units[i];
+    for (size_t i = 0; i < known[me].size(); ++i) if (const Report& k = known[me][i]; k.fresh() && enemies(me, units[i].nation) && ground->apart(k.cell, r.cell) <= 1 && (!foe || k.cell == r.cell)) foe = &units[i];
     Unit like;                                                  // what our staff takes him for: of what he is really worth it knows nothing
     if (foe) like.nation = foe->nation, like.cell = r.cell, like.raided = foe->raided;
     if (foe && std::any_of(forays.begin(), forays.end(), [&](auto& f) { return units[size_t(f.unit)].nation == me && ground->apart(f.cell, r.cell) <= 1; })) like.raided = hour;       // somebody of ours goes there the same night: they will be awake
@@ -495,7 +496,7 @@ void Campaign::raid(const Foray& f) {
     std::string what;
     int came[3] = {};                                           // for whoever is visited: men taken, hurt; theirs lost
     if (foe < 0) {
-        for (size_t k = 0; k < mine.size(); ++k) if (mine[k].cell >= 0 && ground->apart(mine[k].cell, f.cell) <= 1 && enemies(me, units[k].nation)) mine[k] = {};
+        for (size_t k = 0; k < mine.size(); ++k) if (mine[k].cell >= 0 && ground->apart(mine[k].cell, f.cell) <= 1 && enemies(me, units[k].nation)) { if (mine[k].flags & Report::Lie) unmasked(me, int(k), true); mine[k] = {}; }
         const int lost = pay(u, draw(float(size) * 0.03f, i, 240));
         what = who + " crossed the lines " + where + " and found nobody: there are no enemy troops there or close by. " + (lost ? count(lost) + (lost == 1 ? " man" : " men") + " lost to mines." : "No losses.");
         u.nose = int16_t(std::min(1000, u.nose + 150));
@@ -515,6 +516,7 @@ void Campaign::raid(const Foray& f) {
             v.cohesion = std::min(v.cohesion, int16_t(std::max(300, v.cohesion - 60))), v.weary = int16_t(std::min(900, v.weary + 40)), v.dug = std::min(v.dug, int16_t(std::max(kStill, v.dug - 150)));
         }
         Report& r = mine[size_t(foe)];
+        if (r.flags & Report::Lie) unmasked(me, foe, true);
         const float rough = won ? 0.95f + 0.1f * unit(i, 248) : 0.7f + 0.6f * unit(i, 248);
         r = {v.cell, hour, int16_t(std::min(30000.0f, power(v, false) * 10 * rough)), int16_t(std::min(30000.0f, float(v.men) / 100 * rough)), -1, uint8_t(Report::Kind | (won ? Report::Named : r.flags & Report::Named))};
         if (!won) what = "The raid " + where + " was spotted at the wire and beaten off. " + count(lost) + " of " + count(size) + " men lost, no prisoners taken, and the enemy there is now on the alert.";
@@ -524,7 +526,7 @@ void Campaign::raid(const Foray& f) {
             int told = 0;
             for (size_t k = 0; k < units.size(); ++k) if (const Unit& o = units[k]; int(k) != foe && o.inField() && enemies(me, o.nation) && ground->apart(o.cell, f.cell) <= 6 && ground->apart(o.cell, f.cell) > 1 && unit(int(k), 249, i) < (f.big ? 0.7f : 0.5f)) {
                 ++told;
-                if (mine[k].cell < 0 || mine[k].hour < hour - 3 * kDay) mine[k] = {o.cell, hour, int16_t(std::min(30000.0f, power(o, false) * 10 * (0.7f + 0.6f * unit(int(k), 250, i)))), int16_t(std::min(30000.0f, float(o.men) / 100 * (0.7f + 0.6f * unit(int(k), 251, i)))), -1, uint8_t(Report::Kind | (unit(int(k), 252, i) < 0.6f ? Report::Named : 0))};
+                if (mine[k].cell < 0 || mine[k].hour < hour - 3 * kDay) mine[k] = {o.cell, hour, int16_t(std::min(30000.0f, power(o, false) * 10 * (0.7f + 0.6f * unit(int(k), 250, i)))), int16_t(std::min(30000.0f, float(o.men) / 100 * (0.7f + 0.6f * unit(int(k), 251, i)))), -1, uint8_t(Report::Kind | (unit(int(k), 252, i) < 0.6f ? Report::Named : 0) | Report::Prisoner << 3)};
             }
             what += told ? "Besides their own they speak of " + divisions(told) + " within 50 km. " : "They know nothing of any troops behind them. ";
             const Signs near = looming(f.cell, me);

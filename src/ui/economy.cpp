@@ -18,7 +18,7 @@ std::string soften(int64_t n) { const int64_t u = n >= 20000 ? 1000 : n >= 2000 
 // What a year brings more or less of. least: in a hundred; weight: how much it matters beside the others.
 struct Gain { const char* what; double least, weight; };
 constexpr Gain kGains[] = {{"tanks", 2, 3}, {"field guns", 2, 2.5}, {"anti-tank guns", 3, 1.5}, {"anti-aircraft guns", 3, 1.5}, {"lorries", 2, 2}, {"fighters", 2, 2.5}, {"bombers", 2, 2.5}, {"submarines", 5, 1.5}, {"goods wagons", 3, 1.5}, {"machine guns", 3, 1}, {"rifles", 4, 0.8},
-    {"t of shells", 2, 3}, {"t of steel a month", 1, 3}, {"men with the army", 1, 4}, {"trained men waiting", 8, 2}, {"men of the reserve", 3, 2}, {"hands in the arms works", 1, 2.5}, {"t of petrol and diesel oil in store", 4, 2}, {"mortars and infantry guns", 4, 0.8}, {"people at work", 0.4, 3}};
+    {"tonnes of shells", 2, 3}, {"tonnes of steel a month", 1, 3}, {"men with the army", 1, 4}, {"trained men waiting", 8, 2}, {"men in the reserve", 3, 2}, {"workers in arms factories", 1, 2.5}, {"tonnes of petrol and diesel oil in store", 4, 2}, {"mortars and infantry guns", 4, 0.8}, {"people at work", 0.4, 3}};
 constexpr int kGainCount = int(std::size(kGains));
 double gain(const nation::Data& d, const nation::Outlook& o, int i) {
     constexpr int m = 11;                                       // so many whole months after this one
@@ -59,8 +59,8 @@ Balance balance(const nation::Data& d, const nation::Outlook& a, const nation::O
         if (std::fabs(part) < (i == aim ? 0.3 : kGains[i].least)) { if (std::fabs(part) > kGains[i].least / 20 && i != 12 && i != 14 && i != 17) faint[part < 0].push_back({std::fabs(part) / kGains[i].least, words}); continue; }
         (part > 0 ? up : down).push_back({i == aim ? 1e9 : std::min(std::fabs(part), 60.0) * kGains[i].weight, words});
     }
-    if (const int n = (b.comfort - a.comfort) / 10; n) (n > 0 ? up : down).push_back({std::fabs(n) * 12.0, say("%d %% of life at home", std::abs(n))});
-    if (const int n = (b.drilled - a.drilled) / 10; std::abs(n) > 1) (n > 0 ? up : down).push_back({std::fabs(n) * 6.0, say("%d %% of the army's drill", std::abs(n))});
+    if (const int n = (b.comfort - a.comfort) / 10; n) (n > 0 ? up : down).push_back({std::fabs(n) * 12.0, say("%d %% on the standard of living", std::abs(n))});
+    if (const int n = (b.drilled - a.drilled) / 10; std::abs(n) > 1) (n > 0 ? up : down).push_back({std::fabs(n) * 6.0, say("%d %% on the army's training", std::abs(n))});
     // Where all is gain, or all is loss, the greatest change the other way is said too, however small: nothing here is for nothing.
     if (!up.empty() || !down.empty()) for (const bool loss : {false, true}) if (auto& v = loss ? down : up; v.empty() && !faint[loss].empty()) v.push_back(*std::max_element(faint[loss].begin(), faint[loss].end()));
     Balance out;
@@ -143,10 +143,10 @@ void Ui::worksSheet(Paint& p, app::Game& g) {
     campaign::Country* k = booksOf(g);
     if (!k) {
         p.type(x, y0 + 44 * s, "Economy", 24), p.t.box(x, y0 + 60 * s, e, y0 + 60 * s + l, alpha(kInk, 0.7f));
-        p.type(x, y0 + 100 * s, "The war economy of " + the(g.war->nations[g.nation].name) + " is not kept in this game yet, so nothing can be begun here.", 15);
+        p.type(x, y0 + 100 * s, "The ministries of " + the(g.war->nations[g.nation].name) + " run its war economy. You command its forces.", 15);
         float y = y0 + 130 * s;
-        for (auto& t : p.wrap("Its divisions get men back at a fixed rate a day when they are at rest and supplied, and no new tanks, guns or aircraft; shells and fuel reach them as far as the roads and railways carry.", 13.5f, 760 * s)) p.type(x, y, t, 13.5f, kFaint), y += 19 * s;
-        button(p, away, "Put away", 0, false, shut, kInk, "build:away");
+        for (auto& t : p.wrap("Divisions that are at rest and in supply receive a steady flow of new men, but no new tanks, guns or aircraft. Shells and fuel reach them as far as roads and railways can carry.", 13.5f, 760 * s)) p.type(x, y, t, 13.5f, kFaint), y += 19 * s;
+        button(p, away, "Close", 0, false, shut, kInk, "build:away");
         return;
     }
     if (works_.day != g.war->hour / 24 || works_.war != g.wars) worksAnew(g); else worksReckon(g);
@@ -171,8 +171,8 @@ void Ui::worksSheet(Paint& p, app::Game& g) {
     case Supplies: suppliesPage(p, g, r); break;
     default: shopsPage(p, g, r);
     }
-    button(p, {x, y0 + h - 44 * s, x + 110 * s, y0 + h - 18 * s}, "All the books", 0, false, [this, &g] { works_.open = false, g.books = 2, sound::play(sound::Cue::Paper); }, alpha(kInk, 0.75f), "build:books");
-    button(p, away, "Put away", 0, false, shut, kInk, "build:away");
+    button(p, {x, y0 + h - 44 * s, x + 110 * s, y0 + h - 18 * s}, "All figures", 0, false, [this, &g] { works_.open = false, g.books = 2, sound::play(sound::Cue::Paper); }, alpha(kInk, 0.75f), "build:books");
+    button(p, away, "Close", 0, false, shut, kInk, "build:away");
 }
 
 // ---- More or less of something ----------------------------------------------------------------------------------
@@ -212,7 +212,7 @@ float Ui::leverRow(Paint& p, app::Game& g, float x, float y, float e, const Leve
         if (!t.known) { shown = true, p.sign(x, yy, word, 12.5f, kInk), p.sign(a, yy, "...", 12.5f, kFaint), yy += 16 * s; continue; }
         const Balance b = balance(d, works_.as, t.then, way > 0 ? v.aim : -1);
         if (b.more.empty() && b.less.empty()) continue;
-        const std::string plus = "+ " + (b.more.empty() ? "nothing one could see" : b.more), minus = "- " + (b.less.empty() ? "nothing one could see" : b.less);
+        const std::string plus = "+ " + (b.more.empty() ? "nothing noticeable" : b.more), minus = "- " + (b.less.empty() ? "nothing noticeable" : b.less);
         shown = true, p.sign(x, yy, word, 12.5f, kInk);
         const float room = e - a, wide = p.t.width(plus + "   ", {12.5f * s, 0, 0, 0.012f, Text::Sign});
         const bool one = wide + p.t.width(minus, {12.5f * s, 0, 0, 0.012f, Text::Sign}) <= room;
@@ -238,9 +238,9 @@ void Ui::overviewPage(Paint& p, app::Game& g, Rect r) {
     const Conference c = conference(eco, eco.policy);
     int64_t asked = 0;
     for (auto& o : c.office) asked += o.asks;
-    rows.push_back({"Steel", asked ? double(c.steel) / double(asked) : 1, thousands(c.steel / 1000000 * 1000) + " t a month, " + thousands(asked / 1000000 * 1000) + " are asked for." + (last && asked > c.steel ? std::string(" Held back by ") + kLimitName[last->tightestPlant(Steelworks)] + "." : ""), Works});
+    rows.push_back({"Steel", asked ? double(c.steel) / double(asked) : 1, thousands(c.steel / 1000000 * 1000) + " tonnes a month, " + thousands(asked / 1000000 * 1000) + " requested." + (last && asked > c.steel ? std::string(" Held back by ") + kLimitName[last->tightestPlant(Steelworks)] + "." : ""), Works});
     const int64_t free = eco.trained() / 1000 * 1000;
-    rows.push_back({"Men", now.manned / 1000.0, now.lacking > 2000 ? "The divisions lack " + soften(now.lacking) + ". " + (free ? thousands(free) + " are trained and free." : "Nobody trained is free.") : "The divisions are full. " + thousands(free) + " are trained and free.", Manpower});
+    rows.push_back({"Men", now.manned / 1000.0, now.lacking > 2000 ? "The divisions lack " + soften(now.lacking) + ". " + (free ? thousands(free) + " trained men are available." : "No trained men are available.") : "The divisions are at full strength. " + thousands(free) + " trained men are available.", Manpower});
     // The kinds of which most is missing, by what they are worth.
     int64_t need[kKinds] = {}, have[kKinds] = {};
     eco.establishment(need);
@@ -255,26 +255,26 @@ void Ui::overviewPage(Paint& p, app::Game& g, Rect r) {
     }
     std::stable_sort(gaps.begin(), gaps.end(), [](auto& a, auto& b) { return a.first < b.first; });
     for (size_t i = 0; i < gaps.size() && i < 2; ++i) lack += (i ? ", " : "") + std::string(gaps[i].second) + say(" (%d %%)", int(gaps[i].first * 100));
-    rows.push_back({"Weapons", now.armed / 1000.0, say("The divisions have %d %% of theirs.", now.armed / 10) + (lack.empty() ? "" : " Shortest of " + lack + "."), Equipment});
+    rows.push_back({"Weapons", now.armed / 1000.0, say("The divisions have %d %% of what they need.", now.armed / 10) + (lack.empty() ? "" : " Scarcest: " + lack + "."), Equipment});
     double days = 1e9;
     std::string which;
     for (Mat m : {Petrol, Diesel, Avgas}) if (last && last->used[m] > 0) if (const double n = double(eco.stock(m)) * last->days / double(last->used[m]); n < days) days = n, which = m == Avgas ? "Aviation spirit" : m == Petrol ? "Petrol" : "Diesel oil";
-    rows.push_back({"Fuel", which.empty() ? -1 : days / 180, which.empty() ? "How long it lasts is known when the first month is over." : which + " runs out first: " + (days > 700 ? "it lasts for years" : say("enough for %d days", int(days))) + " of last month's use.", Supplies});
+    rows.push_back({"Fuel", which.empty() ? -1 : days / 180, which.empty() ? "Known after the first month." : which + " runs out first: " + (days > 700 ? "it lasts for years" : say("enough for %d days", int(days))) + " at last month's rate of use.", Supplies});
     int64_t shells = 0, load = 0, fired = 0, wanted = 0;
     for (int i = 0; i < kShells; ++i) shells += eco.shells(Shell(i)), fired += last ? last->fired[i] : 0, wanted += last ? last->shellsAsked[i] : 0;
     for (auto& u : g.war->units) if (u.nation == g.nation && !u.gone_()) load += campaign::shellLoad(g.war->types[size_t(u.type)]);
     const double fills = double(shells) / double(std::max<int64_t>(1, load)), lasts = fired > 0 && last ? double(shells) * last->days / double(fired) : 1e9;
-    if (!eco.peace() && wanted > 0) rows.push_back({"Shells", std::min(lasts / 120, double(fired) / double(wanted)), say("The guns get %d %% of what they ask for. ", int(fired * 100 / wanted)) + (lasts > 700 ? "There is enough for years like the last month." : say("In store for %d days like the last month's.", int(lasts))), Supplies});
-    else rows.push_back({"Shells", fills / 15, thousands(shells / 1000000 * 1000) + say(" t in store: enough to fill the columns of every division %d times.", int(fills)), Supplies});
+    if (!eco.peace() && wanted > 0) rows.push_back({"Shells", std::min(lasts / 120, double(fired) / double(wanted)), say("The guns get %d %% of the shells they ask for. ", int(fired * 100 / wanted)) + (lasts > 700 ? "At last month's rate there is enough for years." : say("At last month's rate there is enough for %d days.", int(lasts))), Supplies});
+    else rows.push_back({"Shells", fills / 15, thousands(shells / 1000000 * 1000) + say(" tonnes in store: enough to fill every division %d times.", int(fills)), Supplies});
     int worst = 0;
     for (size_t i = 0; i < rows.size(); ++i) if (rows[i].share >= 0 && rows[i].share < rows[size_t(worst)].share) worst = int(i);
 
-    p.type(r.x0, r.y0 + 16 * s, "What holds us up", 18);
+    p.type(r.x0, r.y0 + 16 * s, "What holds us back", 18);
     float y = r.y0 + 30 * s;
     const float step = 66 * s, wide = mid - 24 * s;
     for (size_t i = 0; i < rows.size(); ++i, y += step) {
         const Rect at{r.x0 - 8 * s, y, wide, y + step - 4 * s};
-        if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, kWash), hint_ = std::string("To the page ") + kPage[rows[i].page];
+        if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, kWash), hint_ = std::string("Go to ") + kPage[rows[i].page];
         const bool bad = rows[i].share >= 0 && (int(i) == worst || rows[i].share < 0.5);
         p.type(r.x0, y + 20 * s, rows[i].name, 16, bad ? kRed : kInk);
         const Rect bar{r.x0 + 92 * s, y + 9 * s, wide - 8 * s, y + 21 * s};
@@ -286,7 +286,7 @@ void Ui::overviewPage(Paint& p, app::Game& g, Rect r) {
     }
     // What the staff's plan brings by itself.
     y += 14 * s;
-    p.type(r.x0, y + 10 * s, "What comes next without your word", 15), y += 30 * s;
+    p.type(r.x0, y + 10 * s, "Coming next, as planned", 15), y += 30 * s;
     std::map<std::pair<int, int>, int> many;                    // [month, type]
     for (auto& q : works_.as.ready) if (!q.work) ++many[{monthOf(q.day), q.type}];
     int shown = 0;
@@ -309,15 +309,15 @@ void Ui::overviewPage(Paint& p, app::Game& g, Rect r) {
     }
     if (now.lacking > 5000 && eco.trained() < now.lacking) advice.push_back({now.manned / 1000.0, "Men: the divisions lack " + soften(now.lacking) + ", " + soften(eco.trained()) + " are trained. Call up more?", Manpower, -1});
     if (!which.empty() && days < 60) advice.push_back({days / 90, which + say(" for %d days. Save it, or make more?", int(days)), Supplies, -1});
-    if (!eco.peace() ? lasts < 60 : fills < 5) advice.push_back({!eco.peace() ? lasts / 90 : fills / 8, eco.peace() ? say("Shells: enough to fill every division %d times. Lay some by?", int(fills)) : say("Shells for %d days. Lay some by?", int(lasts)), Supplies, -1});
-    if (free >= 20000 && eco.running() < kPlaces) advice.push_back({0.8, thousands(free) + " trained men wait for a division. Raise one?", Divisions, -1});
+    if (!eco.peace() ? lasts < 60 : fills < 5) advice.push_back({!eco.peace() ? lasts / 90 : fills / 8, eco.peace() ? say("Shells: enough to fill every division %d times. Stock up?", int(fills)) : say("Shells for %d days. Stock up?", int(lasts)), Supplies, -1});
+    if (free >= 20000 && eco.running() < kPlaces) advice.push_back({0.8, thousands(free) + " trained men are waiting for a division. Raise one?", Divisions, -1});
     std::stable_sort(advice.begin(), advice.end(), [](auto& a, auto& b) { return a.share < b.share; });
 
     p.t.box(mid - 10 * s, r.y0, mid - 10 * s + l, r.y1, alpha(kInk, 0.25f));
     const float rx = mid + 6 * s;
     y = r.y0 + 16 * s;
-    p.type(rx, y, "What we are building", 18);
-    p.sign(r.x1, y, eco.running() ? "The first is served first" : "", 13, kFaint, Right), y += 10 * s;
+    p.type(rx, y, "In progress", 18);
+    p.sign(r.x1, y, eco.running() ? "Supplied from the top down" : "", 13, kFaint, Right), y += 10 * s;
     y += begunList(p, g, {rx, y, r.x1, r.y1});
     const size_t room = eco.running() > 4 ? 0 : eco.running() > 3 ? 1 : eco.running() > 2 ? 2 : 3;
     if (!advice.empty() && room) {

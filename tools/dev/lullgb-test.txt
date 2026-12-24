@@ -12,7 +12,7 @@ wait 0.3
 key 4
 go
 orders 1500:00 wait Train
-refuse found: .*brought in.*
+refuse found: .*brought back.*
 click @hud:lull
 wait 1
 shot lullgb

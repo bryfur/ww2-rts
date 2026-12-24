@@ -4,6 +4,8 @@ wait 1
 click @menu:New_war
 click @choose:begin
 wait 3
+try @read:away
+wait 0.3
 click @decide:yes
 key 4
 go
@@ -17,7 +19,7 @@ click @menu:Save
 expect saved war
 clear
 # The land as it was in 1936, and nobody in Poland.
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.3
 click @menu:Before_the_war
 click @choose:begin
@@ -41,7 +43,7 @@ go
 until 20:00 later
 key Escape
 wait 0.3
-click @menu:Open
+click @menu:Load
 wait 0.3
 # The newest is the one that was left; it is the war of 1939.
 click @save:1
@@ -54,7 +56,7 @@ clear
 # The same start anew: Poland is whole, and Mokra lies ready.
 key Escape
 wait 0.3
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.3
 click @menu:New_war
 click @choose:begin

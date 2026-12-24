@@ -14,10 +14,10 @@
 id	power	do	about	size	against	needs	like	month	aim	lead	desk	text	reason
 # ---- 1936
 chamber	FR	mark		0		from:1936-02-11		1936-02	52	0	12	The Chamber votes the pact with Moscow	The bill lay before the Chamber, and its debate was set for 11 February: a calendar that was there on 1 January. History: 27 February, the Senate on 12 March
-rhineland	DE	claim	rhineland	0		chamber	chamber	1936-03	33	10		Send soldiers into the demilitarised zone	The French vote was the pretext he had waited for since 1935. Fitted: 7 March 1936
+rhineland	DE	claim	rhineland	0		chamber	chamber	1936-03	33	10		Send troops into the demilitarised Rhineland	The French vote was the pretext he had waited for since 1935. Fitted: 7 March 1936
 ethiopia	IT	dated		0		from:1936-05-05		1936-05	0	0		Addis Ababa falls; Italy calls itself an empire	A war outside this map that nobody here can hasten: it comes on history's day, 5 May 1936
 rising	ES	mark		0		from:1936-04-20		1936-07	37	0		Officers rise against the Spanish Republic	The generals met on 8 March, and on 17 April four of them set the first rising for 20 April; it was called off at the last minute (enwiki, Spanish military conspiracy of 1936, whose own footnotes were not looked up): not before that. History: 17 July 1936
-legion	DE	mark		0		rising	rising	1936-08	50	6		Help the rebels in Spain: transport aircraft, then an air group	Franco's envoys asked on 25 July 1936
+legion	DE	mark		0		rising	rising	1936-08	50	6		Germany sends transport aircraft and an air group to the Spanish rebels	Franco's envoys asked on 25 July 1936
 romehelps	IT	mark		0		rising	rising	1936-08	52	0	5	Italy sends aircraft and troops to the Spanish rebels	
 moscowhelps	SU	mark		0		rising	rising,legion,romehelps	1936-10	50	0	7	Soviet tanks and aircraft reach the Spanish Republic	History: October 1936
 frenchprogramme	FR	mark		0		held:rhineland	held:rhineland	1936-09	48	0	14	France votes fourteen thousand million francs for arms over four years	7 September 1936
@@ -28,35 +28,35 @@ axis	IT	mark		0		ethiopia,rising	ethiopia,rising,legion	1936-10	38	0	10	Rome and
 purge	SU	deed		0		from:1937-06-12		1937-06	0	0		The heads of the Red Army are shot	Its own act, bound to nothing outside: a deed comes on history's day, 12 June 1937, in every world in which this state exists. How far it weakens the army is oob's: purge_1937.tsv
 # ---- 1938
 austria	DE	claim	austria	0		held:rhineland	axis,held:rhineland	1938-03	7	20		March into Austria	Fitted: 12 March 1938. Without the axis Italy may stand on the Brenner, and the sum of the risk says so
-mayalarm	CZ	mark		0		held:austria,!settled:sudetenland,!open:sudetenland	held:austria	1938-05	46	0		Prague believes that German troops are gathering and calls up a class	20 May 1938. Nobody has shown that they were
-sudetenland	DE	claim	sudetenland	0		held:austria	held:austria,axis	1938-07	24	25		Claim the border lands of Czechoslovakia	Fitted: the settlement of 30 September 1938
-teschen	PL	claim	teschen	0		settled:sudetenland		1938-10	52	0		Poland asks for Teschen	30 September 1938, on the day of Munich
-award	HU	claim	southslovakia	0		settled:sudetenland		1938-10	50	0		Hungary asks for the south of Slovakia	Talks from 9 October 1938, the award of 2 November
+mayalarm	CZ	mark		0		held:austria,!settled:sudetenland,!open:sudetenland	held:austria	1938-05	46	0		Prague believes that German troops are gathering at its border and calls up one class of reservists	20 May 1938. Nobody has shown that they were
+sudetenland	DE	claim	sudetenland	0		held:austria	held:austria,axis	1938-07	24	25		Demand the Sudetenland from Czechoslovakia	Fitted: the settlement of 30 September 1938
+teschen	PL	claim	teschen	0		settled:sudetenland		1938-10	52	0		Poland demands Teschen	30 September 1938, on the day of Munich
+award	HU	claim	southslovakia	0		settled:sudetenland		1938-10	50	0		Hungary demands southern Slovakia	Talks from 9 October 1938, the award of 2 November
 # ---- 1939
 prague	DE	claim	prague	0		settled:sudetenland	settled:sudetenland,held:southslovakia	1939-03	25	14		March to Prague	Fitted: 15 March 1939
 ruthenia	HU	claim	ruthenia	0		held:prague		1939-03	60	0		Hungary marches into Carpathian Ruthenia	14 March 1939
 memel	DE	claim	memel	0		held:austria	held:prague	1939-03	12	8		Demand the Memel land	22 March 1939
-guarantee	GB	vouch	PL	20	DE	!war:GB	broken:DE,open:danzig	1939-03	6	0	4	Britain gives its word to Poland	31 March 1939, sixteen days after Prague. Bound to no event: it comes out of alarm (the sum adds 1.2 points for each point of it), which a broken signature raises most, and sooner when Poland is being pressed
+guarantee	GB	vouch	PL	20	DE	!war:GB	broken:DE,open:danzig	1939-03	6	0	4	Britain guarantees Poland	31 March 1939, sixteen days after Prague. Bound to no event: it comes out of alarm (the sum adds 1.2 points for each point of it), which a broken signature raises most, and sooner when Poland is being pressed
 conscription	GB	mark		0		broken:DE	broken:DE,guarantee	1939-04	52	0	7	Britain calls up its young men, for the first time in peace	26 April 1939; the Territorials had been doubled on 29 March
 conscription2	GB	mark		0		war:GB-DE,!conscription		1939-09	75	0	2	Britain calls up its young men	3 September 1939
-guaranteefr	FR	vouch	GB	20		guarantee		1939-03	10	0	4	France and Britain bind themselves to each other	Staff talks from 29 March 1939
-guaranteero	GB	vouch	RO	20		guarantee	held:albania	1939-04	0	0	4	Britain gives its word to Romania	13 April 1939
-guaranteegr	GB	vouch	GR	20		held:albania	guarantee	1939-04	2	0	4	Britain gives its word to Greece	13 April 1939
+guaranteefr	FR	vouch	GB	20		guarantee		1939-03	10	0	4	France and Britain promise to defend each other	Staff talks from 29 March 1939
+guaranteero	GB	vouch	RO	20		guarantee	held:albania	1939-04	0	0	4	Britain guarantees Romania	13 April 1939
+guaranteegr	GB	vouch	GR	20		held:albania	guarantee	1939-04	2	0	4	Britain guarantees Greece	13 April 1939
 albania	IT	claim	albania	0		held:austria,!war:IT	held:prague	1939-04	30	0	10	Italy lands in Albania	7 April 1939
-danzig	DE	claim	danzig	0		tried:sudetenland	held:prague,held:austria	1939-04	16	20		Claim Danzig and a road through the Corridor	Raised in talks from October 1938, as a demand from 21 March 1939. Fitted: war on 1 September 1939
-moscow	SU	choose		0		open:danzig	open:danzig,purge,broken:DE	1939-08	42	0	5	Moscow makes up its mind	23 August 1939. What it weighs: offers.tsv
-moscow2	SU	choose		0		broken:DE,!pactberlin,!alliance,!moscow	guarantee	1939-07	30	0	5	Moscow makes up its mind	The same without a crisis over Danzig
+danzig	DE	claim	danzig	0		tried:sudetenland	held:prague,held:austria	1939-04	16	20		Demand Danzig and a road through the Corridor	Raised in talks from October 1938, as a demand from 21 March 1939. Fitted: war on 1 September 1939
+moscow	SU	choose		0		open:danzig	open:danzig,purge,broken:DE	1939-08	42	0	5	Moscow chooses its side	23 August 1939. What it weighs: offers.tsv
+moscow2	SU	choose		0		broken:DE,!pactberlin,!alliance,!moscow	guarantee	1939-07	30	0	5	Moscow chooses its side	The same without a crisis over Danzig
 # ---- The war
 polandeast	SU	claim	polandeast	0		pactberlin,war:DE-PL	losing:PL	1939-09	8	0	4	The Red Army enters eastern Poland	17 September 1939. It wants others to have done the fighting: the chance grows with what Poland has lost. Fitted to that
-bases	SU	claim	estonia,latvia,lithuania	0		pactberlin,held:polandeast	beaten:PL	1939-09	76	0	4	Moscow asks Estonia, Latvia and Lithuania for bases	24 September to 10 October 1939
-karelia	SU	claim	karelia	0		pactberlin,held:polandeast	held:estonia	1939-10	62	0	5	Moscow asks Finland to move the border before Leningrad	Talks from 12 October, attack on 30 November 1939
+bases	SU	claim	estonia,latvia,lithuania	0		pactberlin,held:polandeast	beaten:PL	1939-09	76	0	4	Moscow demands bases from Estonia, Latvia and Lithuania	24 September to 10 October 1939
+karelia	SU	claim	karelia	0		pactberlin,held:polandeast	held:estonia	1939-10	62	0	5	Moscow demands that Finland move the border away from Leningrad	Talks from 12 October, attack on 30 November 1939
 norway	DE	claim	on:NO,on:DK	0		war:DE-GB,!war:DE-PL,!losing:DE	war:SU-FI,beaten:PL	1940-04	6	21		Occupy Denmark and Norway	The ore of Kiruna goes through Narvik. 9 April 1940
 west	DE	claim	on:BE,on:NL,on:LU	0		war:DE-FR,beaten:PL,season:3-9	beaten:PL,pactberlin	1940-05	21	28		Attack in the west	Put off 29 times over the winter; 10 May 1940. On the map it has no month and no leaning: what counts is what its staff says of the odds this way and straight over the border, its divisions, the summer that is left and whether time works for it (src/campaign/resolve.cpp, States::urge). The aim is fitted so that in our own wars the middle falls into May and June 1940. Month and season count only in worlds without a map
 italyenters	IT	join	FR	0		war:DE-FR,losing:FR,!war:IT	losing:FR	1940-06	56	0	6	Italy declares war on France and Britain	10 June 1940, when France was already beaten. Only then
 baltics	SU	claim	baltics	0		held:estonia,losing:FR	losing:FR	1940-06	55	0	4	Soviet troops occupy Estonia, Latvia and Lithuania	14 to 17 June 1940
 bessarabia	SU	claim	bessarabia	0		pactberlin,losing:FR	losing:FR,held:baltics	1940-06	54	0	4	Moscow demands Bessarabia	26 June 1940
-transylvania	HU	claim	transylvania	0		held:bessarabia		1940-07	52	0		Hungary asks for Transylvania	Award of 30 August 1940
-dobruja	BG	claim	dobruja	0		held:bessarabia		1940-08	52	0		Bulgaria asks for the southern Dobruja	Treaty of 7 September 1940
+transylvania	HU	claim	transylvania	0		held:bessarabia		1940-07	52	0		Hungary demands Transylvania	Award of 30 August 1940
+dobruja	BG	claim	dobruja	0		held:bessarabia		1940-08	52	0		Bulgaria demands southern Dobruja	Treaty of 7 September 1940
 greece	IT	claim	on:GR	0		war:IT,beaten:FR,!losing:IT	beaten:FR,held:albania	1940-10	30	0	10	Italy attacks Greece from Albania	28 October 1940
 balkans	DE	claim	on:YU,on:GR	0		war:IT-GR,season:3-9	war:IT-GR,beaten:FR	1941-04	34	14		Attack Yugoslavia and Greece	6 April 1941
 soviet	DE	claim	on:SU	0		beaten:FR,season:5-7	beaten:FR,held:bessarabia	1941-06	40	40		Attack the Soviet Union	22 June 1941. Wanted since 1925 and said so; ordered on 18 December 1940

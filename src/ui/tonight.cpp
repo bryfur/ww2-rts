@@ -33,6 +33,14 @@ static Could army(const Campaign& c, uint8_t n) {
     o.all += float(c.listed(n, 999)) / 15000;
     return o;
 }
+// What a store is good for: "enough to fill the whole army once, and half of it again".
+static std::string enough(double times, const std::string& whom) {
+    static const char* const word[] = {"", "once", "twice", "three times", "four times", "five times", "six times", "seven times", "eight times", "nine times", "ten times"};
+    if (times < 0.95) return "enough to fill " + std::to_string(std::max(1, int(times * 20 + 0.5) * 5)) + " % of " + whom;
+    const int whole = int(times + 0.25);
+    if (whole > 10) return "enough to fill " + whom + " more than ten times";
+    return "enough to fill " + whom + " " + word[whole] + (times - whole >= 0.25 ? ", and half of it again" : "");
+}
 void Ui::tonightSheet(Paint& p, app::Game& g) {
     const Campaign& c = *g.war;
     const float s = p.s, l = std::max(1.0f, s), w = 620 * s;
@@ -54,7 +62,7 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
             std::string who;
             const auto all = c.wouldFight(g.nation, o.nation);
             for (size_t i = 0; i < all.size(); ++i) who += (i == 0 ? "" : i + 1 == all.size() ? " and " : ", ") + the(c.nations[all[i]].name);
-            if (!who.empty()) helps_[o.nation] = "If we attack it: war with " + who + " as well.";
+            if (!who.empty()) helps_[o.nation] = "Attack it, and " + who + (all.size() == 1 ? " goes" : " go") + " to war with us as well.";
         }
     }
     // What is missing, by number.
@@ -63,15 +71,15 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     int tanks = 0, broken = 0, fit = 0, planes = 0;
     for (auto& u : c.units) if (u.nation == g.nation && !u.gone_()) { const Type& t = c.types[size_t(u.type)]; men += u.men, full += std::max(u.start, u.men), tanks += u.tanks, broken += u.broken, load += shellLoad(t), petrol += fuelLoad(t); }
     for (auto& a : c.wings) if (a.nation == g.nation) fit += a.ready, planes += a.planes;
-    if (full >= men + 100) lacks.push_back({"Men", thousands((full - men) / 100 * 100) + " are missing from the ranks of " + thousands(full / 100 * 100)});
-    if (tanks + broken) lacks.push_back({"Tanks", thousands(tanks) + " run" + (broken ? ", " + thousands(broken) + " are under repair" : "")});
-    if (planes) lacks.push_back({"Aircraft", thousands(fit) + " of " + thousands(planes) + " are fit to fly"});
+    if (full >= men + 100) lacks.push_back({"Men", thousands((full - men) / 100 * 100) + " missing from a full strength of " + thousands(full / 100 * 100)});
+    if (tanks + broken) lacks.push_back({"Tanks", thousands(tanks) + " ready" + (broken ? ", " + thousands(broken) + " under repair" : "")});
+    if (planes) lacks.push_back({"Aircraft", thousands(fit) + " of " + thousands(planes) + " ready to fly"});
     if (c.home.files && c.home.nation == g.nation && load > 0) {
         int64_t shells = 0;
         for (int k = 0; k < nation::kShells; ++k) if (k != nation::Bombs && k != nation::Flak) shells += c.home.economy.shells(nation::Shell(k));
         const int64_t fuel = c.home.economy.stock(nation::Petrol) + c.home.economy.stock(nation::Diesel);
-        lacks.push_back({"Shells", say("the depots fill all columns %.1f times", double(shells) / double(load))});
-        if (petrol > 0) lacks.push_back({"Petrol", say("the stores fill all tanks and lorries %.0f times", double(fuel) / double(petrol))});
+        lacks.push_back({"Shells", "in the depots, " + enough(double(shells) / double(load), "the whole army")});
+        if (petrol > 0) lacks.push_back({"Petrol", "in the stores, " + enough(double(fuel) / double(petrol), "every vehicle")});
     }
     const float row = 25 * s, h = (152 + 2) * s + float(others.size() + 1) * row + float(lacks.size()) * 19 * s + 74 * s + float(helps_.size()) * 15 * s;
     const float x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(std::max(8 * s, p.v.h / 2 - h / 2));
@@ -82,8 +90,8 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
     const float x = x0 + 34 * s, e = x0 + w - 34 * s;
     float y = y0 + 48 * s;
     const bool war = c.war(g.nation);
-    p.type(x, y, war ? "What can march" : "If it came to war tonight", 21), p.type(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
-    p.sign(x, y + 20 * s, "Divisions fit to march after the order to mobilise; two brigades count as one", 13, kFaint);
+    p.type(x, y, war ? "Divisions ready to march" : "If war came tonight", 21), p.type(e, y, dateOf(c.hour / 24), 13, kFaint, Right);
+    p.sign(x, y + 20 * s, "Divisions in the field after the order to mobilise; two brigades count as one", 13, kFaint);
     y += 32 * s, p.t.box(x, y, e, y + l, alpha(kInk, 0.7f)), y += 24 * s;
     const float from = x + 150 * s, col = (e - from) / 4;
     static const char* const heads[] = {"tonight", "day 4", "day 14", "day 30"};
@@ -105,9 +113,9 @@ void Ui::tonightSheet(Paint& p, app::Game& g) {
         line(c.nations[o.nation].name, o.could, true, c.enemies(g.nation, o.nation) ? kRed : kInk);
         if (auto it = helps_.find(o.nation); it != helps_.end()) p.sign(x + 12 * s, y + 7 * s, it->second, 12, kRed), y += 15 * s;
     }
-    p.sign(x, y + 14 * s, "The others as our staff reckons them. Whoever has not called up yet would begin tonight.", 12, kFaint), y += 34 * s;
+    p.sign(x, y + 14 * s, "Figures for other countries are estimates. Whoever has not mobilised would begin tonight.", 12, kFaint), y += 34 * s;
     p.t.box(x, y - 10 * s, e, y - 10 * s + l, kRule);
     for (auto& [what, how] : lacks) p.sign(x, y + 8 * s, what, 13.5f), p.type(from, y + 8 * s, how, 13), y += 19 * s;
-    button(p, {e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Put away", 0, false, [this] { sound::play(sound::Cue::Slide), tonight_ = false; }, kInk, "tonight:away");
+    button(p, {e - 100 * s, y0 + h - 44 * s, e, y0 + h - 18 * s}, "Close", 0, false, [this] { sound::play(sound::Cue::Slide), tonight_ = false; }, kInk, "tonight:away");
 }
 }  // namespace ui

@@ -4,6 +4,8 @@ wait 1
 click @menu:New_war
 click @choose:begin
 wait 3
+try @read:away
+wait 0.3
 click @decide:yes
 wait 1
 key 4
@@ -22,6 +24,6 @@ expect all in: .*
 wait 2
 shot allin2
 meet @lead:good
-expect lead: .*(got through|thrown back|no word yet).*
+expect lead: .*(got through|thrown back|[Nn]o word yet).*
 wait 3
 shot allin3

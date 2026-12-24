@@ -57,7 +57,7 @@ clear
 click @asks
 expect asks yes
 click @stance:Hold
-click @button:Drop
+click @button:Cancel
 click @stance:Withdraw
 click @button:Line
 drag @city:Częstochowa @city:Łódź
@@ -86,7 +86,7 @@ expect war held: Morning report, 1 September 1939
 click @wire
 wait 0.3
 shot war4
-click @button:Carry_on
+click @button:Continue
 refuse ^held:
 expect war held: Morning report, 2 September 1939
 key space

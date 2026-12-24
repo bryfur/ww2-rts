@@ -104,14 +104,14 @@ void Ui::lessonSlip(Paint& p, app::Game& g) {
     std::string say_, ring;
     const std::string who = pupil_ >= 0 ? g.war->hqs[size_t(pupil_)].name.substr(0, g.war->hqs[size_t(pupil_)].name.find(" (")) : "";
     switch (step_) {
-    case Offered: say_ = strikes(g) ? "Before anybody asks you: a front, an attack and Start, with an army of yours. It takes two minutes. Shall I show you?" : "Before anything happens: how an army of yours gets a front, and its order. It takes a minute, and the attack comes when there is a war. Shall I show you?"; break;
-    case Pick: say_ = "Click " + who + ", here or on the map."; ring = "army:" + who; break;
-    case Front: say_ = "Click Front, or press Z, and draw along the border before it. It holds that front from then on, wherever it moves."; ring = "brush:front"; break;
-    case Send: say_ = "That is pencil. Start sends it."; ring = "button:Approve"; break;
-    case Attack: say_ = "Now an attack out of that front: Attack, or X, and draw an arrow to where it shall go."; ring = inHand(g).empty() ? "army:" + who : "brush:attack"; break;
-    case Go: say_ = "Here you say how many men it may cost. Then Start."; ring = "button:Approve"; break;
-    case Clock: say_ = named(g, K::Pause) + " lets the clock run, 1 to 4 set its speed. \"Run on\" goes to whatever needs you next."; ring = "clock"; break;
-    default: say_ = "That is all. What an army has to ask comes in the evening, and a battle near by is offered to you."; break;
+    case Offered: say_ = strikes(g) ? "Would you like to see how it is done? We give one of your armies a front to hold and then an attack. It takes two minutes." : "Would you like to see how it is done? We give one of your armies a front to hold. It takes a minute; attacks follow when there is a war."; break;
+    case Pick: say_ = "Select " + who + ", in this list or on the map."; ring = "army:" + who; break;
+    case Front: say_ = "Choose Front, or press Z, and draw along the border ahead of the army. It will hold that front, and follow it when it moves."; ring = "brush:front"; break;
+    case Send: say_ = "So far this is only a plan. Press Start and the order goes out."; ring = "button:Approve"; break;
+    case Attack: say_ = "Now an attack. Choose Attack, or press X, and draw an arrow from the front to the place you want."; ring = inHand(g).empty() ? "army:" + who : "brush:attack"; break;
+    case Go: say_ = "Decide how many men it may cost. Then press Start."; ring = "button:Approve"; break;
+    case Clock: say_ = named(g, K::Pause) + " starts and pauses the clock; 1 to 4 set the speed. Next event runs on until something needs you."; ring = "clock"; break;
+    default: say_ = "That is all you need. Your armies bring you their questions in the evening, and when a battle is worth seeing you will be called."; break;
     }
     for (char& c : ring) if (c == ' ') c = '_';
     if (ring == "button:Approve") for (auto& q : hots_) if (q.name == "button:Start") ring = q.name;
@@ -139,10 +139,10 @@ void Ui::lessonSlip(Paint& p, app::Game& g) {
     const float by = y0 + h - 30 * s;
     if (ask) {
         button(p, {x0 + 18 * s, by, x0 + 128 * s, by + 22 * s}, "Show me", 0, false, [this, &g] { teach(g, Pick); }, kBlue, "lesson:yes");
-        button(p, {x0 + w - 142 * s, by, x0 + w - 14 * s, by + 22 * s}, "I know my way", 0, false, [this, &g] { teach(g, -1); }, kInk, "lesson:no");
+        button(p, {x0 + w - 142 * s, by, x0 + w - 14 * s, by + 22 * s}, "No, thank you", 0, false, [this, &g] { teach(g, -1); }, kInk, "lesson:no");
     } else {
         for (int i = 1; i < End; ++i) p.t.disc(x0 + (22 + float(i - 1) * 11) * s, by + 11 * s, 3 * s, i <= step_ ? kBlue : alpha(kFaint, 0.35f), 0);
-        button(p, {x0 + w - 82 * s, by, x0 + w - 14 * s, by + 22 * s}, last ? "Good" : "Leave it", 0, false, [this, &g] { teach(g, -1); }, last ? kBlue : kInk, "lesson:no");
+        button(p, {x0 + w - 82 * s, by, x0 + w - 14 * s, by + 22 * s}, last ? "Close" : "Skip", 0, false, [this, &g] { teach(g, -1); }, last ? kBlue : kInk, "lesson:no");
     }
 }
 
@@ -157,7 +157,7 @@ void Ui::stripSlip(Paint& p, app::Game& g) {
     if (stripAt_ < 0) stripAt_ = time_, seenOn_ = ran_, sound::play(sound::Cue::Paper), g.report("lesson: the strip");
     if (ran_ > seenOn_ || time_ - stripAt_ > 90) { stripTaught_ = true, writeSettings(g); return; }
     const float s = p.s, w = 400 * s, x0 = std::floor(p.v.w / 2 - w / 2);
-    const auto lines = p.wrap("The staff leads this battle. The strip below says what comes next, and asks you when something hangs on it. This button runs the clock there; \"Map\" brings you back.", 14, w - 32 * s);
+    const auto lines = p.wrap("The division's own staff leads this battle. The strip below shows what comes next, and asks you when a decision is yours. This button runs the clock to that point; Map takes you back.", 14, w - 32 * s);
     const float h = (22 + float(lines.size()) * 18 + 32) * s, y0 = next->r.y0 - h - 150 * s;
     const float cx = (next->r.x0 + next->r.x1) / 2, cy = (next->r.y0 + next->r.y1) / 2, rx = (next->r.x1 - next->r.x0) / 2 + 9 * s, ry = (next->r.y1 - next->r.y0) / 2 + 8 * s, done = pencilled("ring:strip") * 6.7f;
     for (float a = 0; a < done; a += 0.22f) { const float b = std::min(done, a + 0.22f); p.t.line(cx + rx * std::cos(a - 2.2f), cy + ry * std::sin(a - 2.2f), cx + rx * std::cos(b - 2.2f), cy + ry * std::sin(b - 2.2f), 2.4f * s, 2.4f * s, {kBlue, 0, 0, 0, true}, a * 20); }
@@ -166,6 +166,6 @@ void Ui::stripSlip(Paint& p, app::Game& g) {
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
     float y = y0 + 24 * s;
     for (auto& q : lines) p.type(x0 + 18 * s, y, q, 14), y += 18 * s;
-    button(p, {x0 + w - 82 * s, y0 + h - 30 * s, x0 + w - 14 * s, y0 + h - 8 * s}, "Good", 0, false, [this, &g] { stripTaught_ = true, writeSettings(g); }, kBlue, "strip:good");
+    button(p, {x0 + w - 82 * s, y0 + h - 30 * s, x0 + w - 14 * s, y0 + h - 8 * s}, "Close", 0, false, [this, &g] { stripTaught_ = true, writeSettings(g); }, kBlue, "strip:good");
 }
 }  // namespace ui

@@ -57,7 +57,7 @@ clear
 # The plan of II./Panzer 36: drag its objective, change the hour, approve; the companies are its own again.
 click @row:II./Panzer_36
 drag @grip:objective @place:Mokra_II
-click @field:H_hour+
+click @field:Attack_at+
 shot ui3
 click @button:Approve
 expect plan II./Panzer 36:
@@ -67,9 +67,9 @@ click @row:I./Rifle_12
 click @button:+_Attack
 drag @place:Rębielice_Królewskie @place:Mokra_I
 click @button:Taken
-click @field:Success_of+
+click @field:After_success_of+
 shot ui4
-click @button:Drop
+click @button:Cancel
 key Return
 refuse plan
 # And one for good, if the enemy shows himself at Popowice.
@@ -100,11 +100,11 @@ key Escape
 mousemove 640 400
 key 3
 wheel 20
-expect clock: 3 close
+expect clock: 3 slowed: close up
 key k
 expect clock: 10 locked
 key k
-expect clock: 3 close
+expect clock: 3 slowed: close up
 shot ui9
 wheel -26
 expect clock: 720 on the map

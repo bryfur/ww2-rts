@@ -235,7 +235,7 @@ void Campaign::leaveFront(const std::vector<int>& staffs) {
         if (waits && q.nation == player) {                      // waits.cpp: it has no word of his any more, and asks for one. What he has signed meanwhile stays on the wire
             if (q.orderIn >= 0) { q.runs = false; continue; }
             releaseHq(staffs[k]), q.leave = Hq::Unsaid;
-            come(staffs[k], Hq::Reached, q.name + " has no front any more, and waits for your orders.");
+            come(staffs[k], Hq::Reached, q.name + " has no front any more and is waiting for your orders.");
             continue;
         }
         Directive d;
@@ -245,7 +245,7 @@ void Campaign::leaveFront(const std::vector<int>& staffs) {
     }
     const Hq& q = hqs[size_t(staffs[0])];
     if (waits && q.nation == player) return;
-    say(Event::Front, q.nation, q.cell, 2, "There is no front any more for " + who + (staffs.size() > 1 ? ": they halt" : ": it halts"), true).hq = staffs[0];
+    say(Event::Front, q.nation, q.cell, 2, who + (staffs.size() > 1 ? " have no front any more and halt" : " has no front any more and halts"), true).hq = staffs[0];
 }
 
 void Campaign::man(const std::vector<int>& staffs) {
@@ -498,17 +498,17 @@ void Campaign::man(const std::vector<int>& staffs) {
     }
     // He hears of a hole once a day at most, and of the same one again only after three. The place is remembered with the first of them, whosever it is.
     if (speaks < 0) {                                           // they all attack: no place to remember a hole in, so every two days at most
-        if (Hq& q = hqs[size_t(staffs[0])]; open >= 0 && hour >= q.hold + 48) q.hold = hour, say(Event::Front, me, open, 2, hqs[size_t(whose)].name + " has too few troops for its front " + near(place(open)) + " while it attacks", true).hq = whose;
+        if (Hq& q = hqs[size_t(staffs[0])]; open >= 0 && hour >= q.hold + 48) q.hold = hour, say(Event::Front, me, open, 2, hqs[size_t(whose)].name + " is attacking and has too few troops left to hold its front " + near(place(open)), true).hq = whose;
         return;
     }
     Hq& q = hqs[size_t(speaks)];
     if (open >= 0 && (q.objective < 0 || g.apart(q.objective, open) > 4 || hour >= q.hold + 72) && hour >= q.hold + 24) {
         q.hold = hour, q.objective = open;
-        say(Event::Front, me, open, 2, hqs[size_t(whose)].name + " has too few troops for its front " + near(place(open)) + (v.reserve.empty() ? " and no reserve left" : ", and its reserve is spent or too far away"), true).hq = whose;
+        say(Event::Front, me, open, 2, hqs[size_t(whose)].name + " has too few troops to hold its front " + near(place(open)) + (v.reserve.empty() ? " and no reserve left" : ", and its reserve is used up or too far away"), true).hq = whose;
     } else if (open >= 0 && q.objective < 0) q.objective = open;
     else if (open < 0 && hour >= q.hold + 72) q.objective = -1;
     // And of divisions the enemy has gone round, when there are more of them than he knows. A staff that holds has no score for its plan: the number is kept there.
-    if (shut.size() > 1 && int(shut.size()) >= (q.score > 1 ? q.score + 3 : 2)) say(Event::Front, me, units[size_t(shut[0])].cell, 2, std::to_string(shut.size()) + " divisions are shut in " + near(place(units[size_t(shut[0])].cell)) + "", true).unit = shut[0];
+    if (shut.size() > 1 && int(shut.size()) >= (q.score > 1 ? q.score + 3 : 2)) say(Event::Front, me, units[size_t(shut[0])].cell, 2, std::to_string(shut.size()) + " divisions are surrounded " + near(place(units[size_t(shut[0])].cell)), true).unit = shut[0];
     if (shut.size() < 2 || int(shut.size()) >= (q.score > 1 ? q.score + 3 : 2)) q.score = int16_t(shut.size());
 }
 }  // namespace campaign

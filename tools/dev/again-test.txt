@@ -4,6 +4,8 @@ wait 1
 click @menu:New_war
 click @choose:begin
 wait 3
+try @read:away
+wait 0.3
 click @decide:yes
 wait 1
 key 4
@@ -17,7 +19,7 @@ meet @fight:keep
 key Escape
 click @menu:Save
 wait 0.5
-click @menu:Carry_on
+click @menu:Resume
 click @fight:keep
 expect called back
 key space
@@ -29,7 +31,7 @@ expect given back to the staff
 wait 8
 key Escape
 clear
-click @menu:Open
+click @menu:Load
 wait 0.5
 click @save:1
 wait 1

@@ -13,10 +13,10 @@ public:
     static const Key& of(int i) {
         static const Key all[kAll] = {
             {"Forward", "forward", SDLK_W}, {"Back", "backward", SDLK_S}, {"Left", "left", SDLK_A}, {"Right", "right", SDLK_D}, {"Turn left", "turnleft", SDLK_Q},
-            {"Turn right (held); economy", "turnright", SDLK_E}, {"Lean back", "leanup", SDLK_R}, {"Lean forward", "leandown", SDLK_F},
-            {"Stop the clock", "pause", SDLK_SPACE}, {"Lock its pace", "lock", SDLK_K}, {"On to the next event", "next", SDLK_N}, {"Go to the call", "there", SDLK_G}, {"Back again", "back", SDLK_Z},
+            {"Turn right; Economy", "turnright", SDLK_E}, {"Tilt up", "leanup", SDLK_R}, {"Tilt down", "leandown", SDLK_F},
+            {"Pause", "pause", SDLK_SPACE}, {"Lock the speed", "lock", SDLK_K}, {"Next event", "next", SDLK_N}, {"Go to the message", "there", SDLK_G}, {"Back to where you were", "back", SDLK_Z},
             {"Move", "move", SDLK_M}, {"Attack", "attack", SDLK_T}, {"Hold", "hold", SDLK_H}, {"Fall back", "fallback", SDLK_B}, {"Release", "release", SDLK_L},
-            {"To the units chosen", "centre", SDLK_C}, {"To the front; all of Europe", "europe", SDLK_HOME}, {"Plans of the others", "plans", SDLK_O}, {"Papers on and off", "papers", SDLK_TAB}, {"Country colours", "colours", SDLK_P}, {"Music on and off", "music", SDLK_V}};
+            {"Centre on selection", "centre", SDLK_C}, {"Front; whole map", "europe", SDLK_HOME}, {"Other armies' plans", "plans", SDLK_O}, {"Show or hide papers", "papers", SDLK_TAB}, {"Country colours", "colours", SDLK_P}, {"Music on or off", "music", SDLK_V}};
         return all[i];
     }
     Keys() { usual(); }

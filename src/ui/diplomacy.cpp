@@ -109,7 +109,7 @@ void Ui::countriesPage(Paint& p, app::Game& g, Rect r) {
         if (kind == 8) {
             const Rect row{r.x0 + 5 * s, y, r.x1 - 5 * s, y + 22 * s};
             if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
-            p.sign(x + 17 * s, y + 15.5f * s, landAll_ ? "Fewer" : say("%d others without a tie", more), 13, kFaint);
+            p.sign(x + 17 * s, y + 15.5f * s, landAll_ ? "Show fewer" : say("%d neutral countries", more), 13, kFaint);
             hots_.push_back({row, [this] { landAll_ = !landAll_, countryTop_ = 0, sound::play(sound::Cue::Paper); }, [this](int d) { countryTop_ -= d * 3; }, "country:more"});
             continue;
         }
@@ -154,16 +154,16 @@ void Ui::landSheet(Paint& p, app::Game& g) {
             rows.back().high += 8 * s, first = true;
         }
         if (!d.price.empty()) part(d.asks ? "If yes" : "The price", d.price, 0, first), rows.back().high += 8 * s;
-        if (!d.closed.empty()) first = true, part("Not today", d.closed, 0, first);
+        if (!d.closed.empty()) first = true, part("Not now", d.closed, 0, first);
     } else {
         for (auto& q : page.parts) { bool first = true; for (auto& line : q.lines) part(q.head, line.text, line.tone, first); if (!rows.empty()) rows.back().high += 8 * s; }
         if (!deeds_.empty()) rows.push_back({"What we can do", "", 0, 20 * s, -2});
         for (size_t i = 0; i < deeds_.size(); ++i) {
             const Deed& d = deeds_[i];
-            rows.push_back({"", d.title, 0, 21 * s, int(i), d.paper ? "answer it" : !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"});
+            rows.push_back({"", d.title, 0, 21 * s, int(i), d.paper ? "answer" : !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"});
         }
     }
-    const auto tie = one ? p.wrap(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.wrap(deedSaid_, 13, e - x) : own ? std::vector<std::string>{"So the others see us."} : p.wrap(page.tie.why + ".", 13, e - x);
+    const auto tie = one ? p.wrap(deeds_[size_t(deed_)].title, 14.5f, e - x) : !deedSaid_.empty() ? p.wrap(deedSaid_, 13, e - x) : own ? std::vector<std::string>{"How the others see us."} : p.wrap(page.tie.why + ".", 13, e - x);
     const auto who = page.leader.empty() || one ? std::vector<std::string>{} : p.wrap(page.leader, 12, e - x);
     const float head = (46 + 15 * float(who.size()) + 17 * float(tie.size())) * s, foot = 46 * s;
     float body = 0;
@@ -214,7 +214,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         button(p, {x, by, x + 110 * s, by + 24 * s}, d.asks ? "Ask" : "Do it", 0, false, !d.closed.empty() ? std::function<void()>{} : [this, &g, id = d.id, title = d.title, asks = d.asks] {
             std::string why;
             const bool ok = undertake(*g.war, uint8_t(land_), id, &why);
-            deedSaid_ = !ok ? why : asks ? "Asked. The answer comes in some days." : "Done: " + title + ".";
+            deedSaid_ = !ok ? why : asks ? "We have asked. The answer comes within a few days." : "Done: " + title + ".";
             g.report((ok ? "deed " : "no deed ") + id), deed_ = -1, landsAt_ = -1, landTop_ = 0, sound::play(ok ? sound::Cue::Stamp : sound::Cue::Slide);
         }, kRed, "land:do");
         button(p, {e - 90 * s, by, e, by + 24 * s}, "Back", 0, false, [this] { deed_ = -1, landTop_ = 0, sound::play(sound::Cue::Slide); }, kInk, "land:back");
@@ -222,6 +222,6 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     }
     if (!own && page.power >= 0 && !g.war->enemies(g.nation, uint8_t(land_)) && !g.war->friends(g.nation, uint8_t(land_)) && !g.war->nations[size_t(land_)].fallen)
         button(p, {x, by, x + 110 * s, by + 24 * s}, "Declare war", 0, false, !decides() ? std::function<void()>{} : [this] { attack_ = land_; }, kRed, "land:war");
-    button(p, {e - 90 * s, by, e, by + 24 * s}, "Put away", 0, false, [this] { land_ = 0, landsAt_ = -1, sound::play(sound::Cue::Slide); }, kInk, "land:away");
+    button(p, {e - 90 * s, by, e, by + 24 * s}, "Close", 0, false, [this] { land_ = 0, landsAt_ = -1, sound::play(sound::Cue::Slide); }, kInk, "land:away");
 }
 }  // namespace ui

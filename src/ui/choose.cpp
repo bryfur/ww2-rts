@@ -1,11 +1,10 @@
-// The front page: the map is the menu. Two leaves of the calendar say when, six signs on their capitals say as whom, and a slip what that means.
-// At the left lies what one needs besides. Begun anew out of a war it is the same page.
+// A new war: two leaves of the calendar say when, six emblems, in a list and on their capitals, say as whom, and a sheet at the right what that means.
+// Behind them the map of that day with the lands one can lead. Begun anew out of a war it is the same page.
 #include "calendar.hpp"
 #include "campaign/campaign.hpp"
 #include "nation/nation.hpp"
 #include "sound/cue.hpp"
 #include "ui.hpp"
-#include "app/cloth.hpp"
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <fstream>
@@ -31,22 +30,6 @@ static const std::vector<Who>& whos() {
     return all;
 }
 static std::vector<const Who*> of(int year) { std::vector<const Who*> v; for (auto& w : whos()) if (w.start == kIds[year]) v.push_back(&w); return v; }
-
-// The land a country has at a start, on the ground of whichever war is loaded: Germany had taken Austria and the Czech lands between the two.
-static bool owns(const Campaign& c, int cell, const std::string& name, bool early) {
-    const auto& gr = *c.ground;
-    if (c.nations[gr.home[size_t(cell)]].name != name) return false;
-    if (!early || c.start / 24 < calendar::dayOf(1938, 1, 1) || !c.cabinets || gr.area.empty()) return true;
-    const auto& d = *c.cabinets.data;
-    for (size_t q = 0; q < d.table && q < c.cabinets.gives.size(); ++q) if (const auto& k = d.questions[q]; k.target >= 0 && k.claimant >= 0 && d.powers[size_t(k.claimant)].name == name)
-        if (std::find(c.cabinets.gives[q].begin(), c.cabinets.gives[q].end(), gr.area[size_t(cell)]) != c.cabinets.gives[q].end()) return false;
-    return true;
-}
-static void card(Paint& p, float x, float y, float h, uint32_t c, float a = 1) {            // its counter on the map; a: pale, where it cannot be begun yet
-    const float w = h * 1.42f, b = std::max(1.0f, h * 0.06f);
-    p.t.box(x - b, y - b, x + w + b, y + h + b, alpha(0xff1a1e21u, a)), p.t.box(x, y, x + w, y + h, alpha(0xffd4ebf2u, a)), p.t.box(x + b, y + b, x + w - b, y + h - b, alpha(c, a));
-    p.t.line(x + b, y + b, x + w - b, y + h - b, b * 1.4f, alpha(0xffd4ebf2u, a)), p.t.line(x + b, y + h - b, x + w - b, y + b, b * 1.4f, alpha(0xffd4ebf2u, a));
-}
 
 // Over the player's own country, where its army stands.
 void Ui::overOwn(app::Game& g) const {
@@ -79,7 +62,7 @@ void Ui::beginAs(app::Game& g) {
     if (!w.later.empty()) { sound::play(sound::Cue::Paper); return; }
     if (!parting(g)) return;
     g.start = year_ ? "" : kIds[0], g.country = w.name == "Germany" ? "" : w.name;
-    if (std::string why; !g.newWar(&why)) { saidSaved_ = "It cannot be begun: " + why; return; }
+    if (std::string why; !g.newWar(&why)) { saidSaved_ = "This war cannot begin: " + why; return; }
     g.report("begins as " + w.name + ", " + (year_ ? "1939" : "1936"));
     begun_ = true, g.front = true, menu_ = NoPage, saved_.clear(), savesTop_ = 0;
     g.pace.notch[1] = year_ ? 0 : 1, g.pace.notch[2] = 2;
@@ -88,111 +71,206 @@ void Ui::beginAs(app::Game& g) {
 bool Ui::chooseKey(int k, app::Game& g) {
     const int n = int(of(year_).size());
     if (!n) return false;
-    if (k == SDLK_LEFT || k == SDLK_RIGHT) who_ = (who_ + (k == SDLK_RIGHT ? 1 : n - 1)) % n, sound::play(sound::Cue::Pencil);
-    else if (k == SDLK_UP || k == SDLK_DOWN) year_ = !year_, sound::play(sound::Cue::Paper);
-    else if (k == SDLK_RETURN) beginAs(g);
+    if (k == SDLK_UP || k == SDLK_DOWN) who_ = (who_ + (k == SDLK_DOWN ? 1 : n - 1)) % n, sound::play(sound::Cue::Pencil);
+    else if (k == SDLK_LEFT || k == SDLK_RIGHT) year_ = k == SDLK_RIGHT, sound::play(sound::Cue::Paper);
+    else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) beginAs(g);
     else return false;
     return true;
 }
 
+// The words about one country and start: data/countries/front.tsv.
+struct Face { std::string id, start, who, hard, hardly, face, attempt, now, ask[3]; };
+const Face* face(const std::string& id, const std::string& start) {
+    static const std::vector<Face> all = [] {
+        std::vector<Face> v;
+        std::ifstream in(nation::findData(SDL_GetBasePath() ? std::string(SDL_GetBasePath()) + "ww2" : "ww2") + "/../countries/front.tsv");
+        for (std::string l; std::getline(in, l);) if (!l.empty() && l[0] != '#' && !l.starts_with("id\t")) {
+            Face w;
+            size_t at = 0;
+            for (std::string* t : {&w.id, &w.start, &w.who, &w.hard, &w.hardly, &w.face, &w.attempt, &w.now, &w.ask[0], &w.ask[1], &w.ask[2]}) { const size_t e = std::min(l.find('\t', at), l.size()); *t = at < l.size() ? l.substr(at, e - at) : "", at = e + 1; }
+            v.push_back(std::move(w));
+        }
+        return v;
+    }();
+    for (auto& f : all) if (f.id == id && f.start == start) return &f;
+    return nullptr;
+}
+
 void Ui::choosePage(Paint& p, app::Game& g) {
-    // It must hold together at any size of text: the signs lie beside the names of the map, which do not grow with it.
-    const float s = std::min(p.s, std::min(p.v.h / 700, p.v.w / 1240)), z = s / p.s, map = std::min(s, std::max(1.0f, p.v.h / 1080) * 1.1f), l = std::max(1.0f, s);
+    const float s = std::min(std::max(p.s, p.v.h / 840), std::min(p.v.h / 690, p.v.w / 1240)), z = s / p.s, map = std::max(1.0f, p.v.h / 900), W = p.v.w, H = p.v.h;
     const auto six = of(year_);
     if (six.empty() || !g.war) return;
     who_ = std::clamp(who_, 0, int(six.size()) - 1);
     const Who& on = *six[size_t(who_)];
-    const Campaign& c = *g.war;
-    const auto& gr = *c.ground;
-    // Whose land the pointer is over: its sign grows, and a click chooses it.
-    int over_ = -1;
+    const auto& world = p.v.world;
+    // The map of that day: the chosen country in the red of what will be begun, those one could have instead in ochre, the others as paper.
+    static int day = -1;
+    static std::vector<uint8_t> holders;
+    if (const int d = year_ ? calendar::dayOf(1939, 9, 1) : 0; d != day) day = d, holders = world.ownersOn(d);
+    g.bordersOf = day;
+    auto idOf = [&](const std::string& name) { for (auto& c : world.countries) if (c.name == name) return int(c.id); return -1; };
+    int over_ = -1;                                             // whose land or name the pointer is over
     Spot at;
-    if (!hot(mx_, my_) && p.v.pick(mx_, my_, at.x, at.y)) if (const int k = gr.cellAt(at.x, at.y); k >= 0 && gr.land[size_t(k)]) for (size_t i = 0; i < six.size(); ++i) if (owns(c, k, six[i]->name, !year_)) over_ = int(i);
-    hots_.push_back({{0, 0, p.v.w, p.v.h}, [this, over_] { if (over_ >= 0) who_ = over_, sound::play(sound::Cue::Pencil); }, {}});
-    for (int k : gr.landCells) if ((gr.x(k) + gr.y(k)) % 4 == 0 && owns(c, k, on.name, !year_)) {          // in pencil
-        const Pixel a = p.at({gr.mapX(k) - 4000, gr.mapY(k) + 4000}), b = p.at({gr.mapX(k) + 4000, gr.mapY(k) - 4000});
-        if (a.ok && b.ok && a.x > 0 && a.x < p.v.w && a.y > 0 && a.y < p.v.h) p.t.line(a.x, a.y, b.x, b.y, 1.5f * map, alpha(kBlue, 0.7f));
-    }
-    for (size_t i = 0; i < six.size(); ++i) for (auto& t : gr.cities) if (t.capital && c.nations[t.country].name == six[i]->name) {
-        const Pixel q = p.at({gr.mapX(t.cell), gr.mapY(t.cell)});
+    if (!hot(mx_, my_) && p.v.pick(mx_, my_, at.x, at.y)) if (const uint8_t a = world.areaAt(at.x, at.y); a && a != 255 && a < holders.size()) for (size_t i = 0; i < six.size(); ++i) if (idOf(six[i]->name) == holders[a]) over_ = int(i);
+    const float ph = p.v.h, x = std::max(44 * s, W * 0.032f);
+    auto row = [&](size_t i) { return Rect{x - 14 * s, 0.5f * (ph - 640 * s) + (262 + 45 * float(i)) * s, x + 270 * s, 0.5f * (ph - 640 * s) + (307 + 45 * float(i)) * s}; };
+    for (size_t i = 0; i < six.size(); ++i) if (over(row(i))) over_ = int(i);
+    g.lands.assign(256, rgb(0xb3ad9b));
+    for (size_t i = 0; i < six.size(); ++i) if (const int n = idOf(six[i]->name); n >= 0) g.lands[size_t(n)] = int(i) == who_ ? rgb(0xc4513f) : int(i) == over_ ? rgb(0xe2c283) : rgb(0xcfb375);
+    hots_.push_back({{0, 0, W, H}, [this, over_] { if (over_ >= 0) who_ = over_, sound::play(sound::Cue::Pencil); }, {}});
+    menuShade(p, 0, 1);
+
+    // Their emblems over their capitals.
+    for (int pass = 0; pass < 2; ++pass) for (size_t i = 0; i < six.size(); ++i) for (auto& t : g.war->ground->cities) if (const bool sel = int(i) == who_; sel == (pass == 1) && t.capital && g.war->nations[t.country].name == six[i]->name) {
+        const Pixel q = p.at({g.war->ground->mapX(t.cell), g.war->ground->mapY(t.cell)});
         if (!q.ok) continue;
-        const bool sel = int(i) == who_;
-        const float pale = six[i]->later.empty() ? 1 : 0.45f;
-        const float h = (sel ? 27 : int(i) == over_ ? 25 : 21) * map, y = q.y - 11 * map - h;                // above the dot; the name of the town lies to the right of it
-        p.t.line(q.x, q.y, q.x, y + h, 1.6f * map, alpha(0xff1a1e21u, pale));
-        card(p, q.x - h * 0.71f, y, h, app::clothOf(six[i]->name), pale);
-        // Its name to the right, or to the left if a town's stands there.
-        const float size = (sel ? 16 : 13.5f) * map / p.s, w = p.t.width(six[i]->name, {size * p.s, 0, 0, 0, Text::Typewriter}), rx = q.x + h * 0.71f + 6 * map, ly = q.x - h * 0.71f - 6 * map - w;
-        auto free = [&](float x) { return std::none_of(g.names.begin(), g.names.end(), [&](auto& n) { return n.x0 < x + w && n.x1 > x && n.y0 < y + h * 0.9f && n.y1 > y + h * 0.15f; }); };
-        const bool under = ly < 24 * s + 2 * 118 * s + 24 * s;      // the papers at the left lie over it there: then above the sign
-        const float nx = free(rx) ? rx : under ? q.x - w / 2 : free(ly) ? ly : rx, ny = free(rx) || !under ? y + h * 0.66f : y - 5 * map;
-        p.type(nx, ny, six[i]->name, size, alpha(sel || int(i) == over_ ? kBlue : kInk, pale < 1 ? 0.6f : 1), Left, kHalo);
-        hots_.push_back({{std::min(nx, q.x - h * 0.8f), std::min(y - 3 * map, ny - 14 * map), std::max(nx + w, q.x + h * 0.8f), y + h + 3 * map}, [this, &g, i] {
+        const float r = (sel ? 21 : int(i) == over_ ? 17 : 14.5f) * map, y = q.y - 9 * map - r, a = six[i]->later.empty() ? 1 : 0.55f;
+        p.t.line(q.x, q.y, q.x, y + r, 1.6f * map, alpha(rgb(0x2b2520), a));
+        if (sel) p.t.disc(q.x, y, r + 3.2f * map, kCream, 0);
+        p.emblem(q.x, y, r, six[i]->name, a);
+        hots_.push_back({{q.x - r, y - r, q.x + r, q.y + 4 * map}, [this, &g, i] {
             const bool again = who_ == int(i) && time_ - choseAt_ < 0.45;
             who_ = int(i), choseAt_ = time_, sound::play(sound::Cue::Pencil);
             if (again) beginAs(g);
         }, {}, "choose:" + six[i]->id});
     }
-    // When.
-    const float lx = 24 * s, lw = 118 * s, lh = 146 * s;
-    for (int i = 0; i < 2; ++i) {
+
+    // At the left: when, and as whom.
+    float y = 0.5f * (H - 640 * s);
+    p.head(x, y + 52 * s, "New war", 72 * z, kCream, Left, true);
+    p.t.box(x, y + 70 * s, x + 46 * s, y + 74 * s, kTicket), p.sign(x + 58 * s, y + 76.5f * s, "Choose a day and a country.", 13.5f * z, alpha(kCream, 0.86f));
+    const float lw = 122 * s, lh = 116 * s;
+    for (int i = 0; i < 2; ++i) {                               // two leaves of the calendar
         const bool sel = i == year_;
-        const float x0 = lx + float(i) * (lw + 12 * s), y0 = 22 * s + (sel ? 0 : 7 * s), mid = x0 + lw / 2, a = sel ? 1 : 0.55f;
+        const float x0 = x + float(i) * (lw + 14 * s), y0 = y + 104 * s + (sel ? 0 : 5 * s), mid = x0 + lw / 2, a = sel ? 1 : 0.62f;
         const Rect r{x0, y0, x0 + lw, y0 + lh};
-        for (int d = 2; d > 0; --d) p.t.paper(r.x0 + float(d) * 2 * s, r.y0 + float(d) * 2.5f * s, r.x1 + float(d) * 2 * s, r.y1 + float(d) * 2.5f * s, kPaper, 4 * s, s, 30 + float(i * 3 + d));
-        p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, (sel || r.has(mx_, my_) ? 11 : 5) * s, s, 30 + float(i * 3));
-        p.t.box(r.x0, r.y0, r.x1, r.y0 + 26 * s, sel ? kRed : alpha(kFaint, 0.55f));
-        p.sign(mid, r.y0 + 17.5f * s, i ? "SEPTEMBER" : "JANUARY", 12.5f * z, kPaper, Centre), p.type(mid, r.y0 + 90 * s, "1", 64 * z, alpha(kInk, a), Centre);
-        p.sign(mid, r.y0 + 111 * s, i ? "Friday" : "Wednesday", 12 * z, alpha(kFaint, a), Centre), p.type(mid, r.y0 + 134 * s, i ? "1939" : "1936", 17 * z, alpha(kInk, a), Centre);
+        const bool near = over(r);
+        for (int d = 2; d > 0; --d) p.t.paper(r.x0 + float(d) * 2 * s, r.y0 + float(d) * 2.5f * s, r.x1 + float(d) * 2 * s, r.y1 + float(d) * 2.5f * s, sel ? rgb(0xd9cdb0) : rgb(0xa79e88), 4 * s, s, 30 + float(i * 3 + d));
+        p.t.paper(r.x0, r.y0, r.x1, r.y1, sel ? kPaper : near ? rgb(0xd6ccb4) : rgb(0xbdb39c), 8 * s, s, 30 + float(i * 3));
+        p.t.box(r.x0, r.y0, r.x1, r.y0 + 25 * s, sel ? kTicket : alpha(rgb(0x5b5344), 0.75f));
+        p.sign(mid, r.y0 + 17 * s, i ? "1 SEPTEMBER" : "1 JANUARY", 12.5f * z, kCream, Centre), p.head(mid, r.y0 + 78 * s, i ? "1939" : "1936", 58 * z, alpha(kInk, a), Centre);
+        p.sign(mid, r.y0 + 101 * s, i ? "The war begins" : "Before the war", 12.5f * z, alpha(kInk, a * 0.75f), Centre);
         hots_.push_back({r, [this, i] { year_ = i, sound::play(sound::Cue::Paper); }, {}, i ? "menu:New_war" : "menu:Before_the_war"});
     }
-    // What else one may want: a war that was left, another, the settings, out.
-    if (saved_.empty() && savesTop_ == 0) saved_ = g.saved(), savesTop_ = 1;
-    const float mw = 2 * lw + 12 * s, my = 22 * s + lh + 26 * s;
-    struct Item { const char* word; std::string small; std::function<void()> click; uint32_t ink; };
-    std::vector<Item> items;
-    if (begun_) items.push_back({"Carry on", "", [this, &g] { menu_ = NoPage, saved_.clear(), savesTop_ = 0, g.lookAt(leftX_, leftY_, leftDist_); }, kBlue});
-    else items.push_back({"Continue", saved_.empty() ? "" : saved_[0].line, saved_.empty() ? std::function<void()>{} : [this, &g, path = saved_[0].path] {
-        if (std::string error; g.load(path, error)) sound::play(sound::Cue::Paper); else saidSaved_ = "It cannot be opened: " + error;
-    }, kBlue});
-    items.push_back({"Open", "", saved_.empty() ? std::function<void()>{} : [this] { menu_ = Saves; }, kInk});
-    items.push_back({"Settings", "", [this] { menu_ = Settings; }, kInk}), items.push_back({"Leave", "", [this, &g] { leave(g); }, kRed});
-    float high = 16 * s;
-    for (auto& i : items) high += (i.small.empty() ? 33 : 47) * s;
-    p.sheet({lx, my, lx + mw, my + high + 18 * s}, 13);
-    float y = my + 8 * s;
-    for (auto& i : items) {
-        const float h = (i.small.empty() ? 33 : 47) * s;
-        const Rect r{lx + 6 * s, y, lx + mw - 6 * s, y + h};
-        if (i.click && r.has(mx_, my_)) p.t.box(r.x0, r.y0, r.x1, r.y1, kWash);
-        p.type(lx + 18 * s, y + 22 * s, i.word, 17 * z, i.click ? i.ink : alpha(kFaint, 0.5f));
-        std::string t = i.small;
-        while (t.size() > 4 && p.t.width(t, {12 * s, 0, 0, 0.012f, Text::Sign}) > mw - 36 * s) chop(t);
-        p.sign(lx + 18 * s, y + 37 * s, t, 12 * z, kFaint);
-        hots_.push_back({r, i.click, {}, std::string("menu:") + i.word});
-        y += h;
+    for (size_t i = 0; i < six.size(); ++i) {
+        const Rect r = row(i);
+        const bool sel = int(i) == who_, near = int(i) == over_, live = six[i]->later.empty();
+        float& k = wayLit_["who:" + six[i]->id];
+        k = moves_ ? k + std::clamp((sel ? 1.0f : near ? 0.5f : 0.0f) - k, -p.v.dt * 8, p.v.dt * 8) : sel ? 1.0f : near ? 0.5f : 0.0f;
+        if (sel) p.t.shade(r.x0, r.y0 + 2 * s, r.x1, r.y1 - 2 * s, alpha(kTicket, 0.55f * k), alpha(kTicket, 0));
+        if (k > 0.01f) p.t.box(r.x0, r.y0 + 2 * s, r.x0 + 3.5f * s, r.y1 - 2 * s, alpha(kTicket, k));
+        const float in = x + 7 * s * k;
+        p.emblem(in + 15 * s, (r.y0 + r.y1) / 2, 14.5f * s, six[i]->name, live ? 1 : 0.55f);
+        p.head(in + 42 * s, (r.y0 + r.y1) / 2 + 9 * s, six[i]->name, 25 * z, alpha(mix(rgb(0xcfc4ad), kCream, k), live ? 1 : 0.6f));
+        hots_.push_back({r, [this, &g, i] {
+            const bool again = who_ == int(i) && time_ - choseAt_ < 0.45;
+            who_ = int(i), choseAt_ = time_, sound::play(sound::Cue::Pencil);
+            if (again) beginAs(g);
+        }, {}, "list:" + six[i]->id});
     }
-    const Rect cr{lx + 14 * s, y + 2 * s, lx + 150 * s, y + 18 * s};
-    p.sign(lx + 18 * s, y + 14 * s, "Sources and licences", 11.5f * z, cr.has(mx_, my_) ? kBlue : kFaint), hots_.push_back({cr, [this] { menu_ = Credits, creditsTop_ = 0; }, {}, "menu:Sources"});
-    // As whom.
-    const float w = 440 * s, inner = w - 52 * s;
-    const auto words = p.wrap(on.line, 15 * z, inner), lacks = on.lacks.empty() && on.later.empty() ? std::vector<std::string>{} : p.wrap(on.later.empty() ? on.lacks : on.later, 11.5f * z, inner);
+    const Rect back{x - 14 * s, y + 594 * s, x + 110 * s, y + 632 * s};
+    const bool nb = over(back);
+    p.t.line(x + 1 * s, y + 612.5f * s, x + 9 * s, y + 605 * s, 2.2f * s, nb ? kCream : rgb(0xcfc4ad)), p.t.line(x + 1 * s, y + 612.5f * s, x + 9 * s, y + 620 * s, 2.2f * s, nb ? kCream : rgb(0xcfc4ad));
+    p.head(x + 20 * s, y + 621 * s, "Back", 23 * z, nb ? kCream : rgb(0xcfc4ad)), hots_.push_back({back, [this, &g] { fromStarts(g); }, {}, "menu:Back"});
+
+    // At the right: what it means to be it.
+    const Face* f = face(on.id, on.start);
+    const float w = 408 * s, inner = w - 56 * s, x0 = W - std::max(28 * s, W * 0.022f) - w, cx = x0 + 28 * s, ce = x0 + w - 28 * s;
+    struct Part { const char* word; std::vector<std::string> lines; float size; };
+    std::vector<Part> parts;
+    const bool can = on.later.empty();
+    parts.push_back({"", p.lines(f && !f->who.empty() ? f->who : on.line, 17 * z, inner), 17});
+    if (f && can) parts.push_back({"Difficulty", p.lines(f->hardly, 15 * z, inner), 15}), parts.push_back({"What you face", p.lines(f->face, 15 * z, inner), 15}), parts.push_back({"What you could try", p.lines(f->attempt, 15 * z, inner), 15});
+    if (!can) parts.push_back({"", p.lines(on.later, 15 * z, inner), 15});
     const std::string bad = saidSaved_ == "saved" ? "" : saidSaved_;
-    const float h = (78 + float(words.size()) * 20 + (lacks.empty() ? 0 : 6 + float(lacks.size()) * 15) + (bad.empty() ? 0 : 18) + (on.later.empty() ? 52 : 14)) * s, x0 = p.v.w - 24 * s - w, y0 = p.v.h - 24 * s - h, x = x0 + 26 * s;
+    if (!bad.empty()) parts.push_back({"This did not work", p.lines(bad, 14 * z, inner), 14});
+    float h = 116 * s;
+    for (auto& q : parts) h += (*q.word ? 20 * s : 0) + float(q.lines.size()) * q.size * 1.36f * s + 17 * s;
+    h += (can ? 84 : 14) * s;
+    const float y0 = std::floor((H - h) / 2);
+    const Laid laid = lay(p, 60 + year_ * 8 + who_);
     p.sheet({x0, y0, x0 + w, y0 + h}, 14);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
-    card(p, x, y0 + 24 * s, 24 * s, app::clothOf(on.name), on.later.empty() ? 1 : 0.45f), p.type(x + 46 * s, y0 + 44 * s, on.name, 24 * z), p.type(x0 + w - 26 * s, y0 + 44 * s, year_ ? "1939" : "1936", 15 * z, kFaint, Right);
-    p.t.box(x, y0 + 60 * s, x0 + w - 26 * s, y0 + 60 * s + l, alpha(kInk, 0.7f));
-    y = y0 + 84 * s;
-    for (auto& t : words) p.type(x, y, t, 15 * z), y += 20 * s;
-    y += 4 * s;
-    for (auto& t : lacks) p.type(x, y, t, 11.5f * z, kFaint), y += 15 * s;
-    if (!bad.empty()) p.sign(x, y + 6 * s, bad, 12.5f * z, kRed);
-    p.type(p.v.w - 26 * s, 52 * s, "The War in Europe", 30 * z, kPaper, Right);
-    if (!on.later.empty()) return;                              // nothing to begin
-    const Rect ok{x0 + w - 176 * s, y0 + h - 48 * s, x0 + w - 26 * s, y0 + h - 18 * s};
-    p.t.box(ok.x0, ok.y0, ok.x1, ok.y1, alpha(kRed, ok.has(mx_, my_) ? 0.18f : 0.07f)), p.t.frame(ok.x0, ok.y0, ok.x1, ok.y1, 2 * s, kRed);
-    p.type((ok.x0 + ok.x1) / 2, ok.y0 + 20 * s, "Begin", 16 * z, kRed, Centre);
-    hots_.push_back({ok, [this, &g] { beginAs(g); }, {}, "choose:begin"});
+    float hs = 40;                                              // the longest name still stands beside its emblem
+    while (hs > 20 && p.headWidth(on.name, hs * z) > inner - 76 * s) hs -= 1;
+    p.emblem(cx + 29 * s, y0 + 58 * s, 29 * s, on.name), p.head(cx + 74 * s, y0 + 56 * s, on.name, hs * z);
+    p.sign(cx + 74 * s, y0 + 79 * s, year_ ? "1 September 1939" : "1 January 1936", 14 * z, kFaint);
+    p.t.box(cx, y0 + 102 * s, ce, y0 + 102 * s + std::max(1.0f, s), alpha(kInk, 0.7f));
+    y = y0 + 128 * s;
+    for (auto& q : parts) {
+        if (*q.word) p.sign(cx, y, q.word, 12.5f * z, kRed), y += 20 * s;
+        if (f && std::string_view(q.word) == "Difficulty")      // five marks, as many filled as it is hard
+            for (int i = 0; i < 5; ++i) p.t.disc(cx + (72 + 15 * float(i)) * s, y - 24.5f * s, 5 * s, i < std::atoi(f->hard.c_str()) ? kInk : rgb(0xd3c6a6), kInk);
+        for (auto& t : q.lines) p.sign(cx, y, t, q.size * z), y += q.size * 1.36f * s;
+        y += 17 * s;
+    }
+    if (!can) return;                                           // nothing to begin
+    ticket(p, {cx, y0 + h - 78 * s, ce, y0 + h - 26 * s}, "Begin", s, [this, &g] { beginAs(g); }, "choose:begin");
+}
+
+static const Face* faceOf(const std::string& country, int day) {
+    for (auto& w : whos()) if (w.name == country) return face(w.id, kIds[day >= calendar::dayOf(1939, 1, 1)]);
+    return nullptr;
+}
+bool Ui::spokenOf(const std::string& country, int day) { const Face* f = faceOf(country, day); return f && !f->now.empty(); }
+// The first page of a war: who he is, how things stand this morning, and what is asked of him. The long truth about his country is one click away.
+bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
+    const Campaign& c = *g.war;
+    const int day = c.start / 24;
+    static const std::string week[] = {"Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Monday", "Tuesday"};        // day 0 is 1 January 1936
+    const std::string name = c.nations[g.nation].name;
+    const Face* f = faceOf(name, day);
+    if (!f || f->now.empty()) return false;
+    const float s = std::min(std::max(p.s, p.v.h / 900), std::min((p.v.h - 40) / 600, (p.v.w - 40) / 760)), z = s / p.s, w = 740 * s, inner = w - 104 * s;
+    const auto now = p.wrap(f->now, 17 * z, inner);
+    std::vector<std::vector<std::string>> asks;
+    for (auto& a : f->ask) if (!a.empty()) asks.push_back(p.lines(a, 17 * z, inner - 40 * s));
+    float h = 166 * s + float(now.size()) * 26 * s + 112 * s;
+    if (!asks.empty()) h += 44 * s;
+    for (auto& a : asks) h += (float(a.size()) * 22 + 12) * s;
+    const float x0 = std::floor((p.v.w - w) / 2), y0 = std::floor((p.v.h - h) / 2), x = x0 + 52 * s, e = x0 + w - 52 * s;
+    float veil = 0.52f;
+    if (sight(g, name, day)) {                                  // it comes up behind the page once it has been fetched
+        if (q.id != sightOf_) sightOf_ = q.id, sightAt_ = -1, sightFrom_ = time_;
+        if (sightAt_ < 0 && ((p.v.terrain.settled() && time_ - sightFrom_ > 0.15) || time_ - sightFrom_ > 5)) sightAt_ = time_;
+        const double t = sightAt_ < 0 ? 0 : std::clamp((time_ - sightAt_) / 1.6, 0.0, 1.0);
+        veil = moves_ ? 1 - 0.72f * float(t * t * (3 - 2 * t)) : 0.28f;
+    }
+    p.t.box(0, 0, p.v.w, p.v.h, alpha(kNight, veil));
+    hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
+    const Laid laid = lay(p, 15);
+    p.sheet({x0, y0, x0 + w, y0 + h}, 15);
+    hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}, "read"});
+    float hs = 62;
+    while (hs > 30 && p.headWidth(name, hs * z) > inner - 116 * s) hs -= 1;
+    p.emblem(x + 46 * s, y0 + 86 * s, 46 * s, name);
+    p.sign(x + 116 * s, y0 + 58 * s, week[(day % 7 + 7) % 7] + ", " + dateOf(day), 15 * z, kRed);
+    p.head(x + 114 * s, y0 + (74 + hs * 0.72f) * s, name, hs * z);
+    float y = y0 + 154 * s;
+    p.t.box(x, y, e, y + std::max(1.0f, s), alpha(kInk, 0.7f)), y += 36 * s;
+    for (auto& t : now) p.type(x, y, t, 17 * z), y += 26 * s;
+    y += 14 * s;
+    if (!asks.empty()) p.sign(x, y, "What is asked of you", 14 * z, kRed), y += 30 * s;
+    for (size_t i = 0; i < asks.size(); ++i) {
+        p.head(x, y + 1 * s, std::to_string(i + 1), 24 * z, alpha(kInk, 0.45f));
+        for (auto& t : asks[i]) p.sign(x + 34 * s, y, t, 17 * z), y += 22 * s;
+        y += 12 * s;
+    }
+    const float b = y0 + h - 80 * s;
+    const Rect more{x - 8 * s, b + 10 * s, x + 170 * s, b + 44 * s};
+    const bool near = over(more);
+    if (!q.entries.empty()) p.sign(x, b + 31 * s, "About this country", 16 * z, near ? kRed : kInk);
+    if (!q.entries.empty()) p.t.box(x, b + 36 * s, x + p.t.width("About this country", {16 * s, 0, 0, 0.012f, Text::Sign}), b + 36 * s + std::max(1.0f, s), near ? kRed : alpha(kInk, 0.5f));
+    if (!q.entries.empty()) hots_.push_back({more, [this] { about_ = true, readTop_ = 0, sound::play(sound::Cue::Paper); }, {}, "read:about"});
+    ticket(p, {e - 210 * s, b, e, b + 52 * s}, "Begin", s, [this, &g, id = q.id] { firstAway(g, id); }, "read:away");
+    return true;
+}
+// And then what waits for his signature, or what he is after, or else how things stand: one of them, not one over the other.
+void Ui::firstAway(app::Game& g, std::string id) {
+    aims_ = aimsCame_ = !aimOffers_.empty(), tonight_ = !aims_, about_ = false, sightOf_.clear();
+    if (std::exchange(g.stage.on, false)) overOwn(g), g.flyTo(g.look.x, g.look.y, g.look.dist, moves_ ? 2.8 : 0.01);           // up to the map
+    sound::play(sound::Cue::Slide), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; });
+    for (auto& q : g.papers) if (q.state && q.kind == app::Paper::Question && open_.empty()) open_ = q.id, choice_ = -1, readTop_ = 0, aims_ = aimsCame_ = tonight_ = false;        // what waits for his signature this morning comes first
+    paperDone(g);
 }
 }  // namespace ui

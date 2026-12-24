@@ -567,7 +567,7 @@ private:
         }
         const bool more = std::any_of(eco().months().begin(), eco().months().end(), [&](auto& m) { return dateOfMonth(m.month).year == year_ - 1; });
         button(p, {x, foot, x + 150 * s, foot + 32 * s}, leaf_ ? "Back" : "The year before", leaf_ || more, kInk, [this](float) { leaf_ ? --leaf_ : --year_; });
-        button(p, {e - 200 * s, foot, e, foot + 32 * s}, leaf_ ? "Put away" : "What was done in it", true, kInk, [this](float) { turn(); });
+        button(p, {e - 200 * s, foot, e, foot + 32 * s}, leaf_ ? "Close" : "What was done in it", true, kInk, [this](float) { turn(); });
     }
     // What stands on the other side of the borders, as our own staff counts it today: the same figures the governments judge by.
     void neighbours(ui::Paint& p, Rect r) {

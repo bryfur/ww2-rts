@@ -4,6 +4,8 @@ wait 1
 click @menu:New_war
 click @choose:begin
 wait 3
+try @read:away
+wait 0.3
 click @decide:yes
 wait 1
 key 4
@@ -17,5 +19,5 @@ expect lead: turned back
 clear
 wait 6
 refuse lead: there
-refuse lead: .*First to go.*
+refuse lead: .*First to attack.*
 shot turn1

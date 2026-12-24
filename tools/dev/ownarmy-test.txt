@@ -1,11 +1,13 @@
 # start: --front
 # An army of his own (J): Germany on the eve. Two corps come whole with their guns, a division alone; it has a name and a colour, an order, and goes; another division is put
-# under it by a right click; saved and opened; one division is sent somewhere by hand and stands idle; the army is dissolved. For ww2 --front --play with WW2_SAVES naming an empty folder.
+# under it by a right click; saved and opened; one division is sent somewhere by hand and stands idle; the army has been dissolved. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
 click @menu:New_war
 click @choose:DE
 click @choose:begin
 wait 1
+try @read:away
+wait 0.3
 click @decide:yes
 expect staffs ask: 5
 try @ask:later
@@ -32,7 +34,7 @@ wait 0.3
 shot ownarmy2
 clear
 click @button:Group
-expect grouped: .* is formed of [0-9]+ divisions
+expect grouped: .* has been formed with [0-9]+ divisions
 wait 0.8
 shot ownarmy3
 meet @brush:attack
@@ -69,7 +71,7 @@ wait 0.3
 click @menu:Save
 expect saved war
 wait 0.3
-click @menu:Open
+click @menu:Load
 wait 0.3
 click @save:1
 expect loaded
@@ -110,11 +112,11 @@ key j
 expect group: 1 division
 # It belongs to a corps that has moved as one, and does not go back without it.
 no @group:back
-click @button:Drop
+click @button:Cancel
 look 19.3:51.0 620000
 click @army:Panzer_Group
 wait 0.5
-# One corps with all it has goes back, the rest when the army is dissolved.
+# One corps with all it has goes back, the rest when the army has been dissolved.
 click @army:XVI_Corps*
 wait 0.3
 key j
@@ -131,7 +133,7 @@ click @button:Dissolve
 wait 0.4
 shot ownarmy8
 click @button:Group
-expect grouped: .* is dissolved
+expect grouped: .* has been dissolved
 no @button:Dissolve
 click @army:10th_Army
 wait 0.4

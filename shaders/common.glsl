@@ -20,6 +20,7 @@ layout(set = 0, binding = 0, std140) uniform Frame {        // matches FrameData
     float mist, mistZ, mistDeep;                // how much of it one looks through from straight above; height of its floor from the camera; metres in which it thins to a third
     vec4 earth[3];                              // the sheets of dug ground: their middle from the camera; metres from there that are in order; metres along one
     vec2 wind;                                  // metres a second, towards the east and north
+    vec2 night;                                 // how dark it is, 0 by day; how much of the light in houses and streets burns at this hour
 } frame;
 // To be joined with a texture where it is read: texture(sampler2D(atlas, SMOOTH), uv).
 layout(set = 0, binding = 1) uniform sampler NEAREST;
@@ -61,7 +62,10 @@ vec3 srgb(vec3 c) { return pow(c, vec3(2.2)); }
 vec3 skyColour(vec3 d) {
     vec3 c = mix(frame.horizon, frame.zenith, pow(max(d.z, 0.0), 0.5));
     float s = max(dot(d, frame.sun), 0.0), clear = 1.0 - frame.cloud;
-    return c + frame.sunlit * clear * (0.10 * pow(s, 8.0) + 4.5 * smoothstep(0.9995, 0.9999, s));
+    // A low sun sets its side of the horizon on fire; the other stays cold.
+    float low = 1.0 - smoothstep(0.10, 0.42, frame.sun.z), side = dot(d.xy, frame.sun.xy) / max(length(d.xy) * length(frame.sun.xy), 1e-4) * 0.5 + 0.5;
+    c += frame.sunlit * clear * low * (0.62 * pow(side, 7.0) * exp(-max(d.z, 0.0) * 6.5) + 0.35 * pow(s, 40.0));
+    return c + frame.sunlit * clear * (0.10 * pow(s, 8.0) + mix(4.5, 2.6, low) * smoothstep(0.9995, 0.9999, s));
 }
 // Shadows of clouds passing over the land: 1 in the sun.
 float cloudKnot(ivec2 q) { return unit(hash(q & 31, 88u)); }        // 32 knots of 2,048 m go round in 65,536 m

@@ -72,7 +72,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             return
         if a.line: time.sleep(0.03)
         if self.path == "/files.json":
-            some = [{"path": f.relative_to(root).as_posix(), "size": f.stat().st_size} for f in sorted((root / "data").rglob("*")) if f.is_file()]
+            some = [{"path": f.relative_to(root).as_posix(), "size": f.stat().st_size} for f in sorted((root / "data").rglob("*")) if f.is_file() and f.suffix != ".jpg"]       # those come when they are wanted: src/render/photos.cpp
             some += [{"path": "map/" + n, "size": on_map(n).stat().st_size} for n in sorted(whole()) if on_map(n).is_file()]
             b = json.dumps(some).encode()
             self.send(200, "application/json", len(b)); self.body("files.json", [b])

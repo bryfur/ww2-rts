@@ -155,7 +155,7 @@ void Theatre::update(View& v, Game& g) {
         const Unit& u = war_->units[size_t(i)];
         return u.state == State::Away || (g.now() && eve_ && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
-    borders_.follow(*war_, v.world, v.terrain, player_, g.patient || version_ < 0), version_ = war_->version;
+    borders_.follow(*war_, v.world, v.terrain, player_, g.patient || version_ < 0, g.bordersOf), version_ = war_->version;
 }
 
 // Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.

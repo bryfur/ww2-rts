@@ -36,7 +36,7 @@ for n in WHOLE:
 shutil.copy2(a.models, new / "map" / "models.pack")
 music = subprocess.run([str(root / "tools/sound/music")], capture_output=True, text=True).stdout.strip()
 if music: shutil.copytree(music, new / "map" / "music")                        # each piece is fetched when it is to be played; without them the game is silent
-some = [{"path": f.relative_to(new).as_posix(), "size": f.stat().st_size} for f in sorted((new / "data").rglob("*")) if f.is_file()]
+some = [{"path": f.relative_to(new).as_posix(), "size": f.stat().st_size} for f in sorted((new / "data").rglob("*")) if f.is_file() and f.suffix != ".jpg"]       # those come when they are wanted: src/render/photos.cpp
 some += [{"path": "map/" + f.name, "size": f.stat().st_size} for f in sorted((new / "map").iterdir()) if f.is_file() and f.name not in PIECES + ["models.pack", "europe.sky.parts"]]
 (new / "files.json").write_text(json.dumps(some))
 new.rename(done)

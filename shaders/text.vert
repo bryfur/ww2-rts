@@ -20,6 +20,7 @@ void main() {
     vHalo = unpackUnorm4x8(q.halo); vHalo.rgb = srgb(vHalo.rgb);
     vSoft = q.soft; vKind = q.kind; vArgs = q.uv; vLength = 0.0;
     vec2 p = mix(q.box.xy, q.box.zw, c);
+    if (q.kind == 10u) vUv = (c * 2.0 - 1.0) * 1.12;             // the emblem of a country: 1 at the rim
     if (q.kind == 3u || q.kind == 4u) {         // a stroke from box.xy to box.zw
         vec2 d = q.box.zw - q.box.xy;
         vLength = max(length(d), 1e-3);

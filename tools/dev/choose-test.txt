@@ -2,11 +2,15 @@
 # Every country of the front page, in both starts: it begins as the one that was chosen, its lists open, and the clock runs for two days. Then by the keys alone.
 # ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
+click @menu:New_war
+wait 0.3
 click @menu:Before_the_war
 click @choose:DE
 click @choose:begin
 expect begins as Germany, 1936
 wait 0.5
+try @read:away
+wait 0.3
 try @decide:no
 try @read:away
 wait 0.2
@@ -20,7 +24,7 @@ until 48:00 later
 wait 0.2
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:Before_the_war
 click @choose:FR
@@ -40,7 +44,7 @@ until 48:00 later
 wait 0.2
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:Before_the_war
 click @choose:GB
@@ -60,7 +64,7 @@ until 48:00 later
 wait 0.2
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:Before_the_war
 click @choose:SU
@@ -80,7 +84,7 @@ until 48:00 later
 wait 0.2
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:Before_the_war
 click @choose:IT
@@ -100,7 +104,7 @@ until 48:00 later
 wait 0.2
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:Before_the_war
 click @choose:ES
@@ -118,7 +122,7 @@ wait 0.5
 try @decide:no
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:New_war
 click @choose:DE
@@ -138,7 +142,7 @@ until 48:00 later
 wait 0.2
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:New_war
 click @choose:FR
@@ -158,7 +162,7 @@ until 48:00 later
 wait 0.2
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:New_war
 click @choose:GB
@@ -178,7 +182,7 @@ until 48:00 later
 wait 0.2
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:New_war
 click @choose:SU
@@ -198,7 +202,7 @@ until 48:00 later
 wait 0.2
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:New_war
 click @choose:IT
@@ -218,7 +222,7 @@ until 48:00 later
 wait 0.2
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:New_war
 click @choose:ES
@@ -238,7 +242,7 @@ until 48:00 later
 wait 0.2
 key Escape
 wait 0.2
-click @menu:Begin_anew
+click @menu:New_war
 wait 0.2
 click @menu:Before_the_war
 click @choose:DE

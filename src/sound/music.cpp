@@ -197,7 +197,7 @@ void Programme::update(const Situation& s, double now) {
         playing_ = -1;
         if (!music_.have(p)) silent_ = now + 1;                 // it never sounded: there is no such file
         else if (p == Piece::Lament && lastEvent_ == int(Event::Lost) && now - lastEventAt_ < 600 && music_.have(Piece::End)) { silent_ = now + 4, event_ = int(Event::Won), eventAt_ = now + 4; return; }
-        else silent_ = now + (s.title ? roll(35, 60) : p == Piece::Battle ? roll(120, 220) : !s.war ? roll(70, 150) : roll(100, 220));
+        else silent_ = now + (s.title ? roll(35, 60) : p == Piece::Battle ? roll(120, 220) : !s.war ? roll(70, 150) : roll(120, 270));
         return;
     }
     const bool ofEvent = playing_ >= int(Piece::Alarm) || (picture_ && playing_ >= 0);

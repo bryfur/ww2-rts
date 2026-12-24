@@ -1,0 +1,15 @@
+# start: --bare
+# For the mix, with ENVS="WW2_HEAR=FILE.wav": a field in the morning, a village at night, a street of Berlin, the map; then the desk's sounds. No music.
+wait 1
+key v
+key space
+pace 1
+look 18.905:50.966 260
+wait 10
+look 18.937:50.905 260
+wait 10
+look 13.40:52.518 500
+wait 10
+look 19:51 400000
+wait 6
+shot mixland

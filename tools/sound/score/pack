@@ -5,7 +5,7 @@ I=${OUT:-/home/bryan/ww2-scratch/sound/pieces}; O=${TO:-../../../out/assets/musi
 [ $# -gt 0 ] || set -- $(ls pieces/*.txt | xargs -n1 basename -s .txt)
 for n in "$@"; do
   t=$(sed -n 's/^title //p' pieces/$n.txt | head -1)
-  ffmpeg -v error -y -i "$I/$n.wav" -map_metadata -1 -metadata title="$t" -c:a libvorbis -q:a ${Q:-3} -ar 48000 -f ogg "$O/$n.ogg.new" || exit 1
+  ffmpeg -v error -y -i "$I/$n.wav" -map_metadata -1 -fflags +bitexact -flags:a +bitexact -metadata title="$t" -c:a libvorbis -q:a ${Q:-3} -ar 48000 -f ogg "$O/$n.ogg.new" || exit 1
   mv "$O/$n.ogg.new" "$O/$n.ogg"
 done
 du -ch "$O"/*.ogg | tail -$(($# + 1))

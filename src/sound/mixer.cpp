@@ -279,7 +279,12 @@ void Mixer::block(float* out) {
         if (!v.sound) continue;
         size_t b = wayOf(v.p.bus);
         if (b == kBattle && silent) { ++n; continue; }
-        mix(v, bus[b], b == kBattle ? wet : nowhere, clock_[b]);     // only the battle echoes
+        if (tally_) {
+            float one[kBlock * 2] = {};
+            const Kind kind = v.p.kind;
+            mix(v, one, b == kBattle ? wet : nowhere, clock_[b]);
+            for (size_t i = 0; i < kBlock * 2; ++i) bus[b][i] += one[i], tally_[kind] += double(one[i]) * double(one[i]);
+        } else mix(v, bus[b], b == kBattle ? wet : nowhere, clock_[b]);     // only the battle echoes
         n += v.sound != nullptr;
     }
     voices_.store(n, std::memory_order_relaxed);
@@ -296,7 +301,7 @@ void Mixer::block(float* out) {
     float p = float(e / double(kBlock * 2)) * heldNow;
     power_ = toward(power_, p, p > power_ ? 0.4f : 2.5f);
     // What the player has turned down is not brought up again: it is judged as if it were not.
-    float rms = std::sqrt(power_) / std::max(0.05f, own_[kBattle]), want = rms > 0.06f ? std::pow(0.06f / rms, 0.55f) : rms > 1e-5f ? std::min(2.0f, std::pow(0.06f / rms, 0.25f)) : 1.0f;
+    float rms = std::sqrt(power_) / std::max(0.05f, own_[kBattle]), want = rms > 0.06f ? std::pow(0.06f / rms, 0.55f) : rms > 1e-5f ? std::min(1.6f, std::pow(0.06f / rms, 0.15f)) : 1.0f;
     if (!riding_.load(std::memory_order_relaxed)) want = 1;
     ride_ = toward(ride_, want, want < ride_ ? 0.25f : 1.5f);
     busGain_[kBattle] = ride_;

@@ -43,6 +43,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         parts = [p for p in urllib.parse.unquote(urllib.parse.urlsplit(self.path).path).split("/") if p]
         if any(p in ("..", ".") for p in parts): return None
         if parts == ["map", "models.pack"] and a.models: return a.models
+        if parts[:2] == ["map", "music"] and len(parts) == 3: return next((f for d in ("out/assets/music", "assets/music") if (f := root / d / parts[2]).is_file()), None)
         if parts[:1] == ["map"]: return on_map(parts[1]) if len(parts) == 2 and parts[1] in PIECES | WHOLE | set(LESS) else None
         if parts[:1] == ["data"]: return root.joinpath(*parts)
         return page.joinpath(*(parts or ["index.html"]))

@@ -178,7 +178,7 @@ void Ui::menuSheet(Paint& p, app::Game& g) {
     const bool menu = menu_ == Menu;
     const float s = p.s, l = std::max(1.0f, s), room = p.v.h - 32 * s;
     const float w = (menu_ == Credits || menu_ == KeyPage ? 680 : menu_ == Settings ? 560 : 460) * s;
-    const float h = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 134 + 26 * (12 + int(sound::Bus::Count)) : menu_ == Saves ? 430 : 380) * s);
+    const float h = std::min(room, (menu_ == Credits ? 760 : menu_ == KeyPage ? 470 : menu_ == Settings ? 134 + 26 * (13 + int(sound::Bus::Count)) : menu_ == Saves ? 430 : 380) * s);
     const float x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, begun_ ? 80 : 40));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
@@ -310,11 +310,12 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
     auto step = [](float v, int d) { return std::clamp(std::round(v * 10 + float(d)) / 10, 0.0f, 1.0f); };
     line("Sound", "", sound::master(), [step](int d) { sound::master(step(sound::master(), d)); });
     using sound::Bus;
-    static const std::pair<Bus, const char*> bus[] = {{Bus::Music, " Music"}, {Bus::Battle, " Battle"}, {Bus::Troops, " Troops"}, {Bus::Ambience, " Weather and land"}, {Bus::Interface, " Staff room"}, {Bus::Voices, " Voices"}};
-    for (auto [b, name] : bus) line(name, "", b == Bus::Music && !sound::music() ? 0 : sound::volume(b), [step, b = b](int d) {
-        if (b == Bus::Music && sound::music() != (d > 0 || (sound::music() && sound::volume(b) > 0.05f))) { sound::music(d > 0); return; }
-        sound::volume(b, step(sound::volume(b), d));
-        if (b == Bus::Interface) sound::play(sound::Cue::Paper);
+    static const std::pair<Bus, const char*> bus[] = {{Bus::Battle, " Battle"}, {Bus::Troops, " Troops"}, {Bus::Ambience, " Weather and land"}, {Bus::Interface, " Staff room"}, {Bus::Voices, " Voices"}};
+    for (auto [b, name] : bus) line(name, "", sound::volume(b), [step, b = b](int d) { sound::volume(b, step(sound::volume(b), d)); if (b == Bus::Interface) sound::play(sound::Cue::Paper); });
+    line("Music", sound::music() ? "on" : "off", -1, [](int) { if (!sound::music() && sound::volume(Bus::Music) <= 0) sound::volume(Bus::Music, 0.7f); sound::music(!sound::music()); });
+    line(" How loud", "", sound::music() ? sound::volume(Bus::Music) : 0, [step](int d) {
+        if (!sound::music() && d < 0) return;
+        sound::volume(Bus::Music, step(sound::volume(Bus::Music), d)), sound::music(sound::volume(Bus::Music) > 0);
     });
     rule();
     line("Size of text and papers", say("%d %%", int(g.paper * 100 + 0.5f)), -1, [&g](int d) { g.paper = std::clamp(std::round(g.paper * 20 + float(d)) / 20, 0.7f, 1.6f); });

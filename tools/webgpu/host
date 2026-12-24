@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Put the browser build of this tree where others can play it: tools/webgpu/host MAPSET [--models PACK] [--to DIR]     (on the machine that serves it, after tools/dev/build-web)
-Makes DIR/<commit>/ with the page, data/, map/ and files.json, and turns DIR/current.caddy to it. The great files of the map are hard links and take no room; an old release stays
+Makes DIR/<commit>/ with the page, data/, map/, the music and files.json, and turns DIR/current.caddy to it. The great files of the map are hard links and take no room; an old release stays
 until somebody deletes it, so whoever is playing goes on. DIR/Caddyfile says how it is served: the headers threads need, ranges, and everything under a release's own name kept by
 the browser for good, since it never changes. In front of it stands whatever has the certificate: WebGPU and shared memory exist only over https."""
 import argparse, json, os, pathlib, shutil, subprocess
@@ -34,8 +34,10 @@ for n in less: take(a.map / "less" / n, new / "map" / n)
 for n in WHOLE:
     if n not in {LESS[k] for k in less} and (a.map / n).is_file(): take(a.map / n, new / "map" / n)
 shutil.copy2(a.models, new / "map" / "models.pack")
+music = subprocess.run([str(root / "tools/sound/music")], capture_output=True, text=True).stdout.strip()
+if music: shutil.copytree(music, new / "map" / "music")                        # each piece is fetched when it is to be played; without them the game is silent
 some = [{"path": f.relative_to(new).as_posix(), "size": f.stat().st_size} for f in sorted((new / "data").rglob("*")) if f.is_file()]
-some += [{"path": "map/" + f.name, "size": f.stat().st_size} for f in sorted((new / "map").iterdir()) if f.name not in PIECES + ["models.pack", "europe.sky.parts"]]
+some += [{"path": "map/" + f.name, "size": f.stat().st_size} for f in sorted((new / "map").iterdir()) if f.is_file() and f.name not in PIECES + ["models.pack", "europe.sky.parts"]]
 (new / "files.json").write_text(json.dumps(some))
 new.rename(done)
 

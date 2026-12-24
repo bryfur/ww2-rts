@@ -125,7 +125,7 @@ bool Ui::tellStory(app::Game& g, Story s) {
     if (friends.empty()) s.facts.insert("alone");
     if (c.cabinets && whom && whom != me && who) {
         const int us = c.cabinets.power[me], him = c.cabinets.power[whom], by = c.cabinets.power[who];
-        if (us >= 0 && him >= 0 && by >= 0 && c.cabinets.states.promised(us, him, by) >= 12) s.facts.insert("vow");
+        if (us >= 0 && him >= 0 && by >= 0 && c.cabinets.states.pledged(us, him, by)) s.facts.insert("vow");
     }
     if (who && c.friends(me, who)) s.facts.insert("friend");
     if (who && c.enemies(me, who)) s.facts.insert("foe");

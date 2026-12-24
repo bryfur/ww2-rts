@@ -228,6 +228,7 @@ bool Ui::tellStory(app::Game& g, Story s) {
             return tellStory(g, std::move(joined));
         }
         if (s.rank > last.rank && !drawn) { s.also = last.also; if (!last.brief.empty()) s.also.push_back(last.brief); last = std::move(s); }
+        else if (s.key == "war.with_us" && std::any_of(last.text.begin(), last.text.end(), [&](auto& t) { return t.find(names[0]) != t.npos; })) {}        // it stands there already
         else if (last.also.size() < 3 && !s.brief.empty()) last.also.push_back(s.brief);
         else stories_.push_back(std::move(s));
         return true;

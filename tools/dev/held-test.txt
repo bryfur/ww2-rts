@@ -9,9 +9,13 @@ expect begins as Germany, 1939
 wait 1
 try @read:away
 wait 0.3
-try @tonight:away
+click @decide:yes
 wait 0.3
-days 1040:00
+key 4
+go
+through 1000:00
+key space
+days 1100:00
 wait 0.5
 try @read:away
 click @countries
@@ -19,7 +23,6 @@ wait 0.5
 click @country:Poland
 wait 0.6
 shot held1
-wheel -6
 click @land:guard:2
 wait 0.3
 shot held2

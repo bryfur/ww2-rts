@@ -18,6 +18,7 @@ CountryPage country(const Campaign& c, uint8_t nation);
 // What he can do with it today, with the price and the likely answer before he signs. An act of "What we could do" that is about this country stands here too, and leads there.
 struct Deed {
     std::string id, title, price;
+    std::string group;                                          // "Help and trade": those of one group lie folded under its name
     std::string answer;                                         // "Probably no", and why, line by line; empty where nobody is asked
     std::vector<CountryPage::Line> why;
     std::string closed;                                         // why not today: "" it can be done

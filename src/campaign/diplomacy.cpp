@@ -266,6 +266,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
         out.push_back(std::move(x));
     }
     // Help without war: what we could give it, what it could give us, and trade.
+    const size_t before = out.size();
     if (c.affairs && !c.nations[n].fallen && !c.enemies(c.player, n)) {
         auto weighed = [&](Deed& x, const std::vector<states::Cause>& l) {
             int sum = 0;
@@ -316,6 +317,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
         x.id = stopped ? "trade:1" : "trade:0", x.title = stopped ? "Trade with it again" : "Stop all trade with it", x.price = stopped ? "What we bought there comes again." : "Nothing goes there and nothing comes. What our own works bought there is missing. It will trust us less.";
         out.push_back(std::move(x));
     }
+    for (size_t i = before; i < out.size(); ++i) out[i].group = "Help and trade";
     // Acts of our own that are about this country.
     const auto& d = *c.cabinets.data;
     const auto all = could(c);

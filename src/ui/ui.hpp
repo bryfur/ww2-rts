@@ -877,6 +877,7 @@ private:
     int land_ = 0, landsAt_ = -1, landsFor_ = -1, landTop_ = 0; // country; the hour and the country for which this was made:
     campaign::CountryPage landPage_;
     std::vector<campaign::Deed> deeds_;                         // what he can do with it
+    std::string deedGroup_;                                     // whose deeds lie open: Deed::group
     int deed_ = -1;                                             // the one he looks at
     std::string deedSaid_;                                      // what came of the last
     bool landAll_ = false;                                      // the list shows those too with whom it has nothing

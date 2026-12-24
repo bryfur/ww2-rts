@@ -161,6 +161,8 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         if (!deeds_.empty()) rows.push_back({"What we can do", "", 0, 20 * s, -2});
         for (size_t i = 0; i < deeds_.size(); ++i) {
             const Deed& d = deeds_[i];
+            if (!d.group.empty() && (!i || deeds_[i - 1].group != d.group)) rows.push_back({d.group, "", 0, 21 * s, -3, deedGroup_ == d.group ? "fold" : std::to_string(std::count_if(deeds_.begin(), deeds_.end(), [&](auto& o) { return o.group == d.group; })), kInk});
+            if (!d.group.empty() && deedGroup_ != d.group) continue;
             rows.push_back({"", d.title, 0, 21 * s, int(i), d.paper ? "answer" : !d.closed.empty() ? "asked" : !d.asks ? "" : d.answer.find("either way") != std::string::npos ? "open" : d.answer == "It will come" ? "yes" : d.answer.ends_with("yes") ? d.answer.starts_with("Prob") ? "likely yes" : "yes" : d.answer.starts_with("Prob") ? "likely no" : "no"});
         }
     }
@@ -188,6 +190,13 @@ void Ui::landSheet(Paint& p, app::Game& g) {
     landTop_ = std::clamp(landTop_, 0, last);
     for (size_t i = size_t(landTop_); i < rows.size() && y + rows[i].high <= bottom + 9 * s; y += rows[i].high, ++i) {
         const Row& r = rows[i];
+        if (r.deed == -3) {                                     // a group of deeds, folded
+            const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};
+            if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash);
+            p.sign(x, y + 14.5f * s, r.head, 13, kBlue), p.sign(e, y + 14 * s, r.small, 12, kFaint, Right);
+            hots_.push_back({row, [this, g_ = r.head] { deedGroup_ = deedGroup_ == g_ ? "" : g_, sound::play(sound::Cue::Paper); }, [this](int d) { landTop_ -= d * 2; }, "land:group:" + r.head});
+            continue;
+        }
         if (r.deed == -2) { p.sign(x, y + 13 * s, r.head, 12, kFaint), p.t.box(x, y + 17 * s, e, y + 17 * s + l, kRule); continue; }
         if (r.deed >= 0) {
             const Rect row{x - 6 * s, y, e + 6 * s, y + 20 * s};

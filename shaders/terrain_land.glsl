@@ -35,11 +35,12 @@ layout(location = 0) out vec4 outColour;
 
 // Shares of water, wood, crop, town / grass, bare, snow, marsh for each cover class.
 const vec4 SHARE_A[16] = vec4[16](vec4(1,0,0,0), vec4(0,1,0,0), vec4(0,.35,0,0), vec4(0), vec4(0,0,1,0), vec4(0,0,0,1),
-    vec4(0), vec4(0), vec4(0), vec4(0), vec4(0,0,0,1), vec4(0), vec4(0), vec4(0), vec4(0), vec4(0));      // 10, City, counts as town; `city` has its share too
+    vec4(0), vec4(0), vec4(0), vec4(0), vec4(0,0,0,1), vec4(0), vec4(0,0,0,1), vec4(0), vec4(0), vec4(0));      // 10, City, and 12, Setts, count as town; `city` has the share of both, `stone` that of setts
 const vec4 SHARE_B[16] = vec4[16](vec4(0), vec4(0), vec4(.65,0,0,0), vec4(1,0,0,0), vec4(0), vec4(0),
     vec4(0,1,0,0), vec4(0,0,1,0), vec4(0,0,0,1), vec4(0,.5,0,.5), vec4(0), vec4(1,0,0,0), vec4(0), vec4(0), vec4(0), vec4(0));
 
 float city = 0.0;              // how much of the ground is a city's paved inside: class 10 of map::Cover
+float stone = 0.0;             // laid with setts: squares, quays; class 12
 float turf = 0.0;              // and how much is mown: class 11, counted as grass
 void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
     vec2 c = p * 256.0 + 0.5;
@@ -50,7 +51,8 @@ void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
     if (four[0].y + four[1].y + four[2].y + four[3].y == 0u && four[0].x == four[1].x && four[0].x == four[2].x && four[0].x == four[3].x) {      // most pixels lie in one kind of land: one look into the tables
         uint c0 = four[0].x & 15u;
         a += w * SHARE_A[c0], b += w * SHARE_B[c0];
-        if (c0 == 10u) city += w;
+        if (c0 == 10u || c0 == 12u) city += w;
+        if (c0 == 12u) stone += w;
         if (c0 == 11u) turf += w;
         return;
     }
@@ -62,7 +64,8 @@ void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
         uint c0 = v.x & 15u, c1 = v.x >> 4;
         a += s * mix(SHARE_A[c0], SHARE_A[c1], second);
         b += s * mix(SHARE_B[c0], SHARE_B[c1], second);
-        city += s * mix(float(c0 == 10u), float(c1 == 10u), second);
+        city += s * mix(float(c0 == 10u || c0 == 12u), float(c1 == 10u || c1 == 12u), second);
+        stone += s * mix(float(c0 == 12u), float(c1 == 12u), second);
         turf += s * mix(float(c0 == 11u), float(c1 == 11u), second);
     }
 }
@@ -315,8 +318,8 @@ void main() {
     if (known && a.x < 0.99) field = fieldAt(w, f, fieldKind);
     if (known) {                                                    // no edge of a wood or a field runs along the squares of the land cover: look a few metres aside. Water stays where it is. As in cover.vert
         vec4 c = vec4(0), d_ = vec4(0);
-        float paved = city, mown = turf;
-        city = turf = 0.0;
+        float paved = city, mown = turf, laid = stone;
+        city = turf = stone = 0.0;
         cover(t.layer, vP + (vec2(n3, noise(w, f, 5, 53u, foot)) - 0.5) * 15.0 * astray(foot) / t.size, c, d_, 1.0);
         float both = c.z + d_.x;
         if (both > 0.01) {                                // but a strip is a meadow or a field as its middle line is, all across: the borders between them are the borders of strips
@@ -324,7 +327,7 @@ void main() {
             float k = mix(c.z / both, q == 4u ? 1.0 : q == 3u || q == 11u ? 0.0 : c.z / both, astray(foot));
             c.z = both * k, d_.x = both - c.z;
         }
-        if (c.x < 0.01) { float dry = 1.0 - a.x; a = vec4(a.x, c.yzw * dry), b = d_ * dry, city *= dry, turf *= dry; } else city = paved, turf = mown;
+        if (c.x < 0.01) { float dry = 1.0 - a.x; a = vec4(a.x, c.yzw * dry), b = d_ * dry, city *= dry, turf *= dry, stone *= dry; } else city = paved, turf = mown, stone = laid;
     }
     float open_ = a.x;                                               // water by the cover alone: fades within a cell of the bank
     if (!BEYOND(60.0)) {                                            // rivers and brooks, with an even edge
@@ -515,6 +518,7 @@ void main() {
         }
         town = bare_town;
 #endif
+        if (stone > 0.0) town = mix(town, setts(w, f, near.w, n2, n3, foot), min(1.0, stone / a.w));
         ground += a.w * town;
     }
     if (b.y > 0.0) {

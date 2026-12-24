@@ -1670,6 +1670,7 @@ void World::load(int level, uint32_t x, uint32_t y, Tile& t, const Plots* plots,
     if (!t.sea) {
         if (plots) layPlots(*plots, level, x, y, t);
         pave(level, left + x * tileSize(level), kY0 + y * tileSize(level), t, City);
+        shapeBanks(level, left + x * tileSize(level), kY0 + y * tileSize(level), t);
         workGround(level, left + x * tileSize(level), kY0 + y * tileSize(level), t);
         drawLines(level, x, y, t);
         if (level == kThings) placeThings(level, x, y, t, plots, ruins);

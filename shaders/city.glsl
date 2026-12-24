@@ -10,6 +10,20 @@ vec3 pavement(ivec2 w, vec2 f, float road, float n2, float n3, float foot) {    
     return srgb(c * (1.0 + 0.16 * kerb));
 }
 
+// A square or a quay: grey setts in fields of six metres with bands of paler flags between, a kerb where a street runs through.
+vec3 setts(ivec2 w, vec2 f, float road, float n2, float n3, float foot) {
+    vec2 p = vec2(w & 1023) + f, q = abs(fract(p / 6.0) - 0.5) * 6.0;
+    float band = (1.0 - smoothstep(2.5 - foot, 2.6 + foot, max(q.x, q.y))) , grid = 1.0 - smoothstep(0.8, 3.0, foot);
+    vec3 c = mix(vec3(0.555, 0.545, 0.515), mix(vec3(0.470, 0.462, 0.440), vec3(0.515, 0.503, 0.475), n2), mix(0.75, 0.55 + 0.45 * band, grid)) * (0.93 + 0.12 * n3);
+    if (foot < 0.12) {                                              // the single stones, a hand wide, in rows
+        vec2 s = p / vec2(0.18, 0.13); s.x += 0.5 * mod(floor(s.y), 2.0);
+        vec2 e = abs(fract(s) - 0.5);
+        c *= mix(1.0, 0.80 + 0.30 * unit(hash(ivec2(floor(s)), 59u)) - 0.30 * smoothstep(0.38, 0.48, max(e.x, e.y)), 1.0 - smoothstep(0.05, 0.12, foot));
+    }
+    float kerb = smoothstep(0.35, 0.10, abs(road - 0.15)) * (1.0 - smoothstep(0.1, 0.4, foot));
+    return srgb(c * (1.0 + 0.16 * kerb));
+}
+
 // Roofs of plots 16 m wide, back to back round their yards, in blocks of 94 x 176 m with streets between, turned as the fields of country towns are: the true streets are drawn over them.
 vec3 roofs(ivec2 w, vec2 f, float foot, float n1, float n2, float n0, int style) {
     const int SOUTH_ = 3, NORTH_ = 4, FRENCH_ = 1, POLISH_ = 2, RUSSIAN_ = 7;

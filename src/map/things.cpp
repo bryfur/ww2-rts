@@ -188,6 +188,14 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         if (f.on != 1) t_.z = f.on == 0 ? kPaving : 0;
     }
 
+    if (wall_[0] >= 0) for (auto& e : embankments(X, Y, size)) {
+        const auto x = float(e.x - X), y = float(e.y - Y);
+        taken.take(x, y, e.turn, 13, 14);
+        const size_t before = kinds[Fixture].size();
+        put(Fixture, std::clamp(x, 0.0f, size - 0.01f), std::clamp(y, 0.0f, size - 0.01f), 1, e.turn, 128, 0);
+        if (kinds[Fixture].size() > before) kinds[Fixture].back().region = uint8_t(wall_[e.dice % 15 == 0]), kinds[Fixture].back().z = e.z + 0.04f;
+    }
+
     // Bunkers of the fortified lines: as many as there were, but each one's place is made up.
     for (auto& f : forts) {
         const float done = built(f);                            // of what stood in 1939
@@ -266,7 +274,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         auto wetBehind = [&](const Front& f) {
             if (f.corner) return false;
             const float nx = -std::sin(f.turn), ny = std::cos(f.turn);
-            for (float d = 6; d < std::min(48.0f, f.room); d += 7) if (wet(f.x + nx * d, f.y + ny * d)) return true;
+            for (float d = 6; d < std::min(85.0f, f.room); d += 7) if (wet(f.x + nx * d, f.y + ny * d)) return true;
             return false;
         };
         const std::vector<Front> all = fronts(X, Y, size, cores);

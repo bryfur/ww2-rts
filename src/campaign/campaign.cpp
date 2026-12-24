@@ -296,6 +296,7 @@ void Campaign::hold() {
     std::vector<std::pair<int, uint8_t>> change;
     uint64_t offensive = 0;
     for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].stance == Stance::Attack && !rests(int(h))) offensive |= 1ull << hqs[h].nation;
+    const float roads_ = skies_ && !ground->hard.empty() ? float(season->get("wilderness", 25)) : 0;
     for (int c : ground->landCells) {
         uint8_t o = owner[size_t(c)];
         const bool over = nations[o].fallen;                    // works without a garrison, and rivers, stop nobody then
@@ -333,7 +334,10 @@ void Campaign::hold() {
         if (!army) continue;
         if (ground->pact[size_t(c)] && soviet_ && enemies(o, soviet_) && who != soviet_) continue;              // that side of the line is for the Soviet Union
         bool city = ground->city[size_t(c)] >= 0 && ground->cities[size_t(ground->city[size_t(c)])].people >= 200;
-        if (unit(c, 5) < float(n) * (nations[o].fallen ? 0.14f : city ? 0.02f : 0.07f)) change.push_back({c, who});
+        // Police and border guards go by road, and as far as somebody can feed them: into a wilderness in the snow nobody follows the army by himself.
+        float follows = 1;
+        if (roads_ > 0) { const Soil& s = soil(c); follows = std::min(1.0f, float(ground->hard[size_t(c)] + ground->earth[size_t(c)]) / roads_) * float(s.foot) / 100 * (haul[size_t(sides[0])] >= 0 && haul[size_t(sides[0])] < 250 ? 1.0f : 0.25f); }
+        if (unit(c, 5) < float(n) * follows * (nations[o].fallen ? 0.14f : city ? 0.02f : 0.07f)) change.push_back({c, who});
     }
     for (auto [c, n] : change) take(c, n);
 }

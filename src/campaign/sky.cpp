@@ -377,6 +377,13 @@ int Campaign::ready(int cell, const Unit& like, int least, int within) const {
 
 // The ground carries from the day on which there is usually next to no mud left, until the autumn's mud or snow. What is "next to none" is ours; the days that come of it: the middle of April in the
 // west, May in Poland, June before Moscow; and the end of October in all three.
+int Campaign::hardened(uint8_t n, int cell, int days) const {
+    constexpr int kHard = 10, kLong = 60, kWinter = 50, kShiver = 5;               // cm; days beyond which nobody counts on frost; tenths of points: short days and cold, and for each degree below what the men are dressed for. Ours
+    if (!skies_ || cell < 0 || soil(cell).frost < kHard || days > kLong) return -1;
+    int night = soil(cell).night;
+    for (int d = 5; d <= std::max(14, days); d += 5) { const Soil s = ahead(cell, d); if (s.frost < kHard || s.mud >= 15) return -1; night = std::min<int>(night, s.night); }
+    return std::min(150, kWinter + kShiver * std::max(0, kit(n).coat - night));
+}
 int Campaign::bog(int cell) const {
     if (!skies_ || cell < 0) return 0;
     auto by = [](const Soil& s) { return 100 - (s.foot + s.horse) / 2; };

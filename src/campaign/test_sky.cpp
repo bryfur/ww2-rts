@@ -1,7 +1,7 @@
 // The weather the armies feel (sky.cpp, docs/weather.md): the same whole numbers whoever asks, what mud, frost, snow and ice do to a march, to supply, to works and to men; and the theatre of
 // Finland by itself. Needs the map: WW2_DATA. Seconds.
 //   test_sky                                            the checks
-//   test_sky finland [--seed S] [--days D] [--log] [--fair] [--where N]      the winter of 1939 out of data/oob/units_1939-11-30.tsv
+//   test_sky finland [--seed S] [--days D] [--log] [--fair] [--where N] [--wave DAY]      the winter of 1939 out of data/oob/units_1939-11-30.tsv
 //   test_sky roads FILE, test_sky climate FILE          make the roads and the usual seasons anew, a minute each: after another map ("europe.roads" beside it, or data/map/roads_1939.sq), or another table of days
 //                                                       (data/campaign/climate.tsv)
 #include "campaign.hpp"
@@ -10,11 +10,11 @@
 #include "map/world.hpp"
 #include <algorithm>
 #include <atomic>
-#include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <fstream>
 #include <string>
 #include <thread>
@@ -97,7 +97,7 @@ uint8_t id(const Campaign& c, const char* name) { for (size_t i = 0; i < c.natio
 int cellOf(const Ground& g, double lon, double lat) { double x, y; map::project(lon, lat, x, y); return g.cellAt(x, y); }
 
 // The winter of 1939 in Finland and nothing else: everybody on that border on 30 November, and who comes later is not in it. What it cost: docs/weather.md.
-int finland(const Files& files, map::World& world, std::shared_ptr<const Ground> base, uint64_t seed, int days, bool log, bool fair, int where) {
+int finland(const Files& files, map::World& world, std::shared_ptr<const Ground> base, uint64_t seed, int days, bool log, bool fair, int where, int wave) {
     Campaign c;
     std::string error;
     std::vector<std::string> notes;
@@ -107,6 +107,12 @@ int finland(const Files& files, map::World& world, std::shared_ptr<const Ground>
     const uint8_t fi = id(c, "Finland"), su = id(c, "Soviet Union");
     c.seed = seed, c.player = 0;
     if (fair) c.season = nullptr, c.sky = nullptr;
+    // What came to the Isthmus for the second attack in February 1940: some fourteen more divisions by the first of that month. They are not in the files; copies of those of the first day.
+    if (wave > 0) {
+        const int at = cellOf(*g, 30.35, 59.95);
+        int n = 0;
+        for (size_t i = 0; i < c.units.size() && n < 14; ++i) if (const Unit u = c.units[i]; u.nation == su && c.types[size_t(u.type)].id == "Soviet rifle division") { Unit k = u; k.id += "_2", k.name += " (second wave)", k.cell = k.target = at, k.ready = c.midnight() + (wave - 14 + n) * 24, k.dug = 0, k.men = k.start = c.types[size_t(u.type)].men; for (size_t h = 0; h < c.hqs.size(); ++h) if (c.hqs[h].id == "sov_a7") k.hq = int16_t(h); c.later.push_back(k), ++n; }
+    }
     Turn t;
     t.hour = c.midnight(), t.nation = su, t.against = fi, t.what = Turn::Enter, t.text = "The Soviet Union attacks Finland";
     c.timeline.push_back(t);
@@ -147,12 +153,16 @@ int finland(const Files& files, map::World& world, std::shared_ptr<const Ground>
         if (where && d % where == 0) {
             picture(27.3, 59.9, 33.4, 62.3);
             const auto comes = c.carried();
+            for (auto& q : c.hqs) if ((q.nation == fi || q.nation == su) && q.level == 2) { printf("  %s: %s, plan %d;", q.name.c_str(), q.stance == Stance::Attack ? "attacks" : q.stance == Stance::Hold ? "holds" : "else", int(q.plan)); for (auto& o : q.options) printf(" %s %d (%d %%),", o.name.c_str(), o.score, o.chance); puts(""); }
+            if (const auto p = c.offensive(su, fi)) printf("  Moscow: %d = aim %d want %d chance %d fear %d unready %d burden %d ground %d time %d; %s\n", p.u.all(), p.u.aim, p.u.want, p.u.chance, p.u.fear, p.u.unready, p.u.burden, p.u.ground, p.u.time, c.because(p, false).c_str()), printf("    %s from %s, towards %s: odds %d, ready %d, fed %d, lasts %d, needs %d, works %d\n", c.place(p.s.place).c_str(), c.place(p.s.from).c_str(), p.s.goal >= 0 ? c.place(p.s.goal).c_str() : "", p.s.odds, p.s.ready, p.s.fed, p.s.lasts, p.s.needs, p.s.works); else puts("  Moscow: nowhere to attack");
             for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; (u.nation == fi || u.nation == su) && u.inField()) {
                 double lon, lat;
                 map::unproject(g->mapX(u.cell), g->mapY(u.cell), lon, lat);
-                printf("  %-34s %5.2f %5.2f %6d men, heart %4d bread %4d shells %4d dug %4d cut %3d road %3d %% haul %3d, pace %3d, room %3.0f, %d>%d%s%s\n", u.name.substr(0, 34).c_str(), lon, lat, u.men, u.cohesion, u.supply, u.ammo, u.dug, u.cut, comes[i], c.haul[size_t(u.cell)], c.pace(u, u.cell), 100 * c.room(u, u.cell), int(u.mission), u.target >= 0 ? g->apart(u.cell, u.target) : -1, u.assault >= 0 ? " attacks" : "", c.fort(u.cell) > 20 ? " works" : "");
+                printf("  %-34s %5.2f %5.2f %6d men, heart %4d bread %4d shells %4d dug %4d cut %3d road %3d %% haul %3d, pace %3d, room %3.0f, %d>%d%s%s\n", u.name.substr(0, 34).c_str(), lon, lat, u.men, u.cohesion, u.supply, u.ammo, u.dug, u.cut, comes[i], c.haul[size_t(u.cell)], c.pace(u, u.cell), 100 * c.room(u, u.cell), int(u.mission), u.target >= 0 ? g->apart(u.cell, u.target) : -1, u.assault >= 0 ? " attacks" : u.reason == Reason::TooStrong ? " too strong" : u.reason == Reason::Neighbours ? " waits for others" : u.reason == Reason::Worn ? " worn" : u.reason == Reason::NoWay ? " no way" : u.reason == Reason::NoSupply ? " no supply" : u.reason == Reason::Tired ? " tired" : "", c.fort(u.cell) > 20 ? ", works" : "");
             }
         }
+        // Ten days after the last of them its government has them attack again, whatever it thinks here, where there is no other war to be reckoned with.
+        if (wave > 0 && d == wave + 10) for (auto& q : c.hqs) if (q.nation == su && q.id == "sov_a7") q.stance = Stance::Attack, q.plan = Hq::None, q.until = c.hour;
         if (d < days) for (int h = 0; h < 24; ++h) {
             c.step();
             for (auto& p : towns) if (p.day < 0 && p.cell >= 0 && c.owner[size_t(p.cell)] == su) p.day = d;
@@ -180,9 +190,9 @@ int main(int argc, char** argv) {
         uint64_t seed = 1;
         int days = 105;
         bool log = false, fair = false;
-        int where = 0;
-        for (int i = 2; i < argc; ++i) if (!std::strcmp(argv[i], "--seed") && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10); else if (!std::strcmp(argv[i], "--days") && i + 1 < argc) days = std::atoi(argv[++i]); else if (!std::strcmp(argv[i], "--log")) log = true; else if (!std::strcmp(argv[i], "--fair")) fair = true; else if (!std::strcmp(argv[i], "--where") && i + 1 < argc) where = std::atoi(argv[++i]);
-        return finland(findFiles(argv[0]), world, ground, seed, days, log, fair, where);
+        int where = 0, wave = 63;
+        for (int i = 2; i < argc; ++i) if (!std::strcmp(argv[i], "--seed") && i + 1 < argc) seed = std::strtoull(argv[++i], nullptr, 10); else if (!std::strcmp(argv[i], "--days") && i + 1 < argc) days = std::atoi(argv[++i]); else if (!std::strcmp(argv[i], "--log")) log = true; else if (!std::strcmp(argv[i], "--fair")) fair = true; else if (!std::strcmp(argv[i], "--where") && i + 1 < argc) where = std::atoi(argv[++i]); else if (!std::strcmp(argv[i], "--wave") && i + 1 < argc) wave = std::atoi(argv[++i]);
+        return finland(findFiles(argv[0]), world, ground, seed, days, log, fair, where, wave);
     }
     map::Weather sky;
     if (!sky.open(std::string(data) + "/europe.sky", error)) return printf("FAIL  %s\n", error.c_str()), 1;
@@ -250,12 +260,12 @@ int main(int argc, char** argv) {
     }
     // What it costs.
     {
-        auto run = [&](bool fair) { Campaign a = c; if (fair) a.season = nullptr, a.sky = nullptr; const auto t = std::chrono::steady_clock::now(); for (int h = 0; h < 24 * 6; ++h) a.step(); return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count() / (24 * 6); };
+        auto run = [&](bool fair) { Campaign a = c; if (fair) a.season = nullptr, a.sky = nullptr; const auto t = std::clock(); for (int h = 0; h < 24 * 6; ++h) a.step(); return 1000.0 * double(std::clock() - t) / CLOCKS_PER_SEC / (24 * 6); };         // of the processor: others work on the machine as well
         const double with = std::min(run(false), run(false)), without = std::min(run(true), run(true));
         printf("      an hour of the war: %.2f ms with weather, %.2f without: %+.1f %%\n", with, without, 100 * (with / without - 1));
-        const auto t = std::chrono::steady_clock::now();
+        const auto t = std::clock();
         for (int k = 1; k <= 20; ++k) was.hour += 24, was.weather();
-        printf("      a day's weather by itself: %.2f ms\n", std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t).count() / 20);
+        printf("      a day's weather by itself: %.2f ms\n", 1000.0 * double(std::clock() - t) / CLOCKS_PER_SEC / 20);
     }
     printf("%d failures\n", failures);
     return failures != 0;

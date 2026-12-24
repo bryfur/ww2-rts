@@ -35,6 +35,7 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     bool hostile = against(u.nation, o);
     if (!hostile && !passes(u.nation, o)) return -1;                                    // neutral ground, and nobody has opened it
     if (!u.held && g.pact[size_t(to)] && !g.pact[size_t(from)] && soviet_ && u.nation != soviet_ && hostile && enemies(o, soviet_)) return -1;       // promised to the Soviet Union
+    if (hostile && fort(to) > 20 && hostileNear(to, u.nation) > 1 && at(to).empty() && enemies(u.nation, law[size_t(to)])) return -1;         // between two divisions that stand in the works on either side nobody slips through: one of them has to be beaten
     const Type& t = types[size_t(u.type)];
     float h = 192.0f / float(std::max(5, t.speed)), road = float(std::max<int>(20, g.road[size_t(to)])) / 100;
     if (d & 1) h *= 1.41f;

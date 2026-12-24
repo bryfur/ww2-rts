@@ -630,6 +630,7 @@ Urge States::offensive(const Push& a) const {
         const int now = last_.day - calendar::dayOf(d.year, 1, 1);
         if (now >= m.dry && m.mud - now >= 14 + 3 * a.needs) u.ground = 0;
     }
+    if (a.frost >= 0) u.ground = std::max(u.ground, -int(a.frost));          // over frozen ground, rivers and marshes a short blow can be struck in winter
     u.ground = std::min(u.ground, 100 - 4 * int(a.bog));        // whatever the calendar says: where columns stick today nobody attacks. A quarter slower costs a good summer's day, two thirds as much as winter
     return u;
 }

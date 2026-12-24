@@ -1134,9 +1134,11 @@ public:
     int pace(const Unit& u, int cell) const { return skies_ ? pace(u, skies_->soil[size_t(cell)]) : 100; }        // per cent of its dry march
     int pace(const Unit& u, const Soil& s) const;
     int afield(int cell, bool tracks, int skis) const;          // across country, where they fight: of tanks, or of men with so many thousandths on skis
+    std::vector<int32_t> worksOf(int hq) const;                 // command.cpp: the works of its own country that an army which holds has to man, from one end to the other. Empty: there are none, or somebody mans them
     float room(const Unit& u, int cell) const;                  // the share of a division that comes to fight there: along the roads all of it, through a wood without any only who gets through the snow or the mud under the trees
     bool bears(int cell, int tons, bool flows) const;           // the ice there carries so heavy a thing; flows: on a great river
     const Season::Kit& kit(uint8_t nation) const;               // how it is dressed for the winter today
+    int hardened(uint8_t nation, int cell, int days) const;     // sky.cpp: states::Push::frost
     int bog(int cell) const;                                    // sky.cpp: per cent that the ground takes from the pace of men and carts there, today or on the third day
     states::Months marchDays(int cell) const;                   // sky.cpp: between which days of the year an army usually gets on there
     void turns();                                               // sky.cpp: once a day: his armies say when mud or frost has changed what they can do, once

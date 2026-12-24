@@ -25,6 +25,27 @@ Sand, heat and dust have their place in `Soil` and `weather.tsv`; the squares of
 - **One road, many divisions** (`carried()`). Everybody's supply goes back along the same way to the railway. What the squares on it carry in a day (`roadTons()`: 1,500 t for a made road, 350 t for an earth road, less by mud and snow) is shared by all who want it. In the west nobody notices; in a forest of Karelia the second division starves the first.
 - **Digging.** Frozen ground halves the day's work, ground like stone quarters it, and trenches run full in deep mud. This holds for divisions, for field works on quiet fronts and for every month; `frost()` in quiet.cpp is gone.
 
+## What the staffs make of it
+
+- **Governments** ask what is usual at the place: from which day on it is dry there and when the autumn's mud or snow begins (`marchDays()`: the middle of April to the end of October in the west, May in Poland, June to the middle of October before Moscow). `kMud`, `kThaw` and `kDry` in states.cpp and supreme.cpp are gone. Where columns stick today nobody opens an offensive, whatever the calendar says (`bog()`); over ground that is frozen hard, and usually stays so for as long as the blow needs, one can be struck in winter (`hardened()`), dearer the less the men are dressed for it.
+- **An army that attacks** and gets on at less than 58 per cent of its pace weighs waiting, if dry or frozen ground can be expected within 45 days.
+- **Works stop nobody by themselves** (general, no weather in it): an army that holds, has no plan of its country's or the player's and has a line of works near it that an enemy could come at stands in it, each division with as much of it as it has men for, where no fortress troops do. It does not leave the works for a counter-attack farther than the next square, and goes back after one. Between two divisions in works nobody slips through: one of them has to be beaten.
+- **A front does not run by itself through a wilderness.** Land that nobody defends goes to the side moving in as fast as there are roads, snow and supply for those who follow the army.
+- **Who starves goes back.** A division with bread for hours, more than 160 km of road behind it and nothing coming up turns round towards the railway, unless the player has sent it.
+
+## Finland, 30 November 1939
+
+`out/test_sky finland --seed S` plays that theatre alone, out of `data/oob/units_1939-11-30.tsv` (Finland and the four Soviet armies on its border), 105 days in ten seconds; from the middle of January fourteen more rifle divisions come to the Isthmus, as they did, and attack from the 73rd day on.
+
+*Why it fell in two weeks* (seen on the map, seed 1): the Army of the Isthmus left the Mannerheim Line for one counter-attack after the other, a tank brigade drove through the hole and stood at Viipuri on day 8; north of Ladoga and at Suomussalmi some 1,700 squares changed hands by themselves over forest without roads, so Finnish divisions were "cut off" by land nobody stood on and laid down their arms; Soviet divisions marched 100 km beyond their railhead without bread and lost nothing by it. The rules above mend those causes; no number of Finland's was touched.
+
+| 105 days, seeds 1, 2, 3 | Before | After | History |
+|---|---|---|---|
+| Finland | no army left by 4 January (seed 1) | holds in all three; 63,000 to 66,000 men fewer | about 70,000 dead and wounded, peace on 13 March |
+| Soviet Union | | 175,000 to 270,000 lost; six to twelve divisions of the first 31 lay down their arms, most in the forests of the north | 126,875 dead and missing, 264,908 wounded, frozen and sick |
+
+It is a theatre without the rest of the world, with invented second-wave divisions: it shows the causes, not the odds of a real war.
+
 ## What the player sees
 
 - **The forecast** beside the weeks under the clock: the ground where he looks, and three days. Right four times in five for tomorrow, every other time for the third day. A wrong one is the right weather a day or two early or late.
@@ -35,5 +56,7 @@ Sand, heat and dust have their place in `Soil` and `weather.tsv`; the squares of
 ## Tried
 
 `out/test_sky` (half a minute): the numbers against what is known of those years, saving and loading, a war without the table of days, and what an hour costs. `tools/dev/weather-test.txt`: pictures of October, December, March and July; its command `sky 1941-10-22` lays the sky of another day over the war as it stands.
+
+**Poland in September 1939**, a dry month (`out/campaign --days 30`, one war each): seed 3000 without weather Warsaw not by day 30, 32,000 Germans lost, 150 tanks; with it day 26, 34,000, 244. Seed 3001: day 19, 39,000, 253; with it day 22, 40,000, 239. The scatter between two seeds is larger than what the weather does.
 
 **A war without anybody playing changes by this**, on purpose: nobody marches, feeds or digs in January as in June any more. `WW2_NO_WEATHER=1` gives the old war, for comparisons.

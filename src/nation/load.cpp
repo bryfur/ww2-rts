@@ -546,7 +546,7 @@ std::string findData(const std::string& program) {
     fs::path here = fs::absolute(program, ec).parent_path();
     for (fs::path p : {here, fs::current_path(ec)})
         for (int i = 0; i < 5 && !p.empty(); ++i, p = p.parent_path()) tries.push_back(p / "data" / "nation");
-    for (auto& p : tries) if (fs::exists(p / "start.tsv", ec)) return p.string();
+    for (auto& p : tries) if (fs::exists(p / "start.tsv", ec)) return p.generic_string();
     return "data/nation";
 }
 

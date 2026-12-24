@@ -113,7 +113,7 @@ Files findFiles(const std::string& program) {
     for (auto& r : roots)
         if (fs::exists(r / "data/campaign/plans.tsv", e)) {
             const char* other = std::getenv("WW2_OOB");
-            return {other ? other : (r / "data/oob").string(), (r / "data/campaign").string()};
+            return {other ? other : (r / "data/oob").generic_string(), (r / "data/campaign").generic_string()};
         }
     return {"data/oob", "data/campaign"};
 }
@@ -722,6 +722,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
 
     // The economies, and how their regions and divisions lie on this map. Without them the war runs on transport alone.
     c.player = nation(country.empty() ? "Germany" : country);
+    if (!c.player && c.afar) for (auto& b : *c.afar) if (b.nation && c.nations[b.nation].name == country) c.player = b.nation;          // Japan, China: its desk and its war afield, as long as it has no ground
     if (!c.player) { error = "no such country at this start: " + country; return false; }
     auto books = [&](Country& k, uint8_t whose, const std::string& folder, const std::string& links) {
         auto files = std::make_shared<nation::Files>();

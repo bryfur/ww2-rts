@@ -25,6 +25,8 @@ int main(int argc, char** argv) {
     std::string error;
     int64_t strong[kPowers] = {}, grows[kPowers] = {};
     std::shared_ptr<Data> start[2] = {std::make_shared<Data>(), std::make_shared<Data>()};
+    // Japan and China have paths too; they are walked when they are named, for with them Europe's governments have others to look at.
+    if (const std::string of = folder + "/../world/states/powers.tsv"; !one.empty()) if (std::ifstream in(of); in) for (std::string l; std::getline(in, l);) if (l.starts_with(one + "\t")) start[0]->world = start[1]->world = true;
     if (!read(folder, "1936-01-01", *start[0], error) || !read(folder, "1939-09-01", *start[1], error) || !Rough::numbers(folder, *start[0], strong, grows, error)) return printf("FAIL  %s\n", error.c_str()), 1;
     const int first[2] = {0, calendar::dayOf(1939, 9, 1)}, end = calendar::dayOf(1942, 6, 1);
     int walked = 0, won = 0, bad = 0, dead = 0;

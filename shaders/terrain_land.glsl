@@ -290,6 +290,7 @@ void main() {
     // Each kind that has a share in the pixel is worked out and added; most pixels have one or two.
     vec3 ground = vec3(0), rock = vec3(0), h_ = vec3(0);
     vec2 lie_ = vec2(0);
+    float stick = 0.0, lot_ = 0.5;                                  // how much stands out of the snow here; the field's lot
     float each = 0.5, way_ = 99.0, line_ = 0.0;                     // of the meadow here: its lot, metres to its path; a hedge or wall by the field: how much of one, and its colour h_
     if (close > 0.0 && a.z + b.x > 0.01) {
         Grown grown = Grown(F_EARTH, 0.0, frame.season, 0.0, 0.5);
@@ -335,6 +336,7 @@ void main() {
             baulk *= clamp(1.6 * (0.55 + worn) / max(foot, 0.01), 0.0, 1.0);
             float near_ = 1.0 - smoothstep(35.0, 95.0, d);
             vec3 sown = tilled(field, grown, foot, style, n2, n3, grit, near_, furrow);
+            lot_ = unit(field.id * 401u), stick = max(0.85 * baulk, grown.kind == F_STUBBLE ? 0.42 : grown.kind == F_EARTH ? 0.34 : grown.kind == F_FALLOW ? 0.55 : grown.kind == F_CORN ? 0.8 : 0.25);
             if (side_ >= 0.0) sown *= mix(0.34, 0.86, side_) * (0.8 + 0.4 * grit), furrow = 0.0;           // stalks, darker towards the ground
             ground = mix(sown, divide == 2 ? srgb(vec3(0.47, 0.45, 0.38)) * (0.7 + 0.6 * grit) : baulked(grit, n2, n3, grown.v), baulk * 0.92), lie_ = field.lie;
         }
@@ -519,12 +521,20 @@ void main() {
     float white = smoothstep(0.0, mix(6.0, 17.0, whole_), depth_) * step(0.004, sky.r);
     white *= 1.0 - 0.55 * a.y * smoothstep(0.7, 2.0, foot);                          // from above, dark crowns show through
     white *= 1.0 - 0.9 * smoothstep(0.2, 0.7, bare_);
+    // Close by it is no sheet: the grass of the baulks stands out of it, stubble and clods where it lies thin, and the wind has combed it.
+    float combed = 0.5;
+    if (white > 0.0 && !BEYOND(3.0)) {
+        if (line_ > 0.0 || b.x > 0.3) stick = max(stick, 0.30 * b.x);
+        white *= 1.0 - stick * smoothstep(0.42, 0.78, 0.62 * grit + 0.38 * n3 + 0.16 * stick) * (1.0 - 0.75 * smoothstep(12.0, 55.0, depth_)) * (1.0 - 0.6 * smoothstep(1.0, 3.0, foot));
+        vec2 wind_ = length(frame.wind) > 0.5 ? normalize(frame.wind) : vec2(0.8, 0.6), at = vec2(w & 4095) + f;
+        combed = textureLod(sampler2D(noises, REPEAT), vec2(dot(at, wind_) / 2300.0, dot(at, vec2(-wind_.y, wind_.x)) / 420.0), max(wide2 + 2.0, 0.0)).r * 0.6 + 0.4 * n2;
+    }
     float mud = sky.g;                                               // frost in the ground is reckoned with already; sky.b is the ice on lakes, which lies long into the thaw
     ground *= 1.0 - (0.30 * mud + 0.12 * min(1.0, sky.a * 4.0)) * (1.0 - a.y);
     float puddle = 0.0;
     if (mud > 0.15 && foot < 1.5) puddle = smoothstep(0.78 - 0.22 * mud, 0.84 - 0.22 * mud, n3 * 0.55 + n2 * 0.45) * (1.0 - smoothstep(0.02, 0.10, steep)) * (1.0 - foot / 1.5) * (a.z * smoothstep(0.0, 0.3, abs(furrow)) + 0.6 * a.w);
     if (mud > 0.3 && deep_ < 0.0) puddle = max(puddle, smoothstep(0.03, -0.03, deep_ + mix(1.6, 0.30, smoothstep(0.3, 0.8, mud))));         // water stands in the holes
-    ground = mix(ground, vec3(0.80, 0.83, 0.88) * (0.94 + 0.10 * n1), white * 0.96);
+    ground = mix(ground, mix(vec3(0.70, 0.75, 0.83), vec3(0.83, 0.85, 0.88), smoothstep(0.25, 0.70, combed)) * (0.92 + 0.10 * n1 + 0.05 * lot_), white * 0.96);
 
     // Light. From high up relief is drawn stronger, lit from the north-west as maps are.
     float relief = BEYOND(2.0) ? mix(1.0, 9.0, smoothstep(3.0, 11.0, log(max(foot, 1.0)) * 1.4)) : 1.0;
@@ -543,6 +553,7 @@ void main() {
     vec3 light = frame.sunlit * vec3(0.62, 0.64, 0.69) * lit + frame.skylit * (0.55 + 0.45 * nrm.z) / (1.0 + 0.7 * max(-deep_, 0.0));
     // Further off the mesh has no walls that could shade a trench: little light gets into it all the same.
     if (deep_ < -0.15) light *= 1.0 - 0.55 * smoothstep(0.15, 0.8, -deep_) * smoothstep(90.0, 190.0, d);
+    if (white > 0.0) light *= mix(vec3(1.0), vec3(0.88, 0.97, 1.13), white * (1.0 - min(lit, 1.0)));                 // the shade on snow is blue
     vec3 col = ground * light;
 
     if (puddle > 0.0) { vec3 r = reflect(normalize(vPos), vec3(0, 0, 1)); col = mix(col, mix(srgb(vec3(0.27, 0.23, 0.18)) * light, skyColour(r), 0.45), puddle * (1.0 - white)); }

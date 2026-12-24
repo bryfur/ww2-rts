@@ -393,6 +393,7 @@ void Terrain::light(const Camera& cam, double dt) {
     Vec3 over = mix({0.022f, 0.034f, 0.080f}, mix({0.17f, 0.33f, 0.62f}, {0.44f, 0.47f, 0.51f}, cloud), day);
     Vec3 far_ = mix({0.058f, 0.084f, 0.145f}, mix(mix({0.62f, 0.70f, 0.78f}, {0.55f, 0.50f, 0.48f}, low * (1 - cloud)), {0.52f, 0.55f, 0.58f}, cloud), day);
     ambient = times(ambient, 1 - 0.13f * step(0.45f, 0.75f, up) * (1 - cloud));          // hard light at noon
+    if (const float glare = step(1, 12, sky.snow) * day * (1 - 0.7f * cloud); glare > 0) direct = times(direct, 1 - 0.34f * glare), ambient = times(ambient, 1 - 0.12f * glare);        // over snow in the sun the eye closes a little, or there would be nothing but white
     frame.sunlit = mix(direct, frame.sunlit, map_), frame.skylit = mix(ambient, frame.skylit, map_), frame.zenith = mix(over, frame.zenith, map_), frame.horizon = mix(far_, frame.horizon, map_);
     frame.night[0] = (1 - day) * (1 - map_), frame.night[1] = (1 - step(-0.05f, 0.10f, up)) * (1 - 0.6f * map_);      // lamps burn until the sun is up
     frame.cloud = cloud, frame.snow = sky.snow * (1 - map_);

@@ -197,6 +197,9 @@ def towns(a, fwd, area):
         x, y = fwd.transform(g.x, g.y)
         if abs(x) > 4.09e6 or len(seen.query(Point(x, y), "dwithin", 9000)):
             continue
+        same = [q for q in out if p["name"] in (q[4], q[5]) or r and short(r["name_1936"]) == q[4]]
+        if any(math.dist((x, y), q[:2]) < 60000 for q in same):         # the same town a little to one side
+            continue
         cc = p["iso_a2"]
         old = short(r["name_1936"]) if r and r["name_1936"] else post_office(p["name"]) if cc == "CN" and p["name"].isascii() and (g.x > 98 and g.y < 45) else dutch(p["name"]) if cc == "ID" else p["name"]
         people = min(int((p["pop_max"] or 0) * GUESS.get(cc, 0.15)), 45000)

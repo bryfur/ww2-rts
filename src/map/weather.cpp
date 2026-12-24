@@ -46,8 +46,8 @@ bool Weather::open(const std::string& path, std::string& error) {
     uint32_t h[4];
     std::memcpy(h, b.data() + 8, 16);
     t.data.resize(size_t(h[1]) * kSide * kSide * kFields);
-    if (h[0] != uint32_t(kSide) || h[2] != 19390101 || h[1] < 2500 || ZSTD_decompress(t.data.data(), t.data.size(), b.data() + 24, h[3]) != t.data.size()) { table_.reset(), error = path + " is not a weather file of this version"; return false; }
-    t.days = int(h[1]), t.first = -calendar::dayOf(1939, 1, 1);
+    if (h[0] != uint32_t(kSide) || h[2] < 19360101 || h[2] > 19390101 || h[2] % 10000 != 101 || h[1] < 2500 || ZSTD_decompress(t.data.data(), t.data.size(), b.data() + 24, h[3]) != t.data.size()) { table_.reset(), error = path + " is not a weather file of this version"; return false; }
+    t.days = int(h[1]), t.first = -calendar::dayOf(int(h[2] / 10000), 1, 1);          // Europe's table begins with 1939, Asia's with 1937
     return true;
 }
 std::shared_ptr<Weather> Weather::of(const std::string& path, std::string& error) {

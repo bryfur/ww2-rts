@@ -259,7 +259,7 @@ Zenshu	127.1480	35.8248	KOR	43000	46000	rail	geonames; census of 1935 and 1940, 
 Taiden	127.3848	36.3502	KOR	40000	47000	rail	geonames; census of 1935 and 1940, moved to the year; Japanese names as maps wrote them	medium		Daejeon
 Masan	128.5700	35.2000	KOR	31000	35000	port;rail	ours; census of 1935 and 1940, moved to the year; Japanese names as maps wrote them	medium		
 Shinshu	128.0847	35.1928	KOR	37000	42000	rail	geonames; census of 1935 and 1940, moved to the year; Japanese names as maps wrote them	medium		Jinju
-Reisui	127.6621	34.7606	KOR	28000	35000	port;rail	geonames; census of 1935 and 1940, moved to the year; Japanese names as maps wrote them	medium		Yeosu
+Reisui	127.7360	34.7420	KOR	28000	35000	port;rail	geonames; census of 1935 and 1940, moved to the year; Japanese names as maps wrote them	medium		Yeosu
 Suigen	127.0316	37.2782	KOR	14000	24000	rail	geonames; census of 1935 and 1940, moved to the year; Japanese names as maps wrote them	medium		Suwon
 Shunsen	127.7289	37.8830	KOR	20000	28000	rail	geonames; census of 1935 and 1940, moved to the year; Japanese names as maps wrote them	medium		Chuncheon
 Saishu	126.5200	33.5100	KOR	30000	32000	port	ours; census of 1935 and 1940, moved to the year; Japanese names as maps wrote them	medium		Jeju City
@@ -354,7 +354,7 @@ Amoy	118.0819	24.4798	CN	180000	110000	port	geonames; police counts of 1936 and 
 Swatow	116.6788	23.3549	CN	200000	170000	port;rail	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Shantou
 Chinkiang	119.4551	32.2109	CN	215000	130000	port;rail	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Zhenjiang
 Yangchow	119.4358	32.3972	CN	180000	130000	port	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Yangzhou
-Süchow	117.2839	34.2044	CN	160000	160000	rail;garrison	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low	Where the lines from Peking to Nanking and from the sea to the west cross. Taken on 19 May 1938	Xuzhou
+Süchow	117.1900	34.2640	CN	160000	160000	rail;garrison	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low	Where the lines from Peking to Nanking and from the sea to the west cross. Taken on 19 May 1938	Xuzhou
 Kaifeng	114.3074	34.7986	CN	300000	280000	rail	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		
 Chengchow	113.6486	34.7578	CN	100000	80000	rail	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Zhengzhou
 Sian	108.9300	34.2600	CN	155000	205000	rail;garrison	ours; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Xi'an
@@ -391,7 +391,7 @@ Shaohing	120.5786	30.0024	CN	170000	140000	rail	geonames; police counts of 1936 
 Kashing	120.7500	30.7522	CN	90000	60000	rail	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Jiaxing
 Wuhing	120.0933	30.8703	CN	70000	50000		geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Huzhou
 Kinhwa	119.6442	29.1068	CN	45000	50000	rail	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Jinhua
-Chefoo	121.4408	37.4765	CN	140000	150000	port	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Yantai
+Chefoo	121.3900	37.5400	CN	140000	150000	port	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Yantai
 Weihaiwei	122.1136	37.5091	CN	30000	32000	port	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Weihai
 Weihsien	119.1019	36.7100	CN	80000	82000	rail	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Weifang
 Tsining	116.5800	35.4100	CN	100000	95000	rail	ours; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Jining
@@ -402,7 +402,7 @@ Loyang	112.4368	34.6735	CN	75000	60000	rail;garrison	geonames; police counts of 
 Nanyang	112.5466	33.0052	CN	50000	48000		geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		
 Sinyang	114.0656	32.1228	CN	50000	30000	rail	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Xinyang
 Anyang	114.3828	36.0960	CN	60000	58000	rail	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		
-Sinsiang	113.8015	35.1903	CN	40000	42000	rail	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Xinxiang
+Sinsiang	113.8700	35.3000	CN	40000	42000	rail	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Xinxiang
 Hwaiyin	119.0200	33.5900	CN	90000	80000		ours; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Huai'an
 Ipin	104.6399	28.7593	CN	75000	82000	port	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low	Suifu on older maps	Yibin
 Luhsien	105.4257	28.8903	CN	70000	74000	port	geonames; police counts of 1936 and the Post Office's estimates; for 1939 what is quoted after flight and occupation: rough	low		Luzhou
@@ -739,7 +739,7 @@ Samarinda	117.1458	-0.4917	NEI	13000	14000	port	geonames; census of 1930, moved 
 Tarakan	117.5915	3.3133	NEI	12000	13000	port;oil	geonames; census of 1930, moved to the year; Dutch spelling	medium		
 Makassar	119.4319	-5.1486	NEI	92000	97000	port	geonames; census of 1930, moved to the year; Dutch spelling	medium		
 Menado	124.8489	1.4822	NEI	30000	32000	port	geonames; census of 1930, moved to the year; Dutch spelling	medium		Manado
-Kendari	122.5151	-3.9778	NEI	4000	5000	port;airfield	geonames; census of 1930, moved to the year; Dutch spelling	medium		
+Kendari	122.6000	-3.9700	NEI	4000	5000	port;airfield	geonames; census of 1930, moved to the year; Dutch spelling	medium		
 Amboina	128.1833	-3.6958	NEI	18000	19000	port;garrison;airfield	geonames; census of 1930, moved to the year; Dutch spelling	medium		Ambon
 Ternate	127.3842	0.7906	NEI	10000	11000	port	geonames; census of 1930, moved to the year; Dutch spelling	medium		
 Hollandia	140.7000	-2.5300	NEI	1000	1000	port	ours; census of 1930, moved to the year; Dutch spelling	medium		Jayapura

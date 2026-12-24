@@ -83,7 +83,7 @@ aim End the war while there is still somebody left who can sign for China.
 text Not everybody in Chungking who asks for peace is a traitor. The price is known: silence about Manchuria, and a no to everything else. Whoever offers it has to be back in the south before his own students hear of it.
 text Wang Ching-wei tried it by himself, and became a prisoner in a palace. A government can do it only as a whole.
 wanted Hu Shih until 1937; Chou Fo-hai and Kao Tsung-wu, before they went over; H. H. Kung, through his man in Hong Kong.
-source CN_TRAUTMANN; CN_WANG; JP_UGAKI
+source CN_TRAUTMANN; CN_WANG; CN_KIRI
 won The Japanese armies go on board. What they leave behind is told by the Report.
 fails war:JP-US = Japan is at war with America, and nobody makes peace alone any more.
 fails beaten:CN = China has laid down its arms.

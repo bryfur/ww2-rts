@@ -904,7 +904,7 @@ int main(int, char** argv) {
         const int tanks = a.start(pick("Tanks")), division = a.start(pick("Armoured division")), shells = a.start(pick("Shell reserves"));
         check(tanks > 0 && division > 0 && shells > 0 && a.running() == 3, id + ": three programmes run");
         const Outlook o = foresee(g, a, true, 365, last);
-        const bool poor = id == "GB36" || id == "ES";           // three tanks a month, and none at all: an armoured division is not to be had in a year
+        const bool poor = id == "GB36" || id == "ES" || id == "JP36";           // three tanks a month, none at all, a dozen tankettes: an armoured division is not to be had in a year
         check((o.day(tanks) > day || poor) && (o.day(division) > day || poor) && (early || poor || o.day(shells) > day), id + say(": each has its day: %.0f, %.0f, %.0f", o.day(tanks), o.day(division), o.day(shells)));
         Economy run = a, half;
         for (int i = 0; i < 365; ++i) {

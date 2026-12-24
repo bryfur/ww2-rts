@@ -10,6 +10,7 @@ import argparse, os, re, sys
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/world/")
 KINDS = "state dominion colony protectorate mandate condominium territory department puppet occupied warlord rebel leased city company province none".split()
+WORLD = {"1936": 2180e6, "1939": 2250e6}          # people on earth: worldpop in sources.tsv
 bad = 0
 
 
@@ -70,8 +71,7 @@ def check():
                 top = i
                 while lands[top]["under_" + y]:
                     top = lands[top]["under_" + y]
-                if r["kind_" + y] not in ("puppet", "warlord", "rebel") or y == "1936" and i != "PGC":
-                    people[y][top] = people[y].get(top, 0) + int(r["people_" + y])
+                people[y][top] = people[y].get(top, 0) + int(r["people_" + y])
         if not re.fullmatch("[0-9a-f]{6}", r["colour"]):
             wrong("countries:", i, "colour", r["colour"])
     if len(lands) != len(table("countries.tsv")):
@@ -106,17 +106,37 @@ def check():
                 used.add(v)
                 if v not in lands or lands[v]["kind_" + f[-4:]] == "none":
                     wrong("places:", r["id"], f, v)
+    towns = table("names.tsv")
+    for r in towns:
+        place("names", r)
+    held = {c["id"] for c in cut.values()} | codes | set(lands)
+    for r in table("occupied.tsv"):
+        for f in ("owner", "occupier", "government"):
+            if r[f] and (r[f] not in lands or lands[r[f]]["kind_" + r["year"]] == "none"):
+                wrong("occupied:", r["where"], f, r[f])
+            used.add(r[f])
+        if r["where"] not in held:
+            wrong("occupied: no such cut, unit or land:", r["where"])
+    told = {(r["where"], r["year"]) for r in table("occupied.tsv")}
+    for r in units + list(cut.values()):
+        for y in ("1936", "1939"):
+            if r["holder_" + y] and not {(r.get("id"), y), (r.get("adm1"), y), (r["owner_" + y], y)} & told:
+                wrong("held by another, and occupied.tsv says nothing:", r.get("id") or r["adm1"], y)
     if lands:
         print("no land in any table:", *sorted(set(lands) - used))
     for y in people:
         total = sum(people[y].values())
+        if abs(total / WORLD[y] - 1) > 0.03:
+            wrong(f"people of {y}: {total / 1e6:.0f} million, not about {WORLD[y] / 1e6:.0f}")
         print(y, f"{len([1 for r in lands.values() if r['kind_' + y] != 'none'])} lands, {total / 1e6:.0f} million people:",
               ", ".join(f"{i} {n / 1e6:.0f}" for i, n in sorted(people[y].items(), key=lambda v: -v[1])[:12]))
-    print(len(units), "units,", len(cut), "cuts,", len(table("places.tsv")), "places")
+    print(len(units), "units,", len(cut), "cuts,", len(table("places.tsv")), "places,", len(towns), "towns' names")
     for name in sorted(os.listdir(HERE)):
         for r in table(name):
             if r.get("confidence") not in (None, "high", "medium", "low"):
                 wrong(name, r["line"], "confidence", r["confidence"])
+            if r.get("confidence") == "high" and re.fullmatch("(memory|ours|,|;| )*", r["source"]):
+                wrong(name, r["line"], "from memory alone, and high")
 
 
 def draw(args):

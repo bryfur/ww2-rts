@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Write data/world/owners.tsv: to whom each unit of Natural Earth's admin-1 belonged on 1 January 1936 and 1 September 1939.
 
-    world_owners.py NE_DIR      the folder with ne_10m_admin_1_states_provinces.{shp,dbf} (version 5.1, public domain)
+    world_owners.py NE_DIR [OHM_DIR]    NE_DIR: the folder with ne_10m_admin_1_states_provinces.{shp,dbf} (version 5.1, public domain)
+                                        OHM_DIR: ohm_geom_*.json, the states and colonies of OpenHistoricalMap (CC0) with their lines. A point inside each unit is
+                                        looked up there for both days; where it has the same owner, `source` says so and the confidence is high, else it is medium at most
 
 The rules stand here: first the rule for the whole of a present state, then single units. Change them here and run it again; what a unit's
-outline cannot show is drawn in data/world/cuts.tsv. Needs pyshp.
+outline cannot show is drawn in data/world/cuts.tsv. Needs pyshp, and numpy and shapely for OHM_DIR.
 """
-import os, sys
+import glob, json, os, sys
 import shapefile
 
 BOX = (-25, 34, 60, 72)            # Europe's present map (docs/map.md): there the owners come from europe.areas, and the rows here are coarse
@@ -336,6 +338,228 @@ YEM 3510 | ADC ADC
 """
 
 
+# What OpenHistoricalMap calls the lands of our ids
+OHM = """
+Aden Colony=ADC
+Aden Protectorate=ADP
+Alawite State=SYR
+Albanian Kingdom=AL
+Andorra=AD
+Anglo-Egyptian Sudan=SUD
+Argentina=AR
+Ashanti Colony=GCO
+Australia=AU NFK NGM PPA
+Austria=AT
+Bechuanaland Protectorate=BEC
+Belgian Congo=BCO
+Belgium=BE
+Bhutan=BT
+Bolivia=BO
+Brazil=BR
+British Burma=BUR
+British Cameroons=BCM
+British Ceylon=CEY
+British Cyprus=CYP
+British Guiana=BGU
+British Honduras Colony=BHO
+British Hong Kong=HKG
+British Kenya=KEN
+British Mauritius=MAS
+British Protectorate of Brunei=BRU
+British Protectorate of Sarawak=SAR
+British Raj=ADC BUR IND SKM
+British Solomon Islands Protectorate=BSI
+British Somaliland=BSO
+British Windward Islands=WIN
+Canada=CA
+Cayman Islands=JAM
+Chile=CL
+China=CN HOC KTG KWS MNS NEA SHN SHT SIK SZC YUN
+Colombia=CO
+Colony and Protectorate of Nigeria=NIG
+Colony of Barbados=BAR
+Colony of Basutoland=BAS
+Colony of Bermuda=BER
+Colony of French Guiana=FGU
+Colony of Guadelupe=GDL
+Colony of Jamaica=JAM
+Colony of Madagascar and Dependencies=CMO MAD
+Colony of Mozambique=MOZ
+Colony of Seychelles=SEY
+Colony of the Bahamas=BHM
+Colony of the Straits Settlement=STS
+Commission Government of Newfoundland=NFL
+Commonwealth of the Philippines=PHI
+Cook Islands=COO
+Costa Rica=CR
+Crown Colony of Malta=MLT
+Cuba=CU
+Czechoslovakia=CZ
+Denmark=DK FRO GRL IS
+Dominican Republic=DO
+Dominion of Newfoundland=NFL
+Dutch East Indies=NEI
+Ecuador=EC
+El Salvador=SV
+Emirate of Transjordan=TRJ
+Empire of Japan=JP KOR SSM TAI
+Estonia=EE
+Ethiopian Empire=ET
+Federated Malay States=FMS
+Finland=FI
+French Cameroon=FCM
+French Equatorial Africa=CHD GAB MCO OUB
+French Establishments in Oceania=FOC
+French Republic=ALG FR MC
+French Settlements in India=FRI
+French Somaliland=FSO
+French West Africa=DAH FNI FSU FTO GUI ICO MAU SEN
+French protectorate in Morocco=MOR
+French protectorate of Tunisia=TUN
+Gambia Colony and Protectorate=GAM
+German Reich=BMV DE
+Gibraltar=GIB
+Gold Coast Colony=GCO
+Greece=GR
+Guatemala=GT
+Guernsey=GB
+Haiti=HT
+Hashemite Kingdom of Iraq=IQ
+Honduras=HN
+Indochinese Union=ANN CAM COC LAO TON
+Iran=IR
+Ireland=IE
+Irish Free State=IE
+Isle of Man=GB
+Italian East Africa=ERI ET ISO
+Italian Eritrea=ERI
+Italian Libya=LBY
+Italian Somaliland=ISO
+Italian protectorate of Albania=AL
+Italy=IT
+Jabal al-Druze=SYR
+Jersey=GB
+Johore Protectorate=UMS
+Kedah Protectorate=UMS
+Kelantan Protectorate=UMS
+Kingdom of Afghanistan=AF
+Kingdom of Egypt=EG
+Kingdom of Hungary=HU
+Kingdom of Iceland=IS
+Kingdom of Romania=RO
+Kingdom of Sine=SEN
+Kingdom of Yemen=YE
+Kingdom of Yugoslavia=YU
+Kingdom of the Netherlands=CUR NL SUR
+La Réunion=REU
+Latvia=LV
+Lebanese Republic=LEB
+Liberia=LR
+Liechtenstein=LI
+Lithuania=LT
+Luxembourg=LU
+Maldives Protectorate=MLD
+Manchukuo=MCK
+Mexico=MX
+Mongolian People's Republic=MN
+Nauru=NAU
+Nepal=NP
+New Hebrides / Nouvelles-Hébrides=NHE
+Nicaragua=NI
+North Borneo=NBO
+Northern Rhodesia=NRH
+Northern Territories=GCO
+Norway=NO
+Nyasaland Protectorate=NYA
+Palestine Mandate=PAL
+Panama=PA
+Paraguay=PY
+Perlis Protectorate=UMS
+Peru=PE
+Pitcairn Islands=PIT
+Poland=PL
+Portugal=PT
+Portuguese Angola=ANG
+Portuguese Cape Verde=CVE
+Portuguese Guinea=PGU
+Portuguese India=PTI
+Portuguese Macau=MAC
+Portuguese São Tomé and Príncipe=STP
+Portuguese Timor=PTT
+Protectorate of Bahrain=BAH
+Protectorate of Kuwait=KUW
+Protectorate of Qatar=QAT
+Protectorate of Tonga=TGA
+Protectorate of Uganda=UGA
+Ruanda-Urundi=RUU
+Saint Helena Crown Colony=SHE
+Saint Pierre and Miquelon=SPQ
+San Marino=SM
+Saudi Arabia=SA
+Siam=TH
+Sierra Leone Protectorate=SLE
+Slovak Republic=SK
+Southern Rhodesia=SRH
+Spain=ES SPG SPS
+Sultanate of Muscat and Oman=OM
+Swaziland Protectorate=SWZ
+Sweden=SE
+Switzerland=CH
+Syrian Republic=ALX SYR
+Tanganyika Territory=TAG
+Territory of Western Samoa=WSA
+Thailand=TH
+Tibet=TIB
+Trengganu Protectorate=UMS
+Trinidad and Tobago Colony=TRI
+Trucial States=TRU
+Tsardom of Bulgaria=BG
+Turkey=TR
+Tuvan People's Republic=TUV
+Union of South Africa=SWA ZA
+United Kingdom=GB
+United States of Venezuela=VE
+Uruguay=UY
+Vatican City=VA
+Wallis and Futuna Colony=WAF
+Zanzibar Protectorate=ZAN
+"""
+
+
+def agree(units, folder):
+    """The units (code, outline, owner on both days) to which OpenHistoricalMap gives the same owners."""
+    import numpy as np
+    from shapely.geometry import shape
+    ids = {}
+    for line in OHM.strip().splitlines():
+        name, _, of = line.partition("=")
+        ids[name] = set(of.split())
+    at, same = [], [[False, False] for _ in units]
+    for _, outline, _ in units:
+        g = shape(outline.__geo_interface__)
+        g = max(getattr(g, "geoms", [g]), key=lambda q: q.area)
+        p = g.buffer(0).representative_point()
+        at.append((p.x, p.y))
+    at = np.array(at)
+    for file in sorted(glob.glob(os.path.join(folder, "ohm_geom_*.json"))):
+        for e in json.load(open(file, encoding="utf-8"))["elements"]:
+            t, b = e["tags"], e["bounds"]
+            days = [t.get("start_date", "0") <= day < t.get("end_date", "9999") for day in ("1936-01-01", "1939-09-01")]
+            who = ids.get(t.get("name:en") or t.get("name"))
+            ways = [np.array([(v["lon"], v["lat"]) for v in m["geometry"] if v]) for m in e["members"] if m["type"] == "way" and m.get("role") in ("outer", "inner", "")]
+            if not who or not any(days) or not ways:
+                continue
+            p, q = np.concatenate([w[:-1] for w in ways]), np.concatenate([w[1:] for w in ways])
+            for i in np.nonzero((at[:, 0] >= b["minlon"]) & (at[:, 0] <= b["maxlon"]) & (at[:, 1] >= b["minlat"]) & (at[:, 1] <= b["maxlat"]))[0]:
+                x, y = at[i]
+                over = (p[:, 1] > y) != (q[:, 1] > y)
+                a, c = p[over], q[over]
+                if (a[:, 0] + (y - a[:, 1]) / (c[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0]) > x).sum() % 2:
+                    for k in (0, 1):
+                        same[i][k] |= days[k] and units[i][2][k] in who
+    return {u[0] for u, s in zip(units, same) if all(s)}
+
+
 def split(text):
     owner, _, holder = text.partition("(")
     return ("" if owner == "-" else owner), holder.rstrip(")")
@@ -371,7 +595,7 @@ def rows(ne):
                 rule, n[3] = n[2], n[3] + 1
         inside = box[0] >= BOX[0] and box[1] >= BOX[1] and box[2] <= BOX[2] and box[3] <= BOX[3]
         apart = box[0] > BOX[2] or box[2] < BOX[0] or box[1] > BOX[3] or box[3] < BOX[1]
-        yield code, r["name"] or r["admin"], rule, "europe" if inside else "world" if apart else "edge"
+        yield s.shape, code, r["name"] or r["admin"], rule, "europe" if inside else "world" if apart else "edge"
     for u in set(units) - seen:
         print("no such unit:", u, file=sys.stderr)
     for n in names:
@@ -396,14 +620,21 @@ HEAD = """# To whom each unit of Natural Earth's admin-1 (10 m, version 5.1, pub
 # owner   id of countries.tsv, the smallest land that has one (a colony, not its master; countries.tsv says who holds it). Empty: nobody's
 # holder  whose army stood there as the master, where it was not the owner's
 # map     europe: whole inside the present map of Europe, where the owners come from europe.areas and these rows are coarse; edge: partly; world: outside
+# source  ohm: OpenHistoricalMap has the same owner at a point inside the unit on both days
 # cut     rows of cuts.tsv that divide the unit. Where one of them names an owner, it goes before the unit's
 """
 
 if __name__ == "__main__":
     here = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/world/")
     of = cuts(here + "cuts.tsv")
-    out = [HEAD + "adm1\tname\towner_1936\tholder_1936\towner_1939\tholder_1939\tmap\tcut\tsource\tconfidence\tnote\n"]
-    for code, name, (was, then, source, sure, note), where in sorted(rows(sys.argv[1])):
+    units = list(rows(sys.argv[1]))
+    same = agree([(code, outline, (rule[0][0], rule[1][0])) for outline, code, _, rule, _ in units], sys.argv[2]) if len(sys.argv) > 2 else set()
+    out = []
+    for _, code, name, (was, then, source, sure, note), where in units:
+        if code in same:
+            source, sure = "ohm" if source == "memory" else source + "; ohm", "high" if sure == "high" or not note else sure
+        elif source == "memory" and sure == "high":
+            sure = "medium"
         out.append("\t".join([code, name, *was, *then, where, of(code), source, sure, note]) + "\n")
-    open(here + "owners.tsv", "w", encoding="utf-8").write("".join(out))
-    print(len(out) - 1, "units")
+    open(here + "owners.tsv", "w", encoding="utf-8").write(HEAD + "adm1\tname\towner_1936\tholder_1936\towner_1939\tholder_1939\tmap\tcut\tsource\tconfidence\tnote\n" + "".join(sorted(out)))
+    print(len(out), "units,", len(same), "as in OpenHistoricalMap")

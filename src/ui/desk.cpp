@@ -594,6 +594,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     if (at == g.papers.size()) { open_.clear(); return; }
     if (g.papers[at].kind != app::Paper::Question) { const app::Paper copy = g.papers[at]; copy.id.starts_with("crisis:") ? crisisSheet(p, g, copy) : copy.id.starts_with("opening:") && !about_ && firstPage(p, g, copy) ? void() : readSheet(p, g, copy); return; }
     const app::Paper& q = g.papers[at];
+    if (!wire_.empty() && wire_.find(q.title) != wire_.npos) wire_.clear(), wireSays_.clear();       // the slip that announced it: he has it before him
     const float s = p.s, l = std::max(1.0f, s), w = 560 * s, inner = w - 72 * s;
     std::vector<std::string> body;
     for (size_t i = 0; i <= q.text.size();) {

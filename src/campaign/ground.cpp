@@ -60,6 +60,7 @@ void survey(map::World& world, Ground& g, int bx, int by) {
     // Cover and relief from tiles with cells of 1 km (level 5); rivers from distances to them in cells of 500 m (level 6),
     // which show rivers of Natural Earth's ranks 1 to 8, and of 2 km (level 4), ranks 1 to 6: the great ones.
     const int fine = 16384, coarse = 4096;
+    auto near = [](double cells) { return int((cells + map::kLineInside) * 255 / (map::kLineReach + map::kLineInside)); };      // as Tile::lines counts
     std::vector<uint8_t> wide(size_t(fine) * size_t(g.h) * 16, 255), large(size_t(coarse) * size_t(coarse), 255);     // `wide`: rows with land only
     parallel(64 * 64, [&](int i) {
         int tx = i % 64, ty = i / 64;
@@ -118,8 +119,8 @@ void survey(map::World& world, Ground& g, int bx, int by) {
             for (int i = 0; i <= 32; ++i) {
                 double px = (g.x(c) + 0.5 + kDx[d] * i / 32.0) * 16 + bx * 16, py = (g.y(c) + 0.5 + kDy[d] * i / 32.0) * 16;
                 int ix = std::clamp(int(px), 0, fine - 1), iy = std::clamp(int(py), 0, g.h * 16 - 1);
-                s |= wide[size_t(iy) * size_t(fine) + size_t(ix)] <= 30;            // within a cell or so
-                l |= large[size_t((iy + by * 16) / 4) * size_t(coarse) + size_t(ix / 4)] <= 26;
+                s |= wide[size_t(iy) * size_t(fine) + size_t(ix)] <= near(0.94);    // within a cell or so
+                l |= large[size_t((iy + by * 16) / 4) * size_t(coarse) + size_t(ix / 4)] <= near(0.82);
             }
             if (s) g.river[size_t(c)] |= uint8_t(1 << d), g.river[size_t(o)] |= uint8_t(1 << (d ^ 4));
             if (s && l) g.great[size_t(c)] |= uint8_t(1 << d), g.great[size_t(o)] |= uint8_t(1 << (d ^ 4));
@@ -130,7 +131,7 @@ void survey(map::World& world, Ground& g, int bx, int by) {
 // The same out of europe.squares, a little file beside the map that `out/squares` makes after every change of it. It says which map it is
 // of, and one of another map is not looked at. kSurvey goes up whenever survey() or `home` comes to say something else: "squares --check"
 // tells. Then the war is the same with the file and without.
-constexpr uint32_t kSurvey = 2;
+constexpr uint32_t kSurvey = 3;
 struct SquaresHead { char magic[8]; uint32_t version, w, h, packed; uint64_t map, dry; };
 uint64_t dry(const Ground& g) {                                 // where any country is, whichever: that is all survey() asks of `home`
     uint64_t s = 0;

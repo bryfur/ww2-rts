@@ -269,6 +269,8 @@ flight	40	MRM	ours	low	What leaves in a month when the lira is dearer or cheaper
 home_prices	1000		ours	low	
 week_usual	44		ours	low	
 hoard_fueloil	9		ours	low	Months of use that are laid by: the navy fills its tanks for a war
+trucks_home	80		ours	low	What the standard of living loses, thousandths, if trade and farms get none of the lorries they are to have
+gold_from	0		ours	low	Clearing and gold are two purses: 0, what clearing cannot pay for is not bought, however much gold there is
 trains_usual	20		ours	low	Wagon loads a day for the garrisons, beside loads_army
 war.trains_usual	100		ours	low	
 by_region	1		ours	low	

@@ -269,6 +269,8 @@ class_before	360	thousand	ours	low	The class a year older
 recall_ready	1		ours	low	Who is called back is with the troops
 coal_by_floor	600		ours	low	Thousandths of the coal for power and industry that grow with the factories
 war.rm_per_worker	290		ours	low	Once war has come: rounds and tanks made simpler, one bench for one cut, and whoever stands at it stays eleven hours
+trucks_home	80		ours	low	What the standard of living loses, thousandths, if trade and farms get none of the lorries they are to have
+gold_from	8		ours	low	Moscow paid in gold and foreign money wherever it had to: what clearing cannot pay for is bought with it
 trains_usual	100		ours	low	Wagon loads a day for the garrisons, beside loads_army
 war.trains_usual	1500		ours	low	As for Germany
 by_region	1		ours	low	With a region go its people, hearths and loads

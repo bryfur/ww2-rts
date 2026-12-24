@@ -139,9 +139,9 @@ Outlook foresee(const Files& f, const Economy& e, bool following, int days, cons
     for (int m = 0; m < Outlook::kMonths; ++m) {                 // a month that is not over yet counts as far as it has come
         const Month now = c.now(), *k = c.month(o.first + m);
         if (!k && now.month == o.first + m) k = &now;
-        if (m) o.shells[m] = o.shells[m - 1], std::copy(o.built[m - 1], o.built[m - 1] + kDesigns, o.built[m]);
+        if (m) o.shells[m] = o.shells[m - 1], std::copy(o.built[m - 1], o.built[m - 1] + kDesigns, o.built[m]), std::copy(o.shipped[m - 1], o.shipped[m - 1] + kDesigns, o.shipped[m]);
         if (!k) continue;
-        for (int i = 0; i < kDesigns; ++i) o.built[m][i] += k->built[i] - (m ? 0 : here.built[i]);
+        for (int i = 0; i < kDesigns; ++i) o.built[m][i] += k->built[i] - (m ? 0 : here.built[i]), o.shipped[m][i] += k->shipped[i] - (m ? 0 : here.shipped[i]);
         for (int i = 0; i < kShells; ++i) o.shells[m] += k->shells[i] - (m ? 0 : here.shells[i]);
     }
     if (!c.months().empty()) o.comfort = c.months().back().comfort, o.ration = c.months().back().ration, o.gold = c.trades() ? c.months().back().exchange : 0, o.armed = c.months().back().armed, o.steel = c.months().back().made[Steel];

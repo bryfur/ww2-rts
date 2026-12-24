@@ -519,7 +519,7 @@ void Economy::materials(int dim) {
         const int64_t due = asked(i, now_.month);
         if (due < 0) {                                          // it is we who deliver
             const int64_t n = sold(i) / dim;
-            if (r.design >= 0) depot_[size_t(r.design)] -= n, now_.shipped[r.design] -= n; else stock_[r.mat] -= n, now_.imported[r.mat] -= n;
+            if (r.design < 0) stock_[r.mat] -= n, now_.imported[r.mat] -= n;        // weapons go when the day's work is done: shops()
             continue;
         }
         int64_t kg = due / dim;
@@ -626,6 +626,7 @@ void Economy::materials(int dim) {
 // ---- The shops ------------------------------------------------------------------------------------------------
 void Economy::shops(int dim) {
     const Data& D = *data;
+    int64_t today[kDesigns] = {};                               // finished and brought to the depots
     int64_t skilled = workers(Arms) - green_ / 2;
     // A bench stands still when its man goes home: a shorter week is less from every shop. Mines and furnaces work round the clock and take more men instead.
     int64_t hands = std::min<int64_t>(1000, mul(1000, skilled, std::max<int64_t>(1, needFloor())));
@@ -684,7 +685,7 @@ void Economy::shops(int dim) {
             if (g.build) { building_[i][std::min(13, g.build)] += n, now_.begun[i] += n; continue; }
             now_.built[i] += n, built(int(i), n);
             if (g.kind == Locomotive || g.kind == Wagon) ;      // counted into the railway at the end of the month
-            else if (g.kind != CivilGoods) depot_[i] += n;
+            else if (g.kind != CivilGoods) depot_[i] += n, today[i] = n;
         }
         if (want == 0) why = ByOrders;
         ++now_.limit[s][why];
@@ -693,6 +694,12 @@ void Economy::shops(int dim) {
     for (size_t i = 0; i < D.designs.size(); ++i) if (D.designs[i].build) {
         int64_t n = building_[i][0] / left;
         building_[i][0] -= n, depot_[i] += n, now_.built[i] += n, built(int(i), n);
+    }
+    // What he sells or gives away by contract goes from the works, before the army has its share of the rest: what was finished today, or a part of what lies in store.
+    for (size_t i = 0; i < D.routes.size(); ++i) if (const Route& r = D.routes[i]; r.design >= 0 && running(int(i))) if (const int64_t want = -asked(i, now_.month); want > 0) {
+        const size_t k = size_t(r.design);
+        const int64_t n = std::min(part(want, flow_[i] >= 0 ? flow_[i] : 1000) / dim, std::max(std::min(today[k], depot_[k]), sold(i) / dim));
+        depot_[k] -= n, now_.shipped[k] -= n, today[k] -= std::min(today[k], n);
     }
 }
 
@@ -1004,6 +1011,9 @@ void Economy::monthEnds() {
     // In peace much of what people eat and wear is bought abroad, and who has no work lives on little.
     if (peace_.on) c -= part(1000 - met(FromFood), 250) + part(1000 - met(FromFibres), 200) + mul(peace_.idle, 1, 60000);
     c += (int(D.get("week_usual", 48)) - policy.week) * 4;      // an hour at home is worth something too, against the week they are used to. Ours
+    // Lorries that his own trade, works and farms are to have of what is made (a route that takes some out for nothing, without an end): who keeps them back feels it at home. Ours.
+    if (const int64_t home = D.get("trucks_home", 0)) for (size_t i = 0; i < D.routes.size(); ++i) if (const Route& r = D.routes[i]; r.dial && r.design >= 0 && !r.price && D.designs[size_t(r.design)].kind == Truck && r.month[0] < 0 && r.until == 1 << 20)
+        c += part(std::clamp<int64_t>(policy.route[i] - 1000, -1000, 500), home);
     comfort_ = int32_t(std::clamp<int64_t>(c, 0, 1000));
     for (int u = 0; u < kUses; ++u) {                           // who has all he can work is owed nothing
         const bool full = use_[u] * 10 >= mul(given_[u], D.get("steel_buffer_days") * 9, std::max(1, now_.days));

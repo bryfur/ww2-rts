@@ -930,13 +930,14 @@ int main(int, char** argv) {
         const int x = c2.start(pick("Infantry division"));
         c2.stop(x);
         check(c2.works().empty() && c2.trained() + c2.field() == men, id + ": a division stopped at once costs nobody");
-        // Stopped after three weeks the weapons are in the depots again, as many as if it had never been begun.
+        // Stopped after three weeks the weapons are in the depots again, as many as if it had never been begun. But of what is sold: a lorry with the division is none that trade could have had.
+        auto sells = [&](int i) { return std::any_of(g.data->routes.begin(), g.data->routes.end(), [&](auto& r) { return r.design == i && *std::min_element(std::begin(r.month), std::end(r.month)) < 0; }); };
         Economy with = e, without = e;
         const int gone = with.start(pick("Armoured division"));
         for (int i = 0; i < 21; ++i) with.day(last), without.day(last);
         with.stop(gone);
         int64_t depot = 0, plain = 0, all2 = 0, plain2 = 0;
-        for (int i = 0; i < int(g.data->designs.size()); ++i) if (const Kind k = g.data->designs[size_t(i)].kind; k >= FieldGun && k <= Truck) depot += with.depot(i), plain += without.depot(i), all2 += with.depot(i) + with.fielded(i), plain2 += without.depot(i) + without.fielded(i);
+        for (int i = 0; i < int(g.data->designs.size()); ++i) if (const Kind k = g.data->designs[size_t(i)].kind; k >= FieldGun && k <= Truck && !sells(i)) depot += with.depot(i), plain += without.depot(i), all2 += with.depot(i) + with.fielded(i), plain2 += without.depot(i) + without.fielded(i);
         check(std::llabs(depot - plain) <= 40000 + plain / 50 && std::llabs(all2 - plain2) < 20000 + plain2 / 100, id + say(": weapons in the depots after a division was stopped: %.0f, without it %.0f", double(depot) / 1000, double(plain) / 1000));
         // Shells are not laid by twice.
         Economy s2 = e;

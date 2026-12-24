@@ -35,6 +35,13 @@ shot sovietc
 click @eco:supplies
 wait 0.4
 shot sovietd
+click @more:trade:trucks_out
+wait 0.6
+click @eco:overview
+go
+until 920:00
+wait 0.8
+shot sovietf
 click @build:books
 wait 0.8
 expect books of the Soviet Union

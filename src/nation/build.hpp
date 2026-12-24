@@ -13,7 +13,7 @@ struct Outlook {
     std::vector<Ready> ready;
     static constexpr int kMonths = 14;
     int first = 0;                                              // the month of the first of these; each holds what was made to its end, from the day we looked
-    int64_t built[kMonths][kDesigns] = {}, shells[kMonths] = {};       // thousandths of a piece and kilograms
+    int64_t built[kMonths][kDesigns] = {}, shipped[kMonths][kDesigns] = {}, shells[kMonths] = {};       // thousandths of a piece and kilograms; shipped: from abroad, below nothing if it went there
     int comfort = 0, armed = 0, ration = 0;                     // in the last month, thousandths
     int64_t gold = 0;                                           // and free currency, thousands of Reichsmark; 0 where the books hold no trade
     int drilled = 0, manned = 0, divisions = 0;                 // the same; and how many stand

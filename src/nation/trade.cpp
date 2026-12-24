@@ -85,7 +85,7 @@ void Economy::tradeMonth(int month) {
     for (int k = 0; k < kAbroad; ++k) more[k] = part(p.want[k][Free] - p.spent[k][Free], D.get(swap[k])), want[k] = p.want[k][Clearing] + part(more[k], dearer);
     pot = std::max<int64_t>(0, earned - free + D.invisibles(month) + p.clearing);
     int64_t rest = spend(pot, want, policy.abroad, got), sent = pot - rest;
-    if (left > 0 && rest == 0) {                                // gold buys everywhere
+    if (left > 0 && rest < D.get("gold_from", 1)) {             // gold buys everywhere, once no more than this is left in clearing, thousands: the sharing out always leaves a few. 0: he keeps his gold
         int64_t open[kAbroad], extra[kAbroad];
         for (int k = 0; k < kAbroad; ++k) open[k] = want[k] - got[k];
         const int64_t after = spend(left, open, policy.abroad, extra);

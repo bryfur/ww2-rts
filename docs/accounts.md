@@ -71,7 +71,7 @@ One script each, `country_SU.py` and `country_IT.py` for both starts out of the 
 | Start | Within | More |
 |---|---|---|
 | Soviet Union 1936, to June 1941 | steel, coal, field guns 5 %, tanks 9, aircraft 12, heavy and anti-tank guns 12, lorries 6 (19 in spring 1936), shells 7 | tanks of 1937 alone + 33 %: works do not shrink so fast |
-| Soviet Union 1939, to June 1941 | coal, heavy guns, lorries, shells 4 %, aircraft 5, tanks 9, steel 10 | field guns + 15, anti-tank guns + 17 by June 1940, 3 from then on; first quarter of 1941: a quarter too few, while the works change to new models |
+| Soviet Union 1939, to June 1941 | coal, heavy guns, lorries, shells 4 %, aircraft 6, steel 9, tanks 10 | field guns + 15, anti-tank guns + 17 by June 1940, 3 from then on; first quarter of 1941: a quarter too few, while the works change to new models |
 | men of its army, ten dates 1936 to 1941 | 4 % | called classes, and who was called back (`recall`) by MELT |
 | Italy 1936, to December 1941 | steel 4 %, aircraft 6, field guns, lorries 9, shells 2; gold 10 | coal from abroad - 34 % in the first half of 1936, - 20 by its end, for want of money; tankettes + 25, later + 18; anti-tank guns begin a year late: - 57 by June 1937, - 12 by the end of 1938 |
 | Italy 1939, to December 1941 | steel 4 %, coal 6, aircraft 8, guns 11, lorries 8; its fuel oil 1941 as it ran out | tanks + 21 % by December 1939, - 23 by June 1940, - 10 at the end; gold - 13 |
@@ -85,7 +85,7 @@ After June 1941 the Soviet books are a sketch: guns and shells of the summer a t
 
 | Row | What it does |
 |---|---|
-| a month below nothing in `routes.tsv` | goods or weapons go out of the stores, sold (`price`) or given (0): grain and oil for Germany, tanks for Spain, lorries for farms and towns. No more than half of what is in store |
+| a month below nothing in `routes.tsv` | goods or weapons go out of the stores, sold (`price`) or given (0): grain and oil for Germany, tanks for Spain, lorries for farms and towns. Of goods no more than half of what is in store; weapons go from the works before the army gets its share, as much as was finished that day, or out of the stores |
 | `dial` in `routes.tsv` | how much of a route is wanted is a dial, `route.NAME`, thousandths of what history had, 0 to 3000. The page Supplies has a line for each kind of goods and each way |
 | `trains_usual`, `war.trains_usual` | wagon loads a day the campaign asks for the garrisons of the whole country, beside `loads_army`; 1,500 without the row, which is Germany's |
 | `planned` | the plan divides the steel from the first day; there never is a market for it |
@@ -94,6 +94,8 @@ After June 1941 the Soviet books are a sketch: guns and shells of the summer a t
 | `recall` in `events_history.tsv` | how many of the reserve a small war or a crisis has under arms; with `war` only while that country is fought |
 | `war` with a country in the last column | only a war with that one is the great war that ends the peace of the books. The war with Finland does not |
 | `called_most` | how many a general call-up takes at once; the month's call-up then takes the rest of the reserve first |
+| `trucks_home` | what the standard of living loses if his own trade and farms get no lorries: who keeps them for the army pays for it at home |
+| `gold_from` | gold steps in for what clearing cannot pay, once no more than so many thousand marks are left there: 8 for Moscow, which paid in gold; 0 for Rome, London and Madrid: never. Without the row 1, which is how Germany and France were fitted; there it happens by a hair, and should be made plain when they are fitted again |
 | `volunteers`, `called_at`, `class_before`, `week_usual` | who comes month by month because he wants to; the age of the class; two classes with the colours on the first day; the week people are used to |
 | `choices_war.tsv` | decisions of its great war, counted from the day it begins. If it says nothing of steel, they lie on top of the calendar's |
 | `moves` in `regions.tsv`, `move_months` | works that are taken down when a region is lost and work again elsewhere |

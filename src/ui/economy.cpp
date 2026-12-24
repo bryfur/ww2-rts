@@ -22,7 +22,7 @@ constexpr Gain kGains[] = {{"tanks", 2, 3}, {"field guns", 2, 2.5}, {"anti-tank 
 constexpr int kGainCount = int(std::size(kGains));
 double gain(const nation::Data& d, const nation::Outlook& o, int i) {
     constexpr int m = 11;                                       // so many whole months after this one
-    auto made = [&](int a, int b) { int64_t n = 0; for (size_t k = 0; k < d.designs.size(); ++k) if (d.designs[k].kind >= a && d.designs[k].kind <= b) n += o.built[m][k]; return double(n) / 1000; };
+    auto made = [&](int a, int b) { int64_t n = 0; for (size_t k = 0; k < d.designs.size(); ++k) if (d.designs[k].kind >= a && d.designs[k].kind <= b) n += o.built[m][k] + o.shipped[m][k]; return double(n) / 1000; };       // what he has of it: also what is bought, less what is given away
     using namespace nation;
     switch (i) {
     case 0: return made(LightTank, TankHunter);

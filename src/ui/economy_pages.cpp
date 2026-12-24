@@ -350,10 +350,10 @@ void Ui::suppliesPage(Paint& p, app::Game& g, Rect r) {
     trade.erase(std::remove_if(trade.begin(), trade.end(), [](auto& t) { return t.fuel; }), trade.end());
     size_t rest = 0;
     const char* more = "Bought and sold";
-    if (!trade.empty() && y < r.y1 - 150 * s) {
+    if (!trade.empty() && y < r.y1 - 100 * s) {
         y += 8 * s, p.t.box(r.x0, y, left, y + l, alpha(kRule, 0.9f)), y += 22 * s;
         p.title(r.x0, y, more, 22), y += 6 * s, more = "Bought and sold as well";
-        for (; rest < trade.size() && y < r.y1 - 100 * s; ++rest) carry(trade[rest], r.x0, left);
+        for (; rest < trade.size() && y < r.y1 - 60 * s; ++rest) carry(trade[rest], r.x0, left);
     }
 
     y = r.y0 + 16 * s;

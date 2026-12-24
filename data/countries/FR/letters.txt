@@ -1605,7 +1605,7 @@ writer The Commissariat for Information
 title Positions prepared in advance
 place 2.33 48.87 Paris
 sign crowd
-need war:BE-DE|losing:FR|lost:FR-12
+need war:BE-DE|losing:FR, lost:FR-12
 weight 79
 days 6
 text The communiqué says that our troops have withdrawn to positions prepared in advance. It has said so on four evenings, about four different rivers. The shops have sold out of maps.

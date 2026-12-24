@@ -190,7 +190,7 @@ std::string Ui::weekSays(const app::Game& g, float& lean) const {
     for (auto& m : mornings_) if (m.hour <= g.war->hour - 7 * 24 || !then) then = &m;
     if (then) lost = n.dead + n.prisoners - then->nations[g.nation].dead - then->nations[g.nation].prisoners;
     lean = float(won - gone) / float(won + gone);
-    return say("%d %s won, %d lost", won, won == 1 ? "fight" : "fights", gone) + (lost >= 50 ? ", " + thousands(about(lost)) + " men" : "");
+    return say("%d %s won, %d lost", won, won == 1 ? "fight" : "fights", gone) + (lost >= 50 ? "; " + thousands(about(lost)) + " men lost" : "");
 }
 
 // How an attack of his gets on: for a word at the head of its arrow, the head of the diary and the colour of its sign in the list.

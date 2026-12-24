@@ -71,7 +71,7 @@ quarter	topic	choice	needs	effects	text	note
 1940Q1	Butter, bacon and sugar	1	war:GB-DE			
 1940Q1	Butter, bacon and sugar	2		will 1;dial steel.civil 82% for 4;dial freeexport 120% for 4		
 1940Q1	Butter, bacon and sugar	3		will -3		
-1940Q2	What it would cost	1	war:GB-DE,losing:FR			
+1940Q2	What it would cost	1	war:GB-DE,losing:FR,!war:IT-GB			
 1940Q2	What it would cost	2		will -12;alarm FR 4;alarm IT -4		
 1940Q2	What it would cost	3		will -4		
 1940Q3	Five types and nothing else	1	war:GB-DE,losing:FR			

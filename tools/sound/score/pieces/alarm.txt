@@ -1,0 +1,23 @@
+title It is war
+; Half a minute, when a war is declared. Low strings, a stroke or two, the question with a wrong end, and nothing after it.
+metre 1:3
+tempo 1:52 5:55 7:46 9:40
+breath 4:0.2 7:0.8
+level -19
+ends 7
+
+part piano by=piano seat=piano gain=1 pedal=bar
+part vct by=cellos_trem seat=cellos gain=-6
+part cb by=bass_nv seat=basses gain=-2
+part vc by=cellos seat=cellos gain=-1
+part va by=violas seat=violas gain=-2
+part vn2 by=violins seat=violins2 gain=-2
+part vn1 by=violins seat=violins1 gain=0
+
+piano @1 mf D1+D2:3 | = r:3 | mf D1+Eb2:3 | = r:3 | f Bb0+Bb1:3 | f G0+G1:3 | mf A0+A1:3 | = p r:1 A4:1 E5:1 | = r:3 | ppp D1+D2:3 |
+cb @1 mp D2:3 | _:3 | mp D2:3 | _:3 | mf Bb1:3 | G1:3 | > A1:3' | r:3 | ppp D2:3 | > _:2 r:1 |
+vct @1 ppp < D3:3 | p _:3 | < Eb3:3 | mf D3:3' |
+vc @1 mp D3:1 Eb3:2 | D3:3' | mp D3:1 Eb3:2 | < D3:1 F3:2' | f Bb2:3 | G2:3 | > A2:3' |
+va @3 mp r:3 | < A3:1 Bb3:2 | f F4:3 | D4:3 | > E4:3' |
+vn2 @4 mp r:3 | f Bb4:3 | Bb4:3 | > A4:3' |
+vn1 @4 mp < r:1 A4:2 | f D5:1 F5:2 | E5:1 Bb5:2 | > A5:3' |

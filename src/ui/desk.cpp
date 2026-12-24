@@ -124,6 +124,7 @@ void Ui::readSettings(app::Game& g) {
     for (double v_; in >> what >> v_;) {
         const float v = float(v_);
         if (what == "master") sound::master(v);
+        if (what == "music") sound::music(v > 0);
         for (int i = 0; i < int(sound::Bus::Count); ++i) if (what == say("volume%d", i)) sound::volume(sound::Bus(i), v);
         if (what == "moves" && !g.trace) moves_ = v > 0;
         if (what == "armieswait" && !g.trace) waitOn_ = v > 0;
@@ -308,8 +309,13 @@ void Ui::settingsPage(Paint& p, app::Game& g, Rect r) {
     auto rule = [&] { p.t.box(r.x0, y + 2 * s, r.x1, y + 2 * s + l, kRule), y += 6 * s; };
     auto step = [](float v, int d) { return std::clamp(std::round(v * 10 + float(d)) / 10, 0.0f, 1.0f); };
     line("Sound", "", sound::master(), [step](int d) { sound::master(step(sound::master(), d)); });
-    static const char* const bus[] = {" Battle", " Weather and land", " Staff room", " Troops", " Voices"};
-    for (int i = 0; i < int(sound::Bus::Count) && i < int(std::size(bus)); ++i) line(bus[i], "", sound::volume(sound::Bus(i)), [step, i](int d) { sound::volume(sound::Bus(i), step(sound::volume(sound::Bus(i)), d)); if (i == 2) sound::play(sound::Cue::Paper); });
+    using sound::Bus;
+    static const std::pair<Bus, const char*> bus[] = {{Bus::Music, " Music"}, {Bus::Battle, " Battle"}, {Bus::Troops, " Troops"}, {Bus::Ambience, " Weather and land"}, {Bus::Interface, " Staff room"}, {Bus::Voices, " Voices"}};
+    for (auto [b, name] : bus) line(name, "", b == Bus::Music && !sound::music() ? 0 : sound::volume(b), [step, b = b](int d) {
+        if (b == Bus::Music && sound::music() != (d > 0 || (sound::music() && sound::volume(b) > 0.05f))) { sound::music(d > 0); return; }
+        sound::volume(b, step(sound::volume(b), d));
+        if (b == Bus::Interface) sound::play(sound::Cue::Paper);
+    });
     rule();
     line("Size of text and papers", say("%d %%", int(g.paper * 100 + 0.5f)), -1, [&g](int d) { g.paper = std::clamp(std::round(g.paper * 20 + float(d)) / 20, 0.7f, 1.6f); });
     line("Papers that move", moves_ ? "yes" : "no", -1, [this](int) { moves_ = !moves_; });

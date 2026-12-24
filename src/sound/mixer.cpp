@@ -1,4 +1,6 @@
 #include "mixer.hpp"
+#include "levels.hpp"
+#include "music.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -304,6 +306,14 @@ void Mixer::block(float* out) {
     for (size_t i = 0; i < kBlock; ++i) {
         float g = before + (busGain_[kBattle] - before) * float(i + 1) / float(kBlock);
         for (size_t c = 0; c < 2; ++c) out[i * 2 + c] = (bus[kBattle][i * 2 + c] * hold(i) + dry[i * 2 + c]) * g;
+    }
+    // The music steps back behind guns, by up to 14 dB, and for a moment behind the telephone and the wire; it comes again slowly.
+    if (float m[kBlock * 2]; music_ && music_->render(m, kBlock)) {
+        auto level = [](const float* x) { double q = 0; for (size_t i = 0; i < kBlock * 2; ++i) q += double(x[i]) * double(x[i]); return std::sqrt(float(q / double(kBlock * 2))); };
+        const float was = (1 - 0.80f * guns_) * (1 - 0.45f * words_), guns = smooth(0.006f, 0.05f, level(out)), words = smooth(0.002f, 0.012f, level(bus[size_t(Bus::Interface)]) * busGain_[size_t(Bus::Interface)]);
+        guns_ = toward(guns_, guns, guns > guns_ ? 0.5f : 4.0f), words_ = toward(words_, words, words > words_ ? 0.12f : 1.8f);
+        const float now = (1 - 0.80f * guns_) * (1 - 0.45f * words_);
+        for (size_t i = 0; i < kBlock; ++i) { const float g = was + (now - was) * float(i + 1) / float(kBlock); bus[size_t(Bus::Music)][i * 2] = m[i * 2] * g, bus[size_t(Bus::Music)][i * 2 + 1] = m[i * 2 + 1] * g; }
     }
     for (size_t b = 0; b < size_t(Bus::Count); ++b) {
         if (b == kBattle) continue;

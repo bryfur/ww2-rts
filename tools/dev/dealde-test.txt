@@ -2,6 +2,8 @@
 # Another government comes to him: as Germany in 1936, after its soldiers have crossed the Rhine, France offers a pact. The paper gives its reasons, what his own government thinks, and what
 # each answer costs; he signs, and the page of France knows it.
 wait 1
+click @menu:New_war
+wait 0.3
 click @menu:Before_the_war
 click @choose:DE
 click @choose:begin

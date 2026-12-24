@@ -2,6 +2,8 @@
 # The slip "Another garrison" while the clock runs: the clock stands while it lies there and runs on afterwards; it goes when another army is taken in hand, and Return does not sign
 # it then. Findings 191 and 192. For ww2 --front --play with WW2_SAVES naming an empty folder.
 wait 1
+click @menu:New_war
+wait 0.3
 click @menu:Before_the_war
 click @choose:FR
 click @choose:begin

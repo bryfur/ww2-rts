@@ -49,9 +49,17 @@ No map, no models and no music go there (`lfs: false`); for a first picture ther
 
 Minutes used on Macs, of 60:
 
-| Run | Commit | Real minutes | What came of it |
+| Run, 24 December 2026 | Commit | Real minutes | What came of it |
 |---|---|---|---|
+| 1 | b8073f02 | 3.4 | Two faults: endian.h, and Tint for Macs that reads no SPIR-V |
+| 2 | c8ebb6b2 | 12.2 | Everything compiles, 20 of 21 tests, title and Europe through Metal, the window at 58 frames a second (Apple M1, virtual), `WW2.app` of 57 MB, 33 packed. In the game itself the system's sine |
+| 3 | b84afc35 | 3.4 | The same with our own; most of it out of the compiler's cache |
+| | **together** | **19.0** | |
+
+The sum of `out/alike` for these commits: `e2dc1d05e0710d69` on x86, on arm64 Linux and on the Mac. The one test that fails, `campaign`, fails on Linux alike (a division twice in the order of battle).
 
 ## What nobody has seen yet
 
-- Nobody has played it on a real Mac.
+- Nobody has played it on a real Mac: the pictures are from GitHub's virtual ones, over the small map.
+- Not tried there at all: the whole map, models and music, a battle, the sound, keys and mouse, full screen, a screen with fine pixels, saving by hand, memory after a long war, a Mac older than macOS 26.
+- How long the graphics card takes shows as 0 on the virtual Mac: it has no clocks for that. A real one should have them.

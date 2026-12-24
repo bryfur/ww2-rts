@@ -21,7 +21,7 @@ The same holds for Copernicus WorldDEM-90, from which the south of Europe's char
 
 ## Roads, rivers and railways
 
-**© OpenStreetMap contributors**, https://www.openstreetmap.org/copyright. Roads, rivers, bridges, churches, mills and railway tunnels.
+**© OpenStreetMap contributors**, https://www.openstreetmap.org/copyright. Roads, rivers, bridges, churches, mills and railway tunnels. `data/map/rivers_fought_lines.tsv` is taken from it and is under the Open Database License.
 The databases made from it, `europe.net`, `streets_1939.tsv`, `rail-odbl.lin`, `rail-gaps.lin` and `asia-odbl.vec`, are made available under the Open Database License, https://opendatacommons.org/licenses/odbl/1-0/. They lie in the game's data folder.
 
 **OpenHistoricalMap contributors**, https://www.openhistoricalmap.org/copyright. Borders, railways and motorways of 1939. Some of its lines come from others and carry their own terms:

@@ -3,7 +3,7 @@
 land	line	places	opened	gauge_mm	tracks	tons_day	points	note	source	confidence
 EG	Western Desert line	Alexandria; El Hammam; El Alamein; El Daba; Fuka; Mersa Matruh	1936	1435	1	1500	29.916 31.202;29.388 30.845;28.955 30.830;28.445 31.028;27.915 31.073;27.237 31.353	One track without a loop in many stretches; carried on past Matruh to the frontier only in 1941 and to Tobruk in 1942	enwiki: Rail transport in Libya; memory,ours (tonnes)	medium
 EG	Cairo - Alexandria	Cairo; Tanta; Damanhur; Alexandria	1856	1435	2	12000	31.250 30.063;31.002 30.788;30.468 31.034;29.916 31.202		enwiki: Egyptian National Railways; ours (tonnes)	high
-EG	Cairo - Ismailia - Port Said	Cairo; Zagazig; Ismailia; Kantara; Port Said	1904	1435	2	8000	31.250 30.063;31.502 30.588;32.272 30.604;32.312 30.857;32.302 31.265		enwiki: Egyptian National Railways; ours	high
+EG	Cairo - Ismailia - Port Said	Cairo; Zagazig; Ismailia; Kantara; Port Said	1904	1435	2	8000	31.250 30.063;31.502 30.588;32.272 30.604;32.312 30.857;32.302 31.265		memory,ours	medium
 EG	Ismailia - Suez	Ismailia; Suez	1868	1435	1	5000	32.272 30.604;32.526 29.974		memory,ours	medium
 EG	Cairo - Assiut - Luxor - Aswan	Cairo; Beni Suef; Minia; Assiut; Sohag; Nag Hamadi; Qena; Luxor; Aswan	1898	1435	1	4000	31.250 30.063;31.098 29.074;30.758 28.092;31.184 27.181;31.695 26.557;32.240 26.050;32.727 26.164;32.642 25.699;32.899 24.091	From Luxor to Shellal narrow until 1926	enwiki: Egyptian National Railways; ours	high
 EG	Tanta - Mansura - Damietta	Tanta; Mahalla el-Kubra; Mansura; Damietta	1870	1435	1	3000	31.002 30.788;31.167 30.971;31.381 31.036;31.813 31.416		memory,ours	medium

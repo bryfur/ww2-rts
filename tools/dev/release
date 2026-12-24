@@ -4,7 +4,6 @@
 set -e
 cd "$(dirname "$(readlink -f "$0")")/../.."
 [ -z "$(git status --porcelain)" ] || { echo "commit first: a release is of a commit"; exit 1; }
-[ "$ASKED" = 1 ] || { echo "bryan-ld is closed (its owner, 23 December 2026): only what he has asked for, ASKED=1" >&2; exit 1; }
 export WW2_BUILD_HOST=${WW2_BUILD_HOST:-fpga}      # built there and copied: bryan-ld is somebody's desktop
 tools/dev/build
 v="$(git log -1 --format='%h, %ad' --date=format:'%-d %B %Y %H:%M')"

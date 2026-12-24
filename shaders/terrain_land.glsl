@@ -184,23 +184,28 @@ const int CONCRETE = 0, ASPHALT = 1, SETTS = 2, MACADAM = 3, DIRT = 4;
 
 float astray(float foot) { return 1.0 - smoothstep(1.2, 2.0, foot); }
 
-// Lamps in the windows and streets of a town at night: points of warm light, fewer and larger ones from higher up, that thin out where the houses do. lit: the share that is not covered.
-vec3 lampsAt(ivec2 w, vec2 f, float foot, int side, float settled, float lit) {
+// Lamps in the windows and streets of a town at night: points of warm light where the houses stand, along the streets, fewer and larger ones from higher up, that thin out where the houses do.
+// lit: the share that is not covered; there: this place on its tile, for the distance of each lamp to the nearest street.
+vec3 lampsAt(ivec2 w, vec2 f, float foot, int side, float settled, float lit, uint layer, vec2 there, float size) {
     ivec2 c = ivec2(floorDiv(w.x, side), floorDiv(w.y, side));
     vec2 at = vec2(w - c * side) + f;
     uint h = hash(c, 91u);
-    float r = unit(h), many = side > 40 ? 0.42 : 0.24;
+    float r = unit(h), many = side > 40 ? 0.80 : 0.55;
     if (r > many * lit * min(1.0, settled * 1.6)) return vec3(0);
     vec2 q = (vec2(0.1) + 0.8 * vec2(unit(h * 69069u), unit(h * 31u + 7u))) * float(side);
-    float wide = max(2.6, foot * 0.72), k = unit(h * 1013u + 3u);
-    return mix(vec3(1.0, 0.36, 0.08), vec3(1.0, 0.56, 0.22), k) * (0.22 + 1.5 * k * k * k) * exp(-dot(at - q, at - q) / (wide * wide));
+    float wide = max(2.6, foot * 0.66), k = unit(h * 1013u + 3u), glow = exp(-dot(at - q, at - q) / (wide * wide));
+    if (glow < 0.004) return vec3(0);
+    float from = edges(layer, there + (q - at) / size, size).w, far = size * 7.4 / 256.0;            // no nearer than that to any street: there may be none on the map
+    if (from < far) glow *= 1.0 - smoothstep(13.0, 20.0 + 1.5 * foot, from);
+    return mix(vec3(1.0, 0.36, 0.08), vec3(1.0, 0.56, 0.22), k) * (0.30 + 1.7 * k * k * k) * glow;
 }
-vec3 lamps(ivec2 w, vec2 f, float foot, float settled, float lit) {
+vec3 lamps(ivec2 w, vec2 f, float foot, float settled, float lit, float lane, uint layer, vec2 there, float size) {
     if (settled < 0.02 || foot > 260.0) return vec3(0);
     float level = max(0.0, log2(foot * 5.0 / 19.0));
     int side = 19 << int(level);
-    vec3 c = mix(lampsAt(w, f, foot, side, settled, lit), lampsAt(w, f, foot, side * 2, settled, lit), smoothstep(0.55, 1.0, fract(level)));
-    c += vec3(1.0, 0.44, 0.14) * 0.040 * lit * settled * smoothstep(3.0, 40.0, foot);         // what the streets throw up into the haze
+    vec3 c = mix(lampsAt(w, f, foot, side, settled, lit, layer, there, size), lampsAt(w, f, foot, side * 2, settled, lit, layer, there, size), smoothstep(0.55, 1.0, fract(level)));
+    c += vec3(1.0, 0.43, 0.12) * 0.46 * lane * lit * min(1.0, settled * 1.5) * smoothstep(0.8, 3.0, foot);            // the great streets are rows of lanterns
+    c += vec3(1.0, 0.44, 0.14) * 0.028 * lit * settled * smoothstep(3.0, 40.0, foot);         // what the streets throw up into the haze
     return c * frame.night.y * (1.0 - smoothstep(120.0, 260.0, foot));
 }
 
@@ -238,6 +243,10 @@ void main() {
     }
     if (m < 0.5) mark = texelFetch(marks, ivec3(ivec2(vP * 256.0 + 1.0), t.layer), 0).rg;
     else mark = texelFetch(marks, ivec3(ivec2(pp * 256.0 + 1.0), t.parentLayer), 0).rg;
+    vec2 east_ = dFdx(local), up_ = dFdy(local);                     // the way to the nearest street, from how the distance to it changes from pixel to pixel
+    float de = dFdx(near.w), du = dFdy(near.w), det = east_.x * up_.y - east_.y * up_.x;
+    vec2 street = -vec2(de * up_.y - du * east_.y, du * east_.x - de * up_.x) * sign(det);
+    street = dot(street, street) > 1e-12 ? normalize(street) : vec2(1.0, 0.0);
     float total = dot(a, vec4(1)) + dot(b, vec4(1));
     a /= total; b /= total;
     // Whose land. One value per kilometre; the drawn border hides the steps.
@@ -411,14 +420,23 @@ void main() {
         yard = max(yard, 0.30);
         vec3 trod = mix(vec3(0.500, 0.445, 0.350), vec3(0.560, 0.505, 0.405), n1);
         vec3 town = mix(srgb(trod * (0.84 + 0.16 * grit + 0.12 * n3 + 0.20 * fine)), srgb(mix(vec3(0.360, 0.395, 0.215), vec3(0.430, 0.430, 0.260), n2) * (0.78 + 0.34 * grit + 0.2 * n3 + 0.40 * fine)), yard);
-        if (foot > 1.2 && city < a.w) town = mix(town, suburb(w, f, foot, n1, n2, n3, style, town), smoothstep(1.2, 2.6, foot));
-        if (city > 0.0) {                                           // paving and yards; from afar roofs: shaders/city.glsl
-            vec3 c = BEYOND(6.0) ? vec3(0) : pavement(w, f, near.w, n2, n3, foot);
-#ifndef CLOSE
-            if (foot > 3.0) c = mix(c, roofs(w, f, foot, n1, n2, n0, style), smoothstep(3.0, 6.0, foot));
-#endif
-            town = mix(town, c, min(1.0, city / a.w));
+        float dense = min(1.0, city / a.w);
+        vec3 paved = dense > 0.0 && !BEYOND(12.0) ? pavement(w, f, near.w, n2, n3, foot) : srgb(vec3(0.42, 0.40, 0.375));
+#ifdef CLOSE
+        town = mix(town, paved, dense);
+#else
+        // Where its houses are not drawn, or have not come yet, the ground shows them: by the true streets where these are known, else by streets of its own.
+        float gone = t.level < 13u ? 1.0 : t.level > 13u ? 0.0 : smoothstep(0.80, 0.99, d / t.reach);
+        vec3 bare_town = mix(town, paved, dense);
+        if (gone > 0.0) {
+            float cells = t.size * (1.0 + m) / 256.0, known_ = max(1.0 - smoothstep(6.8, 7.8, near.w / cells), smoothstep(6.0, 10.0, foot));
+            vec3 c = vec3(0);
+            if (known_ > 0.0) c = blocks(w, f, foot, near.w, street, dense, n1, n2, style, town, paved) * known_;
+            if (known_ < 1.0) c += (1.0 - known_) * (dense > 0.0 ? mix(suburb(w, f, foot, n1, n2, n3, style, town), roofs(w, f, foot, n1, n2, n0, style), dense) : suburb(w, f, foot, n1, n2, n3, style, town));
+            bare_town = mix(bare_town, c, gone);
         }
+        town = bare_town;
+#endif
         ground += a.w * town;
     }
     if (b.y > 0.0) {
@@ -637,6 +655,7 @@ void main() {
     }
 #endif
     // Lines, never thinner than a pixel or so.
+    float lane = 0.0, inner = min(1.0, max(city, 0.7 * a.w));          // a lit street; how much of a town this is
     if (landShare > 0.02 || near.w < 0.0) {
         // Roads: their real width close up, never thinner than a pixel or so, and small ones fade out with height.
         int kind = int(mark.x & 7u), surface = int(mark.x >> 3 & 7u);
@@ -649,7 +668,7 @@ void main() {
             float chart_ = smoothstep(1.5, 9.0, foot);
             float grow = max(0.0, LEAST[kind] * (1.0 - 0.15 * chart_) * px - wide), e = near.w - grow + (surface >= MACADAM && foot < 1.0 ? (1.6 * (grit - 0.5) + 0.8 * (n3 - 0.5)) * min(0.6, 0.3 * wide) * (1.0 - foot) : 0.0);
             float on = 1.0 - smoothstep(-0.5, 0.5, e / px);
-            float seen = (1.0 - smoothstep(GONE[kind] * 0.4, GONE[kind], foot)) * mix(1.0, CALM[kind], chart_);
+            float seen = (1.0 - smoothstep(GONE[kind] * 0.4, GONE[kind], foot)) * mix(1.0, mix(CALM[kind], kind <= SECONDARY ? 0.72 : 0.55, inner * (1.0 - smoothstep(7.0, 16.0, foot))), chart_);            // in a town they are what one tells it by
             const vec3 SURFACE[5] = vec3[5](vec3(0.66, 0.64, 0.59), vec3(0.36, 0.36, 0.36), vec3(0.47, 0.44, 0.41), vec3(0.60, 0.555, 0.465), vec3(0.575, 0.505, 0.395));
             vec3 c = srgb(SURFACE[surface] * (0.86 + 0.16 * n3 + 0.14 * grit));
             if (surface == DIRT || surface == MACADAM) c *= 1.0 - 0.38 * mud * (surface == DIRT ? 1.0 : 0.5);
@@ -668,7 +687,8 @@ void main() {
             }
             c = mix(c, vec3(0.74, 0.76, 0.80), white * (0.75 - 0.35 * exp(-square((out_ - 0.75) / 0.35))));      // trodden snow, with tracks
             vec3 chart = srgb(kind <= MAIN ? vec3(0.84, 0.77, 0.58) : kind == SECONDARY ? vec3(0.76, 0.70, 0.54) : vec3(0.66, 0.61, 0.47));
-            c = mix(c * light, chart * (0.10 + 0.90 * light), chart_);
+            chart = mix(chart, srgb(vec3(0.64, 0.62, 0.575)), inner * (kind <= SECONDARY ? 0.4 : 1.0));
+            c = mix(c * light, chart * (0.10 * (1.0 - 0.75 * frame.night.x) + 0.90 * light), chart_) * (1.0 + 0.30 * frame.night.x * inner);           // pale in the moonlight between dark roofs
             // A worn verge, and from higher up a dark edge that lifts the road off light fields.
             float dry = 1.0 - smoothstep(0.3, 0.7, a.x) * (1.0 - smoothstep(4.0, 9.0, foot));       // over water a bridge carries it, and is drawn as one
             float verge = dry - dry * smoothstep(0.0, kind == TRACK ? 0.7 : 1.6, near.w + 0.8 * (n3 - 0.5));
@@ -677,6 +697,7 @@ void main() {
             col = mix(col, srgb(vec3(0.20, 0.17, 0.13)), casing * seen);
             on *= dry * (1.0 - smoothstep(0.15, 0.6, bare_));
             col = mix(col, c, on * seen * (kind == TRACK ? 0.85 : 0.96));
+            lane = on * seen * (kind <= MAIN ? 1.0 : kind == SECONDARY ? 0.7 : 0.10);
         }
         float river = 1.0 - smoothstep(0.55, 1.5, near.y / px);
         col = mix(col, srgb(vec3(0.24, 0.38, 0.49)), river * 0.85 * smoothstep(40.0, 60.0, foot));
@@ -690,7 +711,7 @@ void main() {
     float line = 1.0 - smoothstep(0.8, 1.7, near.x / px);
     col = mix(col, srgb(vec3(0.33, 0.07, 0.06)), line * 0.9 * smoothstep(0.3, 3.0, foot));
 
-    if (frame.night.y > 0.0) col += lamps(w, f, foot, max(city, a.w) * (1.0 - smoothstep(0.25, 0.6, b.x + a.y)), owned ? countries.colour[own].a : 1.0) * (1.0 - 0.75 * a.y);
+    if (frame.night.y > 0.0) col += lamps(w, f, foot, max(city, a.w) * (1.0 - smoothstep(0.25, 0.6, b.x + a.y)), owned ? countries.colour[own].a : 1.0, lane, t.layer, vP, t.size) * (1.0 - 0.75 * a.y);
 
 #ifndef CLOSE
     if (own == 255u && frame.globe.y > 1.5) here = 0.0;

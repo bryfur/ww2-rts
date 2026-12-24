@@ -380,23 +380,28 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
         const bool whole = apart(t.x, t.y, t.size) * far_ > kHouse[2];
         float d[Planted::kSquares];
         // How far a square is, or -1: out of sight, with things in it that reach `by` metres beyond it.
+        float most = 0;
         auto visible = [&](uint32_t q, float by) {
             uint32_t i, j;
             Planting::corner(q, i, j);
             const float x = t.x + float(i) * cell, y = t.y + float(j) * cell;
             const float far = std::max(0.0f, apart(x, y, cell) - by + 15);
-            if (far > v.farthest) return -1.0f;
+            if (far > most) return -1.0f;
             const float high = std::max(0.0f, by - 15);
             auto beyond = [&](const float* a, float by) { return a[0] * (a[0] > 0 ? x + cell + by : x - by) + a[1] * (a[1] > 0 ? y + cell + by : y - by) + a[2] * (a[2] > 0 ? t.z1 + high : t.z0) + a[3] < 0; };
             for (int p = 0; p < 5; ++p) if (beyond(v.planes[p], v.sun ? std::max(by, v.shadow) : by)) return -1.0f;       // and its shadow too
             for (int p = 0; v.sun && p < 4; ++p) if (beyond(v.light[p], by)) return -1.0f;
             return far;
         };
+        const float edge = apart(t.x, t.y, t.size);
+        most = std::min(v.farthest, t.reach);
         if (!whole) for (uint32_t q = 0; q < uint32_t(Planted::kSquares); ++q) d[q] = visible(q, 15);
         for (const Planted::Group& g : t.plan->groups) {
             const Pack::Model& m = pack_.models[g.model];
             const bool low = m.kind == Pack::Tree && m.foot[5] * g.fit < 1.6f, hay = g.model < hay_.size() && hay_[g.model];        // fern and reeds; stooks: terrain.frag goes on with spots where they end
-            if (whole && (low || hay)) continue;
+            const bool plant = m.kind == Pack::Tree || hay;
+            if ((whole && (low || hay)) || (plant && edge > v.plants)) continue;
+            most = std::min(v.farthest, plant ? v.plants : t.reach);
             if (whole) { runs_.push_back({uint32_t(k), g.model, m.levels - 1u, g.first, g.at[Planted::kSquares], g.fit, covers(m, g.fit, apart(t.x, t.y, t.size) + t.size / 2) * float(g.at[Planted::kSquares])}); continue; }
             const float* reach = m.kind == Pack::Tree ? kTree : kHouse;
             // A landmark reaches far beyond its square; fern and reeds end where nobody can tell them any more.
@@ -410,7 +415,7 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
                 int level = -1;
                 float near = d[q];
                 if (wide > 15) near = visible(q, wide);
-                if (near >= 0 && near * far_ < last) { const float e = near * far_; level = int(e > reach[0]) + int(e > reach[1]) + int(e > reach[2]), level = std::min(level + (v.sun ? level && m.kind == Pack::Tree ? 2 : 1 : 0), int(m.levels) - 1); }
+                if (near >= 0 && near <= most && near * far_ < last) { const float e = near * far_; level = int(e > reach[0]) + int(e > reach[1]) + int(e > reach[2]), level = std::min(level + (v.sun ? level && m.kind == Pack::Tree ? 2 : 1 : 0), int(m.levels) - 1); }
                 if (level != open) close(q), open = level, from = q, pixels = 0;
                 if (level >= 0) pixels += covers(m, g.fit, near + cell / 3) * float(g.at[q + 1] - g.at[q]);
             }
@@ -419,7 +424,7 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
     }
     if (runs_.empty() || !here()) return;
     gpu_->indices(indices_, true);
-    struct { uint32_t level, sun; float x, y, size, fade, fit; uint32_t model; } push{0, v.sun, 0, 0, 0, 0, 1, 0};
+    struct { uint32_t level, sun; float x, y, size, fade, fit; uint32_t model; float reach; } push{0, v.sun, 0, 0, 0, 0, 1, 0, 0};
     for (int holes = 0; holes < 2; ++holes) {
         bool bound = false;
         for (const Run& r : runs_) {
@@ -432,7 +437,7 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
             if (!v.sun) textures_.see(l.page, r.pixels);
             if (!bound) use(thing_[v.sun][holes], v.things, v.sun ? Textures{} : v.land), bound = true;
             const ThingTile& t = tiles[r.tile];
-            push.x = t.x, push.y = t.y, push.size = t.size, push.fade = t.fade, push.level = which, push.sun = v.sun ? 1u : r.level * 2, push.model = r.model, push.fit = r.fit;       // how coarse it is, for the leaves of a crown
+            push.x = t.x, push.y = t.y, push.size = t.size, push.fade = t.fade, push.level = which, push.sun = v.sun ? 1u : r.level * 2, push.model = r.model, push.fit = r.fit, push.reach = t.reach;       // how coarse it is, for the leaves of a crown
             gpu_->constants(push);
             gpu_->drawIndexed(count, r.count, index + (holes ? l.solid : 0), vertex, t.first + r.first);
             stats.mapTriangles += int(count / 3 * r.count), ++stats.mapDraws;

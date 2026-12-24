@@ -69,7 +69,7 @@ void Ui::abroadSheet(Paint& p, app::Game& g) {
             for (size_t i = 0; i < there.size() && i < 4; ++i) line(there[i]->name, "ashore");
             if (there.size() > 4) line(say("and %zu more", there.size() - 4), "");
             for (size_t i = 0; f && i < f->bound.size() && i < 3; ++i) line(c.units[size_t(f->bound[i])].name, "about " + day((f->lands[i] + 23) / 24));
-            if (f && f->agreed) line(upper(count(f->agreed, "more is promised", "more are promised")), words(f->why) == words(Overseas::Sends) ? "" : "waits", kBlue);
+            if (f && f->agreed) line(upper(count(f->agreed, "more is promised", "more are promised")), f->why == Overseas::Sends || f->why == Overseas::Untrained ? "" : f->why == Overseas::Depots ? "next about " + day(c.depotDay(*f, w, 1 - f->agreed) + 5) : "waits", kBlue);
             y += 8 * s;
         }
         const Dispatch go = dispatch(c, ally, most ? abroad_.many : 0);
@@ -96,7 +96,7 @@ void Ui::abroadSheet(Paint& p, app::Game& g) {
         const int left = std::max(0, w.home / 10 + int(w.soon.size()) - (most ? abroad_.many : 0));
         say_("What stays at home", upper(count(left, "trained division", "trained divisions")) + ", and " + count(std::max(0, (w.raw + w.forming) / 10 - int(w.soon.size())), "that is", "that are") + " still in training. " + (w.keep >= 10 ? "The General Staff would keep " + count(w.keep / 10, "trained one", "trained ones") + (w.coast ? " while the enemy holds the coast across the water." : " for our own coast.") : std::string("Our coast needs no more: nobody holds the one across the water.")), left * 10 < w.keep);
         say_("What " + him + " says", w.lost ? "The capital is lost." : (w.pressed ? "The front is broken. " + him + " asks for everything we have." : w.want >= 10 ? him + " hopes for " + count(w.want / 10, "division", "divisions") + " of ours in all." : him + " asks for none.") + (abroad_.front.empty() ? "" : " " + abroad_.front));
-        say_("The way", f && f->why != Overseas::Sends && f->agreed ? "They do not sail for now: " + std::string(words(f->why)) + "." : go.way + ".");
+        say_("The way", f && f->agreed && f->why == Overseas::Depots ? "The harbour and the roads behind it have to be made ready for each of them: the depots take one division more every six days at first, later one a month." : f && f->why != Overseas::Sends && f->agreed ? "They do not sail for now: " + std::string(words(f->why)) + "." : go.way + ".");
         if (most) ticket(p, {x, y0 + h - 60 * s, x + 170 * s, y0 + h - 22 * s}, abroad_.many == 1 ? "Send one" : "Send them", s * 0.9f, [this, &g, ally, land] {
             did("send"), did("decision"), g.answers.push_back({say("begin:send:%d:%d", int(ally), abroad_.many), 0}), couldDay_ = -1;
             theirLead_ = abroad_.led ? ally : 0, abroad_.ally = 0, sound::play(sound::Cue::Stamp);
@@ -113,7 +113,7 @@ void Ui::abroadSheet(Paint& p, app::Game& g) {
             for (size_t i = 0; i < f->bound.size() && i < 5; ++i) line(c.units[size_t(f->bound[i])].name, day((f->lands[i] + 23) / 24));
         }
         if (f && f->promised > 0) y += 8 * s, line(upper(count(f->promised, "more is promised", "more are promised")), f->by > 0 ? "by " + day(f->by / 24) : "", kBlue);
-        say_("What " + him + " says", !f || !f->begun() ? (w.why == Overseas::Sends ? "Its divisions are getting ready." : "None comes for now: " + std::string(words(w.why)) + ".") : f->why == Overseas::Sends ? "More come as soon as they are ready." : "No more for now: " + std::string(words(f->why)) + ".");
+        say_("What " + him + " says", !f || !f->begun() ? (w.why == Overseas::Sends ? "Its divisions are getting ready." : "None comes for now: " + std::string(words(w.why)) + ".") : f->why == Overseas::Sends ? "More come as soon as they are ready." : f->why == Overseas::Depots ? "The depots of the first ones are being set up. The next division can come about " + day(c.depotDay(*f, w, 1) + 6) + "." : "No more for now: " + std::string(words(f->why)) + ".");
         if (f && !f->said.empty()) say_("Its last answer", f->said);
         say_("What it has at home", upper(count(w.home / 10, "trained division", "trained divisions")) + ", and " + count(std::max(0, (w.raw + w.forming) / 10 - int(w.soon.size())), "that is", "that are") + " still in training" + (w.keep >= 10 ? ". It keeps " + count(w.keep / 10, "trained one", "trained ones") + " for its own coast." : "."));
         std::string why;

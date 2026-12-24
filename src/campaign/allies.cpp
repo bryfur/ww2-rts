@@ -357,7 +357,7 @@ void Campaign::sendMore(Overseas& f, const Weighed& w) {
     if (f.nation == player) {                                   // what he has signed for and cannot sail he hears, once for each reason
         f.why = why;
         if (went) f.told = Overseas::Sends;
-        else if (f.agreed > 0 && why != Overseas::Sends && why != Overseas::Depots && why != f.told) f.told = why, say(Event::Word, player, f.place, 1, "Our divisions for " + the(nations[f.host].name) + " are not sailing for now: " + words(why), true).other = f.host;
+        else if (f.agreed > 0 && why != Overseas::Sends && why != Overseas::Depots && !(why == Overseas::Untrained && !w.soon.empty()) && why != f.told) f.told = why, say(Event::Word, player, f.place, 1, "Our divisions for " + the(nations[f.host].name) + " are not sailing for now: " + words(why), true).other = f.host;
         return;
     }
     // Said when it matters: that nobody else is to come, and why, once there are some; the same reason not twice.
@@ -502,6 +502,8 @@ int Campaign::maySend(uint8_t ally, Overseas* there) const {
     if (!player || !overSea || !sea || !ally || ally >= kNations || ally == player) return 0;
     const Overseas* f = force(player, ally);
     if (f && (f->wants > 0 || f->agreed > 0 || f->leaves || f->over)) return 0;       // it has asked already, or they are on their way
+    // Only where a front runs or could run by land: nobody sends divisions to an island that nobody can reach.
+    if (const Book* b = bookOf(ally); b && std::none_of(b->theatres.begin(), b->theatres.end(), [&](const Theatre& t) { return t.kind == command::Kind::Front || t.kind == command::Kind::Gate; })) return 0;
     const Weighed w = weighAlly(player, ally);
     if (w.why == Overseas::Peace || w.why == Overseas::ByLand || w.why == Overseas::Lost || w.why == Overseas::Harbours) return 0;
     int n = 0, first = -1;                                      // first: whoever could sail today, to be asked about the way

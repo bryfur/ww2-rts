@@ -99,12 +99,7 @@ void Ui::hudButton(Paint& p, app::Game& g, Rect r, const Button& b) {
     hots_.push_back({r, std::move(click), {}, b.name});
 }
 
-int Ui::armyWaits(const app::Game& g) const {
-    const campaign::Campaign& c = *g.war;
-    int n = c.waits ? waitingFor(g) : 0;
-    if (c.calms) for (int h : lulls(g)) n += c.hqs[size_t(h)].wish != campaign::Hq::Content;
-    return n;
-}
+int Ui::armyWaits(const app::Game& g) const { return g.war->waits ? waitingFor(g) : 0; }        // a quiet front can wait: its slip comes by itself, and until then its number stands on the paper alone
 void Ui::putDown(app::Game& g) {
     if (g.squadron >= 0) chooseSea(g, -1);
     tool_ = Tool::None, fleet_ = -1, airHq_ = -1, giving_ = false, standings_.clear(), flights_.clear();
@@ -128,7 +123,7 @@ void Ui::deskRow(Paint& p, app::Game& g, Rect r) {
         if (near) hint_ = k.hint;
         if (i) p.t.box(b.x0, b.y0 + 4 * s, b.x0 + std::max(1.0f, s), b.y1 - 4 * s, alpha(kInk, 0.22f));
         p.sign(x, y + 4.5f * s, k.word, 13, k.on ? kCream : kInk, Centre);
-        if (k.count) p.t.disc(x + wide / 2 + 11 * s, y, 7 * s, kTicket, 0), p.sign(x + wide / 2 + 11 * s, y + 4 * s, std::to_string(k.count), 11, kCream, Centre);
+        if (k.count) p.t.disc(x + wide / 2 + 11 * s, y, 7 * s, i ? kBlue : kTicket, 0), p.sign(x + wide / 2 + 11 * s, y + 4 * s, std::to_string(k.count), 11, kCream, Centre);
         hots_.push_back({b, [click = k.click] { click(), sound::play(sound::Cue::Paper); }, {}, k.name});
     }
 }

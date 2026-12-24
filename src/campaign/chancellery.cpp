@@ -572,7 +572,7 @@ std::vector<Could> could(const Campaign& c) {
         if (c.mayBeg(ally, Overseas::More)) {
             Could x;
             x.id = "more:" + id, x.days = 2, x.title = "Ask " + him + " for more divisions";
-            x.text = there || way ? std::to_string(there) + " of its divisions " + (there == 1 ? "is" : "are") + " with us" + (way ? ", and " + std::to_string(way) + (way == 1 ? " is" : " are") + " on the way" : "") + "." : "None of its divisions is with us.";
+            x.text = there || way ? (there ? std::to_string(there) + " of its divisions " + (there == 1 ? "is" : "are") : std::string("None of its divisions is")) + " with us" + (way ? ", and " + std::to_string(way) + (way == 1 ? " is" : " are") + " on the way" : "") + "." : "None of its divisions is with us.";
             if (f && f->hq >= 0 && f->why != Overseas::Sends) x.text += " It is sending no more for now: " + std::string(words(f->why)) + ".";
             x.price = "It answers in two days. After that we cannot ask again for two months, unless our front breaks.";
             out.push_back(std::move(x));

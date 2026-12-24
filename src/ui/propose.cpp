@@ -103,7 +103,8 @@ void Ui::propose(app::Game& g) {
     if (!turn_.key.empty()) {                                   // still true, and not for ever
         const Bid now = proposalOf(g, turn_.key);
         if (now.go && now.id == turn_.id && c.hour < turnSince_ + (peace ? 21 : 4) * 24) { turn_ = now; return; }
-        if (now.go && now.id == turn_.id) heardOut_[turn_.key] = c.hour;
+        // Nobody may speak twice in a row: it lay there long enough, or its matter is over. The hour is set back, so that a staff whose matter has gone may come again after three days.
+        heardOut_[turn_.key] = now.go && now.id == turn_.id ? c.hour : c.hour - rest + (peace ? 14 : 3) * 24;
         turn_ = {}, turnFrom_ = std::max(turnFrom_, c.hour + (peace ? 48 : 12));
         return;
     }
@@ -113,7 +114,9 @@ void Ui::propose(app::Game& g) {
         if (const auto it = heardOut_.find(k.key); it != heardOut_.end() && c.hour < it->second + rest) return;
         if (Bid q = proposalOf(g, k.key); q.go && !q.id.empty()) turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);
     };
-    if (peace) for (auto& k : calm) each(k); else for (auto& k : war) each(k);
+    std::vector<Staff> line(peace ? std::begin(calm) : std::begin(war), peace ? std::end(calm) : std::end(war));
+    std::stable_sort(line.begin(), line.end(), [&](auto& a, auto& b) { auto at = [&](auto& k) { const auto it = heardOut_.find(k.key); return it == heardOut_.end() ? -1000000 : it->second; }; return at(a) < at(b); });          // whoever has been silent longest
+    for (auto& k : line) each(k);
 }
 
 // Below "What is asked of you", or in its place.

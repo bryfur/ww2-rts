@@ -52,6 +52,8 @@ Code: `src/campaign/beyond.cpp`, `readWorld` in `src/states/load.cpp`. `WW2_NO_W
 | `states/laws` | arms, loans, trade: a law holds from its act (`act`) to the one that ends it (`ends`), or on its days. `effect` "arms:none", "arms:cash and carry", "arms:on credit" decides what may be bought and given (`Campaign::armsLaw`) |
 | `goods` | what it sells by treaty, behind the rows of `data/peace/goods.tsv` |
 
+The men of `units_*` are those who stood in the ranks of the divisions and brigades named there, not those on a ministry's rolls: China's rows of September 1939 come to 1.29 million, 48 per cent of the 2,685,000 on Chungking's rolls, because staffs, schools, depots, hospitals and airmen are not in them and because we take about half of a division's places to have been empty, as Su Shengxiong (2024, note 60) does for the winter offensive; `army_sums.tsv` has the books' numbers beside ours, and `tools/oob/world_check.py` fails when the two drift apart.
+
 Egypt, Iraq, Iran and Arabia have rows too, but lie on the chart and go with Britain's wars there; Portugal and Ireland have no government in `data/states`. They have no say yet.
 
 ## Two sides of an ocean

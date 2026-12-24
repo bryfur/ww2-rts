@@ -136,6 +136,8 @@ int main(int argc, char** argv) {
         const bool was = !t.armistice && t.broke < 0 && t.cost[a.cabinets.power[de]] >= 200;
         t.day -= 700;
         for (size_t i = 0; i < a.units.size(); ++i) if (auto& u = a.units[i]; u.nation == fr && i % 8) u.men = 0, u.state = State::Disbanded;
+        for (auto& n : a.nations) n.foes &= ~(1ull << de);
+        a.nations[de].foes = 0;                                 // whoever did not sign has gone home as well
         a.nations[fr].foes |= 1ull << id("Italy"), a.nations[id("Italy")].foes |= 1ull << fr;
         days(a, 9);
         const auto& now = a.affairs.treaties.back();

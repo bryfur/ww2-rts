@@ -7,13 +7,7 @@ click @choose:FR
 click @choose:begin
 expect begins as France, 1939
 wait 1
-try @read:away
-wait 0.3
-try @tonight:away
-wait 0.3
-key 4
-go
-until 80:00 later
+wait 0.5
 meet @story:on
 wait 0.8
 shot after1

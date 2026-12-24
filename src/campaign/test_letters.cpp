@@ -228,6 +228,8 @@ int main(int argc, char** argv) {
                     for (auto& o : h.w.view.side) o.foes &= ~Bits{de};
                 }
                 h.day(answer, false);
+                if (answer && !h.days.empty() && h.w.view.day - h.days.back() == 100) for (size_t q = 0; q < d->questions.size(); ++q) if (const auto& c = h.w.states.crisis(int(q)); c.stage >= States::Talks && c.stage <= States::Fighting)       // what keeps everybody else away
+                    printf("      %s, %s, seed %d, answer %d, 100 days without a paper: open is %s: stage %d, rise %d, table %d, brief %d, mine %d, asked by %s%s\n", id.c_str(), calendar::words(h.w.view.day).c_str(), int(seed), answer, d->questions[q].id.c_str(), int(c.stage), int(c.rise), int(c.table), int(c.brief), int(c.mine), c.claimant >= 0 ? d->powers[size_t(c.claimant)].id.c_str() : "-", c.claimant >= 0 && h.w.view.side[c.claimant].beaten ? ", who is beaten" : "");
             }
             const bool whole = h.w.view.day >= until;
             for (int day = first; day + 30 <= h.w.view.day; day += 30) ++months, empty += std::none_of(h.days.begin(), h.days.end(), [&](int x) { return x > day && x <= day + 30; });

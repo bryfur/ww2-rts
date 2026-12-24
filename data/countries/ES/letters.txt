@@ -1111,7 +1111,7 @@ need from:1936-04-20
 weight 56
 text The Basque provinces voted for a statute of their own in 1933, and the paper has been lying in a committee of the Cortes ever since. Catalonia has one. Mr Aguirre is thirty-two, a Catholic, and used to play football for Bilbao. He does not know, he says, why his people should have to be of the left to be allowed to speak Basque at the post office.
 text If he had his statute, Bilbao's iron, its yards and its young men would belong to the Republic whatever happened. In Navarre they would say that Spain is being cut into slices.
-source memory: the statute voted on 5 November 1933, taken up again in spring 1936 and passed on 1 October, in the war; Aguirre had played for Athletic
+source WP_EUSKO36: the statute voted on 5 November 1933 and passed on 1 October 1936, in the war; memory: that Aguirre had played for Athletic
 answer Sign it before the summer
 costs At the post office of Guernica people queue in order to be served in Basque. In Pamplona General Mola has visitors.
 gives within men 9000;within loyal 4;within guns 10;urge rising 9

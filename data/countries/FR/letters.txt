@@ -71,7 +71,7 @@ need !axis, !beaten:IT, !war:FR-IT, !from:1936-09-01
 weight 55
 text Since last summer there has been a paper which General Gamelin and Marshal Badoglio have signed. If it comes to war with Germany, our divisions in the Alps may go to the Rhine, and Italian ones come through the tunnels to stand beside them. It is the best paper he has, he says.
 text Now London wants Italy to be punished for Ethiopia, and asks us for harbours. General Gamelin asks to be told whether he still has ten divisions more, or ten fewer.
-source memory: the agreement of Gamelin and Badoglio, June 1935, and what the sanctions did to it; the number is ours in size. What Italy did in Ethiopia stands in Italy's record
+source WP_FRIT35: the military agreement of Gamelin and Badoglio, June 1935, on help against Germany; memory: that divisions of the Alps were to go to the Rhine, and what the sanctions did to it; the number is ours in size. What Italy did in Ethiopia stands in Italy's record
 answer The paper holds. Bring some of them to the east now
 costs In Rome it is read as a yes, and in London as a no. In Geneva our delegate looks out of the window at the lake.
 gives troops 3 6.18 49.12 Metz;alarm IT -8;alarm GB 7;alarm SU 3;stake rhineland 3

@@ -121,7 +121,7 @@ need from:1936-02-01, !from:1936-11-01
 weight 55
 text Nearly all the shells that Britain fills are filled at Woolwich, by people who are very careful. On three sides of the Arsenal stands London. On the fourth is the river, which can be seen from the air by night.
 text The Superintendent has found a wet valley at Chorley in Lancashire. It has clouds, three railway lines, and thousands of women who used to work in cotton and do not any more. It would take three years. Kent and Woolwich have Members of Parliament, and both have written.
-source HC_ROF39; memory: the filling factory at Chorley, chosen in 1936, begun in 1937, opened in 1939; the letters of the Members are ours
+source WP_CHORLEY: the filling factory at Chorley, meant to take the place of Woolwich, opened on 31 March 1939; memory: chosen in 1936, begun in 1937; the letters of the Members are ours
 answer Lancashire
 stands
 costs Three years, as he has said. Woolwich keeps its band.
@@ -1363,17 +1363,17 @@ told Ireland keeps its harbours, and stays out of the war
 letter gbw_neutrals
 from NL
 writer The Netherlands Minister
-title Four hundred ships in the Downs
+title Eighty ships at anchor
 place 1.45 51.22 The Downs
 sign ship
 need war:GB-DE, !beaten:NL, !war:NL, from:1939-09-20
 weight 78
-text Every ship that is bound for Rotterdam, Antwerp, Oslo or Copenhagen is taken into the Downs, and waits there until somebody has read its papers. That is eight days, or fourteen. There are fresh vegetables in some of the holds.
+text Every ship that is bound for Rotterdam, Antwerp, Oslo or Copenhagen is taken into the Downs, and waits there, or off Kirkwall or Weymouth, until somebody has read its papers. Today there are eighty of them. Most are gone after four days, and some lie there for three weeks. There are fresh vegetables in some of the holds.
 text The Minister speaks for The Hague, and has brought greetings from Brussels and Oslo. All three eat what we let through. All three have a neighbour who asks every morning how much of it was meant for him. From Berlin's side it is mines that they get. From ours it is forms.
-source memory: the contraband control at the Downs from September 1939, and the protests of the neutrals; HANCOCK chapter 6 on the war trade agreements. The vegetables are ours
+source HC_DOWNS: 80 neutral ships at the three bases on 2 December 1939, 47 of them for four days or less; memory: Weymouth as one of the three, and the certificates; HANCOCK chapter 6 on the war trade agreements. The vegetables are ours
 answer Every ship, every hold, every paper
 stands
-costs Fourteen days. The cabbage is thrown overboard off Deal.
+costs The cabbage is thrown overboard off Deal.
 gives alarm NL 2;alarm BE 1;alarm NO 1
 told The Royal Navy searches every neutral ship in the Downs
 answer A certificate from our consul, and nobody waits

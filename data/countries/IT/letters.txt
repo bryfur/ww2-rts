@@ -1108,7 +1108,7 @@ need war:DE-GB, held:austria, !war:IT, !beaten:DE, !war:DE-IT
 weight 74
 text At the Brenner some thousand people pour concrete by day and by lamplight. It is for guns that look north. Our ally lives there. Count Ciano has told the German Ambassador that it had been ordered long ago and that contractors have to be paid.
 text In the valley the wall has a name already. It is called the line "I don't trust you". The engineers ask whether they should go on in winter, which is dear, and which can be seen from the Austrian side with the naked eye.
-source WP_VALLO: the works in South Tyrol and the nickname; memory: that they were hurried from autumn 1939. Ciano's explanation is ours
+source WP_VALLO; PANORAMA_VALLO: the works that look north after September 1939, and the nickname. Ciano's explanation is ours
 answer Go on, and faster
 costs The German Military Attaché goes skiing there every Sunday. Berlin says nothing, and sends the coal a week late.
 gives dig 560 11.55 46.95 30 Brenner in 150d;alarm DE 6;alarm GB -3;alarm FR -4;dial steel.building 94% for 4;goods coal -60

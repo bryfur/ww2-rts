@@ -25,18 +25,22 @@ wait 0.3
 key e
 wait 0.6
 shot spaina
-click @eco:manpower
+key 2
 wait 0.4
 shot spainb
-click @eco:equipment
+key 1
 wait 0.4
 shot spainc
-click @eco:supplies
+key 3
 wait 0.4
 shot spaind
+key 4
+wait 0.5
+click @good:grain
+wait 0.3
 click @more:trade:grain_plate
 wait 0.6
-click @eco:overview
+key 1
 go
 until 920:00
 wait 0.8

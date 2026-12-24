@@ -57,10 +57,11 @@ void Ui::layout(app::View& v, app::Game& g) {
     }
     const float top = (kHud + 6) * s;                           // under the buttons
     force_ = {e, top, e + w, top + (80 + std::min(tall, std::max(kTile * 3, v.h * 0.60f / s - 90 - kHud))) * s};
-    diary_ = {v.w - e - w, e, v.w - e, e + std::clamp(v.h * 0.37f, 220 * s, 440 * s)};
+    const float under = aloft_ && g.war && g.front && papers_ && (g.war->season || !g.papers.empty()) ? 56 * s : e;            // below the weather
+    diary_ = {v.w - e - w, under, v.w - e, under + std::clamp(v.h * 0.37f, 220 * s, 440 * s)};
     if (aloft_ && g.war && papers_) {                           // what he has ordered stands at its head, and the news keep their room below it
         marches_ = marches(g);
-        diary_.y1 = std::min(e + v.h * 0.6f, diary_.y1 + float(std::min<size_t>(marches_.size(), 5)) * 31 * s);
+        diary_.y1 = std::min(under + v.h * 0.6f, diary_.y1 + float(std::min<size_t>(marches_.size(), 5)) * 31 * s);
     }
 }
 
@@ -87,7 +88,7 @@ static std::string weather(const Battle& b) {
 
 // ---- The clock ----------------------------------------------------------------------------------------------------
 void Ui::clockSheet(Paint& p, app::Game& g) {
-    const float s = p.s, w = 446 * s, x = std::floor(p.v.w / 2 - w / 2), y = -6 * s, h = 48 * s;
+    const float s = p.s, w = kClock * s, x = clockLeft(p), y = -6 * s, h = 48 * s;
     const Rect r{x, y, x + w, y + h};
     p.sheet(r, 1);
     hots_.push_back({r, {}, [this, &g](int d) { speed(g, d); }});
@@ -525,7 +526,7 @@ void Ui::telegram(Paint& p, app::Game& g) {
         if (wireOpens_ == DayReport) day_ = true;
         else if (wireOpens_ == MorningPaper) morning_ = true;
         else if (wireOpens_ == EndPaper) end_ = true;
-        else if (wireOpens_ == BuildingPage) worksOpen(g);
+        else if (wireOpens_ == BuildingPage) worksOpen(g, wirePage_);
         else if (wireOpens_ == LabPage) labOpen(g);
         else if (wireOpens_ == LandPage) openLand(g, wireLand_);
         else if (wireOpens_ == TablePage) seat_.aside = false;

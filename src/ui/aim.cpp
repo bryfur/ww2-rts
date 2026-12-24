@@ -266,7 +266,8 @@ void Ui::drawFire(Paint& p, app::Game& g) {
     for (auto& [j, ink] : hit) {
         const Company& c = b.companies[size_t(j)];
         if (c.side != g.player && c.seen < 300) continue;
-        const Effect e = effect(g, j);
+        Effect e = effect(g, j);
+        if (c.side == g.player && e.much < 2) e.word = state(c);         // of ours what they are doing, by their order; of his what the fire does
         Pixel q = p.at(where(g, j));
         for (auto& m : g.marks) if (m.company == j) q = {(m.x0 + m.x1) / 2, m.y1, true};
         if (q.ok) label(p, {{q.x, q.y + 23 * s, true}, {q.x + 46 * s, q.y - 2 * s, true}, {q.x - 46 * s, q.y - 2 * s, true}, {q.x, q.y - 36 * s, true}}, e.word, c.side == g.player ? e.much > 1 ? kRed : kInk : e.much > 1 ? kWell : kInk, true);

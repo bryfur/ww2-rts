@@ -199,7 +199,7 @@ template <class A> void Campaign::visit(A& a) {
             if (!k.plain) k.plain = k.data;
             for (size_t p = k.plain->powers.size(); p < k.nation.size(); ++p) if (k.nation[p]) k.power[k.nation[p]] = -1;
             k.nation.resize(k.plain->powers.size());
-            if (!k.states.load(bytes, k.plain)) a.ok = false; else k.data = k.states.data, k.nation.resize(k.data->powers.size(), 0), k.gives.resize(k.data->questions.size());
+            if (!k.states.load(bytes, k.plain, &unfit)) a.ok = false; else k.data = k.states.data, k.nation.resize(k.data->powers.size(), 0), k.gives.resize(k.data->questions.size());
         }
         a.powers = A::reading ? cabinets.states.had : cabinets.states.width();
         a.list(acts, [&](states::Act& q) { all(q.day, q.by, q.about, q.what, q.question, q.row, q.due), a.text(q.text); if (A::reading && a.ok && q.what != states::What::Decree && q.what != states::What::Order) q.row = int16_t(cabinets.states.standsNow(q.row)); });
@@ -608,6 +608,26 @@ template <class A> void Campaign::visit(A& a) {
         if (skyReal < 0 || (!frozen.empty() && frozen.size() != kNations)) a.ok = false;
         for (auto& q : grounds) if (q.hq < 0 || size_t(q.hq) >= hqs.size() || q.what >= Going::kGoings) a.ok = false;
     } else grounds.clear();
+    // Wars beyond the chart, afield.cpp: only where land has changed hands or an army is in the field. It begins with a 30. Pieces and countries by their names, so that later tables may have more of them.
+    bool far_ = !farHosts.empty() || !farPushes.empty();
+    if (farLand) for (size_t k = 0; k < farHolds.size(); ++k) far_ |= farHolds[k] != farLand->pieces[k].first;
+    if constexpr (A::reading) {
+        far_ = a.ok && a.p != a.end && *a.p == 30, farHosts.clear(), farPushes.clear();
+        if (farLand) for (size_t k = 0; k < farHolds.size(); ++k) farHolds[k] = farLand->pieces[k].first;
+    }
+    if (far_) {
+        uint8_t mark = 30, version = 1;
+        all(mark, version);
+        if (version != 1) a.ok = false;
+        auto who = [&](uint8_t& n) { std::string s; if constexpr (!A::reading) s = beyondOf(n) ? beyondOf(n)->id : nations[n].name; a.text(s); if constexpr (A::reading) { n = 0; for (size_t i = 1; i < nations.size() && !n; ++i) if (beyondOf(uint8_t(i)) ? beyondOf(uint8_t(i))->id == s : nations[i].name == s && !s.empty()) n = uint8_t(i); } };
+        auto where = [&](int16_t& k) { std::string s; if constexpr (!A::reading) s = farLand->pieces[size_t(k)].key; a.text(s); if constexpr (A::reading) { k = -1; if (farLand) for (size_t i = 0; i < farLand->pieces.size() && k < 0; ++i) if (farLand->pieces[i].key == s) k = int16_t(i); } };
+        std::vector<std::pair<int16_t, uint8_t>> taken;
+        if constexpr (!A::reading) for (size_t k = 0; k < farHolds.size(); ++k) if (farHolds[k] != farLand->pieces[k].first) taken.push_back({int16_t(k), farHolds[k]});
+        a.list(taken, [&](std::pair<int16_t, uint8_t>& t) { where(t.first), who(t.second); if constexpr (A::reading) if (t.first >= 0 && t.second) farHolds[size_t(t.first)] = t.second; });
+        a.list(farHosts, [&](FarHost& h) { who(h.nation), all(h.men, h.calls, h.lost, h.owed, h.band, h.raid, h.took); });
+        a.list(farPushes, [&](FarPush& p) { where(p.piece), who(p.by), all(p.town, p.since, p.done); });
+        if constexpr (A::reading) std::erase_if(farHosts, [](auto& h) { return !h.nation || h.men < 0; }), std::erase_if(farPushes, [](auto& p) { return !p.by || p.piece < 0; });
+    }
     // What stands on the map since a letter was answered: masts, works, yards. Only if there are any. It begins with a 31.
     bool marked = !landmarks.empty();
     if constexpr (A::reading) marked = a.ok && a.p != a.end && *a.p == 31, landmarks.clear();
@@ -747,6 +767,7 @@ bool Campaign::sound() const {
 }
 
 bool Campaign::load(const std::vector<uint8_t>& b) {
+    unfit.clear();
     if (!ground || b.size() < 16 || !ours(b.data())) return false;
     uint64_t check;
     std::memcpy(&check, b.data() + b.size() - 8, 8);
@@ -757,6 +778,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     if (!r.ok || r.p != r.end || !c.sound()) {                  // for whoever has to find out why
         fprintf(stderr, "this war does not fit: %s; %zu units, %zu stores for %zu towns, %zu zones for %d x %d squares\n", !r.ok ? "a part cannot be read" : r.p != r.end ? "something is left over" : "something in it is not on this map or in these armies", c.units.size(),
                 c.stock.size(), ground->cities.size(), c.zones_.size(), ground->w, ground->h);
+        unfit = c.unfit;
         return false;
     }
     for (auto& f : c.fear_) f.clear();                          // forget what was worked out for the other state
@@ -765,6 +787,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
     forts_.clear(), raiseWorks(), rights(), skies_.reset(), monthsSet_ = false, weather(), rebuild(), believe(), outfit();
+    if (cabinets) cabinets.states.renew(view());
     eras();
     if (reports) rims();
     return true;

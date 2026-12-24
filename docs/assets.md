@@ -106,6 +106,27 @@ State of 21 December 2026, written by the five modellers, not all baked yet:
 | guns | nearly all guns of Germany, Poland, the Soviet Union, France, Britain; mortars, machine guns, limbers, wagons, kitchens | armoured train, Ju 87 and other aircraft (begun) |
 | build | farms, towns, churches by region; 60 trees; bridge parts, works, ruins, field works | undergrowth, more forms of crowns, stations; map places the new kinds |
 
+## Asia: what serves and what is missing
+
+Written on 24 December 2026 from the companies of `data/world/company_types.tsv` and the files in `assets/models`. In the order in which a battle of 1937 to 1941 would miss them.
+
+| What | Serves already | Missing |
+|---|---|---|
+| **Men, Japan** | nothing | the army's dress of 1930 and 1938, summer and winter: helmet of 1932, field cap, puttees, the straps of the load; officer with sword; cavalry; the navy's landing party with its own helmet and gaiters; crews. No badge of the Kempeitai |
+| **Men, China** | the German helmet of 1935 for the reorganised divisions | grey and blue-grey cotton with puttees and cloth shoes; field cap; summer shorts; the British and French helmets of single armies; straw hat and sandals for Szechwan; the great sword on the back of the 29th Army; the Communists' cap; horsemen of the Ma family; bearers with poles |
+| **Men, others** | British and French dress, but for Europe's climate | tropical dress (wanted already) for Indians with turban and helmet, British, Australians, Dutch and Javanese, Tonkinese, Siamese; Filipinos with guinit helmet; Mongols and Manchukuo's soldiers; the people of the land |
+| **Small arms, Japan** | nothing alike | Type 38 rifle and its long bayonet, Type 99 rifle, Type 11 with its hopper, Type 96 with curved magazine, Type 92 heavy machine gun with its carrying poles, Type 89 grenade discharger |
+| **Small arms, China** | the Mauser rifles (Hanyang 88 nearly, Chiang Kai-shek rifle as the Czech and German ones), ZB 26, `GermanHmg08` for the Type 24 Maxim, `Mortar` for the Type 20, `Flak20` for the Solothurn, C96 pistol | the great sword; the Type 27 discharger |
+| **Guns, Japan** | `Howitzer150Skoda25` at a distance for the Type 4 | Type 92 battalion gun, Type 41 regimental gun, Type 94 mountain gun, Type 94 37 mm gun, Type 38 and Type 90 field guns, Type 91 10 cm and Type 96 15 cm howitzers, Type 88 7 cm flak, Type 98 20 mm; pack horses for them |
+| **Guns, China** | `Pak36_1936`, `InfGun75_1936`, `Bofors37`, `Howitzer122`, `Field76`, `Howitzer150_1936` (32 long ones came), `Mountain75` in place of the Bofors | the Bofors mountain gun of 75 mm; Krupp's of 1900 to 1910 |
+| **Tanks, Japan** | nothing | Type 95 light, Type 97 medium, Type 89 medium, Type 94 tankette, Type 97 tankette, Type 92 car of the cavalry; wrecks; bridging and engineers' tanks last |
+| **Tanks, China** | `Vickers47`, `VickersTwin`, `Pz1_1936`, `L3`, `T26`, `Car222_1936`, `Ba10`, `Ba20` | Vickers amphibious tank (`T37` is near), Carden-Loyd tankette (`Tks` is near); painted blue sun on the turret |
+| **Tanks, others** | `LightMkII`, `Mk6` (also the Dutch Vickers), `Carrier`, `FT`, `Bt7`, `T26` | M3 light tank and half-track (Luzon, December 1941), Marmon-Herrington, Rolls-Royce and Lanchester cars of Malaya and Hong Kong |
+| **Lorries** | `ZIS5`, `GermanTruck` (Henschel, Büssing), British lorries | Type 94 six-wheeler, Ford and Chevrolet of 1937 to 1940, the wood-gas lorry of the Burma Road; handcart, wheelbarrow, ox cart, junk and sampan |
+| **Aircraft, Japan** | nothing | A5M, G3M, B5N, D3A, A6M, G4M; Ki-10, Ki-27, Ki-43, Ki-21, Ki-30, Ki-32, Ki-15, Ki-36, Ki-48; He 112 and BR.20 (`BR20` serves) |
+| **Aircraft, China** | `I15`, `I15bis`, `I16`, `SB`, `TB3`, `DB3`, `Gladiator`, `H75`, `D510`, `CR32`, `Martin167`'s kin | Curtiss Hawk II and III, Boeing 281, Northrop 2EC, Vultee V-11, Martin 139, I-153, P-40 with the shark's mouth |
+| **Ships** | British, French, Dutch and American ones as far as there are | Japan's whole navy; China's gunboats and the two cruisers Ning Hai and Ping Hai; river gunboats, landing boats of the Daihatsu kind, sampans |
+
 ### Where the measurements of the guns come from
 
 Each script in `tools/assets/guns/` says it at its head: the written measures with their source, the photographs by their names on Wikimedia Commons, and what is guessed. In short for the pieces of 1936:

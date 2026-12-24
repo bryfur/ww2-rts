@@ -242,14 +242,37 @@ bool Ui::diveOn(app::Game& g, int32_t x, int32_t y) {
     call(g, "It is too late: they have picked their mark.", "", at), g.report("raid: too late");
     return false;
 }
+int Ui::allowed(const app::Game& g, int32_t& x, int32_t& y) const {
+    const Battle& b = *g.now();
+    if (b.tooNear(g.player, x, y) < 0) return 0;
+    for (int out = 40; out <= 520; out += 40) {
+        int best = -1, foes = -1;
+        for (int k = 0; k < 24; ++k) {                          // of all as near as that the one with the most of him under it
+            const auto u = int32_t(x + out * std::cos(k * 0.261799)), v = int32_t(y + out * std::sin(k * 0.261799));
+            if (b.tooNear(g.player, u, v) >= 0 || !b.ground.inside(u / b.ground.cell, v / b.ground.cell)) continue;
+            int n = 0;
+            for (const Company& c : b.companies) n += c.side != g.player && visible(g, c) && std::hypot(c.x / 10.0 - u, c.y / 10.0 - v) < 250;
+            if (n > foes) foes = n, best = k;
+        }
+        if (best >= 0) { x += int32_t(out * std::cos(best * 0.261799)), y += int32_t(out * std::sin(best * 0.261799)); return out; }
+    }
+    return -1;
+}
 // While he points: where they would fall, who would fire, or why nobody can.
 void Ui::drawPointing(Paint& p, app::Game& g) {
     Spot to;
     if ((tool_ != Tool::GunsOn && tool_ != Tool::SmokeOn && tool_ != Tool::DiveOn) || !inside_ || hot(mx_, my_) || !p.v.pick(mx_, my_, to.x, to.y)) return;
-    const auto x = int32_t(to.x - g.scene.x), y = int32_t(to.y - g.scene.y);
+    auto x = int32_t(to.x - g.scene.x), y = int32_t(to.y - g.scene.y);
     const float s = p.s;
-    const Battle::Shoot r = shootAt(g, x, y);
     const bool smoke = tool_ == Tool::SmokeOn, dive = tool_ == Tool::DiveOn;
+    const int close = smoke ? -1 : g.now()->tooNear(g.player, x, y), off = close < 0 ? 0 : allowed(g, x, y);
+    if (off > 0) {                                              // here not: there it can be done, and the click means that place
+        const Text::Pen no{kRed, kHalo, 1 * s, 6 * s, false};
+        const Spot there{g.scene.x + x, g.scene.y + y};
+        p.stroke(p.ring(to, 60, 60), 1.4f * s, 1.4f * s, no), p.arrow(p.path({to, there}), 1.2f * s, 1.6f * s, 9 * s, {kBlue, kHalo, 1 * s, 0, false});
+        to = there;
+    }
+    const Battle::Shoot r = shootAt(g, x, y);
     std::vector<int> fire;
     for (int i : r.guns) if (!smoke || weapons[types[g.now()->companies[size_t(i)].type].group[0].weapon].smoke) fire.push_back(i);
     const int near = smoke ? -1 : dive ? g.now()->tooNear(g.player, x, y) : r.near;
@@ -265,8 +288,8 @@ void Ui::drawPointing(Paint& p, app::Game& g) {
     const int from = (g.now()->tick + app::Game::kGunDelay + 4) / 5 * 5;
     double reach = 0, least = 1e18;                             // how much it is too far
     for (auto& c : g.now()->companies) if (c.side == g.player && !c.gone() && types[c.type].branch == Branch::Artillery && c.arms[0] > 0) if (const double d = std::hypot(c.x / 10.0 - x, c.y / 10.0 - y), k = weapons[types[c.type].group[0].weapon].range; d - k < least) least = d - k, reach = k;
-    if (near >= 0) hint_ = Words::bare(g, g.now()->companies[size_t(near)]) + " stands within 300 m: nobody fires there";
-    else if (can) hint_ = (dive ? std::string("Dive bombers") : capital(batteries(int(fire.size())))) + (dive ? "" : ", " + clock(from) + " to " + clock(from + (smoke ? 30 : 20))) + (smoke ? "" : under ? "; " + companies(under) + " of his there" : "; nobody known there");
+    if (near >= 0) hint_ = Words::bare(g, g.now()->companies[size_t(near)]) + " stands within 300 m: nobody fires there. Smoke may fall there";
+    else if (can) hint_ = (off > 0 ? Words::bare(g, g.now()->companies[size_t(close)]) + " stands within 300 m of there: " + far_(off) + " further on. " : std::string()) + (dive ? std::string("Dive bombers") : capital(batteries(int(fire.size())))) + (dive ? "" : ", " + clock(from) + " to " + clock(from + (smoke ? 30 : 20))) + (smoke ? "" : under ? "; " + companies(under) + " of his there" : "; nobody known there");
     else hint_ = least > 0 && reach > 0 ? "Out of range by " + far_(least) : smoke && !r.guns.empty() ? "No smoke shells with those that reach it" : r.late ? "Those in range are moving or pinned down" : "No battery can fire there";
 }
 bool Ui::sendReserve(app::Game& g, int32_t x, int32_t y) {

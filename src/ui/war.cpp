@@ -188,7 +188,7 @@ static std::string menFirst(const Campaign& c, const Event& e, std::string t) {
         const auto m = c.sea.men(l.ship);
         if (s.state != navy::State::Sunk || !m.dead) return t;
         for (auto [was, now] : {std::pair{" strikes a mine and sinks ", "she struck a mine "}, {" is torpedoed and sinks ", "she was torpedoed "}, {" is sunk by aircraft ", "she was sunk by aircraft "}, {" is sunk ", "she was sunk "}}) if (const size_t k = t.find(was); k == s.name.size())
-            return thousands(m.dead) + " of the " + thousands(m.aboard) + " men of " + (c.friends(c.player, e.nation) ? "" : people(c.nations[e.nation].name) + " ") + s.name + " are lost: " + now + t.substr(k + std::string(was).size());
+            return thousands(m.dead) + " of the " + thousands(m.aboard) + " men of " + (c.friends(c.player, e.nation) ? "" : "the " + people(c.nations[e.nation].name) + " ") + s.name + " are lost: " + now + t.substr(k + std::string(was).size());
     }
     return t;
 }
@@ -222,7 +222,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     int kind = -1;
     bool told = false, great = false;                           // a slip, and the clock goes on; or it stands: slips.hpp
     switch (e.what) {
-    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && !c.war(me) && idOf(c, me) != "DE"; break;       // wars among others go into the diary only, but whoever is at peace himself is told
+    case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = follows(c, e) ? -1 : e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && (e.other == me || (!c.war(me) && idOf(c, me) != "DE")); break;       // wars among others go into the diary only, but whoever is at peace himself is told
     case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; great = heed(Matter::CapitalFalls) == Heed::Stops && std::any_of(c.ground->cities.begin(), c.ground->cities.end(), [&](auto& k) { return k.capital && k.cell == e.cell; }); break;
     case Event::Lost: case Event::Interned:
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
@@ -302,6 +302,7 @@ void Ui::hear(app::Game& g, const Event& e) {
         if (e.other == me) { if (const std::string whom = stands(); why.find(" its word") == std::string::npos && !whom.empty()) why = "It promised to defend " + whom + "."; }
         else if (e.nation == me) {                              // our own word: for whom, and no reasons of state
             if (starts(t, whose + " attacks ")) t = "We attack " + t.substr(whose.size() + 9);
+            else if (starts(t, whose + " invades ")) t = "We invade " + t.substr(whose.size() + 9);
             else if (t.find(" declares war on ") != std::string::npos) {
                 t = "We declare war on " + the(c.nations[e.other].name), why.clear(), kind = WarDeclared;
                 const int him = c.cabinets ? c.cabinets.power[e.other] : -1;
@@ -325,6 +326,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (g.trace && c.hour - e.hour < 24 && warHeard_ >= warOld_ && ((kind == WarDeclared && (e.other == me || e.nation == me) && warHolds_[WarDeclared] == 2) || (matterOf(c, e) != Matter::kAll && e.what != Event::Asks && e.nation == me && heed(matterOf(c, e)) == Heed::Stops))) owed_.push_back({c.hour, n.text});
     if (e.what == Event::Sea && t.find(" mines laid ") != std::string::npos) n.weight = 0, n.small = true;
     n.others = e.nation != me && e.other != me && (e.what == Event::Sea || e.what == Event::Raid || e.what == Event::Note || e.what == Event::Lost || e.what == Event::Interned);
+    if (e.what == Event::Note && e.nation >= kFar && e.other != me) n.afar = t.find(" million people live under ") != std::string::npos ? 2 : 1;
     news_.push_back(n);
     const bool fresh = warHeard_ >= warOld_ && c.hour - e.hour < 24;       // not read up after a war has been opened
     if (e.what == Event::Fought && fresh && e.nation == me) boutOver(g, e);
@@ -1091,7 +1093,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
     std::vector<const News*> shown;
     for (auto& n : news_) {
         const bool close = n.placed && std::hypot(n.at.x - p.v.camera.x, n.at.y - p.v.camera.y) < reach;
-        if (n.weight >= (war && n.others ? 3 : dist > 2.6e6 ? 2 : 1) || (dist < (n.small || n.others ? 1.5e5 : 1.2e6) && close)) shown.push_back(&n);
+        if (n.afar ? n.afar == 2 || (n.weight >= 1 && (!war || dist > 2.6e6)) : n.weight >= (war && n.others ? 3 : dist > 2.6e6 ? 2 : 1) || (dist < (n.small || n.others ? 1.5e5 : 1.2e6) && close)) shown.push_back(&n);
     }
     warScroll_ = std::clamp(warScroll_, 0, std::max(0, int(shown.size()) - 3));
     const float room = r.y1 - head - 14 * s, wide = r.x1 - 12 * s - rule - 8 * s;
@@ -1122,7 +1124,7 @@ void Ui::warDiary(Paint& p, app::Game& g) {
         if ((n.placed || leads) && over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
         if (n.day) p.t.box(row.x0, y + l, row.x1, y + h, alpha(n.mark == 2 ? kRed : kBlue, 0.08f));
         if (n.mark) p.t.box(rule - 1 * s, y + 5 * s, rule + 3 * s, y + h - 4 * s, n.mark == 2 ? kRed : kBlue);        // whose doing it is: a stroke of the pencil at the margin
-        p.sign(x, y + 17 * s, say("%02d:00", n.hour % 24), 12.5f, kFaint);
+        p.sign(x, y + 17 * s, say("%02d:%02d", n.hour % 24, n.hour == g.war->start ? 45 : 0), 12.5f, kFaint);       // a war begins at a quarter to: Game::eve()
         for (size_t q = 0; q < lines.size(); ++q) p.type(rule + 9 * s, y + (17 + 16 * float(q)) * s, lines[q], 13, kInk);
         if (n.placed) hots_.push_back({row, [&g, at = n.at, far = dist > 400e3 ? 250e3 : 0.0] { g.lookAt(at.x, at.y, far); }, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }, say("news:%d", last - k)});
         if (leads) hots_.push_back({row, [this, &g, who = n.country] { openLand(g, who); }, [this](int d) { warScroll_ = std::max(0, warScroll_ + d * 2); }, say("news:%d", last - k)});
@@ -1138,7 +1140,7 @@ void Ui::lossesPage(Paint& p, app::Game& g) {
     p.sign(c1, y, "men", 12, kFaint, Right), p.sign(c2, y, "prisoners", 12, kFaint, Right), p.sign(r, y, "tanks", 12, kFaint, Right);
     y += 5 * s;
     std::vector<int> at;
-    for (size_t i = 1; i < c.nations.size(); ++i) if (c.war(uint8_t(i)) || c.nations[i].dead + c.nations[i].prisoners > 0) at.push_back(int(i));
+    for (size_t i = 1; i < c.nations.size(); ++i) if ((i < kFar && c.war(uint8_t(i))) || c.nations[i].dead + c.nations[i].prisoners > 0) at.push_back(int(i));
     std::stable_sort(at.begin(), at.end(), [&](int a, int b) { return (a == g.nation) > (b == g.nation) || ((a == g.nation) == (b == g.nation) && c.nations[size_t(a)].dead + c.nations[size_t(a)].prisoners > c.nations[size_t(b)].dead + c.nations[size_t(b)].prisoners); });
     for (int i : at) {
         const Nation& n = c.nations[size_t(i)];
@@ -1377,8 +1379,8 @@ void Ui::warTag(Paint& p, app::Game& g) {
     if (a.empty()) return;
     const float wa = p.t.width(a, {14 * s, 0, 0, 0.012f, Text::Sign}), wb = b.empty() ? 0 : p.t.width(b, {12 * s, 0, 0, 0.012f, Text::Sign}) + 8 * s;
     const float wide = wa + wb + 14 * s, y = std::min(my_ + 18 * s, p.v.h - 30 * s), right = std::min(mx_ + 16 * s, p.v.w - wide - 6 * s);
-    if (papers_ && my_ < kHud * s && mx_ < p.v.w / 2 - 231 * s) {           // of the bar: under it, and not over the clock
-        const float bx = std::clamp(mx_ - 20 * s, kEdge * s, std::max(kEdge * s, p.v.w / 2 - 237 * s - wide)), by = (kHud + 4) * s;
+    if (papers_ && my_ < kHud * s && mx_ < barEnd_) {           // of the bar: under it, and not over the clock
+        const float bx = std::clamp(mx_ - 20 * s, kEdge * s, std::max(kEdge * s, barEnd_ - 6 * s - wide)), by = (kHud + 4) * s;
         p.t.paper(std::floor(bx), std::floor(by), std::floor(bx + wide), std::floor(by + 22 * s), kPaper, 8 * s, s, 7), p.sign(bx + 7 * s, by + 15.5f * s, a, 14, ink);
         if (!b.empty()) p.sign(bx + 15 * s + wa, by + 15.5f * s, b, 12, kFaint);
         return;

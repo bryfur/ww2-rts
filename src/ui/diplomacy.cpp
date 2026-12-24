@@ -178,7 +178,7 @@ void Ui::landsHear(app::Game& g) {
 void Ui::landSheet(Paint& p, app::Game& g) {
     if (!landOf(g) || landPage_.nation != land_) return;
     const CountryPage& page = landPage_;
-    const float s = p.s, l = std::max(1.0f, s), w = 424 * s, x1 = p.v.w - kEdge * s, x0 = std::floor(x1 - w), top = (x0 < p.v.w / 2 + 325 * s ? 70 : 6) * s, x = x0 + 18 * s, e = x1 - 18 * s, col = x + 74 * s;
+    const float s = p.s, l = std::max(1.0f, s), w = 424 * s, x1 = p.v.w - kEdge * s, x0 = std::floor(x1 - w), top = (x0 < clockLeft(p) + (kClock + 6) * s ? 94 : 56) * s, x = x0 + 18 * s, e = x1 - 18 * s, col = x + 74 * s;
     const bool own = land_ == g.nation, one = deed_ >= 0 && deed_ < int(deeds_.size());
     struct Row { std::string head, text; int tone; float high; int deed = -1; std::string small; uint32_t ink = kInk; };
     std::vector<Row> rows;
@@ -277,7 +277,7 @@ void Ui::landSheet(Paint& p, app::Game& g) {
         button(p, {e - 90 * s, by, e, by + 24 * s}, "Back", 0, false, [this] { deed_ = -1, landTop_ = 0, sound::play(sound::Cue::Slide); }, kInk, "land:back");
         return;
     }
-    if (!own && page.power >= 0 && !g.war->beyondOf(uint8_t(land_)) && !g.war->enemies(g.nation, uint8_t(land_)) && !g.war->friends(g.nation, uint8_t(land_)) && !g.war->nations[size_t(land_)].fallen)
+    if (!own && page.power >= 0 && !g.war->enemies(g.nation, uint8_t(land_)) && !g.war->friends(g.nation, uint8_t(land_)) && !g.war->nations[size_t(land_)].fallen)
         button(p, {x, by, x + 110 * s, by + 24 * s}, "Declare war", 0, false, !decides() ? std::function<void()>{} : [this] { attack_ = land_; }, kRed, "land:war");
     button(p, {e - 90 * s, by, e, by + 24 * s}, "Close", 0, false, [this] { land_ = 0, landsAt_ = -1, sound::play(sound::Cue::Slide); }, kInk, "land:away");
 }

@@ -54,9 +54,9 @@ expect directive 10th Army: Attack Radom
 wait 0.3
 key 4
 key space
-orders 128:55 wait asked
+orders 200:55 wait asked
 go
-until 131:30 later
+until 203:30 later
 expect slip: Guderian has not waited
 wait 0.3
 shot guderian1

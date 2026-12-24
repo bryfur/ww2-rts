@@ -7,6 +7,12 @@ set(CMAKE_CXX_SCAN_FOR_MODULES OFF)               # we have no modules; the scan
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
+# Debug data is two thirds of every program, and sixty programs hold the same libraries: packed they are a third as large on the disk and on the way to out/.
+include(CheckLinkerFlag)
+check_linker_flag(CXX "-Wl,--compress-debug-sections=zstd" WW2_PACKS_DEBUG)
+if(WW2_PACKS_DEBUG)
+  add_link_options("$<$<LINK_LANGUAGE:CXX>:-Wl,--compress-debug-sections=zstd>")
+endif()
 find_program(CCACHE ccache)
 if(CCACHE)
   set(CMAKE_C_COMPILER_LAUNCHER ${CCACHE})

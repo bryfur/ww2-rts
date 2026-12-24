@@ -982,6 +982,7 @@ public:
     const peace::Exile* exileOf(uint8_t nation) const;
     bool administer(uint8_t land, peace::Hold::Rule r);         // the player says who governs there
     int garrison(uint8_t land, int divisions, uint8_t by);      // so many of those that stand at no front go there: how many did
+    int raise(uint8_t nation, const std::string& name, const std::string& mark, int men, int cell);
     void goAbroad(uint8_t nation, bool lawful);
     const peace::Treaty* truce(uint8_t nation) const;           // the armistice it lives under, null
     bool calmDivision(const Unit& u) const { return truce(u.nation) && u.district >= 0; }                 // one of those an armistice leaves it

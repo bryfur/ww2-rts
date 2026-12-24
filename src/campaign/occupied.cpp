@@ -150,6 +150,22 @@ void Campaign::guardLands() {
     }
 }
 
+// A division that no calendar knows: infantry of its own kind, half its guns, green. How many men it has; 0: there is no room, or nobody it could be made after.
+int Campaign::raise(uint8_t n, const std::string& name, const std::string& mark, int men, int cell) {
+    int like = -1;
+    for (size_t u = 0; u < units.size() && like < 0; ++u) if (const Type& t = types[size_t(units[u].type)]; units[u].nation == n && t.kind == Type::Infantry && !t.local && t.men >= 6000) like = int(u);
+    if (like < 0 || cell < 0 || men < 6000) return 0;
+    const Type& t = types[size_t(units[size_t(like)].type)];
+    Unit u;
+    u.id = units[size_t(like)].id + mark, u.name = name, u.nation = n, u.type = units[size_t(like)].type, u.start = t.men, u.men = std::min(men, t.men), u.guns = int16_t(t.guns / 2);
+    u.cell = u.target = cell, u.hq = -1, u.state = State::Ready, u.mission = Mission::Hold, u.ready = hour, u.experience = 450;
+    nations[n].start += u.men;
+    units.push_back(u);
+    for (auto& q : known) if (!q.empty()) q.resize(units.size());
+    rebuild();
+    return u.men;
+}
+
 // ---- From abroad -------------------------------------------------------------------------------------------------------------------------------
 // The army has laid down its arms, but not all have: the government goes where a friend still fights, if it had fought itself and there is a way out.
 uint8_t Campaign::unionOf(uint8_t n) const {
@@ -214,18 +230,10 @@ void Campaign::abroad() {
         const int age = hour / 24 - e.since;
         const bool known_ = std::any_of(later.begin(), later.end(), [&](auto& u) { return u.nation == n; });
         if (!known_ && e.lawful && e.men >= 9000 && age >= 90 && age % 90 == e.power % 90) {
-            int type = -1, like = -1;
-            for (size_t u = 0; u < units.size(); ++u) if (units[u].nation == n && types[size_t(units[u].type)].kind == Type::Infantry && !types[size_t(units[u].type)].local && types[size_t(units[u].type)].men >= 6000) { type = units[u].type, like = int(u); break; }
             const int at_ = seat(host) >= 0 ? room(seat(host), host) : -1;
-            if (type >= 0 && at_ >= 0) {
-                Unit u = units[size_t(like)];
-                const std::string name = std::string(e.raised == 0 ? "1st" : e.raised == 1 ? "2nd" : e.raised == 2 ? "3rd" : std::to_string(e.raised + 1) + "th") + " Division in exile";
-                Unit fresh;
-                fresh.id = u.id + "-exile" + std::to_string(e.raised + 1), fresh.name = name, fresh.nation = n, fresh.type = int16_t(type), fresh.start = types[size_t(type)].men, fresh.men = std::min(e.men, types[size_t(type)].men);
-                fresh.guns = int16_t(types[size_t(type)].guns / 2), fresh.cell = fresh.target = at_, fresh.hq = -1, fresh.state = State::Ready, fresh.mission = Mission::Hold, fresh.ready = hour, fresh.experience = 450;
-                e.men -= fresh.men, ++e.raised, nations[n].start += fresh.men;
-                units.push_back(fresh);
-                for (auto& q : known) if (!q.empty()) q.resize(units.size());
+            const std::string name = std::string(e.raised == 0 ? "1st" : e.raised == 1 ? "2nd" : e.raised == 2 ? "3rd" : std::to_string(e.raised + 1) + "th") + " Division in exile";
+            if (const int men = raise(n, name, "-exile" + std::to_string(e.raised + 1), e.men, at_)) {
+                e.men -= men, ++e.raised;
                 say(Event::Arrives, n, at_, 1, name + " of " + k.states.the(e.power) + " is formed near " + city(host), false).other = host;
                 rebuild();
             }

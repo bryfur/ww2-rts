@@ -8,7 +8,7 @@
 
 class Text {
 public:
-    enum Face : uint8_t { Map, Typewriter, Sign, Title, kFaces };      // the map's lettering, the interface's two, and our own for titles (tools/ui/letters.py), which has the devices of the emblems from U+E000
+    enum Face : uint8_t { Map, Typewriter, Sign, Headline, Print, Title, kFaces };      // the map's lettering, the interface's two, a newspaper's: its bold and its text, and our own for titles (tools/ui/letters.py), which has the devices of the emblems from U+E000
     bool init(Gpu& gpu, const std::string& font, Format colour, std::string& error);
     void shutdown();
     ~Text() { shutdown(); }
@@ -27,6 +27,11 @@ public:
     void shade(float x0, float y0, float x1, float y1, uint32_t from, uint32_t to, bool down = false);         // one colour going over into another, to the right or down
     // A round field with the colours of a country, in a ring: `cut` says how they lie (shaders/text.frag, kind 10).
     void badge(float x, float y, float r, int cut, uint32_t a, uint32_t b, uint32_t c, uint32_t ring);
+    // Photographs, grey, all kPhotoWide x kPhotoHigh, in so many places on the card: src/render/photos.hpp says which lies where. photo() only outside the passes.
+    static constexpr int kPhotos = 4, kPhotoWide = 1152, kPhotoHigh = 768;
+    void photo(int place, const unsigned char* grey);
+    // One of them, cut to the box as `uv` (corners, 0..1) says: printed on the paper under it, in its ink, or as a print of its own with a white border.
+    void photo(float x0, float y0, float x1, float y1, int place, const float uv[4], uint32_t ink, uint32_t paper, bool print = false);
     void draw(float w, float h);        // inside the last pass; empties the list
     // What has been added since a moment can be moved and faded as one piece, and kept: papers that slide.
     struct Quad { float box[4], uv[4]; uint32_t colour, halo; float soft; uint32_t kind; };
@@ -44,10 +49,10 @@ private:
     const Glyph* glyph(Face f, uint32_t c) const;
     bool has(Face f, uint32_t c) const { return glyphs_[f].count(c) != 0; }
     Gpu* gpu_ = nullptr;
-    Image atlas_;
+    Image atlas_, photos_;
     float range_[kFaces] = {};          // field change per em
     std::unordered_map<uint32_t, Glyph> glyphs_[kFaces];
     std::vector<Quad> quads_;
-    Textures set_;
+    Textures set_, album_;
     Pipeline pipeline_;
 };

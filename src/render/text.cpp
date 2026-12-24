@@ -14,6 +14,8 @@ static uint32_t next(std::string_view& s) {             // one UTF-8 character
     return c;
 }
 
+static constexpr uint32_t kPhotoMips = 5;            // small enough for a picture beside a paper
+
 bool Text::init(Gpu& gpu, const std::string& font, Format colour, std::string& error) {
     std::ifstream f(font, std::ios::binary);
     std::vector<unsigned char> own((std::istreambuf_iterator<char>(f)), {}), pixels;
@@ -39,13 +41,16 @@ bool Text::init(Gpu& gpu, const std::string& font, Format colour, std::string& e
     atlas_ = gpu.image({.width = w, .height = h, .format = Format::R8});
     gpu.write(atlas_, {.width = w, .height = h}, pixels.data(), pixels.size());
     set_ = gpu.textures({&atlas_});
-    PipelineInfo p{.vert = text_vert, .frag = text_frag, .buffers = 1, .textures = {set_}, .colour = colour, .write = false, .blend = true};
+    photos_ = gpu.image({.width = kPhotoWide, .height = kPhotoHigh, .layers = kPhotos, .mips = kPhotoMips, .format = Format::R8, .array = true});
+    for (int k = 0; k < kPhotos; ++k) photo(k, std::vector<unsigned char>(size_t(kPhotoWide) * kPhotoHigh, 128).data());
+    album_ = gpu.textures({&photos_});
+    PipelineInfo p{.vert = text_vert, .frag = text_frag, .buffers = 1, .textures = {set_, album_}, .colour = colour, .write = false, .blend = true};
     pipeline_ = gpu.pipeline(p);
     return true;
 }
 void Text::shutdown() {
     if (!gpu_) return;
-    gpu_->destroy(atlas_), gpu_->destroy(set_), gpu_->destroy(pipeline_);
+    gpu_->destroy(atlas_), gpu_->destroy(photos_), gpu_->destroy(set_), gpu_->destroy(album_), gpu_->destroy(pipeline_);
     gpu_ = nullptr;
 }
 const Text::Glyph* Text::glyph(Face f, uint32_t c) const {       // a letter the face lacks comes from the map's
@@ -90,12 +95,24 @@ void Text::badge(float x, float y, float r, int cut, uint32_t a, uint32_t b, uin
     const float R = r * 1.12f;                                  // room for its shadow
     quads_.push_back({{x - R, y - R, x + R, y + R}, {float(cut), float(c & 0xffffff), float(ring & 0xffffff), 0}, a, b, 1 / r, 10});
 }
+void Text::photo(int place, const unsigned char* grey) {
+    std::vector<unsigned char> b(grey, grey + size_t(kPhotoWide) * kPhotoHigh), half;
+    for (uint32_t m = 0, w = kPhotoWide, h = kPhotoHigh; m < kPhotoMips; ++m, w /= 2, h /= 2) {
+        gpu_->write(photos_, {.layer = uint32_t(place), .mip = m, .width = w, .height = h}, b.data(), b.size());
+        half.resize(size_t(w / 2) * (h / 2));
+        for (uint32_t y = 0; y < h / 2; ++y) for (uint32_t x = 0; x < w / 2; ++x) half[size_t(y) * (w / 2) + x] = uint8_t((b[size_t(2 * y) * w + 2 * x] + b[size_t(2 * y) * w + 2 * x + 1] + b[size_t(2 * y + 1) * w + 2 * x] + b[size_t(2 * y + 1) * w + 2 * x + 1] + 2) / 4);
+        b.swap(half);
+    }
+}
+void Text::photo(float x0, float y0, float x1, float y1, int place, const float uv[4], uint32_t ink, uint32_t paper, bool print) {
+    quads_.push_back({{x0, y0, x1, y1}, {uv[0], uv[1], uv[2], uv[3]}, ink, paper, float(place), print ? 7u : 6u});
+}
 void Text::draw(float w, float h) {
     if (quads_.empty()) return;
     auto s = gpu_->alloc<Quad>(quads_.size());
     std::memcpy(s.map, quads_.data(), quads_.size() * sizeof(Quad));
     const struct { float w, h; } push{w, h};
-    gpu_->use(pipeline_, {&s.buffer}, {set_});
+    gpu_->use(pipeline_, {&s.buffer}, {set_, album_});
     gpu_->constants(push);
     gpu_->draw(uint32_t(quads_.size()) * 6, 1, s.first * 6);
     quads_.clear();

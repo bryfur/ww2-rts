@@ -44,7 +44,7 @@ struct Intelligence {
 };
 
 // ---- State -------------------------------------------------------------------------------------------------------
-// The whole of a foreign army as it is reckoned: tenths of Campaign::potential() and power(), and of divisions. Made anew once a month, once a week by whoever fights it.
+// The whole of a foreign army as it is reckoned: tenths of Campaign::potential() and power(), and of divisions. Made anew once a month, every three days by whoever fights it.
 struct Estimate { int32_t hour = -1, whole = 0, strength = 0, soon = 0, later = 0, coming = 0, divisions = 0, men30 = 0; };       // soon, later: ready in 30 and 150 days; coming: still being raised, till then; men30: as states::Side::day30
 struct Haunt { int32_t cell = -1, weight = 0; };                // where the divisions of a country can be that nobody has found: ten thousandths of them
 

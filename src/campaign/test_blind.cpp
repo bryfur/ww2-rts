@@ -1,5 +1,6 @@
 // Nobody knows what he has not been told (docs/intelligence.md): enemy divisions that nobody has seen are moved, and no plan changes until a report does. And how near to the truth the pictures are.
-// Seconds a part. Needs the map: WW2_DATA.   test_blind [blind|picture|save|all] [SEED] [DAYS]
+// Seconds a part. Needs the map: WW2_DATA.   test_blind [blind|picture|service|save|all] [SEED] [DAYS]
+//   test_blind alarm [SEED]          from 1936 to the summer of 1938 (half a minute): who is afraid of whom, and what a rumour of divisions at the border does to a government
 #include "campaign.hpp"
 #include "map/world.hpp"
 #include <algorithm>
@@ -53,8 +54,28 @@ int main(int argc, char** argv) {
     auto ground = readGround(world, error);
     Campaign c;
     std::vector<std::string> notes;
-    if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, "1939-09-01")) return printf("FAIL  %s\n", error.c_str()), 1;
+    if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, what == "alarm" ? "1936-01-01" : "1939-09-01")) return printf("FAIL  %s\n", error.c_str()), 1;
     c.player = 0, c.seed = seed, c.cabinets.states.begin(c.cabinets.data, c.start / 24, c.seed);
+    if (what == "alarm") {
+        const uint8_t us = id(c, "Czechoslovakia"), him = id(c, "Germany");
+        auto alarm = [&](uint8_t a, uint8_t b) { return c.cabinets.states.alarm(c.cabinets.power[a], c.cabinets.power[b]); };
+        const auto& Q = c.cabinets.data->questions;
+        bool open = false;                                      // Germany can ask for the border land any day
+        for (int h = 0; h < 950 * 24 && !open; ++h) { c.step(); if (h % 24 == 6) for (size_t q = 0; q < Q.size(); ++q) if (Q[q].claimant == c.cabinets.power[him] && Q[q].target == c.cabinets.power[id(c, "Austria")]) open = c.cabinets.states.crisis(int(q)).stage >= states::States::Settled; }
+        for (int h = 0; h < 21 * 24; ++h) c.step();
+        printf("      %s:", dateOf(c.hour / 24).c_str());
+        for (size_t a = 1; a < c.nations.size(); ++a) for (size_t b = 1; b < c.nations.size(); ++b) if (a != b && c.cabinets.power[a] >= 0 && c.cabinets.power[b] >= 0 && alarm(uint8_t(a), uint8_t(b)) >= 110) printf(" %s of %s %d;", c.nations[a].name.c_str(), c.nations[b].name.c_str(), alarm(uint8_t(a), uint8_t(b)) / 10);
+        puts("");
+        int32_t cell = -1;
+        for (int k : ground->landCells) if (c.owner[size_t(k)] == him && (c.rim_of(k) >> us & 1)) cell = k;
+        check(cell >= 0 && c.deceive(him, us, cell, Ruse::Hearsay, 8), "somebody speaks of German divisions " + (cell >= 0 ? c.place(cell) : std::string("nowhere")), cell >= 0 && !c.ruses.empty() ? double(c.ruses.back().units.size()) : 0);
+        const size_t heard = c.events.size();
+        for (int h = 0; h < 45 * 24; ++h) c.step();
+        int up = 0, home = 0;
+        for (size_t i = heard; i < c.events.size(); ++i) if (c.events[i].nation == us) { up += c.events[i].text.find("border troops: it has reports") != std::string::npos, home += c.events[i].text.find("were not there") != std::string::npos; if (c.events[i].weight >= 2) printf("      %s: %s\n", dateOf(c.events[i].hour / 24).c_str(), c.events[i].text.c_str()); }
+        check(up > 0, "its government calls up its border troops", up), check(home > 0, "and sends them home when nobody was there", home);
+        return puts(failures ? "FAILED" : "all good"), failures != 0;
+    }
     const uint8_t de = id(c, "Germany"), fr = id(c, "France"), gb = id(c, "United Kingdom"), su = id(c, "Soviet Union"), pl = id(c, "Poland"), it = id(c, "Italy");
     const auto then = std::chrono::steady_clock::now();
     auto table = [&] {
@@ -125,6 +146,7 @@ int main(int argc, char** argv) {
         check(std::abs(whole(w) - all) < all * 0.25, "and in no more in all: France has as many as before", whole(w));
         if (up && w.ruses.back().seen < 0) { for (int k = 0; k < 6 && w.ruses.back().seen < 0; ++k) w.photograph(de, south, 6), w.hour += 24; check(w.ruses.back().seen >= 0 && there(w) < now - 1, "photographed again and again it falls down", there(w)); }
         // Agents, ciphers.
+        printf("      afraid, points:"); for (size_t a = 1; a < c.nations.size(); ++a) for (size_t b = 1; b < c.nations.size(); ++b) if (a != b && c.cabinets.power[a] >= 0 && c.cabinets.power[b] >= 0) if (const int v = c.cabinets.states.alarm(c.cabinets.power[a], c.cabinets.power[b]); v >= 150) printf(" %s of %s %d;", c.nations[a].name.c_str(), c.nations[b].name.c_str(), v / 10); puts("");
         printf("      agents:"); for (auto& a : c.agents) printf(" %s in %s", c.nations[a.by].name.c_str(), c.place(a.cell).c_str()); puts("");
         printf("      ciphers:"); for (auto& k : c.keys) if (k.reads) printf(" %s reads %d of %s", c.nations[k.by].name.c_str(), k.reads, c.nations[k.of].name.c_str()); puts("");
         printf("      gatherings:"); for (auto& q : c.massings) if (q.now - q.usual / 10 >= 20) printf(" %s of %s %d for %d", c.nations[q.by].name.c_str(), c.nations[q.of].name.c_str(), q.now, q.usual / 10); puts("");
@@ -140,6 +162,18 @@ int main(int argc, char** argv) {
         }
         check(!bad, "saved at eight hours of a day, read and gone on with: another war", bad);
         printf("      a saved war has %.1f MB\n", double(c.save().size()) / 1e6);
+        // Land changes hands while the clock stands, as by a treaty that is signed; and he orders something in the same hour. Out of a file it goes on the same.
+        Campaign signed_ = c, read = c;
+        const uint8_t fi = id(c, "Finland");
+        int given = 0;
+        for (int k : ground->landCells) if (signed_.owner[size_t(k)] == su && given < 120 && (signed_.rim_of(k) >> fi & 1)) signed_.owner[size_t(k)] = fi, ++given;
+        check(given > 20 && read.load(signed_.save()), "land changes hands while the clock stands: squares", given);
+        int32_t cell = -1;
+        for (int k : ground->landCells) if (signed_.owner[size_t(k)] == su && ground->apart(k, signed_.seat(fi)) < 60 && !(read.rim_of(k) >> fi & 1)) cell = k;
+        signed_.deceive(su, fi, cell, Ruse::Camp, 6), read.deceive(su, fi, cell, Ruse::Camp, 6);
+        int off = 0;
+        for (int h = 0; h < 48; ++h) signed_.step(), read.step(), off += signed_.hash() != read.hash();
+        check(!off && !signed_.ruses.empty(), "read and gone on with for 48 hours: hours in which it was another war", off);
         // A war from before there was any of this: only those at war had cards, and nobody an estimate.
         Campaign old = c, now = c;
         old.estimates.clear(), old.haunts.clear(), old.letters.clear(), old.agents.clear(), old.keys.clear(), old.ruses.clear(), old.massings.clear(), old.flights.clear(), old.envoys.clear(), old.truths.clear();

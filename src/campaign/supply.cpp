@@ -171,6 +171,7 @@ Campaign::Living Campaign::living(uint8_t n, int cell) const {
     }
     l.km = int(metres / 1000), l.tons = tons > 1e5f ? 9999 : int(tons), l.divisions = int(float(l.tons) / float(std::max(1, l.want)) + 0.4f);
     if (l.divisions >= 12) l.why = Living::Plenty;
+    l.stock = laid(n, cell);
     return l;
 }
 std::string Campaign::tells(const Living& l) const {
@@ -180,7 +181,7 @@ std::string Campaign::tells(const Living& l) const {
     if (l.why == Living::Nothing) return "Nobody can live there: no harbour or railway of ours is near enough" + (water.empty() ? "" : ", and " + water) + ".";
     const std::string whence = l.port >= 0 ? ground->harbours[size_t(l.port)].name : place(l.from), tons = std::to_string(l.tons / 10 * 10) + " tons a day";
     return std::string(kMany[std::clamp(l.divisions, 0, 11)]) + " can live there: " + (l.why == Living::Port ? "the harbour of " + whence + " lands " + tons : "the road from " + whence + ", " + std::to_string(l.km) + " km, " + (l.why == Living::Far ? "brings no more than " : "takes ") + tons)
-         + (water.empty() ? "" : ", and " + water) + ".";
+         + (water.empty() ? "" : ", and " + water) + "." + (l.stock >= 100 ? " Our depots near by hold " + std::to_string(l.stock / 100 * 100) + " tons." : "");
 }
 
 void Campaign::supplies() {
@@ -292,6 +293,13 @@ void Campaign::supplies() {
             else if (g.desert[size_t(c)] && haul[size_t(c)] > 0) part[size_t(i)] = std::min(part[size_t(i)], float(g.lorries[size_t(c)]) * float(flow[size_t(c)]) / 100 / std::max(1.0f, l));
         }
     }
+    // And from the depots what the road does not bring: points in, points out.
+    auto carted = [&](const Unit& u, float points) {
+        const float need = std::min(130.0f, float(1000 - u.supply) * kFood + float(1000 - u.ammo) * kAmmo + float(1000 - u.fuel) * (types[size_t(u.type)].motorised ? kFuel : kLittleFuel));
+        if (dumps.empty() || need <= points) return points;
+        const float day = std::max(1.0f, tonsOf(u)) / 4;
+        return points + fetch(u, (need - points) / 130 * day) / day * 130;
+    };
     std::vector<int> eaten(main.size());
     std::vector<float> landed_;                                 // troops in an ally's land over the sea: allies.cpp
     std::vector<std::vector<uint8_t>> whole;                    // the land that hangs together with the ally's capital: whoever stands there with a harbour is not cut off, however small it is
@@ -309,7 +317,7 @@ void Campaign::supplies() {
             u.cut = 0;
             const int over = landed_.empty() ? -1 : this->guest(u);
             const bool sand = g.south() && g.desert[size_t(u.cell)];
-            const float points = sand ? haul[size_t(u.cell)] < 0 ? 0 : 130 * std::min(part[i], quay[size_t(a)] > 0 ? quay[size_t(a)] : 1) : road(u);
+            const float points = sand ? carted(u, haul[size_t(u.cell)] < 0 ? 0 : 130 * std::min(part[i], quay[size_t(a)] > 0 ? quay[size_t(a)] : 1)) : road(u);
             feed(u, over < 0 ? points : points * landed_[size_t(over)]);
             if (age > 48 && haul[size_t(u.cell)] < 0) u.cut = 1;
         } else if (const int over = landed_.empty() ? -1 : this->guest(u); over >= 0 && landed_[size_t(over)] > 0.25f && whole[size_t(over)][size_t(u.cell)]) {
@@ -318,6 +326,7 @@ void Campaign::supplies() {
         } else {
             u.cut = int16_t(std::min(9999, u.cut + 6));
             if (a && stores[size_t(a)] > eaten[size_t(a)]) feed(u, 60), eaten[size_t(a)] += 6;
+            else if (g.south() && g.desert[size_t(u.cell)]) feed(u, carted(u, 0));
         }
         u.siege = int16_t(u.cut && besieged(u) ? std::min(9999, u.siege + 6) : u.cut ? std::max(0, u.siege - 6) : 0);
         // Bread, oats and cattle from the land; in a pocket that is eaten bare in some days.
@@ -335,5 +344,6 @@ void Campaign::supplies() {
         int take = std::min<int>(stock[k], eaten[size_t(a)]);
         stock[k] = int16_t(stock[k] - take), eaten[size_t(a)] -= take;
     }
+    roadsAt_ = -1, depots_();
 }
 }  // namespace campaign

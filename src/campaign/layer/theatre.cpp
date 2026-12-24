@@ -836,6 +836,16 @@ void Theatre::overlay(View& v, Game& g) {
             for (int k : {0, 1, 2, 2, 1, 3}) corners_.push_back({px[k], py[k], 0, 0, col, col, 1, 3});
         }
         flush(v);
+        if (dist < 1.6e6f) for (auto& d : c.dumps) if (d.tons >= 50 && c.friends(player_, d.nation)) {          // the depots in the desert, and what lies in them
+            float x, y;
+            if (!project(v, war_->ground->mapX(d.cell), war_->ground->mapY(d.cell), x, y) || x < 0 || y < 0 || x > v.w || y > v.h) continue;
+            const std::string many = (d.tons >= 1000 ? std::to_string(d.tons / 1000) + "," + std::to_string(1000 + d.tons % 1000 / 100 * 100).substr(1) : std::to_string(d.tons / 10 * 10)) + " t";
+            Text::Style st{12 * S, 0xff14110eu, 0};
+            const float w = v.text.width(many, st) + 24 * S, x0 = std::floor(x - w / 2), y0 = std::floor(y + 14 * S);
+            v.text.box(x0, y0, x0 + w, y0 + 17 * S, 0xe8c4dfeau), v.text.frame(x0, y0, x0 + w, y0 + 17 * S, std::max(1.0f, S), 0xff22282cu);
+            for (int k = 0; k < 3; ++k) v.text.box(x0 + (4 + 5 * float(k == 1) + 2.5f * float(k == 2)) * S, y0 + (k < 2 ? 9 : 4) * S, x0 + (8 + 5 * float(k == 1) + 2.5f * float(k == 2)) * S, y0 + (k < 2 ? 13 : 8) * S, 0xff22282cu);       // three crates
+            v.text.add(x0 + 18 * S, y0 + 13 * S, many, st);
+        }
     }
     // The front. Thin from far away, and gone close up, where a line would claim more than anybody knows.
     const float a = ramp(12e3f, 40e3f, dist);

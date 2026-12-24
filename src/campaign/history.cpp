@@ -50,6 +50,7 @@ void Campaign::bind() {
             for (Nation* q : {&land, &nations[o]}) if (!q->foes) q->warSince = hour;
             for (size_t q : {k, o}) if (known[q].size() != units.size()) known[q].assign(units.size(), {});
             land.foes |= 1ull << o, nations[o].foes |= 1ull << k, nations[o].friends &= ~(1ull << k), land.friends &= ~(1ull << o);
+            stocked(uint8_t(k));
             // Its own army has no part in it: it leaves the frontier to the power's troops and guards the capital and what lies round it.
             const int home_ = seat(uint8_t(k));
             for (Unit& u : units) if (u.nation == k && u.inField()) u.held = true;        // no staff of the war has a say in it

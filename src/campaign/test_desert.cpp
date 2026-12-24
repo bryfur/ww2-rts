@@ -19,7 +19,8 @@ int main(int argc, char** argv) {
     const std::string at = data ? data : ".";
     const int days = argc > 1 ? std::atoi(argv[1]) : 40;
     bool say = false, june = false, italy = false, britain = false;
-    for (int i = 3; i < argc; ++i) say |= std::string(argv[i]) == "say", june |= std::string(argv[i]) == "june", italy |= std::string(argv[i]) == "italy", britain |= std::string(argv[i]) == "britain";
+    int wait = 0;                                               // waitN: so many days for the depots before they go
+    for (int i = 3; i < argc; ++i) say |= std::string(argv[i]) == "say", june |= std::string(argv[i]) == "june", italy |= std::string(argv[i]) == "italy", britain |= std::string(argv[i]) == "britain", wait = std::string(argv[i]).starts_with("wait") ? std::atoi(argv[i] + 4) : wait;
     int bad = 0;
     auto check = [&](bool ok, const std::string& what) { printf("%s %s\n", ok ? "ok   " : "FAIL ", what.c_str()), fflush(stdout), bad += !ok; };
     map::World world;
@@ -45,11 +46,17 @@ int main(int argc, char** argv) {
         check(w.hour == from + 72 && w.owner.size() == north->size() && w.bound.empty(), "and goes on for three days: " + std::to_string(men) + " divisions and brigades, then " + std::to_string(after) + "; no land in the south takes part");
         return bad > 0;
     }
-    Campaign c;
+    std::string file;                                           // write=FILE.war: that situation for the game, to be played on as Italy
+    for (int i = 3; i < argc; ++i) if (std::string(argv[i]).starts_with("write=")) file = argv[i] + 6;
+    Campaign own;
+    std::unique_ptr<battlefield::War> war;
     std::vector<std::string> notes;
-    if (!ground || !readStart(findFiles(argv[0]), world, ground, c, error, notes, "1939-09-01", "")) return printf("FAIL %s\n", error.c_str()), 1;
-    c.seed = argc > 2 ? uint64_t(std::atoi(argv[2])) : 2, c.player = 0;
-    if (june) c.hour = c.start = calendar::dayOf(1940, 6, 10) * 24, c.timeline.clear();
+    if (!ground || (file.empty() ? !readStart(findFiles(argv[0]), world, ground, own, error, notes, "1939-09-01", "") : !(war = battlefield::begin(world, findFiles(argv[0]), *ground, {"1939-09-01", "Italy", 0, false}, nullptr, error)))) return printf("FAIL %s\n", error.c_str()), 1;
+    Campaign& c = war ? *war->campaign : own;
+    c.seed = argc > 2 ? uint64_t(std::atoi(argv[2])) : 2;
+    if (!war) c.player = 0;
+    if (june) c.hour = calendar::dayOf(1940, 6, 10) * 24, c.timeline.clear();
+    if (june && !war) c.start = c.hour;
     if (c.cabinets) c.cabinets.states.begin(c.cabinets.data, c.start / 24, c.seed);
     const Ground& g = *c.ground;
     auto id = [&](const char* n) { for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == n) return uint8_t(i); return uint8_t(0); };
@@ -87,11 +94,22 @@ int main(int argc, char** argv) {
     check(c.enemies(it, uk), "Italy and Britain are at war");
     check(c.enemies(uk, lby) && c.enemies(it, egy) && c.enemies(it, pal), "and with them Libya, Egypt and Palestine");
     if (say) list("the third day");
+    if (war) {
+        for (int h = 0; h < days * 24; ++h) c.step();
+        war->seconds = c.hour * 3600, war->eve = false;
+        savefile::File f;
+        f.head.line = "Italy, " + calendar::words(c.hour / 24), f.head.minutes = int64_t(c.hour - calendar::dayOf(1939, 9, 1) * 24) * 60;
+        battlefield::save(*war, f);
+        check(savefile::write(file, f, error), "written: " + file + " " + error);
+        return bad > 0;
+    }
     std::vector<int> sent;
     const uint8_t me = italy ? it : britain ? uk : uint8_t(0);
     const int goal = italy ? at_(27.2, 31.32) : at_(23.96, 32.05);
     if (me) {
         c.player = me;
+        for (int h = 0; h < wait * 24; ++h) c.step();
+        if (wait) { printf("%d days later, depots:", wait); for (auto& q : c.dumps) printf(" %s %s %d,", c.nations[q.nation].name.c_str(), c.place(q.cell).c_str(), q.tons); puts(""); }
         for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && !u.gone_() && south(u) && g.metres(u.cell, at_(25.0, 31.6)) < 400e3 && c.types[size_t(u.type)].men > 2500) {
             if (const Reply r = c.order(int(i), Mission::Attack, goal)) sent.push_back(int(i)); else printf("   %s does not go: %s\n", u.name.c_str(), words(r.answer));
         }
@@ -103,6 +121,7 @@ int main(int argc, char** argv) {
     for (int d = 0; d < days; ++d) {
         for (int h = 0; h < 24; ++h) c.step();
         if (me && d % 4 == 3) for (int i : sent) { const Unit& u = c.units[size_t(i)]; printf("   day %2d  %-42s %-15s %5.0f km from it, men %5d, bread %4d shells %4d fuel %4d, tired %3d%s%s\n", d + 3, u.name.c_str(), where(u.cell).c_str(), g.metres(u.cell, goal) / 1000, u.gone_() ? 0 : u.men, u.supply, u.ammo, u.fuel, u.fatigue, u.assault >= 0 ? ", fights" : "", u.reason != Reason::None ? (std::string(", ") + words(u.reason)).c_str() : ""); }
+        if (say && d % 5 == 4) { printf("   depots:"); for (auto& q : c.dumps) printf(" %s %s %d,", c.nations[q.nation].name.c_str(), c.place(q.cell).c_str(), q.tons); puts(""); }
         for (; told < c.events.size(); ++told) if (const Event& e = c.events[told]; e.cell >= 0 && world.inSouth(g.mapX(e.cell), g.mapY(e.cell))) { ++fights; if (say) printf("   day %d, %s: %s\n", d + 3, where(e.cell).c_str(), e.text.c_str()); }
     }
     printf("%d days in %.1f s\n", days, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());

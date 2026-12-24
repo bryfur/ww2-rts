@@ -266,6 +266,14 @@ through neutral countries is politics and stays an act of the government (prewar
 - **Measured**, one war each and no more (seed 2; nobody at the table): 1 September to 1 December 1939: no attack is resolved in the west; France's sum is 40 points at the most, on 15 September, and -15 to -32 from October on; Warsaw on day 26, Poland's end on day 32, 39,900 Germans dead and wounded in it. Prepared positions: `out/test_offensive weak|poland|italy|paris|london|ask`, some ten to fifty seconds each.
 - **Not measured:** how whole wars change: when the west is attacked, how often France holds, the Soviet Union against Finland and Germany. All sizes are ours, and guesses. In the save the resolves have new fields, and part 12 is what was asked, stopped or said.
 
+What the sum does not see (Wavell in December 1940 had a quarter of the men, and was right; for the next hand at the strategy, since every one of these moves all wars and has to be fitted to May 1940 again):
+
+1. What stands **where he strikes**: today all within 40 km count three times. Camps 30 km apart cannot help one another on the first day.
+2. **How fast help comes**: today three tenths of the whole army, whatever its distance. By way and speed of each division, against the hours the blow takes.
+3. **Guns against armour**: a tank is worth the same before a gun that goes through it and before one that does not. `lab.cpp` knows both; `power()` does not ask.
+4. **Who rides and who walks**: behind a line that is broken those on wheels are round those on foot before they are back. It counts neither for the odds nor for what they can win.
+5. **What lies behind**: his depots, and whether the blow cuts the one road by which he lives (`dumps`, `roads()`).
+
 ### What a general staff does with the armies it can miss (`general.cpp`, `test_general`)
 
 France began with seventy divisions behind the works of Lorraine and eleven on the 300 km from Montmédy to the sea, and there they stayed all winter: no staff covered a border with a neutral country, and nobody sent a reserve when a front was broken.
@@ -653,6 +661,10 @@ Only with `south.map` beside the map, and only for squares south of 34 N (`Groun
   (`Campaign::convoys`, route `ita_libya` of `data/oob/sea_routes.tsv`).
 - **The sum**: a division on foot uses some 130 tons a day in a fight, one on wheels 300 to 350. Every division loads each square of its road down to the harbour; the fullest place on it says how much of its need it gets
   (`supplies()`). `living()` asks the same for any place before one goes there, `tells()` says it: on the map of supply (F6), at the pointer, in the order of an army. Who is not fed goes back along the road.
+- **Bread first** (`depots.cpp`): an attack goes no farther than one more can be fed (`feedsOn()`). Whoever cannot live where he is says so five days before he must go (`bread()`: how long it lasts, how long the way back is), and goes a day before it is too late.
+  An attack signed "at any price" is held back by none of it.
+- **Depots** (`Campaign::dumps`): when the war comes to a harbour ten days of its trade lie there. Each army lays one behind its foremost men out of what the road has to spare; lorries fetch from it up to 160 km. Whoever takes the place has half,
+  the rest was burnt. On the map of supply with their tons.
 - **Lands that share another's war** (`Campaign::bound`, `keeper()`): Libya Italy's; Egypt, Palestine, Transjordan and Kuwait Britain's, once both sides hold land in the south. They have declared nothing: their page says so
   (`data/countries/lands.tsv`), no list of enemies names them, Egypt's army leaves the frontier and guards Cairo. Peace between the powers ends it.
 - **Staffs**: such a land counts as its power's for the book and for attacks; no season holds them back there, but `Stretch::fed` weighs double. No front runs through sand without water or road (`Ground::nobodys`).

@@ -20,6 +20,7 @@ void Campaign::send(Unit& u, Mission m, int cell, int delay, bool his) {
 }
 
 void Campaign::command() {
+    roadsAt_ = -1;
     auto deliver = [&] {
         for (Unit& u : units) if (u.nextTarget >= 0 && u.nextIn <= 0 && !u.gone_() && u.train == Rail::None && (companies || u.state != State::Away)) {
             if (u.mission != u.nextMission || u.target != u.nextTarget) u.path.clear(), u.assault = u.nextMission == Mission::Attack ? u.assault : -1;
@@ -741,7 +742,6 @@ bool Campaign::companions(int i) const {
     return false;
 }
 
-constexpr int kStarved = 250;                                   // Unit::supply: it cannot live where it stands
 void Campaign::drill(int i) {
     Unit& u = units[size_t(i)];
     const Ground& g = *ground;
@@ -752,12 +752,7 @@ void Campaign::drill(int i) {
     // The army of a land that has declared no war itself guards what is its own: whoever attacks from there is its power.
     if (u.mission != Mission::Withdraw && u.nextTarget < 0 && keeper(u.nation)) { u.mission = Mission::Hold, u.target = u.cell, u.assault = -1, u.path.clear(); return; }
 
-    // In the desert whoever is not fed goes back along the road until he is, unless he has been told to stay.
-    if (g.south() && g.desert[size_t(u.cell)] && u.supply < kStarved && !u.held && !u.told && !t.local && u.assault < 0 && u.next < 0 && u.mission != Mission::Withdraw && u.mission != Mission::Refuge && haul[size_t(u.cell)] > 0 && !hostileNear(u.cell, u.nation)) {
-        int to = u.cell;
-        for (int q = comesBy(to); q >= 0; q = comesBy(to)) to = q;
-        if (g.apart(to, u.cell) > 1) { u.reason = Reason::NoSupply, send(u, Mission::Withdraw, to, 0); return; }
-    }
+    if (mindsBread(i)) return;                                  // in the desert, before anything else: depots.cpp
 
     // Cut off: hold a town with stores in it, or try to get out.
     const int town = g.city[size_t(u.cell)] >= 0 ? g.cities[size_t(g.city[size_t(u.cell)])].people : 0;

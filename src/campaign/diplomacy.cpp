@@ -119,7 +119,7 @@ CountryPage country(const Campaign& c, uint8_t n) {
     const int p = page.power, me = c.cabinets && c.player ? c.cabinets.power[c.player] : -1;
     if (p < 0) {
         page.tie = ties(c, c.player)[n];
-        page.parts.push_back({"Army", {{armyOf(c, c.cabinets.states, n, -1)}}});
+        if (c.nations[n].start > 0) page.parts.push_back({"Army", {{armyOf(c, c.cabinets.states, n, -1)}}});       // a colony has none of its own
         return page;
     }
     const states::States s = asSeen(c);

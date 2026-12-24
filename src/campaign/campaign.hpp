@@ -1041,6 +1041,7 @@ public:
     // Lands whose peace goes with another's: Libya with Italy's, Egypt's, Palestine's with Britain's, whose troops stand there. [country]: bits. Only where the map has the south.
     // How many can live at a place in the desert: what road, port and wells allow. supply.cpp. For land not yet taken: as if the way there were ours.
     struct Living {
+        int stock = 0;                                          // tons in our depots round about: depots.cpp
         int tons = 0, want = 0, here = 0, divisions = 0;        // a day: what can be brought there; what one of his divisions uses in a fight, with the water that must be carried; how many of his stand about there, in halves; how many can live there
         int km = 0, from = -1, port = -1;                       // the way by road from the railhead or harbour; that square; Ground::harbours, if it is one
         int dry = 0;                                            // Ground::dry of the place
@@ -1051,6 +1052,14 @@ public:
     int comesBy(int cell) const;
     bool nobodys(int c) const { return ground->nobodys(c) || (ground->south() && ground->desert[size_t(c)] && war(owner[size_t(c)]) && !flow.empty() && flow[size_t(c)] < 15); }       // no army can stand there, his own or another's
     int convoys(uint8_t n) const;                               // thousandths of what it sends to such a land over the sea that arrive: allies.cpp
+    // Field depots in the desert, and how an army minds its bread: depots.cpp.
+    struct Dump { int32_t cell = -1; uint8_t nation = 0; int32_t tons = 0, since = 0; };
+    std::vector<Dump> dumps;
+    struct Bread { static constexpr int kEver = 9999; int hours = kEver, way = 0, back = -1; };      // hours it lasts where the division stands; hours of the way back; the place where there is enough for it, -1: here
+    Bread bread(int unit) const;
+    bool feedsOn(int unit, int cell) const;                     // is there enough for one more on a square ahead
+    int laid(uint8_t n, int cell) const;                        // tons in its depots and its friends' round a place
+    std::vector<std::pair<int32_t, int32_t>> warned;            // unit, hour: who has said that he must go back soon
     float tonsOf(const Unit& u) const;                          // a day in a fight, in the desert, with its water
     std::string tells(const Living& l) const;                   // "Two divisions can live there: the track from Bardia, 110 km, takes 400 tons a day, and the wells are poor."
     std::vector<uint64_t> bound;
@@ -1058,6 +1067,7 @@ public:
     uint8_t master(uint8_t land) const { const uint8_t k = keeper(land); return k ? k : land; }
     uint64_t wards(uint8_t n) const { return 1ull << n | (bound.empty() ? 0 : bound[n]); }        // it, and the lands that share its wars
     uint64_t kept() const { uint64_t all = 0; for (uint64_t b : bound) all |= b; return all; }        // every land that has declared no war itself
+    void stocked(uint8_t land);                                 // what lies in its harbours when the war comes to it
     void bind();                                                // whoever is bound takes the wars of its power, if both sides hold land in the south
     std::vector<uint8_t> law;                                   // [square]: whose land by right; `owner` is who holds it
     std::vector<uint8_t> holders;                               // [area]: who it was given to, or kAsBegun. Empty as long as nothing has changed
@@ -1304,7 +1314,13 @@ private:
     bool lets(uint8_t nation, int hq, uint64_t against, std::map<int, int32_t>& gone) const;          // may this army go against those? gone: by theatre, who has left with those asked for before
     std::pair<int, std::string> cost(uint8_t nation, int cell, double takes) const;                  // tenths of points: what it would lay bare elsewhere to bring so much together there
     // allies.cpp
-    void allies(), resolveAllies(), reinforce();
+    void allies(), resolveAllies(), reinforce(), depots_();
+    float fetch(const Unit& u, float want);
+    float fedShare(const Unit& u) const;
+    bool mindsBread(int unit);
+    const std::vector<float>& roads() const;
+    mutable std::vector<float> roads_;                          // of this hour, never saved: made of haul and of who stands where
+    mutable int32_t roadsAt_ = -1;
     void sendMore(Overseas& f, const Weighed& w), answerAlly(Overseas& f), askPlayer(Overseas& f, const Weighed& w), ashoreThere(Overseas& f), leadThere(Overseas& f), goHomeOver(Overseas& f, const std::vector<int>& mine);
     bool choosePlace(Overseas& f, int many) const;
     void manStretch(Overseas& f), leaveStretch(Overseas& f);
@@ -1344,6 +1360,7 @@ private:
     bool with(int hq, const Unit& u) const;
     int whose(const Unit& u) const;
     std::string stopped(int hq, Hq::End why) const;
+    std::string thirst(int hq) const;
     void stand(int hq, bool all);
     bool same(const Hq& q) const;
     void amend(int hq);

@@ -274,15 +274,16 @@ void Campaign::reinforce() {
         if (!bound[n] || nations[n].fallen || !b || home_ < 0) continue;
         // Who has come over goes to the army that stands there.
         for (size_t k = 0; k < units.size(); ++k) if (Unit& u = units[k]; u.nation == n && u.inField() && u.state == State::Ready && g.desert[size_t(u.cell)] && !u.held && u.hq >= 0) {
-            auto there = [&](int h) { return h >= 0 && hqs[size_t(h)].cell >= 0 && g.byLand(hqs[size_t(h)].cell, u.cell); };
+            auto there = [&](int h) { return h >= 0 && hqs[size_t(h)].cell >= 0; };
             if (const int a = ends(u.hq); a >= 0 && there(a) && g.desert[size_t(hqs[size_t(a)].cell)]) continue;
             int best = -1;
             for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == n && hqs[h].level == 2 && there(int(h)) && g.desert[size_t(hqs[h].cell)] && (best < 0 || g.apart(hqs[h].cell, u.cell) < g.apart(hqs[size_t(best)].cell, u.cell))) best = int(h);
             if (best >= 0) hand({int(k)}, {}, best);
         }
         if (n == player) continue;
+        const std::vector<uint8_t> mine = landOf(n, {home_});   // what can be reached from home without a ship, through nobody else's land
         for (auto& t : b->theatres) {
-            if (t.kind != command::Kind::Front || t.middle() < 0 || !g.desert[size_t(t.middle())] || g.byLand(home_, t.middle())) continue;
+            if (t.kind != command::Kind::Front || t.middle() < 0 || !g.desert[size_t(t.middle())] || mine[size_t(t.middle())]) continue;
             int coming = 0;
             for (auto& [u, c] : voyageTo_) coming += units[size_t(u)].nation == n && g.desert[size_t(c)];
             if (coming >= kColumn || (t.line.wants - t.now) * 2 < b->unit) continue;
@@ -298,7 +299,7 @@ void Campaign::reinforce() {
             if (quays.empty() || eat + float(coming + 1) * kEats > tons) continue;
             int best = -1;
             int64_t worth_ = 0;
-            for (size_t k = 0; k < units.size(); ++k) if (const Unit& u = units[k]; u.nation == n && u.inField() && u.state == State::Ready && u.train == Rail::None && !u.held && u.assault < 0 && g.byLand(u.cell, home_) && theatreOf(u) == 0) {
+            for (size_t k = 0; k < units.size(); ++k) if (const Unit& u = units[k]; u.nation == n && u.inField() && u.state == State::Ready && u.train == Rail::None && !u.held && u.assault < 0 && mine[size_t(u.cell)] && theatreOf(u) == 0) {
                 const Type& y = types[size_t(u.type)];
                 if (y.local || y.men < 7000 || (y.kind != Type::Infantry && y.kind != Type::Motor && y.kind != Type::Panzer) || u.men * 100 < y.men * kBar || u.experience < kSchooled || sea.voyage(int(k)) || expedition(u.hq) >= 0) continue;
                 const int64_t v = 1000 + u.experience + (y.trucks > 300 ? 400 : 0) - (y.men > 12000 ? 200 : 0);

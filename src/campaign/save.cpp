@@ -436,6 +436,15 @@ template <class A> void Campaign::visit(A& a) {
         a.list(envoys, [&](Envoy& q) { all(q.by, q.of, q.travels, q.gone); });
         a.list(truths, [&](Truth& q) { all(q.hour, q.of, q.thought, q.were, q.placed, q.right, q.lies); });
     }
+    // Field depots in the desert, depots.cpp: only if there are any. It begins with a 26.
+    bool stocked_ = !dumps.empty() || !warned.empty();
+    if constexpr (A::reading) stocked_ = a.ok && a.p != a.end && *a.p == 26, dumps.clear(), warned.clear();
+    if (stocked_) {
+        uint8_t mark = 26;
+        a.number(mark);
+        a.list(dumps, [&](Dump& d) { all(d.cell, d.nation, d.tons, d.since); if (d.cell < 0 || size_t(d.cell) >= ground->size() || d.nation >= kNations || d.tons < 0) a.ok = false, d = {}; });
+        a.list(warned, [&](std::pair<int32_t, int32_t>& w) { all(w.first, w.second); if (w.first < 0 || size_t(w.first) >= units.size()) a.ok = false, w = {}; });
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn

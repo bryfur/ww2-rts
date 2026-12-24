@@ -1,0 +1,33 @@
+# Models that Japan can build or buy. Columns as in data/nation/designs.tsv. Written by tools/nation/country_JP.py. Prices in Reichsmark by likeness to German ones: all ours; stock and fielded: on the first day, ours where nothing else stands.
+id	name	kind	shop	from	price_rm	steel_kg	aluminium_kg	rubber_kg	build_months	learn	stock	fielded	source	note
+type38	Type 38 and Type 99 rifles	rifle	guns	1930-01	60	20	0	0	0	0	700000	1000000	ours	The Type 99 from 1941 on
+type92	Type 92, 96 and 11 machine guns	mg	guns	1930-01	700	95	0	0	0	0	8000	32000	ours	
+knee	Grenade dischargers and mortars	mortar	guns	1930-01	380	75	0	0	0	0	6000	22000	ours	
+type41	Regimental and battalion guns	infantry_gun	guns	1908-01	5200	1900	0	0	0	0	300	2000	ours	75 mm Type 41, 70 mm Type 92
+type94at	37 mm gun Type 94	at_gun	guns	1935-06	5600	1100	0	0	0	40	80	560	data/world/arms_made.tsv	About 3,400 in all
+type38f	75 mm field guns	field_gun	guns	1905-01	17000	7500	0	0	0	0	1200	1900	ours	Types 38, 90, 94 and 95, and the 105 mm howitzer Type 91
+type96h	150 mm and 105 mm heavy guns	heavy_howitzer	guns	1915-01	62000	30000	0	0	0	0	260	560	ours	Types 4, 92 and 96
+siege_jp	Fortress and siege guns	siege_gun	guns	1890-01	190000	110000	0	0	0	0	200	160	ours	
+type98	20 mm and 25 mm guns	flak_light	guns	1936-06	14000	2300	0	0	0	100	120	520	ours	
+type88	75 mm gun Type 88	flak_heavy	guns	1928-01	38000	14000	0	0	0	0	80	480	ours	
+type95l	Type 95 light tank and tankettes	light_tank	tanks	1934-06	42000	5600	0	20	0	0	260	900	data/world/arms_made.tsv	With the 843 tankettes Type 94
+type97	Type 89 and Type 97 medium tanks	medium_tank	tanks	1931-01	118000	15000	0	60	0	40	90	420	JP_CHIHA	
+type1at	Type 1 gun tank	assault_gun	tanks	1941-10	125000	15500	0	60	0	150	0	0	ours	
+type92c	Armoured cars	carrier	tanks	1932-01	30000	4500	0	120	0	0	30	190	ours	
+type98t	Gun tractors	tractor	trucks	1930-01	24000	6000	0	120	0	0	300	2200	ours	
+type94t	Lorries	truck	trucks	1930-01	7200	3000	0	170	0	0	4000	22000	ussbs64	Every lorry of the country is made or put together here
+ki27	Ki-10, A4N and Ki-27	fighter	planes	1935-01	72000	4200	1500	40	0	0	140	420	ours	
+a5m	A5M	fighter	planes	1936-09	78000	4400	1700	40	0	80	90	260	JP_ZERO	
+a6m	A6M and Ki-43	fighter	planes	1940-06	98000	4800	2300	45	0	130	0	0	JP_ZERO	
+ki21	Ki-21 and older army bombers	bomber	planes	1935-01	260000	12500	6000	140	0	0	70	300	ours	
+g3m	G3M and G4M	bomber	planes	1936-06	290000	13500	7000	150	0	150	60	250	ours	
+d3a	Dive and torpedo bombers	dive_bomber	planes	1935-01	125000	7000	3000	60	0	80	90	340	ours	D1A, B4Y, B5N, D3A, Ki-30, Ki-51
+ki57	Transports	transport_plane	planes	1935-01	200000	10000	5000	120	0	0	10	60	ours	
+ki15	Scouts, seaplanes and trainers	other_plane	planes	1934-01	46000	3300	900	35	0	0	300	1500	ours	
+sensuikan	Submarine	submarine	ships	1930-01	5600000	2300000	9000	2500	18	0	0	57	data/world/ships_1936-01-01.tsv	Large ones, for the ocean; price ours
+kuchikukan	Warships and merchant ships	warship	ships	1930-01	13000000	21000000	30000	6000	13	0	0	160	data/world/ships_1936-01-01.tsv	A destroyer's price, as in Germany; battleships, carriers and freighters in the same measure
+loco	Locomotive	locomotive	rail	1930-01	170000	90000	0	0	0	0	0	0	borrowed	
+wagon	Goods wagon	wagon	rail	1930-01	6000	8000	0	0	0	0	0	0	borrowed	
+type47	47 mm gun Type 1	at_gun	guns	1942-01	9500	1900	0	0	0	60	0	0	JP_CHIHA	
+type3at	Gun tank with the 75 mm Type 3	tank_hunter	tanks	1944-01	150000	18500	0	60	0	150	0	0	ours	
+civil	Goods for civilians	civil_goods	civil	1930-01	1000	900	2	0	0	0	0	0	borrowed	One piece is a thousand marks of goods; more cotton and wood in it than iron

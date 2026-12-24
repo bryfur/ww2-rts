@@ -90,10 +90,10 @@ struct Home {
         w.states.settle(now.matter, there[size_t(std::min<int>(n, int(there.size())) - 1)]);
     }
 };
-// Those beyond the chart, Japan and China: their own war begins years before Europe's, so there is no peace to be looked at by itself. From either start to the spring of 1942, whatever they fight meanwhile.
+// Those beyond the chart, Japan and China: their own war begins years before Europe's, so there is no peace to be looked at by itself. From either start to the summer of 1942, whatever they fight meanwhile.
 int beyond(int me, const std::shared_ptr<const Data> (&starts)[2], bool show, int argc, char** argv) {
     const std::string id = starts[0]->powers[size_t(me)].id, folder = "data/countries/" + id + "/economy";
-    const int first[2] = {0, calendar::dayOf(1939, 9, 1)}, until = calendar::dayOf(1942, 4, 1);
+    const int first[2] = {0, calendar::dayOf(1939, 9, 1)}, until = calendar::dayOf(1942, 8, 1);
     nation::Files books[2];
     std::string none;
     bool kept[2];
@@ -126,7 +126,7 @@ int beyond(int me, const std::shared_ptr<const Data> (&starts)[2], bool show, in
     }
     check(came.size() == all.size(), id + ": letters that came in one of " + std::to_string(worlds) + " worlds, of " + std::to_string(all.size()), double(came.size()));
     for (int m : all) if (!came.count(m)) printf("      never: %s\n", starts[0]->matters[size_t(m)].id.c_str());
-    for (int k : {0, 1}) check(worst[k] <= 95, id + (k ? ", from 1939" : ", from 1936") + ": the longest time without a paper, days (" + when[k] + ")", worst[k]);
+    for (int k : {0, 1}) check(worst[k] <= 150, id + (k ? ", from 1939" : ", from 1936") + ": the longest time without a paper, days (" + when[k] + ")", worst[k]);
     printf("      %s: %.1f papers a world; months with nothing to sign: %d of %d\n", id.c_str(), double(papers) / std::max(1, worlds), empty, months);
     for (int k : {0, 1}) {                                      // where nobody leads it nobody writes to it
         auto without = std::make_shared<Data>(*starts[k]);

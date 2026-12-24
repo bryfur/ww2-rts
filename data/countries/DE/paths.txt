@@ -112,11 +112,11 @@ more 55 open:sudetenland
 more 12 open:sudetenland,level:FR-3|level:GB-3
 more 42 war:DE-FR,beaten:PL,!beaten:FR
 aim Arrest him before the war he orders, and end his state.
-text The Chief of the General Staff calls the war lost before it has begun. Others have a plan: a division near Potsdam, an assault party for the Chancellery, the police stations of Berlin. All of it rests on one thing: that the West stands firm. If Hitler gets the land without a war, nobody will follow them: so the crisis has to go to its last day.
+text The Chief of the General Staff calls the war lost before it has begun. Others have a plan: a division near Potsdam, an assault party for the Chancellery, the police stations of Berlin. It needs three things: generals who give their word, a West that stands firm, and an order to attack that everybody has seen. If Hitler gets the land without a war, nobody will follow them; so the crisis has to go to its last day.
 text If it succeeds the regime ends, and what it does to people ends with it. If it fails, those who tried die.
 wanted Ludwig Beck, Hans Oster, Erwin von Witzleben, Franz Halder and Carl Goerdeler, in September 1938 and again in November 1939. Some would not have this war, some would not have it lost, and a few would not have the crimes.
 source WP_OSTER; BPB_1939; CHURCHILL_CENTRE
-won Germany has a government that can sign a treaty, and courts that ask what was done. The dead stay dead, and the Report of those years is not closed.
+won Germany has a government of generals that nobody has voted for, and a treaty. What had been done until that day is being found, file by file and grave by grave, and it is told.
 fails settled:sudetenland,!war:DE,!de_officers4 = He has got the land without a war, and Berlin cheers the peace. No battalion would march against him now.
 fails dropped:sudetenland,!war:DE,!de_officers4 = There is no war, and so there is no reason that the troops would understand.
 fails beaten:FR,!de_officers4 = France has asked for terms. After such a victory no division marches on Berlin.
@@ -128,6 +128,18 @@ text Beck writes down that Germany cannot win a war against France and Britain, 
 takes will -3
 gives alarm GB -1
 told Officers in Berlin write memoranda about a war that cannot be won
+step de_officers_halder
+title The Chief of Staff
+days 6
+text Halder has Beck's desk and hates the man he works for. Oster and Witzleben ask him whether he would give the word on the day the attack is ordered. He says yes, no, and yes again.
+soft
+odds 45
+odds +25 open:sudetenland = He thinks this war is madness, and has said so to others
+odds -25 beaten:PL = Poland was beaten in five weeks, against all that he had foretold
+odds +15 lost:DE-8 = The army has bled
+odds +10 level:FR-3|level:GB-3|war:DE-GB = The West means it
+lost Halder has gone to see Hitler for weeks with a pistol in his pocket, he says, and he cannot do it
+told The Chief of the General Staff gives his word to those who want to act
 step de_officers2
 title A man to London
 days 6
@@ -137,19 +149,20 @@ told A German visitor tells London to stand firm
 step de_officers3
 title Units that will march
 days 9
-text General von Witzleben commands in Berlin and General von Brockdorff the division at Potsdam. Halder holds back a tank division in Thuringia. Each new name makes it surer, and makes it likelier that somebody talks.
+text General von Witzleben commands in Berlin and General von Brockdorff the division at Potsdam. Another holds back his tanks in Thuringia. Each new name makes it surer, and makes it likelier that somebody talks.
 takes staff 108
 told In Berlin certain regiments are kept in barracks
 step de_officers4
 title The day
 days 3
+need level:DE-3|war:DE = He has mobilised for the attack, or given the order for it
 need level:FR-2|level:GB-2|war:DE-FR|war:DE-GB = France or Britain has called up its men, or is at war with us
-text The assault party goes into the Chancellery at dawn, the police stations are taken, the radio reads out why. There is no second try.
-odds 30
-odds +15 level:FR-3|level:GB-3 = France or Britain has mobilised in full
+text The assault party goes into the Chancellery at dawn, the police stations are taken, the radio reads out why. It can only be the day on which everybody has seen what he has ordered. There is no second try.
+odds 35
+odds +20 level:FR-3|level:GB-3 = France or Britain has mobilised in full
 odds +10 war:DE-FR,war:DE-GB = We are at war with both
 odds +10 open:sudetenland = The people of Berlin do not want this war
-odds -15 beaten:PL = After Poland the young officers believe in him
+odds -20 beaten:PL = After Poland the young officers believe in him
 odds +10 lost:DE-8 = The army has bled
 lost The arrest in the Chancellery fails. Somebody has talked. The officers are shot before the week is out, and the army swears its oath once more
 page path.coup
@@ -161,9 +174,8 @@ told Hitler is arrested in the Chancellery. General Beck speaks on the radio for
 step de_officers5
 title An end to it
 days 7
-text The new government asks everybody it is at war with for peace, each behind his border, and lets go of what was taken by force this year. If there is no war, the reservists go home.
+text A government of generals has a war to end, if there is one, and no friend anywhere. It asks everybody for peace, each behind his border. If there is no war, the reservists go home, and ask what they had been called up for.
 ask peace *
-enough 1
 gives alarm * -8
 told The new German government sends its army home
 step de_officers6

@@ -14,7 +14,6 @@ namespace ui {
 using states::States;
 using states::Data;
 namespace {
-std::string upper(std::string s) { if (!s.empty() && s[0] >= 'a' && s[0] <= 'z') s[0] = char(s[0] - 32); return s; }
 std::string within(const Text& t, std::string w, float size, float room) {          // cut to what fits
     const Text::Style st{size, 0, 0, 0.012f, Text::Sign};
     if (t.width(w, st) <= room) return w;
@@ -66,7 +65,7 @@ void Ui::pathsTell(app::Game& g) {
                 if (s.granted(me, x)) h.yes = 1, h.why = "It is so already.";
                 else if (const auto deal = s.deal(me, x); deal.kind == states::Deal::kKinds) h.yes = -1, h.why = "Cannot be asked for that today.";
                 else {
-                    const auto w = s.weigh(deal, true);
+                    const auto w = s.answers(i, x);
                     h.yes = w.yes() ? 1 : -1, h.sure = w.sure;
                     int n = 0;
                     for (auto& term : w.terms) if ((term.weight > 0) == w.yes() && !term.common && n < 2) h.why += (n++ ? " " : "") + term.text + ".";

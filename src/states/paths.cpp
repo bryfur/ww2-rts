@@ -92,6 +92,15 @@ std::vector<Data::Ask> States::asked(int i) const {
     }
     return l;
 }
+Answered States::answers(int i, const Data::Ask& a) const {
+    const int p = data->acts[size_t(data->steps[size_t(i)].row)].power;
+    const Deal mine = deal(p, a);
+    if (mine.kind == Deal::kKinds) return {};
+    if (data->steps[size_t(i)].asks.size() == 1 && a.kind != Deal::Peace) return weigh(mine, true);
+    States s = *this;                                           // asking changes nothing here
+    for (auto& o : asked(i)) if (!granted(p, o)) if (const Deal d = deal(p, o); d.kind != Deal::kKinds && s.asked(d).empty()) s.put(d);
+    return s.weigh(mine, true);
+}
 int States::odds(int i) const {
     const auto& s = data->steps[size_t(i)];
     int n = s.odds;

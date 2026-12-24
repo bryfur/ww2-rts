@@ -137,7 +137,7 @@ bool pathsRead(const std::string& folder, Data& d, std::string& error) {
         r.text = s.told.empty() ? s.title : s.told, r.effects = s.gives;
         const bool by_itself = s.act >= 0 || !s.when.empty();
         if (s.title.empty() || s.text.empty() || (!by_itself && (s.days < 1 || s.told.empty()))) return error = "paths.txt: step " + s.id + " has no title, text, days or told", false;
-        if (!by_itself && s.gives.empty() && s.takes.empty() && s.asks.empty() && !s.ends) {          // then somebody has to speak of it
+        if (!by_itself && s.gives.empty() && s.takes.empty() && s.asks.empty() && !s.ends && !s.soft) {          // then somebody has to speak of it
             bool named = false;
             for (auto& o : d.steps) for (auto& m : o.more) for (auto& f : m.when) named |= f.kind == Fact::Done && f.a == s.row;
             if (!named) return error = "paths.txt: step " + s.id + " changes nothing", false;

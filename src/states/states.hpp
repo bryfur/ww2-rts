@@ -438,6 +438,7 @@ public:
     Deal deal(int p, const Data::Ask& a) const;                 // what would be asked; kind kKinds: it cannot be
     bool granted(int p, const Data::Ask& a) const;              // it is so already
     std::vector<Data::Ask> asked(int step) const;               // everybody it would ask
+    Answered answers(int step, const Data::Ask& a) const;       // what he would say, if all of them were asked today
     bool keepsTo = false;                                       // governments led by the computer keep to history's path, for measuring. Not saved
     int course(int p) const { return course_[p]; }              // the path a government led by the computer has chosen, -1: history's
     std::string said(const Fact& f, int p, bool no) const;      // a condition in words

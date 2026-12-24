@@ -21,7 +21,7 @@ int main(int argc, char** argv) {
     int failures = 0;
     auto check = [&](bool ok, const std::string& what, double got) { printf("%s  %-92s %.1f\n", ok ? "ok  " : "FAIL", what.c_str(), got), failures += !ok; };
     const std::string folder = argc > 1 ? argv[1] : "data/states", one = argc > 2 && std::string(argv[2]) != "all" ? argv[2] : "";
-    const int worlds = argc > 3 ? std::atoi(argv[3]) : 4;
+    const int worlds = argc > 3 ? std::atoi(argv[3]) : 4, shown = argc > 4 ? std::atoi(argv[4]) : 2;            // shown: of so many every step is told
     std::string error;
     int64_t strong[kPowers] = {}, grows[kPowers] = {};
     std::shared_ptr<Data> start[2] = {std::make_shared<Data>(), std::make_shared<Data>()};
@@ -45,17 +45,17 @@ int main(int argc, char** argv) {
                 w.states.books = true;
                 const int n = w.states.next(int(k));
                 if (n < 0) break;
-                if (!one.empty() && s <= 2 && w.states.stride(n).state == States::Stride::Going && w.states.stride(n).due == w.view.day) for (auto& x : w.states.asked(n)) { if (const Deal deal = w.states.deal(q.power, x); deal.kind != Deal::kKinds) {       // what the one who is asked weighs
+                if (!one.empty() && s <= shown && w.states.stride(n).state == States::Stride::Going && w.states.stride(n).due == w.view.day) for (auto& x : w.states.asked(n)) { if (const Deal deal = w.states.deal(q.power, x); deal.kind != Deal::kKinds) {       // what the one who is asked weighs
                     const auto a = w.states.weigh(deal, true);
                     printf("            %s: %d;", d->powers[size_t(x.to)].id.c_str(), a.sum / 10);
                     for (auto& t : a.terms) printf(" %+d %s;", t.weight / 10, t.text.c_str());
                     printf("\n");
                 } else printf("            %s cannot be asked%s\n", d->powers[size_t(x.to)].id.c_str(), w.states.granted(q.power, x) ? ": it is so already" : ""); }
 
-                if (const std::string why = w.states.shut(n); why.empty()) { if (w.states.begin(n) && !one.empty() && s <= 2) printf("      %s  begins %s\n", calendar::words(w.view.day).c_str(), d->steps[size_t(n)].title.c_str()); last = "stopped at " + d->steps[size_t(n)].title; }
+                if (const std::string why = w.states.shut(n); why.empty()) { if (w.states.begin(n) && !one.empty() && s <= shown) printf("      %s  begins %s\n", calendar::words(w.view.day).c_str(), d->steps[size_t(n)].title.c_str()); last = "stopped at " + d->steps[size_t(n)].title; }
                 else if (w.states.stride(n).state == States::Stride::Nothing || w.states.stride(n).state == States::Stride::Refused) last = d->steps[size_t(n)].title + ": " + why;
-                for (auto& c : w.states.choices()) if (c.kind == States::Choice::Stand || c.kind == States::Choice::Raise) {}         // silent: his government does what it would
-                for (auto& a : w.day()) if (!one.empty() && s <= 2 && (a.what == What::Step || (a.what == What::Word && (a.by == q.power || a.about == q.power)))) printf("      %s  %s\n", calendar::words(a.day).c_str(), a.text.c_str());
+                if (q.id == "de_officers") for (auto& c : w.states.choices()) if (c.kind <= States::Choice::Back) w.states.order(c.question, c.kind, true);       // he lets it come to the last day, for only then have the officers their reason. Everybody else is silent
+                for (auto& a : w.day()) if (!one.empty() && s <= shown && ((a.what == What::War && (a.by == q.power || a.about == q.power)) || a.what == What::Step || (a.what == What::Word && (a.by == q.power || a.about == q.power)))) printf("      %s  %s\n", calendar::words(a.day).c_str(), a.text.c_str());
                 if (w.view.day % 97 == 0) {                     // out of a file in the middle of it
                     Rough v = w;
                     Bytes b;

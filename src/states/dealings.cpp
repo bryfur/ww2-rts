@@ -411,7 +411,9 @@ Answered States::weigh(const Deal& d, bool quiet) const {
         if (last_.side[him].land > 0) add(-std::min<int>(400, last_.side[him].land), it + " holds land of " + (him == player ? "ours" : "the other side") + " and would have to give it back");
         for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.claimant == me && c.stage == Fighting && data->questions[q].target == him && q < data->table) { add(-data->questions[q].want * 10, it + " has not got what it went to war for"); break; }
         add(-alarm_[me][him] / 3 + trusts(me, him) / 2, it + " does not trust " + (him == player ? "our" : the(him) + "'s") + " signature");
-        for (int o = 0; o < n; ++o) if (o != him && !last_.side[o].beaten && (last_.side[him].foes & bit(o)) && pledged(me, o, him) >= kAlly) { add(-250, "it would leave " + us(o) + " to fight alone"); break; }
+        // An ally who has been asked in the same days is not left alone.
+        auto too = [&](int o) { return std::any_of(talks_.begin(), talks_.end(), [&](auto& t) { return t.deal.kind == Deal::Peace && t.deal.by == him && t.deal.to == o && t.said != 2 && last_.day - t.day <= kAnswer; }); };
+        for (int o = 0; o < n; ++o) if (o != him && !last_.side[o].beaten && (last_.side[him].foes & bit(o)) && pledged(me, o, him) >= kAlly && !too(o)) { add(-250, "it would leave " + us(o) + " to fight alone"); break; }
         for (int o = 0; o < n; ++o) if (o != him && !last_.side[o].beaten && (s.foes & bit(o)) && last_.side[o].day30 * 2 > s.day30) { add(120, it + " is fighting " + us(o) + " as well"); break; }
         if (atWar_[me] >= 0) add(std::min(200, (last_.day - atWar_[me]) / 30 * 25), "the war has lasted long enough to make peace welcome");
         usual(-50, "nobody likes to be the first to ask for peace");

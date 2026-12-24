@@ -211,7 +211,6 @@ title Words with the other side
 days 7
 text Badoglio says on the radio that the war goes on, and sends a general to Lisbon in a dark suit.
 ask peace *
-enough 1
 gives alarm GB -8
 told Italy asks for peace
 step it_king5

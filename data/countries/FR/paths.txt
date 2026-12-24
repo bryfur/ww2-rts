@@ -8,7 +8,7 @@ weight 70
 aim Nobody comes through, however long it lasts.
 text A nation of forty millions that lost one and a half cannot fight such a war again in the open. Concrete spares men, and time works for those who have the sea and its trade. Whatever happens in the east happens without us.
 wanted Marshal Pétain, General Gamelin, and every Chamber since 1928.
-source memory
+source WP_PATHS
 won The wall is as long as the border, and there is something behind it.
 fails beaten:FR = France has laid down its arms.
 step fr_wall1
@@ -53,7 +53,7 @@ aim Whoever attacks one of us has a war on two fronts the same day.
 text France has given its word in Prague, Warsaw, Bucharest and Belgrade, and has a pact with Moscow. None of them trusts the others: Warsaw and Bucharest fear Moscow more than Berlin. This path makes one wall out of five stones, and every stone has to be bought.
 text It can break at each of them, and it has less time than it seems.
 wanted Louis Barthou, murdered at Marseille in 1934 beside the king he had won for it; after him Paul Reynaud, Georges Mandel and Pierre Cot.
-source memory; GAUCHE
+source WP_PATHS; GAUCHE
 won Berlin has a front in the east and one in the west, whatever it does first.
 fails settled:sudetenland = The border lands of Czechoslovakia have been given away. Nobody in the east builds on us any more.
 fails pactberlin = Moscow has signed with Berlin. There is no second front without it.
@@ -188,7 +188,7 @@ aim No war for others. France, its wall and its empire.
 text France withdraws from what it has promised in the east, makes its peace with Berlin and Rome, and counts on being left alone. Whoever was promised something is told by letter.
 text It may well work. Others pay for it, and this page does not hide who.
 wanted Georges Bonnet and Pierre-Étienne Flandin in 1938; Marcel Déat, who asked in May 1939 who wanted to die for Danzig.
-source memory
+source WP_PATHS
 won France is at peace. In the east they count the days, and they know whom they had counted on.
 fails war:FR = France is at war.
 step fr_out1
@@ -236,7 +236,7 @@ weight 8
 aim Win the war where it is being fought, and not wait until it comes.
 text The German army is in Poland, and the west is held by divisions that have hardly any tanks. Every week that passes brings it back. The path goes against everything this army has been taught, and against most of those who teach.
 wanted Colonel Charles de Gaulle, who asked for such an army in 1934; Paul Reynaud, who brought it before the Chamber in 1935.
-source memory
+source WP_PATHS
 won France has an army that can go forward, and generals who may.
 fails beaten:FR = France has laid down its arms.
 step fr_sword1

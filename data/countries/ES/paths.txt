@@ -90,7 +90,7 @@ aim Whoever crosses the border, from whichever side, meets an army.
 text Neutrality that can be defended is another thing than neutrality that is being paid for. It needs works on the Pyrenees, guns at the Strait, and an army half as large and twice as good. London would pay something for it. In history London paid some of the generals.
 text The regime stays, and the Report runs on.
 wanted Count Jordana, General Aranda, General Kindelán, and on the other side Samuel Hoare and Alan Hillgarth, who had the money.
-source WP_ESWW2; memory
+source WP_ESWW2; WP_PATHS
 won German staffs have worked out what it would cost to march through Spain, and have put the plan away.
 fails war:ES = Spain is at war.
 step es_wall1

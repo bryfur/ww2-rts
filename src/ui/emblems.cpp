@@ -51,6 +51,7 @@ const Emblem kAll[] = {
 const Emblem* find(const std::string& name) { for (auto& e : kAll) if (name == e.name) return &e; return nullptr; }
 }  // namespace
 
+bool Paint::known(const std::string& name) { return find(name); }
 void Paint::emblem(float x, float y, float r, const std::string& country, float a) {
     const Emblem* e = find(country == "Spain" && today < calendar::dayOf(1939, 4, 1) ? "Spain, the Republic" : country);
     if (!e) {                                                   // a country nobody has drawn one for: its first letter

@@ -107,7 +107,7 @@ void Campaign::happen(size_t index) {
         Turn r;
         if (!fights) r.choice = 1;                               // its own words: to be heard also when it is at war
         r.hour = hour + g.days * 24 - (fights ? 11 : 4), r.nation = g.nation, r.against = t.nation, r.what = fights ? Turn::War : Turn::Note;
-        r.text = !fights && g.war ? "Protests against the attack on " + b.name + ", and has no troops to spare for a second war" : g.text.empty() ? "Declares war on " + a.name : g.text;
+        r.text = !fights && g.war ? "Protests against the attack on " + b.name + ", but has no troops to spare for a second war" : g.text.empty() ? "Declares war on " + a.name : g.text;
         timeline.push_back(r);
     }
 }
@@ -165,7 +165,7 @@ void Campaign::pact() {
             if (back >= 0) u.detached = hour + 24 * 12, u.assault = -1, send(u, Mission::Withdraw, back, nations[u.nation].planHours);
         }
         if (left && (hour - pactHour) / 24 == 1 && hour % 24 == 0) {
-            auto& e = say(Event::Demand, soviet_, where, 3, "The Soviet Union asks for the land beyond the agreed line to be cleared by " + dateOf((pactHour + kLeave) / 24));
+            auto& e = say(Event::Demand, soviet_, where, 3, "The Soviet Union demands that German troops leave the land beyond the agreed line by " + dateOf((pactHour + kLeave) / 24));
             e.other = other;
         }
         if (left && hour >= pactHour + kLeave && hour % 24 == 0) {
@@ -174,11 +174,11 @@ void Campaign::pact() {
             near = int(theirs);
             if (near > 0 && theirs > 1.5f * ours) {
                 Turn t;
-                t.hour = hour - 24, t.nation = soviet_, t.against = other, t.what = Turn::Enter, t.choice = 1, t.text = "Takes German troops beyond the line for a breach of the pact, and attacks";
+                t.hour = hour - 24, t.nation = soviet_, t.against = other, t.what = Turn::Enter, t.choice = 1, t.text = "Calls the German troops beyond the line a breach of the pact, and attacks";
                 timeline.push_back(t);
                 return;
             }
-            if ((hour - pactHour) / 24 % 7 == 3) say(Event::Demand, soviet_, where, 2, "The Soviet Union protests: German troops still stand beyond the line").other = other;
+            if ((hour - pactHour) / 24 % 7 == 3) say(Event::Demand, soviet_, where, 2, "The Soviet Union protests: German troops are still beyond the line").other = other;
         }
     }
     // The land goes over where Soviet troops are within a day's march and no others stand on it.

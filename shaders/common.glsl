@@ -20,6 +20,7 @@ layout(set = 0, binding = 0, std140) uniform Frame {        // matches FrameData
     float mist, mistZ, mistDeep;                // how much of it one looks through from straight above; height of its floor from the camera; metres in which it thins to a third
     vec4 earth[3];                              // the sheets of dug ground: their middle from the camera; metres from there that are in order; metres along one
     vec2 wind;                                  // metres a second, towards the east and north
+    vec2 night;                                 // how dark it is, 0 by day; how much of the light in houses and streets burns at this hour
 } frame;
 // To be joined with a texture where it is read: texture(sampler2D(atlas, SMOOTH), uv).
 layout(set = 0, binding = 1) uniform sampler NEAREST;

@@ -4,6 +4,8 @@ wait 1
 click @menu:New_war
 click @choose:begin
 wait 3
+try @read:away
+wait 0.3
 click @decide:yes
 wait 1
 key 4
@@ -18,7 +20,7 @@ shot lead2
 expect lead: there
 wait 12
 shot lead3
-expect lead: .*(First to go|in touch with the enemy).*
+expect lead: .*(First to attack|in contact with the enemy).*
 shot lead4
 # The attack itself, then the end of it: the staff has led, and one click takes him back.
 wait 40

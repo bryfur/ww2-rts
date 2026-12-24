@@ -1,0 +1,11 @@
+#!/bin/bash
+# The game's file of models out of those in git, without Blender:  tools/assets/pack [OUT]      (out/assets/models.pack if no other is named)
+# The models lie in Git LFS. Our trees hold only pointers to them (filter.lfs.smudge with --skip); this fetches the files into this tree first, 2 GB.
+set -e
+cd "$(dirname "$(readlink -f "$0")")/../.."
+out=$(readlink -m "${1:-out/assets/models.pack}"); mkdir -p "$(dirname "$out")"
+lfs=/home/bryan/devel/tools/git-lfs/git-lfs; [ -x $lfs ] || lfs=git-lfs
+if find assets/models -name '*.wm' -size -2 | grep -q .; then $lfs pull --include 'assets/models/**'; fi
+mapfile -t all < <(find assets/models -name '*.wm' | LC_ALL=C sort)
+if python3 -c 'import numpy, zstandard' 2>/dev/null; then exec python3 tools/assets/common/pack.py "$out" "${all[@]}"; fi
+exec tools/dev/run python3 tools/assets/common/pack.py "$out" "${all[@]}"

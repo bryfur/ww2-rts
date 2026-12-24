@@ -113,25 +113,25 @@ void Ui::bridgeSlip(Paint& p, app::Game& g) {
             const std::string who = name(charging_.company), ready = clock(b.tick + charging_.minutes);
             const Company& c = b.companies[size_t(charging_.company)];
             const bool there = sent >= 0 && c.path.empty() && c.told.at < 0 && std::hypot(c.x / 10.0 - q.x, c.y / 10.0 - q.y) < 460 + q.length / 2.0;      // Battle::lay: from there; when it is done is chance, minute by minute
-            put(there ? who + say(" is at work here. Such a bridge takes about %s.", charging_.minutes > 90 ? "two hours" : charging_.minutes > 40 ? "an hour" : "half an hour") : sent >= 0 ? who + " has the order. The charges are laid about " + ready + "." : who + say(" would go, %.1f km. The charges are laid about ", double(charging_.metres) / 1000) + ready + ".");
-            if (charging_.underFire) put("It is under fire: nobody lays charges like that.", kRed);
-            if (sent < 0) acts.push_back({"Lay charges", "bridge:charge", kBlue, [this, &g, k, i = charging_.company] { if (!layCharges(g, k, i)) refusal_ = "No way there", refusedAt_ = -1; spanAt_ = -1; }});
+            put(there ? who + say(" is working here. A bridge like this takes about %s.", charging_.minutes > 90 ? "two hours" : charging_.minutes > 40 ? "an hour" : "half an hour") : sent >= 0 ? who + " has the order. The charges will be laid by about " + ready + "." : who + say(" could go, %.1f km away. The charges would be laid by about ", double(charging_.metres) / 1000) + ready + ".");
+            if (charging_.underFire) put("The bridge is under fire. Nobody can lay charges there.", kRed);
+            if (sent < 0) acts.push_back({"Lay charges", "bridge:charge", kBlue, [this, &g, k, i = charging_.company] { if (!layCharges(g, k, i)) refusal_ = "They cannot get there", refusedAt_ = -1; spanAt_ = -1; }});
         }
-        if (q.spared) put("It stands until we say otherwise.");
+        if (q.spared) put("It stays up until you decide otherwise.");
         break;
     case sim::Bridge::Prepared:
-        if (q.by != g.player) { put("Our engineers have found the enemy's charges here.", kRed); break; }
-        if (q.fuse >= 0 && !q.spared) { put(q.fuse > b.tick ? "It goes at " + clock(q.fuse) + ", or as soon after as nobody of ours is on it." : "It goes as soon as nobody of ours is on it.", kRed); break; }
-        put(q.spared ? "The charges are laid. It stands until we say otherwise." : "The charges are laid. The engineers fire them when the enemy is upon it.");
-        if (firing_.why == Battle::Firing::NoEngineers) put("Nobody is near enough to fire them now.", kRed);
-        if (firing_.why == Battle::Firing::OursOnIt) put("Ours are on it: it would go when they are over.");
-        if (!firing_.cutOff.empty()) put("Cut off if it goes: " + list(firing_.cutOff) + ".", kRed);
+        if (q.by != g.player) { put("Our engineers have found enemy charges here.", kRed); break; }
+        if (q.fuse >= 0 && !q.spared) { put(q.fuse > b.tick ? "It will be blown at " + clock(q.fuse) + ", or as soon after that as none of our men are on it." : "It will be blown as soon as none of our men are on it.", kRed); break; }
+        put(q.spared ? "The charges are laid. The bridge stays up until you decide otherwise." : "The charges are laid. The engineers will blow it when the enemy reaches it.");
+        if (firing_.why == Battle::Firing::NoEngineers) put("Nobody is close enough to blow it now.", kRed);
+        if (firing_.why == Battle::Firing::OursOnIt) put("Our own men are on it. It would be blown once they are across.");
+        if (!firing_.cutOff.empty()) put("Cut off if it is blown: " + list(firing_.cutOff) + ".", kRed);
         if (!firing_.goRound.empty()) put("Would have to go round: " + list(firing_.goRound) + ".");
-        if (firing_.why == Battle::Firing::Now || firing_.why == Battle::Firing::OursOnIt) acts.push_back({"Blow it", "bridge:blow", kRed, [this, &g, k] { if (g.demolish(k, app::Game::Demolition::Fire)) sound::play(sound::Cue::Stamp), g.report("bridge fired"); else refusal_ = "Nobody is near enough", refusedAt_ = -1; spanAt_ = -1; }});
+        if (firing_.why == Battle::Firing::Now || firing_.why == Battle::Firing::OursOnIt) acts.push_back({"Blow it up", "bridge:blow", kRed, [this, &g, k] { if (g.demolish(k, app::Game::Demolition::Fire)) sound::play(sound::Cue::Stamp), g.report("bridge fired"); else refusal_ = "Nobody is close enough", refusedAt_ = -1; spanAt_ = -1; }});
         break;
-    default: put(q.since >= 0 ? "Blown at " + clock(q.since) + "." : "It has been down since before the battle.", kRed); break;
+    default: put(q.since >= 0 ? "Blown at " + clock(q.since) + "." : "It was destroyed before the battle.", kRed); break;
     }
-    if (q.state != sim::Bridge::Blown && !(q.state == sim::Bridge::Prepared && q.by != g.player)) acts.push_back({q.spared ? "Leave it to them" : "Let it stand", "bridge:spare", kInk, spare(!q.spared)});
+    if (q.state != sim::Bridge::Blown && !(q.state == sim::Bridge::Prepared && q.by != g.player)) acts.push_back({q.spared ? "Leave it to them" : "Keep it intact", "bridge:spare", kInk, spare(!q.spared)});
     const float h = (46 + float(lines.size()) * 16 + (acts.empty() ? 6 : 36)) * s;
     const Pixel at = p.at({g.scene.x + q.x, g.scene.y + q.y});
     const float x0 = std::floor(std::clamp(at.ok ? at.x + 22 * s : p.v.w / 2, 300 * s, std::max(300 * s, p.v.w - w - 300 * s))), y0 = std::floor(std::clamp(at.ok ? at.y - h / 2 : p.v.h / 2, 90 * s, std::max(90 * s, p.v.h - h - 40 * s)));

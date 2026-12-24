@@ -200,7 +200,7 @@ int Campaign::found(const std::vector<int>& list, const std::string& name) {
     if (attack_ > 0) hqs[size_t(h)].stance = Stance::Attack;
     hqs[size_t(h)].asked = hour;                                // he knows that it has no order yet
     hand(r.divisions, r.corps, h);
-    say(Event::Note, player, cell, 1, hqs[size_t(h)].name + " is formed of " + std::to_string(all.size()) + (all.size() == 1 ? " division" : " divisions"), true).hq = h;
+    say(Event::Note, player, cell, 1, hqs[size_t(h)].name + " has been formed with " + std::to_string(all.size()) + (all.size() == 1 ? " division" : " divisions"), true).hq = h;
     return h;
 }
 
@@ -281,7 +281,7 @@ int Campaign::dissolve(int h) {
     if (!rest.empty()) hand(rest, {}, -1);
     for (Troop& t : troops) if (t.hq == h) t.hq = -1;
     rebuild(), emptied(h);
-    say(Event::Note, player, cell, 1, name + " is dissolved", true).hq = h;
+    say(Event::Note, player, cell, 1, name + " has been dissolved", true).hq = h;
     return n;
 }
 }  // namespace campaign

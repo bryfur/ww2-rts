@@ -171,9 +171,15 @@ public:
     std::vector<SDL_Keycode> press;
     bool supplyShown = false, landsShown = true;                // what the map shows, as its layers last said
     std::vector<uint32_t> lands;                                // colours for the countries in place of their own, by id, 0xAABBGGRR; empty: their own
+    int bordersOf = -1;                                         // the map shows whose land was whose on this day, and nothing of the war; -1: as it stands in the war
     // Send the camera somewhere; main.cpp glides there. A distance of 0 keeps the height.
-    void lookAt(double mapX, double mapY, double dist = 0) { look.wanted = true, look.x = mapX, look.y = mapY, look.dist = dist; }
-    struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; int hands = 0, sent = 0; } look;      // counted for whoever leads the map: how often the player has moved it by wheel, keys or drag, and how often a click or a key of his has sent it elsewhere
+    void lookAt(double mapX, double mapY, double dist = 0) { look.wanted = true, look.x = mapX, look.y = mapY, look.dist = dist, look.fly = 0; }
+    struct Look { bool wanted = false; double x = 0, y = 0, dist = 0; int hands = 0, sent = 0; double fly = 0, yaw = 0, tilt = 0; bool home = false; } look;      // counted for whoever leads the map: how often the player has moved it by wheel, keys or drag, and how often a click or a key of his has sent it elsewhere
+    // The same, but as one flight of so many seconds that begins and ends at rest, with the map upright at its end.
+    void flyTo(double mapX, double mapY, double dist, double seconds) { lookAt(mapX, mapY, dist), look.fly = seconds, look.yaw = look.tilt = 0, look.home = false; }
+    void flyHome(double seconds) { flyTo(stage.x, stage.y, stage.dist, seconds), look.yaw = stage.yaw, look.tilt = stage.tilt, look.home = true; }        // to the title
+    // The title: a place seen low, from a camera that hardly moves, in the light of one hour whatever the clock says; no names of towns.
+    struct Stage { bool on = false; double x = 0, y = 0, dist = 3000, yaw = 0, tilt = 0, hour = 6, wander = 900; float cloud = 0.1f, haze = 0.35f; struct { float much = 0, floor = 0, deep = 60; } mist; } stage;
     // For tests: the player's orders as they are given, and where things are on the screen by name ("unit:3./Pz_36").
     bool trace = false;
     bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page
@@ -202,6 +208,7 @@ public:
     void eve(int startHour) { begins = startHour / 24 * 1440, clock((startHour * 60 + 45) * 60); }      // of a war that begins at this hour of the calendar
     void clock(int seconds) { leave(), seconds_ = seconds, fraction_ = 1; }
     bool front = false;                                         // begin with the front page
+    std::string music;                                          // the folder of the score's files: beside the models
     float paper = 1;                                            // size of papers, counters and letters
     // What the player has set; the interface's settings page writes these.
     Keys keys;
@@ -268,7 +275,8 @@ public:
     std::string refused;                                        // why what he wanted to begin cannot be done; "" when it is begun
     std::vector<PaperAnswer> answers;                           // given by the player, until their owners take them
     bool reckoned = true;                                       // the short account of a war that is over has been read, or there is none: longer ones may come
-    bool veiled = false;                                        // the front page lies over a war: no counters, no fronts
+    bool veiled = false;                                        // the front page or the menu lies over a war: no counters, no fronts
+    bool hushed = false;                                        // the menu: of all names only those of the countries
     bool typing = false;                                        // he writes a name: letters are letters and no commands
     int books = 0;                                              // asked for: 1 the pages of the economy, which the interface draws; 2 the books behind them, which are src/nation/layer's; 3 the same, open at the report
     bool sheet = false;                                         // a paper covers the map: the keys do not move it

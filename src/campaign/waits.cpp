@@ -2,6 +2,7 @@
 // gaps in its line and begins nothing. When it has something to ask, it asks once: Hq::wants and Hq::said, with an event. What he may answer: go by your staff's plan
 // (trust), one course of its staff (propose, approve), an order of his own (direct), or wait here (stay). Nothing in this file runs unless Campaign::waits is set.
 #include "campaign.hpp"
+#include "states/phrase.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -10,7 +11,7 @@ namespace campaign {
 namespace {
 std::string count(int64_t n) { std::string s = std::to_string(n); for (int i = int(s.size()) - 3; i > 0; i -= 3) s.insert(size_t(i), ","); return s; }
 std::string days(int n) { static const char* w[] = {"no days", "a day", "two days", "three days", "four days", "five days", "six days"}; return n >= 0 && n < 7 ? w[n] : std::to_string(n) + " days"; }
-std::string losses(int n) { return n < 50 ? " Hardly a man was lost." : " " + count(n < 1000 ? (n + 5) / 10 * 10 : (n + 50) / 100 * 100) + " men lost."; }
+std::string losses(int n) { return n < 50 ? " Losses were very light." : " " + count(n < 1000 ? (n + 5) / 10 * 10 : (n + 50) / 100 * 100) + " men lost."; }
 }  // namespace
 
 void Campaign::setWaits(bool on) {
@@ -133,7 +134,7 @@ void Campaign::await(int h) {
         if (u.nextTarget >= 0 && u.nextMission == Mission::Attack && !u.nextTold) u.nextTarget = -1;       // an order of its staff that was still on the wire
         if ((u.mission == Mission::Attack || u.mission == Mission::Stand || u.mission == Mission::Reserve) && u.nextTarget < 0) send(u, Mission::Hold, u.cell, hour < nations[me].warSince + 8 ? 0 : 1);
     }
-    if (q.asked < 0 && q.orderIn < 0 && !mine.empty() && faces(h) && !propose({h}).empty()) come(h, Hq::Begins, q.name + " waits for your orders.");
+    if (q.asked < 0 && q.orderIn < 0 && !mine.empty() && faces(h) && !propose({h}).empty()) come(h, Hq::Begins, q.name + " is waiting for your orders.");
     defend(h);
     if (mine.empty()) return;
     // Small gaps: a square of ours beside the enemy with nobody within reach of it. Whoever has no enemy before him, and is near, goes and stands there.
@@ -180,24 +181,24 @@ void Campaign::onward(int h) {
         std::string s = q.name + " has reached " + aim(q, goal);
         if (q.due >= 0) {
             const int early = (std::abs(q.due - hour) + 12) / 24;
-            s += !early ? ", as its staff thought" : ", " + days(early) + (q.due > hour ? " before its staff thought" : " later than its staff thought");
+            s += !early ? ", as planned" : ", " + days(early) + (q.due > hour ? " earlier than planned" : " later than planned");
         }
-        return over(Hq::Reached, s + "." + (about && !order ? " The enemy is still close by." : "") + losses(q.cost));
+        return over(Hq::Reached, s + "." + (about && !order ? " The enemy is still close." : "") + losses(q.cost));
     }
     if (!order && hour >= q.chosenUntil && !faces(h)) return stay(h), await(h);                      // nobody left before it: nothing to ask
     // On a front where it only stands guard his word is carried out, and then it holds again: no question every five days.
     if (!order && hour >= q.chosenUntil && q.stance == Stance::Hold && q.chosen.plan == Hq::Broad) {
-        say(Event::Note, me, q.cell, 1, q.name + " has pressed on along its front for five days and holds again." + losses(q.cost), true).hq = h;
+        say(Event::Note, me, q.cell, 1, q.name + " has attacked along its whole front for five days and is now holding." + losses(q.cost), true).hq = h;
         return stay(h), await(h);
     }
-    if (!order && hour >= q.chosenUntil) return over(Hq::Rested, q.name + (q.chosen.plan == Hq::Halt ? " is rested and has filled up." : q.chosen.plan == Hq::Broad ? " has pressed on along its front for five days." + losses(q.cost) : " has not carried it through: " + q.chosen.name + "." + losses(q.cost)));
+    if (!order && hour >= q.chosenUntil) return over(Hq::Rested, q.name + (q.chosen.plan == Hq::Halt ? " has rested and brought up supplies." : q.chosen.plan == Hq::Broad ? " has attacked along its whole front for five days." + losses(q.cost) : " could not carry out its order: " + q.chosen.name + "." + losses(q.cost)));
     if (goal < 0 || !all) return;
-    if (cut * 4 >= all && q.wants == Hq::Nothing && hour > q.asked + 48) return come(h, Hq::Pressed, q.name + " has gone far ahead: " + count(cut) + " of its " + count(all) + " divisions " + (cut == 1 ? "is" : "are") + " cut off." + losses(q.cost));
+    if (cut * 4 >= all && q.wants == Hq::Nothing && hour > q.asked + 48) return come(h, Hq::Pressed, q.name + " has advanced too far: " + count(cut) + " of its " + count(all) + " divisions " + (cut == 1 ? "is" : "are") + " cut off." + losses(q.cost));
     if ((near > 0 || q.chosen.plan != Hq::Drive) && hour - q.nearAt >= 72 && q.wants == Hq::Nothing) {
         size_t most = 0;
         for (size_t k = 1; k < std::size(stuck); ++k) if (stuck[k] && (!most || stuck[k] > stuck[most])) most = k;
-        std::string s = q.name + " is held up " + (near <= 1 ? "before " : std::to_string(near * 8) + " km from ") + aim(q, goal) + ": no nearer for three days.";
-        if (most && stuck[most] * 3 >= all) { std::string w = words(Reason(most)); w[0] = char(w[0] & ~32), s += " " + w + ", say " + count(stuck[most]) + " of its " + count(all) + " divisions."; }
+        std::string s = q.name + " has been held up " + (near <= 1 ? "before " : std::to_string(near * 8) + " km from ") + aim(q, goal) + " for three days.";
+        if (most && stuck[most] * 3 >= all) { s += " " + count(stuck[most]) + " of its " + count(all) + " divisions " + (stuck[most] == 1 ? "reports" : "report") + ": " + words(Reason(most)) + "."; }
         q.nearAt = hour + 4 * 24;                               // it goes on trying; the next word about it no sooner than a week from now
         return come(h, Hq::HeldUp, s + losses(q.cost));
     }
@@ -208,7 +209,7 @@ void Campaign::onward(int h) {
     for (auto& o : q.options) if (o.plan == Hq::Trap && o.score > now + 12 && o.chance >= 45) {
         std::string s = o.name;
         s[0] = char(s[0] | 32);
-        return come(h, Hq::Chance, q.name + " sees a chance on its way: to " + s + ".");
+        return come(h, Hq::Chance, q.name + " sees a chance beside its advance: to " + s + ".");
     }
 }
 
@@ -264,15 +265,15 @@ std::map<int, std::vector<Hq::Option>> Campaign::propose(const std::vector<int>&
             if (o.plan == Hq::Broad && o.arrows.empty()) continue;
             if (o.plan == Hq::Trap && !enemies(n, owner[size_t(o.objective)]) && expected(n, o.objective, 2) <= 0) continue;      // ours, and nobody there: old news
             if (std::none_of(best.begin(), best.end(), [&](auto& k) { return k.plan == o.plan; })) best.push_back(o);
-            if (o.plan == Hq::Drive && best.back().plan == Hq::Drive) best.back().name = "Drive on " + aim(q, o.objective);
+            if (o.plan == Hq::Drive && best.back().plan == Hq::Drive) best.back().name = phrase::towards(aim(q, o.objective));
         }
         // The far one: straight for the end of its intention.
-        if (q.stance == Stance::Attack && size_t(q.leg) + 1 < q.legs.size() && best.size() < 3) if (const int to = q.legs.back().cell; enemies(n, owner[size_t(to)]) && !beyond(n, to) && g.byLand(f.cell, to) && !twin(to)) best.push_back(drive(to, "Straight for " + aim(q, to)));
+        if (q.stance == Stance::Attack && size_t(q.leg) + 1 < q.legs.size() && best.size() < 3) if (const int to = q.legs.back().cell; enemies(n, owner[size_t(to)]) && !beyond(n, to) && g.byLand(f.cell, to) && !twin(to)) best.push_back(drive(to, "Attack straight towards " + aim(q, to)));
         // Another town within reach.
         int to = -1;
         float most = -1e9f;
         for (auto& t : g.cities) if (t.people >= 20 && enemies(n, owner[size_t(t.cell)]) && !beyond(n, t.cell) && g.byLand(f.cell, t.cell) && !twin(t.cell) && g.apart(f.cell, t.cell) <= (best.empty() ? 60 : 22) && open(t.cell)) if (const float v = std::min(60.0f, float(t.people) / 10) - 3.0f * float(g.apart(f.cell, t.cell)); v > most) most = v, to = t.cell;
-        if (to >= 0 && best.size() < 3) best.push_back(drive(to, "Drive on " + place(to)));
+        if (to >= 0 && best.size() < 3) best.push_back(drive(to, phrase::towards(place(to))));
         for (auto& o : best) lasts(o);
         if (!best.empty()) out[h] = std::move(best);
     }
@@ -337,7 +338,7 @@ void Campaign::pooled() {
     std::string s;
     int rest = 0;
     for (auto& [a, n] : where) if (a >= 0) s += (s.empty() ? "" : ", ") + std::to_string(n) + " to " + hqs[size_t(a)].name; else rest += n;
-    if (rest) s += (s.empty() ? "" : ", ") + std::to_string(rest) + " to whoever needs " + (rest == 1 ? "it" : "them") + " most";
-    say(Event::Note, player, -1, 1, "New divisions that waited for your word have gone where the staffs want them: " + s, true);
+    if (rest) s += (s.empty() ? "" : ", ") + std::to_string(rest) + " where " + (rest == 1 ? "it is" : "they are") + " needed most";
+    say(Event::Note, player, -1, 1, "The General Staff has assigned the new divisions that were waiting: " + s, true);
 }
 }  // namespace campaign

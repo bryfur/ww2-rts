@@ -14,7 +14,7 @@ constexpr int kGap = 44, kAfterYes = 24, kAfterNo = 68;         // hours of the 
 constexpr double kOften = 60, kRefused = 120;                   // and seconds of the running clock, however fast the days go by: since the last one, and since he has said no; but no longer than ten days of the war. Ours
 constexpr double kLand = 330, kAbove = 4200, kRun = 900, kSlow = 10, kFollow = 15;         // metres of camera distance, in the end and while the clock runs on; game seconds a second on the way to the hour, and while he flies; seconds the map goes with the company
 std::string foes(const Sighting* s) {
-    if (!s || !s->known) return "an enemy we know little of";
+    if (!s || !s->known) return "an unidentified enemy";
     static const char* const kind[] = {"infantry", "cavalry", "mountain troops", "motorised troops", "tanks", "a garrison"};
     return kind[int(s->kind)];
 }
@@ -54,10 +54,10 @@ static std::string blow(const sim::Battle& b, const std::vector<int>& sent, int 
     }
     const int all = int(sent.size());
     still = all - took - back;
-    const std::string rest = still ? "; of " + std::string(still == 1 ? "the other" : "the others") + " there is no word yet." : ".";
-    if (took == all) return (all == 1 ? "The battalion you sent" : all == 2 ? "Both battalions you sent" : "All " + std::to_string(all) + " battalions you sent") + std::string(" got through, by ") + clock(last) + ".";
-    if (back == all) return "Your blow was thrown back by " + clock(last) + ".";
-    if (still == all) return "There is no word yet of those you sent.";
+    const std::string rest = still ? "; no word yet from " + std::string(still == 1 ? "the other" : "the others") + "." : ".";
+    if (took == all) return (all == 1 ? "The battalion you sent" : all == 2 ? "Both battalions you sent" : "All " + std::to_string(all) + " battalions you sent") + std::string(" got through by ") + clock(last) + ".";
+    if (back == all) return "Your attack was thrown back by " + clock(last) + ".";
+    if (still == all) return "No word yet from the battalions you sent.";
     return std::to_string(took ? took : back) + " of the " + std::to_string(all) + " battalions you sent " + (took ? "got through" : back == 1 ? "was thrown back" : "were thrown back") + (took && back ? ", " + std::to_string(back) + (back == 1 ? " was" : " were") + " thrown back" : "") + rest;
 }
 // The next attack of ours in the battle on the table, by its staff's orders: the battalion, or -1.
@@ -132,7 +132,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             l = {}, l.stage = Leading::Asked, l.meeting = *m, l.since = time_, leadHour_ = c.hour, leadRan_ = clockRan_, leadWait_ = kOften;
             l.place = place, l.who = who;
             l.say = m->attacked ? who + " expects an attack " + place + " at any time, by " + foe + "." : who + " attacks " + foe + " " + place + " in about two hours.";
-            l.below = m->his ? "It is on the way you drew." : "The staff can manage it. Or you see for yourself.";
+            l.below = m->his ? "It lies on the route you drew." : "Its staff can handle it, or you can see for yourself.";
             if (onFrom_ >= 0) stopRun(g, "a battle to see");
             if (run_.on) endDays(g, "", -1, true);              // or it would be gone in a blink, and count as a no
             wire_.clear();                                      // one slip at a time; what comes later lies above it and stays
@@ -175,7 +175,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             if (!l.free) l.flight.go({v.camera.x, v.camera.y}, v.camera.dist, pickedAt_, kAbove, time_);
             g.pace.run = kRun, g.report("lead: there");
         } else if (time_ - l.since > 8 && g.takeOver < 0 && !g.loading) {
-            g.pace.run = 0, l.stage = Leading::Over, l.since = time_, l.say = "Nobody stood " + l.place + ": the report was old, and " + l.who + " goes on.", l.below.clear(), leadGap_ = kGap;
+            g.pace.run = 0, l.stage = Leading::Over, l.since = time_, l.say = "There was nobody " + l.place + ": the report was out of date, and " + l.who + " moves on.", l.below.clear(), leadGap_ = kGap;
             g.report("lead: nobody there");
         }
         return;
@@ -187,19 +187,19 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             const Unit& u = c.units[size_t(unit)];
             const int men = std::max(0, l.men - u.men), tanks = std::max(0, l.tanks - u.tanks - u.broken);
             const bool ours = c.friends(g.nation, c.owner[size_t(l.meeting.cell)]);
-            if (l.handed) l.say = l.who + " goes on " + l.place + " under its staff.";
-            else if (u.gone_()) l.say = l.who + " is no more: it was lost " + l.place + ".";
+            if (l.handed) l.say = l.who + " fights on " + l.place + " under its own staff.";
+            else if (u.gone_()) l.say = l.who + " no longer exists: it was destroyed " + l.place + ".";
             // The same words as the diary's, which has seen them before they left the field.
             bool we = false, they = false;
             for (size_t k = c.events.size(); k-- > 0 && c.hour - c.events[k].hour <= 2;) if (const auto& e = c.events[k]; e.what == Event::Fought && e.nation == g.nation && e.cell == l.meeting.cell) { we = e.text.find(battlefield::kWeStand) != std::string::npos, they = e.text.find(battlefield::kTheyStand) != std::string::npos; break; }
-            if (!l.handed && !u.gone_()) l.say = "The fight " + l.place + " is over for " + l.who + ". " + (we ? "We stand on the place, but they have not given it up." : they ? "They stand on the place, but we have not given it up." : ours ? "The place is ours." : l.meeting.attacked ? "The place is theirs." : "The place is still theirs.");
+            if (!l.handed && !u.gone_()) l.say = "The battle " + l.place + " is over for " + l.who + ". " + (we ? "We are on the objective, but the enemy has not given it up." : they ? "The enemy is in our position, but we have not given it up." : ours ? "The position is ours." : l.meeting.attacked ? "The position is lost." : "The position is still in enemy hands.");
             sim::Decided d;
             if (l.fought) d = sim::decided(*l.fought, g.player, ours ? !they : we);
             if (l.handed && d.ours + d.theirs < 50) d = {};         // he left before anything had happened
-            l.below = u.gone_() ? "" : men < 10 && !tanks ? "Hardly a man was lost." : "It has lost " + thousands(men) + " of " + thousands(l.men) + " men" + (tanks ? " and " + std::to_string(tanks) + (tanks == 1 ? " tank" : " tanks") : "") + ".";
-            if (!ours && !we && !l.handed && !l.meeting.attacked && !u.gone_() && d.metres >= 700) { char far[16]; std::snprintf(far, sizeof far, "%.1f", d.metres / 1000.0); l.say += " Our foremost came to " + std::string(far) + " km from it."; }
-            if (d.theirs >= 10 && !u.gone_()) l.below += " They lost about " + thousands(d.theirs < 100 ? d.theirs / 10 * 10 : d.theirs / 50 * 50) + (d.theirTanks ? " and " + std::to_string(d.theirTanks) + (d.theirTanks == 1 ? " tank." : " tanks.") : ".");
-            if (l.prisoners >= 10) l.below += " " + thousands(l.prisoners) + " prisoners were brought in.";
+            l.below = u.gone_() ? "" : men < 10 && !tanks ? "Losses were very light." : "It has lost " + thousands(men) + " of " + thousands(l.men) + " men" + (tanks ? " and " + std::to_string(tanks) + (tanks == 1 ? " tank" : " tanks") : "") + ".";
+            if (!ours && !we && !l.handed && !l.meeting.attacked && !u.gone_() && d.metres >= 700) { char far[16]; std::snprintf(far, sizeof far, "%.1f", d.metres / 1000.0); l.say += " Our leading troops got within " + std::string(far) + " km of it."; }
+            if (d.theirs >= 10 && !u.gone_()) l.below += " The enemy lost about " + thousands(d.theirs < 100 ? d.theirs / 10 * 10 : d.theirs / 50 * 50) + (d.theirTanks ? " and " + std::to_string(d.theirTanks) + (d.theirTanks == 1 ? " tank." : " tanks.") : ".");
+            if (l.prisoners >= 10) l.below += " We took " + thousands(l.prisoners) + " prisoners.";
             if (l.fought && !l.thrown.empty() && !u.gone_()) { int still = 0; const std::string word = blow(*l.fought, l.thrown, l.threwAt, still); l.below += (l.below.empty() ? "" : " ") + word; }
             else if (!d.say.empty()) l.below += (l.below.empty() ? "" : " ") + d.say;
             l.fought.reset();
@@ -226,7 +226,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
                 int men[2] = {};
                 for (auto& q : b.companies) men[q.side != g.player] += q.start - q.men;
                 const int ours = std::max(0, men[0] - l.lost[0]), theirs = std::max(0, men[1] - l.lost[1]);
-                l.say = word, l.below = "Since you sent them we have lost " + (ours < 10 ? "hardly a man" : thousands(ours)) + ", and they " + (theirs < 10 ? "hardly one." : "about " + thousands(theirs < 100 ? theirs / 10 * 10 : theirs / 50 * 50) + ".");
+                l.say = word, l.below = "Since then we have lost " + (ours < 10 ? "almost nobody" : thousands(ours) + " men") + ", and the enemy " + (theirs < 10 ? "almost nobody." : "about " + thousands(theirs < 100 ? theirs / 10 * 10 : theirs / 50 * 50) + ".");
                 l.thrown.clear(), l.stage = Leading::Over, l.open = true, l.offer = false, l.since = time_;
                 if (onFrom_ >= 0) stopRun(g, "the blow is over");
                 g.pace.hold(60, 20), sound::play(sound::Cue::Typewriter), g.report("lead: the blow. " + l.say + " " + l.below);
@@ -263,7 +263,7 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
                     const double gx = l.aim[k][0], gy = l.aim[k][1];
                     int there = 0;
                     for (auto& e : b.companies) there += e.side != g.player && !e.gone() && e.knownTick >= 0 && b.tick - e.knownTick < 120 && std::hypot(e.knownX / 10.0 - gx, e.knownY / 10.0 - gy) < 900;
-                    l.where[k] = words_.near(g, int32_t(gx), int32_t(gy)) + ": " + (there ? std::to_string(there) + (there == 1 ? " company" : " companies") : "nobody known");
+                    l.where[k] = words_.near(g, int32_t(gx), int32_t(gy)) + ": " + (there ? std::to_string(there) + (there == 1 ? " company" : " companies") : "no known enemy");
                 }
                 const bool two = !l.where[1].empty();
                 bool fresh = true;                              // only if it is true of every one of them
@@ -274,8 +274,8 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
                     for (int i : m.companies) fresh &= !b.companies[size_t(i)].held;
                 }
                 for (auto& e : b.events) if (e.battalion >= 0 && e.company < 0 && std::find(l.asks.begin(), l.asks.end(), e.battalion) != l.asks.end()) fresh &= e.text != sim::Battle::kByHand && !e.text.ends_with(" attacks");
-                l.say = attacks ? few + " battalions of " + l.who + (fresh ? " have not been in. " : " are ready to go in. ") + (two ? "Shall they all go in at once, and where?" : "Shall they all go in at once?") : "They are at the door. " + few + (many == 1 ? " battalion stands" : " battalions stand") + " in reserve. Shall " + (many == 1 ? "it" : "they") + " throw them back?";
-                l.below = (o.fires.empty() ? "They go at about " : "The guns first, the men at about ") + clock(o.start) + (attacks && b.keen ? ". Nobody is left in hand then, and so many on one place draw every gun he has." : ". Nobody is left in hand then.");
+                l.say = attacks ? few + " battalions of " + l.who + (fresh ? " have not been in action yet. " : " are ready to attack. ") + (two ? "Send them all in at once, and where?" : "Send them all in at once?") : "The enemy is about to break in. " + few + (many == 1 ? " battalion stands" : " battalions stand") + " in reserve. Send " + (many == 1 ? "it" : "them") + " to throw the enemy back?";
+                l.below = (o.fires.empty() ? "They attack at about " : "The artillery fires first, and they attack at about ") + clock(o.start) + (attacks && b.keen ? ". Nothing is left in reserve then, and so many men in one place draw all the enemy's fire." : ". Nothing is left in reserve then.");
                 ++l.threw, l.threwAt = b.tick, l.stage = Leading::Over, l.open = l.offer = true, l.since = time_;
                 if (onFrom_ >= 0) stopRun(g, "a decision");
                 g.pace.hold(60, 20), sound::play(sound::Cue::Telephone), g.report("lead: all in? " + l.say + " " + l.below);
@@ -284,15 +284,15 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             l.told |= what | (what == D::Place ? D::Line | D::Stand : 0);
             const bool attacks = b.headquarters[size_t(l.hq)].mission == sim::Mission::Attack;
             // The map goes by the same rule, sim::won(). Who only stands there is not said to have it.
-            const std::string on = attacks ? "We stand on the place, but they are still too strong to give it up." : "They stand on the place, but we have not given it up.";
+            const std::string on = attacks ? "We are on the objective, but the enemy there is still too strong to give it up." : "The enemy is in our position, but we have not given it up.";
             char far[32];
             std::snprintf(far, sizeof far, "%.1f", d.metres / 1000.0);
-            if (what == D::Place) l.say = !attacks ? "They have taken the place." : d.his ? l.who + " has taken the place." : "The place is taken.";
+            if (what == D::Place) l.say = !attacks ? "The enemy has taken the position." : d.his ? l.who + " has taken its objective." : "The objective is taken.";
             else if (what == D::Stand) l.say = on;
-            else if (what == 32) l.say = attacks ? "We do not hold the place any more." : "They do not hold the place any more.";
-            else if (what == D::Line) l.say = (!d.lineTheirs ? "We gave up our line at " : d.foes > 1 ? "One of their divisions gave up its line at " : "They gave up their line at ") + clock(d.lineAt) + ".";
-            else l.say = "The day is over. " + (d.stands ? on : attacks ? d.placeOurs ? "The place is taken." : d.metres >= 700 ? "The place is still theirs, " + std::string(far) + " km before our foremost." : "Neither side has the place for itself." : d.placeOurs ? "The place is ours." : "They have the place.");
-            l.below = "So far " + thousands(d.ours) + " of ours are lost, " + (d.theirs < 10 ? "hardly any" : "about " + thousands(d.theirs < 100 ? d.theirs / 10 * 10 : d.theirs / 50 * 50)) + " of theirs." + (d.say.empty() ? "" : " " + d.say);
+            else if (what == 32) l.say = attacks ? "We no longer hold the objective." : "The enemy no longer holds the position.";
+            else if (what == D::Line) l.say = (!d.lineTheirs ? "We gave up our line at " : d.foes > 1 ? "One of the enemy's divisions gave up its line at " : "The enemy gave up its line at ") + clock(d.lineAt) + ".";
+            else l.say = "The day is over. " + (d.stands ? on : attacks ? d.placeOurs ? "The objective is taken." : d.metres >= 700 ? "The objective is still in enemy hands, " + std::string(far) + " km ahead of our leading troops." : "Neither side holds the objective." : d.placeOurs ? "The position is ours." : "The enemy holds the position.");
+            l.below = "So far we have lost " + (d.ours < 10 ? "almost nobody" : thousands(d.ours) + " men") + ", and the enemy " + (d.theirs < 10 ? "almost nobody" : "about " + thousands(d.theirs < 100 ? d.theirs / 10 * 10 : d.theirs / 50 * 50)) + "." + (d.say.empty() ? "" : " " + d.say);
             l.stage = Leading::Over, l.open = true, l.offer = false, l.since = time_;
             if (int one = -1; !l.free) if (const Spot at_ = leadPlace(g, one); one >= 0) l.company = one, l.flight.go({v.camera.x, v.camera.y}, v.camera.dist, at_, kLand, time_), pickedAt_ = at_;        // the fight has moved on: he sees where it is now
             if (onFrom_ >= 0) stopRun(g, "something is decided");
@@ -310,8 +310,8 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
         g.pace.run = 0;
         l.stage = Leading::There, l.since = time_;
         if (const Spot at_ = leadPlace(g, l.company); !l.free) l.flight.go({v.camera.x, v.camera.y}, v.camera.dist, at_, kLand, time_), pickedAt_ = at_;
-        l.say = first >= 0 && start - g.minutes() < 60 ? "First to go: " + Words::bare(g, g.now()->battalions[size_t(first)]) + ", at " + clock(start) + "." : touch ? "They are in touch with the enemy." : "Nobody has begun yet.";
-        l.below = first >= 0 ? "The staff leads, and whoever you choose obeys you. N runs on to the attack, Z goes back." : "The staff leads, and whoever you choose obeys you. Z goes back to the map.";
+        l.say = first >= 0 && start - g.minutes() < 60 ? "First to attack: " + Words::bare(g, g.now()->battalions[size_t(first)]) + ", at " + clock(start) + "." : touch ? "They are in contact with the enemy." : "Nothing has started yet.";
+        l.below = first >= 0 ? "The staff leads the battle, and any unit you select obeys you. N runs the clock on to the attack, Z returns to the map." : "The staff leads the battle, and any unit you select obeys you. Z returns to the map.";
         g.report("lead: " + l.say);
     }
 }
@@ -324,7 +324,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
     const bool asks = l.stage == Leading::Asked, over_ = l.stage == Leading::Over, there = l.stage == Leading::There && time_ - l.since < 14;
     // While the battle goes on a slip lies there for half an hour of it, and a question no longer than it can be answered: then it lapses, and what comes next is not kept waiting.
     if (over_ && l.open && g.now() && time_ - l.since > 12 && g.now()->tick > l.asked + 30) {
-        if (l.offer) note(g.now()->tick, "No word from you about the reserve: the staff goes on by its own plan.", 0, {}), g.report("lapsed: the reserve");
+        if (l.offer) note(g.now()->tick, "No answer about the reserve: the staff carries on with its own plan.", 0, {}), g.report("lapsed: the reserve");
         l.stage = Leading::There, l.open = l.offer = false, l.since = time_ - 14;
         return;
     }
@@ -352,7 +352,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
     if (asks) {
         button(p, at_(0, 124), "Take me there", 0, true, [this, &g] { leadYes(*view_, g); }, kBlue, "lead:yes");
         button(p, at_(132, 124), "Leave it to them", 0, false, [this, &g] { sound::play(sound::Cue::Slide), leadNo(g); }, kInk, "lead:no");
-        button(p, at_(272, 108), "Do not ask", 0, false, [this, &g] { leadOn_ = false, leadNo(g), writeSettings(g); }, kFaint, "lead:never");
+        button(p, at_(272, 108), "Stop asking", 0, false, [this, &g] { leadOn_ = false, leadNo(g), writeSettings(g); }, kFaint, "lead:never");
     } else if (l.open && l.offer) {
         float from = 0;
         for (int k : {0, 1}) if (!l.where[k].empty()) {
@@ -361,7 +361,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
                 Leading& q = lead_;
                 watching_.tick = -1, q.thrown = g.throwIn(q.hq, q.aim[k][0], q.aim[k][1], q.asks);        // that place and these battalions, however long he has thought
                 if (q.thrown.empty()) {
-                    q.say = "None of them can go there any more.", q.below = "The staff goes on as it was.", q.offer = false, q.since = time_, --q.threw, q.threwAt -= 120;
+                    q.say = "None of them can get there any more.", q.below = "The staff carries on as before.", q.offer = false, q.since = time_, --q.threw, q.threwAt -= 120;
                     sound::play(sound::Cue::Slide), g.report("lead: nobody can go");
                     return;
                 }
@@ -373,7 +373,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
         }
         // The nearer half goes, and the rest stays in his own hand: whoever comes at them, or lies stopped before them, finds somebody there, and he is asked.
         if (l.asks.size() >= 4) {
-            button(p, at_(from, 96), "Half of them", 0, false, [this, &g, stay] {
+            button(p, at_(from, 96), "Send half", 0, false, [this, &g, stay] {
                 Leading& q = lead_;
                 const sim::Battle& b = *g.now();
                 std::vector<int> go, rest;                      // of those who can still go
@@ -383,7 +383,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
                 rest.assign(go.begin() + long((go.size() + 1) / 2), go.end()), go.resize((go.size() + 1) / 2);
                 q.thrown = go.empty() ? go : g.throwIn(q.hq, q.aim[0][0], q.aim[0][1], go);
                 if (q.thrown.empty()) {
-                    q.say = "None of them can go there any more.", q.below = "The staff goes on as it was.", q.offer = false, q.since = time_, --q.threw, q.threwAt -= 120;
+                    q.say = "None of them can get there any more.", q.below = "The staff carries on as before.", q.offer = false, q.since = time_, --q.threw, q.threwAt -= 120;
                     sound::play(sound::Cue::Slide), g.report("lead: nobody can go");
                     return;
                 }
@@ -394,7 +394,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
             }, kBlue, "lead:half");
             from += 104;
         }
-        button(p, at_(from, 130), "The staff decides", 0, false, stay, kInk, "lead:staff");
+        button(p, at_(from, 130), "Let the staff decide", 0, false, stay, kInk, "lead:staff");
     } else {
         // While it goes on, going back gives it to its staff; else it would be fought by nobody.
         if (backDist_ > 0) button(p, at_(0, 164), l.open ? "Leave it to them now" : "Back to where I was", 0, !l.open, [this, &g] { if (lead_.open && !g.war->companies) g.handOver = true; lead_.stage = Leading::Quiet, lead_.open = false, goBack(g); }, kBlue, "lead:back");

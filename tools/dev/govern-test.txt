@@ -31,4 +31,4 @@ wait 3
 key 4
 go
 until 100:00
-expect war held: France declares war on Germany
+expect war held: France declares war on (us|Germany)

@@ -31,7 +31,7 @@ static std::string way(const Battle& b, const Headquarters& h) {
         in[c] += d / steps, wet |= c == Water;
     }
     auto km = [](double m) { return m < 950 ? say("%d m", int(std::lround(m / 100)) * 100) : say("%.0f km", m / 1000); };
-    std::string s = "It is " + km(d) + " from the middle of our troops";
+    std::string s = "It is " + km(d) + " from the centre of our troops";
     if (in[Wood] > 300) s += ", " + km(in[Wood]) + " of it through woods";
     if (in[Buildings] > 200) s += in[Wood] > 300 ? " and " + km(in[Buildings]) + " between houses" : ", " + km(in[Buildings]) + " of it between houses";
     if (wet) s += ", and there is water to cross";
@@ -54,9 +54,9 @@ static std::string enemy(const Battle& b, Side ours) {
     if (tanks) l.push_back(many(tanks, "tank company", "tank companies"));
     if (guns) l.push_back(many(guns, "battery", "batteries"));
     if (other) l.push_back(many(other, "other company", "other companies"));
-    if (dim) l.push_back(many(dim, "not made out", "not made out"));
-    if (l.empty()) return "Nothing has been seen of the enemy yet.";
-    std::string s = "Seen of the enemy: ";
+    if (dim) l.push_back(many(dim, "unidentified", "unidentified"));
+    if (l.empty()) return "No enemy has been seen yet.";
+    std::string s = "Enemy seen so far: ";
     for (size_t i = 0; i < l.size(); ++i) s += (i == 0 ? "" : i + 1 == l.size() ? " and " : ", ") + l[i];
     return s + ".";
 }
@@ -64,7 +64,7 @@ static std::string enemy(const Battle& b, Side ours) {
 std::string Ui::task(const app::Game& g, const Headquarters& h) const {
     const std::string goal = words_.goal(g, h.goalX, h.goalY);
     const int now = g.now()->tick, days = h.end / 1440 - now / 1440;
-    std::string s = (h.mission == Mission::Attack ? "Take " : h.mission == Mission::Withdraw ? "Go back to " : "Keep the enemy from ") + goal;
+    std::string s = (h.mission == Mission::Attack ? "Take " : h.mission == Mission::Withdraw ? "Fall back to " : "Keep the enemy out of ") + goal;
     if (h.end > now) s += (h.mission == Mission::Attack ? " by " : " until ") + clock(h.end) + (days == 0 ? "" : days == 1 ? " tomorrow" : say(" in %d days", days));
     if (h.start > now + 5) s += ", not before " + clock(h.start);
     return s + ".";
@@ -117,8 +117,8 @@ void Ui::briefSheet(Paint& p, app::Game& g) {
     y = box.y1 - 36 * s;
     std::vector<int> ours;
     for (size_t i = 0; i < g.now()->headquarters.size(); ++i) if (ownStaff(g, int(i))) ours.push_back(int(i));
-    button(p, {x, y, x + 100 * s, y + 24 * s}, "The ground", 0, false, [&g, a = Spot{g.scene.x + h.goalX, g.scene.y + h.goalY}] { g.lookAt(a.x, a.y, 6000); }, kBlue, "brief:goal");
-    if (ours.size() > 1) button(p, {x + 108 * s, y, x + 228 * s, y + 24 * s}, "The next division", 0, false, [this, ours, at] {
+    button(p, {x, y, x + 100 * s, y + 24 * s}, "Show the ground", 0, false, [&g, a = Spot{g.scene.x + h.goalX, g.scene.y + h.goalY}] { g.lookAt(a.x, a.y, 6000); }, kBlue, "brief:goal");
+    if (ours.size() > 1) button(p, {x + 108 * s, y, x + 228 * s, y + 24 * s}, "Next division", 0, false, [this, ours, at] {
         const auto k = std::find(ours.begin(), ours.end(), at);
         brief_ = k + 1 == ours.end() ? ours[0] : *(k + 1);
     }, kBlue, "brief:next");

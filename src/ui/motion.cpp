@@ -13,6 +13,7 @@ Ui::Laid Ui::lay(Paint& p, int id) {
     case 2: case 3: case 4: dx = -30; break;
     case 5: case 6: case 7: case 9: dx = 30; break;
     case 11: case 20: dy = -22; break;
+    case 60: case 61: case 62: case 63: case 64: case 65: case 68: case 69: case 70: case 71: case 72: case 73: dx = 30; break;       // one for each country and start: the last goes as the next comes
     default: dy = 22; break;
     }
     return Laid{*this, p, id, dx * p.s, dy * p.s, p.t.size()};

@@ -196,24 +196,24 @@ std::string Campaign::because(const Push& p, bool attacks) const {
     const std::string foe = the(nations[p.s.foe].name);
     std::vector<std::pair<int, std::string>> l;
     const double odds = std::exp2(double(p.s.odds) / 100);
-    const std::string brings = p.with ? "together they would bring " : "it would bring ", meets = p.with ? " what they would meet there" : " what it would meet there";
+    const std::string brings = p.with ? "together they would bring " : "it would bring ", meets = " the enemy's strength there";
     auto add = [&](int w, std::string t) { if (w >= 30) l.push_back({w, std::move(t)}); };
     if (attacks) {
         add(p.u.chance, brings + times(odds) + meets);
         add(p.p.own + 1, "it wants its land back"), add(p.p.claim, "it claims land of " + foe), add(p.p.asked, "it has been asked to");
         if (p.help) add(p.p.relief, "it wants to relieve " + the(nations[p.help].name));
-        add(p.p.window, "much of " + foe + (foe.ends_with("s") ? "'" : "'s") + " army is bound elsewhere");
-        add(-p.p.time, "waiting would make " + foe + " stronger");
-        if (p.u.all() < 600 && l.empty()) add(30, "its government wants it all the same");
-        if (l.empty()) add(30, "it wants to end the war and not to wait");
+        add(p.p.window, "much of " + foe + (foe.ends_with("s") ? "'" : "'s") + " army is tied down elsewhere");
+        add(-p.p.time, "waiting would only make " + foe + " stronger");
+        if (p.u.all() < 600 && l.empty()) add(30, "its government insists on it");
+        if (l.empty()) add(30, "it wants to end the war rather than wait");
     } else {
-        add(-p.u.chance, brings + (odds < 0.88 ? "only " : "") + times(odds) + meets + (p.s.works >= 30 ? ", behind works" : p.s.wet ? ", behind a great river" : ""));
+        add(-p.u.chance, brings + (odds < 0.88 ? "only " : "") + times(odds) + meets + (p.s.works >= 30 ? ", behind fortifications" : p.s.wet ? ", behind a great river" : ""));
         if (p.u.chance > -30 && p.u.chance < 60) add(60 - p.u.chance, brings + (odds < 1.15 ? "no more than" : times(odds)) + meets);
         const int day = calendar::dayOfYear(hour / 24);
-        add(-p.u.ground, day < 45 || day > 280 ? "winter is no time for it" : day < 115 ? "the ground is too wet before May" : "too little is left of the summer");
-        if (p.u.unready >= 80) add(p.u.unready, p.s.fed < 500 ? "the railways feed too few there" : "its divisions have " + std::to_string(p.s.ready / 10) + " in a hundred of their strength");
-        add(p.p.stormed, "it has to hold those who attack it first"), add(p.p.elsewhere, "another attack of its own comes first");
-        if (p.s.goal >= 0) add((p.p.needs - p.p.lasts) * 10, "its divisions are too worn to get to " + place(p.s.goal));
+        add(-p.u.ground, day < 45 || day > 280 ? "it will not attack in winter" : day < 115 ? "the ground is too wet before May" : "too little of the summer is left");
+        if (p.u.unready >= 80) add(p.u.unready, p.s.fed < 500 ? "the railways cannot supply enough troops there" : "its divisions are at " + std::to_string(p.s.ready / 10) + " % of their strength");
+        add(p.p.stormed, "it has to stop the enemy's own attack first"), add(p.p.elsewhere, "another attack of its own comes first");
+        if (p.s.goal >= 0) add((p.p.needs - p.p.lasts) * 10, "its divisions are too weak to get as far as " + place(p.s.goal));
         add(p.p.time, "it grows stronger by waiting");
         if (p.p.around) add(400, "it sees a better way");
         if (l.empty()) add(30, "it would rather wait");
@@ -243,7 +243,7 @@ bool Campaign::set(const Push& p, int32_t when, uint64_t with, bool onlyWith) {
     if (player && n != player && friends(player, n) && enemies(player, p.s.foe) && !nations[player].fallen) {
         int ours = 0;
         for (auto& u : units) ours += u.nation == player && u.inField() && big(u) && u.state != State::Mobilising && ground->apart(u.cell, p.s.place) <= kStretch / 2;
-        if (!onlyWith && !p.p.asked) say(Event::Word, n, p.s.place, 2, city(n) + " means to attack " + beside(p.s.place) + " about " + dateOf(r.hour / 24) + ": " + because(p, true) + "." + (ours >= 2 ? " Our divisions there could go with it." : ""), true).other = player;
+        if (!onlyWith && !p.p.asked) say(Event::Word, n, p.s.place, 2, city(n) + " plans to attack " + beside(p.s.place) + " about " + dateOf(r.hour / 24) + ": " + because(p, true) + "." + (ours >= 2 ? " Our divisions there could join it." : ""), true).other = player;
     }
     return true;
 }
@@ -387,7 +387,7 @@ bool Campaign::stopsNow(Resolve& r, bool today, std::string& why) {
     if (r.begun < 0) {
         if (r.row >= 0 || (!today && hour < r.hour)) return false;
         const Push p = offensive(n, r.foe, r.with, r.asked);
-        if (!p) { why = "there is no front any more on which it could"; return true; }
+        if (!p) { why = "there is no front left to attack on"; return true; }
         if (p.u.all() >= kKeeps) {                              // the front has moved meanwhile: there, where it is thinnest today
             if (hour >= r.hour && (!enemies(n, owner[size_t(r.place)]) || (!r.asked && !p.s.settled)) && ground->apart(p.s.place, r.place) <= kStretch) r.place = p.s.place, r.goal = p.s.goal;
             return false;
@@ -407,7 +407,7 @@ bool Campaign::stopsNow(Resolve& r, bool today, std::string& why) {
     for (const Unit& u : units) if (u.inField() && u.nation != n && friends(n, u.nation) && u.state != State::Mobilising && there[size_t(u.cell)]) beside_ += double(power(u, true));
     const bool weak = own + beside_ < kStops * foe, empty = own < kEmpty * full;
     r.weak = int16_t(weak || empty ? r.weak + 1 : 0);
-    if (r.weak >= kDays) { why = weak ? "the enemy is too strong" : "its divisions are at the end of their strength"; return true; }
+    if (r.weak >= kDays) { why = weak ? "the enemy is too strong" : "its divisions are exhausted"; return true; }
     if (!today) return false;
     uint64_t with = r.with;                                     // and those of its friends who attack him by now
     for (int m : at_war_) if (m != n && friends(n, uint8_t(m)) && enemies(uint8_t(m), r.foe) && attacking(uint8_t(m), r.foe)) with |= 1ull << m;
@@ -426,23 +426,23 @@ void Campaign::suggest(const Push& p) {
     std::erase_if(spoken, [&](auto& s) { return s.nation == p.nation; });
     spoken.push_back({hour + kSpeaks, p.nation, p.s.foe});
     const int day = hour / 24 + (p.s.settled ? kQuietLead : kQuickLead);
-    if (p.nation == player) say(Event::Word, player, p.s.place, 2, "The general staff: we could attack " + beside(p.s.place) + " about " + dateOf(day) + ". " + mine(because(p, true)) + ".", true);
-    else say(Event::Word, p.nation, p.s.place, 2, city(p.nation) + " and we could attack " + beside(p.s.place) + " about " + dateOf(day) + ": " + because(p, true) + ". It goes if we go, or if we ask it to.", true).other = player;
+    if (p.nation == player) say(Event::Word, player, p.s.place, 2, "The General Staff: we could attack " + beside(p.s.place) + " about " + dateOf(day) + ". " + mine(because(p, true)) + ".", true);
+    else say(Event::Word, p.nation, p.s.place, 2, city(p.nation) + " and we could attack " + beside(p.s.place) + " about " + dateOf(day) + ": " + because(p, true) + ". It will attack if we do, or if we ask it to.", true).other = player;
 }
 std::string Campaign::mine(std::string t) const {               // the sentence of our own staff
-    static const std::pair<const char*, const char*> all[] = {{"it has been", "we have been"}, {"they would", "we would"}, {"it would", "we would"}, {"it wants its", "we want our"}, {"it wants", "we want"}, {"it claims", "we claim"}, {"it has", "we have"}, {"it grows", "we grow"}, {"it sees", "we see"}, {"attack it first", "attack us first"}, {"its divisions", "our divisions"}, {"its government wants", "the government wants"}, {"of its own", "of our own"}};
+    static const std::pair<const char*, const char*> all[] = {{"it has been", "we have been"}, {"they would", "we would"}, {"it would", "we would"}, {"it wants its", "we want our"}, {"it wants", "we want"}, {"it claims", "we claim"}, {"it has", "we have"}, {"it grows", "we grow"}, {"it sees", "we see"}, {"it will", "we will"}, {"its divisions", "our divisions"}, {"its government wants", "the government wants"}, {"of its own", "of our own"}};
     for (auto& [a, b] : all) for (size_t k = 0; (k = t.find(a, k)) != std::string::npos; k += std::string(b).size()) t.replace(k, std::string(a).size(), b);
     return upper(t);
 }
 
 bool Campaign::mayAsk(uint8_t ally, std::string* why) const {
     auto no = [&](const std::string& t) { if (why) *why = t; return false; };
-    if (!player || !cabinets || !ally || ally >= kNations || ally == player || cabinets.power[ally] < 0 || !friends(player, ally) || nations[ally].fallen || nations[player].fallen || !(nations[ally].foes & nations[player].foes)) return no("There is nobody to ask.");
-    for (auto& a : appeals) if (a.ally == ally) { if (a.due >= 0) return no(city(ally) + " still has our last request."); if (hour < a.again) return no(city(ally) + " has answered that on " + dateOf(a.heard / 24) + ", and says the same now."); }
-    for (auto& r : resolves) if (r.nation == ally && r.row < 0 && (nations[player].foes >> r.foe & 1)) return no(r.begun >= 0 ? city(ally) + " attacks already." : city(ally) + " means to attack about " + dateOf(r.hour / 24) + " in any case.");
+    if (!player || !cabinets || !ally || ally >= kNations || ally == player || cabinets.power[ally] < 0 || !friends(player, ally) || nations[ally].fallen || nations[player].fallen || !(nations[ally].foes & nations[player].foes)) return no("There is no ally to ask.");
+    for (auto& a : appeals) if (a.ally == ally) { if (a.due >= 0) return no(city(ally) + " still has our last request."); if (hour < a.again) return no(city(ally) + " answered that on " + dateOf(a.heard / 24) + " and has not changed its mind."); }
+    for (auto& r : resolves) if (r.nation == ally && r.row < 0 && (nations[player].foes >> r.foe & 1)) return no(r.begun >= 0 ? city(ally) + " is attacking already." : city(ally) + " plans to attack about " + dateOf(r.hour / 24) + " in any case.");
     if (!stretches(ally).empty()) return true;
     const Overseas* f = force(ally, player);
-    return no(f && f->hq >= 0 && !under_[size_t(f->hq)].empty() ? "Its army here has no enemy before it. It can attack when it has a stretch of our front with him." : "It has no front with our enemy.");
+    return no(f && f->hq >= 0 && !under_[size_t(f->hq)].empty() ? "Its army here does not face the enemy. Give it a part of our front that does." : "It has no front with our enemy.");
 }
 bool Campaign::askAttack(uint8_t ally, int32_t by, std::string* why) {
     if (!mayAsk(ally, why)) return false;
@@ -459,7 +459,7 @@ void Campaign::answerAttacks() {
         const uint8_t n = a.ally;
         a.due = -1, a.heard = hour, a.again = hour + kAsk;
         std::string t = city(n);
-        if (nations[n].fallen || !friends(player, n) || !(nations[n].foes & nations[player].foes)) { a.said = t + " and we fight no war together any more.", a.again = hour; continue; }
+        if (nations[n].fallen || !friends(player, n) || !(nations[n].foes & nations[player].foes)) { a.said = t + " and we no longer fight the same war.", a.again = hour; continue; }
         Push alone, both;
         for (int o : at_war_) if (enemies(n, uint8_t(o)) && enemies(player, uint8_t(o)) && !nations[size_t(o)].fallen && cabinets.power[size_t(o)] >= 0) {
             const int bonus = kAsked + kAsked * std::min(20, std::max(0, cabinets.states.word(cabinets.power[n], cabinets.power[player], cabinets.power[size_t(o)]))) / 20;
@@ -469,17 +469,17 @@ void Campaign::answerAttacks() {
         const bool busy = alone && std::any_of(resolves.begin(), resolves.end(), [&](auto& r) { return r.nation == n && r.foe == alone.s.foe; });
         const Push& p = alone.u.all() >= kDue || !both ? alone : both;
         int32_t cell = seat(n);
-        if (!p) t += " says no: it has no army at a front with our enemy.";
-        else if (busy) t += " says that it is attacking already.";
+        if (!p) t += " says no: it has no army that faces our enemy.";
+        else if (busy) t += " says that it is already attacking.";
         else {
             cell = p.s.place;
             const bool ifWe = p.with != 0;
             if (p.u.all() < kDue) t += " says no. " + upper(beside(cell)) + " " + because(p, false) + ".";
-            else if (!set(p, std::max(a.by / 24 * 24 + 7, (hour / 24 + (p.s.settled ? kQuietLead : kQuickLead)) * 24 + 7), p.with, ifWe)) t += " says no: it can miss no army for it.";
+            else if (!set(p, std::max(a.by / 24 * 24 + 7, (hour / 24 + (p.s.settled ? kQuietLead : kQuickLead)) * 24 + 7), p.with, ifWe)) t += " says no: it cannot spare an army for it.";
             else {
                 Resolve& r = resolves.back();
                 r.asked = p.p.asked;
-                t += std::string(ifWe ? " says yes, if we go too: " : " says yes: ") + "it attacks " + beside(cell) + " on " + dateOf(r.hour / 24) + (r.hour > a.by + 36 ? ", and cannot be ready sooner" : "") + ". " + upper(because(p, true)) + ".";
+                t += std::string(ifWe ? " says yes, if we attack too: " : " says yes: ") + "it attacks " + beside(cell) + " on " + dateOf(r.hour / 24) + (r.hour > a.by + 36 ? ", and cannot be ready sooner" : "") + ". " + upper(because(p, true)) + ".";
             }
         }
         a.said = t;
@@ -491,7 +491,7 @@ void Campaign::answerAttacks() {
 bool Campaign::goesNow(Resolve& r) {
     if (hour < r.hour) return false;
     if (r.onlyWith && player && !attacking(player, r.foe)) {
-        if (hour < r.hour + kWaits) { if (!r.waited) r.waited = true, say(Event::Word, r.nation, r.place, 2, city(r.nation) + " is ready to attack " + beside(r.place) + " and waits for us, until " + dateOf((r.hour + kWaits) / 24) + ".", true).other = player; return false; }
+        if (hour < r.hour + kWaits) { if (!r.waited) r.waited = true, say(Event::Word, r.nation, r.place, 2, city(r.nation) + " is ready to attack " + beside(r.place) + " and will wait for us until " + dateOf((r.hour + kWaits) / 24) + ".", true).other = player; return false; }
         return false;
     }
     return true;

@@ -299,7 +299,7 @@ public:
     int chance(int urge) const;                                 // of a week, in millionths
     int expected(int power, int question, int deed, bool pressed, const View& v);        // the firmness an outsider would reckon with in such a case, tenths: for tests
     // What our diplomats report of it: nobody abroad knows its temper, so it is said how sure they are. This is what a player may see.
-    struct Report { uint8_t stand = 0; enum Sure : uint8_t { Guess, Likely, Certain } sure = Guess; std::string text; };       // stand: as Crisis::stand
+    struct Report { uint8_t stand = 0; enum Sure : uint8_t { Guess, Likely, Certain } sure = Guess; std::string text, does; std::vector<std::string> why; };       // stand: as Crisis::stand
     Report report(int power, int question) const;
     Report forecast(int power, int question, bool force = false) const;        // before a claim is made: what it would do if the player's state went at it now; with `force` not by a demand but by an attack
     std::string the(int power) const;                           // "the Soviet Union"
@@ -388,7 +388,11 @@ private:
     int trouble(int power) const;
     std::string because(int p, int q) const;
     std::string over(int q) const;
-    std::string words(int power, int question, const Sum& s, const Crisis& c) const;
+    std::string does(int p, const std::string& rest) const;     // "Germany" + " drops its claim", and of the player's own state "We drop our claim"
+    std::string told(const std::string& text) const;    // a sentence of the tables, as the player's state reads it
+    struct Speech { std::string does; std::vector<std::string> why; };          // " will fight for Poland", {"it gave Poland its word", "it no longer trusts Germany"}: the reasons are joined by phrase.hpp
+    Speech speech(int power, int question, const Sum& s, const Crisis& c, int sure = Report::Certain, bool ahead = false) const;
+    std::string words(int power, const Speech& t) const;
     Sum sum(int power, int question, const Crisis& c, int deed, const uint8_t* stands, bool quiet) const;       // quiet: without its temper, which nobody outside knows
     void judge(int question, const Crisis& c, int deed, bool quiet, uint8_t* first, uint8_t* stands, int* firm) const;
     void expect(int question, const Crisis& c, bool asking, uint8_t* first, uint8_t* stands, int* firm) const;

@@ -190,8 +190,8 @@ Count most(const Yard& y) {
 }
 std::string wrong(const Count& n) {
     const int line = n[Foot] + n[Wheels] + n[Armour];
-    if (line < 3) return "A division has three battalions at least.";
-    if (line > 15) return "More than fifteen battalions nobody can lead from one staff.";
+    if (line < 3) return "A division needs at least three battalions.";
+    if (line > 15) return "One staff cannot lead more than fifteen battalions.";
     return "";
 }
 

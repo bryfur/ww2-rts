@@ -27,7 +27,7 @@ void Ui::weeks(app::Game& g) {
         if (anew) weeksAhead_ = ahead(*k, k->economy, k->economy.running() ? 240 : kWeeks * 7);
         const nation::Outlook& o = weeksAhead_;
         for (auto& w : k->economy.works()) if (w.done < 0) if (const int day = o.day(w.id); day >= 0)
-            add({day, w.kind <= Work::Turn ? Sign::Troops : Sign::Works, nation::title(d, w) + (w.kind <= Work::Turn ? " is ready" + (townOf(g, w).empty() ? "" : " at " + townOf(g, w)) : w.kind == Work::Store ? "" : w.kind == Work::Floor ? " stands" : " are delivered"), {}, "", true, true});
+            add({day, w.kind <= Work::Turn ? Sign::Troops : Sign::Works, nation::title(d, w) + (w.kind <= Work::Turn ? " is ready" + (townOf(g, w).empty() ? "" : " at " + townOf(g, w)) : w.kind == Work::Store ? "" : w.kind == Work::Floor ? " is finished" : " are delivered"), {}, "", true, true});
         // Of the plan's own divisions the days are the economy's, for those that are formed at home; so many of a kind in a week are one line.
         std::map<std::pair<int, int>, std::pair<int, int>> many;                // [week, type]: how many, the first day
         if (k->raises) for (auto& r : o.ready) if (!r.work) if (r.day < end) { auto& m = many[{(r.day - today) / 7, r.type}]; if (!m.first++) m.second = r.day; }
@@ -77,7 +77,7 @@ void Ui::weeks(app::Game& g) {
     for (auto& d : c.deployments) if (d.nation == g.nation && d.hour > c.hour) add({d.hour / 24, Sign::Arrow, "Our attack", d.place.empty() ? Spot{} : spotOf(d.place[0]), "", false, true});
     std::map<int, std::vector<int>> orders;
     for (size_t h = 0; h < c.hqs.size(); ++h) if (auto& q = c.hqs[h]; q.nation == g.nation && q.orderIn > 0) orders[(c.hour + q.orderIn) / 24].push_back(int(h));
-    for (auto& [day, who] : orders) add({day, Sign::Page, who.size() == 1 ? "Your order reaches " + c.hqs[size_t(who[0])].name : say("Your orders reach %zu staffs", who.size()), base(g, who[0]).at});
+    for (auto& [day, who] : orders) add({day, Sign::Page, who.size() == 1 ? "Your order reaches " + c.hqs[size_t(who[0])].name : say("Your orders reach %zu armies", who.size()), base(g, who[0]).at});
     std::stable_sort(weeks_.begin(), weeks_.end(), [](auto& a, auto& b) { return a.day != b.day ? a.day < b.day : a.great > b.great; });
 }
 
@@ -110,8 +110,8 @@ void Ui::weeksTell(app::Game& g) {
         if (w.promised == Work::kStruck) continue;
         const nation::Data& d = *k->files->data;
         const std::string name = nation::title(d, w), town = unit ? near(g, g.war->ground->mapX(unit->cell), g.war->ground->mapY(unit->cell)) : "";
-        std::string what = name + (w.kind == Work::Raise ? " is ready" + (town.empty() ? "" : town[0] >= '0' && town[0] <= '9' ? ", " + town : " at " + town) : w.kind == Work::Turn ? " is ready" : w.kind == Work::Store ? ": done" : w.kind == Work::Floor ? ": the last machine runs" : " are delivered"), under;
-        if (w.promised > 0) { const int late = w.done - w.promised; under = "Begun on " + nation::dayWords(w.begun) + ", reckoned for " + nation::dayWords(w.promised) + (std::abs(late) < 2 ? ": to the day." : late > 0 ? say(": %d days late.", late) : say(": %d days early.", -late)); }
+        std::string what = name + (w.kind == Work::Raise ? " is ready" + (town.empty() ? "" : town[0] >= '0' && town[0] <= '9' ? ", " + town : " at " + town) : w.kind == Work::Turn ? " is ready" : w.kind == Work::Store ? ": done" : w.kind == Work::Floor ? " is finished" : " are delivered"), under;
+        if (w.promised > 0) { const int late = w.done - w.promised; under = "Begun on " + nation::dayWords(w.begun) + ", planned for " + nation::dayWords(w.promised) + (std::abs(late) < 2 ? ": on time." : late > 0 ? say(": %d days late.", late) : say(": %d days early.", -late)); }
         Spot at{};
         if (unit) at = {g.war->ground->mapX(unit->cell), g.war->ground->mapY(unit->cell)};
         news_.push_back({g.war->hour, what, 1, 2, at.x != 0, at});
@@ -168,7 +168,7 @@ void Ui::weeksSlip(Paint& p, app::Game& g) {
     if (say_ < 0 && !weeks_.empty() && weeks_[0].day - today <= 7) say_ = 0;
     for (size_t i = 0; i < weeks_.size() && say_ < 0; ++i) if (weeks_[i].great) say_ = int(i);
     if (say_ < 0 && !weeks_.empty()) say_ = 0;
-    if (say_ < 0) p.sign(x0, y + 17 * s, booksOf(g) ? "Nothing of ours in the next weeks. Begin something: Economy." : "Nothing of ours in the next weeks.", 13, kFaint);
+    if (say_ < 0) p.sign(x0, y + 17 * s, booksOf(g) ? "Nothing is due in the next weeks. Start something under Economy." : "Nothing is due in the next weeks.", 13, kFaint);
     else {
         const Date_& d = weeks_[size_t(say_)];
         const auto t = calendar::dateOf(d.day);

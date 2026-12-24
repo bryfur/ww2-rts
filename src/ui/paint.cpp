@@ -53,9 +53,8 @@ float Paint::head(float x, float y, std::string_view w, float size, uint32_t c, 
     return n;
 }
 
-std::vector<std::string> Paint::wrap(std::string_view w, float size, float width) const {
+static std::vector<std::string> broken(const Text& t, std::string_view w, const Text::Style& st, float width) {
     std::vector<std::string> out(1);
-    const Text::Style st{size * s, 0, 0, 0, Text::Typewriter};
     while (!w.empty()) {
         size_t n = std::min(w.find(' '), w.size());
         std::string next = out.back().empty() ? std::string(w.substr(0, n)) : out.back() + " " + std::string(w.substr(0, n));
@@ -65,6 +64,8 @@ std::vector<std::string> Paint::wrap(std::string_view w, float size, float width
     }
     return out;
 }
+std::vector<std::string> Paint::wrap(std::string_view w, float size, float width) const { return broken(t, w, {size * s, 0, 0, 0, Text::Typewriter}, width); }
+std::vector<std::string> Paint::lines(std::string_view w, float size, float width) const { return broken(t, w, {size * s, 0, 0, 0.012f, Text::Sign}, width); }
 void Paint::sheet(Rect r, float seed) { t.paper(std::floor(r.x0), std::floor(r.y0), std::floor(r.x1), std::floor(r.y1), kPaper, 16 * s, s, seed); }
 void Paint::gauge(Rect r, float share, uint32_t c) {
     const float w = std::max(1.0f, s);

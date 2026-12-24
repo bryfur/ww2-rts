@@ -60,6 +60,9 @@ private:
     void event(const SDL_Event& e, bool& quit, bool usual = false);     // usual: the key is named as the program knows it, not as it lies on the player's board
     void move(double dt);
     void go(double dt);
+    bool fly(double dt);                                // of Game::flyTo and the title: the camera is led
+    struct { double t = 0, secs = 0, x0 = 0, y0 = 0, d0 = 1, yaw0 = 0, tilt0 = 0; bool stage = false; } flight_;       // stage: from the title or to it, and its light goes with it as far as the land is no map
+    double staged_ = 0;                                 // seconds the title has been there
     void zoom(double factor, double sx, double sy);
     int shots();
     int bench();
@@ -142,10 +145,24 @@ void App::render(float dt, bool text) {
     double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + Camera::kHigh + (Camera::kHigh < 6 ? 0 : cam_.dist * 0.05);      // never inside a hill
     if (ez < floor) cam_.ground += floor - ez;
     if (const int day = game_.begins / 1440; day != skyFrom_) weather_.start(1, 14, day), skyFrom_ = day;      // a war of another start has been begun or opened
-    const double hours = opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.pace.light(game_.minutes() / 60, dt);
+    const bool stage = game_.stage.on || (flight_.stage && cam_.dist < 250e3);
+    const double hours = stage ? game_.begins / 60 + game_.stage.hour : opt_.hour >= 0 ? game_.begins / 60 + opt_.hour : game_.pace.light(game_.minutes() / 60, dt);
     world_.setDay(opt_.owners >= 0 ? opt_.owners : int(std::floor(hours / 24)));                 // motorways, bunkers and works as far as they are built
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
     if (opt_.hour != -2 && opt_.rain >= 0) terrain_.sky.rain = float(opt_.rain), terrain_.sky.cloud = std::max(terrain_.sky.cloud, 0.9f), terrain_.sky.base = 500, terrain_.sky.mud = std::max(terrain_.sky.mud, 0.5f);
+    terrain_.hazy = 1, terrain_.cast = {};
+    if (stage) {                                        // the same fair morning every time
+        auto& k = terrain_.sky;
+        k.cloud = game_.stage.cloud, k.rain = 0, k.snow = 0, k.mud = 0, k.windX = 3, k.windY = 1.5f, terrain_.hazy = game_.stage.haze;
+        terrain_.mist = {game_.stage.mist.much, game_.stage.mist.floor, game_.stage.mist.deep};
+        terrain_.cast = {{1.45f, 1.12f, 0.92f}, {0.98f, 0.92f, 1.0f}, {1.22f, 0.98f, 0.84f}, {0.92f, 0.95f, 1.08f}};         // gold on the side of the sun, blue above
+    }
+    if (game_.war) {                                    // who is at war has his lamps covered
+        static std::vector<uint8_t> dark;
+        dark.assign(game_.war->nations.size(), 0);
+        if (!stage) for (size_t i = 0; i < dark.size(); ++i) dark[i] = game_.war->nations[i].foes != 0;
+        terrain_.blackout(dark);
+    }
     terrain_.patient = game_.patient;
     parts_.clear();
     auto part = [&, last = worked()]() mutable { const double now = worked(); parts_.push_back(now - last), last = now; };
@@ -171,8 +188,9 @@ void App::render(float dt, bool text) {
     gpu_.constants(hdr_.height < gpu_.target.height ? 1.0f : 0.0f);           // fewer pixels than the screen has: draw them out finely
     gpu_.draw(3);
     if (text) {
-        labels_.follow(game_.war, game_.wars);
-        if (opt_.names) labels_.draw(text_, terrain_, cam_, w, h, dt);
+        labels_.follow(game_.bordersOf >= 0 ? nullptr : game_.war, game_.wars);
+        if (!stage && opt_.names) labels_.draw(text_, terrain_, cam_, w, h, dt, !game_.hushed);
+        else labels_.none();
         game_.names.clear();
         for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1, t.great});
         for (auto& l : layers_) if (!opt_.bare) l->under(v, game_);
@@ -216,6 +234,29 @@ void App::zoom(double factor, double sx, double sy) {
     goal_ = std::clamp(goal_ * factor, 120.0, 7.0e6), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false, ++game_.look.hands;
 }
 
+// The title's slow drift, and flights from one place to another: at rest at both ends, and quick in between. True while it leads the camera.
+bool App::fly(double dt) {
+    auto& s = game_.stage;
+    if (s.on) {
+        staged_ += dt, flight_ = {.stage = true};
+        const double turn = staged_ * 6.2831853 / 300, on = std::sin(turn) * s.wander;       // there and back in five minutes: nothing new has to be fetched for it
+        cam_.x = s.x + std::sin(s.yaw) * on, cam_.y = s.y + std::cos(s.yaw) * on, cam_.yaw = s.yaw + 0.05 * std::sin(turn * 0.7), cam_.tilt = s.tilt, cam_.dist = goal_ = s.dist;
+        game_.look.wanted = false;
+        return true;
+    }
+    staged_ = 0;
+    auto& l = game_.look;
+    if (l.wanted && l.fly > 0) flight_ = {0, l.fly, cam_.x, cam_.y, cam_.dist, cam_.yaw, cam_.tilt, flight_.stage || l.home}, l.fly = 0, goal_ = l.dist = l.dist > 0 ? l.dist : cam_.dist;
+    if (flight_.secs <= 0 || !l.wanted) { flight_.secs = 0, flight_.stage &= cam_.dist < 250e3 && l.wanted; return false; }
+    flight_.t = std::min(1.0, flight_.t + dt / flight_.secs);
+    const double t = flight_.t, k = t < 0.5 ? 4 * t * t * t : 1 - std::pow(2 - 2 * t, 3) / 2, d1 = goal_, d0 = flight_.d0;
+    cam_.dist = std::exp(std::log(d0) + (std::log(d1) - std::log(d0)) * k);
+    const double w = std::fabs(d1 / d0 - 1) > 0.05 ? (cam_.dist - d0) / (d1 - d0) : k;       // the ground runs away as fast as the height grows: the way looks straight
+    cam_.x = flight_.x0 + (l.x - flight_.x0) * w, cam_.y = flight_.y0 + (l.y - flight_.y0) * w;
+    cam_.yaw = flight_.yaw0 + (l.yaw - flight_.yaw0) * k, cam_.tilt = flight_.tilt0 + (l.tilt - flight_.tilt0) * k;
+    if (t >= 1) flight_.secs = 0, flight_.stage = l.home, l.wanted = false, l.dist = 0, s.on = std::exchange(l.home, false);
+    return true;
+}
 void App::move(double dt) {
     for (SDL_Keycode k : std::exchange(game_.press, {})) for (const bool down : {true, false}) {        // a button on the table that stands for a key
         SDL_Event e{};
@@ -224,6 +265,7 @@ void App::move(double dt) {
         event(e, quit, true);
     }
     game_.landsShown = terrain_.tint > 0, terrain_.lands(game_.lands);
+    if (fly(dt)) return;
     if (game_.look.wanted) {                            // sent somewhere: go there, unless the wheel or the keys take over
         double k = 1 - std::exp(-dt * 6);
         if (game_.look.dist > 0) goal_ = game_.look.dist, anchorX_ = anchorY_ = 0, game_.look.dist = 0;
@@ -523,6 +565,7 @@ int App::run(const Options& o) {
         models_.fine = gpu_.small ? 0.6f : 1.6f;                    // finer levels reach further on a real graphics card
         if (planting_.init(models_.pack(), world_, "data/map/plants.tsv") && !std::getenv("WW2_OLD_TREES")) terrain_.plant(&models_, &planting_);
     }
+    game_.music = models.substr(0, models.rfind('/') + 1) + "music";
     game_.staff = o.staff, game_.companies = o.companies, game_.hashes = o.hashes;
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);

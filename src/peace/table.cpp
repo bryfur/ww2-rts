@@ -356,7 +356,7 @@ Answer Table::reply(int p, const Draft& d) const {
         return r;
     }
     r.says = Answer::Asks;
-    for (auto& c : r.terms) if (c.weight < 0) { r.why = c.text; break; }
+    for (auto& c : r.terms) if (c.weight <= -30) { r.why = c.text; break; }
     if (r.why.empty()) r.why = because;
     r.wish = asks(r);
     return r;

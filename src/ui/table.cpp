@@ -168,6 +168,8 @@ void Ui::seatMap(Paint& p, app::Game& g, Rect map) {
     if (inside_ && map.has(mx_, my_) && !(hot(mx_, my_) && hot(mx_, my_)->name != "table:map") && p.v.pick(mx_, my_, at.x, at.y)) if (const int o = n.cellAt(at.x, at.y); o >= 0 && n.land[size_t(o)]) under = c.affairs.land.size() > n.area[size_t(o)] ? c.affairs.land[n.area[size_t(o)]] : -1;
     struct Tag { Spot at; std::string text; uint32_t ink; bool own; };
     std::vector<Tag> tags;
+    struct Whole { double x = 0, y = 0; int many = 0; };
+    std::map<int, Whole> wholes;                                // [power]: countries that are free again, or somebody's as a whole
     for (auto& q : seat_.plots) {
         const peace::Piece* k = t.piece(q.land);
         if (!k) continue;
@@ -183,9 +185,12 @@ void Ui::seatMap(Paint& p, app::Game& g, Rect map) {
             Pixel last = p.at(ring.back());
             for (auto& o : ring) { const Pixel x = p.at(o); if (x.ok && last.ok) p.t.line(last.x, last.y, x.x, x.y, (picked ? 2.6f : hover ? 2.0f : 1.4f) * s, picked || hover ? kInk : alpha(goes ? hue(to) : kInk, 0.9f)); last = x; }
         }
-        if (goes) { const auto& n_ = c.affairs.data->lands[size_t(q.land)]; const std::string name = big(n_.say); tags.push_back({q.mid, freed && (t.view.gone >> to & 1) && t.words->the(to) == n_.say ? name + " free again" : name + (freed ? " back to " : " to ") + t.words->us(to), kInk, true}); }
+        const bool whole = goes && std::any_of(seat_.ours.begin(), seat_.ours.end(), [&](auto& a) { return a.kind == Article::Give && a.land < 0 && a.by == k->was && a.to == to; });
+        if (whole) { auto& c_ = wholes[to]; for (int o : q.cells) c_.x += n.mapX(o), c_.y += n.mapY(o), ++c_.many; }           // a whole country: one name for all of it
+        else if (goes) { const auto& n_ = c.affairs.data->lands[size_t(q.land)]; const std::string name = big(n_.say); tags.push_back({q.mid, freed && (t.view.gone >> to & 1) && t.words->the(to) == n_.say ? name + " free again" : name + (freed ? " back to " : " to ") + t.words->us(to), kInk, true}); }
         else if (empty) tags.push_back({q.mid, "No soldiers", kInk, false});
     }
+    for (auto& [to, w] : wholes) tags.push_back({{w.x / w.many, w.y / w.many}, big(t.words->the(to)) + " free again", kInk, true});
     std::vector<Rect> laid;
     for (auto& a : tags) {
         const Pixel q = p.at(a.at);
@@ -259,7 +264,9 @@ void Ui::seatList(Paint& p, app::Game& g, Rect r) {
         const std::string wants = t.most(q.power) + ".", never = t.never(q.power);
         const auto one = p.lines(q.exile && !t.view.armistice ? wants : wants + (never.empty() ? "" : " " + never + "."), 12, e - x - 28 * s);
         const auto two = p.lines(gone ? "It has left the table." : a ? t.signsIf(*a) + (a->says == Answer::Refuses || a->says == Answer::Asks ? a->why.empty() ? "." : ". " + a->why + "." : ".") : "", 13, e - x - 28 * s);
-        const float high = (26 + 14 * float(one.size()) + 16 * float(two.size()) + 8) * s;
+        const bool can_ = a && !gone && a->says == Answer::Asks && q.power != me && t.round < peace::Table::kRounds;      // then "Grant it" stands at the end of it, or below where it finds no room
+        const bool under_ = can_ && !two.empty() && p.t.width(two.back(), {13 * s, 0, 0, 0.012f, Text::Sign}) > e - x - (28 + 64) * s;
+        const float high = (26 + 14 * float(one.size()) + 16 * float(two.size() + under_) + 8) * s;
         if (side != q.side) {
             if (y + high + 20 * s > r.y1 - 8 * s) break;
             side = q.side, p.sign(x, y + 13 * s, q.side == mine ? "With us" : "Across the table", 12, kFaint), y += 18 * s;
@@ -284,7 +291,8 @@ void Ui::seatList(Paint& p, app::Game& g, Rect r) {
         float ty = y + 24 * s;
         for (auto& o : one) p.sign(x + 24 * s, ty + 10 * s, o, 12, kFaint), ty += 14 * s;
         for (auto& o : two) p.sign(x + 24 * s, ty + 12 * s, o, 13, gone ? kFaint : a && a->says == Answer::Signs ? kInk : kBlue), ty += 16 * s;
-        if (a && !gone && a->says == Answer::Asks && q.power != me && t.round < peace::Table::kRounds) {
+        if (under_) ty += 16 * s;
+        if (can_) {
             const float w = p.t.width("Grant it", {13 * s, 0, 0, 0.012f, Text::Sign}) + 12 * s;
             const Rect b{e - w, ty - 16 * s, e, ty + 2 * s};
             if (over(b)) p.t.box(b.x0, b.y0, b.x1, b.y1, kWash);

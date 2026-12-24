@@ -263,12 +263,12 @@ int main(int, char** argv) {
         }
         auto down = [&](Campaign& w) { Campaign::Bridge b; b.id = 5, b.cell = far, b.nation = 2, b.length = 1000, b.state = Campaign::Bridge::Blown, b.since = w.hour * 60, w.bridges = {b}, w.player = 3; };
         const auto was2 = c.nations[2].foes, was3 = c.nations[3].foes;
-        c.nations[3].foes = 0, c.nations[2].foes &= ~(1ull << 3);
+        c.nations[3].foes = {}, c.nations[2].foes.drop(3);
         down(c);
         const size_t had = c.events.size();
         c.hearOf(c.bridges[0]);
         const bool seen = c.knows(c.bridges[0], 3), quiet = c.events.size() == had;
-        c.nations[3].foes |= 1ull << 2, c.nations[2].foes |= 1ull << 3;
+        c.nations[3].foes.add(2), c.nations[2].foes.add(3);
         check(far >= 0 && seen && quiet && c.knows(c.bridges[0], 3), "a bridge blown in a war that is not his: no word of it, and it stays down when he goes to war (95)", far);
         down(c), c.hearOf(c.bridges[0]);
         check(!c.knows(c.bridges[0], 3), "    but in his own war he hears of it only when somebody is there", 1);
@@ -381,11 +381,11 @@ int main(int, char** argv) {
         Turn t;
         t.hour = a.midnight() + 24 * 25, t.nation = 1, t.against = 3, t.what = Turn::Enter, t.text = "Invades North";
         a.timeline.push_back(t);
-        const Assembly before = a.assembly(1ull << 3, t.hour, 1);
+        const Assembly before = a.assembly(Nations{3}, t.hour, 1);
         const uint64_t was = a.hash();
         check(before.wanted > 3 && before.there < before.wanted && before.byThen > before.there && a.hash() == was, "a general staff knows how many divisions can be at a border by a day", before.byThen);
         for (int i = 0; i < 24 * 18; ++i) a.step();
-        const Assembly after = a.assembly(1ull << 3, t.hour, 1);
+        const Assembly after = a.assembly(Nations{3}, t.hour, 1);
         int over = 0;
         for (auto& u : a.units) if (u.nation == 1 && !u.gone_()) over += a.ground->y(u.cell) >= 44;
         check(after.there * 10 >= after.wanted * 8 && !over && !a.deployments.empty(), "they are there before it, and nobody has crossed: divisions", after.there);
@@ -565,7 +565,7 @@ int main(int, char** argv) {
         Campaign a = war();
         const int there = add(a, 1, 30, 46, 0, "in the north");
         a.begin(), a.step();
-        a.nations[1].foes |= 1ull << 3, a.nations[3].foes |= 1ull << 1, a.nations[3].warSince = a.hour;
+        a.nations[1].foes.add(3), a.nations[3].foes.add(1), a.nations[3].warSince = a.hour;
         a.nations[2].fallen = true;
         a.owner[46 * 90 + 30] = 1;
         for (int i = 0; i < 6; ++i) a.step();

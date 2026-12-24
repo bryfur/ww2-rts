@@ -66,14 +66,13 @@ int campaigning(int today, int days, const Months& m) {
     if (today < harvest && harvest - today >= days / 3) return harvest;
     return (at >= m.mud - kLast ? calendar::dayOf(d.year + 1, 1, 1) : year) + m.dry + kSpring;
 }
-constexpr Bits bit(int p) { return p < 0 ? 0 : Bits(1) << p; }
 constexpr int kDeed[4] = {0, 100, 250, 350};
 constexpr int kLetDown = 180;                                   // days in which nobody believes the word of one who has just let somebody down. Ours
 constexpr int kNewClaim = 730;                                  // days after an agreement in which another claim is a second one. Ours
 constexpr int kDreads = 600;                                    // of a general war: from here on it calls a conference
 enum Stand : uint8_t { Nothing, Protests, Covers, CallsUp, Mobilises, Fights };
 uint8_t rung(int firm, bool force) { return firm >= kWar && force ? Fights : firm >= kGeneral ? Mobilises : firm >= kPartial ? CallsUp : firm >= kCover ? Covers : firm >= kProtest ? Protests : Nothing; }
-template <class V> int find(const V& v, const std::string& id) { for (size_t i = 0; i < v.size(); ++i) if (v[i].id == id) return int(i); return -1; }
+template <class V> int find(const V& v, const std::string& id) { if (!id.empty()) for (size_t i = 0; i < v.size(); ++i) if (v[i].id == id) return int(i); return -1; }
 }  // namespace
 
 int less(int points) { return kLess[std::clamp(points, 0, 70)]; }
@@ -102,11 +101,11 @@ bool States::holds(const Fact& f, const View& v) const {
     case Fact::Open: return crisis().stage >= Talks && crisis().stage < Settled;
     case Fact::Tried: return crisis().opened >= 0 && (crisis().stage < Talks || crisis().stage >= Settled);
     case Fact::Settled: return crisis().stage == Settled;
-    case Fact::Held: return crisis().stage == Settled || crisis().stage == Taken || (v.held >> f.a & 1);
+    case Fact::Held: return crisis().stage == Settled || crisis().stage == Taken || v.held.has(f.a);
     case Fact::Fought: return crisis().fought;
     case Fact::Dropped: return crisis().stage == Dropped;
-    case Fact::War: return side().foes & bit(f.b);
-    case Fact::AtWar: return side().foes != 0;
+    case Fact::War: return side().foes.has(f.b);
+    case Fact::AtWar: return bool(side().foes);
     case Fact::Beaten: return side().beaten;
     case Fact::Losing: return side().beaten || (side().foes && (side().lost >= 333 || !side().capital));
     case Fact::Lost: return side().beaten || side().lost >= f.b * 10;
@@ -120,8 +119,8 @@ bool States::holds(const Fact& f, const View& v) const {
     case Fact::Trains: return side().trains < f.b;
     case Fact::Petrol: return side().petrol < f.b;
     case Fact::Army: return side().day30 >= f.b * 10;
-    case Fact::Wary: return alarm_[f.a][f.b % 64] >= f.b / 64 * 10;
-    case Fact::Stands: return v.stands[f.b] & bit(f.a);
+    case Fact::Wary: return alarm_[f.a][f.b % kPowers] >= f.b / kPowers * 10;
+    case Fact::Stands: return v.stands[f.b].has(f.a);
     case Fact::Said: return f.b ? answered(f.a) + 1 == f.b : answered(f.a) >= 0;
     }
     return false;
@@ -146,8 +145,8 @@ int States::seen(int by, int of) const {
 int States::fear(int by, int of, Bits with) const {
     int64_t theirs = seen(by, of), ours = seen(by, by), busy = 0;
     for (int p = 0; p < int(data->powers.size()); ++p) if (p != by) {
-        if (with & bit(p)) ours += seen(by, p) / 2;
-        else if ((last_.side[of].foes & bit(p)) && !last_.side[p].beaten) busy += seen(by, p) / 2;
+        if (with.has(p)) ours += seen(by, p) / 2;
+        else if (last_.side[of].foes.has(p) && !last_.side[p].beaten) busy += seen(by, p) / 2;
     }
     return std::clamp(150 + log2of(std::max(theirs - busy, theirs * 4 / 10), ours), -50, 350);
 }
@@ -158,7 +157,7 @@ int States::promised(int by, int to, int against) const {
 }
 int States::pledged(int by, int to, int against) const {
     int most = wordAgainst_[by][to] < 0 || against < 0 || wordAgainst_[by][to] == against ? word_[by][to] : 0;
-    if (released_[by] & bit(to)) return most;
+    if (released_[by].has(to)) return most;
     for (auto& p : data->promises) if (p.by == by && p.to == to && (p.against < 0 || against < 0 || p.against == against) && (p.needs < 0 || holds(data->conditions[size_t(p.needs)], last_))) most = std::max(most, p.size);
     return most;
 }
@@ -187,11 +186,11 @@ Sum States::sum(int p, int q, const Crisis& c, int deed, const uint8_t* stands, 
     else s.word = k.word[p] * 10;                               // nobody lives there: what it has signed
     for (auto& w : data->promises) if (w.size < 0 && w.by == p && w.to == by && (w.needs < 0 || holds(data->conditions[size_t(w.needs)], last_))) s.word += w.size * 10;        // it has bound itself to keep out of what he does
     // The power it looks to. Who has promised nothing and has little at stake is not bound by another's courage, until that one fights.
-    Bits with = 0;
+    Bits with;
     int best = -999;
     bool backed = false;
     for (int a : me.leans) if (!last_.side[a].beaten && a != by) {
-        if (last_.side[a].foes & bit(by)) best = std::max(best, 250), with |= bit(a), backed = true;
+        if (last_.side[a].foes.has(by)) best = std::max(best, 250), with |= bit(a), backed = true;
         else if (p == k.target || s.word > 0 || s.stake >= 200) {        // nobody believes in the other's courage before he has seen it; and against force only one who fights is company
             const int enough = deed >= 2 ? Fights : Mobilises;
             best = std::max(best, stands[a] >= enough ? 150 : stands[a] >= enough - 1 ? 0 : -150);
@@ -201,10 +200,10 @@ Sum States::sum(int p, int q, const Crisis& c, int deed, const uint8_t* stands, 
     s.company = best == -999 ? 0 : best;
     if (std::find(me.leans.begin(), me.leans.end(), by) != me.leans.end()) s.company = -300;      // it is its own friend who does this
     if (p == k.target && c.pressed && !backed) s.company = -250;
-    if (k.target >= 0 && p != k.target && (k.form != Question::Demand || c.stage == Agreed) && deed <= 1 && s.company < 250 && !(last_.side[k.target].foes & bit(by))) s.company = std::min(s.company, -150);      // the victim has given in: nobody asks for help
+    if (k.target >= 0 && p != k.target && (k.form != Question::Demand || c.stage == Agreed) && deed <= 1 && s.company < 250 && !last_.side[k.target].foes.has(by)) s.company = std::min(s.company, -150);      // the victim has given in: nobody asks for help
     s.fear = fear(p, by, with);
     s.trouble = trouble(p);
-    for (int o = 0; o < int(data->powers.size()); ++o) if ((last_.side[p].foes & bit(o)) && o != by && !last_.side[o].beaten) s.trouble += last_.side[o].day30 * 2 >= last_.side[p].day30 ? 200 : 100;        // another war
+    for (int o = 0; o < int(data->powers.size()); ++o) if (last_.side[p].foes.has(o) && o != by && !last_.side[o].beaten) s.trouble += last_.side[o].day30 * 2 >= last_.side[p].day30 ? 200 : 100;        // another war
     if (k.target >= 0 && p != k.target && warned(p, by, k.target)) s.word += 80;        // it has said so before everybody
     for (auto& t : treaties_) if (t.kind == 0 && ((t.a == p && t.b == by) || (t.a == by && t.b == p)) && p != k.target && !(k.target >= 0 && promised(p, k.target, by) >= 12)) s.word -= 60;       // and signed not to attack him; but a word given to the one he goes for stands above that
     if (!quiet) s.temper = spread(p, 1, 0, 70) + spread(p, 2, q * 4096 + (c.opened & 4095), 40);
@@ -217,7 +216,7 @@ void States::judge(int q, const Crisis& c, int deed, bool quiet, uint8_t* first,
     for (int pass = 0; pass < 2; ++pass) for (int p = 0; p < int(data->powers.size()); ++p) {
         const bool asked = p != c.claimant && !last_.side[p].beaten && stake(p, q) > 0;
         const int f = asked ? sum(p, q, c, deed, pass ? first : c.stand, quiet).firm() : 0;
-        (pass ? stands : first)[p] = !asked ? uint8_t(Nothing) : (last_.side[p].foes & bit(c.claimant)) ? uint8_t(Fights) : p == player && (c.mine & 7) == 3 ? std::min<uint8_t>(Protests, rung(f, deed >= 2)) : p == player && c.limit ? std::min<uint8_t>(uint8_t(c.limit - 1), rung(f, deed >= 2)) : rung(f, deed >= 2);
+        (pass ? stands : first)[p] = !asked ? uint8_t(Nothing) : last_.side[p].foes.has(c.claimant) ? uint8_t(Fights) : p == player && (c.mine & 7) == 3 ? std::min<uint8_t>(Protests, rung(f, deed >= 2)) : p == player && c.limit ? std::min<uint8_t>(uint8_t(c.limit - 1), rung(f, deed >= 2)) : rung(f, deed >= 2);
         if (!treaties_.empty() && c.claimant >= 0 && p != data->questions[size_t(q)].target && atPeace(p, c.claimant)) (pass ? stands : first)[p] = std::min<uint8_t>((pass ? stands : first)[p], Protests);
         if (p == player && asked && (pass ? stands : first)[p] < c.floor) (pass ? stands : first)[p] = c.floor;
         if (pass && firm) firm[p] = f;
@@ -229,7 +228,7 @@ uint32_t States::news(int q) const {
     const int t = data->questions[size_t(q)].target;
     uint64_t h = mix(uint64_t(c.deed) + 16 * uint64_t(c.pressed) + 256 * uint64_t(c.warned) + 4096 * uint64_t(c.host + 1) + 1);
     for (int p = 0; p < int(data->powers.size()); ++p) if (stake(p, q) > 0 || p == c.claimant)
-        h = mix(h * 31 + uint64_t(last_.side[p].level) + 8 * uint64_t(last_.side[p].foes) + (uint64_t(t >= 0 ? promised(p, t, c.claimant) : 0) << 40) + (uint64_t(last_.side[p].beaten) << 48));
+        h = mix(h * 31 + uint64_t(last_.side[p].level) + 8 * last_.side[p].foes.folded() + (uint64_t(t >= 0 ? promised(p, t, c.claimant) : 0) << 40) + (uint64_t(last_.side[p].beaten) << 48));
     return uint32_t(h) | 1;
 }
 
@@ -263,7 +262,7 @@ int States::risk(int by, int q, bool asking) const {
     int firms[kPowers] = {};
     expect(q, c, asking, first, stands, firms);
     int worst = 0;
-    for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && p != data->questions[size_t(q)].target && stake(p, q) > 0 && !last_.side[p].beaten && !(last_.side[p].foes & bit(by))) {
+    for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && p != data->questions[size_t(q)].target && stake(p, q) > 0 && !last_.side[p].beaten && !last_.side[p].foes.has(by)) {
         if (p == player && on && now.limit == 2) continue;      // it has said that it stays out of it
         int firm = firms[p];
         if (const int t = data->questions[size_t(q)].target; t >= 0 && warned(p, by, t)) firm = std::max(firm, (last_.side[p].level >= Level::Partial ? kWar + 50 : kGeneral + 50) - 70 * hollow_[p]);       // it has said what it will do. How much that counts hangs on whether men stand behind it, and on what it did after the last one
@@ -286,7 +285,7 @@ int States::unready(int by, int q, Bits whole) const {
     const int t = data->questions[size_t(q)].target;
     if (t < 0) return 0;
     int64_t need = int64_t(seen(by, t)) * 13 / 10;
-    for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && p != t && !last_.side[p].beaten) need += int64_t(seen(by, p)) * ((whole & bit(p)) ? 40 : (last_.side[by].foes & bit(p)) ? 10 : std::min(20, stake(p, q) / 10)) / 40;
+    for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && p != t && !last_.side[p].beaten) need += int64_t(seen(by, p)) * (whole.has(p) ? 40 : last_.side[by].foes.has(p) ? 10 : std::min(20, stake(p, q) / 10)) / 40;
     return std::clamp(log2of(need, int64_t(last_.side[by].day30) * (1000 - std::min<int>(900, last_.side[by].lost)) / 1000), 0, 300);
 }
 int States::nerve(int q, bool offered) const {
@@ -297,9 +296,9 @@ int States::nerve(int q, bool offered) const {
 
 // ---- What an event does to the others -----------------------------------------------------------------------------------------
 void States::event(const std::string& id, int about) {
-    Bits had = 0;
+    Bits had;
     for (int pass = 0; pass < 2; ++pass) for (auto& s : data->shifts) if (s.event == id && (s.power >= 0) == (pass == 0)) for (int p = 0; p < int(data->powers.size()); ++p) {
-        if (s.power >= 0 ? s.power != p : ((had & bit(p)) || p == about)) continue;
+        if (s.power >= 0 ? s.power != p : (had.has(p) || p == about)) continue;
         if (!pass) had |= bit(p);
         const int of = s.about >= 0 ? s.about : about;
         if (of >= 0 && of != p) alarm_[p][of] = int16_t(std::min(800, alarm_[p][of] + s.alarm * 10));
@@ -326,7 +325,7 @@ void States::act(What w, int by, int about, int q, int r, std::string text, int 
     out_.push_back(std::move(a));
 }
 void States::war(int by, int against, int q, const std::string& text) {
-    if (by < 0 || against < 0 || (last_.side[by].foes & bit(against)) || last_.side[by].beaten || last_.side[against].beaten) return;
+    if (by < 0 || against < 0 || last_.side[by].foes.has(against) || last_.side[by].beaten || last_.side[against].beaten) return;
     last_.side[by].foes |= bit(against), last_.side[against].foes |= bit(by);
     act(What::War, by, against, q, -1, text);
 }
@@ -337,7 +336,7 @@ void States::open(int q, int by, int r) {
     Crisis& c = crises_[size_t(q)];
     if ((c.stage >= Talks && c.stage <= Taken) || (k.target >= 0 && last_.side[k.target].beaten)) return;
     const uint8_t fought = c.fought;
-    c = Crisis{}, c.fought = fought, c.claimant = int8_t(by), c.opened = c.moved = last_.day, c.pressed = k.target >= 0 && (alone_ & bit(k.target));
+    c = Crisis{}, c.fought = fought, c.claimant = int8_t(by), c.opened = c.moved = last_.day, c.pressed = k.target >= 0 && alone_.has(k.target);
     if (k.form == Question::Demand && signed_[by] >= 0 && last_.day - signed_[by] < kNewClaim) event("newclaim:" + data->powers[size_t(by)].id, by);
     const std::string who = The(by);
     if (k.form == Question::Demand) {
@@ -408,7 +407,7 @@ void States::look(int q) {
             continue;
         }
         c.did[p] = does;
-        if (!(last_.side[p].foes & bit(by)) && (!last_.side[p].foes || does <= Covers)) act(what[does], p, by, q, -1, tell(p));       // who is at war has called up already
+        if (!last_.side[p].foes.has(by) && (!last_.side[p].foes || does <= Covers)) act(what[does], p, by, q, -1, tell(p));       // who is at war has called up already
     }
 }
 bool States::fights(int q, int deed) {                          // would the target, if this were done to it now?
@@ -505,7 +504,7 @@ void States::go(int q) {
         if (t >= 0 && today == c.opened && !c.called) { c.called = 1, strike(2); return; }
         look();
         // Somebody has mobilised and named a day. Back, or on?
-        for (int p = 0; p < n && !c.warned; ++p) if (p != t && (p == player ? c.did[p] : c.stand[p]) >= Mobilises && !(last_.side[p].foes & bit(by))) {        // of the player's state what it has done, not what it is ready for: he may still say no
+        for (int p = 0; p < n && !c.warned; ++p) if (p != t && (p == player ? c.did[p] : c.stand[p]) >= Mobilises && !last_.side[p].foes.has(by)) {        // of the player's state what it has done, not what it is ready for: he may still say no
             c.warned = 1, c.due = today + 4, c.moved = today;
             act(What::Refuse, p, by, q, -1, does(p, " demands that ") + (by == player ? "we withdraw our troops" : the(by) + " withdraw its troops"), c.due);
         }
@@ -514,17 +513,17 @@ void States::go(int q) {
             if (!chosen(q, Choice::Back, nerve(q, false) >= kFight)) { callOff(); return; }
             c.warned = 2, c.deed = uint8_t(std::min(3, c.deed + 1)), c.due = today + 6, look();          // he ignores the day
         }
-        for (int p = 0; p < n; ++p) if (p != by && p != player && c.stand[p] == Fights && !(last_.side[p].foes & bit(by))) c.fought = 1, war(p, by, q, name(p) + " declares war on " + us(by) + because(p, q));
+        for (int p = 0; p < n; ++p) if (p != by && p != player && c.stand[p] == Fights && !last_.side[p].foes.has(by)) c.fought = 1, war(p, by, q, name(p) + " declares war on " + us(by) + because(p, q));
         if (c.fought) { c.stage = Fighting, c.moved = today; return; }
         if (today >= c.due) taken(q), home();
         return;
     case Fighting: {
         look();
         const int gone = today - c.moved;
-        if (gone >= 2) for (int p = 0; p < n; ++p) if (p != by && p != t && p != player && c.stand[p] == Fights && !(last_.side[p].foes & bit(by))) war(p, by, q, name(p) + " declares war on " + us(by) + because(p, q));
-        if (gone == 10) for (int p = 0; p < n; ++p) if (p != by && vouched(p, q, by) && !(last_.side[p].foes & bit(by)) && !(p == player && (c.mine & 7) == 1)) backed_[p] = today;
-        if ((t >= 0 && last_.side[t].beaten) || (last_.held >> q & 1)) taken(q);
-        else if ((t >= 0 && !(last_.side[by].foes & bit(t)) && gone > 2)) event("fought:" + k.id, by), c.stage = Dropped, c.moved = today, c.from = today + 365;       // peace without it
+        if (gone >= 2) for (int p = 0; p < n; ++p) if (p != by && p != t && p != player && c.stand[p] == Fights && !last_.side[p].foes.has(by)) war(p, by, q, name(p) + " declares war on " + us(by) + because(p, q));
+        if (gone == 10) for (int p = 0; p < n; ++p) if (p != by && vouched(p, q, by) && !last_.side[p].foes.has(by) && !(p == player && (c.mine & 7) == 1)) backed_[p] = today;
+        if ((t >= 0 && last_.side[t].beaten) || last_.held.has(q)) taken(q);
+        else if ((t >= 0 && !last_.side[by].foes.has(t) && gone > 2)) event("fought:" + k.id, by), c.stage = Dropped, c.moved = today, c.from = today + 365;       // peace without it
         return;
     }
     default: return;
@@ -557,10 +556,10 @@ Urge States::urge(int r) const {
         u.want += std::min(100, data->powers[size_t(a.power)].haste * 10 * (last_.day - last) / 365);
         u.chance = (alone ? 40 : 0) + (t >= 0 && last_.side[t].foes ? std::min(400, last_.side[t].lost * 6 / 10 + (last_.side[t].capital ? 0 : 60)) : 0);
         u.fear = heeds(a.power, risk(a.power, q, true));
-        Bits whole = 0;                                         // the war without which nobody would do this
+        Bits whole;                                         // the war without which nobody would do this
         for (auto& f : a.needs) if (f.kind == Fact::War && !f.no) for (int p : {int(f.a), int(f.b)}) if (p >= 0 && p != a.power && (f.a == a.power || f.b == a.power)) whole |= bit(p);
         u.unready = unready(a.power, q, whole);
-        if (o.foe >= 0 && (whole & bit(o.foe))) {
+        if (o.foe >= 0 && whole.has(o.foe)) {
             // Against somebody it is at war with there is no calendar but the seasons. What counts is what its staff says: the odds that way, and that the other way is not better;
             // the state of its own divisions; the summer that is left; and whether the odds will be better or worse in five months.
             const int odds = o.around, other = o.through;
@@ -572,7 +571,7 @@ Urge States::urge(int r) const {
         // still fights: whoever took Norway in April could go west in May.
         for (size_t o = 0; o < crises_.size(); ++o) if (const Crisis& c = crises_[o]; c.claimant == a.power && std::find(a.about.begin(), a.about.end(), int(o)) == a.about.end()) {
             if (c.stage >= Talks && c.stage < Settled && c.stage != Fighting) u.burden = std::max(u.burden, 250);
-            else if (c.moved >= 0 && c.stage >= Settled && !(whole && o >= data->table)) u.burden = std::max(u.burden, 200 * std::max(0, 90 - (last_.day - c.moved)) / 90);
+            else if (c.moved >= 0 && c.stage >= Settled && !(whole && data->attack(int(o)))) u.burden = std::max(u.burden, 200 * std::max(0, 90 - (last_.day - c.moved)) / 90);
         }
         const bool war = std::any_of(a.needs.begin(), a.needs.end(), [](const Fact& f) { return f.kind == Fact::War || f.kind == Fact::AtWar || f.kind == Fact::Beaten || f.kind == Fact::Losing; });
         if (me.foes && !war) u.burden += 250;
@@ -588,7 +587,7 @@ Urge States::urge(int r) const {
                 cannot |= attack_ && c->odds == Can::kNoWay;
             }
             // The war that it is made for is not one that holds it back.
-            for (int p = 0; p < n; ++p) if (open_ && (whole & bit(p))) if (const Can* c = last_.answer(a.power, p)) bound = std::min(bound, int(c->bound));
+            for (int p = 0; p < n; ++p) if (open_ && whole.has(p)) if (const Can* c = last_.answer(a.power, p)) bound = std::min(bound, int(c->bound));
             u.burden += busy(bound);
             if (!open_) u.unready = std::max(u.unready, weak), u.ground -= late;
             if (cannot) u.unready = std::max(u.unready, 2000);
@@ -623,7 +622,7 @@ Urge States::offensive(const Push& a) const {
     u.aim = me.attack * 10;
     u.want = data->questions[size_t(data->on(a.foe))].want * 5 + std::min(100, me.haste * 10 * (last_.day - last) / 365) + std::clamp((8 - int(own.purse)) * 12, 0, 80);
     int catching = 0;
-    for (int p = 0; p < int(data->powers.size()); ++p) if ((own.foes & bit(p)) && !last_.side[p].beaten && data->powers[size_t(p)].weight + last_.side[p].day30 > own.day30 / 2) catching = std::max(catching, pace(p) - 100);
+    for (int p = 0; p < int(data->powers.size()); ++p) if (own.foes.has(p) && !last_.side[p].beaten && data->powers[size_t(p)].weight + last_.side[p].day30 > own.day30 / 2) catching = std::max(catching, pace(p) - 100);
     u.want += std::clamp(catching * 3, 0, 80) + a.own + a.relief + a.claim + a.asked;
     const int odds = a.odds;                                    // who is told little of a risk hears little of bad odds
     u.chance = odds < 0 ? std::max(-400, 2 * odds) * me.bold / 10 : std::min(300, 2 * odds);
@@ -631,7 +630,7 @@ Urge States::offensive(const Push& a) const {
     u.burden = a.stormed + a.elsewhere + a.bare + (a.around ? 400 : 0) + std::clamp((int(a.needs) - int(a.lasts)) * 10, 0, 150);
     u.time = -std::clamp(int(a.time), -80, 80) + std::clamp(int(a.window), 0, 150);
     int ours = 0, theirs = 0;                                   // who has the sea and the money can wait; the other cannot for ever
-    for (int p = 0; p < int(data->powers.size()); ++p) if (!last_.side[p].beaten) { if (p == a.by || (last_.side[p].foes & bit(a.foe))) ours += data->powers[size_t(p)].weight; else if (own.foes & bit(p)) theirs += data->powers[size_t(p)].weight; }
+    for (int p = 0; p < int(data->powers.size()); ++p) if (!last_.side[p].beaten) { if (p == a.by || last_.side[p].foes.has(a.foe)) ours += data->powers[size_t(p)].weight; else if (own.foes.has(p)) theirs += data->powers[size_t(p)].weight; }
     if (theirs > ours) u.time += pressure(last);
     const Months& m = months[size_t(a.foe)];
     u.ground = a.desert ? 0 : summer(last_.day, m);
@@ -929,7 +928,7 @@ bool States::chosen(int q, Choice::Kind kind, bool force) {
 void States::mine(int q) {
     Crisis& c = crises_[size_t(q)];
     const int today = last_.day, by = c.claimant;
-    if (last_.side[player].beaten || (last_.side[player].foes & bit(by))) return;
+    if (last_.side[player].beaten || last_.side[player].foes.has(by)) return;
     const bool now = c.stage == Fighting || (c.stage == Marched && c.warned == 2);
     const uint8_t late = c.mine & 8, said = c.mine & 7;
     if (said == 0 && now && c.stand[player] == Fights) c.mine = uint8_t(1 | late), c.mineDue = std::max(c.moved + 2, today + 1);
@@ -966,7 +965,7 @@ std::vector<States::Choice> States::choices() const {
         else if (c.stage == Agreed && c.host >= 0) x.kind = Choice::Offer, x.with = c.host, x.due = c.moved + 2;
         else if (c.stage == Marched && c.warned == 1) {
             x.kind = Choice::Back;
-            for (int p = 0; p < int(data->powers.size()) && x.with < 0; ++p) if (p != data->questions[i].target && c.stand[p] >= Mobilises && !(last_.side[p].foes & bit(player))) x.with = int8_t(p);
+            for (int p = 0; p < int(data->powers.size()) && x.with < 0; ++p) if (p != data->questions[i].target && c.stand[p] >= Mobilises && !last_.side[p].foes.has(player)) x.with = int8_t(p);
         } else continue;
         if (c.order && (c.order - 1) / 2 == x.kind) continue;                                  // decided, and off his desk
         x.force = nerve(q, x.kind == Choice::Offer) >= kFight;
@@ -1002,7 +1001,7 @@ void States::order(int q, Choice::Kind kind, bool force) {
     }
     if (kind == Choice::Stand) {
         Crisis& c = crises_[size_t(q)];
-        if (player < 0 || c.claimant < 0 || c.claimant == player || data->questions[size_t(q)].target == player || c.stage < Marched || c.stage > Fighting || (last_.side[player].foes & bit(c.claimant)) || (c.mine & 7) == (force ? 2 : 3)) return;
+        if (player < 0 || c.claimant < 0 || c.claimant == player || data->questions[size_t(q)].target == player || c.stage < Marched || c.stage > Fighting || last_.side[player].foes.has(c.claimant) || (c.mine & 7) == (force ? 2 : 3)) return;
         if ((c.mine & 7) != 1) c.mineDue = last_.day + 1;       // of his own accord: tomorrow
         c.mine = uint8_t((c.mine & 8) | (force ? 2 : 3));
         if (!force) letDown(player, q), c.stand[player] = std::min(c.stand[player], c.did[player]);
@@ -1021,7 +1020,7 @@ bool States::claim(int q) {
 void States::attacked(int by, int target) {
     if (by < 0 || target < 0) return;
     int q = data->on(target);
-    for (size_t i = 0; i < data->table; ++i) if (crises_[i].claimant == by && data->questions[i].target == target && crises_[i].stage >= Talks && crises_[i].stage < Settled) q = int(i);
+    for (size_t i : data->asked) if (crises_[i].claimant == by && data->questions[i].target == target && crises_[i].stage >= Talks && crises_[i].stage < Settled) q = int(i);
     Crisis& c = crises_[size_t(q)];
     if (c.stage == Fighting && c.claimant == by) return;
     const int deed = c.stage == Agreed && c.claimant == by ? 3 : 2;
@@ -1037,20 +1036,20 @@ void States::refused(int by, int target) {
 }
 std::vector<int> States::wouldFight(int by, int target) const {
     int q = data->on(target);
-    for (size_t i = 0; i < data->table; ++i) if (crises_[i].claimant == by && data->questions[i].target == target && crises_[i].stage >= Talks && crises_[i].stage < Settled) q = int(i);
+    for (size_t i : data->asked) if (crises_[i].claimant == by && data->questions[i].target == target && crises_[i].stage >= Talks && crises_[i].stage < Settled) q = int(i);
     Crisis c = crises_[size_t(q)];
     if (c.claimant != by) c = Crisis{};
     c.claimant = int8_t(by);
     uint8_t first[kPowers] = {}, stands[kPowers] = {};
     judge(q, c, 2, true, first, stands, nullptr);
     std::vector<int> out;
-    for (int p = 0; p < int(data->powers.size()); ++p) if (p != target && stands[p] == Fights && !(last_.side[p].foes & bit(by))) out.push_back(p);
+    for (int p = 0; p < int(data->powers.size()); ++p) if (p != target && stands[p] == Fights && !last_.side[p].foes.has(by)) out.push_back(p);
     return out;
 }
 bool States::resists(int p, int against) const {
     if (data->powers[size_t(p)].weight >= 200) return true;     // the sea and a great fleet lie between: nobody marches in within hours, however tired of war the country is. Britain of 1936 gave itself up to Italy here
     int q = data->on(p);
-    for (size_t i = 0; i < data->table; ++i) if (crises_[i].claimant == against && data->questions[i].target == p && crises_[i].stage >= Talks && crises_[i].stage < Settled) q = int(i);
+    for (size_t i : data->asked) if (crises_[i].claimant == against && data->questions[i].target == p && crises_[i].stage >= Talks && crises_[i].stage < Settled) q = int(i);
     Crisis c = crises_[size_t(q)];
     if (c.claimant != against) c = Crisis{}, c.claimant = int8_t(against), c.opened = last_.day;
     uint8_t first[kPowers] = {}, stands[kPowers] = {};
@@ -1085,7 +1084,7 @@ std::string States::plight(int p, int against) const {
     std::vector<std::string> t = {s.lost >= 600 ? "most of its army is lost" : s.lost >= 400 ? "half its army is lost" : s.lost >= 250 ? "a third of its army is lost" : "its army is exhausted"};
     if (!s.capital) t.push_back("its capital has fallen");
     bool help = false;
-    for (int o = 0; o < int(data->powers.size()); ++o) help |= o != p && (last_.side[o].foes & bit(against)) && !last_.side[o].beaten;
+    for (int o = 0; o < int(data->powers.size()); ++o) help |= o != p && last_.side[o].foes.has(against) && !last_.side[o].beaten;
     if (!help) t.push_back("nobody has come to its help");
     return phrase::listed(t) + ".";
 }
@@ -1101,7 +1100,7 @@ void States::conclude(int by, int to, const Data::Ending& e) {
     if (e.kind == E::Title) { act(What::Yield, by, to, e.question, -1, does(by, " accepts the peace terms") + (to == player ? " we offered" : " of " + the(to)) + why), over(by, to), yield(e.question), home(e.question); return; }
     if (e.kind == E::Truce) {
         act(What::Truce, by, to, data->on(by), -1, does(by, " signs an armistice with ") + us(to) + why);
-        for (int o = 0; o < int(data->powers.size()); ++o) if (last_.side[by].foes & bit(o)) over(by, o);
+        for (int o = 0; o < int(data->powers.size()); ++o) if (last_.side[by].foes.has(o)) over(by, o);
     } else act(What::LayDown, by, to, data->on(by), -1, (by == player ? "Our army" : "The army of " + the(by)) + " lays down its arms" + why);
     last_.side[by].beaten = true;
 }
@@ -1111,7 +1110,7 @@ void States::ends() {
     for (int p = 0; p < n; ++p) atWar_[p] = !last_.side[p].foes || last_.side[p].beaten ? -1 : atWar_[p] < 0 ? today : atWar_[p];
     std::vector<Plea> left;
     for (const Plea& x : pleas_) {
-        if (last_.side[x.by].beaten || !(last_.side[x.by].foes & bit(x.to))) continue;
+        if (last_.side[x.by].beaten || !last_.side[x.by].foes.has(x.to)) continue;
         if (today < x.due && x.order != 1) { left.push_back(x); continue; }
         if (x.order == 1) {
             pled_[x.by] = today + 14;
@@ -1122,7 +1121,7 @@ void States::ends() {
     for (int p = 0; p < n; ++p) if (const Side& me = last_.side[p]; !me.beaten && atWar_[p] >= 0 && today >= pled_[p]) {
         if (std::any_of(pleas_.begin(), pleas_.end(), [&](const Plea& x) { return x.by == p; })) continue;
         int him = -1;                                           // the strongest of its enemies: with him it has to come to terms
-        for (int o = 0; o < n; ++o) if ((me.foes & bit(o)) && !last_.side[o].beaten && (him < 0 || last_.side[o].day30 > last_.side[him].day30)) him = o;
+        for (int o = 0; o < n; ++o) if (me.foes.has(o) && !last_.side[o].beaten && (him < 0 || last_.side[o].day30 > last_.side[him].day30)) him = o;
         if (him < 0) continue;
         if (last_.one[p] >= 0 && !last_.side[last_.one[p]].beaten) continue;      // one half of a state asks nobody for terms
         const int k = endingOf(p, him);
@@ -1159,7 +1158,7 @@ States::Report States::report(int p, int q) const {
     r.stand = std::max(c.did[p], rung(s.firm(), c.deed >= 2));  // what it has done can be seen
     int near = 10000;                                           // how far its temper would have to carry it to another stand
     for (int step : {kProtest, kCover, kPartial, kGeneral, kFight, kWar}) near = std::min(near, std::abs(s.firm() - step));
-    r.sure = near >= 120 || (last_.side[p].foes & bit(c.claimant)) ? Report::Certain : near >= 60 ? Report::Likely : Report::Guess;
+    r.sure = near >= 120 || last_.side[p].foes.has(c.claimant) ? Report::Certain : near >= 60 ? Report::Likely : Report::Guess;
     const Speech t = speech(p, q, s, c, r.sure);
     r.text = words(p, t), r.does = t.does, r.why = t.why;
     return r;
@@ -1190,7 +1189,7 @@ States::Speech States::speech(int p, int q, const Sum& s, const Crisis& c, int s
     const int by = c.claimant >= 0 ? c.claimant : k.claimant, firm = s.firm();
     if (by < 0) return {" is not asked", {}};
     const std::string him = us(by), ally = self.leans.empty() ? "" : the(self.leans[0]), victim = k.target >= 0 && k.target != p ? us(k.target) : "";
-    const bool fighting = last_.side[p].foes & bit(by), mine = p == k.target;
+    const bool fighting = last_.side[p].foes.has(by), mine = p == k.target;
     // "will fight", "will probably fight", "may fight": nobody abroad knows its temper.
     auto may = [&](const std::string& what) { return (sure == Report::Certain ? " will " : sure == Report::Likely ? " will probably " : " may ") + what; };
     auto now = [&](const char* does, const std::string& what) { return ahead || sure != Report::Certain ? may(what) : std::string(does); };
@@ -1282,10 +1281,16 @@ void States::begin(std::shared_ptr<const Data> d, int day, uint64_t seed) {
     fade(day);
 }
 namespace {
-struct Writer { static constexpr bool reading = false; int version = 3; std::vector<uint8_t> out; bool ok = true; void raw(void* p, size_t n) { auto* b = static_cast<const uint8_t*>(p); out.insert(out.end(), b, b + n); } };
-struct Reader { static constexpr bool reading = true; const uint8_t *p, *end; int version = 3; bool ok = true; void raw(void* q, size_t n) { if (size_t(end - p) < n) { ok = false; return; } std::memcpy(q, p, n), p += n; } };
+struct Writer { static constexpr bool reading = false; int version = 3, powers = 32; std::vector<uint8_t> out; bool ok = true; void raw(void* p, size_t n) { auto* b = static_cast<const uint8_t*>(p); out.insert(out.end(), b, b + n); } };
+struct Reader { static constexpr bool reading = true; const uint8_t *p, *end; int version = 3, powers = 32; bool ok = true; void raw(void* q, size_t n) { if (size_t(end - p) < n) { ok = false; return; } std::memcpy(q, p, n), p += n; } };
+template <class A, int N, class T> void one(A& a, Set<N, T>& s, int old) {      // old: the bytes such a set had until there were more than 32 powers
+    if (a.version >= 4) { for (int i = 0; i < s.kWords; ++i) { uint64_t w = s.word(i); a.raw(&w, sizeof w); if constexpr (A::reading) s.word(i, w); } return; }
+    uint64_t w = s.word(0);
+    a.raw(&w, size_t(old));
+    if constexpr (A::reading) s = {}, s.word(0, w);
+}
 template <class A, class T> void one(A& a, T& v) { static_assert(std::is_trivially_copyable_v<T> && std::has_unique_object_representations_v<T>); a.raw(&v, sizeof v); }
-constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', 'C'};       // B: until 23 December 2026, without the names of the rows
+constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', 'C'};       // B: until 23 December 2026, without the names of the rows. C: with 32 powers at most. E: more, with their names. D is a state that has split
 uint32_t nameOf(const std::string& s) { uint32_t h = 2166136261u; for (char c : s) h = (h ^ uint8_t(c)) * 16777619u; return h; }
 }  // namespace
 // The rows of the tables are counted in a saved war, and the tables grow. So their names are saved with it: here, as numbers.
@@ -1318,13 +1323,18 @@ std::vector<int> States::rowsOf(const std::vector<uint32_t>& saved, int which, b
 template <class A> void States::visit(A& a) {
     auto list = [&](auto& v) { auto n = uint32_t(v.size()); one(a, n); if constexpr (A::reading) { if (n > 100000) { a.ok = false; return; } v.resize(n); } for (auto& e : v) one(a, e); };        // of as many rows as the tables had then: load() puts them where they stand now
     one(a, player), one(a, leaning), one(a, begins_), one(a, seed_), list(done_), list(chosen_), list(asked_), list(wait_), list(signed_for_), list(again_), list(picks_);
-    for (Crisis& c : crises_) {
+    const int n = a.powers;
+    auto row = [&](auto* v) { for (int p = 0; p < n; ++p) one(a, v[p]); };
+    auto square = [&](auto (&v)[kPowers][kPowers]) { for (int p = 0; p < n; ++p) row(v[p]); };
+    auto sets = [&](Bits* v) { for (int p = 0; p < n; ++p) one(a, v[p], 4); };
+    for (size_t q = 0; q < (a.version < 4 ? data->table + data->first : crises_.size()); ++q) {
+        Crisis& c = crises_[q];
         uint8_t small[] = {uint8_t(c.stage), c.deed, uint8_t(c.claimant), uint8_t(c.host), c.pressed, c.warned, c.fought, c.called, c.order, c.mine, c.rise, c.limit, c.table, c.floor, c.brief};
-        one(a, small), one(a, c.opened), one(a, c.due), one(a, c.moved), one(a, c.from), one(a, c.news), one(a, c.stand), one(a, c.first), one(a, c.did);
+        one(a, small), one(a, c.opened), one(a, c.due), one(a, c.moved), one(a, c.from), one(a, c.news), row(c.stand), row(c.first), row(c.did);
         a.ok &= small[0] <= Dropped && small[1] < 4;
         c.stage = Stage(small[0]), c.deed = small[1] & 3, c.claimant = int8_t(small[2]), c.host = int8_t(small[3]), c.pressed = small[4], c.warned = small[5], c.fought = small[6], c.called = small[7], c.order = small[8], c.mine = small[9], c.rise = small[10], c.limit = small[11], c.table = small[12], c.floor = small[13], c.brief = small[14], one(a, c.mineDue), one(a, c.riseDue), one(a, c.tableDue);
     }
-    one(a, alarm_), one(a, will_), one(a, dread_), one(a, word_), one(a, wordAgainst_), one(a, backed_), one(a, slow_), one(a, matter_), one(a, matterDue_), one(a, lastAsked_), one(a, books), one(a, alone_), list(settled_), list(extra_), one(a, released_), one(a, broken_), one(a, signed_), one(a, atWar_), one(a, pled_);
+    square(alarm_), row(will_), row(dread_), square(word_), square(wordAgainst_), row(backed_), row(slow_), one(a, matter_), one(a, matterDue_), one(a, lastAsked_), one(a, books), one(a, alone_, 4), list(settled_), list(extra_), sets(released_), row(broken_), row(signed_), row(atWar_), row(pled_);
     auto fast = uint32_t(boosts_.size());
     one(a, fast);
     if (fast > 1000) { a.ok = false; return; }
@@ -1364,12 +1374,20 @@ template <class A> void States::visit(A& a) {
         a.ok &= x.what <= What::Step && (x.what == What::Decree || x.what == What::Order || x.row < int(done_.size())) && x.by >= -1 && x.by < kPowers && x.about >= -1 && x.about < kPowers && x.question >= -1 && x.question < int(crises_.size()) && x.row >= -1;
     }
     // The last view: a question may be asked about it before the next morning.
-    one(a, last_.day), one(a, last_.held), one(a, last_.border), one(a, last_.seen);
-    for (Side& s : last_.side) { uint8_t small[] = {uint8_t(s.level), uint8_t(s.capital), uint8_t(s.beaten)}; one(a, s.day30), one(a, small), one(a, s.foes), one(a, s.lost), one(a, s.land), one(a, s.purse), s.level = Level(small[0] & 3), s.capital = small[1], s.beaten = small[2]; }
+    one(a, last_.day), one(a, last_.held, 8), row(last_.border), square(last_.seen);
+    for (int p = 0; p < n; ++p) { Side& s = last_.side[p]; uint8_t small[] = {uint8_t(s.level), uint8_t(s.capital), uint8_t(s.beaten)}; one(a, s.day30), one(a, small), one(a, s.foes, 4), one(a, s.lost), one(a, s.land), one(a, s.purse), s.level = Level(small[0] & 3), s.capital = small[1], s.beaten = small[2]; }
 }
 std::vector<uint8_t> States::save() const {
     Writer w;
     w.out.insert(w.out.end(), kMagic, kMagic + 8);
+    if (width() > 32) {
+        w.out.back() = 'E', w.version = 4, w.powers = width();
+        auto n = uint32_t(data->powers.size()), m = uint32_t(data->questions.size());
+        one(w, n);
+        for (auto& p : data->powers) { uint32_t x = nameOf(p.id); one(w, x); }
+        one(w, m);
+        for (auto& q : data->questions) { uint32_t x = nameOf(q.id); one(w, x); }
+    }
     for (int k : {0, 1, 2}) { auto l = rowsNamed(k); auto n = uint32_t(l.size()); one(w, n); for (auto& x : l) one(w, x); }
     const_cast<States*>(this)->visit(w);                        // a Writer changes nothing
     return std::move(w.out);
@@ -1379,8 +1397,17 @@ bool States::load(const std::vector<uint8_t>& b, std::shared_ptr<const Data> d) 
     States n;
     n.begin(d, 0, 1);
     const States fresh = n;
-    Reader r{b.data() + 8, b.data() + b.size(), b[7] == 'C' ? 3 : b[7] == 'B' ? 2 : 0};
+    Reader r{b.data() + 8, b.data() + b.size(), b[7] == 'E' ? 4 : b[7] == 'C' ? 3 : b[7] == 'B' ? 2 : 0};
     if (!r.version) return false;
+    if (r.version >= 4) {                                       // powers and questions are counted all over a saved war: those of today must begin with those it had
+        for (const bool who : {true, false}) {
+            uint32_t count = 0;
+            one(r, count);
+            if (!r.ok || count > (who ? d->powers.size() : d->questions.size())) return false;
+            for (uint32_t i = 0; i < count; ++i) { uint32_t x = 0; one(r, x); if (x != nameOf(who ? d->powers[i].id : d->questions[i].id)) return false; }
+            if (who) r.powers = int(count); else n.crises_.resize(count);
+        }
+    }
     std::vector<int> at[3];                                     // acts, offers, matters
     for (int k : {0, 1, 2}) {
         std::vector<uint32_t> names;
@@ -1388,6 +1415,7 @@ bool States::load(const std::vector<uint8_t>& b, std::shared_ptr<const Data> d) 
         at[k] = n.rowsOf(names, k, r.version >= 3);
     }
     n.visit(r);
+    n.crises_.resize(d->questions.size()), n.had = r.powers;
     if (!r.ok || n.done_.size() != at[0].size() || n.chosen_.size() != at[1].size() || n.settled_.size() != at[2].size()) return false;
     // Every row goes where it stands today; what is new since then stands as it does in a war that begins.
     auto put = [&](auto& v, const auto& usual, const std::vector<int>& to) { auto all = usual; for (size_t i = 0; i < v.size() && i < to.size(); ++i) if (to[i] >= 0) all[size_t(to[i])] = v[i]; if (v.size() != to.size()) r.ok = false; v = std::move(all); };

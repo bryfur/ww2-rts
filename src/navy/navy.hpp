@@ -6,6 +6,7 @@
 // water.cpp, navy.cpp, staff.cpp, fight.cpp and save.cpp are the simulation: no graphics, files or clocks, stored state is whole numbers,
 // chance is a function of the seed, the hour and who asks. load.cpp prepares a start; layer/ draws.
 #pragma once
+#include "bits.hpp"
 #include "water.hpp"
 #include <tuple>
 #include <map>
@@ -20,7 +21,6 @@
 namespace map { class World; class Weather; }
 
 namespace navy {
-constexpr int kNations = 64;                                    // country ids on the map are below this
 
 // ---- What things are ------------------------------------------------------------------------------------------
 enum class Kind : uint8_t { Battleship, Carrier, Cruiser, Destroyer, TorpedoBoat, Submarine, FastBoat, Escort, Minesweeper, Minelayer, Gunboat, CoastShip, Auxiliary, Merchant, kKinds };
@@ -157,7 +157,7 @@ struct Battery {                                                // guns on the s
     std::vector<Point> pits;                                    // where each gun stands, if that is known; from the start, not out of a save
     float facing = -1;                                          // compass degrees; -1: not known
 };
-struct Mines { uint8_t nation = 0; Point a, b; bool magnetic = false; int16_t number = 0, left = 0; int32_t hour = 0; uint64_t known = 0; bool drawn = false; int16_t sunk = 0; int32_t found = -1; };       // a line of so many; known: by nation; found: the hour in which one of the other side first knew
+struct Mines { uint8_t nation = 0; Point a, b; bool magnetic = false; int16_t number = 0, left = 0; int32_t hour = 0; Nations known; bool drawn = false; int16_t sunk = 0; int32_t found = -1; };       // a line of so many; known: by nation; found: the hour in which one of the other side first knew
 
 // ---- An hour of it --------------------------------------------------------------------------------------------
 struct Salvo {                                                  // one round of all guns of a size that bear, or one stick of bombs, or a spread of torpedoes
@@ -215,11 +215,11 @@ public:
     int start = 0;                                              // minute the war began, from its hour 0: the first shots of ships fall then
     int first() const { return start / 60; }
     int firstMinute() const { return start % 60; }
-    std::array<uint64_t, kNations> foes{}, friends{};           // by country id; foes: at war, or about to attack
-    std::array<uint64_t, kNations> threats{};                   // who stands ready to attack it, war or not
+    std::array<Nations, kNations> foes{}, friends{};            // by country id; foes: at war, or about to attack
+    std::array<Nations, kNations> threats{};                    // who stands ready to attack it, war or not
     std::array<bool, kNations> fallen{};                        // no army left in the field
     virtual uint8_t owner(Point p) const = 0;                   // who holds the land there, or the land nearest to it; 0 nobody
-    std::array<uint64_t, kNations> pledged{};                   // whose ships it lets in though it is not at war yet: allies and those it has given its word
+    std::array<Nations, kNations> pledged{};                    // whose ships it lets in though it is not at war yet: allies and those it has given its word
     virtual bool stands(const std::string& unit, uint8_t nation, Point p) const = 0;       // whether the troops a battery belongs to still hold it
     virtual void bombers(std::vector<Planes>&) const {}         // every group that could be sent against ships on some day, with what it could spare; planes: those that are in this hour
     // An open shore, for that country's troops: free; held by an enemy on it or beside it, as far as they know or, `there`, as they find it; or closed to them, because it is a neutral's.
@@ -231,11 +231,11 @@ public:
     std::vector<Planes> planes;
     // Once a day, `weighed`: whose harbours and towns it does not bomb, for fear of the answer.
     bool weighed = false;
-    std::array<uint64_t, kNations> shy{};
-    bool enemies(uint8_t a, uint8_t b) const { return foes[a] >> b & 1 || foes[b] >> a & 1; }
-    bool allied(uint8_t a, uint8_t b) const { return a == b || (friends[a] >> b & 1); }
-    bool lets(uint8_t a, uint8_t b) const { return allied(a, b) || (pledged[a] >> b & 1) || (pledged[b] >> a & 1); }
-    bool war(uint8_t n) const { return foes[n] != 0; }
+    std::array<Nations, kNations> shy{};
+    bool enemies(uint8_t a, uint8_t b) const { return foes[a].has(b) || foes[b].has(a); }
+    bool allied(uint8_t a, uint8_t b) const { return a == b || friends[a].has(b); }
+    bool lets(uint8_t a, uint8_t b) const { return allied(a, b) || pledged[a].has(b) || pledged[b].has(a); }
+    bool war(uint8_t n) const { return bool(foes[n]); }
 };
 
 // ---- Trade: src/navy/trade.cpp -----------------------------------------------------------------------------------
@@ -289,7 +289,8 @@ struct Voyage {
     int32_t sails = 0, until = 0;                               // the hour in which it leaves; the end of this leg
     int16_t load = 24, unload = 24;                             // hours
     int16_t ships = 0, knots = 12;
-    uint64_t sunk = 0, seen = 0;                                // by ship; seen: by nation, in the last hours
+    uint64_t sunk = 0;                                          // by ship
+    Nations seen;                                               // who has seen it in the last hours
     int32_t seenHour = -1000, lostMen = 0, lostTanks = 0, taken = 0;     // lostMen: drowned or killed; taken: in the enemy's hands
     bool home = false;                                          // called back
     std::vector<Point> way;
@@ -364,7 +365,7 @@ public:
     std::vector<Battery> batteries;
     std::vector<Mines> mines;
     std::vector<Flight> flights;
-    std::vector<uint64_t> shy;                                  // [nation]: Shore::shy, as last weighed
+    std::vector<Nations> shy;                                   // [nation]: Shore::shy, as last weighed
     std::vector<std::vector<Sight>> known;                      // [nation][squadron]; empty for those who keep none
     std::vector<Loss> losses;                                   // merchant ships too: ship -1, or -2 if a raider beyond the map took her
     std::vector<uint8_t> atFirst;                               // [Book::ports]: whose square it was in on the first morning
@@ -569,7 +570,7 @@ private:
 public:
     struct Sailing { std::string name; Pose at; int ships = 0, escorts = 0; int32_t code = 0; uint8_t nations[2] = {0, 0}; };
     std::vector<Sailing> convoys() const;                       // those at sea in this hour
-    int32_t convoyNear(Point at, double reach, uint64_t friends, std::string* name = nullptr) const;       // the code of a convoy at sea there, for Task::squadron of an escort; 0: none
+    int32_t convoyNear(Point at, double reach, Nations friends, std::string* name = nullptr) const;        // the code of a convoy at sea there, for Task::squadron of an escort; 0: none
     std::string convoyed(const Squadron& q) const;             // "a convoy from Southend to Methil"; empty if it is with none
     Merchant steamer(const Voyage& v, int ship, double hours) const;
 private:
@@ -599,8 +600,9 @@ private:
     std::vector<Shared> shared_;                                // [nation], worked out as staffs() begins; not saved
     mutable std::vector<std::pair<int32_t, int32_t>> clear_;    // sight() by area, for the hour clearHour_
     mutable int clearHour_ = -1;
-    std::array<uint64_t, kNations> friends_{};                  // as Shore has them; the same
-    std::array<uint64_t, kNations> foes_{};                     // who is at war with whom in this hour; not saved, worked out when trade() begins
+    int here_ = kFar;                                           // country numbers of whoever has ships are below this: plan()
+    std::array<Nations, kNations> friends_{};                   // as Shore has them; the same
+    std::array<Nations, kNations> foes_{};                      // who is at war with whom in this hour; not saved, worked out when trade() begins
     mutable std::map<std::tuple<int, int, uint64_t>, double> far_;      // farther(): what was worked out already; it depends on the map alone
     double overland(const Shore& s, uint8_t nation, Point a, Point b) const;     // metres of the straight line over land of enemies and neutrals
     double farther(int port, Point p, uint64_t shut) const;     // metres by sea from a harbour to about there; the straight line may lie across a country

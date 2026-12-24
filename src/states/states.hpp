@@ -9,6 +9,7 @@
 //
 // Points are kept in tenths. A government that is asked something adds up nine terms (Sum); that is `firm`, and firm decides what it does.
 #pragma once
+#include "bits.hpp"
 #include "calendar.hpp"
 #include <algorithm>
 #include <array>
@@ -19,8 +20,11 @@
 
 namespace states {
 
-constexpr int kPowers = 32;
-using Bits = uint32_t;                                          // powers
+constexpr int kPowers = 128;
+constexpr int kQuestions = 256;
+using Bits = Set<kPowers, struct OfPowers>;
+using Held = Set<kQuestions, struct OfQuestions>;
+constexpr Bits bit(int p) { return Bits{p}; }                    // -1: nobody
 
 // ---- What never changes: data/states --------------------------------------------------------------------------------
 struct Power {
@@ -176,8 +180,16 @@ struct Data {
     std::vector<Begun> done;                                    // what has happened already on the first day
     std::string start;                                          // "1936-01-01"
     std::string countries;                                      // the folder data/countries, where each state's own words lie
-    size_t table = 0;                                           // questions of the table; behind them one for each power, an open attack on it
-    int on(int power) const { return int(table) + power; }
+    // Where a question stands never changes, because wars are saved with these numbers: first those of data/states and an open attack on each of its powers; from kOn on an attack on each power that came
+    // later, by its number; from kLater on the questions that came later. What lies between has no id, no claimant and no target.
+    static constexpr int kOn = 64, kLater = kOn + kPowers;
+    size_t first = 0, table = 0;                                // powers and questions of data/states
+    std::vector<size_t> asked;                                  // all but the open attacks, in order
+    bool attack(int question) const { return questions[size_t(question)].form == Question::Attack; }
+    int on(int power) const { return size_t(power) < first ? int(table) + power : kOn + power; }
+    bool room() const { return powers.size() < size_t(kPowers); }
+    int add(Power p);                                           // one more behind the others, with the attack on it: its number, -1: there is no room
+    bool add(Question q);                                       // one more behind those of the tables
     int power(const std::string& id) const, question(const std::string& id) const, row(const std::string& id) const, offer(const std::string& id) const, letter(const std::string& id) const;
 };
 bool read(const std::string& folder, const std::string& start, Data& d, std::string& error);        // load.cpp. start: whose rows of promises and done facts count
@@ -192,7 +204,7 @@ enum class Level : uint8_t { Peace, Cover, Partial, General };  // called up
 struct Side {                                                   // of one power, as things are: its neighbours see it through their own staffs
     int32_t day30 = 0;                                          // strength thirty days after an order, tenths of a division
     Level level = Level::Peace;
-    Bits foes = 0;                                              // at war with
+    Bits foes;                                              // at war with
     int16_t lost = 0;                                           // thousandths of its army lost in the war it is in
     int16_t land = 0;                                           // thousandths of its country in enemy hands
     bool capital = true;                                        // still holds it
@@ -247,11 +259,11 @@ struct View {
     Bits stands[kPowers] = {};                                  // whose land or whose troops touch the land of each: Germany at the Pyrenees. Not saved either
     std::vector<Can> can[kPowers];                              // of each: what its supreme command says of the wars it thinks of. Not saved either
     const Can* answer(int by, int foe) const { for (auto& c : can[by]) if (c.foe == foe) return &c; return nullptr; }
-    uint64_t held = 0;                                          // questions whose land the claimant holds, by number
+    Held held;                                                  // questions whose land the claimant holds, by number
     // What decides how a war can end, src/peace: whether anybody has said so (else data/states/terms.tsv does, by name); of whom each wants the whole country and no government left there; who would never ask;
     // whose ships and lands over the sea would go on fighting beside another. Not saved.
     bool ruled = false;
-    Bits whole[kPowers] = {}, silent = 0, overseas = 0;
+    Bits whole[kPowers] = {}, silent, overseas;
     int8_t one[kPowers];                                        // with whom it has declared itself one state, -1
     View() { std::fill(std::begin(one), std::end(one), int8_t(-1)); }
 };
@@ -456,7 +468,7 @@ public:
     // ---- after.cpp: how a war ends, and what was signed
     bool tables = false;                                        // there is a table to sit down at: whoever runs the war says so. Not saved
     Data::Ending ending(int loser, int victor) const;           // what the victor is content with: by the rule where the view has it, else by the row of terms.tsv
-    struct Signing { Bits first = 0, second = 0; int chair = -1; bool armistice = false; int cost[kPowers] = {}; std::vector<int> given; Bits lonely = 0, elects = 0; int8_t governs[kPowers]; Signing() { std::fill(std::begin(governs), std::end(governs), int8_t(-1)); } };      // cost: tenths of points, what it took from each; given: questions whose land goes over; lonely: who gives up his allies; elects: who gets another government by a vote; governs: who chooses the government of whom
+    struct Signing { Bits first = {}, second; int chair = -1; bool armistice = false; int cost[kPowers] = {}; std::vector<int> given; Bits lonely = {}, elects; int8_t governs[kPowers]; Signing() { std::fill(std::begin(governs), std::end(governs), int8_t(-1)); } };      // cost: tenths of points, what it took from each; given: questions whose land goes over; lonely: who gives up his allies; elects: who gets another government by a vote; governs: who chooses the government of whom
     void agreed(const Signing& a);
     void governed(int p, int by) { governs_[p] = int8_t(by); }  // -1: by itself again
     void refusedTerms(int p, int days) { pled_[p] = last_.day + days; }          // it does not ask again so soon
@@ -466,7 +478,7 @@ public:
     int32_t warSince(int p) const { return atWar_[p]; }
     int32_t replaced(int p) const { return replaced_[p]; }      // the day a treaty put another government in the place of its old one, -1: never. That one claims nothing and commits none of its deeds
     bool afterwards() const { return std::any_of(std::begin(governs_), std::end(governs_), [](int8_t g) { return g >= 0; }) || std::any_of(std::begin(replaced_), std::end(replaced_), [](int32_t d) { return d >= 0; }); }
-    template <class A> void visitAfter(A& a) { for (auto& g : governs_) { a.number(g); if (g < -1 || g >= kPowers) a.ok = false, g = -1; } for (auto& d : replaced_) a.number(d); }
+    template <class A> void visitAfter(A& a) { for (int p = 0; p < a.powers; ++p) if (auto& g = governs_[p]; true) { a.number(g); if (g < -1 || g >= kPowers) a.ok = false, g = -1; } for (int p = 0; p < a.powers; ++p) a.number(replaced_[p]); }
     void forgetAfter() { std::fill(std::begin(governs_), std::end(governs_), int8_t(-1)), std::fill(std::begin(replaced_), std::end(replaced_), int32_t(-1)); }
     bool bound(int p, int to) const;                            // by a pact not to act against him, whatever he does to others
     int trusts(int by, int of) const;                           // below 0: how little the word of `of` counts with it, for what it has done
@@ -506,6 +518,9 @@ public:
     std::string we(int p) const { return p == player ? "we" : the(p); }
     std::string our(int p) const { return p == player ? "our" : "its"; }
 
+    // For how many powers there is room in what is written: 32 as long as there are no more, else as many as there are. had: of the war that was opened last.
+    int width() const { return data && data->powers.size() > 32 ? int(data->powers.size()) : 32; }
+    int had = 32;
     std::vector<uint8_t> save() const;
     bool load(const std::vector<uint8_t>& bytes, std::shared_ptr<const Data> d);        // also of a program whose tables had fewer rows, or others
     int standsNow(int row) const { return row < 0 || size_t(row) >= moved_.size() ? row < 0 ? row : -1 : moved_[size_t(row)]; }
@@ -554,7 +569,7 @@ private:
     int nerve(int question, bool offered) const;                // of the claimant, tenths: from kFight on he uses force
     int risk(int claimant, int question, bool asking) const;    // what he is told he would meet, tenths: if he puts his demand, or if he goes at it
     int heeds(int claimant, int risk) const;
-    int unready(int claimant, int question, Bits whole = 0) const;        // whole: whom it is made to get at
+    int unready(int claimant, int question, Bits whole = {}) const;        // whole: whom it is made to get at
     int calm(int by, int of) const;
     struct Plea { int32_t due = 0; int8_t by = -1, to = -1; uint8_t ending = 0, order = 0; };
     // dealings.cpp
@@ -616,7 +631,7 @@ private:
     std::vector<Boost> boosts_;                                 // of the pace at which powers raise their armies
     int32_t replaced_[kPowers];
     int8_t governs_[kPowers];                                   // who chooses its government, -1: itself. Part 21 of the campaign's save
-    Bits alone_ = 0;                                            // those whom the player's state has told to give way
+    Bits alone_;                                            // those whom the player's state has told to give way
     std::vector<Plea> pleas_;                                   // what lies before the player
     std::vector<Act> out_;
 };
@@ -636,7 +651,7 @@ template <class A> void States::visitPaths(A& a, bool reads) {
         for (size_t i = 0; i < toStep.size(); ++i) if (toStep[i] >= 0) t[size_t(toStep[i])] = strides_[i];
         walks_ = std::move(w), strides_ = std::move(t);
     } else a.ok = false;
-    for (auto& c : course_) { all(c); if (c >= 0) c = int8_t(size_t(c) < toPath.size() ? toPath[size_t(c)] : -1); }
+    for (int p = 0; p < a.powers; ++p) if (auto& c = course_[p]; true) { all(c); if (c >= 0) c = int8_t(size_t(c) < toPath.size() ? toPath[size_t(c)] : -1); }
     for (auto* l : {&stakes_, &urges_, &favours_}) list(*l, [&](Weight& w) {
         all(w.of, w.to, w.what, w.size);
         if (l == &urges_ && !moved_.empty() && reads) w.what = int16_t(standsNow(w.what));
@@ -652,7 +667,7 @@ template <class A> void States::visitDealings(A& a) {
     auto list = [&](auto& v, auto each) { auto n = uint32_t(v.size()); a.number(n); if (n > 100000) { a.ok = false; return; } v.resize(n); for (auto& e : v) each(e); };
     auto all = [&](auto&... v) { (a.number(v), ...); };
     all(talked_);
-    for (auto& h : hollow_) all(h);
+    for (int p = 0; p < a.powers; ++p) all(hollow_[p]);
     list(talks_, [&](Talk& t) { all(t.deal.kind, t.deal.by, t.deal.to, t.deal.about, t.deal.question, t.id, t.day, t.due, t.sum, t.said); });
     list(treaties_, [&](Treaty& t) { all(t.kind, t.a, t.b, t.day); });
     list(warnings_, [&](Warning& w) { all(w.by, w.to, w.about, w.over, w.day, w.due); });

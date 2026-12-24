@@ -41,7 +41,7 @@ void Campaign::begin() {
     if (home) muster(home);
     for (auto& k : lands) muster(k);
     record(), record();
-    if (reports) for (int by = 1; by < kNations; ++by) if (pictures(uint8_t(by))) for (int n = 1; n < kNations; ++n) if (n != by && !nations[size_t(n)].name.empty() && !friends(uint8_t(by), uint8_t(n))) peacetime(uint8_t(by), uint8_t(n));
+    if (reports) for (int by = 1; by < here(); ++by) if (pictures(uint8_t(by))) for (int n = 1; n < here(); ++n) if (n != by && !nations[size_t(n)].name.empty() && !friends(uint8_t(by), uint8_t(n))) peacetime(uint8_t(by), uint8_t(n));
     if (reports) rims(), reckon();
     sail(true);
 }
@@ -71,11 +71,14 @@ void Campaign::rebuild() {
     for (auto& p : piles_) p.clear();
     if (edge_.empty()) for (int c : ground->landCells) for (int d = 0; d < 8; d += 2)
         if (int o = ground->step(c, d); o >= 0 && ground->land[size_t(o)] && law[size_t(o)] != law[size_t(c)]) edge_.push_back({c, o});
+    here_ = kFar;
+    for (auto& u : units) here_ = std::max(here_, u.nation + 1);
+    for (auto& w : wings) here_ = std::max(here_, w.nation + 1);
     at_war_.clear();
-    if (!soviet_) for (int i = 1; i < kNations; ++i) if (nations[size_t(i)].name == "Soviet Union") soviet_ = uint8_t(i);
-    for (int i = 0; i < kNations; ++i) if (nations[size_t(i)].foes) at_war_.push_back(i);
-    eve_.assign(kNations, 0);
-    for (auto& t : timeline) if (!t.done && t.what == Turn::Enter && t.against && t.choice >= 0 && t.hour <= hour) eve_[t.nation] |= 1ull << t.against;
+    if (!soviet_) for (int i = 1; i < here(); ++i) if (nations[size_t(i)].name == "Soviet Union") soviet_ = uint8_t(i);
+    for (int i = 0; i < here(); ++i) if (nations[size_t(i)].foes) at_war_.push_back(i);
+    eve_.assign(kNations, {});
+    for (auto& t : timeline) if (!t.done && t.what == Turn::Enter && t.against && t.choice >= 0 && t.hour <= hour) eve_[t.nation].add(t.against);
     side_.assign(kNations, -1);
     int sides = 0;
     for (int i : at_war_) if (side_[size_t(i)] < 0 && sides < kSides) {
@@ -84,10 +87,10 @@ void Campaign::rebuild() {
     }
     quiet_.assign(kNations, 0);
     for (int i : at_war_) { bool foe = false; for (int j : at_war_) foe |= enemies(uint8_t(i), uint8_t(j)) && !nations[size_t(j)].fallen; quiet_[size_t(i)] = !foe; }
-    std::fill(std::begin(against_), std::end(against_), 0);
+    std::fill(std::begin(against_), std::end(against_), Nations{});
     for (int i : at_war_) if (side_[size_t(i)] >= 0) against_[side_[size_t(i)]] |= nations[size_t(i)].foes;
     threat_.resize(kNations), fear_.resize(kNations), dread_.resize(kNations), seen_.resize(kNations);
-    for (size_t i = 0; i < kNations; ++i) if (nations[i].foes) threat_[i].assign(n, 0); else threat_[i].clear(), fear_[i].clear(), dread_[i].clear(), seen_[i].clear();       // at peace again: nobody is feared any more
+    for (size_t i = 0; i < size_t(here_); ++i) if (nations[i].foes) threat_[i].assign(n, 0); else threat_[i].clear(), fear_[i].clear(), dread_[i].clear(), seen_[i].clear();       // at peace again: nobody is feared any more
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
         if (!u.inField()) continue;
@@ -97,7 +100,7 @@ void Campaign::rebuild() {
             if (piles_.size() < used_.size()) piles_.emplace_back();
         }
         piles_[size_t(s)].push_back(int(i));
-        for (int o : at_war_) if (nations[u.nation].foes >> o & 1) {
+        for (int o : at_war_) if (nations[u.nation].foes.has(o)) {
             ++threat_[size_t(o)][size_t(u.cell)];
             for (int d = 0; d < 8; ++d) if (int c = ground->step(u.cell, d); c >= 0) ++threat_[size_t(o)][size_t(c)];
         }
@@ -126,7 +129,7 @@ void Campaign::rebuild() {
 void Campaign::put(int i, int cell) {
     Unit& u = units[size_t(i)];
     auto mark = [&](int c, int by) {
-        for (int o : at_war_) if (nations[u.nation].foes >> o & 1) {
+        for (int o : at_war_) if (nations[u.nation].foes.has(o)) {
             auto& t = threat_[size_t(o)];
             t[size_t(c)] = uint8_t(t[size_t(c)] + by);
             for (int d = 0; d < 8; ++d) if (int q = ground->step(c, d); q >= 0) t[size_t(q)] = uint8_t(t[size_t(q)] + by);
@@ -298,8 +301,8 @@ void Campaign::hold() {
     // Land nobody defends goes to the side that is moving in: border troops and police follow the army at a walk.
     if (hour % 3 != 1) return;
     std::vector<std::pair<int, uint8_t>> change;
-    uint64_t offensive = 0;
-    for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].stance == Stance::Attack && !rests(int(h))) offensive |= 1ull << hqs[h].nation;
+    Nations offensive;
+    for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].stance == Stance::Attack && !rests(int(h))) offensive.add(hqs[h].nation);
     const float roads_ = skies_ && !ground->hard.empty() ? float(season->get("wilderness", 25)) : 0;
     for (int c : ground->landCells) {
         uint8_t o = owner[size_t(c)];
@@ -319,8 +322,8 @@ void Campaign::hold() {
         if (kept) continue;
         uint8_t who = owner[size_t(sides[int(unit(ground->name(c), 4) * float(n)) % n])];
         if (nations[who].warSince < 0 || nations[who].fallen) continue;              // there is nobody left to come back: in the winter of 1939 Lodz and Cracow went to a Poland without a single soldier
-        const bool back = friends(who, law[size_t(c)]) && n >= 2 && !(offensive >> o & 1);                // its own land, given up again
-        if (!(offensive >> who & 1) && n < 6 && !back && !over) continue;          // the defender does not send police into the enemy's rear
+        const bool back = friends(who, law[size_t(c)]) && n >= 2 && !offensive.has(o);                // its own land, given up again
+        if (!offensive.has(who) && n < 6 && !back && !over) continue;          // the defender does not send police into the enemy's rear
         bool army = n >= 5 || nations[o].fallen || back;
         for (int y = -6; y <= 6 && !army; ++y) for (int x = -6; x <= 6 && !army; ++x) {
             int qx = ground->x(c) + x, qy = ground->y(c) + y;

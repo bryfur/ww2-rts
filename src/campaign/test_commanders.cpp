@@ -171,7 +171,7 @@ int main(int argc, char** argv) {
             if (b.leader(army) != man(b, who)) b.installs(who, army);
             hours(b, 24);
             Directive d;
-            d.stance = Stance::Hold, d.against = 1ull << id(b, "Poland"), d.from = cell(17.9, 51.5), d.to = cell(18.6, 50.6);
+            d.stance = Stance::Hold, d.against = Nations{id(b, "Poland")}, d.from = cell(17.9, 51.5), d.to = cell(18.6, 50.6);
             for (auto& k : b.stretch(b.player, d)) d.from = k.front(), d.to = k.back();
             b.direct(army, d), b.direct(staff(b, "Germany", "8th Army"), d);
             hours(b, 48);

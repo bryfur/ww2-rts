@@ -265,7 +265,7 @@ void Campaign::weather() {
     s->kits.clear();
     for (auto& n : nations) s->kits.push_back(r.kits.empty() ? nullptr : wears(r, n.name, day));
     skies_ = std::move(s);
-    if (cabinets && !monthsSet_) for (int n = 1; n < kNations; ++n) if (const int p = cabinets.power[n]; p >= 0) if (const int c = seat(uint8_t(n)); c >= 0) cabinets.states.months[size_t(p)] = marchDays(c);
+    if (cabinets && !monthsSet_) for (int n = 1; n < here(); ++n) if (const int p = cabinets.power[n]; p >= 0) if (const int c = seat(uint8_t(n)); c >= 0) cabinets.states.months[size_t(p)] = marchDays(c);
     monthsSet_ = true;
 }
 

@@ -105,7 +105,7 @@ void Ui::setStance(app::Game& g, Stance s) {
     d.stance = s;
     if (s != Stance::Attack) d.objective = -1, d.axis.clear(), d.left.clear(), d.right.clear();
     if (!lined(s)) d.line.clear();
-    if (s != Stance::Hold) d.against = 0, d.from = d.to = -1;
+    if (s != Stance::Hold) d.against = {}, d.from = d.to = -1;
     tool_ = s == Stance::Attack && d.objective < 0 ? Tool::WarAttack : Tool::None;
 }
 std::string Ui::sentence(const app::Game& g, const Directive& d) const {

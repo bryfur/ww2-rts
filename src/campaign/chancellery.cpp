@@ -133,7 +133,7 @@ struct Desk {
         case E::Staff: t += e.value < 100 ? " Orders reach the troops " + std::to_string(100 - e.value) + " % faster." : " Orders take " + std::to_string(e.value - 100) + " % longer to reach the troops."; break;
         case E::Works: t += " Field works stand along the border with " + the(e.a) + (e.value >= 700 ? ", wire, mines and concrete." : ", trenches and wire."); break;
         case E::Send: t += " " + std::to_string(e.value) + " more divisions are meant for " + the(e.a) + "."; break;
-        case E::Stake: { const auto& q = d.questions[size_t(e.a)]; const std::string about = size_t(e.a) >= d.table ? "an attack on " + the(q.target) : low(q.title); t += e.value > 0 ? " Our government will go further over " + about + "." : " Our government will do less over " + about + "."; break; }
+        case E::Stake: { const auto& q = d.questions[size_t(e.a)]; const std::string about = d.attack(e.a) ? "an attack on " + the(q.target) : low(q.title); t += e.value > 0 ? " Our government will go further over " + about + "." : " Our government will do less over " + about + "."; break; }
         case E::Rest: { const auto& a = d.acts[size_t(e.a)]; t += a.what == states::Row::Claim ? " Our government raises no claim any more: " + low(d.questions[size_t(a.about[0])].title) + "." : " Our government will not come to this by itself any more: " + a.text + "."; break; }
         case E::Urge: { const auto& a = d.acts[size_t(e.a)]; t += (e.value > 0 ? " Our government wants this more: " : " Our government wants this less: ") + (a.what == states::Row::Claim ? low(d.questions[size_t(a.about[0])].title) : a.text) + "."; break; }
         case E::Favour: t += " " + (e.a < 0 ? "Everybody" : upper(the(e.a))) + " will remember that we have " + e.key + ". It counts whenever we ask it for something."; break;
@@ -530,7 +530,7 @@ std::vector<Memo> memos(const Campaign& c) {
             const std::string him = k.the(a.with);
             auto ending = states::Data::Ending::Title;
             bool word = false;
-            if (size_t(a.question) >= k.d.table) { const auto e = k.s.ending(k.me, a.with); if (e.kind != states::Data::Ending::Title) ending = e.kind, word = !e.bound.empty() && k.s.holds(e.bound); }
+            if (k.d.attack(a.question)) { const auto e = k.s.ending(k.me, a.with); if (e.kind != states::Data::Ending::Title) ending = e.kind, word = !e.bound.empty() && k.s.holds(e.bound); }
             const states::Data::Text* t = text(k.d, k.me, "order.sue");
             const auto& side = k.v.side[k.me];
             Memo m;
@@ -552,7 +552,7 @@ std::vector<Memo> memos(const Campaign& c) {
         if (a.kind == States::Choice::Terms) {
             // What our staff is content with is settled by the table (data/states/terms.tsv): an armistice, or arms laid down.
             auto ending = states::Data::Ending::Title;
-            if (size_t(a.question) >= k.d.table) if (const auto e = k.s.ending(a.with, k.me); e.kind != states::Data::Ending::Title) ending = e.kind;
+            if (k.d.attack(a.question)) if (const auto e = k.s.ending(a.with, k.me); e.kind != states::Data::Ending::Title) ending = e.kind;
             m.title = upper(with) + " asks for terms", m.text = t ? t->text : upper(with) + " asks on what terms the fighting could end.";
             m.text += ending == states::Data::Ending::Title ? " Our staff would be content with " + low(q.title) + "." : ending == states::Data::Ending::Arms ? " Our staff wants its army to lay down its arms and the country to be occupied." : " Our staff would be content with an armistice.";
             int64_t men = 0;
@@ -601,7 +601,7 @@ std::vector<Consequence> effectsSaid(const Campaign& c, const std::vector<states
     std::vector<int> moreBy, lessBy;
     int against = -2;                                           // all of them against the same one
     for (auto& e : l) {
-        if (e.kind == E::Rest && k.d.acts[size_t(e.a)].what == states::Row::Claim) for (int q : k.d.acts[size_t(e.a)].about) size_t(q) >= k.d.table ? attacks.push_back(k.the(k.d.questions[size_t(q)].target)) : claims.push_back(low(k.d.questions[size_t(q)].title));
+        if (e.kind == E::Rest && k.d.acts[size_t(e.a)].what == states::Row::Claim) for (int q : k.d.acts[size_t(e.a)].about) k.d.attack(q) ? attacks.push_back(k.the(k.d.questions[size_t(q)].target)) : claims.push_back(low(k.d.questions[size_t(q)].title));
         if (e.kind == E::Alarm && e.a >= 0 && !e.in) (e.value > 0 ? less : more).push_back(k.the(e.a)), (e.value > 0 ? lessBy : moreBy).push_back(-e.value);
         if (e.kind == E::Word) bound.push_back(k.the(e.a) + points(e.value));
         if (e.kind == E::Pledge) pledged.push_back(k.the(e.a) + points(e.value)), against = against == -2 || against == e.against ? e.against : -1;
@@ -617,7 +617,7 @@ std::vector<Consequence> effectsSaid(const Campaign& c, const std::vector<states
     bool claimed = false, trusted[2] = {}, given = false, had = false;
     for (auto& e : l) {
         if (twin(e, "steel.", "floor.")) continue;
-        if (e.kind == E::Works && c.border(c.player, 1ull << c.cabinets.nation[size_t(e.a)]).pieces.empty()) continue;         // no border, no works
+        if (e.kind == E::Works && c.border(c.player, Nations{c.cabinets.nation[size_t(e.a)]}).pieces.empty()) continue;        // no border, no works
         if (e.kind == E::Dial && e.key.starts_with("route.") && e.key.ends_with("_america") && e.key != "route.oil_america") continue;          // the tap has four pipes and one word
         if (e.kind == E::Drop && std::any_of(l.begin(), l.end(), [&](const E& o) { return o.kind == E::Rest && k.d.acts[size_t(o.a)].what == states::Row::Claim && k.d.acts[size_t(o.a)].about[0] == e.a; })) continue;
         if (e.kind == E::Rest && k.d.acts[size_t(e.a)].what == states::Row::Claim && claims.size() > 1) { if (!std::exchange(claimed, true)) out.push_back({"Our government gives up its claims: " + listed(claims) + ".", true}); continue; }
@@ -672,7 +672,7 @@ std::vector<Could> could(const Campaign& c) {
         out.push_back(std::move(x));
     }
     // Allies over the sea, who could send troops or have some here: allies.cpp. The answer comes in two days.
-    for (int n = 1; n < kNations; ++n) if (const uint8_t ally = uint8_t(n); c.mayBeg(ally, Overseas::More) || c.mayBeg(ally, Overseas::Place)) {
+    for (int n = 1; n < c.here(); ++n) if (const uint8_t ally = uint8_t(n); c.mayBeg(ally, Overseas::More) || c.mayBeg(ally, Overseas::Place)) {
         const std::string him = c.city(ally), id = std::to_string(n);
         const Overseas* f = c.force(ally, c.player);
         int there = 0, way = f ? int(f->bound.size()) : 0;
@@ -694,7 +694,7 @@ std::vector<Could> could(const Campaign& c) {
         }
     }
     // And ours to an ally over the sea, before he has asked: how many, and when, is for the player to say.
-    for (int n = 1; n < kNations; ++n) if (Overseas to; const int most = c.maySend(uint8_t(n), &to)) {
+    for (int n = 1; n < c.here(); ++n) if (Overseas to; const int most = c.maySend(uint8_t(n), &to)) {
         const auto w = c.weighAlly(c.player, uint8_t(n));
         const Dispatch go = sending(c, to, w, std::min(most, 2));
         Could x;
@@ -711,7 +711,7 @@ std::vector<Could> could(const Campaign& c) {
         out.push_back(std::move(x));
     }
     // Any ally who has a front with our enemy: that he attacks by a day. offensive.cpp
-    for (int n = 1; n < kNations; ++n) if (const uint8_t ally = uint8_t(n); c.mayAsk(ally)) for (int days : {21, 49}) {
+    for (int n = 1; n < c.here(); ++n) if (const uint8_t ally = uint8_t(n); c.mayAsk(ally)) for (int days : {21, 49}) {
         Could x;
         x.id = "attack:" + std::to_string(n) + ":" + std::to_string(days), x.days = 2, x.title = "Ask " + c.city(ally) + " to attack by " + calendar::words(c.hour / 24 + days);
         if (const auto p = c.offensive(ally)) x.text = "Its staff is studying the front " + c.beside(p.s.place) + ". " + upper(c.because(p, p.u.all() >= 500)) + ".";

@@ -36,8 +36,8 @@ struct Home {
         if (m.ration > 0) s.bread = int16_t(m.ration / 10);
         if (m.railWant > 0) s.trains = int16_t(std::min(100, 100 * m.railDone / m.railWant));
         if (m.used[nation::Petrol] > 0) s.petrol = int16_t(std::min<int64_t>(999, e.stock(nation::Petrol) * std::max(1, m.days) / m.used[nation::Petrol]));
-        for (int p = 0; p < kPowers; ++p) w.view.stands[p] = 0;
-        if (const int fr = w.p("FR"), de = w.p("DE"); w.view.side[fr].beaten) w.view.stands[w.p("ES")] |= Bits(1) << de;
+        for (int p = 0; p < kPowers; ++p) w.view.stands[p] = {};
+        if (const int fr = w.p("FR"), de = w.p("DE"); w.view.side[fr].beaten) w.view.stands[w.p("ES")] |= bit(de);
         const int before = w.states.before().matter;
         std::set<int> lay;
         for (auto& a : w.states.asks()) lay.insert(a.row);

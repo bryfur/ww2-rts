@@ -59,7 +59,7 @@ bool Navy::guarded(const Convoy& c, double hours) const {
     if (way <= -3000 || way >= r.length - 3000) return false;
     if (off < r.escorted) return true;
     // Farther out only where a fleet has been told to guard them.
-    for (auto& f : fleets) if (f.order.what == Charge::Convoys && f.order.where && !r.way.empty()) { const Pose p = station(c, std::clamp(way, 0.0, r.length), 0); if (f.order.where.has({int32_t(p.x), int32_t(p.y)})) for (uint8_t n : r.nations) if (n && (n == f.nation || friends_[f.nation] >> n & 1)) return true; }
+    for (auto& f : fleets) if (f.order.what == Charge::Convoys && f.order.where && !r.way.empty()) { const Pose p = station(c, std::clamp(way, 0.0, r.length), 0); if (f.order.where.has({int32_t(p.x), int32_t(p.y)})) for (uint8_t n : r.nations) if (n && (n == f.nation || friends_[f.nation].has(n))) return true; }
     return false;
 }
 
@@ -211,9 +211,9 @@ void Navy::sink(const Merchant& m, uint8_t by, Cause c, int second, const std::s
     else gone.push_back({m.route, m.number, hour, m.back}), ++traffic[size_t(m.route)].sunk;
     losses.push_back({hour, m.flag, by, Kind::Merchant, m.tons, -1, uint8_t(c)});
     if (squadron >= 0 && charged(squadrons[size_t(squadron)])) { auto& n = fleets[size_t(squadrons[size_t(squadron)].fleet)].count; ++n.merchants, n.tons += m.tons; if (c == Cause::Taken) ++n.stopped; }
-    if (m.convoy >= 0 && m.route != kTroops) for (auto& f : fleets) if (f.order.what == Charge::Convoys && f.order.where.has({int32_t(m.x), int32_t(m.y)}) && (foes_[by] >> f.nation & 1)) ++f.count.missed;
+    if (m.convoy >= 0 && m.route != kTroops) for (auto& f : fleets) if (f.order.what == Charge::Convoys && f.order.where.has({int32_t(m.x), int32_t(m.y)}) && foes_[by].has(f.nation)) ++f.count.missed;
     // Her wireless says where it happened, and by what.
-    if (squadron >= 0 && squadrons[size_t(squadron)].kind == Kind::Submarine) for (size_t n = 1; n < known.size(); ++n) if (known[n].size() > size_t(squadron) && (foes_[by] >> n & 1)) { Sight& f = known[n][size_t(squadron)]; f.hour = hour, f.at = {int32_t(m.x), int32_t(m.y)}, f.ships = 1, f.kind = uint8_t(Kind::Submarine), f.flags = 0; }
+    if (squadron >= 0 && squadrons[size_t(squadron)].kind == Kind::Submarine) for (size_t n = 1; n < known.size(); ++n) if (known[n].size() > size_t(squadron) && foes_[by].has(n)) { Sight& f = known[n][size_t(squadron)]; f.hour = hour, f.at = {int32_t(m.x), int32_t(m.y)}, f.ships = 1, f.kind = uint8_t(Kind::Submarine), f.flags = 0; }
     const Point at{int32_t(m.x), int32_t(m.y)};
     blows.push_back({c == Cause::Mine ? Blow::Mine : c == Cause::Torpedo ? Blow::Torpedoed : Blow::Hit, int16_t(second), -1, at});
     static const std::array<std::pair<const char*, const char*>, 16> peoples = {{{"United Kingdom", "British"}, {"Germany", "German"}, {"Norway", "Norwegian"}, {"Sweden", "Swedish"}, {"Denmark", "Danish"}, {"Netherlands", "Dutch"}, {"France", "French"}, {"Finland", "Finnish"}, {"Poland", "Polish"}, {"Greece", "Greek"}, {"Belgium", "Belgian"}, {"Italy", "Italian"}, {"Soviet Union", "Soviet"}, {"Estonia", "Estonian"}, {"Latvia", "Latvian"}, {"Spain", "Spanish"}}};
@@ -267,14 +267,14 @@ bool Navy::ours(const Shore& s, uint8_t nation, const Convoy& c) const {
     for (uint8_t o : book->routes[size_t(c.route)].nations) if (o && s.allied(nation, o)) return true;
     return false;
 }
-int32_t Navy::convoyNear(Point at, double reach, uint64_t friends, std::string* name) const {
+int32_t Navy::convoyNear(Point at, double reach, Nations friends, std::string* name) const {
     std::vector<Merchant> near;
     merchants(at, reach, 0, near);
     const Merchant* best = nullptr;
     auto known_ = [&](const Merchant& m) {                      // only his own side's: where the enemy's are nobody has told him
-        if (m.route == kTroops) { for (auto& v : voyages) if (v.id == m.convoy) return bool(friends >> v.what.nation & 1); return false; }
+        if (m.route == kTroops) { for (auto& v : voyages) if (v.id == m.convoy) return bool(friends.has(v.what.nation)); return false; }
         const auto& n = book->routes[size_t(m.route)].nations;
-        return (n[0] && (friends >> n[0] & 1)) || (n[1] && (friends >> n[1] & 1));
+        return (n[0] && friends.has(n[0])) || (n[1] && friends.has(n[1]));
     };
     for (auto& m : near) if (m.convoy >= 0 && known_(m) && (!best || std::hypot(m.x - at.x, m.y - at.y) < std::hypot(best->x - at.x, best->y - at.y))) best = &m;
     if (!best) return 0;
@@ -545,8 +545,8 @@ void Navy::prowl(const Shore& s) {
         if ((!at_.x && !at_.y) || !dark(at_, 3000)) continue;
         const int n = std::max(1, f.planes / 2) * f.load;
         const double a = chance(-1000 - k, 137) * 6.2832, l = 2500;
-        uint64_t told = 0;
-        for (int o = 1; o < kNations; ++o) if (o == f.nation || s.allied(f.nation, uint8_t(o))) told |= 1ull << o;
+        Nations told;
+        for (int o = 1; o < here_; ++o) if (o == f.nation || s.allied(f.nation, uint8_t(o))) told.add(o);
         mines.push_back({f.nation, at_, {int32_t(at_.x + std::cos(a) * l), int32_t(at_.y + std::sin(a) * l)}, true, int16_t(n), int16_t(n), hour, told, false});
         tell(3000, at_, f.nation, holder(s, book->ports[size_t(best)]), 1, f.name + ": " + std::to_string(n) + " mines laid by aircraft " + place(at_), -1, -1, true);
         if (chance(-1000 - k, 138) < 0.15f) --f.planes;
@@ -573,7 +573,7 @@ void Navy::prowl(const Shore& s) {
 }
 
 void Navy::trade(const Shore& s) {
-    for (int n = 0; n < kNations; ++n) { foes_[size_t(n)] = s.foes[size_t(n)]; for (int o = 0; o < kNations; ++o) if (s.foes[size_t(o)] >> n & 1) foes_[size_t(n)] |= 1ull << o; }
+    for (int n = 0; n < here_; ++n) { foes_[size_t(n)] = s.foes[size_t(n)]; for (int o = 0; o < here_; ++o) if (s.foes[size_t(o)].has(n)) foes_[size_t(n)].add(o); }
     if (book->routes.empty()) return;
     // Every morning what the day has cost the merchant navy of each country, and what its submarines and mines report.
     if (hour % 24 == 7) {
@@ -583,7 +583,7 @@ void Navy::trade(const Shore& s) {
             if (l.by && l.cause != uint8_t(Cause::Mine)) { auto& t = (l.cause == uint8_t(Cause::Bombs) ? bombed : taken)[l.by]; ++t.first, t.second += l.tons; }
         }
         auto say = [&](int n, const std::pair<int, int>& v, const char* what) { if (v.first) tell(0, kNowhere, uint8_t(n), 0, 1, what + std::to_string(v.first) + (v.first > 1 ? " ships, " : " ship, ") + std::to_string((v.second + 50) / 100 * 100) + " tons", -1, -1, true); };
-        for (int n = 1; n < kNations; ++n) say(n, lost[size_t(n)], "Our merchant losses since yesterday: "), say(n, taken[size_t(n)], "Sunk by our submarines and raiders since yesterday, by their own count: "), say(n, bombed[size_t(n)], "Sunk at sea by our aircraft since yesterday, by their own count: ");
+        for (int n = 1; n < here_; ++n) say(n, lost[size_t(n)], "Our merchant losses since yesterday: "), say(n, taken[size_t(n)], "Sunk by our submarines and raiders since yesterday, by their own count: "), say(n, bombed[size_t(n)], "Sunk at sea by our aircraft since yesterday, by their own count: ");
     }
     if (hour % 24 == 0 || hour == s.first()) {
         std::erase_if(gone, [&](const Gone& g) { return hour - g.hour > 24 * 40; });
@@ -649,7 +649,7 @@ void Navy::trade(const Shore& s) {
         for (const Merchant& m : near) {
             if (s.allied(f.nation, m.flag)) continue;
             // In an hour she makes some 17 km, so that seven in ten are counted once as they pass; ships on a fairway keep to some 7 km of water, and a line covers so much of it.
-            const bool known = f.known >> m.flag & 1;
+            const bool known = f.known.has(m.flag);
             const double over = 0.7 * std::min(1.0, l / 7000);
             // A contact mine is struck by a hull of 16 m and what drags at it; a magnetic one on the bottom goes off some ten metres to either side as well. Ours, from the size of ships.
             const double strikes = 1 - std::pow(1 - std::min(0.5, (f.magnetic ? 36 : 20) / l), int(f.left));
@@ -658,7 +658,7 @@ void Navy::trade(const Shore& s) {
             if (chance(m.number, 127, int(i)) > over * strikes * (!known ? 1 : !f.magnetic ? 0.02 : hour - f.found < 72 ? 0.04 : 0.004)) continue;
             f.left = int16_t(f.left - 1), ++f.sunk;
             if (f.magnetic && magnetic_ < 0) magnetic_ = hour;
-            if (chance(m.number, 128, int(i)) < 0.5f) for (int n = 1; n < kNations; ++n) if (!s.enemies(uint8_t(n), m.flag)) f.known |= 1ull << n, f.found = f.found < 0 ? hour : f.found;       // then they know, or think of a torpedo
+            if (chance(m.number, 128, int(i)) < 0.5f) for (int n = 1; n < here_; ++n) if (!s.enemies(uint8_t(n), m.flag)) f.known.add(n), f.found = f.found < 0 ? hour : f.found;             // then they know, or think of a torpedo
             sink(m, f.nation, Cause::Mine, int(chance(m.number, 129, int(i)) * 3500), "");
         }
     }
@@ -679,7 +679,7 @@ void Navy::trade(const Shore& s) {
         if (mates > hunters) continue;                          // it is he who looks for others
         const int i = q.ships[0];
         const float luck = chance(k, 130);
-        if (luck < 0.075f / 24) { Merchant m; m.route = 0, m.number = -1 - hour, m.tons = 3000 + int32_t(chance(k, 131) * 5000), m.x = book->ports[size_t(q.station)].at.x, m.y = book->ports[size_t(q.station)].at.y; for (int n = 1; n < kNations; ++n) if (book->nations[size_t(n)] == "United Kingdom" && s.enemies(q.nation, uint8_t(n))) m.flag = uint8_t(n); if (m.flag) losses.push_back({hour, m.flag, q.nation, Kind::Merchant, m.tons, -2, uint8_t(Cause::Guns)}), tell(1800, book->ports[size_t(q.station)].at, q.nation, m.flag, 0, ships[size_t(i)].name + " has sunk a ship of " + std::to_string(m.tons / 100 * 100) + " tons in the Atlantic", k, i, true); }
+        if (luck < 0.075f / 24) { Merchant m; m.route = 0, m.number = -1 - hour, m.tons = 3000 + int32_t(chance(k, 131) * 5000), m.x = book->ports[size_t(q.station)].at.x, m.y = book->ports[size_t(q.station)].at.y; for (int n = 1; n < here_; ++n) if (book->nations[size_t(n)] == "United Kingdom" && s.enemies(q.nation, uint8_t(n))) m.flag = uint8_t(n); if (m.flag) losses.push_back({hour, m.flag, q.nation, Kind::Merchant, m.tons, -2, uint8_t(Cause::Guns)}), tell(1800, book->ports[size_t(q.station)].at, q.nation, m.flag, 0, ships[size_t(i)].name + " has sunk a ship of " + std::to_string(m.tons / 100 * 100) + " tons in the Atlantic", k, i, true); }
         else if (luck > 1 - float(0.005 * hunters / kHunters) / 24) give(i, State::Sunk, Cause::Guns, 0, book->ports[size_t(q.station)].at, 1800, "caught by hunters in the Atlantic"), tell(1800, book->ports[size_t(q.station)].at, q.nation, 0, 3, ships[size_t(i)].name + " has been caught in the Atlantic and is lost", k, i);
     }
 }

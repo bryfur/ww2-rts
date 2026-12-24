@@ -283,7 +283,7 @@ uint64_t Navy::shut(const Shore& s, uint8_t nation) const {
     uint64_t out = 0;
     for (size_t i = 0; i < book->water.passages.size() && i < 64; ++i) {
         const Passage& p = book->water.passages[i];
-        for (auto& o : p.owners) for (int n = 1; n < kNations; ++n) if (book->nations[size_t(n)] == o) {
+        for (auto& o : p.owners) for (int n = 1; n < here_; ++n) if (book->nations[size_t(n)] == o) {
             const bool gate = s.enemies(uint8_t(n), nation) || (o == "Germany" && nation != n && !s.allied(uint8_t(n), nation) && s.war(uint8_t(n)));
             const bool turks = o == "Turkey" && n != nation && s.war(nation) && !s.allied(uint8_t(n), nation);
             if ((gate || turks) && !s.fallen[size_t(n)]) out |= 1ull << i;
@@ -293,7 +293,7 @@ uint64_t Navy::shut(const Shore& s, uint8_t nation) const {
 }
 std::vector<std::pair<Point, int>> Navy::shun(const Shore& s, uint8_t nation, int draught) const {
     std::vector<std::pair<Point, int>> out;
-    if (draught > 10) for (auto& m : mines) if (m.left > 0 && (s.allied(nation, m.nation) || (m.known >> nation & 1))) { const double l = apart(m.a, m.b); for (double k = 0; k <= l; k += 4000) out.push_back({{int32_t(m.a.x + (double(m.b.x) - m.a.x) * k / std::max(1.0, l)), int32_t(m.a.y + (double(m.b.y) - m.a.y) * k / std::max(1.0, l))}, 3000}); }
+    if (draught > 10) for (auto& m : mines) if (m.left > 0 && (s.allied(nation, m.nation) || m.known.has(nation))) { const double l = apart(m.a, m.b); for (double k = 0; k <= l; k += 4000) out.push_back({{int32_t(m.a.x + (double(m.b.x) - m.a.x) * k / std::max(1.0, l)), int32_t(m.a.y + (double(m.b.y) - m.a.y) * k / std::max(1.0, l))}, 3000}); }
     for (auto& w : book->narrows) for (uint8_t o : w.owners) if (s.enemies(nation, o) && !s.fallen[o]) { out.push_back({w.at, w.radius}); break; }
     for (auto& b : batteries) if (!b.given && b.left > 200 && s.enemies(nation, b.nation)) out.push_back({b.at, std::min(b.guns.range, 20000)});
     return out;
@@ -596,6 +596,8 @@ void Navy::join(const Shore& s) {
 
 void Navy::plan(const Shore& s) {
     if (!*this) return;
+    here_ = kFar;
+    for (auto& a : ships) here_ = std::max(here_, a.nation + 1);
     if (!anew_) {                                               // what decide() goes back to; kept only while a warship of ours can meet somebody
         was_.reset();
         if (s.player && s.war(s.player) && std::any_of(squadrons.begin(), squadrons.end(), [&](const Squadron& q) { return q.nation == s.player && q.sea() && q.kind != Kind::Submarine && !q.ships.empty(); })) was_ = light();
@@ -682,8 +684,8 @@ void Navy::settle(const Shore& s) {
             Point to{int32_t(q.task.at.x + std::cos(a) * l), int32_t(q.task.at.y + std::sin(a) * l)};
             for (auto& p : book->plans) if (p.nation == q.nation && p.task.order == Order::Lay && p.task.at == q.task.at) to = p.to;
             if (n > 0) {
-                uint64_t told = 1ull << q.nation;               // neutrals are warned of it, and friends
-                for (int o = 1; o < kNations; ++o) if (!s.enemies(q.nation, uint8_t(o))) told |= 1ull << o;
+                Nations told{q.nation};                        // neutrals are warned of it, and friends
+                for (int o = 1; o < here_; ++o) if (!s.enemies(q.nation, uint8_t(o))) told.add(o);
                 mines.push_back({q.nation, q.task.at, to, (q.kind == Kind::Submarine || q.kind == Kind::Destroyer) && chance(int(k), 11) * 100 < book->conduct[q.nation][size_t(Conduct::Magnetic)], int16_t(std::min(n, 30000)), int16_t(std::min(n, 30000)), hour, told, false});
                 if (charged(q)) fleets[size_t(q.fleet)].count.mines += n;
                 coming.push_back({hour, 3000, q.task.at, q.nation, 0, 1, true, int32_t(k), -1, q.name + ": " + std::to_string(n) + " mines laid " + this->place(q.task.at)});
@@ -747,7 +749,7 @@ void Navy::look(const Shore& s) {
     std::vector<Point> where(squadrons.size());
     std::vector<uint8_t> here(squadrons.size(), 0);
     for (size_t k = 0; k < squadrons.size(); ++k) if (const Squadron& q = squadrons[k]; !q.ships.empty() && q.station < 0 && fit(q)) { const Pose p = lead(int(k), 1800); where[k] = {int32_t(p.x), int32_t(p.y)}, here[k] = 1; }
-    for (int n = 1; n < kNations; ++n) {
+    for (int n = 1; n < here_; ++n) {
         if (!s.war(uint8_t(n)) && n != s.player) continue;
         auto& files = known[size_t(n)];
         std::vector<int> eyes;                                  // who looks for it

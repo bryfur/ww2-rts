@@ -16,7 +16,7 @@ void check(bool ok, const std::string& what, double got) { printf("%s  %-126s %.
 uint8_t id(const Campaign& c, const char* name) { for (size_t i = 0; i < c.nations.size(); ++i) if (c.nations[i].name == name) return uint8_t(i); return 0; }
 bool field(const Campaign& c, const Unit& u) { const Type& t = c.types[size_t(u.type)]; return !u.gone_() && !t.local && t.kind != Type::Fortress; }
 double units(const Book& b, int32_t s) { return double(s) / b.unit; }
-double at(const Campaign& c, uint8_t n, command::Kind k, uint8_t beyond, bool wants) { const Book* b = c.bookOf(n); double s = 0; if (b) for (auto& t : b->theatres) if (t.kind == k && (t.by >> beyond & 1)) s += units(*b, wants ? t.line.wants : t.now); return s; }
+double at(const Campaign& c, uint8_t n, command::Kind k, uint8_t beyond, bool wants) { const Book* b = c.bookOf(n); double s = 0; if (b) for (auto& t : b->theatres) if (t.kind == k && t.by.has(beyond)) s += units(*b, wants ? t.line.wants : t.now); return s; }
 // What its government makes of an act today: tenths of points.
 states::Urge urge(Campaign& c, const char* act) {
     states::View v = c.view();                                  // as govern() has it

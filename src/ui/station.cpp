@@ -15,9 +15,9 @@ static std::string kilometresEach(float km, float battalions) { return battalion
 
 // Whoever sees it, by their capitals: "Berlin and Rome will see it."
 // already: who sees what this army has put there now, of those before whom it stands (bits); 0: who will.
-static std::string seers(const Campaign& c, const std::vector<Campaign::Witness>& all, uint64_t already = 0) {
+static std::string seers(const Campaign& c, const std::vector<Campaign::Witness>& all, Nations already = {}) {
     std::vector<std::string> who, answers;
-    for (auto& w : all) if (already ? (already >> w.nation & 1) && w.now >= 30 && w.then < w.now : w.then > w.now) {
+    for (auto& w : all) if (already ? already.has(w.nation) && w.now >= 30 && w.then < w.now : w.then > w.now) {
         std::string name = c.nations[w.nation].name;
         for (auto& t : c.ground->cities) if (t.capital && c.country(t) == w.nation) name = english(t.name);
         who.push_back(name);
@@ -155,7 +155,7 @@ const std::vector<std::string>& Ui::thinness(const app::Game& g, const std::vect
     const Campaign& c = *g.war;
     static const std::vector<std::string> none;
     if (c.war(g.nation) || d.stance != Stance::Hold || (!d.against && d.line.empty())) return none;
-    std::vector<int64_t> key{c.hour, int64_t(pencils_.size()), c.version, int64_t(d.against), d.from, d.to};
+    std::vector<int64_t> key{c.hour, int64_t(pencils_.size()), c.version, int64_t(d.against.folded()), d.from, d.to};
     key.insert(key.end(), d.line.begin(), d.line.end()), key.insert(key.end(), staffs.begin(), staffs.end());
     if (key == thinFor_) return thin_;
     thinFor_ = std::move(key), thin_.clear();
@@ -174,7 +174,7 @@ const std::vector<std::string>& Ui::thinness(const app::Game& g, const std::vect
     std::vector<std::pair<int, int32_t>> there;                 // each to the nearest place of it, as they will be told
     auto near = [&](int32_t cell) { int32_t best = line[0]; for (int32_t q : line) if (c.ground->metres(q, cell) < c.ground->metres(best, cell)) best = q; return best; };
     for (int h : staffs) for (int i : under(g, h)) if (const Unit& u = c.units[size_t(i)]; u.inField() && !c.types[size_t(u.type)].local && c.types[size_t(u.type)].kind != Type::Fortress) there.push_back({i, held ? -1 : near(u.cell)});           // held: without them, to know what they make of it
-    if (const std::string seen = held && !d.against ? std::string() : seers(c, c.witnesses(there), held ? d.against : 0); !seen.empty()) thin_.push_back(seen);
+    if (const std::string seen = held && !d.against ? std::string() : seers(c, c.witnesses(there), held ? d.against : Nations{}); !seen.empty()) thin_.push_back(seen);
     return thin_;
 }
 }  // namespace ui

@@ -223,7 +223,7 @@ void Campaign::comesAway() {
 // Landings somebody prepares against it that it has noticed, and how strong they are: tenths of power().
 int32_t Campaign::comesOver(uint8_t n, int* about) const {
     int32_t s = 0;
-    for (auto& l : landings) if (l.live() && !l.away && (l.known >> n & 1 || l.phase >= Landing::Storms) && (l.foe == n || friends(n, l.foe))) {
+    for (auto& l : landings) if (l.live() && !l.away && (l.known.has(n) || l.phase >= Landing::Storms) && (l.foe == n || friends(n, l.foe))) {
         for (auto& p : l.parts) if (!units[size_t(p.unit)].gone_()) s += int32_t(std::lround(10 * potential(units[size_t(p.unit)])));
         if (about) *about = l.place;
     }
@@ -329,8 +329,8 @@ void Campaign::atSea() {
         const int own = seat(n);
         for (auto& l : landings) if (!his_ && l.live() && enemies(n, l.nation) && (l.foe == n || friends(n, l.foe) || l.away || (own >= 0 && ground->metres(own, l.place) < 1500e3))) {        // on whose shore ever, if it is not at the other end of the world
             bool seen = l.phase >= Landing::Storms;
-            for (auto& p : l.parts) if (const navy::Voyage* v = sea.voyage(p.unit)) seen |= v->open() && (v->seen >> n & 1);
-            const bool waits_ = !seen && (l.known >> n & 1) && l.foe == n && !l.away && hour > l.hour - 20 * 24;
+            for (auto& p : l.parts) if (const navy::Voyage* v = sea.voyage(p.unit)) seen |= v->open() && (v->seen.has(n));
+            const bool waits_ = !seen && l.known.has(n) && l.foe == n && !l.away && hour > l.hour - 20 * 24;
             if (!seen && !waits_) continue;
             Standing o;
             o.what = Work::Battle, o.where = aboutLanding(l, waits_ ? 160 : 130), o.risk = l.foe == n && seen && !l.away ? Risk::Any : Risk::Usual;
@@ -415,7 +415,7 @@ void Campaign::inTheAir() {
         // His: ships and beaches.
         for (auto& l : landings) if (l.live() && enemies(n, l.nation) && (l.phase == Landing::Sails || l.phase >= Landing::Storms)) {
             bool seen = l.phase >= Landing::Storms;
-            for (auto& p : l.parts) if (const navy::Voyage* v = sea.voyage(p.unit)) seen |= v->open() && (v->seen >> n & 1);
+            for (auto& p : l.parts) if (const navy::Voyage* v = sea.voyage(p.unit)) seen |= v->open() && (v->seen.has(n));
             if (seen) charge(Sortie::Ports, l.place, 160, l.foe == n ? 400 : 160, false), charge(Sortie::Superiority, l.place, 90, 160, true);
         }
         // Where the army attacks.

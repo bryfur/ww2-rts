@@ -19,7 +19,7 @@ int Campaign::harried(int cell, uint8_t n) const {
     if (night() || zones_.empty()) return 0;
     const Zone& z = zones_[size_t(zoneOf(cell))];
     int worst = 0;
-    for (int s = 0; s < kSides; ++s) if (against_[s] >> n & 1) worst = std::max<int>(worst, z.harm[s]);
+    for (int s = 0; s < kSides; ++s) if (against_[s].has(n)) worst = std::max<int>(worst, z.harm[s]);
     return worst;
 }
 
@@ -278,7 +278,7 @@ void Campaign::air() {
     // What there is to do in each zone, for each side: fighting to support, enemies on the move behind the front, his fields and railways.
     const size_t all = size_t(n * kSides);
     std::vector<float> battle(all), march(all), parked(all), lines(all);
-    std::vector<uint64_t> shy(kNations);
+    std::vector<Nations> shy(kNations);
     auto slot = [&](int cell, int s) { return size_t(zoneOf(cell) * kSides + s); };
     for (auto& u : units) {
         const int s = side(u.nation);
@@ -292,18 +292,18 @@ void Campaign::air() {
         for (auto& q : g.cities) if (q.people >= 60 && g.rail[size_t(q.cell)] && enemies(uint8_t(m), owner[size_t(q.cell)]) && track[size_t(q.cell)] >= 100 && expected(uint8_t(m), q.cell, 25) > 0) lines[slot(q.cell, s)] += 6 + float(trains[size_t(q.cell)]);
     }
     // In zones of a country one spares its railways and fields are left alone.
-    for (int m : at_war_) if (const int s = side(uint8_t(m)); s >= 0) for (int o : at_war_) if (enemies(uint8_t(m), uint8_t(o)) && spares(uint8_t(m), uint8_t(o))) shy[size_t(m)] |= 1ull << o;
+    for (int m : at_war_) if (const int s = side(uint8_t(m)); s >= 0) for (int o : at_war_) if (enemies(uint8_t(m), uint8_t(o)) && spares(uint8_t(m), uint8_t(o))) shy[size_t(m)].add(o);
     auto spared = [&](uint8_t n, int z) {
         const int c = std::min(g.h - 1, z / zonesWide_ * kZone + kZone / 2) * g.w + std::min(g.w - 1, z % zonesWide_ * kZone + kZone / 2);
-        return shy[n] >> law[size_t(c)] & 1;
+        return shy[n].has(law[size_t(c)]);
     };
     std::vector<int> places;
     for (int z = 0; z < n; ++z) for (int s = 0; s < kSides; ++s) if (const size_t k = size_t(z * kSides + s); battle[k] + march[k] + parked[k] + lines[k] > 0) { places.push_back(z); break; }
 
     // Whose towns have been bombed answers in kind for a fortnight, with a third of the bombers that reach: that is what all of them were afraid of. Not where the player's own are concerned: he decides that.
-    std::vector<uint64_t> answers_(kNations);
+    std::vector<Nations> answers_(kNations);
     std::vector<int> towns;
-    for (size_t i = bombings.size(); i-- > 0 && hour - bombings[i].hour < 14 * 24;) if (const Strike& s = bombings[i]; s.on != player) answers_[s.on] |= 1ull << s.by;
+    for (size_t i = bombings.size(); i-- > 0 && hour - bombings[i].hour < 14 * 24;) if (const Strike& s = bombings[i]; s.on != player) answers_[s.on].add(s.by);
     if (!bombings.empty()) for (auto& q : g.cities) if (q.people >= 150) towns.push_back(zoneOf(q.cell));
     std::sort(towns.begin(), towns.end()), towns.erase(std::unique(towns.begin(), towns.end()), towns.end());
     // Bombers choose first, then fighters go where bombers of either side will be. Sides choose without knowing the other's orders.
@@ -334,7 +334,7 @@ void Campaign::air() {
             float most = 0;
             for (int z : towns) if (flight(w, z) <= w.reach + 16) {
                 float v = 0;
-                for (auto& q : g.cities) if (zoneOf(q.cell) == z && q.people >= 150 && (answers_[w.nation] >> owner[size_t(q.cell)] & 1)) v += std::sqrt(float(q.people)) * (0.6f + 0.8f * unit(int(i), 48, z));
+                for (auto& q : g.cities) if (zoneOf(q.cell) == z && q.people >= 150 && answers_[w.nation].has(owner[size_t(q.cell)])) v += std::sqrt(float(q.people)) * (0.6f + 0.8f * unit(int(i), 48, z));
                 if (v > most) most = v, w.zone = z, w.sortie = Sortie::Works;
             }
             if (w.zone >= 0) { raiders[size_t(w.zone * kSides + s)] += float(w.ready) * float(w.quality) / 100; continue; }
@@ -417,7 +417,7 @@ void Campaign::air() {
         float theirs = 0;
         for (int o = 0; o < kSides; ++o) if (o != s) {
             bool foes = false;
-            for (int m : at_war_) if (side_[size_t(m)] == o && (against_[s] >> m & 1)) foes = true;
+            for (int m : at_war_) if (side_[size_t(m)] == o && against_[s].has(m)) foes = true;
             if (foes) theirs += fighters[size_t(w.zone * kSides + o)];
         }
         if (night) theirs *= 0.12f;

@@ -114,7 +114,7 @@ void Campaign::account(Country& home) {
             else now = at;
         }
         if (c.key.rfind("route.", 0) == 0) if (const int r = data.route(c.key.substr(6)); r >= 0 && data.routes[size_t(r)].blockade && e.sailed(r)) { home.taken[i] = now; continue; }        // the navies keep the blockade now
-        if (c.key == "war" && c.war.empty()) now = nations[home.nation].foes != 0;      // the reserve is called up when there is a war, or somebody has called it before. A row that names a country: only a war with that one is a great war
+        if (c.key == "war" && c.war.empty()) now = bool(nations[home.nation].foes);      // the reserve is called up when there is a war, or somebody has called it before. A row that names a country: only a war with that one is a great war
         if (c.key == "war" && !e.peace()) now = false;
         if (!c.needs.empty()) {
             const int r = data.region(c.needs), since = home.since[size_t(r)];

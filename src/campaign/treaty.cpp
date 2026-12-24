@@ -4,8 +4,8 @@
 #include <algorithm>
 
 namespace campaign {
+using states::bit;
 namespace {
-constexpr states::Bits bit(int p) { return p < 0 ? 0 : states::Bits(1) << p; }
 // Tenths of points, a hundred for twice as strong.
 int odds(int64_t mine, int64_t his) {
     if (mine <= 0) return -300;
@@ -28,14 +28,14 @@ int Campaign::powerOf(uint8_t n) const {
 const peace::Treaty* Campaign::truce(uint8_t n) const {
     if (affairs.treaties.empty()) return nullptr;
     const int p = cabinets.power[n];
-    for (size_t i = affairs.treaties.size(); i--;) if (const auto& t = affairs.treaties[i]; t.over < 0 && t.armistice && (t.second & bit(p)) && nations[n].fallen) return &t;
+    for (size_t i = affairs.treaties.size(); i--;) if (const auto& t = affairs.treaties[i]; t.over < 0 && t.armistice && t.second.has(p) && nations[n].fallen) return &t;
     return nullptr;
 }
 
 // Whoever is much smaller goes the way of the one he follows: Slovakia Germany's. Not one with a fleet and lands overseas, however few divisions it has: London fights on without Paris.
 static bool follows(const Campaign& c, uint8_t small, uint8_t great) {
     const int p = c.cabinets.power[small];
-    return c.nations[small].start * 5 < c.nations[great].start && !(p >= 0 && (c.cabinets.states.view().overseas & bit(p)));
+    return c.nations[small].start * 5 < c.nations[great].start && !(p >= 0 && (c.cabinets.states.view().overseas.has(p)));
 }
 peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
     peace::View v;
@@ -94,7 +94,7 @@ peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
         const int worn = s.worn(p);
         const int firm = foe >= 0 ? s.endures(p, foe).firm() - worn : 750;
         q.firm = int16_t(a.fallen ? 0 : std::clamp(!q.land && me.capital ? std::max(750 - worn / 2, firm) : firm, 0, 1500));
-        for (size_t o = 1; o < nations.size(); ++o) if (enemies(n, uint8_t(o)) && !nations[o].fallen && k.power[o] >= 0 && std::none_of(who.begin(), who.end(), [&](auto& x) { return x.first == o; }) && (q.rival < 0 || (!(w.near[p] & bit(k.power[o])) && !q.sea) || (w.side[k.power[o]].day30 > w.side[q.rival].day30 && q.sea == !(w.near[p] & bit(k.power[o]))))) q.rival = k.power[o], q.busy = true, q.sea = !(w.near[p] & bit(q.rival));       // one that it cannot reach by land before all others
+        for (size_t o = 1; o < nations.size(); ++o) if (enemies(n, uint8_t(o)) && !nations[o].fallen && k.power[o] >= 0 && std::none_of(who.begin(), who.end(), [&](auto& x) { return x.first == o; }) && (q.rival < 0 || (!w.near[p].has(k.power[o]) && !q.sea) || (w.side[k.power[o]].day30 > w.side[q.rival].day30 && q.sea == !w.near[p].has(k.power[o])))) q.rival = k.power[o], q.busy = true, q.sea = !w.near[p].has(q.rival);       // one that it cannot reach by land before all others
         for (size_t o = 0; o < k.nation.size(); ++o) if (int(o) != p) { q.fears[o] = int16_t(s.alarm(p, int(o))); if (s.pledged(p, int(o), -1) >= 12 || s.pledged(int(o), p, -1) >= 12 || friends(n, k.nation[o])) if (k.nation[o]) q.word |= bit(int(o)); }
         for (auto& r : affairs.data->regimes) if (r.power == p && s.holds(r.needs)) { q.votes = r.votes, q.hunts = r.hunts; break; }
         if (s.replaced(p) >= 0) q.votes = s.heldBy(p) < 0, q.hunts = false;
@@ -272,21 +272,21 @@ void Campaign::keep() {
             int many = 0;
             for (auto& u : units) many += u.nation == n && !u.gone_() && u.state != State::Mobilising && types[size_t(u.type)].kind != Type::Fortress && u.men >= 6000;
             if (n != player && many > x.size + 2) limit(n, x.size);
-            else if (n == player && many * 10 > (x.size + 2) * 12 && today % 28 == 3) { for (int o = 0; o < states::kPowers; ++o) if (t.first & bit(o)) cabinets.states.anger(o, x.by, 60); say(Event::Note, chair, -1, 2, cabinets.states.The(t.chair) + " has counted " + std::to_string(many) + " of our divisions, where the treaty allows " + std::to_string(x.size)).other = n; }
+            else if (n == player && many * 10 > (x.size + 2) * 12 && today % 28 == 3) { for (int o = 0; o < states::kPowers; ++o) if (t.first.has(o)) cabinets.states.anger(o, x.by, 60); say(Event::Note, chair, -1, 2, cabinets.states.The(t.chair) + " has counted " + std::to_string(many) + " of our divisions, where the treaty allows " + std::to_string(x.size)).other = n; }
         }
-        for (int p = 0; p < states::kPowers; ++p) if ((t.second & bit(p)) && land(p) && p != me && (today + p) % 7 == 0) {
+        for (int p = 0; p < states::kPowers; ++p) if (t.second.has(p) && land(p) && p != me && (today + p) % 7 == 0) {
             const uint8_t n = land(p);
             if (t.armistice || t.cost[p] < 200 || today - t.day < 300 || nations[n].fallen) continue;
             const auto& v = cabinets.states.view();
             // What it could have under arms if nobody forbade it: six in ten of those who served in its war. A paper that leaves it ten divisions does not take the others' memory of the drill away.
             const int could_ = std::max(v.side[p].day30, nations[n].start / 1500 * 6 / 10), his = std::max(1, v.side[t.chair].day30);
-            const bool busy = nations[chair].foes != 0;
+            const bool busy = bool(nations[chair].foes);
             // Hardness, what it could be, the other busy, and the years: a hard peace (55 points) holds some three to four years beside a neighbour as strong as itself, a year if he has a war; the mildest that is remembered at all (20 points) six.
             const int strain = t.cost[p] / 4 + std::clamp(odds(could_, his), -150, 150) / 2 + (busy ? 80 : 0) + std::min(250, (today - t.day) / 10) - 200, back = odds(v.side[p].day30, his);
             peace::Treaty& mine = affairs.treaties[i];
             if (strain > 60 && mine.broke < 0) {
                 mine.broke = int8_t(p);
-                for (int o = 0; o < states::kPowers; ++o) if (t.first & bit(o)) cabinets.states.anger(o, p, 80);
+                for (int o = 0; o < states::kPowers; ++o) if (t.first.has(o)) cabinets.states.anger(o, p, 80);
                 say(Event::Broken, n, -1, chair == player ? 3 : 2, cabinets.states.The(p) + " no longer keeps the treaty: it raises divisions that it may not have, and stops paying").other = chair;
                 std::erase_if(mine.draft, [&](auto& x) { return x.by == p && (x.kind == peace::Article::Army || x.kind == peace::Article::Money || x.kind == peace::Article::Empty); });
             } else if (strain > 160 && mine.broke == p && back > 0) {
@@ -295,7 +295,7 @@ void Campaign::keep() {
                 timeline.back().what = Turn::Enter, timeline.back().choice = 1;
             }
         }
-        if (t.armistice && chair != player && today % 7 == 0) for (int p = 0; p < states::kPowers; ++p) if ((t.second & bit(p)) && land(p)) {
+        if (t.armistice && chair != player && today % 7 == 0) for (int p = 0; p < states::kPowers; ++p) if (t.second.has(p) && land(p)) {
             const uint8_t n = land(p);
             double near = 1e18;                                 // of his enemies to what is free
             std::vector<int> free;
@@ -318,7 +318,7 @@ void Campaign::reckoning() {
             if (enemies(n, uint8_t(o)) && (!victor || cabinets.states.view().side[cabinets.power[o]].day30 > cabinets.states.view().side[cabinets.power[victor]].day30)) victor = uint8_t(o);
             if (friends(n, uint8_t(o)) && !follows(*this, uint8_t(o), n)) alone &= !(nations[o].foes & nations[n].foes);
         }
-        if (!victor || !alone || (cabinets.states.view().whole[cabinets.power[victor]] >> cabinets.power[n] & 1)) continue;
+        if (!victor || !alone || (cabinets.states.view().whole[cabinets.power[victor]].has(cabinets.power[n]))) continue;
         cabinets.states.refusedTerms(cabinets.power[n], 60);
         say(Event::Note, n, -1, 2, cabinets.states.The(cabinets.power[n]) + " is beaten, and those who beat it sit down to say what becomes of it").other = victor;
         openTable(n, victor);
@@ -346,7 +346,7 @@ void Campaign::weariness() {
 }
 // The victor marches into what the armistice had left free.
 bool Campaign::breakTruce(uint8_t n, uint8_t by) {
-    for (auto& t : affairs.treaties) if (t.over < 0 && t.armistice && (t.second & bit(cabinets.power[n])) && t.chair == cabinets.power[by]) {
+    for (auto& t : affairs.treaties) if (t.over < 0 && t.armistice && t.second.has(cabinets.power[n]) && t.chair == cabinets.power[by]) {
         t.over = hour / 24, t.broke = t.chair;
         for (Unit& u : units) if (u.nation == n && !u.gone_() && u.district >= 0) u.district = -1, disband(u);
         for (int c : ground->landCells) if (law[size_t(c)] == n && owner[size_t(c)] == n) owner[size_t(c)] = by;
@@ -424,7 +424,7 @@ void Campaign::enact(const peace::Table& t) {
     a.first = r.first, a.second = r.second, a.chair = r.chair, a.armistice = r.armistice;
     for (int p = 0; p < states::kPowers; ++p) a.cost[p] = r.cost[p];
     std::vector<uint8_t> one, two;
-    for (int p = 0; p < int(k.nation.size()); ++p) if (land(p)) { if (r.first & bit(p)) one.push_back(land(p)); if (r.second & bit(p)) two.push_back(land(p)); }
+    for (int p = 0; p < int(k.nation.size()); ++p) if (land(p)) { if (r.first.has(p)) one.push_back(land(p)); if (r.second.has(p)) two.push_back(land(p)); }
     const std::string whom = [&] { std::string s; std::vector<std::string> l; for (uint8_t n : two) if (!exileOf(n) || two.size() == 1) l.push_back(k.states.the(k.power[n])); for (size_t i = 0; i < l.size(); ++i) s += (!i ? "" : i + 1 == l.size() ? " and " : ", ") + l[i]; return s; }();
     const uint8_t head = land(r.chair);
     uint8_t beaten = 0;                                         // the greatest of the other side
@@ -440,9 +440,9 @@ void Campaign::enact(const peace::Table& t) {
             const bool limited = std::any_of(r.draft.begin(), r.draft.end(), [&](auto& x) { return x.kind == Article::Army && land(x.by) == n; });
             goAbroad(n, false);
             // Its enemies fight it no more, whoever they are; the lines are drawn, and each goes behind his own.
-            for (size_t o = 1; o < nations.size(); ++o) if (enemies(n, uint8_t(o))) nations[o].foes &= ~(1ull << n);
-            nations[n].foes = 0, nations[n].warSince = -1, nations[n].fallen = true;
-            for (size_t o = 1; o < nations.size(); ++o) if (friends(n, uint8_t(o)) && k.power[o] >= 0 && nations[o].foes) nations[n].friends &= ~(1ull << o), nations[o].friends &= ~(1ull << n), shut(n, uint8_t(o));      // whoever fights on fights without it, and his troops leave
+            for (size_t o = 1; o < nations.size(); ++o) if (enemies(n, uint8_t(o))) nations[o].foes.drop(n);
+            nations[n].foes = {}, nations[n].warSince = -1, nations[n].fallen = true;
+            for (size_t o = 1; o < nations.size(); ++o) if (friends(n, uint8_t(o)) && k.power[o] >= 0 && nations[o].foes) nations[n].friends.drop(o), nations[o].friends.drop(n), shut(n, uint8_t(o));      // whoever fights on fights without it, and his troops leave
             for (int c : ground->landCells) if (law[size_t(c)] == n) {
                 uint8_t& o = owner[size_t(c)];
                 const uint8_t to = zone[size_t(c)] ? o == n || !o ? guard : o : n;
@@ -470,7 +470,7 @@ void Campaign::enact(const peace::Table& t) {
             Terms& x = over[{from, to}];
             x.from = from, x.to = to, x.days = 10, x.army = Terms::Keeps, x.areas.push_back(area);
         };
-        auto free = [&](uint8_t n) { if (n && nations[n].fallen) { nations[n].fallen = false, nations[n].foes = 0, nations[n].warSince = -1; } };
+        auto free = [&](uint8_t n) { if (n && nations[n].fallen) { nations[n].fallen = false, nations[n].foes = {}, nations[n].warSince = -1; } };
         for (auto& x : r.draft) if (x.kind == Article::Give) {
             if (x.land >= 0) { if (const uint8_t area = areaOf(x.land)) give(area, land(x.to)); continue; }
             const uint8_t n = land(x.by);

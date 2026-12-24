@@ -406,12 +406,12 @@ bool Campaign::board(Landing& l, Landing::Part& p, bool storm_) {
 // Weeks of work in the harbours are seen by somebody: the more, the longer it lasts and the greater it is, and sooner by whoever has aircraft that reach those harbours.
 void Campaign::noticed(Landing& l) {
     if (l.away) return;
-    for (int o : at_war_) if (const auto foe = uint8_t(o); (enemies(l.nation, foe) || foe == l.foe) && !(l.known >> foe & 1) && !nations[foe].fallen) {
+    for (int o : at_war_) if (const auto foe = uint8_t(o); (enemies(l.nation, foe) || foe == l.foe) && !l.known.has(foe) && !nations[foe].fallen) {
         const double done = std::clamp(double(hour - l.ordered) / std::max(1, l.hour - l.ordered), 0.1, 1.0);
         double eyes = 0.4;
         for (auto& w : wings) if (w.role == Role::Recon && w.ready > 2 && friends(foe, w.nation) && !friends(l.nation, w.nation) && ground->metres(w.cell, units[size_t(l.parts[0].unit)].cell) < w.reach * 1300.0) { eyes = 1.4; break; }
         if (double(unit(l.id * 64 + foe, 210)) < (l.surprise ? 0.25 : 1) * eyes * done * (0.006 + 0.004 * double(l.parts.size()))) {
-            l.known |= 1ull << foe;
+            l.known.add(foe);
             if (foe == player) say(Event::Shore, foe, units[size_t(l.parts[0].unit)].cell, 3, the(nations[l.nation].name) + " is gathering ships and landing craft: a landing is being prepared", true).other = l.nation;
             if (l.nation == player) say(Event::Shore, player, units[size_t(l.parts[0].unit)].cell, 2, "The enemy seems to have noticed what is being prepared for " + l.name, true).other = foe;
         }
@@ -707,7 +707,7 @@ void Campaign::takeOff(Landing& l) {
         const int port = sizeOf(l.place);
         const Zone* z = zones_.empty() ? nullptr : &zones_[size_t(zoneOf(l.place))];
         const int own = side(n);
-        const bool theirs = z && z->control >= 0 && z->control != own && (against_[z->control] >> n & 1);
+        const bool theirs = z && z->control >= 0 && z->control != own && against_[z->control].has(n);
         double left = shores::away(port, 2, ships, !night(), theirs, gale(l.place) > kBlows);
         // Bombers over the ships by day: of those that lie there so many are hit, with the men on board.
         double bombs_ = 0;

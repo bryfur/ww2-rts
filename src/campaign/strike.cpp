@@ -100,7 +100,7 @@ void Campaign::quit(int h) {
 }
 
 // The same attack signed once more, at another price or hour: nobody turns round, and an hour he has not touched stays what it was.
-bool Campaign::same(const Hq& q) const { return q.phase && assault(q, q.order) && q.order.objective == q.running.objective && q.order.axis == q.running.axis && (q.order.against != 0) == (q.running.against != 0) && (toldOff(q) || q.order.many == q.running.many); }
+bool Campaign::same(const Hq& q) const { return q.phase && assault(q, q.order) && q.order.objective == q.running.objective && q.order.axis == q.running.axis && bool(q.order.against) == bool(q.running.against) && (toldOff(q) || q.order.many == q.running.many); }
 void Campaign::amend(int h) {
     Hq& q = hqs[size_t(h)];
     const int was = q.running.begins;

@@ -172,14 +172,14 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         auto& k = c.nations[n];
         k.skill = int8_t(t.number(r, "skill", 0)), k.planHours = int8_t(t.number(r, "plan_hours", 24)), k.boldness = int16_t(t.number(r, "boldness", 150)), k.replace = int16_t(t.number(r, "replace", 0)), k.rear = k.rearLeft = int32_t(t.number(r, "rear", 0));
         std::string a;
-        for (std::istringstream s(t.text(r, "allies")); std::getline(s, a, ',');) if (uint8_t o = nation(a)) k.friends |= 1ull << o;
+        for (std::istringstream s(t.text(r, "allies")); std::getline(s, a, ',');) if (uint8_t o = nation(a)) k.friends.add(o);
     }
 
     if (g->south()) {
-        c.bound.assign(kNations, 0);
+        c.bound.assign(kNations, {});
         for (auto [power, land] : {std::pair{"Italy", "Libya"}, {"United Kingdom", "Egypt"}, {"United Kingdom", "Palestine"}, {"United Kingdom", "Transjordan"}, {"United Kingdom", "Kuwait"}})
-            if (const uint8_t a = nation(power), b = nation(land); a && b) c.bound[a] |= 1ull << b, c.nations[a].friends |= 1ull << b, c.nations[b].friends |= 1ull << a;
-        if (const uint8_t a = nation("United Kingdom"), b = nation("Iraq"); a && b) c.nations[b].opens |= 1ull << a;        // by the treaty of 1930: its air bases, and the way to them
+            if (const uint8_t a = nation(power), b = nation(land); a && b) c.bind(a, b), c.nations[a].friends.add(b), c.nations[b].friends.add(a);
+        if (const uint8_t a = nation("United Kingdom"), b = nation("Iraq"); a && b) c.nations[b].opens.add(a);        // by the treaty of 1930: its air bases, and the way to them
     }
 
     // Lines on the ground.

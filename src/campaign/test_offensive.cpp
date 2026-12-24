@@ -102,7 +102,7 @@ int main(int argc, char** argv) {
         if (std::getenv("STRONG")) for (auto& u : c.units) if (u.nation == de) u.experience = int16_t(std::min(950, u.experience + 300)), u.spent = u.fatigue = 0;       // a winter at school, which the others have not had
         Resolve r;
         const auto p = c.prospect(de);
-        r.nation = de, r.foe = fr, r.around = true, r.against = 1ull << be | 1ull << nl | 1ull << lu, r.row = c.cabinets.data->row("west"), r.hour = c.hour + 40, r.place = p.gap;
+        r.nation = de, r.foe = fr, r.around = true, r.against = Nations{be} | Nations{nl} | Nations{lu}, r.row = c.cabinets.data->row("west"), r.hour = c.hour + 40, r.place = p.gap;
         c.resolves.push_back(r);
         for (int h = 0; h < 25 * 24; ++h) {                     // four weeks of trains: the day is put off each morning, for no government stands behind this one
             if (h % 24 == 8) { for (auto& d : c.deployments) if (d.nation == de && d.hour >= 0) d.hour += 24; for (auto& q : c.resolves) if (q.nation == de) q.hour += 24; }

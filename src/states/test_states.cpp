@@ -24,6 +24,7 @@ struct Bytes {
     std::vector<uint8_t> all;
     size_t at = 0;
     bool ok = true, reading = false;
+    int powers = 32;
     template <class T> void number(T& v) { auto* p = reinterpret_cast<uint8_t*>(&v); if (!reading) all.insert(all.end(), p, p + sizeof v); else if (at + sizeof v > all.size()) ok = false; else std::copy_n(all.begin() + long(at), sizeof v, p), at += sizeof v; }
 };
 // out/test_states data/states quick: the rules alone, in seconds. Without "quick" the marks over hundreds of worlds too: minutes, only with the owner's leave.
@@ -41,7 +42,7 @@ int main(int argc, char** argv) {
         check(!parse(*d, "held:rhinland", f, error) && !parse(*d, "war:DE-XX", f, error) && !parse(*d, "chambre", f, error) && !parse(*d, "from:1936-13-01", f, error), "a misspelt fact is refused", 1);
         check(parse(*d, "held:rhineland,!war:DE-FR,season:4-9,lost:PL-40,from:1936-04-01", f, error) && f.size() == 5 && f[1].no, "and a right one is read", double(f.size()));
         int named = 0;
-        for (size_t k = 0; k < d->table; ++k) named += d->questions[k].target >= 0 && d->questions[k].stake[d->questions[k].target] == 0;
+        for (size_t k : d->asked) named += d->questions[k].target >= 0 && d->questions[k].stake[d->questions[k].target] == 0;
         check(!named, "whoever is asked for something has a stake in it: questions where not", named);
         for (auto& s : d->shifts) if (s.power < 0) named += s.about < 0;
         check(!named, "whom an event is about is said", named);
@@ -223,11 +224,11 @@ int main(int argc, char** argv) {
         int late = 0, peaces = 0, on = 0;
         for (uint64_t s = 1; s <= 60; ++s) {
             Rough w = world(d39, s, calendar::dayOf(1939, 9, 1), 100, p("DE"));
-            uint32_t gone = 0;
+            Bits gone;
             while (w.view.day < calendar::dayOf(1941, 6, 1)) for (auto& a : w.day()) {
-                if (a.what == What::LayDown || a.what == What::Truce) gone |= 1u << a.by;
-                if (a.what == What::Plea) late += gone >> a.by & 1;
-                if (a.what == What::Settle && a.about >= 0 && w.states.crisis(a.question).fought && w.states.crisis(a.question).stage == States::Settled) ++peaces, on += w.view.side[a.by].foes >> a.about & 1;
+                if (a.what == What::LayDown || a.what == What::Truce) gone.add(a.by);
+                if (a.what == What::Plea) late += gone.has(a.by);
+                if (a.what == What::Settle && a.about >= 0 && w.states.crisis(a.question).fought && w.states.crisis(a.question).stage == States::Settled) ++peaces, on += w.view.side[a.by].foes.has(a.about);
             }
         }
         check(peaces > 3 && !on && !late, "peaces over a province " + std::to_string(peaces) + ", after which they fight on or the beaten ask again", on + late);
@@ -248,7 +249,7 @@ int main(int argc, char** argv) {
                     }
                     for (auto& x : w.day()) if (x.what == What::War && x.by == who && x.about == p("DE")) at = w.view.day - 1;
                 }
-                other_ = w.view.side[other].foes >> p("DE") & 1;
+                other_ = w.view.side[other].foes.has(p("DE"));
                 return at;
             };
             for (uint64_t s = 1; s <= 40; ++s) {
@@ -280,7 +281,7 @@ int main(int argc, char** argv) {
                         if (led == 2 && a.by == who && (a.what == What::Partial || a.what == What::General) && a.question >= 0) wrong += w.states.crisis(a.question).stage < States::Fighting;
                     }
                 }
-                if (led < 2) settled[led] += w.states.crisis(q("sudetenland")).stage == States::Settled, hosted[led] += table, war[led] += (w.view.side[who].foes >> p("DE") & 1);
+                if (led < 2) settled[led] += w.states.crisis(q("sudetenland")).stage == States::Settled, hosted[led] += table, war[led] += w.view.side[who].foes.has(p("DE"));
             }
             printf("      %s: asked to call men up %d times, to call a conference %d; nobody leads it / a silent player, of 150: border lands settled %d / %d, its conference %d / %d, at war with Germany by 1940 %d / %d\n", me, asked[0], asked[1], settled[0], settled[1], hosted[0], hosted[1], war[0], war[1]);
             check(asked[0] > 50 && (me[0] == 'F' || asked[1] > 20) && !wrong && std::abs(settled[0] - settled[1]) < 15 && std::abs(hosted[0] - hosted[1]) < 15 && std::abs(war[0] - war[1]) < 15, std::string("the steps before war of a player who leads ") + me + ": refused, and done all the same", wrong);

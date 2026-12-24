@@ -476,7 +476,7 @@ bool Ui::warUp(float x, float y, int button, int clicks, app::View& v, app::Game
             if (cell < 0) { refusal_ = "There is no land there", refusedAt_ = -1; return true; }
             remember();
             Directive& d = pencil(g, h);
-            d.against = 0, d.from = d.to = -1;                  // another order than the front it held
+            d.against = {}, d.from = d.to = -1;                  // another order than the front it held
             if (enemy) { const double wide = width(g, d); d.stance = Stance::Attack, d.objective = cell, d.axis.clear(), d.line.clear(), bounds(g, h, d, wide); }
             else {
                 const Base b = base(g, h);

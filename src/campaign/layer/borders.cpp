@@ -55,7 +55,7 @@ static void owners(const Borders::Held& war, const Ground& g, const map::World& 
         }
         int best = -1;
         for (int f = 0; f < n; ++f) if (best < 0 || vote[f] > vote[best]) best = f;
-        if (best >= 0 && (who[best] == was || (war.nations[was].foes >> who[best] & 1) || war.nations[was].fallen)) o = who[best];
+        if (best >= 0 && (who[best] == was || war.nations[was].foes.has(who[best]) || war.nations[was].fallen)) o = who[best];
     }
     to.x = uint32_t(x0 * k + bx), to.y = uint32_t(y0 * k + by), to.w = uint32_t(w), to.h = uint32_t(h);
 }
@@ -78,7 +78,7 @@ static void fronts(const Borders::Held& c, const Ground& g, std::vector<Borders:
     for (int q : g.landCells) {
         uint8_t o = c.owner[size_t(q)];
         if (!c.nations[o].foes) continue;
-        side[size_t(q)] = (o == c.player || (c.nations[c.player].friends >> o & 1)) ? 1 : (c.nations[c.player].foes >> o & 1) ? -1 : 0;
+        side[size_t(q)] = (o == c.player || c.nations[c.player].friends.has(o)) ? 1 : c.nations[c.player].foes.has(o) ? -1 : 0;
         // The Soviet Union's own front against Poland is on the map as well.
         if (!side[size_t(q)]) side[size_t(q)] = 2;
         x0 = std::min(x0, g.x(q)), x1 = std::max(x1, g.x(q)), y0 = std::min(y0, g.y(q)), y1 = std::max(y1, g.y(q));

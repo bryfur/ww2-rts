@@ -15,6 +15,25 @@ namespace {
 bool month(const std::string& s, int& m) { int y = 0, k = 0; if (std::sscanf(s.c_str(), "%d-%d", &y, &k) != 2 || k < 1 || k > 12) return false; m = calendar::monthOf(calendar::dayOf(y, k, 1)); return true; }
 }  // namespace
 
+static Question attackOn(const Power& p, int number) {
+    Question q;
+    q.id = "on:" + p.id, q.title = p.name, q.target = number, q.form = Question::Attack, q.want = 25;
+    return q;
+}
+static void fill(Data& d, size_t upTo) { Question none; none.form = Question::Attack; if (d.questions.size() < upTo) d.questions.resize(upTo, none); }
+int Data::add(Power p) {
+    if (!room()) return -1;
+    const int n = int(powers.size());
+    powers.push_back(std::move(p)), fill(*this, size_t(on(n)) + 1), questions[size_t(on(n))] = attackOn(powers.back(), n);
+    return n;
+}
+bool Data::add(Question q) {
+    fill(*this, size_t(kLater));
+    if (questions.size() >= size_t(kQuestions)) return false;
+    asked.push_back(questions.size()), questions.push_back(std::move(q));
+    return true;
+}
+
 bool parse(const Data& d, const std::string& text, Facts& out, std::string& error) {
     out.clear();
     for (auto& all : split(text, ',')) { const auto each = split(all, '|'); for (size_t k = 0; k < each.size(); ++k) {
@@ -45,7 +64,7 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
                 const size_t second = b.find('-');
                 const int of_ = d.power(b.substr(0, second)), points = second == std::string::npos ? 0 : std::atoi(b.c_str() + second + 1);
                 if (of_ < 0 || points < 1 || points > 80) return bad();
-                f.b = int16_t(of_ + points * 64);
+                f.b = int16_t(of_ + points * kPowers);
             } else if (f.kind == Fact::War || f.kind == Fact::Word || f.kind == Fact::Stands) { if ((f.b = int16_t(d.power(b))) < 0) return bad(); }
             else if (f.kind == Fact::Lost || f.kind == Fact::Level || f.kind == Fact::Bread || f.kind == Fact::Trains || f.kind == Fact::Petrol || f.kind == Fact::Army) { if (b.empty() || !std::isdigit(static_cast<unsigned char>(b[0]))) return bad(); f.b = int16_t(std::atoi(b.c_str())); }
             else if (!b.empty()) return bad();
@@ -155,13 +174,10 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         q.form = form == "march" ? Question::March : Question::Demand;
         d.questions.push_back(q);
     }
-    d.table = d.questions.size();
-    for (size_t p = 0; p < d.powers.size(); ++p) {              // an open attack, on anybody by anybody
-        Question q;
-        q.id = "on:" + d.powers[p].id, q.title = d.powers[p].name, q.target = int(p), q.form = Question::Attack, q.want = 25;
-        d.questions.push_back(q);
-    }
-    if (d.questions.size() > 64) { error = "more questions than View::held has bits"; return false; }
+    d.table = d.questions.size(), d.first = d.powers.size();
+    for (size_t q = 0; q < d.table; ++q) d.asked.push_back(q);
+    for (size_t p = 0; p < d.first; ++p) d.questions.push_back(attackOn(d.powers[p], int(p)));        // an open attack, on anybody by anybody
+    if (d.questions.size() > size_t(Data::kOn) + d.first) { error = "more questions of data/states than there is room for"; return false; }
     if (!open("stakes.tsv")) return false;
     for (size_t i = 0; i < t.rows.size(); ++i) {
         const int q = d.question(t.at(i, "question")), p = d.power(t.at(i, "power"));

@@ -352,12 +352,12 @@ void Navy::voyaging(const Shore& s) {
         const Pose at_ = station(c, std::clamp(way, 0.0, v.line.length), 0);
         const Point here{int32_t(at_.x), int32_t(at_.y)};
         const bool night = dark(here, 1800);
-        if (hour - v.seenHour > 24) v.seen = 0;
+        if (hour - v.seenHour > 24) v.seen = {};
         // Seen by whoever is near, and from the air by day; a landing on an enemy's shore is no secret to any of them.
         if (v.open()) {
-            if (v.leg == Voyage::Landing) for (uint8_t n = 1; n < kNations; ++n) if (s.enemies(n, v.what.nation)) v.seen |= 1ull << n, v.seenHour = hour;
-            for (auto& q : squadrons) if (q.sea() && !q.ships.empty() && s.enemies(q.nation, v.what.nation) && apart(along(q, q.gone), here) < (night ? 5000 : 20000)) v.seen |= 1ull << q.nation, v.seenHour = hour;
-            if (!night && sight(here, hour) > 6000) for (auto& g : s.planes) if (s.enemies(g.nation, v.what.nation) && apart(g.at, here) < g.reach * 1000.0 && chance(g.group, 150, v.id) < 0.04f && overland(s, g.nation, g.at, here) <= kDeep) v.seen |= 1ull << g.nation, v.seenHour = hour;
+            if (v.leg == Voyage::Landing) for (uint8_t n = 1; n < here_; ++n) if (s.enemies(n, v.what.nation)) v.seen.add(n), v.seenHour = hour;
+            for (auto& q : squadrons) if (q.sea() && !q.ships.empty() && s.enemies(q.nation, v.what.nation) && apart(along(q, q.gone), here) < (night ? 5000 : 20000)) v.seen.add(q.nation), v.seenHour = hour;
+            if (!night && sight(here, hour) > 6000) for (auto& g : s.planes) if (s.enemies(g.nation, v.what.nation) && apart(g.at, here) < g.reach * 1000.0 && chance(g.group, 150, v.id) < 0.04f && overland(s, g.nation, g.at, here) <= kDeep) v.seen.add(g.nation), v.seenHour = hour;
         }
         std::vector<Merchant> ships_;
         for (int i = 0; i < v.ships; ++i) if (!(v.sunk >> i & 1)) ships_.push_back(steamer(v, i, hour + 0.5));
@@ -369,7 +369,7 @@ void Navy::voyaging(const Shore& s) {
             shield *= (1 - s.cover(v.what.nation, here)) / (1 + flak / 60);
         }
         if (!night && v.leg != Voyage::Gathering && !ships_.empty()) for (auto& g : s.planes) {
-            if (g.planes < 4 || !s.enemies(g.nation, v.what.nation) || apart(g.at, here) > g.reach * 1000.0 || !(v.seen >> g.nation & 1) || sight(here, hour) < 6000 || chance(g.group, 151, v.id) > 0.25f || overland(s, g.nation, g.at, here) > kDeep) continue;
+            if (g.planes < 4 || !s.enemies(g.nation, v.what.nation) || apart(g.at, here) > g.reach * 1000.0 || !v.seen.has(g.nation) || sight(here, hour) < 6000 || chance(g.group, 151, v.id) > 0.25f || overland(s, g.nation, g.at, here) > kDeep) continue;
             for (int n = 0; n < std::min<int>(g.planes, 18) / 3; ++n) {
                 const Merchant& m = ships_[size_t(chance(g.group, 152, n) * float(ships_.size())) % ships_.size()];
                 if (!(v.sunk >> (m.number % 64) & 1) && chance(g.group, 153, n) < (g.dive ? 0.20f : 0.10f) * float(g.quality) / 100 * float(shield)) sink(m, g.nation, Cause::Bombs, 400 + n * 60, "aircraft");

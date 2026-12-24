@@ -543,6 +543,10 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         if (w.nation && w.victim) c.answers.push_back(w);
         else notes.push_back("answers.tsv: no country " + h.text(r, "nation") + " or " + h.text(r, "victim"));
     }
+    // What each supreme command holds to be true of war: supreme.cpp.
+    auto doctrines_ = std::make_shared<std::vector<command::Doctrine>>();
+    if (std::string bad; !command::read(f.own + "/../command/doctrine.tsv", *doctrines_, bad)) notes.push_back("no doctrines: " + bad);
+    c.doctrines = doctrines_;
     // Governments, and what they need of this map. Then the timeline keeps only what happens on the first day, and what comes with a date from
     // outside the map; all else is for them to decide.
     auto states_ = std::make_shared<states::Data>();

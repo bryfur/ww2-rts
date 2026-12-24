@@ -163,6 +163,15 @@ struct Push {
     int16_t stormed = 0, elsewhere = 0;                         // what it has to hold meanwhile; another attack of its own
     bool around = false;                                        // the way through neutral countries is better, and its government may go it
 };
+// "Can we?" What the supreme command answers its government for each war that one thinks of (src/campaign/supreme.cpp).
+struct Can {
+    int8_t foe = -1;
+    int16_t odds = 0;                                           // points, tenths, as in Outlook: what nobody else needs against what he has
+    int16_t bound = 0;                                          // thousandths of its strength that fight already, on other fronts than his
+    int16_t ready = 1000;                                       // thousandths of what its divisions would be when whole
+    int16_t gather = 0;                                         // days until as many as it takes stand at his border
+    int16_t days = 0, left = 0;                                 // that the campaign would take; and that will be left of the summer once they stand there. days 0: no way there by land
+};
 struct View {
     int32_t day = 0;                                            // of the calendar
     Side side[kPowers];
@@ -170,6 +179,8 @@ struct View {
     int16_t border[kPowers] = {};                               // tenths of divisions the player's state shows at each power's border
     Outlook outlook[kPowers];
     Bits near[kPowers] = {};                                    // who has a border with whom. Not saved: made anew with every view
+    std::vector<Can> can[kPowers];                              // of each: what its supreme command says of the wars it thinks of. Not saved either
+    const Can* answer(int by, int foe) const { for (auto& c : can[by]) if (c.foe == foe) return &c; return nullptr; }
     uint64_t held = 0;                                          // questions whose land the claimant holds, by number
 };
 

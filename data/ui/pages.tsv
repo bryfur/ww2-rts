@@ -90,7 +90,7 @@ capital.theirs	picture	-	city smoke empty
 capital.theirs	head	-	{Town} has fallen
 capital.theirs	text	-	{Takers} troops hold the {people} capital after {days} of war.
 capital.theirs	text	-	{share} % of the country is still in {people} hands.
-capital.theirs	text	-	The war has cost us {ourdead} killed and wounded, and them about {theirdead}.
+capital.theirs	text	-	The war has cost us {ourdead} killed and wounded, and the enemy about {theirdead}.
 capital.theirs	brief	-	{Town} has fallen too.
 capital.theirs	means	-	We know of {left} divisions that still fight. Decide whether to follow them, or to turn elsewhere.
 capital.theirs	means	-	The war with {whose} goes on until its army lays down its arms.
@@ -99,7 +99,7 @@ capital.ours	picture	-	smoke empty
 capital.ours	head	-	{Town} is lost
 capital.ours	text	-	{Takers} troops are in our capital after {days} of war.
 capital.ours	text	-	{share} % of the country is still in our hands.
-capital.ours	text	-	The war has cost us {ourdead} killed and wounded, and them about {theirdead}.
+capital.ours	text	-	The war has cost us {ourdead} killed and wounded, and the enemy about {theirdead}.
 capital.ours	text	-	{Ourtaken} of our men are prisoners.
 capital.ours	brief	-	{Town} is lost.
 capital.ours	means	-	{Left} of our divisions still fight. Decide where they make a stand, or whether they try to reach a neutral border.
@@ -131,7 +131,7 @@ falls.foe	picture	-	arms prisoners fields
 falls.foe	head	truce	{Who} signs an armistice
 falls.foe	head	-	{Who} lays down its arms
 falls.foe	text	-	The war with it has lasted {days}.
-falls.foe	text	-	It has cost us {ourdead} killed and wounded, and them about {theirdead}.
+falls.foe	text	-	It has cost us {ourdead} killed and wounded, and the enemy about {theirdead}.
 falls.foe	text	-	{Theirtaken} of their men are prisoners.
 falls.foe	text	-	{Foes} still at war with us.
 falls.foe	brief	-	{Who} lays down its arms.

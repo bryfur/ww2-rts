@@ -1,6 +1,6 @@
 // Turn today's OpenStreetMap network into the roads and rivers of 1939, as far as a program can.
 //     g++ -O2 -std=c++20 net.cpp ../../src/map/world.cpp -lzstd -o net
-//     net PICKED europe.map europe.vec MOTORWAYS.txt OUT.net THREADS TOWNS.tsv BRIDGES.tsv
+//     [WW2_CHART=asia] net PICKED europe.map europe.vec MOTORWAYS.txt OUT.net THREADS TOWNS.tsv BRIDGES.tsv
 //
 // 1. Motorways, slip roads and dated later roads go; the Autobahn and autostrade of 1939 come from OpenHistoricalMap.
 // 2. Roundabouts become plain junctions, and dual carriageways one road.
@@ -985,7 +985,7 @@ void thin(Line& l, double tol) {
 
 // 1939 surfaces by country and class. Our estimate from the general state of roads then: tar and concrete in the west,
 // rolled stone on main roads and bare earth on the rest in the east.
-enum Region : uint8_t { West, Middle, South, East, North };
+enum Region : uint8_t { West, Middle, South, East, North, Far };        // Far: China and the lands round it, where hardly a road was more than beaten earth
 std::array<uint8_t, 256> region{};
 map::Surface surfaceOf(uint8_t r, map::RoadClass c, uint32_t flags, bool town) {
     using enum map::Surface;
@@ -995,6 +995,7 @@ map::Surface surfaceOf(uint8_t r, map::RoadClass c, uint32_t flags, bool town) {
     if (town && c != RoadClass::Track) return Setts;
     if (c == RoadClass::Track) return Dirt;
     if (r == West) return c <= RoadClass::Secondary ? Asphalt : Macadam;
+    if (r == Far) return Dirt;
     if (c == RoadClass::Main) return Macadam;
     if (c == RoadClass::Secondary) return r == East ? Dirt : Macadam;
     return r == North || r == South ? Macadam : Dirt;
@@ -1696,8 +1697,11 @@ int main(int argc, char** argv) {
     threads = std::max(1, atoi(argv[6]));
     if (const size_t k = std::string(argv[5]).rfind('/'); k != std::string::npos) scratch = std::string(argv[5]).substr(0, k);
     // An older rail-gaps.lin would be taken for dated railways if it lay beside the vectors.
-    std::remove((std::string(argv[5]).substr(0, std::string(argv[5]).rfind('/') + 1) + "rail-gaps.lin").c_str());
+    const std::string gaps = std::string(argv[5]).substr(0, std::string(argv[5]).rfind('/') + 1) + (std::getenv("WW2_CHART") ? std::string(std::getenv("WW2_CHART")) + "-gaps.lin" : "rail-gaps.lin");
+    std::remove(gaps.c_str());
     std::string error;
+    const char* chart = std::getenv("WW2_CHART");                // asia: the second chart. Its rail-gaps are called asia-gaps.lin
+    if (chart && !map::useChart(chart)) return puts("no such chart"), 2;
     if (!world.open(argv[2], argv[3], error)) return puts(error.c_str()), 1;
     region.fill(South);
     for (auto& c : world.countries) {
@@ -1705,6 +1709,10 @@ int main(int argc, char** argv) {
         region[c.id] = is({"Germany", "France", "United Kingdom", "Netherlands", "Belgium", "Luxembourg", "Switzerland", "Denmark", "Italy", "Danzig", "Liechtenstein", "Monaco", "Ireland", "Jersey", "Guernsey", "Isle of Man"}) ? West
                      : is({"Poland", "Slovakia", "Hungary", "Lithuania", "Latvia", "Estonia", "Romania", "Yugoslavia"}) ? Middle
                      : is({"Soviet Union"}) ? East : is({"Sweden", "Norway", "Finland", "Iceland"}) ? North : South;
+        // Asia: tar in Malaya, Java and Ceylon; gravel in Japan and her colonies, the Philippines, Siam, Burma and Indochina; stone in India (South).
+        if (chart) region[c.id] = is({"Straits Settlements", "Federated Malay States", "Unfederated Malay States", "Netherlands East Indies", "Ceylon", "Hong Kong"}) ? West
+                                  : is({"Japan", "Korea", "Formosa", "Karafuto", "Kwantung Leased Territory", "Philippines", "Siam", "Thailand", "Burma", "Tonkin", "Annam", "Cochinchina", "Cambodia", "Laos", "Sarawak", "British North Borneo", "Brunei"}) ? Middle
+                                  : is({"Soviet Union"}) ? East : is({"British India", "French India", "Portuguese India", "Nepal", "Afghanistan"}) ? South : Far;
     }
     load(dir);
     places(dir, argv[7]);
@@ -1737,7 +1745,7 @@ int main(int argc, char** argv) {
     for (auto* v : {&railBridges, &railTunnels}) std::sort(v->begin(), v->end(), [](auto& a, auto& b) { return a.x < b.x; });
     let(adj, first, vert.bits, vert.before, edges, joins, roundabout);
     const std::string net = argv[5];
-    railMend(net.substr(0, net.rfind('/') + 1) + "rail-gaps.lin");
+    railMend(gaps);
     rivers(argv[9]);
     let(edges, ways, adj, first, nodeOf, vert.bits, vert.before), refs.drop(), pos.drop();
     railBeds();

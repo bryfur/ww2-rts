@@ -214,6 +214,11 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         add(b.data(), b.size());
     }
     std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) { const int ra = a.capital ? -1 : a.rank, rb = b.capital ? -1 : b.rank; return ra != rb ? ra < rb : a.people > b.people; });
+    if (const std::vector<uint8_t> b = readWhole(name + "-gaps.lin"); b.size() > 12 && !std::memcmp(b.data(), "WW2LIN1", 8)) {        // links that the dated railways lack, by today's rails (ODbL)
+        Reader r{b.data() + 8, b.data() + b.size()};
+        readLines(r), add(b.data(), b.size());
+    }
+    openNet(name + ".net");
     openLand(name + ".land"), openDepth(name + ".depth"), openBases("data/world/airfields.tsv");
     std::erase_if(bases, [&](const Base& b) { const size_t i = b.note.rfind("rom 19"); return i != std::string::npos && calendar::dayOf(std::atoi(b.note.c_str() + i + 4), 1, 1) > linesOf; });       // laid out in the war itself
     for (auto& r : rowsOf("data/world/ports.tsv")) {

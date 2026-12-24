@@ -9,29 +9,53 @@
 name	shows	whose	season	place	caption
 march-de	march road	DE	summer	-	German infantry marches through a village.
 march-fr	march road	FR	summer	-	French infantry on a road in the north.
-march-pl	march road	PL	summer	-	Polish infantry on the march.
+march-pl	march road	PL	summer	-	Polish infantry marches through a village.
 march-gb	march road	GB	summer	-	British infantry passes through a village.
 march-su	march road	SU	summer	-	Soviet infantry in the streets of a town.
-tanks-de	tanks	DE	summer	-	German tanks on a country road.
-tanks-fr	tanks	FR	summer	-	French tanks move up.
-paris-de	city	DE	any	Paris	German troops in the streets of Paris.
-paris	empty street	*	any	Paris	An empty street in Paris.
-warsaw	empty street	*	any	Warsaw	An empty street in Warsaw.
-prisoners	prisoners	PL	summer	-	Prisoners on their way to the rear.
-prisoners-fr	prisoners	FR	summer	-	Prisoners on their way to the rear.
-arms	arms	*	summer	-	Rifles stacked beside a road.
-harbour	harbour	*	summer	-	Transports in the harbour.
-field-de	airfield	DE	any	-	A field in the morning.
+march-it	march road	IT	summer	-	Italian infantry in the hills.
 march-snow-su	march road winter	SU	winter	-	Soviet infantry in the woods.
 march-late-fr	march road	FR	late	-	French infantry on a road, late in the year.
-guns-pl	guns	PL	summer	-	A battery at the edge of a wood.
+tanks-de	tanks	DE	summer	-	German tanks on a country road.
+tanks-fr	tanks	FR	summer	-	French tanks move up.
+tanks-gb	tanks	GB	summer	-	British tanks move up.
+tanks-su	tanks	SU	summer	-	Soviet tanks pass through a town.
+snow-tanks-su	tanks road winter	SU	winter	-	A Soviet tank outside a village.
+guns-de	guns	DE	summer	-	A battery at the edge of a wood.
+guns-fr	guns	FR	summer	-	A battery at the edge of a wood.
+guns-pl	guns	PL	summer	-	A battery beside a road.
+guns-su	guns	SU	summer	-	A battery in the open.
+airfield-de	airfield	DE	summer	-	Fighters ready on the grass.
+airfield-fr	airfield	FR	summer	-	Fighters ready on the grass.
+airfield-gb	airfield	GB	summer	-	Fighters ready on the grass.
+airfield-pl	airfield	PL	summer	-	Fighters ready on the grass.
+prisoners	prisoners	PL	summer	-	Prisoners on their way to the rear.
+prisoners-fr	prisoners	FR	summer	-	Prisoners on their way to the rear.
+prisoners-gb	prisoners	GB	summer	-	Prisoners on their way to the rear.
+prisoners-de	prisoners	DE	summer	-	Prisoners on their way to the rear.
+prisoners-su	prisoners	SU	summer	-	Prisoners on their way to the rear.
+arms	arms	*	summer	-	Rifles stacked beside a road.
+sea	harbour sea	*	any	-	Transports at sea in the early morning.
 smoke-warsaw	smoke city	*	any	Warsaw	Smoke over the roofs of Warsaw.
 smoke-town	smoke	*	summer	-	Smoke over a town.
 smoke-west	smoke	*	summer	-	Smoke over a town.
-smoke-land	smoke	*	summer	-	Villages behind the front.
-fields	fields road	*	summer	-	Fields near the border.
+smoke-land	smoke	*	summer	-	Villages near the front.
+fields	fields	*	summer	-	Rain over the harvest fields.
+village-pl	fields empty	*	summer	-	An empty village street.
+paris-de	city	DE	any	Paris	German troops in the streets of Paris.
+paris	empty street	*	any	Paris	An empty street in Paris.
+warsaw	empty street	*	any	Warsaw	An empty street in Warsaw.
 london	empty street	*	any	London	A street in London in the rain.
-berlin	empty street	*	any	Berlin	A street in Berlin.
+berlin	empty street	*	any	Berlin	An empty street in Berlin.
 moscow	empty street	*	any	Moscow	A street in Moscow in the rain.
-brussels	empty street	*	any	Brussels	A street in Brussels.
-rome	empty street	*	any	Rome	A street in Rome.
+brussels	empty street	*	any	Brussels	An empty street in Brussels.
+amsterdam	empty street	*	any	Amsterdam	A square in Amsterdam.
+copenhagen	empty street	*	any	Copenhagen	An empty street in Copenhagen.
+oslo	empty street	*	any	Oslo	An empty street in Oslo.
+helsinki	empty street	*	any	Helsinki	An empty street in Helsinki.
+rome	empty street	*	any	Rome	An empty street in Rome.
+athens	empty street	*	any	Athens	An empty street in Athens.
+belgrade	empty street	*	any	Belgrade	An empty street in Belgrade.
+budapest	empty street	*	any	Budapest	An empty street in Budapest.
+bucharest	empty street	*	any	Bucharest	A street in Bucharest.
+prague	empty street	*	any	Prague	An empty street in Prague.
+madrid	empty street	*	any	Madrid	An empty street in Madrid.

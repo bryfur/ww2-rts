@@ -23,4 +23,4 @@ for l in open(top + "/tools/pictures/shots.tsv"):
         r = game("--size", "1728x1152", "--no-names", "--field", where, "--view", view, *args.split(), "--shot", f"{raw}/{name}.png:{dist}:{y:.1f}:{tilt}")
         said = [x for x in (r.stdout + r.stderr).splitlines() if "sun " in x or "SETTLED" in x or "--" in x[:3] or "no model" in x or "unknown" in x]
         print(name, where, f"yaw {y:.0f}", " | ".join(s.strip()[-90:] for s in said))
-    if dev != "-": subprocess.run([sys.executable, top + "/tools/pictures/develop.py", f"{raw}/{name}.png", f"{top}/data/pictures/{name}.jpg", *dev.split()], check=True)
+    if dev != "-" and os.path.exists(f"{raw}/{name}.png"): subprocess.run([sys.executable, top + "/tools/pictures/develop.py", f"{raw}/{name}.png", f"{top}/data/pictures/{name}.jpg", *dev.split()], check=True)

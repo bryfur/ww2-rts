@@ -569,6 +569,7 @@ void Ui::paperSheet(Paint& p, app::Game& g) {
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, q.state ? 70 : 45));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, [this](int d) { readTop_ -= d * 3; }});
     const Laid laid = lay(p, 15);
+    clipped(p, g, {x0, y0, x0 + w, y0 + h}, q.id);
     p.sheet({x0, y0, x0 + w, y0 + h}, 15);
     const float x = x0 + 36 * s, e = x0 + w - 36 * s;
     float y = y0 + 50 * s;

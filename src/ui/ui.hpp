@@ -29,7 +29,7 @@ Spot midway(Spot a, Spot b, int seed);                          // of an arrow t
 // data/countries/<ID> of a country, for what it says of itself; WW2_COUNTRIES names another folder than data/countries.
 std::string countries();
 std::string idOf(const campaign::Campaign&, uint8_t nation);          // "FR"; empty if it has no government here
-std::string english(const std::string& town);                  // "Warsaw", where the map has Warszawa
+std::string english(std::string text);                         // "Warsaw falls", where the map has Warszawa
 std::string pictureFolder();                                   // data/pictures
 std::string office(const app::Game&, const char* key, const char* other);          // who writes to him: "Quai d'Orsay"; `other` if his country has no such word
 void menuShade(Paint& p, float veil, float strong);             // title.cpp: the land behind the words of a menu
@@ -157,6 +157,8 @@ private:
     std::string kept_;                                          // the picture of it he has saved
     void reviewOpen(app::Game&, int foe), reviewClose(app::Game&);
     void photograph(Paint&, Rect, const std::string& name, uint32_t ink, uint32_t paper, bool print = false);        // print: with a white border, lying by itself
+    void clipped(Paint&, app::Game&, Rect sheet, const std::string& id);       // a photograph half behind a paper of state, for those that have one
+    std::map<std::string, std::string> clips_;                  // [paper]: which
     Photos photos_;
     std::vector<Story> stories_;                                // the first lies there, if it is open; the others wait
     std::vector<std::string> shownLately_;                      // photographs

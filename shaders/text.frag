@@ -65,7 +65,7 @@ vec4 photograph(vec2 dx, vec2 dy) {
     float v = textureGrad(sampler2DArray(photos, REPEAT), vec3(vUv, vSoft + 0.25), dx, dy).r;
     float grain = (speck(floor(at / max(wide, 1.0))) - 0.5) * 0.6 + (cloud(at * 0.55) - 0.5) * 0.7;
     if (vKind == 6u) {
-        v = mix(v, v * v * (3.0 - 2.0 * v), 0.75) * 0.97;         // cheap ink on cheap paper: little between black and white
+        v = mix(v, v * v * (3.0 - 2.0 * v), 0.4) * 0.97;         // cheap ink on cheap paper: little between black and white
         v += grain * mix(0.05, 0.12, 4.0 * v * (1.0 - v));
         vec2 q = mat2(0.7071, 0.7071, -0.7071, 0.7071) * at / max(wide, 0.6) * 2.1;       // three points of the screen from dot to dot
         v += 0.030 * sin(q.x) * sin(q.y);
@@ -77,7 +77,7 @@ vec4 photograph(vec2 dx, vec2 dy) {
     vec2 span = vArgs.zw - vArgs.xy, in2 = min(vUv - vArgs.xy, vArgs.zw - vUv) * size / wide;        // points of the screen from the edge
     float edge = min(in2.x, in2.y), border = clamp(length(span * size) / wide * 0.028, 4.0, 16.0);
     v = clamp(v + grain * 0.09, 0.0, 1.0);
-    v = mix(v, v * v * (3.0 - 2.0 * v), 0.6);
+    v = mix(v, v * v * (3.0 - 2.0 * v), 0.3);
     vec3 c = mix(vColour.rgb, vHalo.rgb, v * 0.93);
     float shine = 1.0 - 0.07 * exp(-edge / 6.0);
     c = mix(vHalo.rgb * (0.97 + 0.05 * cloud(at * 0.03)), c, clamp(edge - border + 0.5, 0.0, 1.0)) * shine;

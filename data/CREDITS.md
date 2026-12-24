@@ -57,6 +57,8 @@ Support for the NOAA-CIRES-DOE Twentieth Century Reanalysis Project version 3 da
 
 **Libre Caslon Condensed.** Copyright 2023 The Libre Caslon Condensed Project Authors (https://github.com/ertekinno/libre-caslon-condensed). SIL Open Font License 1.1; its text is in `ui/LibreCaslonCondensed-OFL.txt`.
 
+**The photographs** (`pictures/`) are our own: taken in this game, of our own models on the land described above, whose sources are therefore theirs as well.
+
 **Noto Sans.** Copyright 2015 Google LLC. Noto is a trademark of Google LLC. SIL Open Font License 1.1, https://openfontlicense.org. The map's lettering, `font.bin`, is made from it.
 
 ## Program parts

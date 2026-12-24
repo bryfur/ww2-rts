@@ -4,10 +4,6 @@
 #include "sound/cue.hpp"
 #include <cmath>
 #include <tuple>
-#if __has_include("sound/music.hpp")
-#include "sound/music.hpp"
-#define WW2_MUSIC 1
-#endif
 
 namespace ui {
 using namespace campaign;
@@ -47,9 +43,12 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     }
     const int lostPart = land ? int(100.0 * (held + given) / land + 0.5) : 0;
     std::vector<std::string> theirs, friends;
-    std::vector<int> size;                                      // the greatest first
+    std::vector<int> size;                                      // by the day they came into the war with us or with an enemy of ours; of one day the greatest first
+    std::map<int, int> came;
+    for (auto& e : c.events) if (e.what == Event::War && e.other && e.hour >= r.from - 24) for (auto [a, b] : {std::pair{int(e.nation), int(e.other)}, {int(e.other), int(e.nation)}}) if (b == me || (b < 64 && (foes >> b & 1))) came.emplace(a, e.hour / 24);
     for (size_t i = 1; i < c.nations.size() && i < 64; ++i) size.push_back(int(i));
-    std::stable_sort(size.begin(), size.end(), [&](int a, int b) { return c.nations[size_t(a)].start > c.nations[size_t(b)].start; });
+    auto day = [&](int n) { const auto k = came.find(n); return k == came.end() ? 1 << 20 : k->second; };
+    std::stable_sort(size.begin(), size.end(), [&](int a, int b) { return day(a) != day(b) ? day(a) < day(b) : c.nations[size_t(a)].start > c.nations[size_t(b)].start; });
     for (int i : size) {
         if (i != me && (foes >> i & 1)) theirs.push_back(the(c.nations[size_t(i)].name));
         else if (i != me && c.friends(me, uint8_t(i)) && c.nations[size_t(i)].warSince >= 0) friends.push_back(the(c.nations[size_t(i)].name));
@@ -157,9 +156,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     r.picture = s.picture;
     review_ = std::move(r);
     end_ = true, over_all_ = !foe, g.paused = true, wireAside(g), sound::play(sound::Cue::Paper);
-#ifdef WW2_MUSIC
     if (!foe) sound::event(review_.end == Account::Won || review_.end == Account::Peace ? sound::Event::Won : sound::Event::Lost);
-#endif
     g.report(foe ? "the campaign in review" : "the account");
 }
 
@@ -205,7 +202,7 @@ void Ui::endSheet(Paint& window, app::Game& g) {
             if (y > y0 + h - 92 * s) break;
             p.t.box(x, y, a1, y + l, kRule), y += 16 * s;
             p.sign(x, y, a.name, 13), p.type(a1, y, thousands(a.men), 12.5f, kInk, Right), y += 14 * s;
-            p.sign(x, y, say("%d division%s", a.divisions, a.divisions == 1 ? "" : "s") + (!a.lost ? "" : a.lost == a.divisions ? a.lost == 1 ? ", destroyed" : ", all of them destroyed" : say(", %d destroyed", a.lost)), 12, a.lost ? kRed : kFaint), y += 6 * s;
+            p.sign(x, y, a.lost && a.lost == a.divisions ? a.lost == 1 ? std::string("its only division destroyed") : a.lost == 2 ? std::string("both divisions destroyed") : "all " + counted(a.lost, "", "divisions") + " destroyed" : counted(a.divisions, "division", "divisions") + (a.lost ? ", " + counted(a.lost, "", "").substr(0, counted(a.lost, "", "").size() - 1) + " destroyed" : ""), 12, a.lost ? kRed : kFaint), y += 6 * s;
         }
     }
 
@@ -226,20 +223,25 @@ void Ui::endSheet(Paint& window, app::Game& g) {
 
     // Right: the price, the dead first.
     y = top + 4 * s;
-    const float k1 = e - 126 * s, k2 = e - 56 * s;
-    p.sign(c0, y, "What it cost", 13, kFaint), p.sign(k1, y, "dead, wounded", 11.5f, kFaint, Right), p.sign(k2, y, "prisoners", 11.5f, kFaint, Right), p.sign(e, y, "tanks", 11.5f, kFaint, Right), y += 7 * s;
+        const float k0 = e - 134 * s, k1 = e - 66 * s;
+    p.sign(c0, y, "What it cost", 13, kFaint), p.sign(k0, y, "killed", 11.5f, kFaint, Right), p.sign(k1, y, "wounded", 11.5f, kFaint, Right), p.sign(e, y, "prisoners", 11.5f, kFaint, Right), y += 7 * s;
     bool side = true;
+    int64_t tanks[2] = {}, planes[2] = {};
     for (auto& q : r.prices) {
         if (side && !q.ours) y += 5 * s, side = false;
         p.t.box(c0, y, e, y + l, kRule), y += 17 * s;
-        auto n = [&](int64_t v) { return v <= 0 ? std::string("-") : q.ours ? thousands(v) : estimate(v); };
-        p.sign(c0, y, c.nations[size_t(q.nation)].name, 13, q.ours ? kInk : kRed), p.type(k1, y, n(q.dead), 13, kInk, Right), p.type(k2, y, n(q.taken), 13, kInk, Right), p.type(e, y, n(q.tanks), 13, kInk, Right), y += 7 * s;
+        auto n = [&](int64_t v) { return v <= 0 ? std::string("-") : q.nation == g.nation ? thousands(v) : v < 100 ? std::string("few") : estimate(v); };        // of others, our allies too, nobody knows it to the man
+        const int64_t killed = q.dead / 3;                      // the books hold killed and wounded in one figure; one in three of them does not live, as in economy.cpp
+        p.sign(c0, y, c.nations[size_t(q.nation)].name, 13, q.ours ? kInk : kRed), p.type(k0, y, n(killed), 13, kInk, Right), p.type(k1, y, n(q.dead - killed), 13, kInk, Right), p.type(e, y, n(q.taken), 13, kInk, Right), y += 7 * s;
+        if (q.nation == g.nation || !q.ours) tanks[!q.ours] += q.tanks, planes[!q.ours] += q.planes;
     }
-    p.t.box(c0, y, e, y + l, kRule), y += 15 * s;
+    p.t.box(c0, y, e, y + l, kRule), y += 16 * s;
+    auto machines = [&](const char* what, const int64_t* v) { return say("%s: %s of ours, %s of theirs", what, v[0] > 0 ? thousands(v[0]).c_str() : "none", v[1] >= 100 ? ("about " + estimate(v[1])).c_str() : v[1] > 0 ? "a few" : "none"); };
+    p.sign(c0, y, machines("Tanks lost", tanks), 12, kFaint), y += 15 * s, p.sign(c0, y, machines("Aircraft lost", planes), 12, kFaint), y += 16 * s;
     // Day by day: ours upwards, theirs downwards.
     int64_t most = 1;
     for (auto& d : r.daily) most = std::max({most, d.first, d.second});
-    const float gh = 70 * s, mid = y + 13 * s + gh, step = (e - c0) / float(r.daily.size());
+    const float gh = 58 * s, mid = y + 13 * s + gh, step = (e - c0) / float(r.daily.size());
     if (most > 20) {
         p.sign(c0, y + 6 * s, "Killed and wounded, day by day: ours above, the enemy's below", 11.5f, kFaint);
         for (size_t i = 0; i < r.daily.size(); ++i) {
@@ -265,8 +267,6 @@ void Ui::endSheet(Paint& window, app::Game& g) {
 }
 void Ui::reviewClose(app::Game&) {
     end_ = false, kept_.clear(), review_ = {};
-#ifdef WW2_MUSIC
     sound::eventOver();
-#endif
 }
 }  // namespace ui

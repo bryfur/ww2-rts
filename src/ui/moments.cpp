@@ -4,12 +4,9 @@
 #include "ui.hpp"
 #include "nation/nation.hpp"
 #include "sound/cue.hpp"
-#if __has_include("sound/music.hpp")
-#include "sound/music.hpp"
-#define WW2_MUSIC 1
-#endif
 #include <SDL3/SDL_filesystem.h>
 #include <cmath>
+#include <cstring>
 #include <fstream>
 
 namespace ui {
@@ -43,6 +40,7 @@ std::string number(int n) {
     static const char* const word[] = {"no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"};
     return n >= 0 && n < 13 ? word[n] : thousands(n);
 }
+std::string rough5(int n) { return std::to_string((n + 2) / 5 * 5); }        // of the enemy's divisions nobody knows more
 std::string rough(int64_t n) { return thousands(n < 100 ? n : n < 5000 ? (n + 50) / 100 * 100 : n < 100000 ? (n + 500) / 1000 * 1000 : (n + 5000) / 10000 * 10000); }
 std::string ordinal(int n) {
     static const char* const word[] = {"", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"};
@@ -51,10 +49,18 @@ std::string ordinal(int n) {
     return std::to_string(n) + (t > 10 && t < 14 ? "th" : u == 1 ? "st" : u == 2 ? "nd" : u == 3 ? "rd" : "th");
 }
 }  // namespace
-// The map writes towns as their own people do; an English newspaper does not.
-std::string english(const std::string& town) {
-    for (auto [a, b] : {std::pair{"Warszawa", "Warsaw"}, {"København", "Copenhagen"}, {"Roma", "Rome"}, {"Lisboa", "Lisbon"}, {"Praha", "Prague"}, {"Wien", "Vienna"}, {"Beograd", "Belgrade"}, {"București", "Bucharest"}, {"İstanbul", "Istanbul"}, {"Bruxelles", "Brussels"}, {"Athína", "Athens"}, {"Den Haag", "The Hague"}, {"Moskva", "Moscow"}, {"Kyiv", "Kiev"}, {"Lwów", "Lwow"}}) if (town == a) return b;
-    return town;
+// The map writes towns as their own people do; what is said in a sentence says them in English, wherever a word of ours is one of these.
+std::string english(std::string t) {
+    static const std::pair<const char*, const char*> kNames[] = {{"Warszawa", "Warsaw"}, {"København", "Copenhagen"}, {"Roma", "Rome"}, {"Lisboa", "Lisbon"}, {"Praha", "Prague"}, {"Wien", "Vienna"}, {"Beograd", "Belgrade"}, {"București", "Bucharest"}, {"İstanbul", "Istanbul"},
+        {"Bruxelles", "Brussels"}, {"Den Haag", "The Hague"}, {"Moskva", "Moscow"}, {"München", "Munich"}, {"Köln", "Cologne"}, {"Nürnberg", "Nuremberg"}, {"Hannover", "Hanover"}, {"Torino", "Turin"}, {"Milano", "Milan"}, {"Napoli", "Naples"}, {"Genova", "Genoa"},
+        {"Venezia", "Venice"}, {"Firenze", "Florence"}, {"Göteborg", "Gothenburg"}, {"Antwerpen", "Antwerp"}, {"Gent", "Ghent"}, {"Sevilla", "Seville"}, {"Tiranë", "Tirana"}, {"Athína", "Athens"}, {"Thessaloniki", "Salonika"}};
+    auto letter = [&](size_t i) { return i < t.size() && (std::isalpha(uint8_t(t[i])) || uint8_t(t[i]) >= 0x80); };
+    for (auto [own, ours] : kNames) for (size_t i = 0; (i = t.find(own, i)) != t.npos;) {
+        const size_t e = i + std::strlen(own);
+        if ((i && letter(i - 1)) || letter(e)) { i = e; continue; }
+        t.replace(i, e - i, ours), i += std::strlen(ours);
+    }
+    return t;
 }
 namespace {
 std::string list(const std::vector<std::string>& a) {
@@ -125,10 +131,15 @@ bool Ui::tellStory(app::Game& g, Story s) {
     if (friends.empty()) s.facts.insert("alone");
     if (c.cabinets && whom && whom != me && who) {
         const int us = c.cabinets.power[me], him = c.cabinets.power[whom], by = c.cabinets.power[who];
-        if (us >= 0 && him >= 0 && by >= 0 && c.cabinets.states.pledged(us, him, by)) s.facts.insert("vow");
+        if (us >= 0 && him >= 0 && by >= 0 && c.cabinets.states.pledged(us, him, by) >= 12) s.facts.insert("vow");
     }
     if (who && c.friends(me, who)) s.facts.insert("friend");
     if (who && c.enemies(me, who)) s.facts.insert("foe");
+    if (c.cabinets && s.key == "war.on_us" && who && c.cabinets.power[me] >= 0 && c.cabinets.power[who] >= 0) {
+        std::vector<std::string> word;
+        for (size_t i = 1; i < c.nations.size(); ++i) if (int(i) != me && !c.nations[i].fallen && !c.enemies(uint8_t(i), who) && !c.enemies(me, uint8_t(i)) && c.cabinets.power[i] >= 0 && c.cabinets.states.pledged(c.cabinets.power[i], c.cabinets.power[me], c.cabinets.power[who]) >= 12) word.push_back(the(c.nations[i].name));
+        if (!word.empty()) both("pledged", list(word) + (word.size() > 1 ? " have" : " has"));
+    }
     // Where the two meet, and how many of ours stand near it.
     const bool war = s.key.starts_with("war.");
     if (war) {
@@ -144,12 +155,13 @@ bool Ui::tellStory(app::Game& g, Story s) {
             const int mid = *std::min_element(seam.begin(), seam.end(), [&](int e, int f) { return std::hypot(q.mapX(e) - x, q.mapY(e) - y) < std::hypot(q.mapX(f) - x, q.mapY(f) - y); });
             s.at = {q.mapX(mid), q.mapY(mid)}, s.far = std::clamp(double(seam.size()) * 8000 * 0.9, 350e3, 1.6e6);
             if (a == me) {
-                int near = 0;
-                for (auto& u : c.units) if (u.nation == me && !u.gone_() && u.cell >= 0 && std::any_of(seam.begin(), seam.end(), [&](int e) { return q.apart(e, u.cell) <= 8; })) ++near;
+                int near = 0, behind = 0;
+                for (auto& u : c.units) if (u.nation == me && !u.gone_() && u.cell >= 0 && c.types[size_t(u.type)].men >= 9000) std::any_of(seam.begin(), seam.end(), [&](int e) { return q.apart(e, u.cell) <= 8; }) ? ++near : ++behind;
                 if (near) both("ours", number(near));
+                if (near) both("behind", number(behind));
                 int seen = 0;
-                for (auto& u : c.sightings(me)) if (std::find(s.who.begin(), s.who.end(), int(u.nation)) != s.who.end() && u.cell >= 0 && std::any_of(seam.begin(), seam.end(), [&](int e) { return q.apart(e, u.cell) <= 12; })) ++seen;
-                if (seen > 2) both("seen", number(seen));
+                for (auto& u : c.sightings(me)) if (!u.brigade && std::find(s.who.begin(), s.who.end(), int(u.nation)) != s.who.end() && u.cell >= 0 && std::any_of(seam.begin(), seam.end(), [&](int e) { return q.apart(e, u.cell) <= 12; })) ++seen;
+                if (seen > 9) both("seen", "about " + rough5(seen)); else if (seen > 2) both("seen", number(seen));
             }
         }
     }
@@ -393,6 +405,15 @@ void Ui::storyHour(app::Game& g) {
     }
 }
 
+// Where the paper is printed: the capital while it is ours, then the largest town still held, then with whoever fights beside us.
+static std::string paperTown(const Campaign& c, uint8_t me) {
+    const City* best = nullptr;
+    auto worth = [&](const City& k) { return (k.capital ? 100000 : 0) + k.people; };
+    for (auto& k : c.ground->cities) if (k.country == me && c.owner[size_t(k.cell)] == me && !c.nations[me].fallen && (!best || worth(k) > worth(*best))) best = &k;
+    if (!best) for (auto& k : c.ground->cities) if (k.capital && k.country && k.country != me && c.friends(me, k.country) && c.owner[size_t(k.cell)] == k.country && !c.nations[k.country].fallen && (!best || c.nations[k.country].start > c.nations[best->country].start)) best = &k;
+    return best ? english(best->name) : "";
+}
+
 // ---- How it lies there ------------------------------------------------------------------------------------------------------
 void Ui::storyLay(app::Game& g) {
     std::erase_if(stories_, [&](auto& s) { return !s.open && g.war->hour - s.hour > 48; });         // he was at a battle all the while: the diary has it
@@ -402,18 +423,14 @@ void Ui::storyLay(app::Game& g) {
     wire_.clear();
     if (g.trace) owed_.push_back({g.war->hour, s.head});
     sound::play(sound::Cue::Paper);
-#ifdef WW2_MUSIC
     const std::string& k = s.key;
-    sound::event(k.starts_with("war.") ? sound::Event::War : k == "capital.ours" || k == "capital.friend" ? sound::Event::CapitalLost : k.starts_with("capital.") ? sound::Event::CapitalTaken : k.starts_with("falls.") ? sound::Event::Armistice : sound::Event::Count);
-#endif
+    sound::event(k.starts_with("war.") ? sound::Event::War : k == "capital.ours" || k == "capital.friend" ? sound::Event::CapitalLost : k.starts_with("capital.") ? sound::Event::CapitalTaken : k.starts_with("falls.") ? sound::Event::Armistice : sound::Event::Silence);
 }
 void Ui::storyClose(app::Game& g, bool go) {
     if (stories_.empty() || !stories_[0].open) return;
     const Story s = std::move(stories_[0]);
     stories_.erase(stories_.begin());
-#ifdef WW2_MUSIC
     sound::eventOver();
-#endif
     sound::play(sound::Cue::Paper);
     if (go && (s.at.x != 0 || s.at.y != 0)) g.lookAt(s.at.x, s.at.y, s.far > 0 ? s.far : 250e3);
     else if (s.ran && stories_.empty() && !ask_ && !pool_ && !lull_ && !slips_.his()) g.paused = false;
@@ -455,6 +472,18 @@ void Ui::photograph(Paint& p, Rect r, const std::string& name, uint32_t ink, uin
     if (const int at = photos_.place(name); at >= 0) p.t.photo(r.x0, r.y0, r.x1, r.y1, at, uv, ink, paper, print_);
     else p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(ink, 0.25f));
     if (!print_) p.t.frame(r.x0, r.y0, r.x1, r.y1, l, alpha(ink, 0.6f));
+}
+
+// Beside a paper that decides something great lies a photograph: pages.tsv, the rows "paper.WORD", the word before the colon of the paper's id. Most papers have none.
+void Ui::clipped(Paint& p, app::Game& g, Rect sheet, const std::string& id) {
+    const float s = p.s, w = 270 * s, h = w / 1.5f, x = sheet.x1 - 34 * s, y = sheet.y0 + 30 * s;
+    if (x + w > p.v.w - 8 * s || !g.war) return;                // no room for it
+    auto [at, fresh] = clips_.try_emplace(id, "");
+    if (fresh) for (auto& r : pages()) if (r[1] == "picture" && r[0] == "paper." + id.substr(0, id.find(':'))) {
+        Story one;
+        pictureFor(g, one, r[3], g.nation), at->second = one.picture;
+    }
+    if (!at->second.empty()) p.t.paper(x, y, x + w, y + h, rgb(0xf4eedd), 9 * s, s, 33), photograph(p, {x, y, x + w, y + h}, at->second, kInk, rgb(0xf4eedd), true);
 }
 
 void Ui::storySheet(Paint& p, app::Game& g) {
@@ -511,8 +540,7 @@ void Ui::storyPage(Paint& p, app::Game& g, Story& it) {
     print(p, (x + e) / 2, y, "The Meridian", {31 * s, kPrint, 0, 0.02f, Text::Headline}, Centre);
     y += 9 * s, p.t.box(x, y, e, y + l, kPrint), y += 17 * s;
     static const char* const week[] = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
-    std::string home;
-    for (auto& k : c.ground->cities) if (k.capital && k.country == g.nation && c.owner[size_t(k.cell)] == g.nation) home = english(k.name);      // while it is ours
+    const std::string home = paperTown(c, g.nation);
     const Text::Style small{12.5f * s, kPrint, 0, 0, Text::Print};
     print(p, x, y - 4 * s, (home.empty() ? "" : home + ", ") + week[((day + 2) % 7 + 7) % 7] + ", " + dateOf(day), small);
     print(p, e, y - 4 * s, "Special edition", small, Right);

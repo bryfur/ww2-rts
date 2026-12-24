@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Develop a picture taken in the game as a press photograph of 1939: develop.py IN.png OUT.jpg [key=value ...]
 crop=X,Y,W (parts of the picture's width and height; 3:2 is kept), turn=DEGREES, light=1.0 (exposure), hard=1.0 (contrast), blue=0.4 (how much the film sees blue), soft=0.6 (lens, points),
-haze=0 (0..1, more towards the top), scratch=1 (dust and hairs), dark=0.35 (corners), grit=0 (stones and dust on ground that is too smooth so near), hor=0.45 (where that ground begins, from
+haze=0 (0..1, more towards the top), scratch=1 (dust and hairs), dark=0.35 (corners), clear=0 (0..1, more between light and dark within a hand's breadth), grit=0 (stones and dust on ground that is too smooth so near), hor=0.45 (where that ground begins, from
 the top), smoke=X,Y,SIZE,DARK[;...] (a column of smoke from there, leaning to the right; SIZE of the picture's height, DARK 0..1). Grain is not in the file: shaders/text.frag lays it over what is shown, which keeps the files small."""
 import sys, zlib
 import numpy as np
@@ -9,7 +9,7 @@ from PIL import Image
 from scipy import ndimage as nd
 W, H = 1152, 768                                                       # Text::kPhotoWide, kPhotoHigh
 src, out = sys.argv[1:3]
-o = dict(crop="0,0,1", turn="0", light="1", hard="1", blue="0.4", soft="0.6", haze="0", scratch="1", dark="0.35", grit="0", hor="0.45", smoke="")
+o = dict(crop="0,0,1", turn="0", light="1", hard="1", blue="0.4", soft="0.6", haze="0", scratch="1", dark="0.35", grit="0", clear="0", hor="0.45", smoke="")
 for a in sys.argv[3:]:
     k, v = a.split("=", 1)
     if k not in o: sys.exit(f"what is {k}?")
@@ -73,7 +73,11 @@ v = np.clip(v, 0, None)
 v = v ** (1 / 2.2)
 v = 1 - np.exp(-1.9 * v ** (1.25 * f["hard"]))                         # the film's toe and shoulder
 lo, hi = np.percentile(v, 0.7), np.percentile(v, 99.6)
-v = 0.045 + 0.915 * np.clip((v - lo) / (hi - lo), 0, 1.04)
+v = np.clip((v - lo) / (hi - lo), 0, 1.04)
+if f["clear"]:
+    v = np.clip(v + f["clear"] * (0.55 * (v - nd.gaussian_filter(v, 28)) + 0.45 * (v - nd.gaussian_filter(v, 6))), 0, 1.04)
+    v = v * (1 - 0.35 * f["clear"] * (1 - v))
+v = 0.03 + 0.93 * v
 if f["scratch"]:
     d = Image.new("L", (W * 2, H * 2), 0)
     from PIL import ImageDraw

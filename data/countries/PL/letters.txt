@@ -6,7 +6,7 @@
 
 every !war:PL
 # Days between two of them: peace is slower than a war at the border.
-post 18-30
+post 30-42
 
 # ==== What to arm with, and where
 letter pl_triangle
@@ -42,6 +42,7 @@ place 21.15 51.40 Radom
 sign factory
 need !held:sudetenland
 weight 44
+again 14
 more 12 held:austria
 text Józef Maroszek has made a rifle that goes through the armour of every tank there is. It weighs nine kilos, and one man carries it. It is so secret that it lies in sealed crates, and the soldiers who are to shoot with it do not know that it exists.
 text The Inspector finds the secret well kept. He would like to have it kept a little worse.
@@ -118,6 +119,7 @@ place 21.01 52.23 Warsaw
 sign gold
 need !war:PL, held:austria|held:sudetenland
 weight 45
+again 10
 more 14 held:prague
 text People stand in line in front of a counter in the Ministry and put things on it: wedding rings, silver spoons, a gold tooth in an envelope, a schoolboy's bicycle. A village near Łowicz sends a horse. The counter writes a receipt for each.
 text It is a small part of what the Fund has, and the only part that newspapers write about. The Fund asks what shall be bought for it, since people will want to see it.
@@ -351,6 +353,7 @@ place 21.01 52.24 Warsaw
 sign gold
 need !held:austria
 weight 82
+again 14
 text People stand before the Bank Polski and ask for gold. In one month it has given out fifty-seven million zloty of it. Adam Koc, who runs the bank, wants to let the zloty fall. Kwiatkowski wants to shut the counter.
 text They have not agreed for two days. Each says that the other will ruin the country, and both have figures.
 source NBP_1936; FRUS_1936: the decree of 26 April, the losses of that month, Koc and Kwiatkowski. The two days of quarrel are ours
@@ -374,7 +377,7 @@ writer The Director of SEPEWE, sale of arms
 title Machinery for Greece
 place 18.55 54.53 Gdynia
 sign ship
-need within:ES
+need from:1936-08-20, !anew:ES, !held:austria
 weight 58
 text There are rifles in our depots with the arms of the Tsar on them, and others with the arms of the Emperor of Austria. For twenty years nobody wanted them. Now somebody does, pays in gold and in advance, and does not ask what they were before.
 text Officially it is a buyer in Greece. The Director has looked at the map, and Greece lies in Spain.
@@ -401,6 +404,7 @@ place 24.75 48.92 Czortków
 sign tents
 need !held:sudetenland
 weight 50
+again 14
 text Every tenth man of our army is in the cavalry, and every one of them is proud of it. A regiment of horse costs as much as two of foot and has a third of their rifles. General Stachiewicz has written that down on one sheet, and asks that it should not be left lying about.
 text In the east there are marshes and no roads, and there a horse goes where no lorry does. In the west there are roads.
 source OOB: eleven brigades of cavalry and thirty divisions of infantry; that a regiment costs so much is ours, and so is the sheet
@@ -426,6 +430,7 @@ place 18.80 54.61 Hel
 sign anchor
 need !open:danzig
 weight 52
+again 12
 text Behind the beach where people bathe the navy has four Swedish guns that reach twenty-six kilometres. The peninsula is thirty-five kilometres long, and at one place two hundred metres wide. The Admiral, who once taught U-boat crews for the German Emperor, says that it can be held for a month or for two days.
 text It depends on how much concrete there is, and he asks for some.
 source WP_LASKOWSKI: the four guns of 152 mm at the point of Hel; memory: Unrug's life, and that Hel held out until 2 October 1939
@@ -451,6 +456,7 @@ place 18.25 52.79 Inowrocław
 sign train
 need !held:prague
 weight 46
+again 12
 text From the pits of Silesia a railway runs straight to the sea, past Danzig and without asking it. The French paid for much of it. Every train that goes down it is full, and every train that comes back is empty.
 text The Director could run a third more, if somebody gave him engines. Sweden would take the coal, and Italy too.
 source memory: the coal line from Upper Silesia to Gdynia, opened in 1933, and the French company that ran it. The empty trains are ours
@@ -476,6 +482,7 @@ place 23.50 49.35 Drohobycz
 sign factory
 need !held:prague
 weight 48
+again 13
 text The wells of Borysław once gave more oil than all of Europe outside Russia. They give a quarter of that now, and every year a little less. The Director compares them with a father-in-law: one can go on asking, but there is not much left.
 text An army with lorries needs petrol. An army with horses needs it as well, for its aircraft.
 source memory: the wells of Galicia gave two million tonnes in 1909 and half a million in 1938. The father-in-law is ours
@@ -501,6 +508,7 @@ place 18.94 50.26 Katowice
 sign crowd
 need since:rhineland-6|from:1937-01-15, !open:danzig
 weight 50
+again 12
 text In Silesia miners and clerks drill on Sundays. They have a rifle at the depot and a uniform on a hook behind the kitchen door, and if something happens they stand at the border in six hours. A division from the interior takes five days.
 text It costs next to nothing. That is also how they are armed.
 source WP_ON: the National Defence, ordered on 5 December 1936 and formed from 1937 on. The six hours and the hook are ours
@@ -551,6 +559,7 @@ place 22.57 51.25 Lublin
 sign bread
 need !open:danzig
 weight 44
+again 10
 text The rye stands high again. So its price is low, and a peasant who has much to sell can buy less for it than one who had little three years ago. For a box of matches he splits every match into four.
 text The Minister could buy grain for the state. An army eats it, and it keeps for two years, if there are no mice.
 source memory: the price of grain in the crisis, and the split matches, which everybody who wrote about the villages of those years mentions
@@ -576,6 +585,7 @@ place 20.87 51.12 Skarżysko-Kamienna
 sign factory
 need held:austria, !war:PL
 weight 54
+again 10
 text The General Staff wants shells for three months in store. General Kasprzycki has counted. For the field guns there is enough for a good month, for the heavy ones not quite, for the new ones against tanks nobody would like to say.
 text One can make guns or something to put into them. The works at Skarżysko can do only one of the two properly.
 source memory: the stocks of September 1939, which our books of the first day have from the same histories (lands_economy.tsv). The question is ours
@@ -601,6 +611,7 @@ place 18.55 54.53 Gdynia
 sign anchor
 need !held:sudetenland
 weight 45
+again 14
 text From Cowes on the Isle of Wight come two destroyers that no other in the Baltic can catch. The Admiral would like two more, built here in Gdynia, so that the shipyard learns how it is done.
 text The army asks what two ships are to do against a fleet that has eighty times as much. The Admiral has thought about that. He says: leave.
 source memory: Grom and Błyskawica from Cowes, 1937, and their two sisters begun at Gdynia; the plan by which three destroyers sailed to Britain on 30 August 1939. What the Admiral says is ours
@@ -626,6 +637,7 @@ place 20.88 52.19 Ursus
 sign factory
 need !open:danzig
 weight 46
+again 12
 text The works at Ursus build a lorry on a licence of Fiat, and it is a good one. In the whole country there are fewer lorries than in Berlin, and fewer roads on which one would want to drive them.
 text The Director could build three times as many. He asks who is to buy them, as long as a car costs what a farm costs.
 source memory: the licence of Fiat of 1931 and the lorry 621, and how few motor vehicles there were. The three times are ours
@@ -701,6 +713,7 @@ place 21.02 52.23 Warsaw
 sign mast
 need held:austria, !open:danzig
 weight 47
+again 12
 text Until now a mobilisation begins with posters on every wall, and Berlin reads posters. Colonel Jaklicz has another way. Every man of the reserve gets a coloured card for his drawer, and a postman comes: red ones today, green ones tomorrow. Nobody sees more than his neighbour with a suitcase.
 text It has to be written by hand, for one and a half million men. He asks for clerks.
 source memory: the mobilisation plan W of 1938 and its cards of different colours. The clerks are ours

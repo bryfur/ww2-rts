@@ -141,7 +141,7 @@ void Campaign::ciphers() {
     }
     for (size_t at_ = 0; at_ < keys.size(); ++at_) if (Key& k = keys[at_]; (day + k.by + k.of) % kWeek == 0) {
         const int who = k.by * kNations + k.of;
-        const bool his = k.by == player;
+        const bool his = k.by == player && reckoned(k.by, k.of).divisions >= 100;          // of a dwarf's cipher he need not hear
         if (!pictures(k.by) || nations[k.of].fallen) continue;
         const float able = (skilled_(k.by, "codes") ? 1.0f : 0.1f) * (skilled_(k.by, "codes2") ? 2.0f : 1.0f) * (skilled_(k.of, "cipher") ? 0.5f : 1.0f) * float(bureau(k.by).listens) / 100;
         const bool wants = enemies(k.by, k.of) || (cabinets && cabinets.power[k.by] >= 0 && cabinets.power[k.of] >= 0 && cabinets.states.alarm(cabinets.power[k.by], cabinets.power[k.of]) >= kFears);
@@ -171,9 +171,9 @@ void Campaign::ciphers() {
             if (it == keys.end()) { Key q; q.by = uint8_t(m), q.of = mine.of, keys.push_back(q), it = keys.end() - 1; }
             it->reads = int16_t(mine.reads * 6 / 10), it->since = hour, to.push_back(uint8_t(m));
             lent(uint8_t(m));
-            if (m == player) whispers(uint8_t(m), seat(mine.by), 3, city(mine.by) + " has given us what its codebreakers know of the " + adjective(mine.of) + " cipher", mine.by);
+            if (m == player && reckoned(player, mine.of).divisions >= 100) whispers(uint8_t(m), seat(mine.by), 3, city(mine.by) + " has given us what its codebreakers know of the " + adjective(mine.of) + " cipher", mine.by);
         }
-        if (!to.empty() && mine.by == player) { std::vector<std::string> l; for (uint8_t m : to) l.push_back(city(m)); whispers(mine.by, seat(mine.by), 2, "Our codebreakers have given " + phrase::listed(l) + " what they know of the " + adjective(mine.of) + " cipher", mine.of); }
+        if (!to.empty() && his) { std::vector<std::string> l; for (uint8_t m : to) l.push_back(city(m)); whispers(mine.by, seat(mine.by), 2, "Our codebreakers have given " + phrase::listed(l) + " what they know of the " + adjective(mine.of) + " cipher", mine.of); }
     }
 }
 

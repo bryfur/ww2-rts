@@ -866,6 +866,7 @@ std::vector<Could> could(const Campaign& c) {
         Could x;
         x.id = "do:" + a.id, x.title = m.title, x.text = m.text, x.days = days;
         x.price = a.what == states::Row::Choose ? "There is more than one way. The paper sets them out." : m.answers.empty() ? "" : m.answers[0].price;
+        if (a.what != states::Row::Choose && !m.answers.empty()) x.signs = m.answers[0].signs;           // what it brings and costs, in numbers
         out.push_back(std::move(x));
     }
     return out;

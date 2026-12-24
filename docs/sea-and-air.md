@@ -37,7 +37,7 @@ this page is about who commands them and what he sees.
 
 **The bill.** Each raid on a town is kept with what it did and what is known of it: first what crews report, then what photographs show. Works are out of action through `nation::Economy::bomb`, junctions as before, and people are killed, by the tonne and by how well a town is sheltered: whoever did it reads it, on the page and in the diary, in the same words for every country. Nothing is gained by it: there is no task "towns" and no effect but on works, railways and hours of work.
 
-**Saves.** Mark `WW2CAMQ5`; all of this is part 17, there only if somebody commands a fleet or an air fleet, or a town was bombed. `waits` stays last.
+**Saves.** The mark stays; all of this is part 17, there only if somebody commands a fleet or an air fleet, or a town was bombed. `waits` stays last.
 
 ## As it stands
 

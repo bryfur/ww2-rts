@@ -444,7 +444,7 @@ int main() {
             day.sea.losses.push_back(l);
             for (int h = 0; h < 3; ++h) day.step();
             int lines = 0, bad = 0, air = 0;
-            for (auto& e : day.events) if (e.text.find("since yesterday") != std::string::npos) ++lines, bad += e.cell >= 0 || e.text.find("submarines") != std::string::npos, air += e.text.find("Our aircraft") == 0;
+            for (auto& e : day.events) if (e.text.find("since yesterday") != std::string::npos) ++lines, bad += e.cell >= 0 || e.text.find("submarines") != std::string::npos, air += e.text.find("Sunk at sea by our aircraft") == 0;
             check(lines == 2 && air == 1 && !bad, "the morning's report: lines, no place on the map, aircraft by themselves", lines);
         }
         // Overseas: a second order begins a new journey, from where they are.

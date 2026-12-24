@@ -72,6 +72,24 @@ void World::openCores(const std::string& path) {
     cores_.insert(cores_.begin(), more.begin(), more.end());
 }
 
+void World::openCityHouses(const std::string& path) {
+    std::ifstream f(path);
+    for (std::string l; std::getline(f, l);) {
+        std::vector<std::string> c(1);
+        for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
+        if (l.empty() || l[0] == '#' || c.size() < 5 || c[0] == "city" || regions.size() >= 64) continue;
+        CityLook o{0, 0, std::strtof(c[3].c_str(), nullptr), int(regions.size())};
+        project(chart, std::atof(c[1].c_str()), std::atof(c[2].c_str()), o.x, o.y);
+        auto colour = [&](size_t i) { const auto v = i < c.size() ? uint32_t(std::strtoul(c[i].c_str(), nullptr, 16)) : 0u; return v >> 16 | (v & 0xff00) | (v & 0xff) << 16; };
+        if (c.size() > 7 && !c[7].empty()) o.share = uint32_t(std::clamp(std::atoi(c[5].c_str()) * 255 / 100, 0, 255)), o.tile = colour(6), o.slate = colour(7), o.wall = colour(8);
+        Region a;
+        a.name = c[0], a.west = 1, a.east = -1;                 // it lies nowhere: only whoever asks for the city finds it
+        std::istringstream list(c[4]);
+        for (std::string s; std::getline(list, s, ',');) a.stems.push_back(s);
+        regions.push_back(std::move(a)), cityLooks.push_back(o);
+    }
+}
+
 std::vector<const World::Core*> World::coresIn(double x0, double y0, double x1, double y1) const {
     std::vector<const Core*> out;
     for (auto& c : cores_) if (const double r = std::max(c.length, c.width); c.x + r > x0 && c.x - r < x1 && c.y + r > y0 && c.y - r < y1) out.push_back(&c);
@@ -212,6 +230,30 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
     // How far from the node, along an arm, the fronts of the two streets meet.
     auto meet = [](float mine, float other, float angle) { return angle > 3.05f || angle < 0.15f ? 0.0f : std::clamp((other + mine * std::cos(angle)) / std::sin(angle), 0.0f, 60.0f); };
 
+    // An island between carriageways or in a square is no block. For the way out of a node by an arm: is there room for houses in the block on its left?
+    std::vector<std::vector<int8_t>> roomy(nodes.size());
+    for (size_t i = 0; i < nodes.size(); ++i) roomy[i].assign(nodes[i].arms.size(), -1);
+    auto block = [&](size_t i, size_t k) {
+        if (roomy[i][k] >= 0) return roomy[i][k] > 0;
+        std::vector<std::pair<size_t, size_t>> way;
+        double area = 0, round = 0, half = 0;
+        size_t n = i, a = k;
+        do {
+            way.push_back({n, a});
+            const Node &p = nodes[n], &q = nodes[size_t(p.arms[a].to)];
+            const double len = std::hypot(q.x - p.x, q.y - p.y);
+            area += (double(p.x) * q.y - double(q.x) * p.y) / 2, round += len, half += len * p.arms[a].half;
+            const auto to = size_t(p.arms[a].to);
+            size_t in = 0;
+            while (in < q.arms.size() && q.arms[in].to != int(n)) ++in;
+            if (in == q.arms.size()) break;
+            a = (in + q.arms.size() - 1) % q.arms.size(), n = to;
+        } while ((n != i || a != k) && way.size() < 60);
+        const bool closed = n == i && a == k, small = closed && area > 0 && (area - half < 1300 || 2 * area / round - half / round < 15);
+        for (auto [p, q] : way) if (closed || (p == i && q == k)) roomy[p][q] = !small;
+        return !small;
+    };
+
     // Corner houses, in the angle between an arm and the next one anticlockwise.
     std::vector<std::vector<uint8_t>> house(nodes.size());
     for (size_t i = 0; i < nodes.size(); ++i) {
@@ -220,7 +262,7 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
         for (size_t k = 0; k < n.arms.size(); ++k) {
             const Arm &a = n.arms[k], &b = n.arms[(k + 1) % n.arms.size()];
             const float angle = n.arms.size() < 2 ? 2 * kPi : between(a.angle, b.angle);
-            if (!square(angle)) continue;
+            if (!square(angle) || !block(i, k)) continue;
             const float mid = a.angle + angle / 2;
             const Core* here = kindAt(n.x + std::cos(mid) * 20, n.y + std::sin(mid) * 20);
             const float set = here && here->kind == Core::Old ? 1.2f : 3.0f, oa = a.half + set, ob = b.half + set, u = meet(oa, ob, angle);
@@ -243,7 +285,7 @@ std::vector<World::Front> World::fronts(double X, double Y, double size, const s
         // A front begins here if the angle on its left is not a straight one.
         auto& mine = nodes[size_t(i)].arms;
         const float first = mine.size() < 2 ? 2 * kPi : between(mine[k].angle, mine[(k + 1) % mine.size()].angle);
-        if (straight(first)) continue;
+        if (straight(first) || !block(size_t(i), k)) continue;
         std::vector<int> way{i, mine[k].to};
         std::vector<float> half{mine[k].half};
         size_t in, next;

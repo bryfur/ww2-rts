@@ -80,6 +80,8 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     const Look here = look(X + size / 2, Y + size / 2);
     const Style style = here.style();
     uint8_t home = region(X + size / 2, Y + size / 2);
+    const CityLook* own = cityLook(X + size / 2, Y + size / 2, size / 2);
+    if (own) home = uint8_t(own->region);
     const bool silesia = home < regions.size() && regions[home].stems[0] == "Silesian";
     auto cellAt = [&](float x, float y) {
         int i = std::clamp(int(x / size * kCells) + 1, 0, kCoverN - 1), j = std::clamp(int(y / size * kCells) + 1, 0, kCoverN - 1);
@@ -245,11 +247,20 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
             if (inside(x, y, 0) && plain(coverAt(x, y)) != Built) return false;
             return build(k, x, y, turn, scale, uint8_t(h >> 24), -1.5f);
         };
+        // Quays are free: no house on the river's side of a street, unless another street lies between.
+        auto wet = [&](float x, float y) { return x >= 0 && y >= 0 && x < size && y < size ? coverAt(x, y) == Water || edge(River, x, y) < 0 : cover(X + x, Y + y) == Water; };
+        auto wetBehind = [&](const Front& f) {
+            if (f.corner) return false;
+            const float nx = -std::sin(f.turn), ny = std::cos(f.turn);
+            for (float d = 6; d < std::min(48.0f, f.room); d += 7) if (wet(f.x + nx * d, f.y + ny * d)) return true;
+            return false;
+        };
         const std::vector<Front> all = fronts(X, Y, size, cores);
         for (auto& f : all) {
             const Core* c = coreAt(cores, X + f.x, Y + f.y);
             if (c && c->kind == Core::Square) continue;
-            home = c && c->region >= 0 ? uint8_t(c->region) : around;
+            home = c && c->region >= 0 && !own ? uint8_t(c->region) : around;
+            if (wetBehind(f)) continue;
             if (f.corner) { lot(Corner, f.x, f.y, f.turn, 1, f.dice); continue; }
             const float nx = -std::sin(f.turn), ny = std::cos(f.turn), r = unit32(f.dice), r1 = unit32(f.dice * 69069u + 7u);
             auto up = [&](ThingKind k, float scale, float back = 0) { const float d = footprint(k).y * scale / 2 + back; return lot(k, f.x + nx * d, f.y + ny * d, f.turn, scale, f.dice); };
@@ -278,7 +289,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         // Where a block is so great that houses found room only along its rim, streets are missing: rows of lots on the quarter's own grid.
         for (auto* c : cores) {
             if (c->kind != Core::Inner || std::isnan(c->grid)) continue;
-            home = c->region >= 0 ? uint8_t(c->region) : around;
+            home = c->region >= 0 && !own ? uint8_t(c->region) : around;
             const double gu = std::cos(c->grid), gv = std::sin(c->grid);
             const float reach = size * 0.75f;
             const double cu = (X + size / 2 - c->x) * gu + (Y + size / 2 - c->y) * gv, cv = (Y + size / 2 - c->y) * gu - (X + size / 2 - c->x) * gv;
@@ -300,7 +311,8 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
             if (taken.at(x, y) || street.at(x, y)) continue;
             const Core* c = coreAt(cores, X + x, Y + y);
             if (!c || (c->kind > Core::Inner && c->kind != Core::Works)) continue;
-            home = c->region >= 0 ? uint8_t(c->region) : around;
+            if (c->kind != Core::Works && (wet(x + 26, y) || wet(x - 26, y) || wet(x, y + 26) || wet(x, y - 26))) continue;
+            home = c->region >= 0 && !own ? uint8_t(c->region) : around;
             const uint32_t h = mix32(int32_t(std::floor(X + x)), int32_t(std::floor(Y + y)), 86);
             if (c->kind == Core::Works) {                       // halls in the yards behind, with room for carts and rails between them
                 if (i % 4 == 1 && j % 3 == 1 && unit32(h) < 0.7f && street.free(x, y, lie, 60, 38) && taken.free(x, y, lie, 60, 38)) lot(Factory, x, y, lie + (h & 1 ? kPi : 0), 0.8f + 0.2f * unit32(h * 5), h);

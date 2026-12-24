@@ -601,7 +601,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     auto states_ = std::make_shared<states::Data>();
     states_->world = !std::getenv("WW2_NO_WORLD");               // and the powers beyond the chart: beyond.cpp
     if (std::string bad; std::getenv("WW2_NO_STATES")) notes.push_back("no governments: the timeline decides");
-    else if (!states::read(f.own + "/../states", at.id, *states_, bad)) notes.push_back("no governments: " + bad);
+    else if (!states::read(f.own + "/../states", at.file("states", at.id), *states_, bad)) notes.push_back("no governments: " + bad);
     else {
         Cabinets& k = c.cabinets;
         readBeyond(f.own + "/../world", world, at.day, *states_, c, notes);
@@ -617,6 +617,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             }
         }
         k.data = k.plain = states_;
+        readAfield(f.own + "/../world", world, at.day, *states_, c, notes);
         // Countries that may split in two: data/split.
         auto schisms_ = std::make_shared<std::vector<Schism>>();
         if (std::string worse; !readSchisms(f, *g, c, *schisms_, worse)) { error = worse; return false; }
@@ -849,6 +850,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
     }
     if (c.cabinets) c.cabinets.states.player = c.cabinets.power[c.player], c.cabinets.states.begin(c.cabinets.data, at.day, c.seed), c.dawn();
     c.reports = !std::getenv("WW2_NO_REPORTS");
+    if (const char* w = std::getenv("WW2_AFIELD")) c.farAhead(std::atoi(w)), c.events.clear();
     if (const char* on = std::getenv("WW2_RISING")) if (int d = 0; calendar::read(std::string(on).substr(0, 10).c_str(), d)) c.riseOn = d, c.riseId = std::string(on).size() > 11 ? on + 11 : "";       // tests and pictures: 1936-04-20, or 1939-10-20:coup for another row of data/split/splits.tsv than the first
     c.begin(), c.eras();
     if (c.lab) c.study();                                       // the first morning: who is whose friend

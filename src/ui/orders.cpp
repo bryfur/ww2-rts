@@ -253,7 +253,7 @@ std::string Ui::courseFacts(const app::Game& g, int h, const Hq::Option& o) cons
             if (std::hypot(e.x - a.x - t * dx, e.y - a.y - t * dy) < 28e3) ++(k.brigade ? small : seen);
         }
         s += seen || small ? ". " + (seen ? say("%d division%s", seen, seen == 1 ? "" : "s") : std::string()) + (small ? say("%s%d brigade%s", seen ? " and " : "", small, small == 1 ? "" : "s") : std::string()) + " known on the way" : ". No enemy known on the way";
-        if ((seen || small) && o.chance > 0 && o.chance < 87) s += ", " + odds(130 * o.chance / (100 - o.chance));
+        if ((seen || small) && o.chance > 0 && o.chance < 87) { const int k = 130 * o.chance / (100 - o.chance); s += k < 100 ? ", with ground and fortifications " + odds(k) : ", " + odds(k); }
     }
     if (o.plan == Hq::Broad) return "Every " + g.war->formation(g.nation) + " attacks the enemy in front of it, for five days.";
     if (o.plan == Hq::Halt) return "Three days, for ammunition, fuel and men to come up.";
@@ -310,7 +310,8 @@ void Ui::askSheet(Paint& p, app::Game& g) {
     float shells = 0, petrol = 0;
     for (int i : under(g, askAt_)) if (const Unit& u = c.units[size_t(i)]; u.inField()) men += u.men, shells += float(u.ammo), petrol += float(u.fuel), ++n;
     const int full[] = {int(shells / float(std::max(1, n)) / 10), int(petrol / float(std::max(1, n)) / 10)};
-    const std::string has = say("%d %s%s, ", n, c.formation(g.nation).c_str(), n == 1 ? "" : "s") + thousands((men + 500) / 1000 * 1000) + " men." + (full[0] < 85 && full[1] < 85 ? say(" Shells %d %%, petrol %d %%.", full[0], full[1]) : full[0] < 85 ? say(" Shells %d %%.", full[0]) : full[1] < 85 ? say(" Petrol %d %%.", full[1]) : "");        // only what is short
+    const int whole = int(under(g, askAt_).size());         // the list at the left counts them all: some are still on their way
+    const std::string has = (n < whole ? say("%d of its %d %ss are here, ", n, whole, c.formation(g.nation).c_str()) : say("%d %s%s, ", n, c.formation(g.nation).c_str(), n == 1 ? "" : "s")) + thousands((men + 500) / 1000 * 1000) + " men." + (full[0] < 85 && full[1] < 85 ? say(" Shells %d %%, petrol %d %%.", full[0], full[1]) : full[0] < 85 ? say(" Shells %d %%.", full[0]) : full[1] < 85 ? say(" Petrol %d %%.", full[1]) : "");        // only what is short
     const auto said = p.wrap(spoken(g, askAt_, q.said.empty() ? c.war(g.nation) ? "It is waiting for your orders." : "It marches in the morning. Where to?" : plain(q.said)), 13.5f, inner);
     std::vector<std::vector<std::string>> facts;
     float rows = 0;
@@ -418,8 +419,14 @@ void Ui::poolSheet(Paint& p, app::Game& g) {
         Row r{int(h), 0, 0};
         for (int i : under(g, int(h))) r.own += c.units[size_t(i)].inField() && c.units[size_t(i)].fresh < 0;
         if (!r.own) continue;
-        for (auto& [i, k] : seen_) r.foes += c.enemies(g.nation, k.nation) && k.cell >= 0 && !k.brigade && c.ground->apart(k.cell, q.cell) <= 12;
         rows.push_back(r);
+    }
+    // Every division that is known of stands before one of them, the nearest: three armies side by side do not each face the same twelve.
+    for (auto& [i, k] : seen_) if (c.enemies(g.nation, k.nation) && k.cell >= 0 && !k.brigade) {
+        Row* near = nullptr;
+        int best = 13;
+        for (Row& r : rows) if (const int n = c.ground->apart(k.cell, c.hqs[size_t(r.hq)].cell); n < best) best = n, near = &r;
+        if (near) ++near->foes;
     }
     std::stable_sort(rows.begin(), rows.end(), [](auto& a, auto& b) { return a.foes * (b.own + 1) > b.foes * (a.own + 1); });
     if (rows.size() > 9) rows.resize(9);

@@ -271,13 +271,15 @@ struct Desk {
             case E::Staff: s.text = "Orders " + std::to_string(std::abs(e.value - 100)) + (e.value > 100 ? " % slower" : " % faster"), s.good = e.value < 100; break;
             case E::Strength: s.text = "Divisions at " + std::to_string(e.value) + " % of their men", s.good = e.value >= 60; break;
             case E::Troops: { size_t at = 0; for (int k = 0; k < 2; ++k) at = e.key.find(' ', at) + 1; s.text = std::to_string(e.value) + (e.value > 1 ? " divisions to " : " division to ") + e.key.substr(at); break; }
-            case E::Offer: { const auto& o = d.offers[size_t(e.a)]; const bool own = d.acts[size_t(o.row)].power == me; s.text = std::string(own ? "Leaning towards " : "Moscow towards ") + low(o.text.substr(0, o.text.find(", which"))) + " " + points(e.value); break; }
+            case E::Offer: { const auto& o = d.offers[size_t(e.a)]; const bool own = d.acts[size_t(o.row)].power == me; s.text = std::string(own ? "Towards " : "Moscow towards ") + char(o.text[0] | 32) + o.text.substr(1, o.text.find(", which") - 1) + " " + points(e.value); break; }
             case E::Landmark: { const auto [what, where] = landmark(e.key); s.text = upper(what) + " at " + where + later; break; }
             case E::Study: s.text = programme(e.key) + (e.value > 0 ? ", " + std::to_string(e.value / 10) + " % sooner" : ", " + std::to_string(-e.value / 10) + " % later") + later; break;
             case E::Dig: { size_t at = 0; for (int k = 0; k < 3; ++k) at = e.key.find(' ', at) + 1; s.text = "Works around " + e.key.substr(at) + later; break; }
             case E::Raise: s.text = "+1 division at " + founds(e.key).first + later; break;
             case E::Gold: s.text = (e.value > 0 ? "+" : "-") + coin(e.value) + later; break;
-            case E::Pace: s.text = (e.a == me ? std::string("New divisions ") : "Its new divisions ") + std::to_string(std::abs(e.value)) + (e.value > 0 ? " % sooner" : " % later") + (e.quarters ? ", " + time(e) : ""), s.country = e.a == me ? "" : d.powers[size_t(e.a)].name; break;
+            case E::Pace: s.text = (e.a == me ? std::string("New divisions ") : "Its new divisions ") + std::to_string(std::abs(e.value)) + (e.value > 0 ? " % sooner" : " % later") + (e.quarters ? ", " + time(e) : ""), s.country = e.a == me ? "" : d.powers[size_t(e.a)].name;
+                if (e.a != me) for (auto& o : effects) if (o.kind == E::Alarm && o.a == e.a && o.value > 0) s.good = e.value < 0;         // it arms because it no longer trusts us
+                break;
             case E::Send: s.country = d.powers[size_t(e.a)].name, s.text = std::to_string(e.value) + " more divisions for it"; break;
             case E::War: s.country = name(e.a), s.text = "at war with us", s.good = false; break;
             case E::Done: if (const auto& row = d.acts[size_t(e.a)]; row.what == states::Row::Join) s.country = name(row.about[0]), s.text = "at war with us, and whoever stands by it", s.good = false; break;
@@ -509,7 +511,10 @@ std::vector<Memo> memos(const Campaign& c) {
         m.id = "hold:" + std::to_string(int(h.of)) + ":" + std::to_string(h.since), m.due = (h.since + Campaign::kAskHold + 14) * 24, m.title = "Who governs " + land + "?", m.standing = int(h.rule), m.calm = m.waits = true;
         int people = 0;
         for (size_t a = 1; a < c.affairs.land.size(); ++a) if (c.affairs.land[a] >= 0) for (int q : c.ground->landCells) if (c.ground->area[size_t(q)] == a) { if (c.law[size_t(q)] == c.cabinets.nation[size_t(h.of)]) people += c.affairs.data->lands[size_t(c.affairs.land[a])].people; break; }
-        m.text = "Our troops hold " + (h.of >= 0 ? land : std::string("the country")) + ". " + (people >= 1000 ? "Some " + std::to_string((people + 500) / 1000) + " million people live there. " : std::string()) + "It takes " + std::to_string((h.need + 9) / 10) + (h.need <= 10 ? " division" : " divisions") + " to hold it as things are, and " + std::to_string(h.there / 10) + " are there.";
+        // It is asked when a fifth of the land is ours: its army may still be fighting.
+        const uint8_t his = h.of >= 0 ? c.cabinets.nation[size_t(h.of)] : uint8_t(0);
+        const bool fights = his && !c.nations[his].fallen && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == his && u.inField() && u.cell >= 0 && c.law[size_t(u.cell)] == his; });
+        m.text = "Our troops hold " + std::string(fights ? "part of " : "") + (h.of >= 0 ? land : std::string("the country")) + (fights ? ", and its army still fights. " : ". ") + (people >= 1000 ? "Some " + std::to_string((people + 500) / 1000) + " million people live " + (fights ? "in the country. " : "there. ") : std::string()) + "It takes " + std::to_string((h.need + 9) / 10) + (h.need <= 10 ? " division" : " divisions") + " to hold it as things are, and " + std::to_string(h.there / 10) + " are there.";
         m.text += "\nHow many will be needed in a year depends on what is done there, on the war, and on who governs.";
         m.answers = {{"The army", "Orders are carried out, and nobody has to be found for it. The works stand still oftener."},
                      {"A commissioner of ours", "He answers to us alone. More comes out of the works, and more people will hate him than an army that is only there."},

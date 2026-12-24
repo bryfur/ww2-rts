@@ -496,7 +496,7 @@ void Ui::seaEnd(app::Game& g) { seaDraws_ = false; if (!seaStroke_.empty()) give
 namespace ui {
 void Ui::seaBooksSheet(Paint& p, app::Game& g) {
     seaNow(g);
-    const float s = p.s, l = std::max(1.0f, s), w = std::min(1080 * s, p.v.w - 24 * s), h = std::min(640 * s, p.v.h - 24 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(p.v.h / 2 - h / 2);
+    const float s = p.s, l = std::max(1.0f, s), w = std::min(1080 * s, p.v.w - 24 * s), h = std::min(640 * s, p.v.h - 24 * s), x0 = std::floor(p.v.w / 2 - w / 2), y0 = std::floor(works_.open ? std::min(62 * s, p.v.h - h) : p.v.h / 2 - h / 2);        // over Production the bar stays in sight
     p.t.box(0, 0, p.v.w, p.v.h, rgb(0x000000, 60));
     hots_.push_back({{0, 0, p.v.w, p.v.h}, {}, {}});
     const Laid laid = lay(p, 44);
@@ -536,7 +536,7 @@ void Ui::seaBooksSheet(Paint& p, app::Game& g) {
             p.t.box(bx, y + 5 * s, be, y + 13 * s, alpha(kInk, 0.12f)), p.t.box(bx, y + 5 * s, bx + (be - bx) * std::min(1.0f, float(a.share) / 1000), y + 13 * s, a.share >= 800 ? kBlue : a.share >= 400 ? kAmber : kRed);
             p.sign(be + 8 * s, y + 13 * s, say("%d %%", a.share / 10), 13, a.share >= 400 ? kInk : kRed);
             if (!a.why.empty()) p.sign(bx, y + 27 * s, cut(p, a.why, 11.5f, mid - 22 * s - bx), 11.5f, kFaint);
-            hots_.push_back({row, [this, &g, k = a.route] { const auto& way = g.war->sea.book->routes[size_t(k)].way; const auto q = way[way.size() / 2]; seaPage_ = false, g.lookAt(q.x, q.y, 2.0e6); }, {}, "lane:" + a.name});
+            hots_.push_back({row, [this, &g, k = a.route] { const auto& way = g.war->sea.book->routes[size_t(k)].way; const auto q = way[way.size() / 2]; seaPage_ = works_.open = false, g.lookAt(q.x, q.y, 2.0e6); }, {}, "lane:" + a.name});
             y += step;
         }
         if (b.lanes.empty()) p.sign(r.x0, y + 16 * s, "Nothing we live on comes by sea.", 13.5f, kFaint);
@@ -605,7 +605,7 @@ void Ui::seaBooksSheet(Paint& p, app::Game& g) {
             const Rect line{r.x0 - 6 * s, y, r.x1 + 6 * s, y + 19 * s};
             if (over(line)) p.t.box(line.x0, line.y0, line.x1, line.y1, kWash);
             p.sign(r.x0, y + 14 * s, say("%02d:%02d", q.hour % 24, int(q.minute)), 12.5f, kFaint), p.sign(r.x0 + 50 * s, y + 14 * s, cut(p, plain(q.text), 13, r.x1 - r.x0 - 54 * s), 13, q.weight >= 2 ? kInk : alpha(kInk, 0.8f));
-            if (q.cell >= 0) hots_.push_back({line, [this, &g, at = spot(g, q.cell)] { seaPage_ = false, g.lookAt(at.x, at.y, 300e3); }, [this](int d) { seaTop_ -= d; }, "report"});
+            if (q.cell >= 0) hots_.push_back({line, [this, &g, at = spot(g, q.cell)] { seaPage_ = works_.open = false, g.lookAt(at.x, at.y, 300e3); }, [this](int d) { seaTop_ -= d; }, "report"});
             y += 19 * s;
         }
         if (day < 0) p.sign(r.x0, y + 18 * s, "Nothing to report.", 13.5f, kFaint);
@@ -643,14 +643,14 @@ void Ui::seaWatch(app::Game& g) {
     const auto& n = g.war->sea;
     // A cheap look first: hardly an hour has a fight of ours in it.
     const bool any = std::any_of(n.clashes.begin(), n.clashes.end(), [&](auto& c) { return std::any_of(c.squadrons.begin(), c.squadrons.end(), [&](int k) { return n.squadrons[size_t(k)].nation == g.nation && n.squadrons[size_t(k)].kind != navy::Kind::Submarine; }); });
-    if (!any) { if (fight_.open && fight_.hour < n.hour) fight_.over = true; return; }
+    if (!any) { if (fight_.open && fight_.hour < n.hour) fight_.over = true, fight_.asks = false; return; }        // the clock has run on without his word: they have done as they saw fit
     const auto all = app::seaFights(g);
     auto take = [&](const app::SeaFight& f) { fight_.shows = f, fight_.over = f.over, fight_.hour = n.hour, fight_.from = f.from; };
     auto shared = [&](const app::SeaFight& f) { return std::any_of(f.squadrons.begin(), f.squadrons.end(), [&](int k) { return std::find(fight_.shows.squadrons.begin(), fight_.shows.squadrons.end(), k) != fight_.shows.squadrons.end(); }); };
     // The one he is looking at, in this hour or as it goes on in the next.
     const app::SeaFight* now = nullptr;
     if (fight_.open) for (auto& f : all) if (f.ours && f.on && (fight_.hour == n.hour ? f.from == fight_.from : !fight_.asks && shared(f))) { now = &f; break; }
-    if (now) take(*now); else if (fight_.open && fight_.hour < n.hour) fight_.over = true;
+    if (now) take(*now); else if (fight_.open && fight_.hour < n.hour) fight_.over = true, fight_.asks = false;
     if (fight_.asks || modal()) return;
     // Another in which it is his word that counts.
     const int second = (minute - n.hour * 60) * 60 + 59;

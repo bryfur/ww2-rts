@@ -34,8 +34,9 @@ static void picture(Paint& p, float x, float y, Outlook::Sky k) {
 void Ui::skyTicket(Paint& p, app::Game& g) {
     if (!papers_ || !g.front || !begun_ || modal() || !g.war || !g.war->season || run_.on) return;
     const Campaign& c = *g.war;
-    const float s = p.s, w = 118 * s, x = std::floor(p.v.w / 2 + 228 * s), y = 6 * s, h = 82 * s;
-    if (x + w > p.v.w - 294 * s) return;                         // no room beside the diary
+    Rect r = skyStrip(p);                                       // over the diary; where papers wait, they lie at its right
+    const float s = p.s, w = r.x1 - r.x0 - (g.papers.empty() ? 0 : 92 * s), x = r.x0, y = r.y0;
+    r.x1 = x + w;
     // For the country he looks at: the land nearest to the middle of the picture.
     const int at = c.ground->cellAt(p.v.camera.x, p.v.camera.y);
     int cell = -1;
@@ -48,22 +49,25 @@ void Ui::skyTicket(Paint& p, app::Game& g) {
         const City* town = c.landmark(cell);
         skyAt_ = town ? "near " + english(town->name) : "here";
     }
-    const Rect r{x, y, x + w, y + h};
     p.t.paper(r.x0, r.y0, r.x1, r.y1, kPaper, 6 * s, s, 47);
     hots_.push_back({r, [&g] { g.press.push_back(SDLK_F5); }, {}, "sky"});
     const Going now = c.going(sky_[0].soil);
-    p.t.box(x + 9 * s, y + 9 * s, x + 17 * s, y + 17 * s, colour(now)), p.t.frame(x + 9 * s, y + 9 * s, x + 17 * s, y + 17 * s, std::max(1.0f, s), alpha(kInk, 0.5f));
-    p.sign(x + 22 * s, y + 17 * s, word(now), 13, kInk);
-    if (!sky_[1].known) { p.sign(x + 9 * s, y + 40 * s, "No forecast", 12.5f, kFaint); if (over(r)) hint_ = std::string(word(now)) + " " + skyAt_; return; }
-    for (int d = 1; d < 4; ++d) {
+    const bool narrow = !g.papers.empty();
+    std::string ground = word(now);
+    if (narrow) ground = ground.substr(0, ground.find(" ground"));
+    const float first = narrow ? 74 * s : 104 * s;
+    p.t.box(x + 10 * s, y + 16 * s, x + 20 * s, y + 26 * s, colour(now)), p.t.frame(x + 10 * s, y + 16 * s, x + 20 * s, y + 26 * s, std::max(1.0f, s), alpha(kInk, 0.5f));
+    p.sign(x + 25 * s, y + 26 * s, ground, 13, kInk);
+    if (!sky_[1].known) p.sign(x + first + 8 * s, y + 26 * s, "No forecast", 12.5f, kFaint);
+    const int days = narrow ? 2 : 3;
+    for (int d = 1; d <= days && sky_[1].known; ++d) {
         const Outlook& o = sky_[d];
-        const float mid = x + (float(d) - 0.5f) * w / 3, faint = d == 1 ? 1.0f : d == 2 ? 0.8f : 0.6f;
+        const float one = (w - first - 4 * s) / float(days), a = x + first + one * float(d - 1), faint = d == 1 ? 1.0f : d == 2 ? 0.8f : 0.6f;
         static const char* const names[] = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
         const int week = ((c.hour / 24 + d) % 7 + 7 + 2) % 7;      // 1 January 1936 was a Wednesday
-        p.sign(mid, y + 32 * s, names[week], 10.5f, kFaint, Centre);
-        picture(p, mid, y + 46 * s, o.sky);
-        p.sign(mid, y + 68 * s, say("%d\u00b0", o.soil.noon), 13, alpha(kInk, faint), Centre);
-        p.t.box(mid - 13 * s, y + 73 * s, mid + 13 * s, y + 76 * s, colour(c.going(o.soil)));
+        picture(p, a + 12 * s, y + 20 * s, o.sky);
+        p.sign(a + 26 * s, y + 15 * s, names[week], 10.5f, kFaint), p.sign(a + 26 * s, y + 30 * s, say("%d\u00b0", o.soil.noon), 13, alpha(kInk, faint));
+        p.t.box(a + 2 * s, y + 35 * s, a + one - 8 * s, y + 38 * s, colour(c.going(o.soil)));
     }
     if (over(r)) {
         std::string t = std::string(word(now)) + " " + skyAt_;

@@ -267,6 +267,7 @@ float Ui::marchRows(Paint& p, app::Game& g, float y) {
         const Hq& q = c.hqs[size_t(m.hq)];
         std::string who = bare(q.name), way = q.leave == Hq::ByCourse && !q.held ? q.chosen.name : q.leave == Hq::ByStaff && !q.held ? m.goal >= 0 ? "its own plan, " + english(c.place(m.goal)) : "its own plan" : m.goal >= 0 ? "Attack " + english(c.place(m.goal)) : "";
         if (way.starts_with("Attack ") && way.size() > 7) way = way.substr(7);        // "3rd Army: towards Merzig"
+        if (way.starts_with("Cut off the enemy ")) way = "pocket " + way.substr(18);
         if (!way.empty()) who += ": " + way;
         const auto why = m.why.empty() ? std::vector<std::string>{} : p.lines(m.why + ".", 12.5f, e - x);
         const auto line = p.lines(m.line, 12.5f, e - x);
@@ -274,7 +275,7 @@ float Ui::marchRows(Paint& p, app::Game& g, float y) {
         const Rect r{diary_.x0 + 5 * s, y, diary_.x1 - 5 * s, y + tall};
         if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
         p.t.box(diary_.x0 + 5 * s, y + 3 * s, diary_.x0 + 8 * s, y + tall - 3 * s, m.stuck ? kRed : kBlue);
-        while (who.size() > 8 && p.t.width(who, {13.5f * s, 0, 0, 0.012f, Text::Sign}) > e - x) chop(who);
+        if (const Text::Style in{13.5f * s, 0, 0, 0.012f, Text::Sign}; p.t.width(who, in) > e - x) { while (who.size() > 8 && p.t.width(who + "\u2026", in) > e - x) chop(who); who += "\u2026"; }
         p.sign(x, y + 14 * s, who, 13.5f, kBlue);
         for (size_t i = 0; i < line.size(); ++i) p.sign(x, y + (28 + 14 * float(i)) * s, line[i], 12.5f, m.stuck ? kRed : kInk);
         for (size_t i = 0; i < why.size(); ++i) p.sign(x, y + (28 + 14 * float(line.size() + i)) * s, why[i], 12.5f, m.stuck ? kRed : kFaint);

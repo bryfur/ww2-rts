@@ -223,7 +223,7 @@ void States::judge(int q, const Crisis& c, int deed, bool quiet, uint8_t* first,
         const int f = asked ? sum(p, q, c, deed, pass ? first : c.stand, quiet).firm() : 0;
         (pass ? stands : first)[p] = !asked ? uint8_t(Nothing) : last_.side[p].foes.has(c.claimant) ? uint8_t(Fights) : p == player && (c.mine & 7) == 3 ? std::min<uint8_t>(Protests, rung(f, deed >= 2)) : p == player && c.limit ? std::min<uint8_t>(uint8_t(c.limit - 1), rung(f, deed >= 2)) : rung(f, deed >= 2);
         // Over an ocean nobody goes to a war of others for what he has at stake there: only for a word he has given, or when it has come to him.
-        if (asked && c.claimant >= 0 && data->far(p) && !data->far(c.claimant) && p != data->questions[size_t(q)].target && !last_.side[p].foes.has(c.claimant) && !vouched(p, q, c.claimant)) (pass ? stands : first)[p] = std::min<uint8_t>((pass ? stands : first)[p], Protests);
+        if (asked && c.claimant >= 0 && (data->far(p) != data->far(c.claimant) || (data->far(p) && colony(q))) && p != data->questions[size_t(q)].target && !last_.side[p].foes.has(c.claimant) && !vouched(p, q, c.claimant)) (pass ? stands : first)[p] = std::min<uint8_t>((pass ? stands : first)[p], Protests);
         if (!treaties_.empty() && c.claimant >= 0 && p != data->questions[size_t(q)].target && atPeace(p, c.claimant)) (pass ? stands : first)[p] = std::min<uint8_t>((pass ? stands : first)[p], Protests);
         if (p == player && asked && (pass ? stands : first)[p] < c.floor) (pass ? stands : first)[p] = c.floor;
         if (pass && firm) firm[p] = f;
@@ -433,7 +433,7 @@ bool States::prevails(int q) const {
     const int by = crises_[size_t(q)].claimant, t = data->questions[size_t(q)].target;
     int64_t theirs = last_.side[t].beaten ? 0 : seen(by, t);
     for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && p != t && !last_.side[p].beaten && (stake(p, q) >= 200 || vouched(p, q, by))) theirs += seen(by, p) / 2;
-    return int64_t(seen(by, by)) / 5 > theirs;
+    return int64_t(seen(by, by)) * std::min(20, data->questions[size_t(q)].want) / 100 > theirs;         // nobody throws in more of his army than the thing is worth to him; a fifth at most
 }
 void States::strike(int q, int deed) {                          // force, with or without a fight. Where nobody resists the others see a march, not a war
     Crisis& c = crises_[size_t(q)];
@@ -493,8 +493,9 @@ void States::go(int q) {
         if (late && !fights(c.deed)) { act(What::Yield, t, by, q, -1, does(t, " gives way") + because(t, q)), c.stage = Agreed, c.moved = today; return; }
         if (late && !c.warned) c.warned = 1, act(What::Refuse, t, by, q, -1, does(t, " refuses") + because(t, q));
         // Somebody who dreads a general war sees two others make ready for it, and offers his table.
-        if (c.host < 0 && c.warned && left <= std::max(8, k.days / 4)) for (int p = 0; p < n; ++p) {
-            if (p == by || p == t || data->far(p) != data->far(by) || dread_[p] < kDreads || last_.side[p].foes || stake(p, q) == 0 || (c.stand[p] >= Mobilises && !(p == player && c.table == 3))) { if (p == player && c.table == 1) c.table = 0; continue; }      // who has mobilised offers no table by himself; but what the player has signed is sent
+        // Beyond Europe there is no such table: Geneva had talked about Manchuria for two years, and Japan had walked out.
+        if (c.host < 0 && c.warned && !data->far(by) && left <= std::max(8, k.days / 4)) for (int p = 0; p < n; ++p) {
+            if (p == by || p == t || data->far(p) || dread_[p] < kDreads || last_.side[p].foes || stake(p, q) == 0 || (c.stand[p] >= Mobilises && !(p == player && c.table == 3))) { if (p == player && c.table == 1) c.table = 0; continue; }      // who has mobilised offers no table by himself; but what the player has signed is sent
             if (p == player && c.table != 3) {                  // his to offer
                 if (c.table == 2) continue;
                 if (!c.table && left > 2) { c.table = 1, c.tableDue = today + 2; return; }
@@ -910,16 +911,19 @@ void States::matters() {
     if (matter_ >= 0) { if (today >= matterDue_) { settle(matter_, data->matters[size_t(matter_)].star); return; } else if (!holds(data->matters[size_t(matter_)].needs, last_)) matter_ = matterDue_ = -1; return; }
     for (size_t r = 0; r < asked_.size(); ++r) if (asked_[r] >= 0 && !signed_for_[r] && data->acts[r].power == player) lastAsked_ = std::max(lastAsked_, today);        // something else lies there; what he has signed or begun himself only waits for its day
     if (last_.side[player].beaten) return;
-    for (auto& c : crises_) if (c.stage >= Talks && c.stage < Fighting && (c.claimant == player || c.rise || c.table == 1 || c.brief == 1)) return; else if (c.stage >= Marched && c.stage <= Fighting && (c.mine & 7) == 1) return;
+    // While a demand of his own comes to a head nobody else's business comes, but whoever writes about that demand does.
+    bool claims = false;
+    for (auto& c : crises_) if (c.stage >= Talks && c.stage < Fighting && c.claimant == player) claims |= c.stage > Talks || c.due - today <= 30;          // the last month. Ours
+    for (auto& c : crises_) if (c.stage >= Talks && c.stage < Fighting && (c.rise || c.table == 1 || c.brief == 1)) return; else if (c.stage >= Marched && c.stage <= Fighting && (c.mine & 7) == 1) return;
     const int since = today - lastAsked_, luck = int(roll(player, 930, lastAsked_) % 100);
     // Within two quarters of its own; and drawn forward by one, when nothing has been asked for eighty days.
     int best = -1;
-    if (since >= 14) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; !m.letter && m.power == player && m.from + 91 > begins_ && !settled_[i] && today >= m.from - (since >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_) && askable(int(i)))
+    if (since >= 14 && !claims) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; !m.letter && m.power == player && m.from + 91 > begins_ && !settled_[i] && today >= m.from - (since >= 80 ? 91 : 0) && today < m.from + 3 * 91 && holds(m.needs, last_) && askable(int(i)))
         if (best < 0 || m.from < data->matters[size_t(best)].from) best = int(i);
     // Whoever is courted has letters between the questions of his own cabinet: one paper at a time, the next after eight to sixteen days or as its file says, in a great week after two, and of the letters the one that presses most.
     int letter = -1, presses = 0;
-    const auto& post = data->post[player];
-    if (since >= kHurry) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && m.power == player && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && holds(m.needs, last_) && askable(int(i))) {
+    const auto& post = last_.side[player].foes ? data->fights[player] : data->post[player];
+    if (since >= kHurry) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && m.power == player && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && (!claims || std::any_of(m.needs.begin(), m.needs.end(), [&](const Fact& f) { return f.kind == Fact::Open && !f.no && crises_[size_t(f.a)].claimant == player; })) && holds(m.needs, last_) && askable(int(i))) {
         int w = m.weight + int(roll(player, m.dice, lastAsked_) % 10);
         for (auto& [when, points] : m.more) if (holds(when, last_)) w += points;
         if ((since >= post.least + luck % (post.most - post.least + 1) || w >= kHurries) && (letter < 0 || w > presses)) letter = int(i), presses = w;
@@ -1230,7 +1234,7 @@ States::Speech States::speech(int p, int q, const Sum& s, const Crisis& c, int s
     const Power& self = data->powers[size_t(p)];
     const int by = c.claimant >= 0 ? c.claimant : k.claimant;
     // Whoever lies beyond an ocean and has given no word there has no border to man and nobody to call up for it: "The United States may man its border" stood in the paper of 1 September 1939.
-    const int firm = data->far(p) && !data->far(by) && s.word <= 0 && p != k.target && !last_.side[p].foes.has(by) ? std::min(s.firm(), kCover - 1) : s.firm();
+    const int firm = data->far(p) && (by < 0 || !data->far(by) || colony(q)) && s.word <= 0 && p != k.target && !last_.side[p].foes.has(by) ? std::min(s.firm(), kCover - 1) : s.firm();
     if (by < 0) return {" is not asked", {}};
     const std::string him = us(by), ally = self.leans.empty() ? "" : the(self.leans[0]), victim = k.target >= 0 && k.target != p ? us(k.target) : "";
     const bool fighting = last_.side[p].foes.has(by), mine = p == k.target;
@@ -1450,7 +1454,8 @@ std::vector<uint8_t> States::save() const {
     const_cast<States*>(this)->visit(w);                        // a Writer changes nothing
     return std::move(w.out);
 }
-bool States::load(const std::vector<uint8_t>& b, std::shared_ptr<const Data> d) {
+bool States::load(const std::vector<uint8_t>& b, std::shared_ptr<const Data> d, std::string* why) {
+    auto later = [&](const char* what) { if (why) *why = std::string("it was saved by a later edition of the game, which knows ") + what + " that this one does not have"; return false; };
     if (b.size() < 8 || std::memcmp(b.data(), kMagic, 7) || !d) return false;
     Reader r{b.data() + 8, b.data() + b.size(), b[7] == 'D' || b[7] == 'E' ? 4 : b[7] == 'C' ? 3 : b[7] == 'B' ? 2 : 0};
     if (!r.version) return false;
@@ -1468,12 +1473,14 @@ bool States::load(const std::vector<uint8_t>& b, std::shared_ptr<const Data> d) 
         for (const bool who : {true, false}) {
             uint32_t count = 0;
             one(r, count);
-            if (!r.ok || count > (who ? size_t(d->own()) : d->questions.size())) return false;
+            if (!r.ok || count > 100000) return false;
+            const char* const news = who ? "governments" : "quarrels between governments";
+            if (count > (who ? size_t(d->own()) : d->questions.size())) return later(news);
             for (uint32_t i = 0; i < count; ++i) {
                 uint32_t x = 0;
                 one(r, x);
                 if (x == nameOf(who ? d->powers[i].id : d->questions[i].id)) continue;
-                if (who || x != nameOf("")) return false;
+                if (who || x != nameOf("")) return later(news);
                 since.push_back(i);                             // nothing stood there, and today an attack on a power that has come since
             }
             if (who) r.powers = {int(count), int(d->rifts.size())}; else n.crises_.resize(count);

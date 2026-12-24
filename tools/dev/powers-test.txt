@@ -24,6 +24,8 @@ click @country:United_States
 expect country United States
 wait 2.5
 shot powers2
+mousemove @land:page
+wheel -9
 click @land:group:Help_and_trade
 wait 0.4
 shot powers3
@@ -33,10 +35,17 @@ click @country:Japan
 expect country Japan
 wait 2.5
 shot powers4
+mousemove @land:page
+wheel -9
 click @land:record
 wait 0.6
 shot powers9
 key escape
+wait 0.4
+click @land:war
+wait 0.6
+shot powers10
+click @button:Peace
 wait 0.4
 try @land:away
 wait 0.4

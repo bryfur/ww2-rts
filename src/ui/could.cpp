@@ -31,8 +31,8 @@ void Ui::couldSheet(Paint& p, app::Game& g) {
     p.sheet({x0, y0, x0 + w, y0 + h}, 23);
     hots_.push_back({{x0, y0, x0 + w, y0 + h}, {}, {}});
     const float x = x0 + 36 * s, e = x0 + w - 36 * s, mid = x + 236 * s, top = y0 + 88 * s, bottom = y0 + h - 66 * s;
-    p.title(x, y0 + 46 * s, "Decisions", 32), p.sign(e, y0 + 46 * s, calendar::words(g.war->hour / 24), 13, kFaint, Right);
-    p.sign(x, y0 + 64 * s, "What you can set in motion yourself. You can stop it until the day it is done.", 13, kFaint);
+    governmentHead(p, g, x, y0 + 42 * s, false), p.sign(e, y0 + 46 * s, calendar::words(g.war->hour / 24), 13, kFaint, Right);
+    p.sign(x, y0 + 68 * s, "What you can set in motion yourself. You can stop it until the day it is done.", 13, kFaint);
     p.t.box(x, y0 + 74 * s, e, y0 + 74 * s + l, alpha(kInk, 0.7f));
     if (could_.empty()) p.sign(x, top + 24 * s, g.war->since() < 7 ? "The ministries open at six in the morning." : "There is nothing to decide today.", 14);
     // The list.

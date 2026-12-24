@@ -104,10 +104,9 @@ void Ui::pathsSheet(Paint& at, app::Game& g) {
     const Laid laid = lay(p, 27);
     p.sheet({x0, y0, x0 + W, y0 + H}, 27);
     hots_.push_back({{x0, y0, x0 + W, y0 + H}, {}, [](int) {}});
-    p.title(x, y0 + 45 * s, "Paths", 34);
-    p.emblem(x + p.headWidth("Paths", 34) + 26 * s, y0 + 34 * s, 13 * s, g.war->nations[g.nation].name);
+    governmentHead(p, g, x, y0 + 43 * s, true);
     p.sign(e, y0 + 45 * s, calendar::words(g.war->hour / 24), 13, kFaint, Right);
-    p.sign(x + p.headWidth("Paths", 34) + 48 * s, y0 + 39 * s, "Long aims, step by step. A step takes something on its first day and brings something on its last. In brackets: points, as governments weigh.", 13, kFaint);
+    p.sign(e - 120 * s, y0 + 45 * s, "A step takes something on its first day and brings something on its last. In brackets: points, as governments weigh.", 13, kFaint, Right);
     p.t.box(x, y0 + 58 * s, e, y0 + 58 * s + l, alpha(kInk, 0.7f));
     if (lanes_.empty()) { p.sign(x, y0 + 90 * s, "The ministries open at six in the morning.", 14); }
     laneAt_ = std::clamp(laneAt_, 0, std::max(0, int(lanes_.size()) - 1));

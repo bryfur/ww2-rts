@@ -3,6 +3,7 @@
 // been answered, or has lain there for four days; "Not now" is good for a week, in peace for a month. The button of the page it speaks of has a small blue point, and no other has one.
 // Red with a number on a button is only for what is lost if he does not look: armies that wait for his word.
 // And one rule for the clock: what lies over the map, a page or a paper, holds it as long as it lies there, whoever has opened it; what lies beside the map does not.
+#include "campaign/chancellery.hpp"
 #include "nation/speech.hpp"
 #include "sound/cue.hpp"
 #include "ui.hpp"
@@ -35,6 +36,17 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         if (l.empty()) return q;
         q.who = "The navy proposes", q.text = l[0].why, q.what = l[0].what, q.id = "sea:" + std::to_string(l[0].fleet) + ":" + std::to_string(int(l[0].order.what)) + l[0].order.where.name;
         q.go = [this, &g, i = l[0]] { takeFleet(g, i.fleet), standings_[i.fleet] = i.order; const auto m = i.order.where.middle(); g.lookAt(m.x, m.y, std::max(700e3, i.order.where.reach * 5.0)); };
+    } else if (key == "send") {                                 // an army that meets nobody, and an ally who stands alone before the enemy: London in September 1939
+        if (!c.war(g.nation) || std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { return u.nation == g.nation && u.inField() && c.law[size_t(u.cell)] == g.nation && c.foesNear(g.nation, u.cell, 12) > 0; })) return q;
+        int host = 0, most = 0;
+        for (size_t a = 1; a < c.nations.size(); ++a) if (int(a) != g.nation && !c.nations[a].fallen && c.friends(g.nation, uint8_t(a)) && c.war(uint8_t(a)) && !c.force(g.nation, uint8_t(a))) if (const int n = c.maySend(uint8_t(a)); n > most) most = n, host = int(a);
+        if (!host) return q;
+        const std::string land = c.nations[size_t(host)].name;
+        const Dispatch go = dispatch(c, uint8_t(host), most);
+        const std::string first = go.ashore.empty() ? "" : calendar::words(go.ashore[0]);
+        static const char* const many[] = {"", "One division", "Two divisions", "Three divisions", "Four divisions", "Five divisions", "Six divisions"};
+        q.who = land + " stands without us", q.text = std::string(many[std::clamp(most, 1, 6)]) + " can go there now" + (go.ashore.empty() ? "." : ", the first ashore about " + first.substr(0, first.rfind(' ')) + "."), q.what = "How many, and under whose command?", q.word = "Decide", q.id = "send:" + std::to_string(host);
+        q.go = [this, &g, host] { abroadOpen(g, uint8_t(host)); };
     } else if (key == "front") {                                // where nothing moves there is still the other side's wire: a thin place that patrols have found
         if (!c.calms || !c.war(g.nation)) return q;
         for (int h : lulls(g)) if (const Hq& k = c.hqs[size_t(h)]; q.id.empty() && k.thin >= 0 && c.enemies(g.nation, c.owner[size_t(k.thin)]) && c.considerForay(k.thin, false) && !notNow_.count("thin" + std::to_string(k.thin))) {
@@ -114,10 +126,12 @@ void Ui::propose(app::Game& g) {
     if (turnHour_ == c.hour) return;
     turnHour_ = c.hour, abroadHour(g);
     struct Staff { const char* key; int first; };               // not before this day of the war
-    static const Staff war[] = {{"men", 0}, {"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"men", 1}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
+    static const Staff war[] = {{"send", 0}, {"men", 0}, {"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"men", 1}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
     const int day = (c.hour - c.start) / 24, rest = peace ? 30 * 24 : 7 * 24;
     // An army without a commander does not wait until another staff's four days are over.
     if (!peace && turn_.key != "men") if (Bid q = proposalOf(g, "men"); q.go && !q.id.empty()) turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);
+    // Nor does an ally who stands alone, in the first days of a war: whatever staff was speaking in peace is heard later.
+    if (!peace && turn_.key != "men" && turn_.key != "send" && !heardOut_.count("send")) if (Bid q = proposalOf(g, "send"); q.go && !q.id.empty()) turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);
     if (!turn_.key.empty()) {                                   // still true, and not for ever
         const Bid now = proposalOf(g, turn_.key);
         if (now.go && now.id == turn_.id && c.hour < turnSince_ + (peace ? 21 : 4) * 24) { turn_ = now; return; }

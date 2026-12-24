@@ -75,7 +75,7 @@ struct Taken {
 
 void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plots* plots, const std::vector<uint64_t>* ruins) const {
     const auto size = float(tileSize(level));
-    const double ox = tx * tileSize(level), oy = ty * tileSize(level), X = kX0 + ox, Y = kY0 + oy;       // ox, oy: counted from the map's corner, never below 0
+    const double ox = tx * tileSize(level), oy = ty * tileSize(level), X = left + ox, Y = kY0 + oy;       // ox, oy: counted from the map's corner, never below 0
     std::vector<Thing> kinds[kThingKinds];
     const Look here = look(X + size / 2, Y + size / 2);
     const Style style = here.style();
@@ -124,7 +124,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     if (net_.count) {
         const double side = tileSize(kNetLevels[0]);
         for (auto j = int64_t(std::floor((Y - 60 - kY0) / side)); j <= int64_t(std::floor((Y + size + 60 - kY0) / side)); ++j)
-            for (auto i = int64_t(std::floor((X - 60 - kX0) / side)); i <= int64_t(std::floor((X + size + 60 - kX0) / side)); ++i) near.push_back(chunk(kNetLevels[0], i, j));
+            for (auto i = int64_t(std::floor((X - 60 - left) / side)); i <= int64_t(std::floor((X + size + 60 - left) / side)); ++i) near.push_back(chunk(kNetLevels[0], i, j));
     }
     if (net_.count) for (auto& b : bridges(X - 300, Y - 300, X + size + 300, Y + size + 300, 6)) taken.take(float(b.x - X), float(b.y - Y), b.turn, b.length + 8, b.width + 5);
     for (auto& w : works) if (std::fabs(w.x - X - size / 2) < size * 3.2 && std::fabs(w.y - Y - size / 2) < size * 3.2) for (auto& y : yards(w)) taken.take(float(w.x - X) + y.x, float(w.y - Y) + y.y, float(y.eighth) * kPi / 4, 400, 270);    // drawn by src/render/bridges.cpp

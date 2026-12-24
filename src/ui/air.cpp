@@ -290,6 +290,18 @@ void Ui::airThink(const app::Game& g) {
         if (under) { AirOrder o; o.what = Sortie::Superiority, o.hq = under->hq; offer(best(Role::Fighter, Role::Fighter, under->cell, 40), o, "The enemy's fighters hold the sky over " + theHq(bare(c.hqs[size_t(under->hq)].name)) + "."); }
         if (alone) { AirOrder o; o.what = Sortie::Support, o.hq = alone->hq; offer(best(Role::Dive, Role::Bomber, alone->cell, 40), o, capital(theHq(bare(c.hqs[size_t(alone->hq)].name))) + " attacks, and no aircraft helps it."); }
         for (size_t i = c.bombings.size(); i-- > 0 && c.hour - c.bombings[i].hour < 6 * 24;) if (const auto& s = c.bombings[i]; c.friends(g.nation, s.on)) { AirOrder o; o.what = Sortie::Home, o.cell = s.cell, o.reach = 150; offer(best(Role::Fighter, Role::Fighter, s.cell, 150), o, c.place(s.cell) + " was bombed, and no fighters are told off to guard our towns."); break; }
+        // Whose army meets nobody can still reach the enemy's fleet at anchor: Wilhelmshaven on 4 September 1939.
+        if (armies.empty() && c.sea && g.nation < c.sea.known.size()) {
+            const navy::Port* there = nullptr;
+            int most = 0;
+            for (auto& p : c.sea.book->ports) if (!p.station && p.size >= 2) {
+                int n = 0;
+                const auto& k = c.sea.known[g.nation];
+                for (size_t i = 0; i < k.size() && i < c.sea.squadrons.size(); ++i) if (const navy::Sight& x = k[i]; x.hour >= 0 && (x.flags & navy::Sight::Port) && x.ships && navy::Kind(x.kind) <= navy::Kind::Cruiser && c.enemies(g.nation, c.sea.squadrons[i].nation) && std::hypot(double(x.at.x) - p.at.x, double(x.at.y) - p.at.y) < 30e3) n += x.ships;
+                if (n > most) most = n, there = &p;
+            }
+            if (there && most >= 2) { AirOrder o; o.what = Sortie::Ports, o.cell = c.ground->cellAt(there->at.x, there->at.y), o.reach = 60; if (o.cell >= 0) offer(best(Role::Bomber, Role::Bomber, o.cell, 400), o, "The enemy's great ships lie in harbour at " + english(there->name) + ", and nothing of ours can touch them there but bombers."); }
+        }
         int junction = -1;
         for (auto& q : c.ground->cities) if (q.people >= 60 && c.ground->rail[size_t(q.cell)] && c.against(g.nation, c.owner[size_t(q.cell)]) && c.track[size_t(q.cell)] >= 100 && c.foesNear(g.nation, q.cell, 20) > 0 && (junction < 0 || c.trains[size_t(q.cell)] > c.trains[size_t(junction)])) junction = q.cell;
         if (junction >= 0 && c.trains[size_t(junction)] > 1) { AirOrder o; o.what = Sortie::Rails, o.cell = junction, o.reach = 80; offer(best(Role::Bomber, Role::Bomber, junction, 80), o, "The enemy's trains for the front run through " + c.place(junction) + "."); }
@@ -335,10 +347,17 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
         int ready = 0, now = 0, lost = 0;
         double men = 0;
         for (auto& k : b.kinds) ready += k.ready, now += k.now, lost += k.lost, men += k.men;
-        fact("Fit to fly", say("%s of %s", thousands(ready).c_str(), thousands(now).c_str()), float(ready) / float(std::max(1, now)), ready * 2 < now, 0);
+        // The answer first: how many can fly today, and in a war whose sky it is.
+        const std::vector<Figure> top{{thousands(b.kinds[0].ready), "fighters ready"}, {thousands(b.kinds[1].ready + b.kinds[2].ready), "bombers"}, {say("%d %%", ready * 100 / std::max(1, now)), "of all can fly", ready * 2 < now}};
+        item(43, [this, &p, s, top](float x, float y, float r) { figures(p, {x - 7 * s, y, r + 7 * s, y + 41 * s}, top, [this] { airPage_ = true, airTab_ = 0, airTop_ = 0, sound::play(sound::Cue::Paper); }, "air:bill", "Aircraft and crews: lost, new and ready"); });
         if (c.war(g.nation)) {
             const int sum = b.ours + b.theirs + b.open;
-            fact("Whose sky", !sum ? "nobody fights for it" : b.theirs == 0 && b.open == 0 ? "ours, wherever we fly" : say("ours in %d of %d areas", b.ours, sum), -1, b.theirs > b.ours, 0);
+            if (sum) item(38, [&p, s, l, b, sum](float x, float y, float r) {
+                p.sign(x, y + 13 * s, "Whose sky", 13), p.sign(r, y + 13 * s, b.theirs == 0 && b.open == 0 ? std::string("ours, wherever we fly") : say("ours in %d of %d areas", b.ours, sum), 13, b.theirs > b.ours ? kRed : kInk, Right);
+                float a = x;
+                for (auto [n, ink] : {std::pair{b.ours, kBlue}, {b.open, alpha(kInk, 0.2f)}, {b.theirs, kRed}}) { const float w = (r - x) * float(n) / float(sum); if (n) p.t.box(a, y + 20 * s, a + w - l, y + 29 * s, ink); a += w; }
+            });
+            else fact("Whose sky", "nobody fights for it", -1, false, 0);
             if (!b.weeks.empty()) fact("Lost this week, ours / theirs", say("%d / %d", b.weeks.back().ours, b.weeks.back().theirs), -1, b.weeks.back().ours > b.weeks.back().theirs * 2 && b.weeks.back().ours > 20, 0);
             if (b.killed || b.suffered) fact("Townspeople killed", say("%s by us, %s here", thousands(b.killed).c_str(), thousands(b.suffered).c_str()), -1, false, 1);
         }
@@ -359,22 +378,32 @@ float Ui::layAir(Paint& p, app::Game& g, float width, float most) {
             });
         } else rule();
         const auto rows = airRows(g);
+        // What all of them do alike is said once, over the list.
+        const std::string first = rows.empty() ? "" : airDoing(g, rows[0].hq);
+        const bool alike = rows.size() > 1 && std::all_of(rows.begin(), rows.end(), [&](auto& w) { return !c.airHqs[size_t(w.hq)].held && !flights_.count(w.hq) && airDoing(g, w.hq) == first; });
+        item(18, [&p, s, doing = alike ? first : std::string("Commands")](float x, float y, float r) { p.sign(x, y + 13 * s, doing, 12, kFaint), p.sign(r, y + 13 * s, "ready to fly", 12, kFaint, Right); });
+        const float high = alike ? 25 : 36;
         float used = 46 * s;
         for (auto& i : seaItems_) used += i.h;
-        const size_t room = size_t(std::max(3.0f, (most - used) / (36 * s)));
+        const size_t room = size_t(std::max(3.0f, (most - used) / (high * s)));
         airTop_ = std::clamp(airTop_, 0, std::max(0, int(rows.size()) - int(room)));
-        for (size_t k = size_t(airTop_); k < rows.size() && k < size_t(airTop_) + room; ++k) item(36, [this, &p, &g, s, w = rows[k]](float x, float y, float r) {
+        for (size_t k = size_t(airTop_); k < rows.size() && k < size_t(airTop_) + room; ++k) item(high, [this, &p, &g, s, high, alike, w = rows[k]](float x, float y, float r) {
             const AirHq& q = g.war->airHqs[size_t(w.hq)];
-            const Rect row{x - 7 * s, y, r + 7 * s, y + 36 * s};
+            const Rect row{x - 7 * s, y, r + 7 * s, y + high * s};
             if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, alpha(kInk, 0.07f));
             const float gx = r - 36 * s, tx = x + float(w.depth) * 12 * s;
-            const std::string many = say("%d", w.ready);
-            p.sign(gx - 6 * s, y + 15 * s, many, 12.5f, kInk, Right);
-            gaugeOf(p, {gx, y + 6 * s, r, y + 14 * s}, float(w.ready) / float(std::max(1, w.start)));
-            p.sign(tx, y + 15 * s, cut(p, listed(q.name), 14.5f, gx - 38 * s - tx), 14.5f, q.held ? kBlue : kInk);
-            p.sign(tx, y + 30 * s, fitting(p, flights_.count(w.hq) ? "In pencil: " + sentence(g, flights_.at(w.hq)) : airDoing(g, w.hq), 11.5f, r - tx), 11.5f, q.held ? kBlue : kFaint);
+            const bool whole = w.ready * 10 >= w.start * 8;     // some are always in the workshops: the number alone
+            p.sign(whole ? r : gx - 6 * s, y + 16 * s, say("%d", w.ready), 14, kInk, Right);
+            if (!whole) gaugeOf(p, {gx, y + 7 * s, r, y + 15 * s}, float(w.ready) / float(std::max(1, w.start)));
+            p.sign(tx, y + 16 * s, cut(p, listed(q.name), 14.5f, gx - 38 * s - tx), 14.5f, q.held ? kBlue : kInk);
+            if (!alike) p.sign(tx, y + 30 * s, fitting(p, flights_.count(w.hq) ? "In pencil: " + sentence(g, flights_.at(w.hq)) : airDoing(g, w.hq), 11.5f, r - tx), 11.5f, q.held ? kBlue : kFaint);
             hots_.push_back({row, [this, &g, h = w.hq, view = p.v.camera.dist] { takeAir(g, h, view); }, [this](int d) { airTop_ -= d; }, "air:" + q.name});
         });
+        used = 46 * s;
+        for (auto& i : seaItems_) used += i.h;
+        std::string best;                                       // the fighter of which we have most
+        if (const campaign::Country* k = booksOf(g)) { int64_t many = 0; const auto& all = k->files->data->designs; for (size_t i = 0; i < all.size(); ++i) if (all[i].kind == nation::Fighter && k->economy.fielded(int(i)) > many) many = k->economy.fielded(int(i)), best = all[i].id; }
+        if (!best.empty()) photoItem(p, g, most - used, best, nation::Fighter);
     } else {
         const AirHq& q = c.airHqs[size_t(open)];
         item(20, [this, &p, &g, s](float x, float y, float r) { linkRow(p, {x - 7 * s, y - 2 * s, r + 7 * s, y + 18 * s}, "Back to the whole air force", [this] { airHq_ = -1, airPick_.clear(), giving_ = false, tool_ = Tool::None; }, "air:all"); (void)g; });

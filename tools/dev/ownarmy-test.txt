@@ -18,6 +18,10 @@ click @army:10th_Army
 wait 0.3
 meet @brush:front
 no @brush:group
+# Its last corps stand below the edge of the list.
+mousemove @army:10th_Army
+wheel -3
+wait 0.3
 click @army:XVI_Corps*
 wait 0.3
 keydown shift

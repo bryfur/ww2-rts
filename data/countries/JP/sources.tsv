@@ -1,0 +1,80 @@
+key	title	where	licence	confidence
+# Where the facts of this folder come from. Keys not found here are in data/nation/sources.tsv (ours, OOB). Articles of the encyclopaedia were read as text in December 2026; facts only, no wording.
+# confidence: of the source as a whole. memory: from general histories the writer knows, not looked up.
+# Not opened, though they would be the better source: Senshi Sosho, the war history of Japan's defence institute; J. B. Cohen, Japan's Economy in War and Reconstruction (1949); M. Barnhart, Japan Prepares for Total War; E. Drea, Japan's Imperial Army; R. Mitter, China's War with Japan; Hata Ikuhiko and Yoshimi Yoshiaki on the crimes; J. Marshall, To Have and Have Not.
+# ==== The state
+JP_CABINETS	The ten cabinets from Okada to Tojo with every minister and his days	jawiki: 岡田内閣, 廣田内閣, 林内閣, 第1次近衛内閣, 平沼内閣, 阿部内閣, 米内内閣, 第2次近衛内閣, 第3次近衛内閣, 東條内閣	CC BY-SA, facts only	high
+JP_WARMIN	Ministers of War 1934 to 1945 with their days	enwiki: Ministry of the Army (Japan)	CC BY-SA, facts only	high
+JP_NAVYMIN	Ministers of the Navy 1932 to 1945 with their days	enwiki: Ministry of the Navy (Japan)	CC BY-SA, facts only	high
+JP_FLEET	Commanders of the Combined Fleet with their days	jawiki: 連合艦隊司令長官	CC BY-SA, facts only	high
+JP_CHIEFS	Chiefs of the Naval General Staff; the army's from memory	jawiki: 軍令部総長; enwiki: Imperial Japanese Army General Staff Office	CC BY-SA, facts only	high
+JP_HIROTA	Hirota Koki: his cabinet, the rule that the ministers of the services must be serving officers, the fundamentals of national policy	enwiki: Kōki Hirota	CC BY-SA, facts only	high
+JP_FEB26	The rising of 26 to 29 February 1936, the trial of Aizawa before it, the courts after it	enwiki: February 26 incident	CC BY-SA, facts only	high
+JP_TAKAHASHI	Takahashi Korekiyo: the end of the gold standard, borrowing from the bank, the cut of 1935	enwiki: Korekiyo Takahashi	CC BY-SA, facts only	high
+JP_LONDON	The second conference of London on fleets, December 1935 to March 1936	enwiki: Second London Naval Treaty	CC BY-SA, facts only	high
+JP_PEACELAW	The law for the preservation of the peace, 1925 and 1928	enwiki: Peace Preservation Law	CC BY-SA, facts only	high
+JP_TOKKO	The Special Higher Police	enwiki: Tokubetsu Kōtō Keisatsu	CC BY-SA, facts only	high
+JP_MOBLAW	The law of 1 April 1938 for the mobilisation of the nation	enwiki: State General Mobilization Law	CC BY-SA, facts only	high
+JP_ANTICOM	The pact of 25 November 1936 against the Comintern, its secret part, and what became of it in August 1939	enwiki: Anti-Comintern Pact	CC BY-SA, facts only	high
+# ==== The colonies, Manchuria, China
+JP_KOREA	Korea under Japan's rule	enwiki: Korea under Japanese rule	CC BY-SA, facts only	medium
+JP_MANCHUKUO	The state of Manchukuo	enwiki: Manchukuo	CC BY-SA, facts only	high
+JP_PINGTING	Pingtingshan, September 1932	jawiki: 平頂山事件; data/world/facts.tsv	CC BY-SA, facts only	medium
+JP_CHINAWAR	The war with China 1937 to 1945	enwiki: Second Sino-Japanese War	CC BY-SA, facts only	high
+JP_TRAUTMANN	The German ambassador between Tokyo and Nanking, November 1937 to January 1938	enwiki: Trautmann mediation	CC BY-SA, facts only	high
+JP_KHALKHIN	The battles of the Khalkhin Gol, May to September 1939, with both sides' counts	enwiki: Battles of Khalkhin Gol	CC BY-SA, facts only	high
+JP_TIENTSIN	The blockade of the concessions at Tientsin, 1939; how the services stood to the cabinet	enwiki: Tientsin incident	CC BY-SA, facts only	high
+JP_NANJING	The massacre of Nanking, and how the counts differ	enwiki: Nanjing Massacre	CC BY-SA, facts only	high
+JP_CHONGQING	The bombing of Chungking	enwiki: Bombing of Chongqing	CC BY-SA, facts only	high
+JP_WARCRIMES	Crimes of Japan's forces: gas, prisoners, labour	enwiki: Japanese war crimes	CC BY-SA, facts only	medium
+JP_731	Unit 731 at Pingfang	enwiki: Unit 731	CC BY-SA, facts only	high
+JP_COMFORT	The women who were held for the troops	enwiki: Comfort women	CC BY-SA, facts only	medium
+JP_LABOUR	Koreans taken to the mines and works of Japan from July 1939	enwiki: Korea under Japanese rule; data/world/facts.tsv	CC BY-SA, facts only	medium
+# ==== America, oil, the fleet
+JP_TREATY	America gives notice of the treaty of trade of 1911, 26 July 1939	enwiki: Events leading to the attack on Pearl Harbor	CC BY-SA, facts only	high
+JP_OILSHARE	Share of America in Japan's oil: over 80 per cent through the 1930s; 71.8 per cent of all takings in 1940 by the State Department's count, 93 by others who count crude alone	historytoday.com, Pearl Harbor: the first energy war; history.state.gov, frus1941v04; seen as extracts of a search	facts only	medium
+JP_YAMATO	Yamato and Musashi, laid down November 1937 and March 1938	enwiki: Yamato-class battleship	CC BY-SA, facts only	high
+JP_ISHIWARA	General Ishiwara Kanji: Manchuria, against widening the war with China, his dismissal	enwiki: Kanji Ishiwara	CC BY-SA, facts only	high
+JP_WANG	Wang Ching-wei leaves Chungking; his government at Nanking	enwiki: Wang Jingwei regime	CC BY-SA, facts only	high
+JP_BURMAROAD	The road from Lashio to Kunming and its closing, July to October 1940	enwiki: Burma Road	CC BY-SA, facts only	high
+JP_INDOCHINA	Japanese troops in Tonkin, September 1940	enwiki: Japanese invasion of French Indochina; Second Sino-Japanese War	CC BY-SA, facts only	high
+JP_PEARL	From the quarrel over China to December 1941: embargoes, talks, conferences	enwiki: Events leading to the attack on Pearl Harbor	CC BY-SA, facts only	high
+JP_KONOE	Prince Konoe Fumimaro and his three cabinets	enwiki: Fumimaro Konoe	CC BY-SA, facts only	high
+JP_TRIPARTITE	The pact of 27 September 1940	enwiki: Tripartite Pact	CC BY-SA, facts only	high
+JP_NEUTRAL	The treaty of neutrality with Moscow, 13 April 1941	enwiki: Soviet–Japanese Neutrality Pact	CC BY-SA, facts only	high
+JP_KANTOKUEN	The special exercises of the Kwantung Army, July 1941, and the plan behind them	enwiki: Kantokuen	CC BY-SA, facts only	high
+JP_YAMAMOTO	Admiral Yamamoto Isoroku: against the pact and against the war, and the plan for Hawaii	enwiki: Isoroku Yamamoto	CC BY-SA, facts only	high
+JP_BRIDGE	The bridge at Wanping, 7 July 1937, and the garrison before it	enwiki: Marco Polo Bridge incident; jawiki: 盧溝橋事件 (data/world/army_sums.tsv)	CC BY-SA, facts only	high
+JP_GAMES	Tokyo's Olympic Games of 1940: the vote, the quarrel about the place, given back in July 1938	enwiki: 1940 Summer Olympics	CC BY-SA, facts only	high
+JP_SYNFUEL	Oil from shale at Fushun and from coal: the seven-year plan of 1937	jawiki: 陸軍燃料廠; memory	CC BY-SA, facts only	medium
+JP_UGAKI	General Ugaki: the order of January 1937 and the army's refusal; Foreign Minister in the summer of 1938	enwiki: Kazushige Ugaki	CC BY-SA, facts only	high
+JP_TOHOKU	The failed harvest of the north, 1934	jawiki: 昭和東北大飢饉; memory	CC BY-SA, facts only	medium
+JP_KAMIKAZE37	The flight from Tokyo to London, 6 to 9 April 1937	memory	facts only	medium
+JP_SHANGHAI37	The battle of Shanghai, August to November 1937	enwiki: Battle of Shanghai; Second Sino-Japanese War	CC BY-SA, facts only	high
+JP_PANAY	The sinking of the Panay, 12 December 1937	enwiki: USS Panay incident	CC BY-SA, facts only	high
+JP_COTTON	Cotton, dollars and the licences of 1937 and 1938	memory	facts only	low
+JP_USSBS36	United States Strategic Bombing Survey, Report No. 36: Coals and Metals in Japan's War Economy (Washington, April 1947): coal, ore, scrap, iron, steel by year from 1931, by source	ibiblio.org/hyperwar/NHC/NewPDFs/USAAF/United States Strategic Bombing Survey	work of the American government	high
+JP_USSBS54	United States Strategic Bombing Survey, Report No. 54: The War against Japanese Transportation 1941-1945 (Washington, May 1947): ships, railways, what was carried	ibiblio.org/hyperwar/NHC/NewPDFs/USAAF/United States Strategic Bombing Survey	work of the American government	high
+JP_CHIHA	The medium tank Type 97 and its two guns	enwiki: Type 97 Chi-Ha medium tank	CC BY-SA, facts only	high
+JP_RICE	Rice: harvests, Korea's and Formosa's share, the drought of 1939, white rice forbidden	jawiki: 米穀配給統制法; memory	CC BY-SA, facts only	medium
+JP_SAITO	The speech of Saito Takao, 2 February 1940, and what the Diet did with it	enwiki: Saitō Takao (politician); jawiki: 反軍演説	CC BY-SA, facts only	high
+JP_KIRI	The talks at Hong Kong called Kiri, December 1939 to September 1940	jawiki: 桐工作	CC BY-SA, facts only	medium
+JP_BATAVIA	The talks over oil at Batavia, September 1940 to June 1941	jawiki: 日蘭会商; data/world/states/questions.tsv, indies	CC BY-SA, facts only	medium
+JP_NOMURA	Admiral Nomura in Washington, 1941	enwiki: Kichisaburō Nomura	CC BY-SA, facts only	high
+JP_TOTALWAR	The Institute for Total War Studies and its exercise of summer 1941	jawiki: 総力戦研究所	CC BY-SA, facts only	high
+JP_LONGLANCE	The torpedo Type 93	enwiki: Type 93 torpedo	CC BY-SA, facts only	high
+JP_ZERO	The fighter A6M: what the navy asked for, and what was left out	enwiki: Mitsubishi A6M Zero	CC BY-SA, facts only	high
+JP_YAGI	Yagi Hidetsugu's aerial	enwiki: Yagi–Uda antenna	CC BY-SA, facts only	high
+JP_PURPLE	The cipher machine of the Foreign Ministry, and Berlin's warning of 1941	enwiki: Type B Cipher Machine	CC BY-SA, facts only	high
+JP_AYUKAWA	Ayukawa Yoshisuke and Manchurian Heavy Industries	enwiki: Yoshisuke Aikawa	CC BY-SA, facts only	high
+JP_KIRYU	Kiryu Yuyu's article of 11 August 1933 on air-raid drills over the Kanto	jawiki: 桐生悠々	CC BY-SA, facts only	medium
+JP_YONAI	Admiral Yonai: against the pact, and how the army brought down his cabinet	enwiki: Mitsumasa Yonai; jawiki: 米内内閣	CC BY-SA, facts only	high
+JP_IRAA	The Imperial Rule Assistance Association of 12 October 1940	enwiki: Imperial Rule Assistance Association	CC BY-SA, facts only	high
+JP_MATSUOKA	Matsuoka Yosuke	enwiki: Yōsuke Matsuoka	CC BY-SA, facts only	high
+JP_PRICES	The order of 18 September 1939 that froze prices, wages and rents	jawiki: 価格等統制令	CC BY-SA, facts only	high
+JP_OKAZAKI	T. Okazaki and T. Okubo: economic sanctions against Japan 1937 to 1945 (CIRJE discussion paper F-1233, University of Tokyo, 2024): tables on oil, scrap and the five-year plan	cirje.e.u-tokyo.ac.jp/research/dp/2024/2024cf1233.pdf	facts only	high
+JP_OILYEARS	Oil brought into Japan by year: 30.6 million barrels at the lowest, 37.1 in 1940; 54 million in store at the highest	historytoday.com, Pearl Harbor: the first energy war; cimsec.org; seen as extracts of a search	facts only	medium
+BMS41	Board of Governors of the Federal Reserve System: Banking and Monetary Statistics (1943), gold reserves of central banks	fraser.stlouisfed.org	work of the American government	high
+WP_JPCENSUS	Censuses of Japan, 1930, 1935 and 1940	enwiki: Demographics of the Empire of Japan; data/world/countries.tsv	CC BY-SA, facts only	high
+ww2weapons	Output of tanks, aircraft and lorries by year; key of data/world/sources.tsv	data/world/sources.tsv, ww2weapons	facts only	medium
+ussbs64	The survey's Report 64; key of data/world/sources.tsv	data/world/sources.tsv, ussbs64	work of the American government	high

@@ -342,6 +342,382 @@ costs It is quicker than anybody thought. The postmen have it done by midnight.
 gives call 3 in 1d;alarm GB 1;staff 97
 told Poland calls up its army without saying so
 
+# ==== The money, the sea, the men: the years before
+letter pl_zloty
+from PL
+writer Eugeniusz Kwiatkowski, Minister of the Treasury
+title Fifty-seven million in one month
+place 21.01 52.24 Warsaw
+sign gold
+need !held:austria
+weight 82
+text People stand before the Bank Polski and ask for gold. In one month it has given out fifty-seven million zloty of it. Adam Koc, who runs the bank, wants to let the zloty fall. Kwiatkowski wants to shut the counter.
+text They have not agreed for two days. Each says that the other will ruin the country, and both have figures.
+source NBP_1936; FRUS_1936: the decree of 26 April, the losses of that month, Koc and Kwiatkowski. The two days of quarrel are ours
+answer Shut the counter
+stands
+costs Gold leaves the country only with a stamp now. Koc resigns, and shakes hands with everybody.
+gives gold 8;alarm FR 1
+told Poland puts gold and foreign money under control
+answer Let the zloty fall
+costs Coal and bacon sell better abroad. Whoever has saved something reads the paper twice.
+gives gold 26;dial steel.civil 94% for 4;will -4
+told Poland lets the zloty fall
+answer Pay out whoever asks
+costs The franc does it too, and Paris calls it courage.
+gives gold -34;will 2;alarm FR -2
+told The zloty stays with gold
+
+letter pl_spanish_crates
+from PL
+writer The Director of SEPEWE, sale of arms
+title Machinery for Greece
+place 18.55 54.53 Gdynia
+sign ship
+need within:ES
+weight 58
+text There are rifles in our depots with the arms of the Tsar on them, and others with the arms of the Emperor of Austria. For twenty years nobody wanted them. Now somebody does, pays in gold and in advance, and does not ask what they were before.
+text Officially it is a buyer in Greece. The Director has looked at the map, and Greece lies in Spain.
+source WP_POLES_SPAIN: the sales to the Republic from September 1936 on, old and dear, some new; the false papers. The arms on them are ours
+answer Sell what is old
+stands
+costs The guns of 1916 go south in crates marked as machinery. Burgos finds out, and writes a note.
+gives gold 38;alarm ES 4;alarm DE 1
+told Old arms leave Gdynia for a country that is not named
+answer Sell new ones as well
+costs They pay even better. The recruits practise with brooms this winter.
+gives gold 66;dial floor.guns 90% for 4;drill -4;alarm DE 3;alarm IT 3
+told Poland sells arms, and not only old ones
+answer Sell nothing to anybody's civil war
+costs The old rifles stay where they are. Somebody oils them, every spring.
+gives will 1;alarm DE -1;alarm GB -1
+told Poland sells no arms to Spain
+
+letter pl_cavalry
+from PL
+writer General Wacław Stachiewicz, Chief of the General Staff
+title What a horse eats
+place 24.75 48.92 Czortków
+sign tents
+need !held:sudetenland
+weight 50
+text Every tenth man of our army is in the cavalry, and every one of them is proud of it. A regiment of horse costs as much as two of foot and has a third of their rifles. General Stachiewicz has written that down on one sheet, and asks that it should not be left lying about.
+text In the east there are marshes and no roads, and there a horse goes where no lorry does. In the west there are roads.
+source OOB: eleven brigades of cavalry and thirty divisions of infantry; that a regiment costs so much is ours, and so is the sheet
+answer Leave the cavalry as it is
+stands
+costs Nobody has to tell the generals of the cavalry.
+gives will 1
+told Poland's cavalry stays as strong as it is
+answer Fewer horses, more guns that hit tanks
+costs Three regiments hand in their lances. Some of the men weep, and all of them pretend it is the dust.
+gives dial floor.guns 112% for 6;drill 5;will -3
+told Poland's cavalry gets guns against tanks
+answer Give them wireless sets and engineers instead
+costs They hear now what happens thirty kilometres away, and do not always like it.
+gives staff 105;gold -9
+told Poland's cavalry learns to use the wireless
+
+letter pl_hel
+from PL
+writer Rear Admiral Józef Unrug
+title Four guns at the end of the sand
+place 18.80 54.61 Hel
+sign anchor
+need !open:danzig
+weight 52
+text Behind the beach where people bathe the navy has four Swedish guns that reach twenty-six kilometres. The peninsula is thirty-five kilometres long, and at one place two hundred metres wide. The Admiral, who once taught U-boat crews for the German Emperor, says that it can be held for a month or for two days.
+text It depends on how much concrete there is, and he asks for some.
+source WP_LASKOWSKI: the four guns of 152 mm at the point of Hel; memory: Unrug's life, and that Hel held out until 2 October 1939
+answer Concrete and mines for the whole peninsula
+costs The people from the bathing hotels complain about the lorries. The Admiral has the complaints filed.
+gives dig 520 18.75 54.65 18 Hel in 300d;dial floor.guns 95% for 3;gold -5
+told Poland fortifies the peninsula of Hel
+answer What the budget of the navy allows
+stands
+costs It allows one bunker, and paint.
+gives dig 160 18.75 54.65 18 Hel in 300d
+told Poland goes on building at Hel, slowly
+answer The guns are enough
+costs The Admiral salutes. He speaks Polish with a German accent, and nobody has ever heard him raise his voice.
+gives dial floor.guns 103% for 3;will -1
+told Poland builds nothing more at Hel
+
+letter pl_coalline
+from PL
+writer The Director of the French-Polish Railway Company
+title Five hundred kilometres of coal
+place 18.25 52.79 Inowrocław
+sign train
+need !held:prague
+weight 46
+text From the pits of Silesia a railway runs straight to the sea, past Danzig and without asking it. The French paid for much of it. Every train that goes down it is full, and every train that comes back is empty.
+text The Director could run a third more, if somebody gave him engines. Sweden would take the coal, and Italy too.
+source memory: the coal line from Upper Silesia to Gdynia, opened in 1933, and the French company that ran it. The empty trains are ours
+answer Engines and a second track
+costs The works at Chrzanów build engines day and night. They also build carriages for guns, but not at the same time.
+gives dial floor.rail 125% for 6;gold 12;dial floor.guns 93% for 4;alarm FR -2
+told Poland sends more coal down its line to the sea
+answer Let the trains come back with ore
+stands
+costs It is dearer than it sounds, for ore has to be unloaded by hand here. But it comes.
+gives goods ore 60 in 200d;gold -4
+told Poland brings Swedish ore home on its coal trains
+answer Keep the coal for the winter
+costs In the towns the stoves are warm. In Gdynia the cranes stand still, and look like herons.
+gives goods coal 200 in 120d;gold -10;will 2
+told Poland keeps more of its coal at home
+
+letter pl_wells
+from PL
+writer The Director of Polmin, state refinery
+title Holes that give less every year
+place 23.50 49.35 Drohobycz
+sign factory
+need !held:prague
+weight 48
+text The wells of Borysław once gave more oil than all of Europe outside Russia. They give a quarter of that now, and every year a little less. The Director compares them with a father-in-law: one can go on asking, but there is not much left.
+text An army with lorries needs petrol. An army with horses needs it as well, for its aircraft.
+source memory: the wells of Galicia gave two million tonnes in 1909 and half a million in 1938. The father-in-law is ours
+answer Drill deeper, and further west
+costs Three holes of four are dry. The fourth smells right.
+gives gold -14;goods petrol 24 in 400d;goods diesel 10 in 400d
+told Poland drills for oil at the foot of the Carpathians
+answer Fill the tanks from what there is
+stands
+costs At the pumps petrol is mixed with spirit made of potatoes. Cars smell like an inn.
+gives goods petrol 10 in 200d;will -1
+told Poland lays petrol by and mixes the rest with spirit
+answer Sell it, as long as somebody pays
+costs Prague and Vienna are good customers.
+gives gold 11;goods petrol -8
+told Poland sells petrol abroad
+
+letter pl_milicz
+from PL
+writer The commander of the National Defence in Silesia
+title The uniform behind the door
+place 18.94 50.26 Katowice
+sign crowd
+need since:rhineland-6|from:1937-01-15, !open:danzig
+weight 50
+text In Silesia miners and clerks drill on Sundays. They have a rifle at the depot and a uniform on a hook behind the kitchen door, and if something happens they stand at the border in six hours. A division from the interior takes five days.
+text It costs next to nothing. That is also how they are armed.
+source WP_ON: the National Defence, ordered on 5 December 1936 and formed from 1937 on. The six hours and the hook are ours
+answer Battalions like that along the whole border
+costs Every one of them wants a machine gun, and gets a promise.
+gives drill -3;will 5;gold -4;alarm DE 2;dig 120 18.80 50.20 40 the Silesian border in 200d
+told Poland forms battalions of its National Defence along the border
+answer Only where people ask for it
+stands
+costs They ask for it in Silesia, on the coast and in the mountains.
+gives will 2
+told Poland's National Defence grows slowly
+answer Real recruits, or none
+costs The uniforms come off the hooks. On Sundays people go to church again, and to football.
+gives drill 6;will -2
+told Poland trains soldiers and no Sunday battalions
+
+letter pl_bofors_london
+from GB
+writer Lieutenant Colonel Edward Sword, British military attaché
+title London would like to buy guns, from us
+place 21.07 51.05 Starachowice
+sign factory
+need held:austria, !war:GB
+weight 60
+text We make a gun against low aircraft here, by a Swedish drawing. It is said to be the best there is. The British army has noticed that it owns hardly any, and Colonel Sword has come by train to ask whether we would sell some of ours.
+text He is polite, and a little embarrassed. He adds that Britain pays at once.
+source WP_BOFORS_PL: 414 guns made here by 1939; a book quoted in a forum has 80 ordered by Britain in 1938 and 48 by the Netherlands. The attaché's journey is ours
+answer Sell him what he asks for
+stands
+costs Eighty guns go to a country that is an island. Our divisions get four each.
+gives gold 22;favour GB 7 sold it guns against aircraft;alarm GB -3;dial floor.guns 90% for 4
+told Poland sells Britain guns against aircraft
+answer Half, and he helps us with fighters
+costs He writes home for instructions. After six weeks they come: with pleasure, next year.
+gives gold 11;favour GB 5 sold it guns against aircraft;dial floor.guns 95% for 4;goods avgas 3 in 200d
+told Poland sells Britain some guns, and asks for aircraft
+answer We need every one of them
+costs He understands it completely. He says so twice.
+gives dial floor.guns 106% for 4;alarm GB 2
+told Poland keeps its guns against aircraft
+
+letter pl_sejm_oats
+from PL
+writer Juliusz Poniatowski, Minister of Agriculture
+title A good harvest is a misfortune
+place 22.57 51.25 Lublin
+sign bread
+need !open:danzig
+weight 44
+text The rye stands high again. So its price is low, and a peasant who has much to sell can buy less for it than one who had little three years ago. For a box of matches he splits every match into four.
+text The Minister could buy grain for the state. An army eats it, and it keeps for two years, if there are no mice.
+source memory: the price of grain in the crisis, and the split matches, which everybody who wrote about the villages of those years mentions
+answer Buy it, and store it on the Vistula
+costs Cats are put on the budget. The peasants get a price that is no insult.
+gives goods grain 180 in 120d;gold -9;will 5
+told Poland lays in grain
+answer Pay a premium on what goes abroad
+stands
+costs Danes feed their pigs with it, and thank us.
+gives gold 7;goods grain -60;will 1
+told Poland sends its rye abroad with a premium
+answer Prices find their own level
+costs They find it.
+gives gold 2;will -5
+told Warsaw leaves the price of grain to itself
+
+letter pl_shells
+from PL
+writer General Tadeusz Kasprzycki, Minister of War
+title For how many days?
+place 20.87 51.12 Skarżysko-Kamienna
+sign factory
+need held:austria, !war:PL
+weight 54
+text The General Staff wants shells for three months in store. General Kasprzycki has counted. For the field guns there is enough for a good month, for the heavy ones not quite, for the new ones against tanks nobody would like to say.
+text One can make guns or something to put into them. The works at Skarżysko can do only one of the two properly.
+source memory: the stocks of September 1939, which our books of the first day have from the same histories (lands_economy.tsv). The question is ours
+answer Shells first
+costs The gunners stand in line for guns now, instead of for shells.
+gives dial floor.ammo 130% for 6;dial floor.guns 88% for 6
+told Poland's works make shells before anything else
+answer Guns first
+stands
+costs It looks better at a parade.
+gives dial floor.guns 104% for 4;dial floor.ammo 94% for 4
+told Poland's works make guns before shells
+answer Buy powder in Sweden and France
+costs It comes by sea, in ships whose crews are not allowed to smoke.
+gives gold -16;dial floor.ammo 118% for 5
+told Poland buys powder abroad
+
+letter pl_grom
+from PL
+writer Rear Admiral Jerzy Świrski, Chief of the Navy
+title Two fast ships, and nobody to follow them
+place 18.55 54.53 Gdynia
+sign anchor
+need !held:sudetenland
+weight 45
+text From Cowes on the Isle of Wight come two destroyers that no other in the Baltic can catch. The Admiral would like two more, built here in Gdynia, so that the shipyard learns how it is done.
+text The army asks what two ships are to do against a fleet that has eighty times as much. The Admiral has thought about that. He says: leave.
+source memory: Grom and Błyskawica from Cowes, 1937, and their two sisters begun at Gdynia; the plan by which three destroyers sailed to Britain on 30 August 1939. What the Admiral says is ours
+answer Lay down two more at Gdynia
+stands
+costs The first keel lies on the slip. School classes come and touch it.
+gives dial floor.ships 130% for 6;gold -8;dial floor.guns 97% for 4
+told Poland builds destroyers at Gdynia
+answer Boats and mines instead
+costs They are small and ugly and cost as much as a tram.
+gives dial floor.ships 90% for 6;goods fueloil 3;gold 3;alarm DE -1
+told Poland's navy gets small boats and mines
+answer Tanks do not swim
+costs The Admiral bows. The men at the slip are paid off, before Christmas of all days.
+gives dial floor.ships 60% for 6;dial floor.tanks 112% for 6;will -2
+told Poland lays down no more destroyers
+
+letter pl_trucks
+from PL
+writer The Director of the State Engineering Works
+title Two cars to a thousand people
+place 20.88 52.19 Ursus
+sign factory
+need !open:danzig
+weight 46
+text The works at Ursus build a lorry on a licence of Fiat, and it is a good one. In the whole country there are fewer lorries than in Berlin, and fewer roads on which one would want to drive them.
+text The Director could build three times as many. He asks who is to buy them, as long as a car costs what a farm costs.
+source memory: the licence of Fiat of 1931 and the lorry 621, and how few motor vehicles there were. The three times are ours
+answer The army buys, and lends them to whoever ploughs
+costs Every owner signs that he gives his lorry back within two days. Some of them have hidden the wheels.
+gives dial floor.trucks 135% for 6;gold -12;dial floor.guns 95% for 4
+told Poland's army orders lorries, and lends them out
+answer No duty and no tax on a car
+costs The Treasury mourns. In the streets of Warsaw one hears horns.
+gives dial floor.trucks 115% for 6;gold -6;will 2
+told Poland takes the tax off cars
+answer Horses are good enough
+stands
+costs There are four million of them, and they start in the frost.
+gives gold 1
+told Poland goes by horse and cart
+
+letter pl_moscow_trade
+from SU
+writer Anastas Mikoyan, People's Commissar for Foreign Trade
+title Hides and coal
+place 26.27 53.13 Baranowicze
+sign train
+need held:sudetenland, !open:danzig, !war:SU
+weight 66
+text On the longest border we have, almost nothing goes to and fro. In the autumn both sides said that their pact still holds, and were a little surprised at themselves. Now Moscow offers cotton, ore and hides, and would take coal and cloth.
+text Our Minister of Trade sees nothing against it. Our staff would like to know what a railway wagon can see on its way.
+source PP_MOSCOW39: the agreement of 12 February 1939, coal, cloth and textile machines against raw materials; memory: the declaration of 26 November 1938
+answer Trade, and nothing else
+stands
+costs The first train stands at the border for nine days, because the gauge is another.
+gives goods ore 45 in 150d;goods copper 1 in 150d;goods coal -120 in 150d;alarm SU -4;alarm DE 2
+told Poland and the Soviet Union trade with each other
+answer Trade, and ask what they would do if
+costs Moscow answers with a question. It wants to know the same of us, and through which villages.
+gives goods ore 45 in 150d;goods coal -120 in 150d;alarm SU -9;alarm DE 6;alarm RO 4;will -2
+told Warsaw talks with Moscow, and not only about hides
+answer Not a wagon
+costs The border is as quiet as before. In Berlin somebody is pleased with us.
+gives alarm SU 6;alarm DE -4
+told Poland does not trade with the Soviet Union
+
+letter pl_credits
+from GB
+writer Sir John Simon, Chancellor of the Exchequer
+title Eight million, for things that are not there
+place -0.13 51.50 London
+sign gold
+need guarantee, !war:PL
+weight 86
+text London has promised to fight for us. It now offers eight million pounds, with which we may order arms in Britain. Our delegation has read through the lists. What we need is what the British army needs, and it stands before us in the line.
+text We had asked for gold, to buy where there is something. Sir John regrets. He would like the zloty to fall first.
+source HC_CREDITS: the House of Commons on 25 July 1939, credits of eight million pounds and no loan in cash; the treaty on the credits is of 2 August. That he wanted the zloty to fall: memory
+answer Take the eight million
+stands
+costs The first ship is to sail in September.
+gives goods copper 2 in 60d;goods avgas 3 in 60d;goods steel 10 in 80d;favour GB 2 gave it credits
+told Britain gives Poland credits for arms
+answer Tell him what we think of it, in the newspapers
+costs The Times prints it. In the House several members are ashamed, and say so. The Treasury is not a member.
+gives gold 24;alarm GB 5;will 3
+told Warsaw complains in public about London's loan
+answer Let the zloty fall, and take his gold
+costs In front of the savings banks people stand quietly, with their hats on.
+gives gold 70;will -7;alarm GB -3
+told Poland gets a loan in gold from London
+
+letter pl_cards
+from PL
+writer Colonel Józef Jaklicz, General Staff
+title Cards of four colours
+place 21.02 52.23 Warsaw
+sign mast
+need held:austria, !open:danzig
+weight 47
+text Until now a mobilisation begins with posters on every wall, and Berlin reads posters. Colonel Jaklicz has another way. Every man of the reserve gets a coloured card for his drawer, and a postman comes: red ones today, green ones tomorrow. Nobody sees more than his neighbour with a suitcase.
+text It has to be written by hand, for one and a half million men. He asks for clerks.
+source memory: the mobilisation plan W of 1938 and its cards of different colours. The clerks are ours
+answer All the clerks he wants
+stands
+costs For half a year no office in the country answers a letter. Nobody notices a difference.
+gives staff 105;gold -3
+told Poland's staff prepares a quiet mobilisation
+answer And a rehearsal, with two divisions
+costs It works. The German consul in Toruń notices that his barber is missing.
+gives staff 106;drill 6;gold -6;alarm DE 4
+told Poland rehearses a quiet mobilisation
+answer Posters. It is a free country
+costs The printers are glad.
+gives will 1;staff 98
+told Poland mobilises by poster, as it always has
+
 # ==== In its own war
 every war:PL
 post 3-6

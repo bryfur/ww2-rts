@@ -22,7 +22,14 @@ std::string tonnes(int64_t kg) {
     const int64_t t = kg / 1000;
     return thousands(t >= 20000 ? (t + 500) / 1000 * 1000 : t >= 1000 ? (t + 50) / 100 * 100 : (t + 5) / 10 * 10);
 }
-int runsOut(const std::vector<nation::Month>& course, nation::Mat m) { for (auto& c : course) if (c.used[m] > 0 && c.stock[m] * 4 < c.used[m]) return c.month; return -1; }
+int runsOut(const std::vector<nation::Month>& course, nation::Mat m) {
+    for (auto& c : course) {
+        // Coal is burnt as it comes out of the pits, and its heap is small every spring: it runs out when the works stand still for want of it.
+        if (m == nation::Coal) { int days = 0; for (auto& shop : c.limit) days += shop[nation::ByCoal]; if (days * 4 >= c.days * int(nation::kShops)) return c.month; }
+        else if (c.used[m] > 0 && c.stock[m] * 4 < c.used[m]) return c.month;
+    }
+    return -1;
+}
 int64_t nice(double v) { const double p = std::pow(10.0, std::floor(std::log10(std::max(v, 1.0)))), f = v / p; return int64_t(std::llround((f < 1.4 ? 1 : f < 3.2 ? 2 : f < 7 ? 5 : 10) * p)); }
 Signs costs(const std::string& t) {
     Signs all;
@@ -229,7 +236,7 @@ Rect Ui::second(Paint& p, Rect page, const char* title, float w, float h) {
 }
 
 // Our own models, taken on open ground: tools/pictures/arms. A weapon that has none is shown by another of its kind; what nobody has taken is not shown.
-bool Ui::portrait(Paint& p, const app::Game& g, Rect room, const std::string& what, int kind) {
+std::string Ui::pictured(const app::Game& g, const std::string& what, int kind) const {
     // By the list and not by the files: a browser has a picture only once somebody has asked for it (src/render/photos.cpp).
     static const std::set<std::string> there = [] { std::set<std::string> l; std::ifstream f(pictureFolder() + "/all.txt"); for (std::string n; std::getline(f, n);) if (!n.empty() && n[0] != '#') l.insert(n); return l; }();
     auto is = [](const std::string& name) { return there.count(name) > 0; };
@@ -237,9 +244,16 @@ bool Ui::portrait(Paint& p, const app::Game& g, Rect room, const std::string& wh
     for (char& c : land) c = char(std::tolower(static_cast<unsigned char>(c)));
     for (const std::string& n : {"arm-" + land + "-" + what, "arm-any-" + what, what}) if (name.empty() && is(n)) name = n;
     if (const campaign::Country* k = booksOf(g); name.empty() && kind >= 0 && k) {
-        for (auto& d : k->files->data->designs) if (d.kind == kind && name.empty() && is("arm-" + land + "-" + d.id)) name = "arm-" + land + "-" + d.id;
-        for (int i = 0; i < 10 && name.empty(); ++i) if (of(kSorts[i], kind)) for (auto& d : k->files->data->designs) if (of(kSorts[i], d.kind) && name.empty() && is("arm-" + land + "-" + d.id)) name = "arm-" + land + "-" + d.id;
+        // Another of its sort, if we have any: no picture of what is not flying or driving yet.
+        const auto& all = k->files->data->designs;
+        auto take = [&](auto&& fits) { for (size_t i = 0; i < all.size() && name.empty(); ++i) if (fits(all[i].kind) && k->economy.fielded(int(i)) > 0 && is("arm-" + land + "-" + all[i].id)) name = "arm-" + land + "-" + all[i].id; };
+        take([&](int o) { return o == kind; });
+        for (int i = 0; i < 10 && name.empty(); ++i) if (of(kSorts[i], kind)) take([&](int o) { return of(kSorts[i], o); });
     }
+    return name;
+}
+bool Ui::portrait(Paint& p, const app::Game& g, Rect room, const std::string& what, int kind) {
+    const std::string name = pictured(g, what, kind);
     const float s = p.s, high = std::min({room.y1 - room.y0, 236 * s, (room.x1 - room.x0) / 1.5f});
     if (name.empty() || high < 84 * s) return false;
     const Rect r{std::floor(room.x1 - high * 1.5f), std::floor(room.y1 - high), room.x1, room.y1};

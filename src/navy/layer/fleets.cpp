@@ -74,7 +74,7 @@ std::vector<FleetRow> fleetRows(const Game& g) {
         else if (doing.empty()) r.doing = "In harbour";
         else {
             const auto top = std::max_element(doing.begin(), doing.end(), [](auto& a, auto& b) { return a.second < b.second; });
-            r.doing = big(count(r.sea)) + (r.sea == 1 ? " squadron" : " squadrons") + " at sea, " + (r.sea == 1 ? "" : "most ") + navy::words(top->first);
+            r.doing = big(count(r.sea)) + (r.sea == 1 ? " squadron" : " squadrons") + " at sea, " + (r.sea == 1 ? "" : "most ") + (top->first == Order::Stay ? "on the way home" : navy::words(top->first));
         }
         out.push_back(std::move(r));
     }
@@ -147,7 +147,7 @@ std::vector<FleetIdea> fleetIdeas(const Game& g) {
         const std::string unguarded = a.guards ? "Few of ours are there." : "Nobody of ours is there.";
         switch (a.order.what) {
         case Charge::Hunters: i.why = big(count(a.boats)) + (a.boats == 1 ? " submarine has" : " submarines have") + " been reported " + sea + " this week. " + unguarded; break;
-        case Charge::Convoys: i.why = num((a.ships + 5) / 10 * 10) + " merchant ships of our side pass " + sea.substr(sea.find(' ') + 1) + " in a month. " + (war ? unguarded : "Nobody is told off to guard them if war comes."); break;
+        case Charge::Convoys: i.why = num((a.ships + 5) / 10 * 10) + (a.own ? " merchant ships to and from our harbours pass " : " merchant ships of our side pass ") + sea.substr(sea.find(' ') + 1) + " in a month. " + (war ? unguarded : "Nobody is told off to guard them if war comes."); break;
         case Charge::Landing: for (auto& l : g.war->landings) if (l.live() && l.nation == g.nation) { i.why = l.away ? "Our men are being taken off " + l.at() + ". No fleet covers them." : "Our troops go ashore " + l.at() + " on " + clock(l.hour, 0).substr(0, clock(l.hour, 0).find(',')) + ". No fleet covers them."; break; } break;
         case Charge::Sweep: i.why = big(count(a.fields)) + (a.fields == 1 ? " minefield lies" : " minefields lie") + " on our lanes " + sea + "."; break;
         case Charge::Raid: case Charge::Blockade: case Charge::Lay: i.why = num((a.ships + 5) / 10 * 10) + " ships a month sail for the enemy " + sea + ". Nothing of ours stands in their way."; break;

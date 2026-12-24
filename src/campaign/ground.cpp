@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <functional>
 #include <iterator>
@@ -17,15 +18,30 @@
 namespace campaign {
 
 int Ground::cellAt(double mx, double my) const {
+    if (!sheets.empty()) {
+        const int k = map::chartOf(mx);
+        if (k < 0 || size_t(k) >= sheets.size()) return -1;
+        const Sheet& q = sheets[size_t(k)];
+        const int cx = int(std::floor((mx - q.x0) / kCell)), cy = int(std::floor((my - q.y0) / kCell));
+        return cx < 0 || cy < 0 || cx >= w || cy >= q.h ? -1 : (q.row + cy) * w + cx;
+    }
     int cx = int(std::floor((mx - x0) / kCell)), cy = int(std::floor((my - y0) / kCell));
     return cx < 0 || cy < 0 || cx >= w || cy >= h ? -1 : cy * w + cx;
 }
 int Ground::step(int c, int d) const {
     int nx = x(c) + kDx[d], ny = y(c) + kDy[d];
+    if (!sheets.empty()) if (const Sheet& q = sheets[size_t(sheet(c))]; ny < q.row || ny >= q.row + q.h) return -1;
     return nx < 0 || ny < 0 || nx >= w || ny >= h ? -1 : ny * w + nx;
 }
-int Ground::apart(int a, int b) const { return std::max(std::abs(x(a) - x(b)), std::abs(y(a) - y(b))); }
-double Ground::metres(int a, int b) const { return std::hypot(x(a) - x(b), y(a) - y(b)) * kCell; }
+int Ground::apart(int a, int b) const { return !sheets.empty() && sheet(a) != sheet(b) ? kAcross : std::max(std::abs(x(a) - x(b)), std::abs(y(a) - y(b))); }
+double Ground::metres(int a, int b) const {
+    if (!sheets.empty() && sheet(a) != sheet(b)) {              // over the ball
+        double lon[2], lat[2];
+        map::unproject(mapX(a), mapY(a), lon[0], lat[0]), map::unproject(mapX(b), mapY(b), lon[1], lat[1]);
+        return map::ball::metres(map::ball::at(lon[0], lat[0]), map::ball::at(lon[1], lat[1]));
+    }
+    return std::hypot(x(a) - x(b), y(a) - y(b)) * kCell;
+}
 int Ground::direction(int from, int to) const {
     double a = std::atan2(double(y(to) - y(from)), double(x(to) - x(from))) / 0.78539816339744831;
     return int(std::lround(a) + 8) & 7;
@@ -122,7 +138,7 @@ uint64_t dry(const Ground& g) {                                 // where any cou
     return s;
 }
 bool stored(const map::World& world, Ground& g) {
-    std::ifstream f(world.folder + "europe.squares", std::ios::binary);
+    std::ifstream f(world.folder + map::charts[world.chart].name + ".squares", std::ios::binary);
     const std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
     SquaresHead h;
     if (b.size() < sizeof h) return false;
@@ -143,7 +159,7 @@ bool stored(const map::World& world, Ground& g) {
 void layRails(const map::World& world, Ground& g, int bx, int by) {
     constexpr int k = kCell / 1000;
     const int side = int(world.ownerSide);
-    const auto rail = world.rail(map::kX0, map::kY0, map::kX0 + map::kRoot, map::kY0 + map::kRoot);
+    const auto rail = world.rail(world.left, map::kY0, world.left + map::kRoot, map::kY0 + map::kRoot);
     struct Km { int c, i; };                                    // a square, and which of its kilometres
     auto at = [&](double x, double y) {
         const int c = g.cellAt(x, y);
@@ -310,15 +326,17 @@ bool writeSquares(const map::World& world, const Ground& g) {
     for (auto* v : {&g.land, &g.wood, &g.river, &g.great}) all.insert(all.end(), v->begin(), v->end());
     z.resize(ZSTD_compressBound(all.size())), z.resize(ZSTD_compress(z.data(), z.size(), all.data(), all.size(), 19));
     const SquaresHead h{{'W', 'W', '2', 'S', 'Q', 'R', 'S', '1'}, kSurvey, uint32_t(g.w), uint32_t(g.h), uint32_t(z.size()), world.sum(), dry(g)};
-    const std::string path = world.folder + "europe.squares";
+    const std::string path = world.folder + map::charts[world.chart].name + ".squares";
     std::ofstream f(path + ".new", std::ios::binary);
     f.write(reinterpret_cast<const char*>(&h), sizeof h), f.write(reinterpret_cast<const char*>(z.data()), long(z.size())), f.close();
-    return f && !std::rename((path + ".new").c_str(), path.c_str());
+    std::error_code e;
+    if (f) std::filesystem::rename(path + ".new", path, e);         // over the older one, on every system
+    return f && !e;
 }
 
 std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh, bool north) {
     auto g = std::make_shared<Ground>();
-    const size_t added = north && map::ball::southern && world.globe ? world.globe->south.size() : 0;
+    const size_t added = north && map::ball::southern && world.globe && !world.chart ? world.globe->south.size() : 0;
     auto held = [&](size_t i) { return i < added && world.globe->south[i] != 65535 ? uint8_t(255) : world.owner[i]; };        // whose a kilometre is
     // The part of the map with land on it, in whole squares counted from the map's corner.
     const int side = int(world.ownerSide), k = kCell / 1000;
@@ -329,7 +347,7 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
     }
     if (hx <= lx) { error = "the map has no countries"; return nullptr; }
     int bx = std::max(0, lx / k - 1), by = std::max(0, ly / k - 1);
-    if (!added && map::ball::southern && world.globe) {         // the corner of the ground before the south came, and this one whole zones of the air away from it
+    if (!added && map::ball::southern && world.globe && !world.chart) {         // the corner of the ground before the south came, and this one whole zones of the air away from it
         int ox = side, oy = side, ex = 0, ey = 0;
         for (int y = 0; y < side; ++y) for (int x = 0; x < side; ++x) {
             const size_t i = size_t(y) * size_t(side) + size_t(x);
@@ -341,7 +359,7 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         g->oldX = cx - bx, g->oldY = cy - by, g->oldW = std::min(ex / k + 2, side / k) - cx, g->oldH = std::min(ey / k + 2, side / k) - cy;
     }
     g->w = std::min(hx / k + 2, side / k) - bx, g->h = std::min(hy / k + 2, side / k) - by;
-    g->x0 = map::kX0 + bx * double(kCell), g->y0 = map::kY0 + by * double(kCell);
+    g->x0 = world.left + bx * double(kCell), g->y0 = map::kY0 + by * double(kCell);
     const size_t n = size_t(g->w) * size_t(g->h);
     g->land.assign(n, 0), g->wood.assign(n, 0), g->river.assign(n, 0), g->great.assign(n, 0), g->rail.assign(n, 0);
     g->home.assign(n, 0), g->fort.assign(n, 0), g->road.assign(n, 0), g->city.assign(n, -1);
@@ -404,7 +422,16 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         g->cities.push_back({p.name, c, int(p.people / 1000), p.owner, p.capital != 0});
         g->cities.back().suburb = twin;
     }
-    if (!added) desert(world, *g);
+    if (!added && !world.chart) desert(world, *g);
+    if (world.chart) {                                          // whose it is stands in the globe's table and is asked there once a war begins; until then `home` has the picture's numbers
+        g->earth16.assign(n, 0);
+        for (int c : g->landCells) {
+            std::map<uint16_t, int> votes;
+            for (int y = 0; y < k; ++y) for (int x = 0; x < k; ++x) if (const uint16_t a = world.areaKm((g->x(c) + bx) * k + x, (g->y(c) + by) * k + y)) ++votes[a];
+            int most = 0;
+            for (auto& [a, v] : votes) if (v > most) most = v, g->earth16[size_t(c)] = a;
+        }
+    }
     if (g->south()) {
         g->part.assign(n, 0);
         for (int c : g->landCells) {
@@ -415,6 +442,50 @@ std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool a
         }
     }
     for (auto& b : world.bases) if (!b.port) if (const int c = g->cellAt(b.x, b.y); c >= 0 && g->land[size_t(c)]) g->fields.push_back({c, int16_t(std::clamp(b.size, 1, 5)), b.name});
+    return g;
+}
+
+std::shared_ptr<Ground> beside(const Ground& e, const Ground& o, int* lost) {
+    auto g = std::make_shared<Ground>(e);
+    const int W = e.w, first = (e.h + Ground::kGap + kZone - 1) / kZone * kZone;            // whole zones of the air away from it
+    // Of a wider chart the window with the most land, zone by zone.
+    int from = 0, most = -1, all = 0;
+    std::vector<int> land(size_t(o.w), 0);
+    for (int c : o.landCells) ++land[size_t(o.x(c))], ++all;
+    for (int x = 0; x == 0 || x + W <= o.w; x += kZone) {
+        int n = 0;
+        for (int i = x; i < std::min(o.w, x + W); ++i) n += land[size_t(i)];
+        if (n > most) most = n, from = x;
+    }
+    if (lost) *lost = all - most;
+    const int many = std::min(W, o.w - from);
+    auto at = [&](int c) { const int x = o.x(c) - from; return c < 0 || x < 0 || x >= many ? -1 : (first + o.y(c)) * W + x; };
+    g->h = first + o.h;
+    const size_t n = size_t(W) * size_t(g->h);
+    auto lay = [&](auto& to, const auto& of, auto none) {
+        if (to.empty() && of.empty()) return;                   // neither chart has it
+        if (to.empty()) to.assign(e.size(), none);
+        to.resize(n, none);
+        if (!of.empty()) for (int y = 0; y < o.h; ++y) std::copy_n(of.begin() + long(y) * o.w + from, many, to.begin() + long(first + y) * W);
+    };
+    lay(g->land, o.land, uint8_t(0)), lay(g->wood, o.wood, uint8_t(0)), lay(g->river, o.river, uint8_t(0)), lay(g->great, o.great, uint8_t(0)), lay(g->rail, o.rail, uint8_t(0)), lay(g->home, o.home, uint8_t(0));
+    lay(g->fort, o.fort, uint8_t(0)), lay(g->road, o.road, uint8_t(0)), lay(g->dry, o.dry, uint8_t(0)), lay(g->desert, o.desert, uint8_t(0)), lay(g->lorries, o.lorries, uint16_t(0)), lay(g->metalled, o.metalled, uint8_t(0));
+    lay(g->hard, o.hard, uint8_t(0)), lay(g->earth, o.earth, uint8_t(0)), lay(g->pact, std::vector<uint8_t>{}, uint8_t(0)), lay(g->area, std::vector<uint8_t>{}, uint8_t(0)), lay(g->part, std::vector<uint8_t>{}, uint8_t(0));
+    lay(g->earth16, o.earth16, uint16_t(0)), lay(g->mass, o.mass, uint16_t(0)), lay(g->city, o.city, int16_t(-1));
+    // Land that hangs together on the one chart never hangs together with the other's; and its towns stand behind Europe's in the list.
+    const uint16_t masses = e.mass.empty() ? uint16_t(0) : *std::max_element(e.mass.begin(), e.mass.end());
+    std::vector<int> town(o.cities.size(), -1);
+    for (size_t i = 0; i < o.cities.size(); ++i) if (City q = o.cities[i]; (q.cell = at(q.cell)) >= 0) town[i] = int(g->cities.size()), g->cities.push_back(std::move(q));
+    for (size_t c = size_t(first) * size_t(W); c < n; ++c) {
+        if (!g->mass.empty() && g->mass[c]) g->mass[c] = uint16_t(g->mass[c] + masses);
+        if (g->city[c] >= 0) g->city[c] = int16_t(town[size_t(g->city[c])]);
+    }
+    for (int c : o.landCells) if (const int q = at(c); q >= 0) g->landCells.push_back(q);
+    for (Ground::Harbour q : o.harbours) if ((q.cell = at(q.cell)) >= 0) g->harbours.push_back(std::move(q));
+    for (auto [c, name] : o.spots) if (const int q = at(c); q >= 0) g->spots.push_back({q, name});
+    for (Field q : o.fields) if ((q.cell = at(q.cell)) >= 0) g->fields.push_back(std::move(q));
+    for (Ground::Works q : o.works) { for (int32_t& c : q.cells) c = at(c); std::erase(q.cells, -1); if (!q.cells.empty()) g->works.push_back(std::move(q)); }
+    g->sheets = {{0, e.h, e.x0, e.y0}, {first, o.h, o.x0 + from * double(kCell), o.y0}};
     return g;
 }
 

@@ -47,6 +47,26 @@ void Campaign::begin() {
     sail(true);
 }
 
+void Campaign::fitTo(const std::shared_ptr<const Ground>& on) {
+    const size_t was = ground->size(), n = on->size(), towns = ground->cities.size();
+    ground = on;
+    for (auto [v, none] : {std::pair{&owner, uint8_t(0)}, {&law, uint8_t(0)}, {&track, uint8_t(100)}}) v->resize(n, none);
+    trains.resize(n), flow.resize(n), haul.resize(n);
+    if (parted.size() == was) parted.resize(n);
+    for (size_t c = was; c < n; ++c) owner[c] = law[c] = ground->home[c];
+    if (n > was) for (auto [c, him] : ground->held) owner[size_t(c)] = him;
+    stock.resize(ground->cities.size());
+    for (size_t i = towns; i < stock.size(); ++i) stock[i] = int16_t(std::min(2400, ground->cities[i].people * 24 / 60));       // as readStart() has it for a town of which nobody has said more
+    zonesHigh_ = ground->h / kZone + 1, zones_.resize(size_t(zonesWide_ * zonesHigh_));
+    edge_.clear(), roads_.clear(), forts_.clear(), skies_.reset(), ++version;                       // what is worked out by the square is worked out anew
+}
+
+void Campaign::wake() {
+    if (!atlas || awake()) return;
+    fitTo(atlas), raiseWorks(), weather(), rebuild();
+    if (reports) rims();
+}
+
 const std::string& adjectiveOf(const std::string& country) {
     static const std::map<std::string, std::string> all = {{"Poland", "Polish"}, {"France", "French"}, {"United Kingdom", "British"}, {"Soviet Union", "Soviet"}, {"Slovakia", "Slovak"}, {"Belgium", "Belgian"}, {"Netherlands", "Dutch"}, {"Norway", "Norwegian"}, {"Denmark", "Danish"}, {"Italy", "Italian"}, {"Finland", "Finnish"},
         {"Romania", "Romanian"}, {"Yugoslavia", "Yugoslav"}, {"Greece", "Greek"}, {"Hungary", "Hungarian"}, {"Germany", "German"}, {"Spain", "Spanish"}, {"Portugal", "Portuguese"}, {"Sweden", "Swedish"}, {"Switzerland", "Swiss"}, {"Turkey", "Turkish"}, {"Bulgaria", "Bulgarian"}, {"Austria", "Austrian"}, {"Czechoslovakia", "Czechoslovak"},
@@ -365,12 +385,17 @@ bool Campaign::behindWalls(const Unit& u) const {
     const int k = ground->city[size_t(u.cell)];
     return fort(u.cell) > 20 || (k >= 0 && stock[size_t(k)] > 0 && ground->cities[size_t(k)].people >= 80);
 }
-int Campaign::heart(const Unit& u) const { return std::max(150, spirit_[u.nation] - u.weary / 2 - u.spent / 2 - (behindWalls(u) ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, 450))); }
+constexpr int kAtHome = 200;                                    // of a thousand, what being shut in takes from the heart of a formation in its own country. Ours
+int Campaign::heart(const Unit& u) const {
+    const int most = !splits.empty() && splitOf(u.nation) && splitOf(law[size_t(u.cell)]) == splitOf(u.nation) ? kAtHome : 450;        // shut in among people who speak as they do, with bread: Oviedo, Teruel, Belchite
+    return std::max(150, spirit_[u.nation] - u.weary / 2 - u.spent / 2 - (behindWalls(u) ? (u.cut > 48 ? 150 : 0) : std::clamp((u.cut - 24) * 3, 0, most)));
+}
 
 // What weeks of battle take [all ours; tried on Poland and on the west of 1940 together, docs/prewar.md 5.6a].
 constexpr int kSpends = 6;                                      // thousandths an hour of battle leaves behind: half of it is off the most cohesion a division can have
 constexpr int kSpent = 900;                                     // and no more than this
 constexpr int kMends = 1;                                       // an hour out of the line gives back, from the second day on; twice that where its army rests
+constexpr int kEmpty = 240;                                     // days until a column that is shut in has eaten the villages about it empty, a division of three times as many men in half of that. In Spain nobody was starved out in the open: the civil guards of Santa María de la Cabeza held out for eight months, Oviedo for three, the 43rd Division under the Pyrenees for two (memory). Ours
 constexpr int kVillages = 200;                                  // of Unit::supply, what the country about it gives a small column: a day and a half. Ours
 constexpr int kLay = 72;                                        // hours out of the line until men from the depots join it
 constexpr int kGreen = 350;                                     // what those know, as in economy.cpp
@@ -420,7 +445,12 @@ void Campaign::rest() {
             u.cohesion = int16_t(std::min(most, u.cohesion + draw(back, int(i), 6)));
         }
         // A column of two or three thousand in its own country eats in the villages, shut in or not: Huesca, Oviedo and Teruel held out for months. It has no shells from there.
-        if (!splits.empty() && u.supply < kVillages && !big(u) && splitOf(u.nation) && splitOf(law[size_t(u.cell)]) == splitOf(u.nation)) u.supply = kVillages;
+        // A division finds half of that. Day by day there is less, until the country about it is eaten empty.
+        if (!splits.empty() && splitOf(u.nation) && splitOf(law[size_t(u.cell)]) == splitOf(u.nation)) {
+            const bool small = t.men < Schism::kDivision;
+            const int days = small ? kEmpty : kEmpty / 2, most = small ? kVillages : kVillages / 2;
+            u.supply = std::max<int16_t>(u.supply, int16_t(most * std::max(0, days * 24 - u.cut) / (days * 24)));
+        }
         if (u.supply == 0 && at_war) u.cohesion = int16_t(std::max(0, u.cohesion - 4));
         if (u.inField() && u.next < 0 && u.assault < 0) u.dug = int16_t(std::min(1000, u.dug + (skies_ ? draw(float(touched ? 10 : 6) * digs(u.cell), int(i), 93) : touched ? 10 : 6)));
         else if (moving) u.dug = 0;

@@ -30,17 +30,29 @@ float farthest(const map::Globe::Town& t, int e) {
 }  // namespace
 
 void Labels::init(const map::World& w, const render::Globe& g) {
-    world_ = &w, globe_ = &g, place_.assign(w.places.size(), 0), version_ = -1, war_ = nullptr, peace();
-    great_.assign(w.places.size(), 0);
+    world_ = &w, globe_ = &g, version_ = -1, war_ = nullptr, peace(), join(w);
     if (!g.there()) return;
     for (const char* id : {"DE", "FR", "GB", "IT", "SU"}) {
         const map::Realm& r = g.map().realms[g.map().realm(id)];
         double x, y;
         map::project(r.lon[1], r.lat[1], x, y);
-        for (size_t i = 0; i < w.places.size(); ++i) if (w.places[i].capital && std::hypot(w.places[i].x - x, w.places[i].y - y) < 30000) { great_[i] = 1; break; }
+        for (size_t i = 0; i < w.places.size(); ++i) if (w.places[i].capital && std::hypot(w.places[i].x - x, w.places[i].y - y) < 30000) { towns_[w.chart].great[i] = 1; break; }
     }
-    for (auto& t : g.map().towns) townAt_.push_back(map::ball::at(t.lon, t.lat));
+    for (auto& t : g.map().towns) {
+        double x, y;
+        townAt_.push_back(map::ball::at(t.lon, t.lat)), map::ball::toChart(1, townAt_.back(), x, y);
+        townIn_.push_back(map::ball::within(x, y, t.lon, t.lat) > 0);
+    }
     town_.assign(townAt_.size(), 0);
+}
+
+void Labels::join(const map::World& w) {
+    Towns& t = towns_[w.chart];
+    t = {&w, std::vector<float>(w.places.size(), 0), {}, std::vector<uint8_t>(w.places.size(), 0), {}, {}};
+    for (auto& p : w.places) {
+        double lon, lat;
+        t.at.push_back(map::ball::fromChart(p.x, p.y)), map::ball::lonLat(t.at.back(), lon, lat), t.other.push_back(!w.chart && lon >= (lat > 34 ? 62 : 60));
+    }
 }
 
 // Where the names of the world stand is worked out once its areas have come in, and again for another day.
@@ -88,8 +100,9 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
         midX = ((m[0] * p[0] + m[4] * p[1] + m[8] * p[2]) / cw * 0.5f + 0.5f) * w, midY = ((m[1] * p[0] + m[5] * p[1] + m[9] * p[2]) / cw * 0.5f + 0.5f) * h;
     }
     auto outwards = [&](float x, float y) { return bend.flat < 0.5 ? float(std::hypot(x - midX, y - midY) / ballPx) : 0.0f; };
+    const int here = map::chartOf(cam.x);                        // the chart one looks at
     auto project = [&](double x, double y, float& sx, float& sy) {
-        if (float facing; bend.flat < 1) return see(map::ball::fromChart(x, y), sx, sy, facing);
+        if (float facing; bend.flat < 1 || map::chartOf(x) != here) return see(map::ball::fromChart(x, y), sx, sy, facing);
         float p[3] = {float(x - ex), float(y - ey), float(cam.ground - ez)};
         if (cam.dist < 150000) p[2] = terrain.groundAt(x, y) * terrain.frame.exag - float(ez);
         float cx = m[0] * p[0] + m[4] * p[1] + m[8] * p[2], cy = m[1] * p[0] + m[5] * p[1] + m[9] * p[2], cw = m[3] * p[0] + m[7] * p[1] + m[11] * p[2];
@@ -109,13 +122,15 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
         for (double a : {-1.0, 1.0}) for (double b : {-1.0, 1.0})
             reach = std::max(reach, bend.flat >= 1 && cam.pick(a, b, aspect, x, y) ? std::hypot(x - cam.x, y - cam.y) : cam.dist * 8);
     }
-    static std::vector<uint32_t> next;
-    next.clear();
+    static std::vector<uint32_t> next[map::kCharts];
+    for (auto& n : next) n.clear();
     int shown = 0;
-    auto consider = [&](uint32_t i) {
-        auto& p = world_->places[i];
-        float far = great_[i] ? 1e9f : farthest(p), sx = 0, sy = 0, want = 0, d = 0;
-        bool close = std::fabs(p.x - cam.x) < reach && std::fabs(p.y - cam.y) < reach;
+    const double round = std::cos(std::min(3.14, reach * 1.5 / map::ball::kR));
+    auto consider = [&](int chart, uint32_t i) {
+        Towns& t = towns_[chart];
+        auto& p = t.world->places[i];
+        float far = t.great[i] ? 1e9f : farthest(p), sx = 0, sy = 0, want = 0, d = 0;
+        bool close = chart != here ? !t.other[i] && map::ball::dot(t.at[i], bend.c) > round : std::fabs(p.x - cam.x) < reach && std::fabs(p.y - cam.y) < reach;
         if (close && (d = project(p.x, p.y, sx, sy)) > 0) {
             Text::Style st;
             int grade = p.capital || p.rank <= 2 ? 3 : p.rank <= 6 ? 2 : p.rank <= 10 ? 1 : 0;
@@ -125,22 +140,27 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
                 Rect box{sx - r - 3, sy - st.size * 0.8f, sx + r + 5 + tw + 4, sy + st.size * 0.6f, p.people >= 500000};
                 if (take(box)) want = 1, ++shown;
             }
-            float& a = place_[i];
+            float& a = t.shown[i];
             a += std::clamp(want - a, -step, step);
             if (a > 0.01f) {
                 text.disc(sx, sy, r, fade(p.capital ? 0xff2222b0u : 0xff201c1au, a), fade(night ? 0xc0ccd8dcu : 0xe0f0f4f6u, a));
                 st.colour = fade(night ? 0xffd2dee2u : 0xff16120fu, a), st.halo = fade(night ? 0xd0141210u : 0xc8ecf2f5u, a);
                 text.add(sx + r + 4 * scale, sy + st.size * 0.36f, p.name, st);
             }
-        } else place_[i] = 0;
-        if (place_[i] > 0) next.push_back(i);
+        } else t.shown[i] = 0;
+        if (t.shown[i] > 0) next[chart].push_back(i);
     };
     // First the great cities, then the countries, then everything important enough for this height.
-    uint32_t end = 0, great = 0;
-    for (; end < world_->places.size(); ++end)
-        if (farthest(world_->places[end]) < cam.dist * 0.25) break;
-    while (great < end && (world_->places[great].capital || world_->places[great].rank == 0)) ++great;
-    for (uint32_t i = 0; i < great; ++i) consider(i);
+    // Europe's always, and Asia's while one looks at its chart; from far above, and from Europe, the towns of the globe stand for them.
+    uint32_t end[map::kCharts] = {}, great[map::kCharts] = {};
+    const bool further = here && cam.dist < 6.0e6;
+    const int order[map::kCharts] = {here, here ? 0 : 1};
+    for (int c : order) if (const map::World* w = towns_[c].world; w && (!c || !globe_->there() || further)) {
+        for (; end[c] < w->places.size(); ++end[c])
+            if (farthest(w->places[end[c]]) < cam.dist * 0.25) break;
+        while (great[c] < end[c] && (w->places[great[c]].capital || w->places[great[c]].rank == 0)) ++great[c];
+        for (uint32_t i = 0; i < great[c]; ++i) consider(c, i);
+    }
     // Towns beyond the chart, in the same letters.
     auto distantTowns = [&](bool first) {
         const auto& all = globe_->map().towns;
@@ -149,6 +169,7 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
             const int e = globe_->era();
             const bool capital = t.capital[e];
             if ((t.great[e] || capital || t.rank == 0) != first) continue;
+            if (further && townIn_[i]) { town_[i] = 0; continue; }       // the chart has it
             float& a = town_[i], sx = 0, sy = 0, want = 0, facing = 1;
             const float far = farthest(t, e);
             if (a <= 0 && far < cam.dist * 0.9) continue;
@@ -249,9 +270,12 @@ void Labels::draw(Text& text, const Terrain& terrain, const Camera& cam, float w
     distantTowns(false);
     std::erase_if(fading_, [](const Land& c) { return c.shown <= 0; });
 
-    for (uint32_t i = great; i < end; ++i) consider(i);
-    for (uint32_t i : live_) if (i >= end) consider(i);         // still fading out
-    live_ = next;
+    for (int c : order) {
+        if (c && !further && globe_->there()) { for (uint32_t i : towns_[c].live) towns_[c].shown[i] = 0; towns_[c].live.clear(); continue; }
+        for (uint32_t i = great[c]; i < end[c]; ++i) consider(c, i);
+        for (uint32_t i : towns_[c].live) if (i >= end[c]) consider(c, i);         // still fading out
+        towns_[c].live = next[c];
+    }
 }
 
 void Labels::peace() {

@@ -1,0 +1,42 @@
+#!/bin/bash
+# The first pictures on a machine that has no map of ours, over the small one: tools/ports/look PROGRAM. Without a window, then in one, which is photographed on a
+# Mac and on Windows, then as somebody would start it who has no map yet. They come into shots/ports/. Two minutes at most.
+cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
+case $(uname) in Darwin) on=mac ;; MINGW*|MSYS*) on=windows ;; *) on=linux ;; esac
+case $1 in /*) p=$1 ;; *) p=$PWD/$1 ;; esac
+here=$PWD; [ $on != windows ] || here=$(cygpath -m "$PWD")
+at=$here/shots/ports bad=0 check=--validate; [ $on = mac ] || check=               # Vulkan would want a layer that only its developers have
+command -v timeout > /dev/null || timeout() { perl -e 'alarm shift; exec @ARGV or die' "$@"; }
+mkdir -p "$at"; rm -f "$at"/*.png
+photo() {
+  sleep "$1"
+  case $on in
+    mac) screencapture -x "$at/$2.png" ;;
+    windows) powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \$b = New-Object System.Drawing.Bitmap \$s.Width, \$s.Height; [System.Drawing.Graphics]::FromImage(\$b).CopyFromScreen(0, 0, 0, 0, \$b.Size); \$b.Save('$at/$2.png')" ;;
+  esac
+}
+cd / || exit 1                                          # as a click starts it: it has to find its own files
+game() { timeout "$1" "$p" --data "$here/tools/ports/small" "${@:2}" 2>&1 | cut -c1-300; }
+game "${LIMIT:-40}" $check --size 1280x720 --fair --still --after 4 --shot "$at/europe.png:15:50:4200000"
+game "${LIMIT:-40}" $check --size 1280x720 --front --still --after 4 --shot "$at/title.png:15:50:4200000"
+WW2_SAVES=$(mktemp -d); export WW2_SAVES
+if [ $on = windows ]; then photo 40 window & game 60 --seconds 45 --tell 5; wait           # drawn by the processor it takes its time
+else photo 27 window & game 60 $check --windowed --seconds 30 --tell 5; wait; fi          # a war is read first, and then the title comes out of the dark
+if [ $on = mac ]; then
+  ! nm -u "$p" | grep -q '^_pthread_create$' || { echo "FAIL  its threads have the system's small stack: tools/mac/threads.cpp"; bad=1; }
+  open "${p%/Contents/*}"; photo 6 nomap                # a paper that says where the map belongs, and the folder
+  pkill -x "$(basename "$p")"
+elif [ $on = windows ]; then
+  timeout 15 "$p" & photo 8 nomap; wait
+fi
+# A folder that he has shown it once is found again.
+case $on in mac) kept="$HOME/Library/Application Support/ww2" ;; windows) kept=$(cygpath -u "$APPDATA")/ww2 ;; esac
+if [ $on != linux ]; then
+  mkdir -p "$kept"; echo "$here/tools/ports/small" > "$kept/map.txt"
+  found=$(timeout 20 "$p" --check-map | head -1 | tr -d '\r'); rm "$kept/map.txt"
+  [ "$found" = "$here/tools/ports/small" ] && echo "ok    the folder shown once" || { echo "FAIL  the folder shown once: $found"; bad=1; }
+fi
+for f in europe title; do
+  if [ "$(wc -c < "$at/$f.png" 2> /dev/null || echo 0)" -gt 200000 ]; then echo "ok    $f.png"; else echo "FAIL  no picture, or an empty one: $f.png"; bad=1; fi
+done
+ls -l "$at"; exit $bad

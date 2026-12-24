@@ -52,7 +52,8 @@ private:
     uint64_t w_[kRoom] = {};                                    // those behind kWords are always empty
 };
 using Nations = Set<kNations, struct OfNations>;
-using Holders = Set<kFar, struct OfHolders>;                    // of land on the chart: whatever troops from beyond it take is held by the one they fight beside, so no square belongs to a number from kFar on
+constexpr int kHolders = 128;                                   // and of those who can hold land on a chart: Asia's belongs to numbers from kFar on
+using Holders = Set<kHolders, struct OfHolders>;                // of land on the charts. In Europe whatever troops from beyond take is held by the one they fight beside, so there no square belongs to a number from kFar on
 
 // To bytes and back, for the writers and readers of saved wars. As long as it holds in 64 bits it has the eight bytes it always had. Else both ends of the first word are set, which no set of
 // before had, and the other words follow, with a byte that says whether they were.

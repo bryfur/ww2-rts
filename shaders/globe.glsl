@@ -8,14 +8,29 @@ layout(set = GLOBE, binding = 1) uniform texture2D farCoast;        // kilometre
 layout(set = GLOBE, binding = 2) uniform texture2D farShade;        // light on the relief, 128 where it is flat
 #endif
 
+// Asia's plane, and how far its middle lies east of its square's: map::ball::kPlanes.
+const float ASIA_STRETCH = 1.00096268, ASIA_ADD = 640000.0;
+const vec3 ASIA = vec3(-0.34754675, 0.86020839, 0.37316589), ASIA_EAST = vec3(-0.92718385, -0.37460659, 0.0), ASIA_NORTH = vec3(0.13979040, -0.34599339, 0.92776463);
+
+// Of the chart that is drawn, metres from the middle of its square.
 vec3 ofChart(vec2 p) {
+    if (frame.sheet.z > 0.5) {
+        vec2 q = vec2((p.x - ASIA_ADD) / ASIA_STRETCH, p.y * ASIA_STRETCH) / BALL;
+        float r = min(dot(q, q), 3.9999), k = sqrt(1.0 - r / 4.0);
+        return normalize(ASIA * (1.0 - r / 2.0) + (ASIA_EAST * q.x + ASIA_NORTH * q.y) * k);
+    }
     vec2 q = vec2(p.x / STRETCH, p.y * STRETCH) / BALL;
     float r = min(dot(q, q), 3.9999), k = sqrt(1.0 - r / 4.0);
     return normalize(MID * (1.0 - r / 2.0) + (MID_EAST * q.x + MID_NORTH * q.y) * k);
 }
-vec2 toChart(vec3 u) {
+vec2 toEurope(vec3 u) {
     float k = BALL * sqrt(2.0 / max(1.0 + dot(u, MID), 1e-6));
     return vec2(k * STRETCH * dot(u, MID_EAST), k / STRETCH * dot(u, MID_NORTH));
+}
+vec2 toChart(vec3 u) {
+    if (frame.sheet.z < 0.5) return toEurope(u);
+    float k = BALL * sqrt(2.0 / max(1.0 + dot(u, ASIA), 1e-6));
+    return vec2(k * ASIA_STRETCH * dot(u, ASIA_EAST) + ASIA_ADD, k / ASIA_STRETCH * dot(u, ASIA_NORTH));
 }
 struct Spot { float lon, lat; vec2 uv, dx, dy; float lod, slant; }; // radians; lod: for a picture one texel wide
 Spot spotAt(vec3 u, vec3 ux, vec3 uy) {                             // and how u changes to the next pixel, right and down
@@ -46,8 +61,16 @@ vec3 seaOf(float height, float lit) {
     c = mix(c, srgb(vec3(0.110, 0.200, 0.290)), smoothstep(0.78, 0.98, deep));
     return c * mix(1.0, lit, 0.60);
 }
-float chartShare(vec2 uv) {                                         // 1 on Europe's chart, 0 from its edge on; in between some 220 km. As Terrain::prepare() has it
+float europeShare(vec2 uv) {                                        // 1 on Europe's chart, 0 from its edge on; in between some 220 km. As Terrain::prepare() has it
     vec2 q = uv * vec2(360.0, 180.0) - vec2(180.0, 90.0);
     vec2 far_ = vec2(60.0, 72.0) - q, e = min(q - vec2(-25.0, 34.0), far_), s = min(q - frame.sheet.yx, far_);       // Europe, and with the land south of it: map::ball::charted()
     return smoothstep(0.05, 2.0, max(min(e.x * 0.62, e.y), min(s.x * 0.62, s.y)));
+}
+// The same of the chart that is drawn; `p`: metres from the middle of its square. Asia's is the whole square, east of 60 E, or of 62 E north of 34 N: map::ball::within().
+float chartShare(vec2 uv, vec2 p) {
+    if (frame.sheet.z < 0.5) return europeShare(uv);
+    float lat = uv.y * 180.0 - 90.0, lon = uv.x * 360.0 - 180.0;
+    if (lon < -120.0) lon += 360.0;
+    vec2 e = min(p + vec2(4096000.0, 3686400.0), vec2(4096000.0, 4505600.0) - p);
+    return smoothstep(5000.0, 220000.0, min(min(e.x, e.y), (lon - 60.0 - 2.0 * smoothstep(33.0, 35.0, lat)) * 111195.0 * cos(lat * 0.01745329)));
 }

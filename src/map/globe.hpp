@@ -42,6 +42,7 @@ public:
     std::vector<Chunk> chunks;                  // in the order in which they are wanted
     std::vector<Realm> realms;                  // [0]: nobody
     std::vector<Area> areas;                    // [0]: nobody's
+    uint64_t areaSum = 0;                       // of the file's list of them (FNV-1a): a chart's file of areas goes with one list only
     std::vector<Line> borders, rivers;
     std::vector<int32_t> points;                // lon, lat in 1e-6 degrees
     std::vector<uint16_t> south;                // by kilometres of the chart's plane, 8,192 to a row from its south-west corner: areas between 20 and 34 N; 65535: not there

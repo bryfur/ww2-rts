@@ -192,12 +192,19 @@ void west40() {
     for (uint8_t n : {nl, be}) for (uint8_t o : {fr, uk, be, nl}) if (n != o) c.nations[n].friends.add(o), c.nations[o].friends.add(n);
     for (uint8_t n : {nl, be}) for (Hq& q : c.hqs) if (q.nation == n && q.stance == Stance::Stand) q.stance = Stance::Hold;
     Duel w(c, Nations{de}, Nations{fr, uk, be, nl, lu});
-    struct Place { const char* name; double lon, lat; int day = -1; } towns[] = {{"Rotterdam", 4.48, 51.92}, {"Brussels", 4.35, 50.85}, {"Sedan", 4.94, 49.70}, {"Amiens", 2.30, 49.89}, {"Abbeville", 1.83, 50.10}, {"Lille", 3.06, 50.63}, {"Reims", 4.03, 49.25}, {"Paris", 2.35, 48.86}};
+    struct Place { const char* name; double lon, lat; int day = -1; } towns[] = {{"Rotterdam", 4.48, 51.92}, {"Brussels", 4.35, 50.85}, {"Sedan", 4.94, 49.70}, {"Amiens", 2.30, 49.89}, {"Abbeville", 1.83, 50.10}, {"Lille", 3.06, 50.63}, {"Reims", 4.03, 49.25}, {"Paris", 2.35, 48.86}, {"Boulogne", 1.61, 50.73}, {"Calais", 1.86, 50.95}, {"Dunkirk", 2.38, 51.03}};
     const int days = args.days ? args.days : 45;
-    int coast = 0;
+    int coast = 0, apart = 0, longest = 0, north = 0;           // days on which nobody gets from Dunkirk to Paris over the land of friends, in a row, and how many French and British divisions were on the wrong side then
+    const int paris = at(*c.ground, 2.35, 48.86), dunkirk = at(*c.ground, 2.38, 51.03);
     w.line();
     for (int k = 1; k <= days; ++k) {
         w.day();
+        if (c.owner[size_t(paris)] == fr) {
+            const std::vector<uint8_t> land = c.landOf(fr, {paris});
+            int many = 0;
+            for (auto& u : c.units) many += (u.nation == fr || u.nation == uk) && field(c, u) && u.start >= 9000 && !land[size_t(u.cell)] && c.ground->metres(u.cell, paris) < 450e3 && c.law[size_t(u.cell)] != uk;
+            apart = land[size_t(dunkirk)] ? 0 : apart + 1, longest = std::max(longest, apart), north = std::max(north, many);
+        }
         for (auto& p : towns) if (p.day < 0 && c.owner[size_t(at(*c.ground, p.lon, p.lat))] == de) p.day = k;
         int shut = 0;
         for (auto& u : c.units) shut += w.out.has(u.nation) && field(c, u) && u.cut >= 24 && u.start >= 9000;
@@ -213,7 +220,7 @@ void west40() {
     w.answers();
     printf("   on day:");
     for (auto& p : towns) printf(" %s %d,", p.name, p.day);
-    printf(" most cut off at once %d divisions\n", coast);
+    printf(" most cut off at once %d divisions\n   the corridor to the sea was closed for %d days in a row; French and British divisions without a way to Paris, at the most: %d\n", coast, longest, north);
     auto day = [&](int i) { return towns[i].day < 0 ? 999 : towns[i].day; };
     mark("b", "Germans over the Meuse at Sedan, day", "4 (3 to 9)", 3, 9, day(2));
     mark("b", "Germans at the mouth of the Somme, day", "11 (9 to 30)", 9, 30, day(4));

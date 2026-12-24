@@ -22,7 +22,7 @@ layout(set = 0, binding = 0, std140) uniform Frame {        // matches FrameData
     vec2 wind;                                  // metres a second, towards the east and north
     vec2 night;                                 // how dark it is, 0 by day; how much of the light in houses and streets burns at this hour
     vec4 globe;                                 // how much of the chart's own land is still to be seen over the globe; 1: the globe is there, 2: the picture goes beyond the chart, which ends in it; the finest level its pictures have; 1: the land is a ball, not a plane
-    vec4 sheet;                                 // degrees: how far south the chart goes, and its western edge there
+    vec4 sheet;                                 // degrees: how far south Europe's chart goes, and its western edge there; the number of the chart that is drawn
 } frame;
 // To be joined with a texture where it is read: texture(sampler2D(atlas, SMOOTH), uv).
 layout(set = 0, binding = 1) uniform sampler NEAREST;
@@ -49,7 +49,9 @@ struct V3 { float x, y, z; };                   // 12 bytes, where a vec3 would 
 vec3 v3(V3 v) { return vec3(v.x, v.y, v.z); }
 
 const float ROOT = 8192000.0;
-const ivec2 MAP_ORIGIN = ivec2(-4096000, -3686400);
+// The charts lie side by side on one table of metres (map::kTable): where the one that is drawn begins, and where its square's middle is.
+#define EAST ivec2(int(frame.sheet.z) * 32768000, 0)
+#define MAP_ORIGIN (ivec2(-4096000, -3686400) + EAST)
 
 uint hash(ivec2 p, uint s) {
     uint h = uint(p.x) * 0x8da6b343u ^ uint(p.y) * 0xd8163841u ^ s * 0xcb1ab31fu;

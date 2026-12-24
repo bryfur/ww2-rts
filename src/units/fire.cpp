@@ -140,6 +140,44 @@ void Fire::lights(const app::Game& g, Stage& stage, int i) {
     }
 }
 
+// At night whoever has the enemy before him sends up a white flare now and then: it climbs for two seconds, hangs on its parachute for twenty and sinks with the wind, and the ground below lies in its light. The battle
+// knows nothing of them; they stand only over ground where somebody fires or lies under fire, and of those whom the player's side has not seen only over the men they fire at.
+void Fire::flares(const app::Game& g, Stage& stage, int i) {
+    const sim::Company& c = stage.now->companies[size_t(i)];
+    if (c.gone() || c.men < 20 || (!c.fired && c.suppression < 150) || c.state == sim::State::Routed) return;
+    const Track& t = stage.field.tracks[size_t(i)];
+    const Moment& m = stage.m;
+    if (t.cast->housed || known(stage, g.player, i) < 1) return;
+    constexpr double kEvery = 44;                               // seconds on the screen, for each company
+    const double clock = m.reel->now() + kEvery * double(chance(hashOf(t.seed, 5)));
+    const auto turn = uint32_t(std::floor(clock / kEvery));
+    const auto age = float(clock - double(turn) * kEvery);
+    const uint32_t h = hashOf(t.seed, turn, 91);
+    if (age > 24 || chance(hashOf(h, 1)) > 0.7f) return;
+    const auto [cx, cy] = stage.field.middle(i, m.f);
+    const float out = 90 + 130 * chance(hashOf(h, 2)), side = 160 * (chance(hashOf(h, 3)) - 0.5f), fx = float(c.faceX) / 1000, fy = float(c.faceY) / 1000;
+    const float x = cx + fx * out - fy * side, y = cy + fy * out + fx * side;
+    const Vec3 foot = from(m, x, y, 0);
+    const float d = length(foot);
+    if (d > 6000 || !m.sees(foot.x, foot.y, foot.z, 400)) return;
+    const float climb = std::min(age / 2.0f, 1.0f), high = 95 * std::sqrt(climb) - std::max(0.0f, age - 2) * 2.6f, sway = 1.6f * std::sin(age * 1.3f);
+    const float bright = age < 2 ? 0.25f : ramp(24, 21, age) * (0.86f + 0.14f * std::sin(age * 23 + 3 * std::sin(age * 7)));
+    const Vec3 e{foot.x + wind_.x * age * 1.5f + sway, foot.y + wind_.y * age * 1.5f, foot.z + high};
+    const float wide = std::max(0.9f, 2.2f * land_->frame.pixel * d);
+    // A white point with a soft ring of light about it, not the star of a shot.
+    add(Ground, e, (age < 2 ? 2.0f : 4.6f) * wide, rgba(0.90f, 0.95f, 1, 0.30f * bright * dark_), 1, h);
+    add(Ground, e, (age < 2 ? 1.0f : 2.6f) * wide, rgba(1, 1, 1, 0.9f * bright), 1, h);
+    add(Streak, {e.x, e.y, e.z - 0.5f * wide}, 0.85f * wide, rgba(0.95f, 0.98f, 1, 1), 9 * bright, h, {0, 0, wide});
+    if (age > 0.8f) for (uint32_t q = 0; q < 5; ++q) {          // the thread of smoke above it
+        const float u = float(q + 1) * 0.9f;
+        puff({e.x + 0.5f * wind_.x * u - sway * 0.2f * float(q), e.y + 0.5f * wind_.y * u, e.z + 2.2f * u}, 0.7f + 0.45f * u, 0.95f, 0.95f, 0.92f, 0.16f * bright * (1 - float(q) / 6), hashOf(h, q, 4));
+    }
+    if (age > 1.2f) for (uint32_t q = 0; q < 7; ++q) {          // its light on the ground: a wide pool, brightest below it, of pieces that lie on the slope
+        const float a = float(q) * 1.0472f, r = q ? 46.0f : 0.0f, px = x + wind_.x * age * 1.5f + std::cos(a) * r, py = y + wind_.y * age * 1.5f + std::sin(a) * r;
+        add(Ground, from(m, px, py, 0.4f), q ? 52.0f : 60.0f, rgba(0.95f, 0.97f, 1.0f, (q ? 0.075f : 0.13f) * dark_ * bright), 1, h);
+    }
+}
+
 bool Fire::visible(float share, uint32_t company, size_t item, const Item& it) {      // as in Figures: of a company half known, half is seen
     return share >= 1 || (share > 0 && share - 0.92f * chance(it.host >= 0 ? hashOf(company, uint32_t(it.host), 41) : hashOf(company, uint32_t(item), 41)) > 0.04f);
 }
@@ -496,6 +534,7 @@ void Fire::add(app::View& v, const app::Game& g, Stage& stage) {
         dust(g, stage, int(i));
         if (chill_ > 0.05f && v.camera.dist < 500) cold(g, stage, int(i));
         if (dark_ > 0.05f) lights(g, stage, int(i));
+        if (dark_ > 0.35f) flares(g, stage, int(i));
     }
 }
 void Fire::chimney(const Moment& m, float up, float size, bool moves, uint32_t hash, const std::function<void(double, float&, float&)>& at, double gone) {

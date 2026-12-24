@@ -92,6 +92,12 @@ void main() {
         vec3 col = c.strength > 0.6 ? ivory : c.strength > 0.35 ? srgb(vec3(0.98, 0.76, 0.30)) : srgb(vec3(1.0, 0.50, 0.28));
         over(o, col, ink(bar, -0.018) * full);
     }
+    // Whose it is, whatever its cloth: a blue foot under ours, a red one under his. The same blue and red as every line, mark and bar.
+    const uint whose = (c.look >> 20) & 3u;
+    if (whose > 0u) {
+        float foot = box(p - vec2(0, half_.y + 0.095), vec2(half_.x - 0.02, 0.085), 0.03);
+        over(o, ivory, ink(foot, 0.028)), over(o, whose == 1u ? srgb(vec3(0.114, 0.29, 0.651)) : srgb(vec3(0.72, 0.10, 0.08)), ink(foot, 0.0));
+    }
     // Size of the unit: a stroke for a company, two for a battalion, three for a regiment's worth, a cross for more.
     vec2 e = p - vec2(0, -half_.y - 0.125);
     float mark = 1e3;

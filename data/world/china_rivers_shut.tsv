@@ -1,0 +1,8 @@
+river	from	to	lat	lon	who	note	source	confidence
+# When and where a river of china_rivers.tsv was barred. to: empty, not opened before 1942.
+yangtze_sea	1937-08-12	1937-12-13	31.92	120.28	China	Old cruisers and gunboats, some twenty merchant ships and 185 junks full of stone sunk across the river below the forts. The Japanese opened it for warships after the forts fell on 2 December 1937	zhwiki: 江阴海战; cyb39: ch. VI; memory (day of its opening)	medium
+yangtze_low	1938-04-01	1938-07-03	29.98	116.67	China	Boom, sunken ships and mines before the forts. The forts fell on 26 to 28 June 1938, a passage was forced on 3 July	cyb39: ch. XV; ours (since when)	medium
+yangtze_sea	1937-12-13		31.92	120.28	Japan	Shut to the ships of all other states: Japan wrote on 14 November 1938 that the passage served its army alone	cyb39: ch. XV, VI	high
+pearl	1937-09-14	1938-10-21	22.80	113.62	China	A barrier of sunken ships after the forts at the Bocca Tigris were shelled. Wholly shut in the first days of October 1937, from the 11th on open for ships drawing no more than 7.5 feet	cyb39: ch. VI, XXII; ours (first day)	medium
+yangtze_mid	1940-06-12		30.69	111.29	front	Ichang fell on 12 June 1940: between it and the gorges stood the front until 1945	enwiki: Battle of Zaoyang–Yichang	high
+hwai	1938-06-13		32.48	116.53	flood	The Yellow River comes in by the Chialu and the Ying	cnyb38: war economy; enwiki: 1938 Yellow River flood	high

@@ -10,6 +10,7 @@ namespace campaign {
 int64_t shellLoad(const Type& t) { return t.men * 20 + t.guns * 12000 + t.tanks * 800; }
 int64_t fuelLoad(const Type& t) { return t.trucks * 145 + t.tanks * 600; }
 namespace {
+constexpr float kFewShells = 20;                                 // thousandths of what a formation carries, in six hours. An hour of battle takes 15. Ours
 constexpr float kFood = 0.6f, kAmmo = 0.65f, kFuel = 0.41f, kLittleFuel = 0.1f;       // points that fill a thousandth of each
 constexpr int kMetres = 600;                                    // of track a day for each point of repair, above what the troops do themselves
 // In the desert, all ours, by what both sides wrote of 1941: columns go twice as far as in Europe, for there is nothing else; and everything has its tons.
@@ -56,6 +57,8 @@ Campaign::Loads Campaign::loads(const Unit& u, float points) const {
     const nation::Front f = ours ? k0->frontOf(u.cell) : nation::East;
     const float fuel = t.motorised ? kFuel : kLittleFuel;
     float food = float(1000 - u.supply) * kFood, ammo = float(1000 - u.ammo) * kAmmo * (ours ? k0->share[f][0] : 1), drive = float(1000 - u.fuel) * fuel * (ours ? k0->share[f][1] : 1);
+    // A half of a country at war with itself has few works, and what comes over the sea is counted in shiploads: a division that has fought for three days needs two weeks for its next attack.
+    if (!splits.empty() && !k0 && splitOf(u.nation)) ammo = std::min(ammo, kFewShells * kAmmo);
     if (shut) ammo = stronghold(u.cell) ? std::min(ammo, points / 4) : 0, drive = 0;
     const float all = food + ammo + drive, k = all > points ? points / all : 1;
     return {int(food * k / kFood), int(ammo * k / kAmmo), int(drive * k / fuel)};

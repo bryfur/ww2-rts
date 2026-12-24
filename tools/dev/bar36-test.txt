@@ -1,0 +1,27 @@
+# start: --front
+# Army, Air, Navy, Diplomacy and Government of a country in January 1936: Britain. Nothing is ordered.
+wait 1
+click @menu:New_war
+wait 0.3
+click @menu:Before_the_war
+wait 0.3
+click @choose:GB
+click @choose:begin
+wait 0.7
+try @read:away
+wait 0.2
+try @tonight:away
+wait 0.4
+shot bar36-army1
+click @skies
+wait 0.8
+shot bar36-air1
+click @waters
+wait 0.8
+shot bar36-navy1
+click @countries
+wait 0.8
+shot bar36-diplomacy1
+click @hud:government
+wait 0.8
+shot bar36-government1

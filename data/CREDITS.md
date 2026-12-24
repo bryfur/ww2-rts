@@ -1,12 +1,13 @@
 # Credits
 
 This game is built on the work of others. Thank you. What follows names every source whose licence asks for it, in the words the source asks for where it gives any.
-All of the map data was changed for the game: cut to Europe, joined with other data and taken back to 1939.
+All of the map data was changed for the game: cut to Europe and Asia, joined with other data and taken back to 1939, in Asia to 1937.
 
 ## The land
 
 **Heights.** Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
 The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.
+The same holds for Copernicus WorldDEM-90, from which the south of Europe's chart and most of Asia's are made.
 
 **Land cover.** © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0.
 
@@ -21,7 +22,7 @@ The organisations in charge of the Copernicus programme by law or by delegation 
 ## Roads, rivers and railways
 
 **© OpenStreetMap contributors**, https://www.openstreetmap.org/copyright. Roads, rivers, bridges, churches and mills.
-The databases made from it, `europe.net`, `streets_1939.tsv`, `rail-odbl.lin` and `rail-gaps.lin`, are made available under the Open Database License, https://opendatacommons.org/licenses/odbl/1-0/. They lie in the game's data folder.
+The databases made from it, `europe.net`, `streets_1939.tsv`, `rail-odbl.lin`, `rail-gaps.lin` and `asia-odbl.vec`, are made available under the Open Database License, https://opendatacommons.org/licenses/odbl/1-0/. They lie in the game's data folder.
 
 **OpenHistoricalMap contributors**, https://www.openhistoricalmap.org/copyright. Borders, railways and motorways of 1939. Some of its lines come from others and carry their own terms:
 

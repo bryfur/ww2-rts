@@ -59,7 +59,7 @@ public:
 
 private:
     // ui.cpp: input and state
-    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air, Raid, SendIn, GunsOn, Stretch, Sea };      // Stretch: a place of our front for an ally's army, could.cpp
+    enum class Tool { None, Move, Attack, PlanAttack, PlanHold, PlanReserve, Shells, Smoke, Rail, WarAttack, WarLine, WarFront, Air, Raid, SendIn, GunsOn, SmokeOn, DiveOn, Stretch, Sea };      // Stretch: a place of our front for an ally's army, could.cpp
     enum Grip { NoGrip, Objective, Start, Width, Watch, Fire, Via, LineStart, LineEnd, LineBend, ArrowEnd };
     struct Hot { Rect r; std::function<void()> click; std::function<void(int)> wheel; std::string name = {}; int hq = -1; };     // hq: whose line on the paper of the armies. Live places on the papers, made as they are drawn
     void reset(app::View&, app::Game&);
@@ -84,6 +84,9 @@ private:
     void release(app::Game&);
     void select(app::Game&, std::vector<int> who, bool add);
     void selectBattalion(app::Game&, int battalion, bool add);
+    struct Sighted { int tick; Spot at; std::map<std::string, int> kinds; std::string text; };
+    std::vector<Sighted> sighted_;                              // whom one has made out in the last minutes, as the diary has it
+    static std::string rollOf(const std::map<std::string, int>& kinds);
     void typed();                                              // the typewriter, now and then
     double typedAt_ = -10;
     void note(int tick, std::string text, int mark, Spot at);
@@ -429,6 +432,9 @@ private:
     const std::vector<campaign::Hq::Option>& coursesOf(const app::Game&, int hq);
     std::string courseFacts(const app::Game&, int hq, const campaign::Hq::Option&) const;       // how far, who has been seen on the way, how strong
     std::string stateOf(const app::Game&, int hq) const;       // of an order: pencil, on its way, running, held up by what
+    struct Aside { std::string word, hint; std::function<void()> click; std::string name; };
+    float choiceRow(Paint&, Rect, const std::string& number, const std::string& word, const std::vector<std::string>& facts, bool lit, std::function<void()> click, const std::string& name);         // orders.cpp: one of several answers; its height
+    void asideRow(Paint&, Rect, std::vector<Aside>), turnRow(Paint&, float right, float y, int at, int many, std::function<void(int)> go);
     void askSheet(Paint&, app::Game&), poolSheet(Paint&, app::Game&), ordersPage(Paint&, app::Game&), drawCourses(Paint&, app::Game&);
     bool waitsOrRuns(const app::Game&, int hq) const;          // an army without his order that is not led by its staff either: it waits, or is on a course
     int waitingFor(const app::Game&) const;                    // how many matters wait for his word
@@ -516,14 +522,21 @@ private:
     int stretchCell_ = -2;                                      // where the pencil points, and what that is
     std::string stretchSays_;
     void stretchPoint(app::Game& g, Spot at);
-    void couldSheet(Paint&, app::Game&);
+    void couldList(Paint&, Rect), couldDetail(Paint&, app::Game&, Rect);           // on the page of the government
     std::vector<campaign::Could> could_;
     int couldDay_ = -1, couldAt_ = 0, couldTop_ = 0, couldRead_ = 0;
     bool couldOpen_ = false;
     std::string couldSaid_;                                    // what was begun last, while nothing is looked at
     // paths.cpp: the long aims of his country, F2
-    void pathsOpen(app::Game&), pathsTell(app::Game&), pathsSheet(Paint&, app::Game&);
+    void pathsOpen(app::Game&), pathsTell(app::Game&), governmentSheet(Paint&, app::Game&), laneDetail(Paint&, app::Game&, Rect);
     static std::string pathNames(const std::string& id, bool war);
+    // Of a country that has no paths of its own: who governs it and what binds it, what can be decided today, and what others would agree to if they were asked.
+    struct Consent { uint8_t nation = 0; campaign::Deed deed; };
+    void bareTell(app::Game&), bareSheet(Paint&, app::Game&, Rect), consentDetail(Paint&, app::Game&, Rect);
+    campaign::CountryPage bare_;
+    std::vector<Consent> consents_;
+    std::string bareState_, barePicture_;                       // what kind of state it is, and its capital
+    int bareDay_ = -1, consentAt_ = -1, consentTop_ = 0;
     bool pathsKey(app::Game&, int k), pathsFresh(const app::Game&);         // fresh: a step can be begun on the path he is on, or he has not seen the page yet
     struct Said { std::string who, why; int yes = 0; uint8_t sure = 0; };       // what somebody who has to be asked would say
     struct Stone { int step = -1, due = -1, from = -1, odds = 100; bool done = false, next = false, asked = false, lost = false; std::string shut, word; std::vector<std::pair<std::string, bool>> gives, takes, needs; std::vector<std::pair<std::string, int>> more; std::vector<Said> says; };
@@ -590,6 +603,7 @@ private:
     std::string fits(Paint&, std::string text, float size, float room, bool typed = false) const;       // cut at a letter
     float orderRow(Paint&, app::Game&, float x, float y, float e, const std::string& id, nation::Work start, const std::string& word = "Begin");       // one thing that can be begun: how many, its day, its price
     float leverRow(Paint&, app::Game&, float x, float y, float e, const Lever&);
+    std::string pictured(const app::Game&, const std::string& what, int kind = -1) const;             // which photograph that would be; empty: we have none
     bool portrait(Paint&, const app::Game&, Rect room, const std::string& what, int kind = -1);         // the photograph of a weapon or of what we live on, at the foot of the room; what: "arm-fr-" goes before it; kind: another of its sort will do
     void stepper(Paint&, app::Game&, float x, float my, const Lever&, bool small, const std::string& mark);           // my: its middle; mark: before the names for scripts
     static Lever leverOf(const std::string& id, const std::string& title, std::vector<std::string> keys, int aim);
@@ -695,8 +709,7 @@ private:
     float barEnd_ = 0;                                         // where the buttons end: the clock stands in the middle, or right of them where there is no room for that
     float clockLeft(const Paint&) const;
     Rect skyStrip(const Paint&) const;                          // at top right, over the diary: the weather, and the papers that wait
-    void governmentOpen(app::Game&);                            // what the government does: Paths, and Decisions beside them
-    void governmentHead(Paint&, app::Game&, float x, float y, bool paths);
+    void governmentOpen(app::Game&);                            // its page: the paths, and the decisions beside them
     int openSea(const app::Game&) const;                       // the squadron that is chosen, or -1; Game::squadron
     int seaAt(const app::Game&, float x, float y, bool pick = false) const;       // pick: the next of several on one counter
     void chooseSea(app::Game&, int squadron);
@@ -721,6 +734,9 @@ private:
     bool fleetPoint(app::Game&, float x, float y), signFleet(app::Game&), leaveFleet(app::Game&);
     void giveShips(app::Game&, int to);
     float layFleets(Paint&, app::Game&, float width, float most);               // the height it takes, in pixels
+    struct Figure { std::string number, what; bool bad = false; };
+    void figures(Paint&, Rect, const std::vector<Figure>&, std::function<void()> click, const std::string& name, const std::string& hint);         // the answer of a page, in two or three numbers
+    void photoItem(Paint&, app::Game&, float room, const std::string& what, int kind = -1);          // at the foot of the left paper, if there is that much room, pixels
     void drawFleetItems(Paint&, Rect), linkRow(Paint&, Rect, const std::string& text, std::function<void()> click, const std::string& name);
     void fleetSlip(Paint&, app::Game&), drawFleets(Paint&, app::Game&);
     void drawWaters(Paint&, const navy::Waters&, uint32_t ink, float strength, bool pencil, const std::string& name);
@@ -1016,6 +1032,22 @@ private:
         std::vector<Choice> choices;
         std::function<bool(const sim::Battle&)> holds;          // is it still about something? If not it goes without a word
     };
+    // aim.cpp: what he has told companies himself, until its end; and who fires at whom
+    struct Errand {
+        enum Kind : uint8_t { Strike, Go, Guns, Smoke } kind = Go;
+        std::vector<int> who;                                   // companies
+        int foe = -1, since = 0, until = 0, called = 0, lastSeen = -1, told = -1;       // minutes; told: when it was over
+        Spot at;                                                // on the map
+        std::string what, says, help;                           // the order; how it stands; what they cannot do
+        int aid = -1;                                           // a company that could help
+        bool smoke = false, shells = false, over = false;       // these would help too
+        int mark = 0, men = 0, machines = 0;                    // 1 well, 2 badly; ours when it began
+        std::map<int, int> under = {};                          // of guns: the enemies there, and their men
+        double shown = 0;
+    };
+    struct Shots { float much = 0; int tick = 0, beat = -1; double when = 0; int32_t x = 0, y = 0; };
+    struct Effect { std::string word; int much; };              // 0 none .. 4 gone
+    struct Advice { enum Kind : uint8_t { None, Shell, Help, Reserve, Back } kind = None; std::string word = {}; int32_t x = 0, y = 0; int company = -1, foe = -1; };       // metres of the ground
     struct Watching {
         int table = -1, tick = -1, hq = -1;                     // hq: the staff he speaks to
         sim::Battle::Outlook look;                              // all that is said of it below the lines: src/sim/outlook.cpp
@@ -1039,7 +1071,25 @@ private:
         int32_t laterX = 0, laterY = 0;
         std::set<std::pair<int, int>> told;
         std::map<int, int> came;
+        std::vector<Errand> errands;                                // the last one behind
+        std::map<std::pair<int, int>, Shots> aims;                // who fires at whom: companies; a target below 0 is a place
+        std::map<int, int> were;                                // vehicles that ran when the fire on them began
+        int shotAt = -1, first = -1, errandsAt = -1;              // first: the company that has just met him, for N
+        Advice advice;                                          // about the worst of the lines
+        std::map<int, int> shot;                                // battalions, and when one of theirs last fired at somebody or was fired at
     } watching_;
+    std::string names(const app::Game&, const std::vector<int>& companies) const, foeName(const app::Game&, int company) const;
+    Effect effect(const app::Game&, int company) const;
+    int helper(const app::Game&, int foe, const std::vector<int>& but, bool against) const;       // the nearest of ours that could go in beside them; against: that has something against him
+    void strikeAt(app::Game&, std::vector<int> who, int foe, bool more = false), sendTo(app::Game&, Spot), errand(app::Game&, Errand), errands(app::Game&), stay();
+    Advice remedy(const app::Game&, const Moment&) const;
+    void follow(app::Game&, const Advice&), drawPointing(Paint&, app::Game&);
+    bool smokeOn(app::Game&, int32_t x, int32_t y), diveOn(app::Game&, int32_t x, int32_t y);
+    int allowed(const app::Game&, int32_t& x, int32_t& y) const;    // moves the place away from our own men, half a kilometre at most; how far, -1: there is none
+    void fireHour(const app::Game&), drawFire(Paint&, app::Game&);
+    bool aimTag(const app::Game&, std::string& a, std::string& b, uint32_t& ink);
+    bool aimKey_ = false, aimsOn_ = false;                      // X is held; the sign at the foot is pressed
+    struct { int foe = -1; std::vector<int> who; double at = 0; std::string says; } aimed_;
     void moments(const app::Game&), watchMoment(app::Game&, const Moment&, bool back), fightFollow(app::Game&), fightAsk(app::Game&), fightStrip(Paint&, app::Game&), drawMoments(Paint&, app::Game&);
     bool fightRuns(app::Game&, double gone);
     void fightOff(app::Game&, int hq), fightStand(app::Game&, int hq, bool yes), fightBack(app::Game&, int hq);
@@ -1195,6 +1245,7 @@ private:
     scenario::Result result_{};                                 // of the day at Mokra
     bool day_ = false, dayShown_ = false, crossed_ = false;
     Rect force_{}, unit_{}, diary_{}, slip_{};
+    float unitLeast_ = 0;                                       // the height the sheet of what is in hand needs without its list, last frame: the list of armies ends above it
     std::vector<Rect> taken_;                                   // by labels on the map
 };
 }  // namespace ui

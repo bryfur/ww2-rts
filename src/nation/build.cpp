@@ -247,6 +247,7 @@ std::string noun(const Data& d, int type) {
     n.resize(std::min(n.find(','), n.size()));
     bool first = true;
     for (char& c : n) { if (first && c >= 'a' && c <= 'z') c = char(c - 32); first = c == ' '; }
+    for (const char* w : {" Or ", " Of ", " And "}) if (const size_t i = n.find(w); i != n.npos) n[i + 1] = char(n[i + 1] + 32);        // "Garrison or Brigade"
     return n;
 }
 std::string noun(const Data& d, const Work& w) { return w.amount > 0 && size_t(w.amount) <= d.patterns.size() && !d.patterns[size_t(w.amount) - 1].title.empty() ? d.patterns[size_t(w.amount) - 1].title : noun(d, w.what); }
@@ -318,7 +319,7 @@ std::vector<Want> wants(const Economy& e) {
             if (!e.policy.mix[i] && !made && e.from(i) < d.begins - 200) continue;          // no longer built
             Work x;
             x.kind = Work::Pieces, x.what = int32_t(i), x.amount = nice(double(std::max(made, kind / 8)) * months, least) * 1000;
-            all.push_back({made, std::find(kinds.begin(), kinds.end(), k) - kinds.begin(), x});
+            all.push_back({made, long(std::find(kinds.begin(), kinds.end(), k) - kinds.begin()), x});
         }
         std::stable_sort(all.begin(), all.end(), [](auto& a, auto& b) { return a.kind != b.kind ? a.kind < b.kind : a.made > b.made; });
         for (auto& a : all) w.of.push_back(a.work);

@@ -72,10 +72,14 @@ void Ui::moments(const app::Game& g) {
         }
         put(std::move(m));
     }
-    for (const auto& r : w.ran) if (b.tick - r.tick < 20 && size_t(r.company) < b.companies.size()) {
+    std::map<int, std::vector<const Watching::Ran*>> gone;     // those of one battalion are one line
+    for (const auto& r : w.ran) if (b.tick - r.tick < 20 && size_t(r.company) < b.companies.size()) gone[b.companies[size_t(r.company)].battalion].push_back(&r);
+    for (auto& [n, all] : gone) {
+        const auto& r = *all.back();                            // the last of them
         bool stands = false;                                    // somebody of ours who has not run
         for (const Company& c : b.companies) stands |= c.side == g.player && line(c) && (c.state == State::Ready || c.state == State::Stalled) && std::hypot(g.scene.x + c.x / 10.0 - r.at.x, g.scene.y + c.y / 10.0 - r.at.y) < 1000;
-        put({Moment::Broken, -1, Words::bare(g, b.companies[size_t(r.company)]) + " has broken and run, " + clock(r.tick), r.at, -1, int32_t(r.at.x - g.scene.x), int32_t(r.at.y - g.scene.y), 66 - (b.tick - r.tick), size_t(r.company) * 8 + 6, 0, 0, 0, {}, !stands});
+        const std::string text = all.size() > 1 && n >= 0 ? capital(companies(int(all.size()))) + " of " + Words::bare(g, b.battalions[size_t(n)]) + " have broken and run, the last at " + clock(r.tick) : Words::bare(g, b.companies[size_t(r.company)]) + " has broken and run, " + clock(r.tick);
+        put({Moment::Broken, -1, text, r.at, -1, int32_t(r.at.x - g.scene.x), int32_t(r.at.y - g.scene.y), 66 - (b.tick - r.tick) + 4 * int(all.size()), size_t(r.company) * 8 + 6, 0, 0, 0, {}, !stands});
     }
     for (const Strike& s : plans.strikes) if (s.side == g.player && s.tick > b.tick && !s.picked) { put({Moment::Raid, s.tick, "Dive bombers", {g.scene.x + s.x, g.scene.y + s.y}, -1, s.x, s.y, 0, size_t(s.tick) * 8 + 7}); break; }
     const FireTask* fire = nullptr;
@@ -85,11 +89,55 @@ void Ui::moments(const app::Game& g) {
     // A thing that has been gone for ten minutes is a new one when it comes again.
     for (const Moment& m : w.all) if (auto it = w.passed.find(m.key); it != w.passed.end()) it->second.seen = b.tick;
     std::erase_if(w.passed, [&](auto& p) { return b.tick - p.second.seen > 10; });
-    // Two that go on and two that come; of those that go on no more if nothing comes.
-    size_t now = 0;
-    while (now < w.all.size() && w.all[now].at < 0) ++now;
-    if (const size_t keep = w.all.size() > now ? 2 : 4; now > keep) w.all.erase(w.all.begin() + long(keep), w.all.begin() + long(now));
-    if (w.all.size() > 4) w.all.resize(4);
+    // The first shots of a fight: a battalion that has fired at nobody for half an hour, and nobody of ours near it either. N stops there and not when all is over.
+    const bool begun = w.shotAt >= 0;
+    w.first = -1;
+    std::vector<std::pair<int, int>> now;                       // battalion, company
+    for (int n : ours) for (int i : b.battalions[size_t(n)].companies) if (const Company& c = b.companies[size_t(i)]; !c.gone() && line(c) && ((c.fired && c.target >= 0) || c.lost > 0 || c.suppression > 150)) { now.push_back({n, i}); break; }
+    for (auto [n, i] : now) {
+        const Company& c = b.companies[size_t(i)];
+        const auto was = w.shot.find(n);
+        if (begun && w.first < 0 && (was == w.shot.end() || b.tick - was->second > 30) && std::none_of(w.shot.begin(), w.shot.end(), [&](auto& o) {
+                if (b.tick - o.second > 20 || o.first == n || size_t(o.first) >= b.battalions.size()) return false;
+                for (int k : b.battalions[size_t(o.first)].companies) if (const Company& q = b.companies[size_t(k)]; !q.gone() && std::hypot(q.x - c.x, q.y - c.y) < 20000) return true;
+                return false; })) w.first = i;
+    }
+    for (auto [n, i] : now) w.shot[n] = b.tick;
+    w.shotAt = b.tick;
+    // Three lines, the worst first; what comes later only where there is room for it.
+    if (w.all.size() > 3) w.all.resize(3);
+    // One thing the staff would do about it, if it is worth asking for.
+    w.advice = {};
+    if (!w.quest.on) for (const Moment& m : w.all) if (m.at < 0 && w.advice.word.empty()) w.advice = remedy(g, m);
+}
+
+// What could be done about it, in one click: shells on whoever fires there, somebody beside them who goes at him, back into cover; or a reserve where the line has gone.
+Ui::Advice Ui::remedy(const app::Game& g, const Moment& m) const {
+    const Watching& w = watching_;
+    const Battle& b = *g.now();
+    if (m.kind == Moment::Broken) return m.open && !w.look.hand.empty() ? Advice{Advice::Reserve, "A battalion of the reserve goes there", m.x, m.y} : Advice{};
+    if ((m.kind != Moment::Shaking && m.kind != Moment::Coming) || m.company < 0 || size_t(m.company) >= b.companies.size()) return {};
+    const Company& c = b.companies[size_t(m.company)];
+    if (c.gone() || !own(g, m.company) || c.held) return {};
+    int foe = -1;
+    float most = 0;
+    for (auto& [who, a] : w.aims) if (who.second == m.company && size_t(who.first) < b.companies.size() && !b.companies[size_t(who.first)].gone() && b.companies[size_t(who.first)].seen >= 300 && a.much > most) most = a.much, foe = who.first;
+    if (foe >= 0 && std::none_of(w.errands.begin(), w.errands.end(), [&](const Errand& d) { return !d.over && d.foe == foe; })) {
+        const Company& e = b.companies[size_t(foe)];
+        const bool laid = std::any_of(b.fires.begin(), b.fires.end(), [&](const FireTask& f) { return f.side == g.player && f.his && !f.smoke && f.end > b.tick && std::hypot(double(f.x - e.x / 10), double(f.y - e.y / 10)) < 600; });        // they are to fire there already
+        if (!laid && shootAt(g, e.x / 10, e.y / 10).can()) return {Advice::Shell, "Our guns on " + (e.seen >= 600 ? "the " + foeName(g, foe) : std::string("whoever")) + (e.seen >= 600 ? " that fires at " : " fires at ") + Words::bare(g, c), e.x / 10, e.y / 10, -1, foe};
+        if (const int k = helper(g, foe, {m.company}, true); k >= 0) return {Advice::Help, Words::bare(g, b.companies[size_t(k)]) + " goes at the " + foeName(g, foe) + " that fires at " + Words::bare(g, c), e.x / 10, e.y / 10, k, foe};
+    }
+    if (m.kind == Moment::Shaking && c.state == State::Ready && c.order != Order::FallBack && !c.under(Word::Back, b.tick)) return {Advice::Back, Words::bare(g, c) + " goes back into cover before it breaks", c.x / 10, c.y / 10, m.company};
+    return {};
+}
+void Ui::follow(app::Game& g, const Advice& a) {
+    g.report("advice: " + a.word);
+    if (a.kind == Advice::Shell) gunsOn(g, a.x, a.y);
+    if (a.kind == Advice::Help) strikeAt(g, {a.company}, a.foe);
+    if (a.kind == Advice::Reserve) sendReserve(g, a.x, a.y);
+    if (a.kind == Advice::Back) if (Battle* b = tell(g)) b->call(a.company, Word::Back), sound::play(sound::Cue::Pencil), call(g, Words::bare(g, b->companies[size_t(a.company)]) + " is called back into cover.", "", {}), note(b->tick, "You: " + a.word, 0, {g.scene.x + a.x, g.scene.y + a.y});
+    watching_.advice = {};
 }
 
 // There, and with them.
@@ -151,7 +199,7 @@ std::string Ui::shoots(const app::Game& g, int minutes) const {
 bool Ui::gunsOn(app::Game& g, int32_t x, int32_t y) {
     const Battle::Shoot r = shootAt(g, x, y);
     const Spot at{g.scene.x + x, g.scene.y + y};
-    if (r.near >= 0) { call(g, Words::bare(g, g.now()->companies[size_t(r.near)]) + " is too close: we do not fire within 300 m of our own men.", "", at), g.report("guns: too near"); return false; }
+    if (r.near >= 0) { call(g, Words::bare(g, g.now()->companies[size_t(r.near)]) + " is too close: we do not fire within 300 m of our own men.", "Smoke can still be laid there; or call them back first.", at), g.report("guns: too near"); return false; }
     if (r.guns.empty()) { call(g, r.late ? "No battery can fire there in time: " + batteries(r.late) + " in reach " + (r.late == 1 ? "is" : "are") + " changing position or pinned down." : "No battery that has shells can reach " + words_.goal(g, x, y) + ".", "", at), g.report("guns: none"); return false; }
     const int from = (g.now()->tick + app::Game::kGunDelay + 4) / 5 * 5, to = from + 20;
     auto l = guns(g);
@@ -161,7 +209,88 @@ bool Ui::gunsOn(app::Game& g, int32_t x, int32_t y) {
     const std::string rest = (r.late ? capital(some(r.late, "more is", "more are")) + " changing position or pinned down. " : "") + (r.others ? "They divide their fire between this target and " + some(r.others, "other", "others") + " you have named. " : "");
     call(g, capital(batteries(int(r.guns.size()))) + " on " + words_.goal(g, x, y) + ", " + clock(from) + " to " + clock(to) + ".", rest + shoots(g, r.minutes) + who, at);
     g.report("guns on: " + wire_ + " " + wireSays_);
+    Errand d;                                                     // and what comes of it
+    d.kind = Errand::Guns, d.since = from, d.until = to, d.at = at, d.what = "shells " + words_.at(at.x, at.y) + ", " + clock(from) + " to " + clock(to);
+    for (size_t i = 0; i < g.before()->companies.size(); ++i) if (const Company& c = g.before()->companies[i]; c.side != g.player && !c.gone() && c.seen >= 300 && std::hypot(c.x / 10 - x, c.y / 10 - y) < 400) d.under[int(i)] = c.men;
+    note(g.now()->tick, "You: " + d.what, 0, at), errand(g, std::move(d));
     return true;
+}
+// Smoke: no shell of it hurts anybody, so it may fall before our own men.
+bool Ui::smokeOn(app::Game& g, int32_t x, int32_t y) {
+    const Battle::Shoot r = shootAt(g, x, y);
+    const Spot at{g.scene.x + x, g.scene.y + y};
+    int with = 0;
+    for (int i : r.guns) with += weapons[types[g.now()->companies[size_t(i)].type].group[0].weapon].smoke;
+    if (!with) { call(g, r.guns.empty() ? "No battery that has shells can reach " + words_.goal(g, x, y) + " in time." : "Those that reach it have no smoke shells.", "", at), g.report("smoke: none"); return false; }
+    const int from = (g.now()->tick + app::Game::kGunDelay + 4) / 5 * 5, to = from + 30;
+    auto l = guns(g);
+    l.push_back({g.player, from, to, x, y, true, -1, true}), g.guns(std::move(l)), watching_.tick = -1;
+    call(g, capital(batteries(with)) + (with == 1 ? " lays" : " lay") + " smoke " + words_.at(at.x, at.y) + ", " + clock(from) + " to " + clock(to) + ".", "Whoever attacks behind it should be close by then.", at);
+    note(g.now()->tick, "You: smoke " + words_.at(at.x, at.y) + ", " + clock(from) + " to " + clock(to), 0, at), g.report("smoke on: " + wire_);
+    return true;
+}
+// Dive bombers that are on their way already go where they are told, as long as they have not picked their mark.
+bool Ui::diveOn(app::Game& g, int32_t x, int32_t y) {
+    const Spot at{g.scene.x + x, g.scene.y + y};
+    if (const int near = g.now()->tooNear(g.player, x, y); near >= 0) { call(g, Words::bare(g, g.now()->companies[size_t(near)]) + " is too close: nothing is dropped within 300 m of our own men.", "", at), g.report("raid: too near"); return false; }
+    Battle* b = tell(g);
+    for (Strike& s : b->strikes) if (s.side == g.player && !s.picked && s.tick - Strike::kPicks > b->tick) {
+        s.x = x, s.y = y;
+        call(g, "The dive bombers go to " + words_.goal(g, x, y) + ", " + clock(s.tick) + ".", "", at), note(b->tick, "You: dive bombers " + words_.at(at.x, at.y) + " at " + clock(s.tick), 0, at), g.report("raid sent: " + wire_);
+        return true;
+    }
+    call(g, "It is too late: they have picked their mark.", "", at), g.report("raid: too late");
+    return false;
+}
+int Ui::allowed(const app::Game& g, int32_t& x, int32_t& y) const {
+    const Battle& b = *g.now();
+    if (b.tooNear(g.player, x, y) < 0) return 0;
+    for (int out = 40; out <= 520; out += 40) {
+        int best = -1, foes = -1;
+        for (int k = 0; k < 24; ++k) {                          // of all as near as that the one with the most of him under it
+            const auto u = int32_t(x + out * std::cos(k * 0.261799)), v = int32_t(y + out * std::sin(k * 0.261799));
+            if (b.tooNear(g.player, u, v) >= 0 || !b.ground.inside(u / b.ground.cell, v / b.ground.cell)) continue;
+            int n = 0;
+            for (const Company& c : b.companies) n += c.side != g.player && visible(g, c) && std::hypot(c.x / 10.0 - u, c.y / 10.0 - v) < 250;
+            if (n > foes) foes = n, best = k;
+        }
+        if (best >= 0) { x += int32_t(out * std::cos(best * 0.261799)), y += int32_t(out * std::sin(best * 0.261799)); return out; }
+    }
+    return -1;
+}
+// While he points: where they would fall, who would fire, or why nobody can.
+void Ui::drawPointing(Paint& p, app::Game& g) {
+    Spot to;
+    if ((tool_ != Tool::GunsOn && tool_ != Tool::SmokeOn && tool_ != Tool::DiveOn) || !inside_ || hot(mx_, my_) || !p.v.pick(mx_, my_, to.x, to.y)) return;
+    auto x = int32_t(to.x - g.scene.x), y = int32_t(to.y - g.scene.y);
+    const float s = p.s;
+    const bool smoke = tool_ == Tool::SmokeOn, dive = tool_ == Tool::DiveOn;
+    const int close = smoke ? -1 : g.now()->tooNear(g.player, x, y), off = close < 0 ? 0 : allowed(g, x, y);
+    if (off > 0) {                                              // here not: there it can be done, and the click means that place
+        const Text::Pen no{kRed, kHalo, 1 * s, 6 * s, false};
+        const Spot there{g.scene.x + x, g.scene.y + y};
+        p.stroke(p.ring(to, 60, 60), 1.4f * s, 1.4f * s, no), p.arrow(p.path({to, there}), 1.2f * s, 1.6f * s, 9 * s, {kBlue, kHalo, 1 * s, 0, false});
+        to = there;
+    }
+    const Battle::Shoot r = shootAt(g, x, y);
+    std::vector<int> fire;
+    for (int i : r.guns) if (!smoke || weapons[types[g.now()->companies[size_t(i)].type].group[0].weapon].smoke) fire.push_back(i);
+    const int near = smoke ? -1 : dive ? g.now()->tooNear(g.player, x, y) : r.near;
+    const bool can = near < 0 && (dive || !fire.empty());
+    const uint32_t ink = can ? kBlue : kRed;
+    p.stroke(p.ring(to, 250, 250), 2 * s, 2 * s, {ink, kHalo, 1.5f * s, can ? 0 : 7 * s, false});
+    if (!dive) for (int i : fire) p.arrow(p.path({where(g, i), to}), 0.8f * s, 1.4f * s, 8 * s, {alpha(ink, 0.55f), alpha(kHalo, 0.4f), 1 * s, 0, false});
+    int under = 0, hit = 0;
+    for (size_t i = 0; i < g.now()->companies.size(); ++i) if (const Company& c = g.now()->companies[i]; c.side != g.player && visible(g, c) && std::hypot(c.x / 10.0 - x, c.y / 10.0 - y) < 250) {
+        ++under;
+        if (can) p.stroke(p.ring(where(g, int(i)), 110, 110), 1.6f * s, 1.6f * s, {kRed, kHalo, 1 * s, 0, false}), ++hit;
+    }
+    const int from = (g.now()->tick + app::Game::kGunDelay + 4) / 5 * 5;
+    double reach = 0, least = 1e18;                             // how much it is too far
+    for (auto& c : g.now()->companies) if (c.side == g.player && !c.gone() && types[c.type].branch == Branch::Artillery && c.arms[0] > 0) if (const double d = std::hypot(c.x / 10.0 - x, c.y / 10.0 - y), k = weapons[types[c.type].group[0].weapon].range; d - k < least) least = d - k, reach = k;
+    if (near >= 0) hint_ = Words::bare(g, g.now()->companies[size_t(near)]) + " stands within 300 m: nobody fires there. Smoke may fall there";
+    else if (can) hint_ = (off > 0 ? Words::bare(g, g.now()->companies[size_t(close)]) + " stands within 300 m of there: " + far_(off) + " further on. " : std::string()) + (dive ? std::string("Dive bombers") : capital(batteries(int(fire.size())))) + (dive ? "" : ", " + clock(from) + " to " + clock(from + (smoke ? 30 : 20))) + (smoke ? "" : under ? "; " + companies(under) + " of his there" : "; nobody known there");
+    else hint_ = least > 0 && reach > 0 ? "Out of range by " + far_(least) : smoke && !r.guns.empty() ? "No smoke shells with those that reach it" : r.late ? "Those in range are moving or pinned down" : "No battery can fire there";
 }
 bool Ui::sendReserve(app::Game& g, int32_t x, int32_t y) {
     const int h = staffHere(g);
@@ -364,6 +493,13 @@ bool Ui::fightRuns(app::Game& g, double gone) {                  // while N runs
     Watching& w = watching_;
     moments(g);
     if (w.quest.on && w.quest.since > w.ranAt) { stopRun(g, "a decision"); return true; }
+    if (w.first >= 0) {
+        const int i = std::exchange(w.first, -1), n = g.before()->companies[size_t(i)].battalion;
+        const std::string who = n >= 0 ? name_(g, n) : Words::bare(g, g.before()->companies[size_t(i)]);
+        call(g, "The first shots: " + who + " has met the enemy.", "", where(g, i));
+        stopRun(g, "the first shots, " + who), watchMoment(g, {Moment::Coming, -1, who, where(g, i), i, 0, 0, 0, uint64_t(i) + 7000000}, true);
+        return true;
+    }
     for (const Moment& m : w.all) {
         const auto was = w.passed.find(m.key);
         const bool new_ = was == w.passed.end() || (m.at >= 0 && std::abs(m.at - was->second.at) > 15), due = m.at >= 0 && g.minutes() >= m.at - kBefore && new_, fresh = m.at < 0 && m.weight >= 55 && (m.kind != Moment::Coming || m.coming >= 3) && m.kind != Moment::Attack && m.kind != Moment::Forming && new_;
@@ -380,6 +516,7 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
     if (std::none_of(g.now()->headquarters.begin(), g.now()->headquarters.end(), [&](const Headquarters& h) { return ownStaff(g, int(&h - g.now()->headquarters.data())); })) return;
     Watching& w = watching_;
     moments(g), fightFollow(g), fightAsk(g);
+    if (w.errandsAt != g.before()->tick) w.errandsAt = g.before()->tick, errands(g);
     if (!papers_ && !w.quest.on) return;                        // with the papers away only what he is asked lies there
     const float s = p.s, l = std::max(1.0f, s);
     const int h = w.hq;
@@ -387,7 +524,16 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
     Quest& q = w.quest;
     const float wide = kWideStrip * s, x0 = std::floor(p.v.w / 2 - wide / 2), x1 = x0 + wide, in = wide - 28 * s;
     const auto head = q.on ? p.wrap(q.say, 13.5f, in) : std::vector<std::string>{};
-    const float rows = float(1 + w.all.size() + !w.look.kept.empty() + (w.look.quiet >= 0 && !w.look.attacks)) * 19, ask = q.on ? float(head.size()) * 17 + (q.below.empty() ? 0 : 16) + 36 : 0;
+    // What he has ordered himself and what has come of it: the last two of them, and of the last what would help.
+    std::vector<const Errand*> mine;
+    for (auto d = w.errands.rbegin(); d != w.errands.rend() && mine.size() < 2; ++d) if (d->told >= 0 || !d->over) mine.push_back(&*d);
+    std::reverse(mine.begin(), mine.end());
+    const Errand* aided = nullptr;
+    for (const Errand* d : mine) if (!d->over && !d->help.empty()) aided = d;
+    const auto words = aided ? p.lines(aided->help, 12.5f, in) : std::vector<std::string>{};
+    const bool advised = !q.on && !w.advice.word.empty();
+    const bool could = aided && (aided->aid >= 0 || aided->smoke || aided->shells);
+    const float rows = float(1 + w.all.size() + mine.size() + !w.look.kept.empty() + (w.look.quiet >= 0 && !w.look.attacks)) * 19 + float(words.size()) * 15 + (could ? 27 : 0) + (advised ? 27 : 0), ask = q.on ? float(head.size()) * 17 + (q.below.empty() ? 0 : 16) + 36 : 0;
     const float tall = (papers_ ? rows + ask + 44 : ask + 6) * s, y1 = p.v.h - 34 * s, y0 = y1 - tall;          // what a button means is written below it
     const Rect r{x0, y0, x1, y1};
     const Laid laid = lay(p, 44);
@@ -444,6 +590,46 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
     }
     auto resume = [this, &g, h] { if (Battle* t = tell(g)) t->headquarters[size_t(h)].calm = 0, t->headquarters[size_t(h)].look = t->tick + 1, watching_.look.quiet = -1; call(g, "The staff may attack again.", "", {}), g.report("on again"); };
     if (w.look.quiet >= 0 && !w.look.attacks) state("No attacks before " + clock(w.look.quiet), "take back", "The staff may attack again", "fight:resume", resume);
+    for (size_t k = 0; k < mine.size(); ++k) {
+        const Errand* d = mine[k];
+        const Rect row{x0 + 8 * s, y, x1 - 8 * s, y + 18.5f * s};
+        if (over(row)) p.t.box(row.x0, row.y0, row.x1, row.y1, kWash), hint_ = d->what;
+        const uint32_t ink = d->mark == 1 ? kWell : d->mark == 2 ? kRed : kInk;
+        const float says = p.t.width(d->says, {12.5f * s, 0, 0, 0.012f, Text::Sign});
+        std::string t = "You: " + d->what;
+        while (t.size() > 8 && p.t.width(t, {12.5f * s, 0, 0, 0, Text::Typewriter}) > x1 - 26 * s - says - x) chop(t);
+        p.type(x, y + 14 * s, t, 12.5f, kBlue), p.sign(x1 - 14 * s, y + 14 * s, d->says, 12.5f, ink, Right);
+        hots_.push_back({row, [this, &g, at = d->at] { if (backDist_ <= 0) back_ = {lookX_, lookY_}, backDist_ = lookDist_; stay(), g.lookAt(at.x, at.y, std::min(lookDist_, 1500.0)); }, {}, say("fight:you:%zu", k + 1)});
+        y += 19 * s;
+    }
+    if (aided) {
+        for (auto& t : words) p.sign(x, y + 12 * s, t, 12.5f, kInk), y += 15 * s;
+        if (could) {
+            float at = x;
+            auto offer = [&](const std::string& word, const char* id, const char* hint, std::function<void()> act) {
+                const float bw = p.t.width(word, {13 * s, 0, 0, 0.012f, Text::Sign}) + 22 * s;
+                if (button(p, {at, y + 2 * s, at + bw, y + 24 * s}, word.c_str(), 0, false, std::move(act), kBlue, id)) hint_ = hint;
+                at += bw + 7 * s;
+            };
+            const int foe = aided->foe;
+            if (aided->aid >= 0) offer("Send " + Words::bare(g, b.companies[size_t(aided->aid)]) + " too", "fight:aid", "It goes in beside them", [this, &g, foe, k = aided->aid] { strikeAt(g, {k}, foe, true); });
+            if (aided->smoke) offer("Smoke before them", "fight:candles", "They throw smoke eighty metres ahead: he cannot aim for six minutes, and neither can they", [this, &g, who = aided->who] {
+                Battle* t = tell(g);
+                int n = 0;
+                if (t) for (int i : who) if (Company& c = t->companies[size_t(i)]; !c.gone() && c.candles > 0) t->call(i, Word::Smoke), ++n;
+                for (Errand& d : watching_.errands) d.smoke = false;
+                call(g, n ? "Smoke before them in half a minute." : "They have no smoke left.", "", {}), sound::play(sound::Cue::Pencil), g.report(n ? "candles" : "no candles");
+            });
+            if (aided->shells) offer("Shell him first", "fight:shellhim", "Every battery in reach, for twenty minutes; they wait meanwhile", [this, &g, foe, who = aided->who] {
+                Battle* t = tell(g);
+                if (!t) return;
+                const Company e = t->companies[size_t(foe)];
+                if (!gunsOn(g, e.x / 10, e.y / 10)) return;
+                for (int i : who) if (const Company& c = t->companies[size_t(i)]; !c.gone() && c.state == State::Ready) g.order(i, Order::Hold, g.scene.x + c.x / 10.0, g.scene.y + c.y / 10.0);
+            });
+            y += 27 * s;
+        }
+    }
     for (size_t k = 0; k < w.all.size(); ++k) {
         const Moment& m = w.all[k];
         const Rect row{x0 + 8 * s, y, x1 - 8 * s, y + 18.5f * s};
@@ -461,28 +647,43 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
         if (here) p.t.disc(ax + 5 * s, ay, 4 * s, kBlue, 0);
         else p.t.line(ax, ay, ax + 6 * s, ay, 1.6f * s, kBlue), p.t.line(ax + 5 * s, ay, ax + 11 * s, ay, 7 * s, 0, {kBlue});
         hots_.push_back({row, [this, &g, m] { watchMoment(g, m, true), sound::play(sound::Cue::Slide), g.report("look: " + m.text); }, {}, say("fight:%zu", k + 1)});
+        if (m.kind == Moment::Raid && m.at - Strike::kPicks > b.tick) {        // they can still be sent elsewhere
+            const float bx = x + 52 * s + p.t.width(t, {12.5f * s, 0, 0, 0, Text::Typewriter});
+            const Rect to_{bx, y + 1 * s, bx + 92 * s, y + 18 * s};
+            if (button(p, to_, "Send elsewhere", 0, tool_ == Tool::DiveOn, [this] { tool_ = tool_ == Tool::DiveOn ? Tool::None : Tool::DiveOn; }, kBlue, "fight:dive")) hint_ = "Then click where they are to drop their bombs";
+        }
         y += 19 * s;
+    }
+    if (advised) {                                              // the staff would do this about it
+        const Rect go{x1 - 76 * s, y + 3 * s, x1 - 14 * s, y + 24 * s};
+        std::string t = "The staff proposes: " + w.advice.word;
+        while (t.size() > 20 && p.t.width(t, {12.5f * s, 0, 0, 0.012f, Text::Sign}) > go.x0 - 8 * s - x) chop(t);
+        p.sign(x, y + 17 * s, t, 12.5f, kInk);
+        button(p, go, "Do it", 0, false, [this, &g, a = w.advice] { follow(g, a); }, kBlue, "fight:do");
+        y += 27 * s;
     }
     y += 5 * s;
     // What he can say at any time, and N.
     const Moment* next = nullptr;
     for (const Moment& m : w.all) if (m.at >= 0 && !next && m.at - kBefore > b.tick) next = &m;
     const std::string on = onFrom_ >= 0 ? "Stop" : next ? "On to " + clock(next->at - kBefore) : "Next event";
-    const float gap = 6 * s, first = 128 * s, each = (x1 - 14 * s - x - first - gap * 4) / 4;
+    const int many = w.look.leads && !w.look.attacks ? 5 : 4;
+    const float gap = 6 * s, first = (many > 4 ? 108 : 124) * s, each = (x1 - 14 * s - x - first - gap * float(many)) / float(many);
     auto at = [&](int i) { return i ? Rect{x + first + gap + float(i - 1) * (each + gap), y, x + first + gap + float(i - 1) * (each + gap) + each, y + 24 * s} : Rect{x, y, x + first, y + 24 * s}; };
     if (button(p, at(0), on.c_str(), 0, onFrom_ >= 0, [this, &g] { runOn(g); }, kBlue, "fight:next")) hint_ = "Runs the clock to just before the next event here, and shows it on the map (N)";
     const bool leads = w.look.leads;
     const bool any = std::any_of(b.companies.begin(), b.companies.end(), [&](const Company& c) { return c.side == g.player && !c.gone() && types[c.type].branch == Branch::Artillery && c.arms[0] > 0; });
     if (button(p, at(1), "Artillery...", 0, tool_ == Tool::GunsOn, any ? std::function<void()>([this] { tool_ = tool_ == Tool::GunsOn ? Tool::None : Tool::GunsOn; }) : std::function<void()>{}, kBlue, "fight:shells")) hint_ = std::string("Every battery in reach fires for twenty minutes, starting in ten. What they fire today is missing tomorrow.") + (b.keen ? " Meanwhile they answer no other calls, and batteries that keep firing from one place are found" : "");
+    if (button(p, at(2), "Smoke...", 0, tool_ == Tool::SmokeOn, any ? std::function<void()>([this] { tool_ = tool_ == Tool::SmokeOn ? Tool::None : Tool::SmokeOn; }) : std::function<void()>{}, kBlue, "fight:smoke")) hint_ = "Smoke shells for half an hour, starting in ten minutes: nobody aims through them";
     const auto& hand = w.look.hand;
-    if (button(p, at(2), hand.empty() ? "No reserve" : say("Send in (%zu)", hand.size()).c_str(), 0, tool_ == Tool::SendIn, hand.empty() ? std::function<void()>{} : [this] { tool_ = tool_ == Tool::SendIn ? Tool::None : Tool::SendIn; }, kBlue, "fight:reserve")) hint_ = "The nearest battalion in reserve goes where you point: it attacks the enemy there, or holds the place if there is none";
+    if (button(p, at(3), hand.empty() ? "No reserve" : say("Send in (%zu)", hand.size()).c_str(), 0, tool_ == Tool::SendIn, hand.empty() ? std::function<void()>{} : [this] { tool_ = tool_ == Tool::SendIn ? Tool::None : Tool::SendIn; }, kBlue, "fight:reserve")) hint_ = "The nearest battalion in reserve goes where you point: it attacks the enemy there, or holds the place if there is none";
     if (!leads) return;
     if (w.look.attacks) {
         const bool calm = w.look.quiet >= 0;
-        if (button(p, at(3), calm ? say("Quiet until %s", clock(w.look.quiet).c_str()).c_str() : "Break off", 0, calm, [this, &g, h, calm, resume] { calm ? resume() : fightOff(g, h); }, kInk, "fight:break")) hint_ = calm ? "The staff may attack again" : "Breaks off all attacks of the division: those attacking come back, and nobody attacks for three hours";
+        if (button(p, at(4), calm ? say("Quiet until %s", clock(w.look.quiet).c_str()).c_str() : "Break off", 0, calm, [this, &g, h, calm, resume] { calm ? resume() : fightOff(g, h); }, kInk, "fight:break")) hint_ = calm ? "The staff may attack again" : "Breaks off all attacks of the division: those attacking come back, and nobody attacks for three hours";
     } else {
-        if (button(p, at(3), "Hold at all costs", 0, w.look.stands, [this, &g, h, yes = !w.look.stands] { fightStand(g, h, yes); }, kInk, "fight:hold")) hint_ = w.look.stands ? "They may fall back again" : "No retreat: companies that could still slip away do not, and those that break are lost for good";
-        if (button(p, at(4), "Fall back", 0, false, w.look.back.empty() ? std::function<void()>{} : [this, &g, h] { fightBack(g, h); }, kInk, "fight:line")) hint_ = "To the next line behind; half of them stay half an hour longer. It saves men before the enemy reaches the line, hardly any afterwards";
+        if (button(p, at(4), "Hold fast", 0, w.look.stands, [this, &g, h, yes = !w.look.stands] { fightStand(g, h, yes); }, kInk, "fight:hold")) hint_ = w.look.stands ? "They may fall back again" : "No retreat: companies that could still slip away do not, and those that break are lost for good";
+        if (button(p, at(5), "Fall back", 0, false, w.look.back.empty() ? std::function<void()>{} : [this, &g, h] { fightBack(g, h); }, kInk, "fight:line")) hint_ = "To the next line behind; half of them stay half an hour longer. It saves men before the enemy reaches the line, hardly any afterwards";
     }
 }
 // Whoever flies up to the map leaves the field to its staffs: nobody stands idle there because he is not to be asked.

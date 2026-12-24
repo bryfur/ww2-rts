@@ -20,7 +20,8 @@ game() { timeout "$1" "$p" --data "$here/tools/ports/small" "${@:2}" 2>&1 | cut 
 game "${LIMIT:-40}" $check --size 1280x720 --fair --still --after 4 --shot "$at/europe.png:15:50:4200000"
 game "${LIMIT:-40}" $check --size 1280x720 --front --still --after 4 --shot "$at/title.png:15:50:4200000"
 WW2_SAVES=$(mktemp -d); export WW2_SAVES
-photo 12 window & game 40 $check --windowed --seconds 20 --tell 5; wait
+if [ $on = windows ]; then photo 40 window & game 60 --seconds 45 --tell 5; wait           # drawn by the processor it takes its time
+else photo 12 window & game 40 $check --windowed --seconds 20 --tell 5; wait; fi
 if [ $on = mac ]; then
   ! nm -u "$p" | grep -q '^_pthread_create$' || { echo "FAIL  its threads have the system's small stack: tools/mac/threads.cpp"; bad=1; }
   open "${p%/Contents/*}"; photo 6 nomap                # a paper that says where the map belongs, and the folder

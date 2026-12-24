@@ -54,9 +54,28 @@ CMake fetches Dawn and checks it (`tools/webgpu/dawn.cmake`): the release of web
 `out/alike` works out invented battles, an invented war, an economy, governments, the mixer and our mathematics in some seconds, without a map, and ends in one sum. It has to be the same for the
 same commit on every machine. `tools/ports/tests FOLDER` runs it and the 21 quick tests that need no map.
 
+## Making it for Windows
+
+On Linux, by llvm-mingw: clang, libc++ and the C library of Windows 10. In the container of `tools/ports/Dockerfile` it is `tools/ports/build windows`; by hand
+
+    cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=tools/windows/mingw.cmake -DLLVM_MINGW=FOLDER
+    cmake --build build --target app              # build/WW2/ and build/WW2.zip
+
+The program asks for nothing that Windows does not have; `tools/windows/ww2.manifest` says that names of files are UTF-8.
+
+## So that new code runs there too
+
+| Instead of | |
+|---|---|
+| `std::rename` over a file that may be there | `std::filesystem::rename` |
+| `path.string()` where somebody looks for a `/` in it | `path.generic_string()` |
+| `localtime_r`, `setenv`, `/tmp`, `/proc` | Windows has none of them; `src/ui/desk.cpp`, `std::filesystem::temp_directory_path()`, `src/map/self.hpp` |
+| `long` for more than 32 bits | `int64_t`: `long` has 32 bits on Windows and in a browser |
+| A name that comes in with another header | `web/std.hpp` stands before every file where libc++ is used, but for a Mac and Windows and a browser only: include what you use |
+
 ## On GitHub's machines
 
-`.github/workflows/ports.yml`, by hand only: `gh workflow run ports.yml --ref BRANCH -f what=linux` (x86 and arm64: the sums), `-f what=mac` (build, tests, pictures, `WW2.app` kept for seven days).
+`.github/workflows/ports.yml`, by hand only: `gh workflow run ports.yml --ref BRANCH -f what=linux` (x86 and arm64: the sums), `-f what=mac` and `-f what=windows` (build, tests, pictures, the program kept for seven days). On Windows Mesa draws, by the processor: that machine has no graphics card.
 No map, no models and no music go there (`lfs: false`); for a first picture there is a map of 1.7 MB in `tools/ports/small`.
 
 Minutes used on Macs, of 60:
@@ -70,8 +89,12 @@ Minutes used on Macs, of 60:
 
 The sum of `out/alike` for these commits: `e2dc1d05e0710d69` on x86, on arm64 Linux and on the Mac. The one test that fails, `campaign`, fails on Linux alike (a division twice in the order of battle).
 
+On Windows, of 60: three runs with 2.0, 1.8 and 2.5 minutes, together **6.3** (it is made on Linux, which costs none of them). 51645215319: 21 of 21 tests and the sum `db7a9c40302ee3d6`, as on Linux
+from 9af3db5d on. 51647681874: title and Europe through Vulkan; the title is Linux's but for 0.02 % of the pixels by one step of 255.
+
 ## What nobody has seen yet
 
 - Nobody has played it on a real Mac: the pictures are from GitHub's virtual ones, over the small map.
 - Not tried there at all: the whole map, models and music, a battle, the sound, keys and mouse, full screen, a screen with fine pixels, saving by hand, memory after a long war, a Mac older than macOS 26.
+- Windows likewise: no real graphics card and no player yet, and nothing of the whole map, a battle, sound, keys, full screen or saving by hand.
 - How long the graphics card takes shows as 0 on the virtual Mac: it has no clocks for that. A real one should have them.

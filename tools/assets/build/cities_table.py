@@ -198,7 +198,9 @@ BERLIN_GROUNDS = [
  ('Königsplatz', 'lawn', 13.373574, 52.518729, 0, 35, 270, 250),
  ('Tiergarten, south of the Charlottenburger Chaussee', 'grove', 13.363485, 52.513009, 0, 0, 1700, 460),
  ('Tiergarten, north of it', 'grove', 13.360936, 52.516167, -1, 0, 1180, 175),
- ('Tiergarten, west of the Großer Stern', 'grove', 13.344859, 52.511878, 0, 0, 520, 440),
+ ('Tiergarten, by the Königsplatz', 'grove', 13.372687, 52.516768, -1, 0, 440, 150),
+ ('Tiergarten, north-east of the Großer Stern', 'grove', 13.353178, 52.515590, 0, 0, 180, 90),
+ ('Tiergarten, west of the Großer Stern', 'grove', 13.345446, 52.511911, 0, 0, 620, 440),
  ('Tiergarten, between Reichstag and gate', 'grove', 13.375509, 52.516899, -2, 0, 190, 150),
  ('Pariser Platz', 'square', 13.378621, 52.516346, 2, 0, 118, 118),
  ('Platz vor dem Brandenburger Tor', 'square', 13.377257, 52.516193, 2, 0, 60, 95),
@@ -255,9 +257,61 @@ MOSCOW_GROUNDS = [
  ('Kremlin, Cathedral Square', 'square', *IN(8, -118), 14, 0, 90, 80), ('Kremlin, Ivanovskaya Square', 'square', *IN(110, -20), 150, 0, 170, 110), ('Kremlin, Senate Square', 'square', *IN(-62, 60), 60, 0, 130, 60), ('Kremlin, gardens on the slope', 'lawn', *IN(60, -210), 27, 0, 300, 55), ('Kremlin, Taynitsky Garden', 'grove', *IN(235, -95), 24, 0, 220, 110),
  ('Kremlin, by the palace', 'square', *IN(-130, -130), 60, 0, 190, 110), ('Alexander Garden, north', 'grove', *IN(-232, 200), 88, 0, 260, 44), ('Alexander Garden, south', 'grove', *IN(-272, -150), 86, 0, 260, 40), ('Kremlin, by the river', 'lawn', *IN(-20, -345), 38, 0, 260, 34),
 ]
-CITIES = [PARIS, LONDON]
-BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES]
-GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS]
+R_ = lambda x, y: at((12.4830, 41.8955), x, y)                            # Wikidata's places, in metres of the map from the Victor Emmanuel monument
+ROME = [
+ ('Colosseum', 'Colosseum_1', *R_(710, -652), '-25m', 0, 192, 160, 48, 'Q10285'),
+ ("St Peter's Basilica", 'StPeters_1', *R_(-2372, 987), 90, 0, 158, 224, 137, 'Q12512'),
+ ("St Peter's Square", 'StPetersSquare_1', *R_(-2117, 963), 90, 0, 246, 278, 41, 'Q83425'),
+ ('Vatican palace', 'VaticanPalace_1', *R_(-2190, 1106), 90, 0, 122, 112, 35, 'Q2943, by the plan'),
+ ('Vatican museums', 'VaticanMuseum_1', *R_(-2290, 1322), 180, 0, 98, 302, 23, 'Q2943, by the plan'),
+ ('Victor Emmanuel II Monument', 'Vittoriano_1', *R_(-6, -76), 342, 0, 136, 128, 67, 'Q506234'),
+ ('Pantheon, Rome', 'PantheonRome_1', *R_(-470, 393), 355, 0, 58, 78, 44, 'Q99309'),
+ ("Castel Sant'Angelo", 'SantAngelo_1', *R_(-1305, 970), 178, 0, 112, 112, 50, 'Q486382'),
+ ('Arch of Constantine', 'ArchConstantine_1', *R_(572, -688), 200, 35, 28, 11, 21, 'Q5786'),
+ ('Arch of Titus', 'ArchTitus_1', *R_(414, -574), 115, 25, 15, 8, 16, 'Q723887'),
+ ('Arch of Septimius Severus', 'ArchSeverus_1', *R_(115, -314), 125, 25, 25, 15, 21, 'Q162353'),
+ ("Trajan's Column", 'TrajansColumn_1', *R_(100, 27), 160, 30, 7, 7, 41, 'Q192784'),
+ ('Column of Marcus Aurelius', 'AureliusColumn_1', *R_(-194, 613), 80, 30, 7, 7, 45, 'Q265384'),
+ ('St John Lateran', 'Lateran_1', *R_(1820, -1249), 110, 0, 74, 142, 48, 'Q84090'),
+ ('Santa Maria Maggiore', 'MariaMaggiore_1', *R_(1313, 91), 135, 0, 72, 94, 75, 'Q186282'),
+ ('St Paul Outside the Walls', 'StPaulsRome_1', *R_(-856, -4019), 270, 0, 74, 139, 65, 'Q231699'),
+ ('Basilica of Maxentius', 'Maxentius_1', *R_(405, -430), 205, 0, 102, 64, 33, 'Q371921'),
+ ('Baths of Caracalla', 'Caracalla_1', *R_(653, -1761), 40, 0, 222, 120, 36, 'Q502098'),
+ ('Theatre of Marcellus', 'Marcellus_1', *R_(-328, -367), 50, 0, 100, 54, 33, 'Q659138'),
+ ('Temple of Hercules Victor', 'HerculesTemple_1', *R_(-256, -728), 0, 25, 18, 18, 14, 'Q576929'),
+ ('Temple of Portunus', 'PortunusTemple_1', *R_(-237, -671), 0, 25, 13, 21, 16, 'Q849241'),
+ ('Temple of Saturn', 'SaturnTemple_1', *R_(61, -348), 60, 20, 22, 33, 17, 'Q746721'),
+ ('Forum Romanum', 'Forum_1', *R_(238, -424), '-41m', 0, 190, 71, 25, 'between the two arches'),
+ ('Palatine, vaults over the Circus', 'Palatine_1', *R_(223, -880), 218, 0, 242, 62, 35, 'general knowledge'),
+ ('Capitol', 'Capitol_1', *R_(-48, -217), 300, 0, 99, 98, 53, 'Q34925'),
+ ('Santa Maria in Aracoeli', 'Aracoeli_1', *R_(20, -166), 292, 0, 45, 106, 28, 'Q318660'),
+ ('Trinità dei Monti and the Spanish Steps', 'TrinitaDeiMonti_1', *R_(136, 1135), 245, 0, 44, 136, 40, 'Q1229008'),
+ ('Trevi Fountain', 'Trevi_1', *R_(82, 596), 190, 0, 51, 38, 26, 'Q185382'),
+ ('Palazzo Farnese', 'PalazzoFarnese_1', *R_(-1018, 12), 40, 0, 60, 66, 32, 'Q848386'),
+ ('Palazzo Venezia', 'PalazzoVenezia_1', *R_(-117, 90), 75, 0, 86, 74, 38, 'Q1123879'),
+ ('Quirinal Palace', 'Quirinal_1', *R_(419, 459), 290, 0, 123, 113, 27, 'Q223079'),
+ ('Palace of Justice, Rome', 'PalaceOfJustice_1', *R_(-952, 1052), 170, 0, 173, 160, 49, 'Q2047650'),
+ ("Sant'Agnese in Agone", 'SantAgnese_1', *R_(-838, 446), 80, 0, 43, 48, 67, 'Q1192577'),
+ ("Sant'Andrea della Valle", 'SantAndrea_1', *R_(-683, 121), 10, 0, 45, 93, 80, 'Q1631593'),
+ ('Church of the Gesù', 'Gesu_1', *R_(-262, 63), 285, 0, 41, 79, 58, 'Q719794'),
+ ('San Carlo al Corso', 'SanCarlo_1', 12.4776, 41.9053, 70, 0, 43, 87, 72, 'none: general knowledge'),
+ ('Pyramid of Cestius', 'PyramidCestius_1', *R_(-375, -2089), 180, 30, 31, 31, 36, 'Q725404'),
+ ('Porta Maggiore', 'PortaMaggiore_1', *R_(2629, -712), 100, 30, 33, 8, 25, 'Q751318'),
+ ('Termini station', 'Termini_1', 12.501515, 41.900777, '224m', 0, 132, 217, 20, 'none: the ends of the rails on the map; the old station'),
+ ('Ponte Sisto', 'PonteSisto_1', 12.470794, 41.892336, '30m', 0, 116, 16, 10, 'Q586329; not on the map, so it stands there like a building'),
+]
+ROME_BRIDGES = [
+ ("Ponte Sant'Angelo", 'PonteSantAngelo_1', 12.466462, 41.901901, 125, 5, 'Q870476'), ('Ponte Vittorio Emanuele II', 'PonteVittorio_1', 12.464308, 41.901176, 112, 3, 'Q770949'), ('Ponte Umberto I', 'PonteUmberto_1', 12.471373, 41.902686, 105, 3, 'Q2785646'),
+ ('Ponte Cavour', 'PonteCavour_1', 12.474193, 41.904991, 107, 5, 'Q2792530'), ('Ponte Garibaldi', 'PonteGaribaldi_1', 12.474511, 41.890859, 127, 2, ''),
+]
+ROME_GROUNDS = [
+ ("Before St Peter's", 'square', *R_(-2168, 968), 84.7, 0, 130, 90), ("St Peter's Square, middle", 'square', *R_(-2065, 951), 84.7, 0, 180, 130), ('Circus Maximus', 'lawn', *R_(92, -1062), -43, 0, 560, 120), ('Forum Romanum, ground', 'gravel', *R_(268, -445), -41, 0, 330, 100), ('Palatine', 'grove', *R_(300, -760), -43, 0, 300, 190),
+ ('Forum of Trajan', 'gravel', *R_(140, -40), -35, 0, 120, 70), ('Piazza Venezia', 'square', *R_(-32, 82), 100, 0, 110, 84), ('Piazza Navona', 'square', *R_(-790, 440), 84, 0, 240, 52), ('Colosseum, round about', 'square', *R_(700, -648), -25, 0, 230, 196), ('Baths of Caracalla, garden', 'lawn', *R_(653, -1761), 45, 0, 330, 320),
+ ('Capitol, slope', 'grove', *R_(-40, -300), 30, 0, 110, 60), ('Vatican gardens', 'grove', *R_(-2610, 1090), -5, 0, 260, 420), ('Piazza dei Cinquecento', 'square', *R_(1540, 655), 44, 0, 180, 110),
+]
+CITIES = [PARIS, LONDON, BERLIN]
+BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES]
+GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS]
 def days(a, b):                                                         # first day it stands there and first day it does not, '' for always; counted from 1 January 1936
     import datetime; f = lambda t, e: (datetime.date.fromisoformat(t) - datetime.date(1936, 1, 1)).days if t else e; return f(a, -1000000), f(b, 1000000)
 def rows():

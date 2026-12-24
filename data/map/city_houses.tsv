@@ -4,3 +4,4 @@
 city	lon	lat	radius	stems	share	tile	slate	wall
 Paris	2.3373	48.8593	7000	Paris,French	0	765040	5d6166	74705f
 London	-0.1100	51.5110	9500	London,British	0	765040	3f4246	746d63
+Berlin	13.4000	52.5150	8500	Berlin,German	20	543a2b	41413e	6f6758

@@ -250,13 +250,13 @@ std::vector<Hq::Option> Campaign::options(int index, const Force& f) const {
     }
     std::stable_sort(rank.begin(), rank.end(), [&](size_t a, size_t b) { return score[a] > score[b]; });
     std::vector<Hq::Option> best;
-    for (size_t k : rank) best.push_back(std::move(out[k])), share(index, f, best.back(), false);
+    for (size_t k : rank) best.push_back(std::move(out[k])), share(index, f, best.back(), false, best.size() > 1);       // of those that are not the first only the arrows
     return best;
 }
 
 // Shares a course out: corps by corps, side by side along the way. Loose divisions join the nearest corps. The arrows say
 // where each corps goes; when they are given, by a player who has changed them, they are kept.
-std::vector<Campaign::Task> Campaign::share(int index, const Force& f, Hq::Option& o, bool given) const {
+std::vector<Campaign::Task> Campaign::share(int index, const Force& f, Hq::Option& o, bool given, bool drawn) const {
     const Ground& g = *ground;
     const Hq& q = hqs[size_t(index)];
     const uint8_t me = q.nation;
@@ -330,6 +330,15 @@ std::vector<Campaign::Task> Campaign::share(int index, const Force& f, Hq::Optio
         if (r.hq >= 0 && r.hq != index && !q.runs) {            // a task of its own in the intention
             const Hq& c = hqs[size_t(r.hq)];
             for (size_t j = size_t(c.leg); j < c.legs.size() && !own; ++j) if (enemies(me, owner[size_t(c.legs[j].cell)])) { if (beyond(me, c.legs[j].cell)) break; to = c.legs[j].cell, own = true; }
+            if (!own && !drawn && size_t(c.leg) >= c.legs.size() && !c.legs.empty() && r.fast >= 0.4f * r.power) {
+                const int next = onwards(c, landing(from(r), me), r.power, o.objective);         // answer.cpp
+                if (next < 0) {
+                    for (int i : r.units) tasks.push_back({i, Mission::Hold, units[size_t(i)].cell});
+                    o.arrows.push_back({r.hq, from(r), from(r)}), lane += int(r.units.size());
+                    continue;
+                }
+                to = next, own = next != o.objective;
+            }
         }
         if (o.plan == Hq::Trap && !own && r.fast < 0.4f * r.power) {      // infantry presses from the front while the others go round
             float best = 1e9f;
@@ -961,6 +970,7 @@ void Campaign::drill(int i) {
             int next = -1;
             for (size_t k = size_t(q.leg); k < q.legs.size() && next < 0; ++k) if (enemies(u.nation, owner[size_t(q.legs[k].cell)])) next = q.legs[k].cell;
             if (next < 0) continue;
+            if (h != u.hq && u.hq >= 0 && t.motorised && !ahead(hqs[size_t(u.hq)], u.cell, next)) break;       // the places of its corps are used up, and its army is about something far behind: onwards(), answer.cpp
             if (next != u.target) u.target = next, u.path.clear();
             break;
         }

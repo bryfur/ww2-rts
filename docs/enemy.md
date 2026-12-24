@@ -54,14 +54,14 @@ A course that has reached a place of its plan goes on to the next by itself and 
 | a: divisions brought west in 17 days | 1 | 15 | 8 to 25 |
 | a: French at the end, km deep; dead and wounded on day 17 | 28; 43,000 | 40; 21,000 | under 60; 40,000 and more |
 | b: Sedan; mouth of the Somme, day | 5; 33 | 7; 15 | 4; 11 |
-| b: divisions cut off at once | 10 | 4 (3 to 11) | some 45 |
-| b: German; Allied dead and wounded | 267,000; 424,000 | 237,000; 528,000 | 138,000; 300,000 |
+| b: divisions cut off at once | 10 | 11 (3 to 13) | some 45 |
+| b: German; Allied dead and wounded | 267,000; 424,000 | 234,000; 492,000 | 138,000; 300,000 |
 | c: London's points for the attack | 27, then 2 and less | 58 | 50 |
 | c: Sidi Barrani, day; caught in five days | 7; 99 | 5; 3,700 | 3; 38,000 |
 | d: deepest, km | 267 (Berlin; another scenario, see below) | 139 | before Berlin |
 | e: Yugoslavia after 60 days, per cent | 100, by surrender | 51, one seed | 8 to 45 |
 | h: questions a week and army, Germany; France | 1.5; 0.4 (with only the questions as before) | 0.6; 0.4 | 1 |
-| p: before Warsaw; Warsaw; end, day | 7; 27; 33 | 8; 28; 31 (seeds 1 to 5: 7 to 10; 25 to 31; 29 to 36) | 8; 28; 36 |
+| p: before Warsaw; Warsaw; end, day | 7; 27; 33 | 8; 30; 32 | 8; 28; 36 |
 
 Case d changed on the way: before, France came in by itself; now nobody helps either side, and Germany has eight divisions in reserve instead of its whole western army.
 
@@ -69,9 +69,29 @@ Case d changed on the way: before, France came in by itself; now nobody helps ei
 
 **Army without shells** (`test_campaign`): it hits 80 per cent as hard as one with shells, give or take 2, with the blows at the neck and without them; with six pairs of wars chance alone moved that by 6, so the check has forty. The limit of 80 lies right at it.
 
-## May 1940: why no pocket
+## When the places of a plan are used up (`onwards()`, answer.cpp)
 
-Seen in `test_enemy b --trace`, seed 1, not mended: on day 12 somebody takes Abbeville, the last place of the plan is ticked off, and the corps of Kleist's group have no goal left (`leg 4 of 4`). Their army gives them the nearest one it finds, and three panzer divisions go from the Somme back to Longwy, 250 km. The corridor is empty, and the French walk into it again. Whoever has reached the end of his plan has to stay there, or go on from there.
+A group on wheels that has had places of its own goes by what its position is worth now:
+
+1. An enemy army of four divisions and more is shut in within 200 km: the nearest harbour by which it lives.
+2. It could shut one in by going on to a coast, a border or its own people: the shortest way there that shuts in the most.
+3. Else it stands until those on foot are there, and then goes with its army.
+
+Never back for more than a third of the way it has come (`ahead()`): neither by its staff's word, nor by itself when a division climbs to its army's list of places (`drill()`).
+
+Before, in May 1940, seed 1: on day 12 Abbeville changed hands though no panzer division was there (by whom was not looked into), the last place of the plan was ticked off for three corps that had not arrived, and they took over what their army was about, the 16th's way to Longwy, 100 to 175 km behind them. Seeds 1, 2, 3:
+
+| | Before (2f3b0e13) | Now | History |
+|---|---|---|---|
+| No way from Dunkirk to Paris, days in a row | 0, 7, 10 | 24, 13, 10 | 15, to the end at Dunkirk |
+| Calais falls, day | never, never, 44 | 22, 30, never | 17 |
+| Dunkirk falls, day | never | 35, 33, never | 26 |
+| French and British divisions on the wrong side, at the most | 6, 4, 2 | 9, 18, 2 | some 30, and 22 Belgian (from memory, to be looked up) |
+| German dead and wounded, thousands | 231, 247, 237 | 217, 244, 234 | 138 |
+| Allied dead and wounded, thousands | 528, 556, 463 | 492, 555, 462 | 300 |
+| Poland (p): before Warsaw; Warsaw; end, day | 8, 7, 10; 29, 25, 28; 31, 29, 34 | 8, 7, 10; 30, 27, 32; 32, 32, 33 | 8; 28; 36 |
+
+**Still no great pocket**: hardly anybody stands in the north when the corridor closes. In seed 3 the panzer corps are not through before day 37, and nothing changes there.
 
 **Tried and left out: branch `enemy-may1940` (8462f6a6), not to be joined.** Armies march into the land of a friend next door who is attacked (`marchIn()`). It does what it should: four armies are in Belgium's west on the evening of 10 May, and nothing in the tables says so. The war is no nearer to history. Seeds 1, 2, 3:
 

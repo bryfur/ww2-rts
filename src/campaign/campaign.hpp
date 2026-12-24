@@ -1984,6 +1984,8 @@ private:
     struct Sack { std::vector<int32_t> cells, neck, units; std::vector<int16_t> far, nearer; float inside = 0; int32_t out = -1; int deep = 0; };
     std::vector<Sack> sacks(int side, const std::vector<int32_t>& borders) const;
     bool goesOn(const Unit& u, int cell, float shut) const;     // it leads an attack on wheels, and does not turn round for that
+    bool ahead(const Hq& corps, int at, int to) const;          // or back by no more than a third of the way it has come
+    int onwards(const Hq& corps, int at, float strength, int theirs) const;     // where a group on wheels goes when the places of its plan are used up; -1: it stands
     void respond();                                             // four times a day
     Leg lineBehind(int hq, const std::vector<int>& mine) const; // the next line behind an army that will not hold where it is
     int shift(const Piece& p, int to, uint8_t nation);          // by rail to that place, and under the army there; how many went
@@ -1998,7 +2000,7 @@ private:
     struct Force { std::vector<int> units; int cell = -1; float strength = 0, fast = 0, supply = 0, cohesion = 0; };      // the troops of an army and what they are worth
     Force gather(int hq) const;
     std::vector<Hq::Option> options(int hq, const Force& f) const;
-    std::vector<Task> share(int hq, const Force& f, Hq::Option& o, bool arrowsGiven) const;      // fills in the arrows
+    std::vector<Task> share(int hq, const Force& f, Hq::Option& o, bool arrowsGiven, bool drawn = false) const;      // fills in the arrows; drawn: they are only looked at
     void corps(const std::vector<int>& divisions, int objective, int lane, const Directive& d, std::vector<Task>& out) const;
     void spread(std::vector<Task>& tasks, uint8_t nation) const;
     bool within(const Directive& d, int cell) const;            // its boundaries

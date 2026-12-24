@@ -100,7 +100,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
         if (e.hour < r.from - 24 || e.hour > r.until + 1 || !c.hears(me, e)) continue;
         const bool his = e.nation < 64 && (foes >> e.nation & 1), about = !foe || int(e.nation) == foe || int(e.other) == foe || e.nation == me;
         if (e.what == Event::War && e.other && about) {         // several who do the same on one day are one line
-            const bool attack = e.text.find("ttack") != e.text.npos || e.text.find("nvade") != e.text.npos || e.text.find("nvasion") != e.text.npos, joins = e.other < 64 && (foes >> e.other & 1);
+            const bool attack = e.text.find("eclares war") == e.text.npos, joins = e.other < 64 && (foes >> e.other & 1);
             const int kind = e.other == me ? attack ? 0 : 1 : e.nation == me ? attack ? 5 : 2 : joins ? attack ? 6 : 3 : his ? 4 : -1;
             if (kind < 0) continue;
             auto& w = wars[{e.hour / 24, kind, kind <= 2 || kind == 5 ? 0 : int(e.other)}];

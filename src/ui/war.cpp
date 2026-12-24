@@ -238,7 +238,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     // What a government makes ready for: "France will fight: it trusts Germany no longer; ..." does not say for whom.
     if (const size_t fights = t.find(" will fight: "); fights != std::string::npos) if (const std::string whom = stands(); !whom.empty()) t = t.substr(0, fights) + " will fight for " + whom + ", as it promised.";
     // A war: who, against whom, and why, for somebody who does not know the summer of 1939.
-    std::string why;
+    std::string why, reason;                                    // reason: its own, for the front page; why also says how it stands to us
     if (e.what == Event::War) {
         // "France declares war on Germany: it has given ...; it trusts ...", or the older "... on Germany. France will fight: it trusts ..."
         const size_t dot = t.find(". "), first = t.find(": ");
@@ -247,6 +247,7 @@ void Ui::hear(app::Game& g, const Event& e) {
             if (const size_t colon = why.find(": "); cut == dot && colon != std::string::npos) why = capital(why.substr(colon + 2));
             if (why.back() != '.') why += '.';
         }
+        reason = why;
         const int by = c.cabinets ? c.cabinets.power[e.nation] : -1, us = c.cabinets ? c.cabinets.power[me] : -1;
         if (e.other == me) { if (const std::string whom = stands(); why.find(" its word") == std::string::npos && !whom.empty()) why = "It promised to defend " + whom + "."; }
         else if (e.nation == me) {                              // our own word: for whom, and no reasons of state
@@ -277,7 +278,7 @@ void Ui::hear(app::Game& g, const Event& e) {
     if (e.what == Event::Line && fresh) lullHear(g, e);         // what he had not read then lies in the file: desk.cpp
     if (n.mark == 2 && n.weight > 1 && aloft_ && fresh) sound::play(sound::Cue::Telephone);
     else if (n.weight > 1 && aloft_ && fresh) typed();
-    if (fresh && this->great(g, e, why)) {                      // on the front page, moments.cpp; at a battle a slip says so, and the page lies there when he is back
+    if (fresh && this->great(g, e, e.what == Event::War && e.other != me && e.nation != me ? reason : why)) {                      // on the front page, moments.cpp; at a battle a slip says so, and the page lies there when he is back
         if (!owed_.empty() && owed_.back().second == n.text) owed_.pop_back();
         hush(g);
         if (aloft_) g.report("war held: " + t); else tellNow(g, t, why, n.at);

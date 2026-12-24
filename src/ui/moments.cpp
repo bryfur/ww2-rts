@@ -274,7 +274,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     const auto& books = mornings_.empty() ? c.nations : mornings_.back().nations;
     Story s;
     s.who = {e.nation}, s.whom = e.other;
-    if (!why.empty() && why != "We have the same enemy now.") s.known["why"] = why;
+    if (!why.empty()) s.known["why"] = why;
     switch (e.what) {
     case Event::War: {
         if (!e.other || !e.nation || ((e.other == me || e.nation == me) && warHolds_[WarDeclared] != 2)) return false;         // he does not want to be stopped for it
@@ -283,7 +283,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         s.key = e.other == me ? "war.on_us" : e.nation == me ? "war.by_us" : beside(e.nation, e.other) ? "war.turns" : with && !against ? "war.with_us" : c.friends(me, e.other) && c.war(me) ? "war.on_friend" : "war.others";
         if (s.key == "war.by_us") s.who = {e.other}, s.shows = me;
         if (s.key == "war.on_us") s.shows = me;
-        if (e.text.find("ttack") != e.text.npos || e.text.find("nvades ") != e.text.npos || e.text.find("nvasion") != e.text.npos || (e.nation < c.nations.size() && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == e.nation && u.inField() && u.cell >= 0 && c.ground->home[size_t(u.cell)] == e.other; }))) s.facts.insert("attack");
+        if (e.text.find("eclares war") == e.text.npos || (e.nation < c.nations.size() && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == e.nation && u.inField() && u.cell >= 0 && c.ground->home[size_t(u.cell)] == e.other; }))) s.facts.insert("attack");
         if (s.key == "war.others") {                            // of strangers' wars those that matter: a great power's, or a neighbour's
             const int64_t men = std::max(c.nations[e.nation].start, c.nations[e.other].start);
             if (men < 250000) return false;
@@ -313,8 +313,8 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         break;
     }
     case Event::Front: {
-        if (e.nation != me || (e.text.find(" divisions are shut in ") == e.text.npos && e.text.find(" divisions are surrounded ") == e.text.npos)) return false;
-        const int n = std::atoi(e.text.c_str());
+        if (e.nation != me || e.unit < 0 || e.hq >= 0) return false;         // front.cpp: divisions of ours are shut in; all other news of a front names a staff
+        const int n = int(std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == me && u.inField() && u.cell >= 0 && u.cut > 0 && c.types[size_t(u.type)].men >= 9000 && c.ground->apart(u.cell, e.cell) <= 12; }));
         if (n < 3) return false;
         s.key = "shut.ours", s.who = {me}, s.whom = 0, s.known["N"] = capital(number(n)), s.known["n"] = number(n), s.shows = me;
         const std::string at = c.place(e.cell);
@@ -324,10 +324,9 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     }
     case Event::Arrives:
         if (e.weight == 3 && e.other == me && e.nation != me) s.key = "leaves.friend", s.shows = e.nation;
-        else if (e.weight == 2 && e.text.find(" is ashore in ") != e.text.npos && e.other && (e.nation == me || c.friends(me, e.nation))) {
+        else if (e.weight == 2 && e.unit >= 0 && e.other && (e.nation == me || c.friends(me, e.nation))) {
             s.key = e.nation == me ? "lands.ours" : "lands.friend", s.shows = e.nation;
-            const size_t a = e.text.find(": "), b = e.text.find(" has landed");
-            if (a != e.text.npos && b != e.text.npos) s.known["unit"] = e.text.substr(a + 2, b - a - 2);
+            s.known["unit"] = c.units[size_t(e.unit)].name;
             s.known["whose"] = e.other == me ? "our country" : the(c.nations[e.other].name), s.known["Town"] = c.place(e.cell);
         } else return false;
         s.town = e.cell, s.townName = "";

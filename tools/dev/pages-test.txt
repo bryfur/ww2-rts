@@ -10,7 +10,10 @@ click @story:on
 wait 0.3
 no @story:on
 key 4
-until 90:00 later
+# An ally comes in: one of the great moments of a country that stands alone.
+go
+meet @story:on
+expect war held: France declares war on Germany
 wait 0.8
 shot page-allies
 click @story:go

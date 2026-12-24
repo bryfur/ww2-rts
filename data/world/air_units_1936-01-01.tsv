@@ -32,3 +32,23 @@ irn_air		Iran	command	command	Imperial Iranian Air Force		Tehran	35.700	51.350	H
 fra_l36_lev		France	unit	mixed	Air Force of the Levant		Rayak	33.850	35.990	Potez 25 TOE	60		1936-01-01	fra_lev	memory,ours	low	
 fra_l36_mar		France	unit	mixed	Air Force of Morocco		Meknes	33.880	-5.520	Potez 25 TOE, LeO 20	70		1936-01-01	fra_mar	memory,ours	low	
 zaf_air		South Africa	command	command	South African Air Force		Pretoria	-25.830	28.220	Wapiti, Hartbees	40		1936-01-01		memory,ours	low	
+sov_l36_fe		Soviet Union	command	command	Air Force of the Special Far Eastern Army		Khabarovsk	48.500	135.100				1936-01-01	sov_okdva	rkka37,ours	low	About a third of the 63 air brigades of the country stood east of Lake Baikal (data/oob/overseas_1936.tsv)
+sov_l36_h	sov_l36_fe	Soviet Union	unit	heavy bomber	Heavy bomber brigades		Vozdvizhenka	43.910	131.920	TB-3, TB-1	170		1936-01-01		rkka37,ours	medium	28th Brigade and others: what Tokyo feared
+sov_l36_b	sov_l36_fe	Soviet Union	unit	light bomber	Light bomber and attack brigades		Spassk	44.600	132.800	R-5, R-6	300		1936-01-01		rkka37,ours	low	
+sov_l36_f	sov_l36_fe	Soviet Union	unit	fighter	Fighter brigades		Voroshilov	43.790	131.930	I-5, I-3, I-15	200		1936-01-01		rkka37,ours	low	
+sov_l36_z		Soviet Union	unit	mixed	Air Force of the Transbaikal District		Domna	51.900	113.150	R-5, TB-1, I-5	200		1936-01-01	sov_zab	rkka37,ours	low	
+jpn_l36_k		Japan	unit	mixed	Air force of the Kwantung Army: 10th, 11th, 12th Regiments		Tsitsihar	47.240	123.920	Type 88, Type 92 fighter, Type 93 bomber	130		1936-01-01	jpn_kwa	memory,ours	low	
+jpn_l36_h		Japan	unit	mixed	Army air regiments at home: 1st to 5th, 7th, 8th		Tachikawa	35.710	139.400	Type 91 and 95 fighters, Type 88, Type 93 bomber	300		1936-01-01	jpn_home	memory,ours	low	Kagamigahara, Yokaichi, Tachikawa, Tachiarai, Hamamatsu
+jpn_l36_c		Japan	unit	mixed	6th and 9th Air Regiments, Korea		Heijo	39.010	125.770	Type 88, Type 95 fighter	50		1936-01-01	jpn_kor	memory,ours	low	
+jpn_l36_n		Japan	unit	mixed	Naval air groups on land		Yokosuka	35.280	139.660	A4N, B4Y, D1A, flying boats	330		1936-01-01		memory,ours	low	
+jpn_l36_cv		Japan	unit	mixed	Air groups of the carriers		at sea	33.900	132.800	A4N, B3Y, D1A	150		1936-01-01		memory,ours	low	Akagi in the yard for rebuilding from 1935 to 1938
+chn_l36		China	unit	mixed	Chinese Air Force, Nanking		Hangchow, Chienchiao	30.330	120.240	Hawk II, Hawk III to come, Corsair, Douglas O-2, Ca.101	250		1936-01-01	chn_hq	enwiki,ours	low	
+ktg_l36		Kwangtung	unit	mixed	Canton air force		Canton, Tienho	23.140	113.320	Boeing 281 to come, Hawk II, Waco, Vought	80		1936-01-01	ktg_1	memory,ours	low	Flew over to Nanking in July 1936
+gbr_l36_ind		United Kingdom	unit	light bomber	RAF in India: eight squadrons		Peshawar	34.000	71.510	Wapiti, Hart, Audax, Victoria	96		1936-01-01	ind_hq	enwiki,ours	medium	Nos. 5, 11, 20, 27, 28, 31, 39, 60
+gbr_l36_sin		United Kingdom	unit	torpedo bomber	RAF at Singapore: 36, 100, 205 Squadrons		Seletar	1.420	103.870	Vildebeest, Singapore III, Southampton	30		1936-01-01	gbr_mal	enwiki,ours	medium	
+aus_l36		Australia	unit	mixed	Royal Australian Air Force		Laverton	-37.860	144.750	Demon, Wapiti, Bulldog, Seagull V	50		1936-01-01	aus_hq	memory,ours	low	
+nei_l36		Netherlands	unit	mixed	Military Aviation of the Indies		Andir, Bandoeng	-6.900	107.580	Fokker C.V, Curtiss Hawk	45		1936-01-01	nei_hq	memory,ours	low	
+fra_l36_ind		France	unit	mixed	Air Force of Indochina		Bach-Mai, Hanoi	21.000	105.840	Potez 25 TOE	50		1936-01-01	fra_ind	memory,ours	low	
+usa_l36		United States	unit	mixed	GHQ Air Force	Frank Andrews	Langley Field, Virginia	37.080	-76.360	B-10, P-26, P-30, A-12	350		1936-01-01	usa_hq	memory,ours	low	First strategic air force of the country, set up on 1 March 1935 under Frank Andrews
+usa_l36_o		United States	unit	mixed	Air Corps overseas		Luke Field, Oahu	21.360	-157.960	B-10, B-6, P-26, P-12	200		1936-01-01		memory,ours	low	Hawaii, Panama, Philippines
+usa_l36_cv		United States	unit	mixed	Air groups of the carriers		at sea	32.600	-117.600	F2F, BM, BG, TG	240		1936-01-01		memory,ours	low	

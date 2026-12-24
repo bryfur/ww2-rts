@@ -108,7 +108,16 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     w.need = int(std::lround(need * 100));
     w.want = int16_t(std::lround(kPlan * std::min(word, 20) / 20 * need));
     if (word < 10 || foe <= 0) w.want = 0;
-    w.keep = int16_t((w.pressed ? kKeepsPressed : kKeeps) + (coast ? kAcross + across / 2 : 0));
+    // How many stay, and how many the other fronts leave for him, is the supreme command's to say.
+    const Book* b = bookOf(n);
+    int shore = 0, share_ = 1 << 20;
+    bool held = false;
+    if (b) for (auto& t : b->theatres) {
+        if (t.kind == command::Kind::Shore) shore += int(int64_t(t.line.needs) * 10 / b->unit);
+        if (t.kind == command::Kind::Abroad && t.foe == host) share_ = int(int64_t(t.line.wants - t.now + b->unit / 2) * 10 / b->unit), held = !t.line.worth;
+    }
+    const int keeps = b ? b->keeps : kKeeps;
+    w.keep = int16_t((w.pressed ? std::min(keeps, std::max(keeps / 2, kKeepsPressed)) : keeps) + (coast ? shore ? shore : kAcross + across / 2 : 0));
     if (land) w.keep = int16_t(std::min(30000.0, w.keep + across * 1.5));
     // Who is there, on his way, and who could go.
     const Overseas* old = force(n, host);
@@ -129,7 +138,7 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
         if (u.held || u.assault >= 0 || (sea && sea.voyage(int(i))) || waitsFor(int(i)) >= 0) continue;
         list.push_back({-(int64_t(u.experience / 20) * 1000 + std::min(100, full) * 4 - u.ready / 24 % 100000 / 400), int(i)});
     }
-    w.keep = int16_t(std::max(0, w.keep - w.raw / kRaw - forming / kForming - (old && !coast ? old->extra : 0)));       // what it has lent for a quiet coast it needs itself when that is one no more
+    w.keep = int16_t(std::max(0, w.keep - w.raw / (b && !b->open ? 1 : kRaw) - forming / (b && !b->open ? 2 : kForming) - (old && !coast ? old->extra : 0)));       // what it has lent for a quiet coast it needs itself when that is one no more
     w.coast = coast;
     w.forming = int16_t(std::min(forming, 30000));
     std::stable_sort(list.begin(), list.end());
@@ -139,8 +148,8 @@ Campaign::Weighed Campaign::weighAlly(uint8_t n, uint8_t host) const {
     const int days = old && old->begun() ? (hour - old->since) / 24 : 0;
     w.base = int16_t(depots(days, w.pressed));
     const int have = w.there + w.coming;
-    w.more = int16_t(std::clamp(std::min(w.want - have, w.home - w.keep), 0, 30000) / 10);
-    w.why = w.lost ? Overseas::Lost : w.want <= have ? Overseas::Enough : w.harbours <= have ? Overseas::Harbours : w.home < w.keep + 10 ? (w.home < 10 && w.raw + forming >= 10 ? Overseas::Untrained : Overseas::Keeps) : Overseas::Sends;
+    w.more = int16_t(std::clamp(std::min({w.want - have, w.home - w.keep, share_}), 0, 30000) / 10);
+    w.why = w.lost ? Overseas::Lost : w.want <= have ? Overseas::Enough : w.harbours <= have ? Overseas::Harbours : w.home < w.keep + 10 ? (w.home < 10 && w.raw + forming >= 10 ? Overseas::Untrained : Overseas::Keeps) : share_ < 10 ? held ? Overseas::Enough : Overseas::Keeps : Overseas::Sends;
     if (w.why != Overseas::Sends) w.more = 0;
     return w;
 }
@@ -329,7 +338,7 @@ void Campaign::sendMore(Overseas& f, const Weighed& w) {
         if (r.men > (w.pressed ? kRiskPressed : kRisk)) { why = Overseas::Dangerous; continue; }
         if (!orderVoyage(i, f.quay, true).ok) continue;
         why = Overseas::Sends, went = true;
-        f.bound.push_back(i), f.lands.push_back(hour + r.lands), f.given.push_back(!small && (f.agreed > 0 || f.promised > 0));
+        f.bound.push_back(i), f.lands.push_back(hour + r.lands), f.given.push_back(!small && (f.agreed > 0 || f.promised > 0)), told({i}, -1, f.host);
         if (small) continue;
         --left;
         if (f.agreed > 0) --f.agreed, f.agreedAt = hour;
@@ -356,7 +365,7 @@ const char* words(Overseas::Why w) {
     return t[size_t(w) < std::size(t) ? size_t(w) : 0];
 }
 
-std::string Campaign::city(uint8_t n) const { for (auto& q : ground->cities) if (q.capital && country(q) == n) return q.name; return nations[n].name; }
+std::string Campaign::city(uint8_t n) const { for (auto& q : ground->cities) if (q.capital && country(q) == n) return english(q.name); return nations[n].name; }
 
 // ---- What the ally asks ------------------------------------------------------------------------------------------------
 bool Campaign::mayBeg(uint8_t ally, Overseas::Plea what, std::string* why) const {
@@ -366,6 +375,7 @@ bool Campaign::mayBeg(uint8_t ally, Overseas::Plea what, std::string* why) const
     const Overseas* f = force(ally, player);
     if (what == Overseas::Place && (!f || f->hq < 0 || under_[size_t(f->hq)].empty())) return no("They have no troops here.");
     if (cabinets && cabinets.power[ally] < 0) return no("There is no ally to ask.");
+    if (what == Overseas::More && invaded(ally, 0)) return no("It is fighting for its own land.");           // Warsaw has no divisions for France
     if (!f) { const Overseas::Why w = weighAlly(ally, player).why; return w == Overseas::ByLand || w == Overseas::Peace ? no("There is no ally to ask.") : true; }
     if (f->plea) return no(city(ally) + " still has our last request.");
     if (f->leaves || f->over) return no("They are on their way home.");
@@ -540,7 +550,10 @@ void Campaign::ashoreThere(Overseas& f) {
         int in = 0;
         std::string who;
         for (int j : under_[size_t(c)]) if (types[size_t(units[size_t(j)].type)].men >= 9000) ++in, who += (who.empty() ? "" : " and ") + units[size_t(j)].name;
-        if (first) say(Event::Arrives, f.nation, u.cell, 2, "The " + hqs[size_t(f.hq)].name + " is ashore in " + the(nations[f.host].name) + ": " + u.name + " has landed", true).other = f.host;
+        if (first) {
+            Event& e = say(Event::Arrives, f.nation, u.cell, 2, "The " + hqs[size_t(f.hq)].name + " is ashore in " + the(nations[f.host].name) + ": " + u.name + " has landed", true);
+            e.other = f.host, e.unit = i;                       // the unit: how the interface knows it from the news that a force is sent
+        }
         else if (c != f.hq && in == 2 && !(f.corps >> c % 64 & 1)) f.corps |= 1ull << c % 64, say(Event::Arrives, f.nation, u.cell, 1, "The " + people(nations[f.nation].name) + " " + hqs[size_t(c)].name + " has arrived: " + who, true).other = f.host;
     }
 }

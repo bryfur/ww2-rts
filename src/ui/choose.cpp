@@ -113,7 +113,7 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     Spot at;
     if (!hot(mx_, my_) && p.v.pick(mx_, my_, at.x, at.y)) if (const uint8_t a = world.areaAt(at.x, at.y); a && a != 255 && a < holders.size()) for (size_t i = 0; i < six.size(); ++i) if (idOf(six[i]->name) == holders[a]) over_ = int(i);
     const float ph = p.v.h, x = std::max(44 * s, W * 0.032f);
-    auto row = [&](size_t i) { return Rect{x - 14 * s, 0.5f * (ph - 640 * s) + (262 + 45 * float(i)) * s, x + 270 * s, 0.5f * (ph - 640 * s) + (307 + 45 * float(i)) * s}; };
+    auto row = [&](size_t i) { return Rect{x - 14 * s, 0.5f * (ph - 640 * s) + (262 + 45 * float(i)) * s, x + 60 * s + p.headWidth(six[i]->name, 25 * z), 0.5f * (ph - 640 * s) + (307 + 45 * float(i)) * s}; };
     for (size_t i = 0; i < six.size(); ++i) if (over(row(i))) over_ = int(i);
     g.lands.assign(256, rgb(0xb3ad9b));
     for (size_t i = 0; i < six.size(); ++i) if (const int n = idOf(six[i]->name); n >= 0) g.lands[size_t(n)] = int(i) == who_ ? rgb(0xc4513f) : int(i) == over_ ? rgb(0xe2c283) : rgb(0xcfb375);
@@ -157,7 +157,7 @@ void Ui::choosePage(Paint& p, app::Game& g) {
         const bool sel = int(i) == who_, near = int(i) == over_, live = six[i]->later.empty();
         float& k = wayLit_["who:" + six[i]->id];
         k = moves_ ? k + std::clamp((sel ? 1.0f : near ? 0.5f : 0.0f) - k, -p.v.dt * 8, p.v.dt * 8) : sel ? 1.0f : near ? 0.5f : 0.0f;
-        if (sel) p.t.shade(r.x0, r.y0 + 2 * s, r.x1, r.y1 - 2 * s, alpha(kTicket, 0.55f * k), alpha(kTicket, 0));
+        if (sel) p.t.shade(r.x0, r.y0 + 2 * s, x + 270 * s, r.y1 - 2 * s, alpha(kTicket, 0.55f * k), alpha(kTicket, 0));
         if (k > 0.01f) p.t.box(r.x0, r.y0 + 2 * s, r.x0 + 3.5f * s, r.y1 - 2 * s, alpha(kTicket, k));
         const float in = x + 7 * s * k;
         p.emblem(in + 15 * s, (r.y0 + r.y1) / 2, 14.5f * s, six[i]->name, live ? 1 : 0.55f);
@@ -213,6 +213,11 @@ static const Face* faceOf(const std::string& country, int day) {
     return nullptr;
 }
 bool Ui::spokenOf(const std::string& country, int day) { const Face* f = faceOf(country, day); return f && !f->now.empty(); }
+std::vector<std::string> Ui::askedOf(const std::string& country, int day) {
+    std::vector<std::string> out;
+    if (const Face* f = faceOf(country, day)) for (auto& a : f->ask) if (!a.empty()) out.push_back(a);
+    return out;
+}
 // The first page of a war: who he is, how things stand this morning, and what is asked of him. The long truth about his country is one click away.
 bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
     const Campaign& c = *g.war;
@@ -268,6 +273,7 @@ bool Ui::firstPage(Paint& p, app::Game& g, const app::Paper& q) {
 // And then what waits for his signature, or what he is after, or else how things stand: one of them, not one over the other.
 void Ui::firstAway(app::Game& g, std::string id) {
     aims_ = aimsCame_ = !aimOffers_.empty(), tonight_ = !aims_, about_ = false, sightOf_.clear();
+    stepsBegin(g);
     if (std::exchange(g.stage.on, false)) overOwn(g), g.flyTo(g.look.x, g.look.y, g.look.dist, moves_ ? 2.8 : 0.01);           // up to the map
     sound::play(sound::Cue::Slide), open_.clear(), std::erase_if(g.papers, [&](auto& k) { return k.id == id; });
     for (auto& q : g.papers) if (q.state && q.kind == app::Paper::Question && open_.empty()) open_ = q.id, choice_ = -1, readTop_ = 0, aims_ = aimsCame_ = tonight_ = false;        // what waits for his signature this morning comes first

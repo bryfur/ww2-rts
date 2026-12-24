@@ -245,6 +245,14 @@ std::map<int, Campaign::Sending> Campaign::sending(const std::vector<int>& who, 
         int all = back + int(s.stay.size());
         for (auto& p : f->parts) all += mine(p.unit) && types[size_t(units[size_t(p.unit)].type)].kind != Type::Fortress;
         if (!under) for (int i : order.many > 0 ? spared(h, f->parts, order.objective, 1e9f, order.many - back, order.many - back) : spared(h, f->parts, order.objective, kMost[price], std::max(std::min(2, all - 1), (all * kLeast[price] + 50) / 100) - back, (all * kTop[price] + 50) / 100 - back)) s.go.push_back(i), f->men -= fit(units[size_t(i)], types[size_t(units[size_t(i)].type)]);
+        // And if their own staff would say that these are too few, more of the line, as long as it bears it at all: what is proposed to him is an attack that somebody believes in.
+        if (!under && !order.many && price != Directive::Any && order.objective >= 0) for (int k = 0; k < 6; ++k) {
+            const Reckoning r = reckon(h, order, s.go);
+            if (s.go.empty() || !r.odds || r.odds >= std::max(100, r.needs)) break;
+            const auto one = spared(h, f->parts, order.objective, kMost[Directive::Any], 0, 1);
+            if (one.empty()) break;
+            s.go.push_back(one[0]), f->men -= fit(units[size_t(one[0])], types[size_t(units[size_t(one[0])].type)]);
+        }
         for (auto& p : f->parts) if (mine(p.unit)) s.stay.push_back(p.unit);
         if (under) for (int i : own) if (const Unit& u = units[size_t(i)]; u.spare && !u.goes && !u.held && u.train == Rail::None && u.inField() && mans(h, u)) s.stay.push_back(i);          // its reserve holds the front too
         s.after = f->km / std::max(0.5f, f->men);
@@ -307,7 +315,7 @@ Campaign::Reckoning Campaign::reckon(int h, const Directive& d, const std::vecto
         lose += 1.5f * 1.2f * std::min(there, with * 3) * last * 0.75f, hours += last * with / std::max(1.0f, strength);
     }
     if (hard > 1) r.odds = std::clamp(int(100 * strength / hard), 1, 999);      // all of them against the strongest place on the way
-    r.needs = int(float(nations[me].boldness) * (d.price == Directive::Careful ? 1.0f : d.price == Directive::Steady ? 0.67f : 0.0f));
+    r.needs = int(float(me == player ? std::min<int>(nations[me].boldness, kSigned) : nations[me].boldness) * (d.price == Directive::Careful ? 1.0f : d.price == Directive::Steady ? 0.67f : 0.0f));
     r.men = std::min(int(lose), int(men / 4));                  // and up to two and a half times that: of 10th Army's attacks on Kielce it knew two to four divisions, met more, and lost one to three times this
     r.days = std::max(1, int(std::ceil(squares / (fast > strength * 0.3f ? 4.5 : 3.0) + double(hours) / 14)));
     return r;
@@ -672,11 +680,11 @@ std::vector<std::pair<int32_t, int>> Campaign::beyondGoal(int h) const {
     return out;
 }
 
-// Who could still be sent after them: the reserve, then the line, a third of those who went.
+// Who could still be sent after them: the reserve, then the line.
 std::vector<int> Campaign::more(int h) const {
     std::vector<int> out;
     if (h < 0 || size_t(h) >= hqs.size() || !painted(hqs[size_t(h)]) || !hqs[size_t(h)].running.against) return out;
-    const int want = std::max(1, int(goers(h).size()) / 3);
+    const int want = std::max(2, int(goers(h).size()));       // of the reserve as many again as went; the line gives up few of its own: kFurther
     for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; int(out.size()) < want && u.spare && !u.held && !u.goes && mans(h, u) && u.train == Rail::None && u.state == State::Ready && u.cohesion >= kStalled) out.push_back(i);
     auto parts = front(h).parts;
     for (int i : spared(h, parts, hqs[size_t(h)].running.objective, kFurther, 0, want - int(out.size()))) out.push_back(i);

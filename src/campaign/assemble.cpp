@@ -33,11 +33,13 @@ std::vector<int> Campaign::borderWith(uint8_t n, uint64_t whom, std::vector<int1
     return out;
 }
 
+// Who may be missed where he is, the book says (supreme.cpp, lets()). Of those:
 // Armies with nobody left to fight where they are: no enemy country that still stands within three hundred kilometres. Those nearest first; as many as
 // it takes to be two and a half times as strong as everybody they would meet, or all.
 std::vector<int32_t> Campaign::spare(uint8_t n, uint64_t whom, const std::vector<int>& border) const {
     const Ground& g = *ground;
     const bool planned = nations[n].plans;
+    std::map<int, int32_t> gone;
     std::vector<std::pair<int, int32_t>> all;
     for (size_t h = 0; h < hqs.size(); ++h) {
         const Hq& q = hqs[h];
@@ -75,7 +77,7 @@ std::vector<int32_t> Campaign::spare(uint8_t n, uint64_t whom, const std::vector
         }
         std::vector<int32_t> out;
         for (auto& d : deployments) if (d.nation == n) for (int32_t h : d.hqs) own += of[size_t(h)], stays[size_t(h)] = 1;
-        for (auto [far, h] : all) if (!stays[size_t(h)] && own <= enough * foe) own += of[size_t(h)], out.push_back(h);
+        for (auto [far, h] : all) if (!stays[size_t(h)] && own <= enough * foe && lets(n, h, whom, gone)) own += of[size_t(h)], out.push_back(h);
         return out;
     }
     float foe = 0, own = 0;
@@ -84,6 +86,7 @@ std::vector<int32_t> Campaign::spare(uint8_t n, uint64_t whom, const std::vector
     std::vector<int32_t> out;
     for (auto [far, h] : all) {
         if (own > 2.5f * foe) break;
+        if (!lets(n, h, whom, gone)) continue;
         for (int i : under_[size_t(h)]) own += power(units[size_t(i)], true);
         out.push_back(h);
     }
@@ -165,6 +168,7 @@ bool Campaign::assemble(uint64_t against, int32_t when, uint8_t n) {
         posts(d, foes, -1, faces);
         for (size_t a = had; a < d.hqs.size(); ++a) {
             const int32_t h = d.hqs[a];
+            told(under_[size_t(h)], d.place[a]);
             // Until it is war with those over there they hold; what they had set out to do is done.
             for (size_t c = 0; c < hqs.size(); ++c) if (Hq& q = hqs[c]; (int32_t(c) == h || q.parent == h) && !q.held)
                 q.stance = Stance::Hold, q.legs.clear(), q.leg = 0, q.plan = Hq::Line, q.objective = -1, q.options.clear(), q.until = hour;

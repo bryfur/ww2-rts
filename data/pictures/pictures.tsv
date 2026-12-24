@@ -1,0 +1,75 @@
+# The photographs of the front page (src/ui/moments.cpp). All were taken in this game, with our own models and our own land, and developed as a paper of 1939 would have printed them:
+# tools/pictures/take, shots.tsv, develop.py. Nobody in them is a real person, none is after a real photograph. Never a picture for a crime or its victims: those are told in words alone.
+# name     the file, NAME.jpg, 1152 x 768, grey
+# shows    what it can stand for: the words of the rows "picture" in data/ui/pages.tsv
+# whose    the countries whose troops are in it, by their two letters, or *: nobody's in particular
+# season   winter: with snow; summer: from April to October only; late: from November to March, bare trees; any
+# place    a capital, if it shows one; else -
+# caption  what stands under it. True of what one sees
+name	shows	whose	season	place	caption
+march-de	march road	DE	summer	-	German infantry marches through a village.
+march-fr	march road	FR	summer	-	French infantry on a road in the north.
+march-pl	march road	PL	summer	-	Polish infantry marches through a village.
+march-gb	march road	GB	summer	-	British infantry passes through a village.
+march-su	march road	SU	summer	-	Soviet infantry in the streets of a town.
+march-it	march road	IT	summer	-	Italian infantry in the hills.
+march-snow-su	march road winter	SU	winter	-	Soviet infantry in the woods.
+march-late-fr	march road	FR	late	-	French infantry on a road, late in the year.
+march-late-de	march road	DE	late	-	German infantry on a road, late in the year.
+march-late-gb	march road	GB	late	-	British infantry in a village, late in the year.
+tanks-de	tanks	DE	summer	-	German tanks on a country road.
+tanks-fr	tanks	FR	summer	-	French tanks move up.
+tanks-gb	tanks	GB	summer	-	British tanks move up.
+tanks-su	tanks	SU	summer	-	Soviet tanks pass through a town.
+snow-tanks-su	tanks road winter	SU	winter	-	A Soviet tank outside a village.
+lorries-de	lorries	DE	summer	-	A German column on lorries.
+lorries-fr	lorries	FR	summer	-	A French column on lorries.
+lorries-gb	lorries	GB	summer	-	A British column on lorries.
+lorries-su	lorries	SU	summer	-	A Soviet column on lorries.
+lorries-it	lorries	IT	summer	-	An Italian column on lorries.
+horses	horses	*	summer	-	Horses on a road, without their riders.
+guns-de	guns	DE	summer	-	A battery at the edge of a wood.
+guns-fr	guns	FR	summer	-	A battery at the edge of a wood.
+guns-pl	guns	PL	summer	-	A battery beside a road.
+guns-su	guns	SU	summer	-	A battery in the open.
+airfield-de	airfield	DE	summer	-	Fighters ready on the grass.
+airfield-fr	airfield	FR	summer	-	Fighters ready on the grass.
+airfield-gb	airfield	GB	summer	-	Fighters ready on the grass.
+airfield-pl	airfield	PL	summer	-	Fighters ready on the grass.
+prisoners	prisoners	PL	summer	-	Prisoners on their way to the rear.
+prisoners-fr	prisoners	FR	summer	-	Prisoners on their way to the rear.
+prisoners-gb	prisoners	GB	summer	-	Prisoners on their way to the rear.
+prisoners-de	prisoners	DE	summer	-	Prisoners on their way to the rear.
+prisoners-su	prisoners	SU	summer	-	Prisoners on their way to the rear.
+arms	arms	*	summer	-	Rifles stacked beside a road.
+sea	harbour sea	*	any	-	Transports at sea in the early morning.
+smoke-warsaw	smoke city	*	any	Warsaw	Smoke over the roofs of Warsaw.
+smoke-town	smoke	*	summer	-	Smoke over a town.
+smoke-west	smoke	*	summer	-	Smoke over a town.
+smoke-land	smoke	*	summer	-	Villages near the front.
+fields	fields	*	summer	-	Rain over the harvest fields.
+village-pl	fields empty	*	summer	-	An empty village street.
+paris-de	city	DE	any	Paris	German troops in the streets of Paris.
+paris	empty street	*	any	Paris	An empty street in Paris.
+warsaw	empty street	*	any	Warsaw	An empty street in Warsaw.
+london	empty street	*	any	London	A street in London in the rain.
+berlin	empty street	*	any	Berlin	An empty street in Berlin.
+moscow	empty street	*	any	Moscow	A street in Moscow in the rain.
+brussels	empty street	*	any	Brussels	An empty street in Brussels.
+amsterdam	empty street	*	any	Amsterdam	A square in Amsterdam.
+copenhagen	empty street	*	any	Copenhagen	An empty street in Copenhagen.
+oslo	empty street	*	any	Oslo	An empty street in Oslo.
+helsinki	empty street	*	any	Helsinki	An empty street in Helsinki.
+rome	empty street	*	any	Rome	An empty street in Rome.
+athens	empty street	*	any	Athens	An empty street in Athens.
+belgrade	empty street	*	any	Belgrade	An empty street in Belgrade.
+budapest	empty street	*	any	Budapest	An empty street in Budapest.
+bucharest	empty street	*	any	Bucharest	A street in Bucharest.
+prague	empty street	*	any	Prague	An empty street in Prague.
+madrid	empty street	*	any	Madrid	An empty street in Madrid.
+snow-field	fields road	*	winter	-	A field in the snow.
+snow-woods	fields empty	*	winter	-	Woods in the snow.
+late-fields	fields	*	late	-	Bare fields, late in the year.
+late-smoke	smoke	*	late	-	Smoke over a town.
+late-prisoners	prisoners	FR	late	-	Prisoners on their way to the rear.
+late-arms	arms	*	late	-	Rifles stacked beside a road.

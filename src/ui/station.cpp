@@ -19,7 +19,7 @@ static std::string seers(const Campaign& c, const std::vector<Campaign::Witness>
     std::vector<std::string> who, answers;
     for (auto& w : all) if (already ? (already >> w.nation & 1) && w.now >= 30 && w.then < w.now : w.then > w.now) {
         std::string name = c.nations[w.nation].name;
-        for (auto& t : c.ground->cities) if (t.capital && c.country(t) == w.nation) name = t.name;
+        for (auto& t : c.ground->cities) if (t.capital && c.country(t) == w.nation) name = english(t.name);
         who.push_back(name);
         if (w.covers && c.called(w.nation) < 0) answers.push_back(name);
     }
@@ -90,7 +90,7 @@ bool Ui::signLodge(app::Game& g) {
         sound::play(sound::Cue::Stamp);
         const std::string who = sent == 1 ? bare(c.units[size_t(lodge_.units[0])].name) : plural(sent, "division");
         news_.push_back({c.hour, who + (sent == 1 ? " moves" : " move") + " to " + (sent == 1 ? "another garrison, " : "other garrisons about ") + c.place(lodge_.to) + ".", 0, 1, true, spot(g, lodge_.to)});
-        g.report("garrison signed: " + who + " to " + c.place(lodge_.to));
+        did("order"), g.report("garrison signed: " + who + " to " + c.place(lodge_.to));
     }
     closeLodge(g);
     return true;

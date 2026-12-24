@@ -146,7 +146,8 @@ void Campaign::step() {
     history();
     if (!charges.empty() || !bridges.empty()) demolitions();
     if (lab && hour % 24 == 2) study();
-    if (hour % 24 == 7) offensives(), resolved(), assemblies(), generals();
+    if (hour % 24 == 7 && !exercises.empty()) exercisesDay();
+    if (hour % 24 == 7) supreme(), offensives(), resolved(), assemblies(), generals();
     if (hour % 12 == 6) garrisons();
     arrivals();
     if (hour % 24 == 5 || zones_.empty()) air();
@@ -198,7 +199,7 @@ void Campaign::take(int c, uint8_t n) {
     if (ground->rail[size_t(c)]) track[size_t(c)] = uint8_t(std::min<int>(track[size_t(c)], int(50 * unit(c, 3))));       // blown up in leaving
     if (int k = ground->city[size_t(c)]; k >= 0 && ground->cities[size_t(k)].people >= 60) {
         const City& q = ground->cities[size_t(k)];
-        auto& e = say(Event::TownFalls, to, c, q.capital ? 3 : q.people >= 100 ? 2 : 1, q.name + (to == country(q) ? " is retaken by " : " falls to ") + nations[to].name);
+        auto& e = say(Event::TownFalls, to, c, q.capital ? 3 : q.people >= 100 ? 2 : 1, english(q.name) + (to == country(q) ? " is retaken by " : " falls to ") + nations[to].name);
         e.other = o;
         stock[size_t(k)] = int16_t(stock[size_t(k)] / 4);
     }
@@ -224,7 +225,7 @@ void Campaign::garrisons() {
         u.men = u.start = c.garrison, u.guns = int16_t(c.garrison / 300), u.experience = 420, u.dug = 300, u.cohesion = 850;
         nations[ours].start += u.men;
         enlist(std::move(u));
-        say(Event::Garrison, ours, c.cell, 1, c.name + " prepares to defend itself");
+        say(Event::Garrison, ours, c.cell, 1, english(c.name) + " prepares to defend itself");
     }
 }
 

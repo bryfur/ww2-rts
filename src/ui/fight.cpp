@@ -118,7 +118,7 @@ void Ui::fightFollow(app::Game& g) {
     if (c && (c->gone() || c->state == State::Routed)) c = nullptr, w.company = -1;
     if (c && (c->fired || c->suppression > 150 || (c->moving && c->order == Order::Assault))) w.quiet = time_;
     // Nothing more here, and something elsewhere: over to it.
-    if (time_ - w.since > 12 && time_ - w.quiet > 6 && !g.paused) for (const Moment& m : w.all) if ((m.at < 0 ? m.weight >= 40 : m.at - b.tick <= 2 * kBefore) && m.key != w.key) { watchMoment(g, m, false), g.report("the map goes to: " + m.text); return; }
+    if (time_ - w.since > 12 && time_ - w.quiet > 6 && !g.paused) for (const Moment& m : w.all) if ((m.at < 0 ? m.weight >= 40 : m.at - b.tick <= 2 * kBefore) && m.key != w.key && !(w.been.count(m.key) && time_ - w.been[m.key] < 75)) { w.been[w.key] = w.been[m.key] = time_, watchMoment(g, m, false), g.report("the map goes to: " + m.text); return; }
     if (!c) return;
     Spot to = where(g, w.company);
     to.x += c->faceX * 0.11, to.y += c->faceY * 0.11;           // a little before them
@@ -387,7 +387,7 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
     Quest& q = w.quest;
     const float wide = kWideStrip * s, x0 = std::floor(p.v.w / 2 - wide / 2), x1 = x0 + wide, in = wide - 28 * s;
     const auto head = q.on ? p.wrap(q.say, 13.5f, in) : std::vector<std::string>{};
-    const float rows = float(w.all.size() + !w.look.kept.empty() + (w.look.quiet >= 0 && !w.look.attacks)) * 19, ask = q.on ? float(head.size()) * 17 + (q.below.empty() ? 0 : 16) + 36 : 0;
+    const float rows = float(1 + w.all.size() + !w.look.kept.empty() + (w.look.quiet >= 0 && !w.look.attacks)) * 19, ask = q.on ? float(head.size()) * 17 + (q.below.empty() ? 0 : 16) + 36 : 0;
     const float tall = (papers_ ? rows + ask + 44 : ask + 6) * s, y1 = p.v.h - 34 * s, y0 = y1 - tall;          // what a button means is written below it
     const Rect r{x0, y0, x1, y1};
     const Laid laid = lay(p, 44);
@@ -416,6 +416,18 @@ void Ui::fightStrip(Paint& p, app::Game& g) {
         y += 27 * s;
         if (!papers_) return;
         p.t.box(x, y, x1 - 14 * s, y + l, kRule), y += 3 * s;
+    }
+    {                                                           // how it stands: men lost on both sides, and what is left in each before it gives way
+        int64_t men[2] = {}, gone[2] = {}, weight[2] = {}, heart[2] = {};
+        for (auto& m : b.companies) { const int k = m.side == g.player ? 0 : 1; men[k] += m.start, gone[k] += std::max(0, m.start - m.men), weight[k] += std::max<int>(1, m.start), heart[k] += int64_t(std::max<int>(1, m.start)) * (m.gone() || m.state == State::Routed ? 0 : std::clamp<int>((m.cohesion - 250) * 1000 / 700, 0, 1000)); }
+        const float us = weight[0] ? float(heart[0]) / float(weight[0]) / 1000 : 0, them = weight[1] ? float(heart[1]) / float(weight[1]) / 1000 : 0, lean = us - them;
+        auto round_ = [](int64_t n) { return thousands(n < 100 ? (n + 5) / 10 * 10 : n < 1000 ? (n + 25) / 50 * 50 : (n + 50) / 100 * 100); };
+        const std::string t = (gone[0] < 10 ? std::string("Hardly any losses yet") : "We have lost " + thousands(gone[0]) + " of " + thousands((men[0] + 50) / 100 * 100) + " men") + (gone[1] >= 20 ? ", the enemy about " + round_(gone[1]) : "");
+        p.t.disc(x + 5 * s, y + 10 * s, 4.5f * s, lean > 0.08f ? kWell : lean < -0.08f ? kRed : kAmber, 0), p.type(x + 16 * s, y + 14 * s, t, 12.5f);
+        const float bx1 = x1 - 14 * s, bx0 = bx1 - 150 * s, mid = (bx0 + bx1) / 2, half = 74 * s;
+        p.t.box(bx0, y + 6 * s, bx1, y + 13 * s, alpha(kInk, 0.10f)), p.t.box(mid - 1 * s - half * us, y + 6 * s, mid - 1 * s, y + 13 * s, kBlue), p.t.box(mid + 1 * s, y + 6 * s, mid + 1 * s + half * them, y + 13 * s, kRed);
+        if (over({bx0, y, bx1, y + 19 * s})) hint_ = say("What is left in both sides before they give way: ours %.0f %%, theirs about %.0f %%", 100 * us, 100 * them);
+        y += 19 * s;
     }
     auto state = [&](std::string t, const char* what, const char* hint, const char* id, std::function<void()> click) {        // something he has said that still holds, and the way to take it back
         const Rect row{x0 + 8 * s, y, x1 - 8 * s, y + 18.5f * s};

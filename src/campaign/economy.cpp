@@ -457,7 +457,7 @@ bool Campaign::recruit(Country& home, int formation, int quality) {
 }
 
 // ---- His programmes ------------------------------------------------------------------------------------------
-std::string Campaign::townAt(int cell) const { for (auto& c : ground->cities) if (c.cell == cell) return c.name; return ""; }
+std::string Campaign::townAt(int cell) const { for (auto& c : ground->cities) if (c.cell == cell) return english(c.name); return ""; }
 std::vector<int> Campaign::depots(uint8_t nation) const {
     std::vector<const City*> all;
     std::vector<int32_t> taken;                                 // land of others: nobody there is asked to serve in a new division of ours

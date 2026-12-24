@@ -1,0 +1,168 @@
+# Towns of 1936 and 1939 for the charts beyond Europe's: name as it was written then, people within the town, what it was for. First the land from Tunisia to Iran and down to Khartoum and Eritrea; later charts add rows.
+# land: id of countries.tsv. what: capital, port, rail, oil, oasis, fort, garrison, airfield; separated by ;. Coordinates: GeoNames (CC BY 4.0) where the source names it, else ours to a kilometre or two. people: rounded; where a census is named it is the census, moved to the year by us; else as commonly quoted. The censuses are cited from memory and not looked up again, so none is high.
+name	lon	lat	land	people_1936	people_1939	what	source	confidence	note
+Tripoli	13.1873	32.8874	LBY	108000	113000	capital;port;rail;airfield	geonames; census April 1936: 113,212	medium	A third of them Italians
+Benghazi	20.0686	32.1149	LBY	65000	67000	port;rail;airfield	geonames; census April 1936	medium	
+Misurata	15.0925	32.3753	LBY	10000	12000	garrison	geonames; memory	medium	
+Derna	22.6367	32.7670	LBY	14000	16000	port;airfield	geonames; memory	medium	
+Tobruk	23.9538	32.0896	LBY	4000	5000	port;fort;airfield	geonames; census April 1936: 4,130	medium	The best natural harbour of North Africa, a ring of works 50 km round it under construction since 1935
+Bardia	25.0853	31.7560	LBY	2000	2000	port;fort	geonames; memory	low	Anchorage under cliffs 100 m high
+Barce	20.8291	32.4926	LBY	8000	10000	rail;garrison	geonames; memory	low	Centre of the Italian farms on the Jebel
+Cirene	21.8622	32.8278	LBY	2000	2000		geonames; memory	low	
+Beda Littoria	21.7551	32.7627	LBY	1000	2000		geonames; memory	low	
+Homs (Libya)	14.2619	32.6486	LBY	4000	5000	port	geonames; memory	low	
+Zuara	12.0820	32.9312	LBY	5000	6000	port;rail	geonames; memory	low	End of the railway from Tripoli
+Zavia	12.7276	32.7571	LBY	5000	6000	rail	geonames; memory	low	
+Garian	13.0203	32.1722	LBY	4000	5000	garrison	geonames; memory	low	The railway ended at Vertice 31, 15 km short of it
+Iefren	12.5286	32.0633	LBY	2000	2000	garrison	geonames; memory	low	
+Nalut	10.9812	31.8685	LBY	3000	3000	fort;garrison	geonames; memory	low	
+Tarhuna	13.6332	32.4350	LBY	2000	3000	airfield	geonames; memory	low	
+Beni Ulid	13.9835	31.7455	LBY	2000	2000		geonames; memory	low	
+Buerat el Hsun	15.7258	31.3994	LBY	500	500		geonames; memory	low	
+Sirte	16.5887	31.2089	LBY	2000	2000	port	geonames; memory	low	Open roads
+El Agheila	19.2010	30.2571	LBY	300	300	fort	geonames; memory	low	The way narrows here between sea, salt and sand
+Marsa el Brega	19.5739	30.4062	LBY	100	100	port	geonames; memory	low	A jetty for small craft
+Agedabia	20.2263	30.7554	LBY	2000	3000	garrison	geonames; memory	low	
+Ghemines	20.0170	31.6576	LBY	500	500		geonames; memory	low	
+Soluch	20.2521	31.6682	LBY	1000	1000	rail	geonames; memory	low	A camp stood here until 1933
+El Mechili	22.2784	32.1600	LBY	100	100	fort	geonames; memory	low	Where the desert tracks meet south of the Jebel
+Ain el Gazala	23.3333	32.1667	LBY	100	100	airfield	geonames; memory	low	
+Hon	15.9477	29.1268	LBY	2000	3000	oasis;garrison;airfield	geonames; memory	low	Seat of the Southern Military Territory
+Sebha	14.4283	27.0377	LBY	2000	2000	oasis;fort	geonames; memory	low	
+Murzuk	13.9184	25.9155	LBY	1000	1000	oasis;fort	geonames; memory	low	
+Ghadames	9.5007	30.1337	LBY	3000	3000	oasis;fort	geonames; memory	low	
+Ghat	10.1800	24.9633	LBY	1000	1000	oasis;fort	geonames; memory	low	
+Jalo	21.5500	29.0333	LBY	3000	3000	oasis	geonames; memory	low	
+Jarabub	24.5168	29.7426	LBY	500	500	oasis;fort	geonames; memory	low	The Senussi's holy town
+Kufra (El Tag)	23.2909	24.1989	LBY	4000	4000	oasis;fort;airfield	geonames; memory	low	The way to East Africa by air
+Cairo	31.2497	30.0626	EG	1280000	1370000	capital;rail;airfield	geonames; census March 1937: 1,312,000	medium	
+Alexandria	29.9158	31.2018	EG	670000	710000	port;rail;airfield	geonames; census March 1937: 686,000	medium	
+Port Said	32.3019	31.2653	EG	122000	130000	port;rail	geonames; census March 1937: 125,000	medium	
+Suez	32.5263	29.9737	EG	48000	53000	port;rail	geonames; census March 1937: 50,000	medium	Two refineries
+Ismailia	32.2722	30.6043	EG	35000	40000	rail;airfield	geonames; memory	medium	
+Tanta	31.0019	30.7885	EG	93000	98000	rail	geonames; census March 1937	medium	
+Mansura	31.3807	31.0364	EG	67000	72000	rail	geonames; census March 1937	medium	
+Mahalla el-Kubra	31.1669	30.9706	EG	55000	65000	rail	geonames; memory	medium	Cotton mills of the Misr company
+Damanhur	30.4682	31.0341	EG	61000	65000	rail	geonames; memory	medium	
+Zagazig	31.5020	30.5877	EG	58000	62000	rail	geonames; memory	medium	
+Damietta	31.8133	31.4165	EG	39000	42000	port;rail	geonames; memory	medium	
+Fayum	30.8418	29.3100	EG	62000	67000	rail	geonames; memory	medium	
+Beni Suef	31.0979	29.0744	EG	45000	48000	rail	geonames; memory	low	
+Minia	30.7581	28.0919	EG	50000	54000	rail	geonames; memory	low	
+Assiut	31.1837	27.1810	EG	59000	62000	rail	geonames; census March 1937: 60,000	medium	
+Sohag	31.6948	26.5570	EG	35000	37000	rail	geonames; memory	low	
+Qena	32.7267	26.1642	EG	35000	37000	rail	geonames; memory	low	
+Luxor	32.6421	25.6989	EG	23000	24000	rail	geonames; memory	low	
+Aswan	32.8994	24.0908	EG	22000	23000	rail	geonames; memory	low	
+El Hammam	29.3882	30.8453	EG	1000	1000	rail	geonames; memory	low	
+El Alamein	28.9550	30.8301	EG	100	100	rail	geonames; memory	medium	A halt of the railway
+El Daba	28.4450	31.0282	EG	1000	1000	rail;airfield	geonames; memory	low	
+Fuka	27.9150	31.0733	EG	200	200	rail;airfield	geonames; memory	low	
+Mersa Matruh	27.2372	31.3529	EG	3000	3000	port;rail;fort;airfield	geonames; memory	medium	End of the railway; the fortress was dug since 1935
+Sidi Barrani	25.9254	31.6117	EG	300	300	airfield	geonames; memory	low	
+Sollum	25.1579	31.5537	EG	1000	1000	port;fort	geonames; memory	low	The road climbs 180 m to the plateau at Halfaya and here
+Siwa	25.5196	29.2032	EG	3800	3800	oasis	geonames; memory	medium	
+El Arish	33.7984	31.1316	EG	9000	10000	rail;garrison	geonames; memory	low	
+Kantara	32.3118	30.8571	EG	3000	3000	rail	geonames; memory	low	Ferry over the Canal; no bridge until 1941
+Hurghada	33.8129	27.2574	EG	1000	2000	port;oil	geonames; memory	low	
+Bahariya (Bawiti)	28.8694	28.3483	EG	6000	6000	oasis	geonames; memory	low	
+Kharga	30.5465	25.4510	EG	9000	9000	oasis;rail	geonames; memory	low	
+Jerusalem	35.2163	31.7690	PAL	125000	131000	capital;rail	geonames; Government of Palestine's estimates	medium	
+Haifa	34.9993	32.8130	PAL	95000	105000	port;rail;oil;airfield	geonames; Government of Palestine's estimates	medium	
+Tel Aviv	34.7806	32.0809	PAL	140000	160000	rail;port	geonames; Government of Palestine's estimates	medium	A jetty since May 1936, when the strike shut Jaffa
+Jaffa	34.7522	32.0504	PAL	69000	73000	port;rail	geonames; Government of Palestine's estimates	medium	Lighters only
+Gaza	34.4667	31.5016	PAL	19000	21000	rail	geonames; memory	medium	
+Hebron	35.0938	31.5294	PAL	19000	21000		geonames; memory	medium	
+Nablus	35.2544	32.2211	PAL	19000	21000	rail	geonames; memory	medium	
+Acre	35.0765	32.9281	PAL	9000	10000	rail	geonames; memory	medium	
+Safad	35.4960	32.9646	PAL	10000	11000		geonames; memory	medium	
+Tiberias	35.5315	32.7940	PAL	10000	11000		geonames; memory	medium	
+Nazareth	35.2972	32.7009	PAL	10000	11000		geonames; memory	medium	
+Lydda	34.8917	31.9526	PAL	13000	14000	rail;airfield	geonames; memory	medium	Junction of the railways, the country's airport since 1937
+Beersheba	34.7913	31.2518	PAL	3000	3000	fort	geonames; memory	medium	
+Amman	35.9450	31.9552	TRJ	25000	30000	capital;rail;airfield	geonames; memory	low	
+Zerqa	36.0880	32.0727	TRJ	3000	4000	rail;garrison	geonames; memory	low	
+Es Salt	35.7272	32.0392	TRJ	14000	14000		geonames; memory	low	
+Irbid	35.8500	32.5556	TRJ	5000	6000		geonames; memory	low	
+Ma'an	35.7341	30.1962	TRJ	4000	4000	rail;airfield	geonames; memory	low	Where the Hejaz railway now ends
+Akaba	35.0078	29.5267	TRJ	1000	1000	port	geonames; memory	low	Open roads
+Mafraq	36.2080	32.3429	TRJ	1000	1000	rail;airfield;oil	geonames; memory	low	
+Damascus	36.2913	33.5102	SYR	240000	280000	capital;rail;airfield	geonames; memory	medium	
+Aleppo	37.1612	36.2012	SYR	230000	290000	rail;airfield	geonames; memory	medium	
+Homs	36.7256	34.7240	SYR	62000	70000	rail;oil	geonames; memory	medium	
+Hama	36.7578	35.1318	SYR	45000	52000	rail	geonames; memory	medium	
+Latakia	35.7909	35.5312	SYR	25000	30000	port	geonames; memory	medium	
+Tartus	35.8866	34.8890	SYR	6000	7000	port	geonames; memory	low	
+Deir ez-Zor	40.1408	35.3359	SYR	20000	24000	airfield	geonames; memory	low	The bridge over the Euphrates
+Palmyra	38.2840	34.5624	SYR	3000	4000	oasis;airfield;fort	geonames; memory	low	Pumping station T3 to the south-east
+Raqqa	39.0079	35.9528	SYR	5000	6000		geonames; memory	low	
+Qamishli	41.2314	37.0521	SYR	12000	18000	rail	geonames; memory	low	Founded in 1926, filled by those who fled from Turkey and Iraq
+Tel Kotchek	42.0621	36.8114	SYR	500	500	rail	geonames; memory	low	Rails ended here; by lorry to Iraq's railway
+Deraa	36.1021	32.6189	SYR	5000	6000	rail	geonames; memory	low	
+Soueida	36.5695	32.7090	SYR	7000	8000	garrison	geonames; memory	low	
+Kuneitra	35.8246	33.1260	SYR	5000	6000	garrison	geonames; memory	low	
+Beirut	35.5016	33.8933	LEB	175000	190000	capital;port;rail;airfield	geonames; census 1932: 161,000	medium	
+Tripoli (Lebanon)	35.8441	34.4335	LEB	58000	63000	port;rail;oil	geonames; census 1932: 55,000	medium	
+Sidon	35.3715	33.5575	LEB	12000	13000	port;rail	geonames; memory	low	
+Tyre	35.1939	33.2733	LEB	6000	6000	port	geonames; memory	low	
+Zahle	35.9020	33.8468	LEB	12000	13000	rail	geonames; memory	low	
+Rayak	36.0000	33.8500	LEB	3000	3000	rail;airfield	geonames; memory	low	Where the narrow and the standard gauge meet; air park of the Levant
+Baghdad	44.4009	33.3406	IQ	330000	390000	capital;rail;airfield	geonames; memory	medium	1947: 466,700
+Basra	47.7804	30.5085	IQ	60000	70000	port;rail;airfield	geonames; memory	medium	
+Mosul	43.1189	36.3350	IQ	95000	105000	airfield	geonames; memory	medium	
+Kirkuk	44.3922	35.4681	IQ	35000	45000	rail;oil	geonames; memory	medium	
+Erbil	44.0094	36.1912	IQ	20000	23000		geonames; memory	low	
+Najaf	44.3462	32.0259	IQ	40000	45000		geonames; memory	low	
+Kerbela	44.0249	32.6160	IQ	38000	42000	rail	geonames; memory	low	
+Hilla	44.4196	32.4637	IQ	35000	38000	rail	geonames; memory	low	
+Diwaniya	44.9255	31.9929	IQ	13000	15000	rail;garrison	geonames; memory	low	
+Nasiriya	46.2573	31.0580	IQ	18000	20000	rail	geonames; memory	low	
+Amara	47.1448	31.8356	IQ	28000	31000		geonames; memory	low	
+Kut	45.8182	32.5128	IQ	14000	16000		geonames; memory	low	Barrage over the Tigris finished in 1939
+Samarra	43.8857	34.1959	IQ	9000	10000	rail	geonames; memory	low	
+Baiji	43.4888	34.9291	IQ	2000	3000	rail;oil	geonames; memory	low	Northern end of Iraq's standard gauge in 1939, or little beyond
+Falluja	43.7860	33.3491	IQ	8000	9000		geonames; memory	low	The bridge over the Euphrates
+Ramadi	43.3078	33.4206	IQ	8000	9000		geonames; memory	low	
+Rutbah	40.2859	33.0372	IQ	1000	1000	fort;airfield;oasis	geonames; memory	low	Wells, fort and rest house on the way of the desert buses
+Khanaqin	45.3907	34.3482	IQ	12000	14000	rail;oil	geonames; memory	low	
+Tehran	51.4200	35.6900	IR	480000	540000	capital;rail;airfield	census 1939 to 1941: 540,000	medium	
+Tabriz	46.2900	38.0800	IR	205000	213000	rail	census 1939 to 1941: 214,000	medium	
+Isfahan	51.6700	32.6500	IR	195000	204000		census 1939 to 1941: 205,000	medium	
+Meshed	59.6100	36.3000	IR	165000	176000		census 1939 to 1941: 176,000	medium	
+Shiraz	52.5400	29.6100	IR	124000	129000		census 1939 to 1941: 129,000	medium	
+Resht	49.5800	37.2800	IR	115000	121000		census 1939 to 1941: 122,000	medium	
+Hamadan	48.5100	34.8000	IR	99000	104000		census 1939 to 1941: 104,000	medium	
+Kermanshah	47.0700	34.3100	IR	84000	89000	oil	census 1939 to 1941: 89,000	medium	
+Abadan	48.3000	30.3400	IR	60000	80000	port;oil;airfield	memory	low	
+Ahwaz	48.6700	31.3200	IR	30000	40000	rail;oil	memory	low	
+Khorramshahr	48.1800	30.4400	IR	15000	20000	port	memory	low	
+Bandar Shahpur	49.0800	30.4300	IR	2000	3000	port;rail	memory	low	Southern end of the Trans-Iranian Railway
+Bandar Shah	54.0700	36.9000	IR	3000	4000	port;rail	memory	low	Northern end, on the Caspian
+Bushire	50.8400	28.9700	IR	18000	18000	port	memory	low	
+Bandar Abbas	56.2700	27.1900	IR	10000	10000	port	memory	low	
+Khartoum	32.5324	15.5518	SUD	46000	48000	capital;rail;airfield	geonames; memory	medium	
+Omdurman	32.4777	15.6445	SUD	108000	116000		geonames; memory	medium	
+Port Sudan	37.2164	19.6175	SUD	20000	23000	port;rail	geonames; memory	medium	
+Atbara	33.9864	17.7022	SUD	18000	20000	rail	geonames; memory	low	Workshops of the railway
+Wadi Halfa	31.3713	21.7958	SUD	10000	11000	rail;port	geonames; memory	low	Steamer from Shellal, then rail to Khartoum. The old town lies under Lake Nasser
+Kassala	36.4000	15.4510	SUD	30000	33000	rail;garrison	geonames; memory	low	
+Gedaref	35.3834	14.0349	SUD	15000	17000	rail;garrison	geonames; memory	low	
+Wad Medani	33.5199	14.4012	SUD	45000	50000	rail	geonames; memory	low	Cotton of the Gezira
+El Obeid	30.2167	13.1842	SUD	32000	35000	rail;garrison	geonames; memory	low	
+Asmara	38.9318	15.3381	ERI	30000	98000	capital;rail;airfield	geonames; memory	medium	In 1939 more than half of them Italians, by law apart from the Eritreans
+Massawa	39.4746	15.6081	ERI	10000	16000	port;rail;airfield	geonames; memory	medium	
+Keren	38.4511	15.7779	ERI	6000	9000	rail	geonames; memory	low	
+Agordat	37.8829	15.5480	ERI	3000	4000	rail	geonames; memory	low	
+Barentu	37.5907	15.1058	ERI	1000	2000	garrison	geonames; memory	low	
+Assab	42.7394	13.0092	ERI	3000	5000	port	geonames; memory	low	
+Gabès	10.0982	33.8815	TUN	20000	22000	port;rail;garrison;airfield	geonames; census 1936: 22,500	medium	
+Medenine	10.5055	33.3550	TUN	2000	3000	garrison;airfield	geonames; memory	low	
+Mareth	10.2854	33.6179	TUN	1000	1000	fort	geonames; enwiki: Mareth Line	medium	Works of concrete against Italy, 1936 to 1939
+Ben Gardane	11.2196	33.1378	TUN	1000	1000	fort	geonames; memory	low	
+Foum Tatahouine	10.4518	32.9297	TUN	2000	2000	garrison	geonames; memory	low	
+Jidda	39.1700	21.5400	SA	28000	30000	port	memory	low	
+Mecca	39.8300	21.4300	SA	75000	80000		memory	low	
+Medina	39.6100	24.4700	SA	15000	18000		memory	low	The Hejaz railway to it lies torn up since 1917
+Riyadh	46.7200	24.6900	SA	27000	30000	capital	memory	low	
+Hofuf	49.5900	25.3800	SA	25000	28000	oasis	memory	low	
+Dhahran	50.1100	26.2900	SA	500	2000	oil	memory	low	Camp of the American oil company

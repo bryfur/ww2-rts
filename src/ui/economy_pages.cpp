@@ -4,6 +4,7 @@
 #include "sound/cue.hpp"
 #include "words.hpp"
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace ui {
@@ -24,6 +25,49 @@ constexpr int kSortCount = int(std::size(kSorts));
 bool of(const Sort& s, int kind) { return kind >= s.a && kind <= s.b; }
 const char* const kShopId[] = {"ammo", "guns", "tanks", "trucks", "planes", "ships", "rail", "civil"};
 }  // namespace
+
+// What the works make: on the overview, so that it says something also while nothing has been begun. A bar for each month: the last ones in ink, those to come,
+// as the works stand, pale.
+void Ui::worksMake(Paint& p, app::Game& g, Rect r) {
+    const campaign::Country* k = booksOf(g);
+    const Economy& eco = k->economy;
+    const Data& d = *k->files->data;
+    const float s = p.s, l = std::max(1.0f, s);
+    if (r.y1 - r.y0 < 150 * s) return;
+    const auto& past = eco.months();
+    const int behind = int(std::min<size_t>(past.size(), 6)), shown = std::min(12, behind + 11);        // the look ahead ends within its twelfth month
+    p.title(r.x0, r.y0 + 16 * s, "What the works make", 22);
+    p.t.box(r.x0, r.y0 + 26 * s, r.x1, r.y0 + 26 * s + l, alpha(kInk, 0.35f));
+    const float bars = r.x1 - 118 * s, change = bars - 26 * s, month = change - 112 * s, step = std::min(27 * s, (r.y1 - r.y0 - 48 * s) / float(kSortCount));
+    p.sign(month, r.y0 + 41 * s, "a month", 12, kFaint, Right), p.sign(change, r.y0 + 41 * s, "in half a year", 12, kFaint, Right), p.sign(r.x1, r.y0 + 41 * s, behind ? "months past and to come" : "the months to come", 12, kFaint, Right);
+    float y = r.y0 + 46 * s;
+    for (int i = 0; i < kSortCount; ++i, y += step) {
+        const Sort& q = kSorts[i];
+        std::array<double, 12> n{};
+        double most = 0;
+        for (int m = 0; m < shown; ++m) {
+            for (size_t v = 0; v < d.designs.size(); ++v) if (of(q, d.designs[v].kind)) {
+                if (m < behind) n[size_t(m)] += double(past[past.size() - size_t(behind - m)].built[v]) / 1000;
+                else { const int j = std::min(m - behind + 1, Outlook::kMonths - 1); n[size_t(m)] += double(works_.as.built[j][v] - works_.as.built[j - 1][v]) / 1000; }       // each holds all that was made until its end
+            }
+            most = std::max(most, n[size_t(m)]);
+        }
+        const Rect at{r.x0 - 8 * s, y, r.x1 + 4 * s, y + step};
+        if (over(at)) p.t.box(at.x0, at.y0, at.x1, at.y1, alpha(kInk, 0.07f)), hint_ = "To the page Equipment";
+        const double now = n[size_t(std::max(0, behind - 1))], then = n[size_t(std::min(shown - 1, std::max(0, behind - 1) + 6))];
+        const float ty = y + step / 2 + 5 * s;
+        p.sign(r.x0, ty, q.name, 14.5f), p.sign(month, ty, about(int64_t(now + 0.5)), 14.5f, kInk, Right);
+        const int more = now > 0.5 ? int(std::lround((then / now - 1) * 100)) : 0;
+        p.sign(change, ty, now <= 0.5 && then > 0.5 ? "new" : std::abs(more) < 3 ? "the same" : say("%+d %%", more), 14, std::abs(more) < 3 ? kFaint : more > 0 ? kWell : kRed, Right);
+        const float wide = (r.x1 - bars) / 12, high = step - 9 * s;
+        for (int m = 0; m < shown && most > 0; ++m) {
+            const float h = std::max(1.5f * s, high * float(n[size_t(m)] / most));
+            p.t.box(bars + float(m) * wide, y + step - 4 * s - h, bars + float(m + 1) * wide - 2 * s, y + step - 4 * s, alpha(kInk, m < behind ? 0.75f : 0.26f));
+        }
+        p.t.box(r.x0, y + step - l, r.x1, y + step, alpha(kRule, 0.6f));
+        hots_.push_back({at, [this, i] { works_.group = i, turnTo(Equipment); }, {}, say("makes:%d", i + 1)});
+    }
+}
 
 // ---- Equipment ---------------------------------------------------------------------------------------------------
 void Ui::equipmentPage(Paint& p, app::Game& g, Rect r) {

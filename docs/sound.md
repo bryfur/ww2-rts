@@ -12,15 +12,17 @@ Every noise in the game is computed at start-up (`src/sound/bank.cpp`; the facts
 
 ## The mix
 
-What was measured in the running game on 23 December 2026 (`ENVS="WW2_HEAR=FILE.wav WW2_TALLY=1" tools/dev/plays mixnear`, `mixland`; the log says every ten seconds which sounds carry how much), LUFS over some seconds, volumes as
+What was measured in the running game on 24 December 2026 (`HERE=1 ENVS="WW2_HEAR=FILE.wav WW2_TALLY=1" tools/dev/plays mix`, then `mixnear`, `mixland`, `mixevent`; the log says every ten seconds which sounds carry how much), LUFS over some seconds, volumes as
 they are at first. Change one thing and look at all of it again: it is one place.
 
 | Where | Loudness |
 |---|---|
-| The map from 400 km, wind only | -40 |
+| The title, with its music | -31 to -34 |
+| The map from 400 km, wind only | -38 to -40 |
+| The same with music | -23 to -31, as the piece goes |
 | A village at night; a street of Berlin; a field in the morning | -40; -38; -36 |
-| Music | -26 |
-| Beside a machine gun that fires, from 2 km, 700 m, 200 m, 100 m | -28, -25, -21, -17 |
+| Beside a machine gun that fires, from 2 km, 700 m, 200 m, 100 m; by the minute 3 dB either way | -30, -29, -25, -21 |
+| The front page of a great event, its piece, once the silence is over | -29 |
 
 The battle is ridden: the ear gets used to noise, so a loud one is held back and a faint one helped, but by no more than 4 dB, or 200 metres would be as loud as two kilometres. The rumble that stands for all shots of a battle steps
 back by 9 dB for whoever is down among them and hears them one by one. A sound of the desk that comes again and again within a quarter of a minute grows softer each time.

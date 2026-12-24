@@ -31,7 +31,7 @@ struct Shot { std::string file; double lon, lat, dist, yaw = 0, tilt = 0; };
 struct Options {
     std::string data;
     int width = 1920, height = 1080, samples = -1;       // -1: as the settings have it, else 4
-    bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, still = false, windowed = false, battle = true;
+    bool validate = false, trace = false, staff = false, front = false, bench = false, hud = true, bare = false, names = true, still = false, windowed = false, battle = true;
     double rain = -1;                                   // so many mm an hour from a low sky, whatever the weather is, for pictures
     double hour = -1;                                   // light and weather of this hour since midnight before the war's first day, for pictures; -2: a fair afternoon
     std::string start;                                  // an id of data/starts.tsv
@@ -71,7 +71,7 @@ private:
     int play();
     bool step();
     void finish();
-    void save(const std::string& file);
+    void save(const std::string& file, const Image* page = nullptr);
     bool settled() const { return terrain_.settled() && models_.settled() && labels_.settled(); }       // everything in the picture has come in
 
     Options opt_;
@@ -142,7 +142,7 @@ void App::render(float dt, bool text) {
     double ex, ey, ez;
     cam_.ground = terrain_.groundAt(cam_.x, cam_.y) * cam_.exaggeration();
     cam_.eye(ex, ey, ez);
-    double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + 6 + cam_.dist * 0.05;      // never inside a hill
+    double floor = terrain_.groundAt(ex, ey) * cam_.exaggeration() + Camera::kHigh + (Camera::kHigh < 6 ? 0 : cam_.dist * 0.05);      // never inside a hill
     if (ez < floor) cam_.ground += floor - ez;
     if (const int day = game_.begins / 1440; day != skyFrom_) weather_.start(1, 14, day), skyFrom_ = day;      // a war of another start has been begun or opened
     const bool stage = game_.stage.on || (flight_.stage && cam_.dist < 250e3);
@@ -164,6 +164,7 @@ void App::render(float dt, bool text) {
         terrain_.blackout(dark);
     }
     terrain_.patient = game_.patient;
+    terrain_.globe.setEra((opt_.owners >= 0 ? opt_.owners : game_.begins / 1440) >= 1339);     // 1 September 1939; the world beyond the chart stands as it did at the start
     parts_.clear();
     auto part = [&, last = worked()]() mutable { const double now = worked(); parts_.push_back(now - last), last = now; };
     terrain_.prepare(cam_, w, h, float(hdr_.height) / h, time_, dt), part();
@@ -189,7 +190,7 @@ void App::render(float dt, bool text) {
     gpu_.draw(3);
     if (text) {
         labels_.follow(game_.bordersOf >= 0 ? nullptr : game_.war, game_.wars);
-        if (!stage) labels_.draw(text_, terrain_, cam_, w, h, dt, !game_.hushed);
+        if (!stage && opt_.names) labels_.draw(text_, terrain_, cam_, w, h, dt, !game_.hushed);
         else labels_.none();
         game_.names.clear();
         for (auto& t : labels_.taken()) game_.names.push_back({t.x0, t.y0, t.x1, t.y1, t.great});
@@ -197,11 +198,18 @@ void App::render(float dt, bool text) {
         for (auto l = layers_.rbegin(); l != layers_.rend() && !opt_.bare; ++l) (*l)->overlay(v, game_);          // the interface goes on top
         if (opt_.hud) hud(w, h);                // after the layers: counters must not cover the clock
     }
-    text_.draw(w, h);
+    const bool keep = !game_.keep.file.empty();             // a page he wants to have as a picture: once more, by itself
+    Image page;
+    text_.draw(w, h, keep);
     gpu_.endPass();
+    if (keep) {
+        page = gpu_.image({.width = gpu_.target.width, .height = gpu_.target.height, .format = gpu_.target.format, .target = true});
+        gpu_.pass({.colour = &page}), text_.draw(w, h), gpu_.endPass();
+    }
     gpu_.stamp("post and text"), part();
     cpuMs_ = (seconds(Clock::now() - t0) - wait) * 1000;
     gpu_.end();
+    if (keep) save(game_.keep.file, &page), gpu_.destroy(page), game_.keep = {};
 }
 
 void App::hud(float w, float h) {
@@ -224,7 +232,7 @@ void App::hud(float w, float h) {
 }
 
 void App::zoom(double factor, double sx, double sy) {
-    goal_ = std::clamp(goal_ * factor, 120.0, 7.0e6), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false, ++game_.look.hands;
+    goal_ = std::clamp(goal_ * factor, 120.0, Camera::highest()), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false, ++game_.look.hands;
 }
 
 // The title's slow drift, and flights from one place to another: at rest at both ends, and quick in between. True while it leads the camera.
@@ -266,12 +274,14 @@ void App::move(double dt) {
         if (std::hypot(game_.look.x - cam_.x, game_.look.y - cam_.y) < cam_.dist * 1e-3 && std::fabs(goal_ / cam_.dist - 1) < 0.01) game_.look.wanted = false;
     }
     // Glide towards the wanted height, keeping the land under the pointer where it is.
-    double k = 1 - std::exp(-dt * 9), aspect = double(gpu_.target.width) / std::max(1u, gpu_.target.height), ax, ay, bx, by;
+    double k = 1 - std::exp(-dt * 9), aspect = double(gpu_.target.width) / std::max(1u, gpu_.target.height);
     double next = std::exp(std::log(cam_.dist) + (std::log(goal_) - std::log(cam_.dist)) * k);
     if (std::fabs(next / cam_.dist - 1) > 1e-5) {
-        bool a = cam_.pick(anchorX_, anchorY_, aspect, ax, ay);
+        map::ball::Dir a, b;
+        const bool on = Bend(cam_).pick(cam_, anchorX_, anchorY_, aspect, a);
         cam_.dist = next;
-        if (a && cam_.pick(anchorX_, anchorY_, aspect, bx, by)) cam_.x += ax - bx, cam_.y += ay - by;
+        if (on && Bend(cam_).pick(cam_, anchorX_, anchorY_, aspect, b)) carry(cam_, a, b);
+        keepOnEarth(cam_);
     }
     if (game_.sheet) { turnHeld_ = 0; return; }         // the keys belong to the paper
     const bool* keys = SDL_GetKeyboardState(nullptr);
@@ -285,9 +295,9 @@ void App::move(double dt) {
     double turn = (turnHeld_ > 0.25) - down(K::TurnLeft);
     if (fwd != 0 || side != 0) game_.look.wanted = false, ++game_.look.hands;
     double v = cam_.dist * 0.9 * game_.travel * dt * (keys[SDL_SCANCODE_LSHIFT] ? 2.5 : 1), s = std::sin(cam_.yaw), c = std::cos(cam_.yaw);
-    cam_.x += (s * fwd + c * side) * v, cam_.y += (c * fwd - s * side) * v;
+    slide(cam_, (s * fwd + c * side) * v, (c * fwd - s * side) * v);
     cam_.yaw += turn * dt * 1.2, cam_.tilt = std::clamp(cam_.tilt + lean * dt * 0.8, -1.2, 1.2);
-    cam_.x = std::clamp(cam_.x, -3.9e6, 3.5e6), cam_.y = std::clamp(cam_.y, -2.0e6, 2.7e6);
+    keepOnEarth(cam_);
 }
 
 // One frame of time: the camera glides, and the clock goes as fast as it may from there.
@@ -319,10 +329,10 @@ void App::event(const SDL_Event& given, bool& quit, bool usual) {
     else if (e.type == SDL_EVENT_MOUSE_WHEEL) zoom(std::pow(0.80, e.wheel.y * game_.travel), nx(e.wheel.mouse_x), ny(e.wheel.mouse_y));
     else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & (SDL_BUTTON_RMASK | (game_.now() ? 0 : SDL_BUTTON_LMASK)))) {
         game_.look.wanted = false, ++game_.look.hands;
-        double ax, ay, bx, by;                      // drag the land
-        if (cam_.pick(nx(e.motion.x - e.motion.xrel), ny(e.motion.y - e.motion.yrel), aspect, ax, ay) && cam_.pick(nx(e.motion.x), ny(e.motion.y), aspect, bx, by) &&
-            std::hypot(ax - bx, ay - by) < cam_.dist)
-            cam_.x += ax - bx, cam_.y += ay - by;
+        const Bend k(cam_);                         // drag the land, or turn the globe
+        map::ball::Dir a, b;
+        if (k.pick(cam_, nx(e.motion.x - e.motion.xrel), ny(e.motion.y - e.motion.yrel), aspect, a) && k.pick(cam_, nx(e.motion.x), ny(e.motion.y), aspect, b) &&
+            map::ball::metres(a, b) < cam_.dist) carry(cam_, a, b), keepOnEarth(cam_);
     } else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & SDL_BUTTON_MMASK))
         cam_.yaw += e.motion.xrel * 0.005, cam_.tilt = std::clamp(cam_.tilt + e.motion.yrel * 0.004, -1.2, 1.2);
     else if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
@@ -337,11 +347,15 @@ void App::event(const SDL_Event& given, bool& quit, bool usual) {
     }
 }
 
-void App::save(const std::string& file) {
+void App::save(const std::string& file, const Image* page) {
     gpu_.waitIdle();
-    auto px = gpu_.readBack();
+    auto px = gpu_.readBack(page);
+    const app::Game::Keep* part = page ? &game_.keep : nullptr;
     for (size_t i = 3; i < px.size(); i += 4) px[i] = 255;
-    stbi_write_png(file.c_str(), int(gpu_.target.width), int(gpu_.target.height), 4, px.data(), int(gpu_.target.width) * 4);
+    const int w = int(gpu_.target.width), h = int(gpu_.target.height);
+    int x0 = 0, y0 = 0, x1 = w, y1 = h;
+    if (part) x0 = std::clamp(int(part->x0), 0, w - 1), y0 = std::clamp(int(part->y0), 0, h - 1), x1 = std::clamp(int(part->x1), x0 + 1, w), y1 = std::clamp(int(part->y1), y0 + 1, h);
+    stbi_write_png(file.c_str(), x1 - x0, y1 - y0, 4, px.data() + (size_t(y0) * size_t(w) + size_t(x0)) * 4, w * 4);
 }
 
 int App::play() {                                       // sixty frames to the second, however long they take
@@ -535,6 +549,7 @@ int App::run(const Options& o) {
     const std::string models = other ? other : o.data + "/models.pack";
     auto loaded = std::async(std::launch::async, [&] { return models_.load(models, why); });
     if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    terrain_.globe.start(o.data + "/world.globe", world_);
     if (!weather_.open(o.data + "/europe.sky", error)) fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
     bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {
@@ -561,7 +576,7 @@ int App::run(const Options& o) {
     game_.staff = o.staff, game_.companies = o.companies, game_.hashes = o.hashes;
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);
-    labels_.init(world_);
+    labels_.init(world_, terrain_.globe);
     if (o.owners >= 0) world_.setOwners(world_.ownersOn(o.owners));
     {
         const auto all = campaign::readStarts(campaign::findFiles("."));
@@ -577,7 +592,7 @@ int App::run(const Options& o) {
     game_.country = o.country == "Germany" ? "" : o.country;
     if (o.battle && game_.start.empty() && game_.country.empty() && !game_.startMokra(world_)) fprintf(stderr, "no battle: the map has no railway at Mokra\n");
     if (!o.view.empty()) layers_.push_back(app::makeViewer(o.view));
-    else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeFleet()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makePall()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
+    else layers_.push_back(app::makeCover()), layers_.push_back(app::makeEconomy()), layers_.push_back(app::makeFleet()), layers_.push_back(app::makeWorld()), layers_.push_back(app::makeUi()), layers_.push_back(app::makePhysics()), layers_.push_back(app::makePall()), layers_.push_back(app::makeUnits()), layers_.push_back(app::makeSound()), layers_.push_back(app::makeCampaign());
     for (auto& l : layers_) game_.layers.push_back(l.get());
     game_.world = &world_, game_.weather = &weather_, game_.front = o.front || (screen && !o.trace && o.advance <= 0);
     { app::View v = view(0); for (auto& l : layers_) l->init(v, game_); }
@@ -687,8 +702,11 @@ int main(int argc, char** argv) {
         else if (a == "--country") o.country = value();             // "France": as the map calls it
         else if (a == "--owners") { if (!calendar::read(value(), o.owners) || o.owners < 0) { fprintf(stderr, "--owners 1938-10-15\n"); return 2; } }        // borders as they were that day
         else if (a == "--bare") o.hud = false, o.bare = true;          // the land and its names, nothing of the interface
+        else if (a == "--no-names") o.hud = o.names = false, o.bare = true;       // the land alone: photographs
         else if (a == "--hour") o.hour = std::atof(value());
         else if (a == "--fair") o.hour = -2;
+        else if (a == "--stand") Camera::kHigh = std::max(0.5, std::atof(value())), Camera::kLeast = -0.15;       // for photographs: the eye so many metres above the ground at least, and it may look up a little
+        else if (a == "--lens") Camera::kFov = 2 * std::atan(12 / std::max(10.0, std::atof(value())));      // of a camera with a frame of 24 x 36 mm; the game's own is one of 33
         else if (a == "--rain") o.rain = std::atof(value());
         else if (a == "--advance") o.advance = std::atof(value());
         else if (a == "--companies") o.companies = true;
@@ -732,9 +750,9 @@ int main(int argc, char** argv) {
                 "[--start YYYY-MM-DD] [--country NAME] "
                 "[--no-battle] "
                 "[--no-hud] "
-                "[--bare] "
+                "[--bare | --no-names] "
                 "[--owners DATE] "
-                "[--hour N | --fair] [--rain MM] "
+                "[--hour N | --fair] [--rain MM] [--stand METRES] [--lens MM] "
                 "[--still "
                 "[--after FRAMES]] "
                 "[--validate] "

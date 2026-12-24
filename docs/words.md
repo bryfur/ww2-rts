@@ -35,4 +35,4 @@ The player reads about the war, never about the program: no estimates of ours, n
 
 **Crimes of states** (persecution, camps, forced labour, plunder, shootings, hunger): who did it, to whom, how many, where, when, by which source. Plain verbs, active voice: *the army shot*, not *people were lost*. Never softer, never shorter by a fact, no adjective of ours, no irony, no sentence beside it that jokes or praises. No opening praises a state.
 
-**Capitals.** Sentence case everywhere: "Call up reservists". Names of armies as their own country has them, in English. Ranks and offices small unless part of a name.
+**Capitals.** Sentence case everywhere: "Call up reservists". Names of armies as their own country has them, in English. Ranks and offices small unless part of a name. Towns are Warsaw, Vienna, Copenhagen in every sentence (`campaign::english`, in `place()` already), and Warszawa, Wien, København on the map only.

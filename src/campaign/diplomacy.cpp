@@ -321,6 +321,35 @@ std::string titleOf(const states::States& s, const states::Deal& d) {
     }
 }
 }  // namespace
+// What can be laid before it, with its likely answer.
+static void dealsWith(const Campaign& c, const states::States& s, int me, int p, uint8_t n, std::vector<Deed>& out) {
+    for (auto& d : s.deals(me, p)) {
+        if (d.kind == states::Deal::Passage && c.beyondOf(n)) continue;           // nobody marches there
+        if (d.kind == states::Deal::Terms && c.affairs && s.ending(me, p).kind != states::Data::Ending::Arms) { Deed x; x.id = "terms", x.title = "Ask for terms", x.price = "The enemy lays down its terms, and we answer. The word that we have asked is known the same day."; out.push_back(std::move(x)); continue; }
+        if ((d.kind == states::Deal::Alliance || d.kind == states::Deal::Pact || d.kind == states::Deal::Peace) && std::any_of(s.talks().begin(), s.talks().end(), [&](auto& t) { return !t.said && t.deal.kind == d.kind && t.deal.by == p && t.deal.to == me; })) continue;       // it has offered that itself
+        Deed x;
+        x.id = idOf(d), x.title = titleOf(s, d), x.price = s.costOf(d), x.closed = s.asked(d);
+        x.asks = !(d.kind == states::Deal::Vouch || d.kind >= states::Deal::Leave);
+        if (x.asks) {
+            const states::Answered a = s.weigh(d, true);
+            static const char* const yes[] = {"It could go either way, more likely yes", "Probably yes", "It will say yes"}, * const no[] = {"It could go either way, more likely no", "Probably no", "It will say no"};
+            x.answer = (a.yes() ? yes : no)[a.sure];
+            for (auto& t : a.terms) if (x.why.size() < 5 && std::abs(t.weight) >= 30) x.why.push_back({t.text + ".", t.weight > 0 ? 1 : -1});
+        }
+        out.push_back(std::move(x));
+    }
+}
+std::vector<std::pair<uint8_t, Deed>> consents(const Campaign& c) {
+    std::vector<std::pair<uint8_t, Deed>> out;
+    if (!Campaign::playerDecides || !c.cabinets || !c.player || c.cabinets.power[c.player] < 0) return out;
+    const states::States s = asSeen(c);
+    for (size_t n = 1; n < c.nations.size(); ++n) if (const int p = c.cabinets.power[n]; int(n) != c.player && p >= 0 && !c.nations[n].fallen && !c.beyondOf(uint8_t(n)) && !c.enemies(c.player, uint8_t(n))) {
+        std::vector<Deed> all;
+        dealsWith(c, s, c.cabinets.power[c.player], p, uint8_t(n), all);
+        for (auto& d : all) if (d.asks && d.closed.empty() && d.answer.ends_with("yes")) out.push_back({uint8_t(n), std::move(d)});
+    }
+    return out;
+}
 std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
     std::vector<Deed> out;
     if (!Campaign::playerDecides || !c.cabinets || !c.player || n == c.player || c.cabinets.power[c.player] < 0 || c.cabinets.power[n] < 0) return out;
@@ -347,21 +376,7 @@ std::vector<Deed> deeds(const Campaign& c, uint8_t n) {
         if (!comes) x.closed = "It sees nothing to talk about";
         out.push_back(std::move(x));
     }
-    for (auto& d : s.deals(me, p)) {
-        if (d.kind == states::Deal::Passage && c.beyondOf(n)) continue;           // nobody marches there
-        if (d.kind == states::Deal::Terms && c.affairs && s.ending(me, p).kind != states::Data::Ending::Arms) { Deed x; x.id = "terms", x.title = "Ask for terms", x.price = "The enemy lays down its terms, and we answer. The word that we have asked is known the same day."; out.push_back(std::move(x)); continue; }
-        if ((d.kind == states::Deal::Alliance || d.kind == states::Deal::Pact || d.kind == states::Deal::Peace) && std::any_of(s.talks().begin(), s.talks().end(), [&](auto& t) { return !t.said && t.deal.kind == d.kind && t.deal.by == p && t.deal.to == me; })) continue;       // it has offered that itself
-        Deed x;
-        x.id = idOf(d), x.title = titleOf(s, d), x.price = s.costOf(d), x.closed = s.asked(d);
-        x.asks = !(d.kind == states::Deal::Vouch || d.kind >= states::Deal::Leave);
-        if (x.asks) {
-            const states::Answered a = s.weigh(d, true);
-            static const char* const yes[] = {"It could go either way, more likely yes", "Probably yes", "It will say yes"}, * const no[] = {"It could go either way, more likely no", "Probably no", "It will say no"};
-            x.answer = (a.yes() ? yes : no)[a.sure];
-            for (auto& t : a.terms) if (x.why.size() < 5 && std::abs(t.weight) >= 30) x.why.push_back({t.text + ".", t.weight > 0 ? 1 : -1});
-        }
-        out.push_back(std::move(x));
-    }
+    dealsWith(c, s, me, p, n, out);
     // Help without war: what we could give it, what it could give us, and trade.
     const size_t before = out.size();
     if (c.affairs && !c.nations[n].fallen && !c.enemies(c.player, n)) {

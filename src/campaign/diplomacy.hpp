@@ -35,6 +35,7 @@ struct Deed {
     bool asks = false, could = false, paper = false;            // could: it is one of campaign::could(). paper: it has proposed this itself; the id is that of the paper on his desk
 };
 std::vector<Deed> deeds(const Campaign& c, uint8_t nation);
+std::vector<std::pair<uint8_t, Deed>> consents(const Campaign& c);          // of all countries of the chart: what they would agree to if he asked today
 bool undertake(Campaign& c, uint8_t nation, const std::string& id, std::string* why = nullptr);
 // What others have answered him today, for a slip.
 struct Heard { int id; uint8_t nation; bool yes; std::string text, why; };

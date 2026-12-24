@@ -15,6 +15,13 @@ shot pl-account
 click @over:on
 wait 0.5
 refuse the long account
+click @papers
+wait 0.8
+shot pl-record
+key Escape
+wait 0.3
+try @menu:Resume
+wait 0.3
 letter pl_airmen
 wait 0.6
 shot pl-airmen

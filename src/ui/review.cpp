@@ -129,7 +129,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
         if (e.hour < r.from - 24 || e.hour > r.until + 1 || !c.hears(me, e)) continue;
         const bool his = e.nation < 64 && foes.has(e.nation), about = !foe || int(e.nation) == foe || int(e.other) == foe || e.nation == me;
         if (e.what == Event::War && e.other && about) {         // several who do the same on one day are one line
-            const bool attack = e.text.find("eclares war") == e.text.npos, joins = e.other < 64 && foes.has(e.other);
+            const bool attack = e.nation < 64 && e.text.find("eclares war") == e.text.npos, joins = e.other < 64 && foes.has(e.other);
             const int kind = e.other == me ? attack ? 0 : 1 : e.nation == me ? attack ? 5 : 2 : joins ? attack ? 6 : 3 : his ? 4 : -1;
             if (kind < 0) continue;
             auto& w = wars[{e.hour / 24, kind, kind <= 2 || kind == 5 ? 0 : int(e.other)}];
@@ -146,9 +146,11 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     }
     for (auto& [k, w] : wars) {
         std::vector<std::string> names;
+        int away = 0;
         for (int i : size) if (std::find(w.first.begin(), w.first.end(), i) != w.first.end()) names.push_back(the(c.nations[size_t(i)].name));
-        for (int i : w.first) if (i >= 64 && size_t(i) < c.nations.size() && !c.nations[size_t(i)].name.empty()) names.push_back(the(c.nations[size_t(i)].name));       // and those beyond the chart
+        for (int i : w.first) if (i >= 64 && size_t(i) < c.nations.size() && !c.nations[size_t(i)].name.empty()) names.push_back(the(c.nations[size_t(i)].name)), ++away;       // and those beyond the chart
         if (names.empty()) continue;
+        const int near = names.size() > size_t(away) ? 62 : 38;         // an army of our own lost weighs more than a declaration from over the ocean
         const auto [day_, kind, other] = k;
         const std::string a = andList(names), be = names.size() > 1 ? " are at war with " : " is at war with ", b = other ? the(c.nations[size_t(other)].name) : "";
         if (kind == 0) turns.push_back({w.second, 96, capital(a) + (names.size() > 1 ? " attack us" : " attacks us"), 2});
@@ -156,7 +158,7 @@ void Ui::reviewOpen(app::Game& g, int foe) {
         else if (kind == 2) turns.push_back({w.second, 94, "We are at war with " + a, 0});
         else if (kind == 5) turns.push_back({w.second, 94, "We attack " + a, 0});
         else if (kind == 6) turns.push_back({w.second, 62, capital(a) + (names.size() > 1 ? " attack " : " attacks ") + b, 1});
-        else if (kind == 3) turns.push_back({w.second, 62, capital(a) + be + b, 1});
+        else if (kind == 3) turns.push_back({w.second, near, capital(a) + be + b, 1});
         else turns.push_back({w.second, 50, capital(a) + (names.size() > 1 ? " attack " : " attacks ") + b, 2});
     }
     for (auto& [k, n] : gone) if (n >= (k.first == me ? 3 : 4)) turns.push_back({k.second * 72 + 36, 40 + std::min(30, n * 2), k.first == me ? "We lose " + counted(n, "division", "divisions") + " in three days" : capital(counted(n, "", "")).substr(0, counted(n, "", "").size()) + people(c.nations[size_t(k.first)].name) + " divisions are destroyed or lay down their arms", k.first == me ? 2 : 1});

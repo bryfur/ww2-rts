@@ -308,7 +308,7 @@ void Ui::offersTell(app::Game& g, int mat) {
         Offer o;
         o.from = from, o.id = "ask:" + std::to_string(int(what)) + ":" + std::to_string(int(campaign::Help::Sold)), o.name = what == campaign::Help::Guns ? "Guns" : "Aircraft";
         weigh(o, c.wouldGive(from, g.nation, what, campaign::Help::Sold));
-        if (!o.yes && o.sum < -150) continue;                   // who is far from it need not stand here
+        if (!o.yes) continue;                                   // so many could sell them that whoever would not need not stand here
         o.gives.push_back(what == campaign::Help::Guns ? "+40 guns every ten days" : "+12 aircraft every ten days"), o.takes.push_back("paid in foreign money"), travels(o, c.laneTo(from, g.nation));
         w.offers.push_back(std::move(o));
     }

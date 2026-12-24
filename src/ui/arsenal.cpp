@@ -94,7 +94,7 @@ bool Ui::draftKey(int k) {
         else if (q.name.size() < 26) if ((k >= 'a' && k <= 'z') || (k >= '0' && k <= '9') || k == ' ' || k == '-' || k == '/' || k == '.') { const bool first = q.name.empty() || q.name.back() == ' ' || q.name.back() == '-'; q.name += char(first && k >= 'a' && k <= 'z' ? k - 32 : k); }
         return true;
     }
-    if (k == SDLK_ESCAPE || k == SDLK_Y) { q.open = false, sound::play(sound::Cue::Slide); return true; }
+    if (k == SDLK_ESCAPE || k == SDLK_Y) { q.open = false, lab_.open = lab_.open && !works_.open, sound::play(sound::Cue::Slide); return true; }
     return k != SDLK_F11 && k != SDLK_SPACE;
 }
 

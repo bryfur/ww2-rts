@@ -78,13 +78,13 @@ void Campaign::look() {
             bool ground_ = false, air = false;
             if (u.inField()) {
                 if (watch[size_t(u.cell)]) ground_ = g.land[size_t(u.cell)] == uint8_t(Land::Wood) ? unit(int(i), 50, n) < 0.7f : true;
-                else if (foe && !night()) air = unit(int(i), 51, n) < std::min(0.45f, eyes[size_t(zoneOf(u.cell))] * (u.next >= 0 ? 0.35f : 0.15f));
+                else if (foe && !night()) air = unit(int(i), 51, n) < std::min(0.45f, eyes[size_t(zoneOf(u.cell))] * (u.next >= 0 ? 0.35f : 0.15f)) * craft(uint8_t(n), research::Read);
             }
             if (ground_ || air) {
                 uint8_t flags = uint8_t(r.flags & (Report::Named | Report::Kind));
                 // Prisoners, dead and wireless give a unit its name when it is next door; from the air a column is a column.
                 if (ground_) flags |= Report::Kind;
-                if (watch[size_t(u.cell)] == 2 && unit(int(i), 53, n) < 0.35f) flags |= Report::Named;
+                if (watch[size_t(u.cell)] == 2 && unit(int(i), 53, n) < 0.35f * craft(uint8_t(n), research::Read)) flags |= Report::Named;
                 r = {u.cell, hour, about(power(u, false) * 10, unit(int(i), 52, n)), about(float(u.men) / 100, unit(int(i), 54, n)), int8_t(u.next >= 0 ? g.direction(u.cell, u.next) : -1), flags};
             } else if (r.cell >= 0 && (watch[size_t(r.cell)] == 2 || (watch[size_t(r.cell)] && !(r.flags & Report::Peace)) || (foe && hour - r.hour > 60))) {
                 r.cell = -1;                                    // looked, and it was not there; or old news

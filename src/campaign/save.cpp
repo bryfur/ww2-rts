@@ -334,6 +334,20 @@ template <class A> void Campaign::visit(A& a) {
         });
         for (Unit& u : units) all(u.theatre);
     }
+    // Laboratories and doctrine, lab.cpp: wherever there are any. It begins with a 15.
+    bool studies = bool(lab);
+    if constexpr (A::reading) {
+        studies = a.ok && a.p != a.end && *a.p == 15;
+        if (studies && !lab) a.ok = false;
+        if (!studies && lab) {                                  // a war from before there were any: they are where history had them on its day, and every team is free
+            const int32_t whose = lab.led;
+            lab.begin(lab.data, hour / 24, seed ^ 0x5e5e), lab.led = whose;
+        }
+    }
+    if (studies && a.ok) {
+        uint8_t mark = 15;
+        a.number(mark), lab.visit(a);
+    }
     // Manoeuvres in peace, exercise.cpp: only if there have been any. It begins with a 20.
     bool drills = !exercises.empty() || !drilled.empty() || exercised >= 0;
     if constexpr (A::reading) drills = a.ok && a.p != a.end && *a.p == 20, exercises.clear(), drilled.clear(), exercised = -1;
@@ -471,7 +485,7 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& s : c.seen_) s.clear();
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
-    forts_.clear(), raiseWorks(), rights(), rebuild(), believe();
+    forts_.clear(), raiseWorks(), rights(), rebuild(), believe(), outfit();
     return true;
 }
 

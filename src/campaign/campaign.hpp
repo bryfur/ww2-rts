@@ -9,9 +9,12 @@
 #include "command/command.hpp"
 #include "nation/nation.hpp"
 #include "navy/navy.hpp"
+#include "research/research.hpp"
 #include "states/states.hpp"
 #include <algorithm>
+#include <array>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <memory>
 #include <string>
@@ -19,7 +22,7 @@
 
 namespace map { class World; }
 
-namespace sim { struct Torn; struct Bridge; struct Bunker; }
+namespace sim { struct Torn; struct Bridge; struct Bunker; enum class Branch : uint8_t; }
 namespace campaign {
 
 // ---- The ground: squares of 8 km ------------------------------------------------------------------------------
@@ -653,6 +656,15 @@ public:
     std::vector<std::vector<Report>> known;                     // [nation][unit], empty for nations at peace
     Country home;                                               // Germany's, always
     std::vector<Country> lands;                                 // the others that have one: data/countries/economies.tsv
+    // lab.cpp: laboratories and doctrine (src/research, docs/research.md). Without its tables nothing is developed, and everything is as in history.
+    research::Research lab;
+    std::array<int8_t, kNations> science{};                     // [nation]: its place in research::Data::countries, and 1 more; 0: it develops nothing
+    std::array<int8_t, kNations> planOfFiles{};                // of the files, before radio and doctrine: lab.cpp
+    float craft(uint8_t nation, research::Measure m) const { return science[nation] ? float(lab.edge(science[nation] - 1, m)) / 1000 : 1.0f; }      // against history: 1 while nothing is otherwise
+    int crafts(uint8_t nation, research::Measure m) const { return science[nation] ? lab.edge(science[nation] - 1, m) : 1000; }
+    int drilled(const Unit& u, sim::Branch b, int experience) const;            // the skill with which a company of it goes into a battle of companies
+    void develop(const std::function<void(research::Research&)>& what) { if (lab) what(lab), outfit(); }        // what he decides about it
+    void study(), outfit();                                     // once a day; and what follows from it in the economies, which is in no file
     Country* books(uint8_t nation) { if (home && home.nation == nation) return &home; for (auto& k : lands) if (k.nation == nation) return &k; return nullptr; }
     const Country* books(uint8_t nation) const { return const_cast<Campaign*>(this)->books(nation); }
     navy::Navy sea;                                             // every warship: sea.cpp joins it to the rest. Empty when there is no data/navy
@@ -1355,6 +1367,7 @@ private:
     float worth(uint8_t nation, int cell) const;                // of what it believes stands on a square, with the ground's help
     // air.cpp
     void air();
+    float wingCraft(const Wing& w) const;                       // lab.cpp: how good its aircraft and its way to fly them are, against history
     // sea.cpp
     template <class F> void ashore(F f);
     void sail(bool first = false);

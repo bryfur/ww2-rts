@@ -852,6 +852,13 @@ void greatRoads(const char* path) {
     great.assign(edges.size(), 0), opens.assign(edges.size(), 0);
     std::ifstream f(path);
     Grid g(400, [](const W& w) { return road(w) && w.cls <= osm::Street; });
+    // What hangs together: a bit of road by itself in a park lies nearest to many a town, and leads nowhere.
+    std::vector<uint32_t> of(first.size());
+    std::iota(of.begin(), of.end(), 0u);
+    auto root = [&](uint32_t v) { while (of[v] != v) v = of[v] = of[of[v]]; return v; };
+    for (size_t e = 0; e < edges.size(); ++e) if (!off[e]) of[root(edges[e].a)] = root(edges[e].b);
+    std::vector<uint32_t> many(of.size(), 0);
+    for (uint32_t v = 0; v < of.size(); ++v) ++many[root(v)];
     Search s;
     std::vector<std::string> head;
     double km = 0;
@@ -878,7 +885,7 @@ void greatRoads(const char* path) {
             g.near(x * 10, y * 10, 90000, [&](uint32_t w, uint32_t i) {
                 double p, q, e = nearest(x * 10, y * 10, P(w, i), P(w, i + 1), p, q);
                 if (e >= best) return;
-                for (uint32_t j : {i, i + 1}) if (uint32_t k = vert[refs[ways[w].ref + j]]) { best = e, v = k - 1; break; }
+                for (uint32_t j : {i, i + 1}) if (uint32_t k = vert[refs[ways[w].ref + j]]; k && many[root(k - 1)] > 20000) { best = e, v = k - 1; break; }
             });
             if (v != ~0u && last != ~0u && v != last) {
                 const double far = std::hypot(x - lx, y - ly);

@@ -23,8 +23,10 @@ bool scored = true;                                             // the music is 
 uint8_t turn = 0;
 #ifdef __EMSCRIPTEN__
 constexpr sound::Bank::Size kSize = sound::Bank::Small;
+constexpr float kCurtain = 15;                                  // seconds at most
 #else
 constexpr sound::Bank::Size kSize = sound::Bank::Usual;
+constexpr float kCurtain = 0.3f;
 #endif
 float tired[size_t(sound::Cue::Count)] = {};                    // how often each was heard of late
 uint64_t last[size_t(sound::Cue::Count)] = {};                                          // when each cue was heard, milliseconds
@@ -194,8 +196,8 @@ private:
             s.near = std::max(s.near, float(std::clamp((9000 - v.camera.dist) / 7000, 0.0, 1.0) * std::clamp((17000 - off) / 5000, 0.0, 1.0)));
         }
         s.low = v.camera.dist < 3500;
-        // Nothing is fetched before the first picture stands, which over a line to a server takes some seconds.
-        if (!stands_ && !v.terrain.settled() && (first_ += v.dt) < 20) return;
+        // In a browser nothing is fetched before the page takes its curtain away: main.cpp, `shown_`.
+        if (!stands_ && !v.terrain.settled() && (first_ += v.dt) < kCurtain) return;
         stands_ = true;
         programme_.update(s, v.time);
         if (programme_.now() != told_ && !file_.empty()) told_ = programme_.now(), printf("%7.1f s of the file: %s\n", double(tape_.size()) / 2 / sound::kRate, told_ < 0 ? "no music" : sound::name(sound::Piece(told_)));

@@ -33,7 +33,7 @@ Now: the map, and the Battle of Mokra on it.
 | G, Z | Go to what the last call spoke of; back to where one was |
 | N | Run on to the next event. In the field an hour at most. On the map the days go by until something needs you: a month at most, a day while a front of yours moves; any key or click stops them |
 | P, F1, F11 | Country colours, timings, full screen |
-| Ctrl+M | Sound off and on |
+| Ctrl+M; V | All sound off and on; the music alone |
 | Esc | Step back: the tool in hand, a changed plan, the selection, the battle; then the menu, where Q leaves |
 
 From above, the same keys command divisions, corps, armies and army groups: M and T with a click, H, L back to the

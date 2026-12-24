@@ -514,6 +514,32 @@ std::vector<Memo> memos(const Campaign& c) {
         m.answers = {{"Lead " + me_, (row && !row->lead.empty() ? row->lead : std::string("You go on as the government there was, with whoever is loyal")) + "."}, {"Lead " + they, "You take over the forces of those who have risen. " + upper(me_) + " is your enemy then, and led by others."}};
         out.push_back(std::move(m));
     }
+    // Somebody next door has been attacked and calls us: inward.cpp.
+    if (Campaign::playerDecides && c.inward.since > 0 && c.inward.said < 0 && c.courses) {
+        const auto& in = c.inward;
+        auto days = [](int n) { return n == 1 ? std::string("a day") : std::to_string(n) + " days"; };
+        Memo m;
+        for (auto& k : *c.courses) if (k.nation == c.player && k.host == in.host && k.word == "-") {
+            const size_t bar = k.text.find('|');
+            m.title = k.text.substr(0, bar), m.text = k.text.substr(bar + 1);
+            if (const size_t at = m.text.find("{n}"); at != std::string::npos) m.text.replace(at, 3, std::to_string(in.divisions));
+        }
+        m.id = "inward:" + std::to_string(int(in.host)) + ":" + std::to_string(in.since), m.due = in.until, m.standing = c.silently();
+        if (const int at = c.seat(in.host); at >= 0) m.placed = true, m.x = c.ground->mapX(at), m.y = c.ground->mapY(at);
+        for (auto& w : in.ways) {
+            const auto& k = (*c.courses)[size_t(w.course)];
+            std::string t = k.text;
+            if (!k.river.empty()) t += " " + k.river;
+            if (w.divisions) {
+                std::vector<std::string> l;
+                for (int32_t h : w.hqs) l.push_back(c.hqs[size_t(h)].name.substr(0, c.hqs[size_t(h)].name.find(" (")));
+                t += " " + listed(l) + ": " + (w.divisions == 1 ? "one division" : std::to_string(w.divisions) + " divisions") + ", there in " + (w.first == w.last ? "" : std::to_string(w.first) + " to ") + days(w.last) + "."
+                    + (w.foe ? " Nearest enemy we know of: " + std::to_string(w.foe) + " km from that line." : " We know of no enemy near that line.");
+            }
+            m.answers.push_back({k.word, t});
+        }
+        out.push_back(std::move(m));
+    }
     // A land has come under our troops: who governs there is for him to say. What each of them means is said at once; nothing else is his to order there.
     if (Campaign::playerDecides && c.affairs) for (auto& h : c.affairs.holds) if (h.by == c.cabinets.power[c.player] && !h.asked && c.hour / 24 - h.since >= Campaign::kAskHold) {
         states::States s = c.cabinets.states;
@@ -929,6 +955,7 @@ bool sign(Campaign& c, const std::string& id, int answer) {
         c.cabinets.states.settle(b.matter, which);
         return true;
     }
+    if (id.starts_with("inward:")) return "inward:" + std::to_string(int(c.inward.host)) + ":" + std::to_string(c.inward.since) == id && c.goesIn(answer);
     if (id.starts_with("side:")) { if (!c.choice() || answer < 0 || answer > 1) return false; c.choose(answer == 1); return true; }
     if (id.starts_with("hold:")) {
         for (auto& h : c.affairs.holds) if (h.by == c.cabinets.power[c.player] && !h.asked && "hold:" + std::to_string(int(h.of)) + ":" + std::to_string(h.since) == id) {

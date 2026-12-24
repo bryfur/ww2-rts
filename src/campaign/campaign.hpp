@@ -1378,6 +1378,16 @@ public:
     bool calmDivision(const Unit& u) const { return truce(u.nation) && u.district >= 0; }                 // one of those an armistice leaves it
     std::vector<uint8_t> zoneOf(uint8_t land, int part, uint8_t rival) const;                             // [square]: what is held by foreign troops when an armistice says `part`, as in peace::Article::Stay
     void allow(uint8_t land, uint8_t guest, bool yes);          // marching through, and standing there. If the land then resists, declare() it: everybody is where he is
+    // inward.cpp: somebody next door is attacked by our enemy, and the player says how far his armies go to meet him. data/campaign/inward.tsv; saved as part 33, only once it has been asked.
+    struct Course { uint8_t nation = 0, host = 0, with = 0; int share = 0, answer = 0; std::string word, river, text, question; std::vector<std::pair<double, double>> line; };        // word "-": the paper itself; line: on the map
+    struct Inward {
+        uint8_t host = 0; int8_t said = -1; int32_t since = 0, until = 0; int16_t divisions = 0;           // said: which course, -1 not yet
+        struct Way { int16_t course = 0, divisions = 0, first = 0, last = 0, foe = 0; std::vector<int32_t> hqs; };     // course: row of the table; first, last: days until they are there; foe: km from there to the enemy we know of, 0: we know of none
+        std::vector<Way> ways;
+    } inward;
+    std::shared_ptr<const std::vector<Course>> courses;
+    bool goesIn(int which);                                     // the player's answer
+    int silently() const;                                       // which of its ways the staff takes without one
     bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || nations[land].opens.has(guest); }
     // ---- The weather: sky.cpp. What is asked here changes nothing.
     std::shared_ptr<const Season> season;                       // null: summer for ever, as before there was a weather
@@ -2091,6 +2101,8 @@ private:
     int carry(uint8_t nation, bool broken, bool all, std::vector<Counsel::Named>* named = nullptr);       // divisions that went; named: who, and where to
     void dispatch();                                            // of those he has said yes to, as many as the trains take today
     void counsels(bool broken);
+    void inwards();                                             // inward.cpp, once an hour
+    std::vector<Directive> shares(const Course&, const std::vector<int32_t>& hqs) const;
     // Whether the general staff may take it from where it is: not whoever goes by the player's word, given to itself, its corps or its army. asked: he is asked about it, or has said yes at that
     // hour (since): then those too to whom he has said nothing, or told to wait before that.
     bool mayTake(const Unit& u, bool asked, int32_t since) const;

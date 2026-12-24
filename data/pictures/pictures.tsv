@@ -1,0 +1,37 @@
+# The photographs of the front page (src/ui/moments.cpp). All were taken in this game, with our own models and our own land, and developed as a paper of 1939 would have printed them:
+# tools/pictures/take, shots.tsv, develop.py. Nobody in them is a real person, none is after a real photograph. Never a picture for a crime or its victims: those are told in words alone.
+# name     the file, NAME.jpg, 1152 x 768, grey
+# shows    what it can stand for: the words of the rows "picture" in data/ui/pages.tsv
+# whose    the countries whose troops are in it, by their two letters, or *: nobody's in particular
+# season   winter: with snow; summer: from April to October only; late: from November to March, bare trees; any
+# place    a capital, if it shows one; else -
+# caption  what stands under it. True of what one sees
+name	shows	whose	season	place	caption
+march-de	march road	DE	summer	-	German infantry marches through a village.
+march-fr	march road	FR	summer	-	French infantry on a road in the north.
+march-pl	march road	PL	summer	-	Polish infantry on the march.
+march-gb	march road	GB	summer	-	British infantry passes through a village.
+march-su	march road	SU	summer	-	Soviet infantry in the streets of a town.
+tanks-de	tanks	DE	summer	-	German tanks on a country road.
+tanks-fr	tanks	FR	summer	-	French tanks move up.
+paris-de	city	DE	any	Paris	German troops in the streets of Paris.
+paris	empty street	*	any	Paris	An empty street in Paris.
+warsaw	empty street	*	any	Warsaw	An empty street in Warsaw.
+prisoners	prisoners	PL	summer	-	Prisoners on their way to the rear.
+prisoners-fr	prisoners	FR	summer	-	Prisoners on their way to the rear.
+arms	arms	*	summer	-	Rifles stacked beside a road.
+harbour	harbour	*	summer	-	Transports in the harbour.
+field-de	airfield	DE	any	-	A field in the morning.
+march-snow-su	march road winter	SU	winter	-	Soviet infantry in the woods.
+march-late-fr	march road	FR	late	-	French infantry on a road, late in the year.
+guns-pl	guns	PL	summer	-	A battery at the edge of a wood.
+smoke-warsaw	smoke city	*	any	Warsaw	Smoke over the roofs of Warsaw.
+smoke-town	smoke	*	summer	-	Smoke over a town.
+smoke-west	smoke	*	summer	-	Smoke over a town.
+smoke-land	smoke	*	summer	-	Villages behind the front.
+fields	fields road	*	summer	-	Fields near the border.
+london	empty street	*	any	London	A street in London in the rain.
+berlin	empty street	*	any	Berlin	A street in Berlin.
+moscow	empty street	*	any	Moscow	A street in Moscow in the rain.
+brussels	empty street	*	any	Brussels	A street in Brussels.
+rome	empty street	*	any	Rome	A street in Rome.

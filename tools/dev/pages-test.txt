@@ -1,0 +1,17 @@
+# start: --country Poland
+# The front page of the great events: it comes when the war begins, stops the clock, and goes with Space. Two wars declared in one hour share it.
+wait 1
+until 6:00
+wait 0.6
+expect war held: the front page
+shot page-war
+click @story:on
+wait 0.3
+key 4
+key space
+until 62:00 later
+wait 0.6
+shot page-allies
+click @story:go
+wait 1.2
+shot page-gone

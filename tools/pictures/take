@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Take the photographs of data/pictures again, out of tools/pictures/shots.tsv: take [NAME...] (all without one). Needs the program, the map and the models of our own; WW2 names another program,
+RAW the folder for the coloured pictures (out/pictures). raw=0: develop only what has been taken. A place "road:LON:LAT" is the road nearest to it, and the camera looks back along it, YAW degrees aside."""
+import os, re, subprocess, sys
+top = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+raw = os.environ.get("RAW", top + "/out/pictures"); os.makedirs(raw, exist_ok=True); os.makedirs(top + "/data/pictures", exist_ok=True)
+want = [a for a in sys.argv[1:] if "=" not in a]; again = "raw=0" not in sys.argv
+env = dict(os.environ); env.setdefault("WW2_MODELS", top + "/out/assets/models.pack")
+if os.path.isdir(os.path.expanduser("~/ww2-map45")): env.setdefault("WW2_DATA", os.path.expanduser("~/ww2-map45"))
+def game(*a): return subprocess.run(["systemd-run", "--user", "--scope", "-q", "-p", "MemoryMax=6G", "-p", "MemorySwapMax=512M", "flock", "/tmp/ww2-gpu", "nice", "timeout", "240", os.environ.get("WW2", top + "/out/ww2"), *a], cwd=top, env=env, capture_output=True, text=True)
+for l in open(top + "/tools/pictures/shots.tsv"):
+    if not l.strip() or l[0] == "#": continue
+    name, where, dist, yaw, tilt, view, args, dev = (l.rstrip("\n").split("\t") + [""] * 8)[:8]
+    if want and name not in want: continue
+    if again:
+        y = float(yaw)
+        if where.startswith("road"):
+            kind, where = where.split(":", 1)
+            r = game("--size", "480x320", "--no-names", "--field", where, "--view", "GermanRifle/road=" + (kind[4:] or "1"), "--shot", raw + "/road.png:24:0")
+            m = re.search(r"the road is at (\S+) and runs towards (-?\d+)", r.stdout)
+            if not m: print(name, "no road", r.stderr[-300:]); continue
+            where, y = m[1], float(m[2]) + 180 + y
+        r = game("--size", "1728x1152", "--no-names", "--field", where, "--view", view, *args.split(), "--shot", f"{raw}/{name}.png:{dist}:{y:.1f}:{tilt}")
+        said = [x for x in (r.stdout + r.stderr).splitlines() if "sun " in x or "SETTLED" in x or "--" in x[:3] or "no model" in x or "unknown" in x]
+        print(name, where, f"yaw {y:.0f}", " | ".join(s.strip()[-90:] for s in said))
+    if dev != "-": subprocess.run([sys.executable, top + "/tools/pictures/develop.py", f"{raw}/{name}.png", f"{top}/data/pictures/{name}.jpg", *dev.split()], check=True)

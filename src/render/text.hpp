@@ -32,7 +32,7 @@ public:
     void photo(int place, const unsigned char* grey);
     // One of them, cut to the box as `uv` (corners, 0..1) says: printed on the paper under it, in its ink, or as a print of its own with a white border.
     void photo(float x0, float y0, float x1, float y1, int place, const float uv[4], uint32_t ink, uint32_t paper, bool print = false);
-    void draw(float w, float h);        // inside the last pass; empties the list
+    void draw(float w, float h, bool again = false);        // inside the last pass; empties the list, or not if it is to be drawn once more
     // What has been added since a moment can be moved and faded as one piece, and kept: papers that slide.
     struct Quad { float box[4], uv[4]; uint32_t colour, halo; float soft; uint32_t kind; };
     using Piece = std::vector<Quad>;

@@ -1,0 +1,30 @@
+# How each photograph of data/pictures was taken: tools/pictures/take. name, place (LON:LAT, or road:LON:LAT), metres from there, turn, tilt (degrees), models (--view), other options, how it was developed
+march-fr	road:3.35:49.90	26	9	-27.5	FrenchRifle/road=1/files=3/side=1.05/gap=2/count=90/stray=0.22/mix=4/clip=March/drive=1.4,FrenchOfficer/road=1/ahead=3.5/across=1.8/clip=March/drive=1.4	--stand 1.6 --lens 85 --hour 9	crop=0.02,0.0,0.84 light=0.86 hard=1.15
+march-de	20.90384:52.05229	26	120	-27	GermanRifle/road=1/ahead=8/across=4/files=3/side=0.95/gap=1.9/count=75/stray=0.2/mix=4/clip=March/drive=1.4,GermanTruck/road=1/across=-1/count=5/gap=17/stray=0.3/drive=7	--stand 1.9 --lens 60 --hour 9	light=0.9 hard=1.1
+march-pl	19.38302:51.30161	26	352	-27	PolishRifle/road=1/ahead=26/files=4/side=0.95/gap=2/count=100/stray=0.22/mix=4/clip=March/drive=1.4,PolishOfficer/road=1/ahead=30/across=2.4/clip=March/drive=1.4,PolishTruck/road=1/ahead=-190/count=4/gap=18	--stand 1.7 --lens 70 --hour 9	light=0.9 hard=1.15
+march-gb	road:3.10:50.42	26	10	-27	BritishRifle/road=1/ahead=8/files=3/side=1/gap=2/count=90/stray=0.22/mix=4/clip=March/drive=1.4,BritishOfficer/road=1/ahead=12/across=2/clip=March/drive=1.4,BedfordOY/road=1/ahead=-90/across=1/count=4/gap=20	--stand 1.7 --lens 80 --hour 9	light=0.9 hard=1.15
+march-su	road:26.02:53.13	26	10	-27	SovietRifle/road=1/ahead=8/files=4/side=0.95/gap=2/count=100/stray=0.25/mix=4/clip=March/drive=1.4,SovietOfficer/road=1/ahead=12/across=2.2/clip=March/drive=1.4,SovietTruck/road=1/ahead=-90/count=4/gap=18	--stand 1.7 --lens 80 --hour 9	light=0.9 hard=1.15
+prisoners	3.35524:49.89587	26	68	-27	PolishBare/road=1/ahead=16/files=4/side=1.15/gap=2.3/count=120/stray=0.6/mix=3/clip=Walk,GermanRifle/road=1/ahead=8/across=4.2/count=6/gap=15/clip=March/drive=1.4,GermanRifle/road=1/ahead=2/across=-4.2/count=5/gap=17/clip=March/drive=1.4	--stand 2.4 --lens 75 --hour 15	light=0.9 hard=1.15
+arms	3.35524:49.89587	13	254	-27	ArmsStack/road=1/ahead=4/across=1/files=3/side=2.4/gap=2.6/count=24/stray=0.35,FrenchRest/road=1/ahead=-6/across=7/count=14/files=3/side=2/gap=2.4/stray=0.9/mix=3	--stand 1.3 --lens 50 --hour 16	light=0.9 hard=1.2
+paris	2.34776:48.85469	60	35	-27	GermanRifle/road=1/ahead=-900	--stand 2.6 --lens 48 --hour 8	crop=0,0,0.92 light=0.95 hard=1.15
+warsaw	road:21.0122:52.2297	40	4	-27	GermanRifle/road=1/ahead=-900	--stand 2.6 --lens 48 --hour 8	light=0.95 hard=1.15
+paris-de	2.34776:48.85469	60	35	-27	GermanRifle/road=1/ahead=60/files=3/side=0.95/gap=1.9/count=90/stray=0.15/mix=4/clip=March/drive=1.4	--stand 2.6 --lens 60 --hour 8	light=0.95 hard=1.15
+prisoners-fr	road:3.10:50.42	26	184	-27	FrenchBare/road=1/ahead=14/files=4/side=1.15/gap=2.3/count=120/stray=0.6/mix=3/clip=Walk,GermanRifle/road=1/ahead=8/across=4.2/count=6/gap=15/clip=March/drive=1.4	--stand 2.4 --lens 80 --hour 15	light=0.9 hard=1.15
+harbour	18.5475:54.5330	330	290	-23	Passenger/east=-30/north=60/yaw=200,Passenger/east=-160/north=150/yaw=190,Collier/east=150/north=90/yaw=200	--stand 8 --lens 60 --hour 10	light=0.95 hard=1.2
+field-de	13.20:52.95	70	40	-25	Ju52/east=0/north=0/count=6/files=1/gap=34/side=30/yaw=150/stray=0.8,GermanGroundman/east=-6/north=-12/count=4/files=2/side=2/gap=3/stray=1.5,TankTruck/east=-14/north=-4/yaw=60	--stand 1.8 --lens 50 --hour 8	light=0.95 hard=1.15
+tanks-de	20.90384:52.05229	26	300	-27	Pz3/road=1/ahead=4/count=2/gap=16/mix=1/drive=5,Pz4/road=1/ahead=-30/count=5/gap=17/drive=5	--stand 1.6 --lens 60 --hour 9	crop=0.1,0.05,0.72 light=0.85 hard=1.2
+tanks-fr	3.35524:49.89587	26	254	-27	S35/road=1/ahead=3/count=8/gap=17/drive=5	--stand 1.6 --lens 75 --hour 9	light=0.9 hard=1.15
+march-snow-su	road:28.9:61.2	26	10	-27	SovietWinter/road=1/ahead=8/files=2/side=1.2/gap=2.4/count=60/stray=0.3/mix=3/clip=March/drive=1.4,SovietTruck/road=1/ahead=-60/count=3/gap=18	--stand 1.7 --lens 70 --hour 2890	light=0.9 hard=1.15
+march-late-fr	3.35524:49.89587	26	254	-27	FrenchWinter/road=1/ahead=4/files=2/side=1.2/gap=2.4/count=60/stray=0.3/mix=2/clip=March/drive=1.4	--stand 1.7 --lens 75 --hour 2650	light=0.9 hard=1.15
+wreck	19.38302:51.30161	24	352	-27	PolishTruck_wreck/road=1/ahead=10/across=2.6/yaw=25/burnt=1,Tk3_wreck/road=1/ahead=3/across=-3/yaw=200/burnt=1,Biedka/road=1/ahead=16/across=-3.5/yaw=70	--stand 1.5 --lens 55 --hour 17	light=0.9 hard=1.2
+london	road:-0.1420:51.5120	40	4	-27	GermanRifle/road=1/ahead=-900	--stand 2.6 --lens 48 --hour 8	light=0.95 hard=1.15
+berlin	road:13.3880:52.5140	40	4	-27	GermanRifle/road=1/ahead=-900	--stand 2.6 --lens 48 --hour 8	light=0.95 hard=1.15
+moscow	road:37.6100:55.7600	40	4	-27	GermanRifle/road=1/ahead=-900	--stand 2.6 --lens 48 --hour 8	light=0.95 hard=1.15
+brussels	road:4.3560:50.8480	40	4	-27	GermanRifle/road=1/ahead=-900	--stand 2.6 --lens 48 --hour 8	light=0.95 hard=1.15
+rome	road:12.4900:41.9000	40	4	-27	GermanRifle/road=1/ahead=-900	--stand 2.6 --lens 48 --hour 8	light=0.95 hard=1.15
+guns-pl	19.38302:51.30161	18	330	-27	Howitzer100/east=-3/north=6/yaw=30/aim=0/pitch=25/crew=PolishBare,Howitzer100/east=9/north=16/yaw=30/pitch=25/crew=PolishBare,Howitzer100/east=22/north=27/yaw=30/pitch=25/crew=PolishBare,ShellCases/east=0/north=2	--stand 1.6 --lens 45 --hour 9	light=0.9 hard=1.15
+smoke-warsaw	21.0140:52.2400	900	300	-24	GermanRifle/road=1/ahead=-900	--stand 60 --lens 60 --hour 17	light=0.8 hard=1.15 haze=0.2 smoke=0.62,0.42,0.42,0.85;0.30,0.36,0.30,0.7;0.86,0.34,0.26,0.7
+smoke-town	18.7350:51.5960	1500	60	-27	GermanRifle/road=1/ahead=-900	--stand 12 --lens 85 --hour 17	light=0.85 hard=1.15 haze=0.15 smoke=0.55,0.50,0.5,0.85;0.25,0.50,0.32,0.7
+smoke-west	2.0800:49.4300	1500	200	-27	GermanRifle/road=1/ahead=-900	--stand 12 --lens 85 --hour 9	light=0.85 hard=1.15 haze=0.15 smoke=0.55,0.50,0.5,0.85;0.25,0.50,0.32,0.7
+smoke-land	19.1300:51.9300	1000	10	-27	GermanRifle/road=1/ahead=-900	--stand 8 --lens 85 --hour 9	light=0.85 hard=1.15 haze=0.15 smoke=0.55,0.50,0.5,0.85;0.25,0.50,0.32,0.7
+fields	19.05:50.85	400	30	-27	GermanRifle/road=1/ahead=-900	--stand 3 --lens 50 --hour 18	light=0.85 hard=1.2 grit=1

@@ -68,7 +68,7 @@ private:
     int play();
     bool step();
     void finish();
-    void save(const std::string& file);
+    void save(const std::string& file, const Image* page = nullptr);
     bool settled() const { return terrain_.settled() && models_.settled() && labels_.settled(); }       // everything in the picture has come in
 
     Options opt_;
@@ -179,11 +179,18 @@ void App::render(float dt, bool text) {
         for (auto l = layers_.rbegin(); l != layers_.rend() && !opt_.bare; ++l) (*l)->overlay(v, game_);          // the interface goes on top
         if (opt_.hud) hud(w, h);                // after the layers: counters must not cover the clock
     }
-    text_.draw(w, h);
+    const bool keep = !game_.keep.file.empty();             // a page he wants to have as a picture: once more, by itself
+    Image page;
+    text_.draw(w, h, keep);
     gpu_.endPass();
+    if (keep) {
+        page = gpu_.image({.width = gpu_.target.width, .height = gpu_.target.height, .format = gpu_.target.format, .target = true});
+        gpu_.pass({.colour = &page}), text_.draw(w, h), gpu_.endPass();
+    }
     gpu_.stamp("post and text"), part();
     cpuMs_ = (seconds(Clock::now() - t0) - wait) * 1000;
     gpu_.end();
+    if (keep) save(game_.keep.file, &page), gpu_.destroy(page), game_.keep = {};
 }
 
 void App::hud(float w, float h) {
@@ -295,11 +302,15 @@ void App::event(const SDL_Event& given, bool& quit, bool usual) {
     }
 }
 
-void App::save(const std::string& file) {
+void App::save(const std::string& file, const Image* page) {
     gpu_.waitIdle();
-    auto px = gpu_.readBack();
+    auto px = gpu_.readBack(page);
+    const app::Game::Keep* part = page ? &game_.keep : nullptr;
     for (size_t i = 3; i < px.size(); i += 4) px[i] = 255;
-    stbi_write_png(file.c_str(), int(gpu_.target.width), int(gpu_.target.height), 4, px.data(), int(gpu_.target.width) * 4);
+    const int w = int(gpu_.target.width), h = int(gpu_.target.height);
+    int x0 = 0, y0 = 0, x1 = w, y1 = h;
+    if (part) x0 = std::clamp(int(part->x0), 0, w - 1), y0 = std::clamp(int(part->y0), 0, h - 1), x1 = std::clamp(int(part->x1), x0 + 1, w), y1 = std::clamp(int(part->y1), y0 + 1, h);
+    stbi_write_png(file.c_str(), x1 - x0, y1 - y0, 4, px.data() + (size_t(y0) * size_t(w) + size_t(x0)) * 4, w * 4);
 }
 
 int App::play() {                                       // sixty frames to the second, however long they take

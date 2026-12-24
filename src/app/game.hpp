@@ -185,6 +185,8 @@ public:
     std::vector<Target> said;                                   // every word on the papers of this picture, for scripts (`say`, `sit`)
     bool quit = false;                                          // the player wants to leave
 
+    struct Keep { std::string file; float x0 = 0, y0 = 0, x1 = 0, y1 = 0; } keep;        // the interface wants this piece of the next picture kept as a file
+
     // Whole games: saves.cpp
     std::vector<Layer*> layers;                                 // all of them; main.cpp fills these two in
     map::World* world = nullptr;

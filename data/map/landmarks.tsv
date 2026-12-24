@@ -392,3 +392,62 @@ ground	Kremlin, behind the Senate	square	37.619281	55.753781	149.5	0	250	40			re
 ground	Red Square, by the stands	square	37.621137	55.753298	149.5	0	130	60			read off the streets of the map
 ground	Kremlin, by the cathedrals	square	37.616294	55.750860	60.0	0	120	70			read off the streets of the map
 ground	Kremlin, between Armoury and wall	square	37.613348	55.750259	62.0	0	120	50			read off the streets of the map
+building	Colosseum	Landmark_Colosseum_1	12.492216	41.890279	335.0	0	192	160	48		place: Wikidata Q10285; set between the streets of the map
+building	St Peter's Basilica	Landmark_StPeters_1	12.453526	41.902233	84.7	0	158	224	137		place: Wikidata Q12512; set between the streets of the map
+building	St Peter's Square	Landmark_StPetersSquare_1	12.456604	41.902247	84.7	0	246	278	41		place: Wikidata Q83425; set between the streets of the map
+building	Vatican palace	Landmark_VaticanPalace_1	12.455571	41.903466	84.7	0	122	112	35		place: Wikidata Q2943, by the plan; set between the streets of the map
+building	Vatican museums	Landmark_VaticanMuseum_1	12.454134	41.905317	354.7	0	98	302	23		place: Wikidata Q2943, by the plan; set between the streets of the map
+building	Victor Emmanuel II Monument	Landmark_Vittoriano_1	12.483013	41.894812	192.7	0	136	128	67		place: Wikidata Q506234; set between the streets of the map
+building	Pantheon, Rome	Landmark_PantheonRome_1	12.476941	41.898609	179.7	0	58	78	44		place: Wikidata Q99309; set between the streets of the map
+building	Castel Sant'Angelo	Landmark_SantAngelo_1	12.466310	41.903042	356.7	0	112	112	50		place: Wikidata Q486382; set between the streets of the map
+building	Arch of Constantine	Landmark_ArchConstantine_1	12.490605	41.889831	334.7	35	28	11	21		place: Wikidata Q5786; set between the streets of the map
+building	Arch of Titus	Landmark_ArchTitus_1	12.488589	41.890714	59.7	25	15	8	16		place: Wikidata Q723887; set between the streets of the map
+building	Arch of Septimius Severus	Landmark_ArchSeverus_1	12.484724	41.892782	49.7	25	25	15	21		place: Wikidata Q162353; set between the streets of the map
+building	Trajan's Column	Landmark_TrajansColumn_1	12.484166	41.895832	14.7	30	7	7	41		place: Wikidata Q192784; set between the streets of the map
+building	Column of Marcus Aurelius	Landmark_AureliusColumn_1	12.479999	41.900834	94.7	30	7	7	45		place: Wikidata Q265384; set between the streets of the map
+building	St John Lateran	Landmark_Lateran_1	12.506154	41.885909	64.7	0	74	142	48		place: Wikidata Q84090; set between the streets of the map
+building	Santa Maria Maggiore	Landmark_MariaMaggiore_1	12.498606	41.897497	39.7	0	72	94	75		place: Wikidata Q186282; set between the streets of the map
+building	St Paul Outside the Walls	Landmark_StPaulsRome_1	12.477223	41.858616	264.7	0	74	139	65		place: Wikidata Q231699; set between the streets of the map
+building	Basilica of Maxentius	Landmark_Maxentius_1	12.488322	41.892000	329.7	0	102	64	33		place: Wikidata Q371921; set between the streets of the map
+building	Baths of Caracalla	Landmark_Caracalla_1	12.492763	41.880262	134.7	0	222	120	36		place: Wikidata Q502098; set between the streets of the map
+building	Theatre of Marcellus	Landmark_Marcellus_1	12.479484	41.891907	124.7	0	100	54	33		place: Wikidata Q659138; set between the streets of the map
+building	Temple of Hercules Victor	Landmark_HerculesTemple_1	12.480746	41.888728	174.7	25	18	18	14		place: Wikidata Q576929; set between the streets of the map
+building	Temple of Portunus	Landmark_PortunusTemple_1	12.480910	41.889257	174.7	25	13	21	16		place: Wikidata Q849241; set between the streets of the map
+building	Temple of Saturn	Landmark_SaturnTemple_1	12.484116	41.892428	114.7	20	22	33	17		place: Wikidata Q746721; set between the streets of the map
+building	Forum Romanum	Landmark_Forum_1	12.486317	41.891904	319.0	0	190	71	25		place: Wikidata between the two arches; set between the streets of the map
+building	Palatine, vaults over the Circus	Landmark_Palatine_1	12.486644	41.887793	316.7	0	242	62	35		place: Wikidata general knowledge; set between the streets of the map
+building	Capitol	Landmark_Capitol_1	12.482667	41.893507	234.7	0	99	98	53		place: Wikidata Q34925; set between the streets of the map
+building	Santa Maria in Aracoeli	Landmark_Aracoeli_1	12.483423	41.894026	242.7	0	45	106	28		place: Wikidata Q318660; set between the streets of the map
+building	Trinità dei Monti and the Spanish Steps	Landmark_TrinitaDeiMonti_1	12.483367	41.905821	289.7	0	44	58	40		place: Wikidata Q1229008; set between the streets of the map
+building	Trevi Fountain	Landmark_Trevi_1	12.483319	41.900929	344.7	0	51	38	26		place: Wikidata Q185382; set between the streets of the map
+building	Palazzo Farnese	Landmark_PalazzoFarnese_1	12.470809	41.894692	134.7	0	60	66	32		place: Wikidata Q848386; set between the streets of the map
+building	Palazzo Venezia	Landmark_PalazzoVenezia_1	12.481500	41.896204	99.7	0	86	74	38		place: Wikidata Q1123879; set between the streets of the map
+building	Quirinal Palace	Landmark_Quirinal_1	12.487503	41.900001	244.7	0	123	113	27		place: Wikidata Q223079; set between the streets of the map
+building	Palace of Justice, Rome	Landmark_PalaceOfJustice_1	12.470442	41.904097	4.7	0	173	160	49		place: Wikidata Q2047650; set between the streets of the map
+building	Sant'Agnese in Agone	Landmark_SantAgnese_1	12.472480	41.898754	94.7	0	43	48	67		place: Wikidata Q1192577; set between the streets of the map
+building	Sant'Andrea della Valle	Landmark_SantAndrea_1	12.474695	41.895973	164.7	0	45	93	80		place: Wikidata Q1631593; set between the streets of the map
+building	Church of the Gesù	Landmark_Gesu_1	12.479796	41.895831	249.7	0	41	79	58		place: Wikidata Q719794; set between the streets of the map
+building	San Carlo al Corso	Landmark_SanCarlo_1	12.477600	41.905300	104.7	0	43	87	72		place: Wikidata none: general knowledge; set between the streets of the map
+building	Pyramid of Cestius	Landmark_PyramidCestius_1	12.480833	41.876391	354.7	30	31	31	36		place: Wikidata Q725404; set between the streets of the map
+building	Porta Maggiore	Landmark_PortaMaggiore_1	12.515237	41.891460	74.7	30	33	8	25		place: Wikidata Q751318; set between the streets of the map
+building	Termini station	Landmark_Termini_1	12.501515	41.900777	224.0	0	132	217	20		place: Wikidata none: the ends of the rails on the map; the old station; set between the streets of the map
+building	Ponte Sisto	Landmark_PonteSisto_1	12.470794	41.892336	30.0	0	116	16	10		place: Wikidata Q586329; not on the map, so it stands there like a building; set between the streets of the map
+bridge	Ponte Sant'Angelo	Landmark_PonteSantAngelo_1	12.466462	41.901901			125			5	the crossing on the map; arches: WikipediaQ870476
+bridge	Ponte Vittorio Emanuele II	Landmark_PonteVittorio_1	12.464308	41.901176			112			3	the crossing on the map; arches: WikipediaQ770949
+bridge	Ponte Umberto I	Landmark_PonteUmberto_1	12.471373	41.902686			105			3	the crossing on the map; arches: WikipediaQ2785646
+bridge	Ponte Cavour	Landmark_PonteCavour_1	12.474193	41.904991			107			5	the crossing on the map; arches: WikipediaQ2792530
+bridge	Ponte Garibaldi	Landmark_PonteGaribaldi_1	12.474511	41.890859			127			2	the crossing on the map; arches: Wikipedia
+ground	Before St Peter's	square	12.455988	41.902246	84.7	0	130	90			read off the streets of the map
+ground	St Peter's Square, middle	square	12.457239	41.902186	84.7	0	180	130			read off the streets of the map
+ground	Circus Maximus	lawn	12.485279	41.886040	317.0	0	560	120			read off the streets of the map
+ground	Forum Romanum, ground	gravel	12.486700	41.891742	319.0	0	330	100			read off the streets of the map
+ground	Palatine	grove	12.487432	41.888940	317.0	0	300	190			read off the streets of the map
+ground	Forum of Trajan	gravel	12.484719	41.895266	325.0	0	120	70			read off the streets of the map
+ground	Piazza Venezia	square	12.482526	41.896208	100.0	0	110	84			read off the streets of the map
+ground	Piazza Navona	square	12.473061	41.898743	84.0	0	240	52			read off the streets of the map
+ground	Colosseum, round about	square	12.492092	41.890306	335.0	0	230	196			read off the streets of the map
+ground	Baths of Caracalla, garden	lawn	12.492763	41.880262	45.0	0	330	320			read off the streets of the map
+ground	Spanish Steps, ground	square	12.482766	41.905604	20.0	0	70	46			read off the streets of the map
+ground	Capitol, slope	grove	12.482854	41.892768	30.0	0	110	60			read off the streets of the map
+ground	Vatican gardens	grove	12.450564	41.902944	355.0	0	260	420			read off the streets of the map
+ground	Piazza dei Cinquecento	square	12.500697	41.902768	44.0	0	180	110			read off the streets of the map

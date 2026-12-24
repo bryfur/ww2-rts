@@ -288,7 +288,7 @@ ROME = [
  ('Palatine, vaults over the Circus', 'Palatine_1', *R_(223, -880), 218, 0, 242, 62, 35, 'general knowledge'),
  ('Capitol', 'Capitol_1', *R_(-48, -217), 300, 0, 99, 98, 53, 'Q34925'),
  ('Santa Maria in Aracoeli', 'Aracoeli_1', *R_(20, -166), 292, 0, 45, 106, 28, 'Q318660'),
- ('Trinità dei Monti and the Spanish Steps', 'TrinitaDeiMonti_1', *R_(136, 1135), 245, 0, 44, 136, 40, 'Q1229008'),
+ ('Trinità dei Monti and the Spanish Steps', 'TrinitaDeiMonti_1', *R_(136, 1135), 245, 0, 44, 58, 40, 'Q1229008'),
  ('Trevi Fountain', 'Trevi_1', *R_(82, 596), 190, 0, 51, 38, 26, 'Q185382'),
  ('Palazzo Farnese', 'PalazzoFarnese_1', *R_(-1018, 12), 40, 0, 60, 66, 32, 'Q848386'),
  ('Palazzo Venezia', 'PalazzoVenezia_1', *R_(-117, 90), 75, 0, 86, 74, 38, 'Q1123879'),
@@ -310,7 +310,7 @@ ROME_BRIDGES = [
 ROME_GROUNDS = [
  ("Before St Peter's", 'square', *R_(-2168, 968), 84.7, 0, 130, 90), ("St Peter's Square, middle", 'square', *R_(-2065, 951), 84.7, 0, 180, 130), ('Circus Maximus', 'lawn', *R_(92, -1062), -43, 0, 560, 120), ('Forum Romanum, ground', 'gravel', *R_(268, -445), -41, 0, 330, 100), ('Palatine', 'grove', *R_(300, -760), -43, 0, 300, 190),
  ('Forum of Trajan', 'gravel', *R_(140, -40), -35, 0, 120, 70), ('Piazza Venezia', 'square', *R_(-32, 82), 100, 0, 110, 84), ('Piazza Navona', 'square', *R_(-790, 440), 84, 0, 240, 52), ('Colosseum, round about', 'square', *R_(700, -648), -25, 0, 230, 196), ('Baths of Caracalla, garden', 'lawn', *R_(653, -1761), 45, 0, 330, 320),
- ('Capitol, slope', 'grove', *R_(-40, -300), 30, 0, 110, 60), ('Vatican gardens', 'grove', *R_(-2610, 1090), -5, 0, 260, 420), ('Piazza dei Cinquecento', 'square', *R_(1540, 655), 44, 0, 180, 110),
+ ('Spanish Steps, ground', 'square', *R_(84, 1116), 20, 0, 70, 46), ('Capitol, slope', 'grove', *R_(-40, -300), 30, 0, 110, 60), ('Vatican gardens', 'grove', *R_(-2610, 1090), -5, 0, 260, 420), ('Piazza dei Cinquecento', 'square', *R_(1540, 655), 44, 0, 180, 110),
 ]
 VIENNA = [
  ("St Stephen's Cathedral, Vienna", 'Stephansdom_1', 16.373256, 48.208427, 297, 0, 74, 108, 136, 'Q5943'),
@@ -563,9 +563,9 @@ CAIRO_BRIDGES = []
 CAIRO_GROUNDS = [
  ('Giza, plateau', 'gravel', 31.1318, 29.9762, -45, 0, 1250, 760), ('Giza, before the Sphinx', 'gravel', 31.1385, 29.9755, 90, 0, 420, 260), ('Citadel, ground', 'gravel', 31.2614, 30.0294, 0, 0, 380, 220), ('Ezbekiya Garden', 'grove', 31.2468, 30.0520, 10, 0, 250, 230), ('Square below the Citadel', 'square', 31.2570, 30.0307, 45, 0, 160, 110), ('Abdeen Square', 'square', 31.2466, 30.0416, 90, 0, 220, 120), ('Museum, garden', 'grove', 31.2333, 30.0469, 0, 0, 130, 60),
 ]
-CITIES = [PARIS, LONDON, BERLIN, MOSCOW]
-BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES, MOSCOW_BRIDGES]
-GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS, MOSCOW_GROUNDS]
+CITIES = [PARIS, LONDON, BERLIN, MOSCOW, ROME]
+BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES, MOSCOW_BRIDGES, ROME_BRIDGES]
+GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS, MOSCOW_GROUNDS, ROME_GROUNDS]
 def days(a, b):                                                         # first day it stands there and first day it does not, '' for always; counted from 1 January 1936
     import datetime; f = lambda t, e: (datetime.date.fromisoformat(t) - datetime.date(1936, 1, 1)).days if t else e; return f(a, -1000000), f(b, 1000000)
 def rows():

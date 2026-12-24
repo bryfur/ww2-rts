@@ -335,6 +335,11 @@ def check_made():
             wrong(w, "two rows for one time")
         last.setdefault(k, []).append((r["from"], r["to"]))
         said(w, r, keys)
+    for r in table("china_arsenals.tsv"):
+        w = "china_arsenals: " + r["id"]
+        if not (60 < float(r["lon"]) < 180 and -13 < float(r["lat"]) < 62) or not all(r[c].isdigit() for c in ("men", "cartridges", "rifles", "machine_guns", "mortars", "guns")):
+            wrong(w, "place or numbers")
+        said(w, r, keys)
     if rows:
         print(len(rows), "rows of arms made,", len(last), "series,", sum(r["confidence"] == "low" for r in rows), "of them low")
 

@@ -13,6 +13,7 @@ constexpr double kMile = 1852;
 constexpr int kSteamer = 3500;                                  // gross register tons of a cross-channel steamer or a small freighter
 constexpr double kTonsMan = 2.5, kTonsTank = 40;                // for a short voyage, with the vehicles and stores that go with each man
 constexpr double kTonsLight = 0.9;                              // for men with what they carry
+constexpr int kDeck = 900;                                      // men whom a destroyer or a ferry takes away from a beach
 constexpr int kManHour = 450;                                   // men, with what is theirs, on or off board in an hour at a good quay
 constexpr float kRescued = 0.7f, kAlone = 0.4f, kUnderGuns = 0.3f;        // of the men of a ship that sinks: with others beside her, alone, or with the enemy's warships there, who take the most prisoner
 }  // namespace
@@ -120,7 +121,7 @@ void Navy::risk(const Lift& l, Passage_& r, const Shore& s) const {
     auto air = [&](Point p, int h) {
         if (dark(p, h * 3600.0)) return;
         double hit = 0;
-        for (auto& g : wings) if (s.enemies(g.nation, l.nation) && apart(g.at, p) < g.reach * 1000.0 && overland(s, g.nation, g.at, p) <= kDeep) known += (1 - known) * 0.04 * 0.7 / 8, hit += 0.25 * 0.7 / 8 * (std::min<int>(g.planes, 18) / 3) * (g.dive ? 0.20 : 0.10) * g.quality / 100.0 * (1 - s.cover(l.nation, p)) / (l.storm ? 3.2 : 1.3);         // the last for the escorts' guns        // 0.7: days clear enough [ours]; one group in eight is given to the sea on a day
+        for (auto& g : wings) if (s.enemies(g.nation, l.nation) && apart(g.at, p) < g.reach * 1000.0 && overland(s, g.nation, g.at, p) <= kDeep) known += (1 - known) * 0.04 * 0.7 / 8, hit += 0.25 * 0.7 / 8 * (std::min<int>(g.planes, 18) / 3) * (g.dive ? 0.20 : 0.10) * g.quality / 100.0 * (1 - s.cover(l.nation, p)) / (l.storm ? 4.5 : 2.2);         // the last for the escorts' guns        // 0.7: days clear enough [ours]; one group in eight is given to the sea on a day
         lose(1 - std::exp(-known * hit / r.ships), kRescued);
     };
     const double hourly = 11.4 * kMile;
@@ -133,7 +134,7 @@ void Navy::risk(const Lift& l, Passage_& r, const Shore& s) const {
             const double t = (next - at) / std::max(1.0, d);
             const Point p{int32_t(a.x + (b.x - a.x) * t), int32_t(a.y + (b.y - a.y) * t)};
             air(p, h);
-            lose(0.005 * ruled(p), kUnderGuns);                    // ours, from eight landings tried on the Shetlands: two of thirteen steamers in forty hours where the enemy rules
+            lose((l.storm ? 0.015 : 0.005) * ruled(p), kUnderGuns);        // for a landing he brings out all he has. Ours, from eight landings tried on the Shetlands: two of thirteen steamers in forty hours where the enemy rules
         }
         at += d;
     }
@@ -195,7 +196,7 @@ bool Navy::takeOff(const Lift& l, Point from, const Shore& s) {
     if (sq < 0) return false;
     Voyage v;
     v.id = voyage_ + 1, v.what = l, v.home = true, v.leg = Voyage::Sailing, v.sails = hour;
-    v.ships = int16_t(std::clamp(int(std::lround(l.men * kTonsLight / kSteamer)), 1, 40)), v.load = v.unload = 12, v.what.shore = v.what.storm = false, v.what.light = true;
+    v.ships = int16_t(std::clamp(l.men / kDeck + 1, 2, 40)), v.load = v.unload = 12, v.what.shore = v.what.storm = false, v.what.light = true;
     if (!reroute(v, s, book->water.middle(sq))) return false;
     v.from = v.to, v.home = false, v.what.to = book->ports[size_t(v.to)].at, ++voyage_;
     voyages.push_back(std::move(v));
@@ -349,7 +350,7 @@ void Navy::voyaging(const Shore& s) {
         std::vector<Merchant> ships_;
         for (int i = 0; i < v.ships; ++i) if (!(v.sunk >> i & 1)) ships_.push_back(steamer(v, i, hour + 0.5));
         // Bombers, at sea or at the quay, once they know of it. Three aircraft to a ship, as against any merchant, and far more eagerly.
-        double shield = v.what.storm ? 0.5 : 1;                 // of the escorts' guns, as in raids(), and of fighters over them; ships told off for a landing carry guns of their own. Ours, held against the fourteen ships for Malta of August 1942, of which nine were lost in three days to 500 aircraft, submarines and boats
+        double shield = v.what.light ? 0.25 : v.what.storm ? 0.35 : 0.6;        // of the escorts' guns, as in raids(), and of fighters over them; ships told off for a landing have guns of their own, and destroyers full of men are fast. Ours, held against two days: the fourteen ships for Malta of August 1942, of which nine were lost in three days to 500 aircraft, submarines and boats; off Crete on 22 May 1941 some 450 aircraft sank three warships and hurt ten [from memory]
         if (!night && v.seen && v.leg != Voyage::Gathering && !ships_.empty()) {
             double flak = 0;
             for (auto& q : squadrons) if (q.sea() && !q.ships.empty() && s.allied(q.nation, v.what.nation) && apart(along(q, q.gone), here) < 15000) for (int i : q.ships) if (ships[size_t(i)].fit()) flak += book->classes[size_t(ships[size_t(i)].type)].flak;

@@ -20,7 +20,7 @@ constexpr int kOwn = 500, kFriends = 420, kHeart = 400, kOutpost = 120;       //
 constexpr int kEasier = 200;                                    // off, where it stands before him on land anyway
 constexpr int kWait = 300;                                      // of a landing that is prepared: below this it is called off
 constexpr int kSpreads = 14;                                    // squares between two harbours that are taken on one morning
-constexpr int kFed = 850;                                       // thousandths: less of what should come over the sea arrives, and the lanes come first
+constexpr int kBleeds = 13;                                     // thousandths of its merchant fleet sunk in a month: then the lanes come first. Britain's 17.9 million tons lost some 9 a month in the first autumn and 15 to 20 from June 1940 on [from memory]
 constexpr int kLead = 6 * 24;                                   // hours before the ships sail: from then on fleet and aircraft work for them
 constexpr int kStays = 21 * 24;                                 // and after the first men are ashore
 constexpr double kHurt = 0.65, kWeak = 0.35;                    // a fleet that has lost a third of its great ships and has not a third of the enemy's stays at home
@@ -119,7 +119,7 @@ void Campaign::shoresOf() {
             if (s.ok && s.sum.all() >= kWait) continue;
             const std::string at = l.name;
             callOff(l.id);
-            say(Event::Note, n, l.place, 0, nations[n].name + " gives up its landing at " + at + (s.ok ? std::string(": ") + kLacks[s.sum.lacks()] : ""), true);
+            say(Event::Note, n, l.place, 0, nations[n].name + " gives up its landing " + Landing::at(at) + (s.ok ? std::string(": ") + kLacks[s.sum.lacks()] : ""), true);
         }
         if (busy) continue;
         const Sketch s = shoreFor(n);
@@ -129,7 +129,7 @@ void Campaign::shoresOf() {
         wishes.push_back({n, s.place, hour, int16_t(s.sum.all()), int16_t(command::shore(blue.coast).all())});
         const uint8_t foe = s.foe;
         if (cabinets.power[foe] < 0 || !cabinets.states.dares(cabinets.power[n], cabinets.power[foe], s.sum.all())) continue;
-        if (const int id = orderLanding(s); id > 0) say(Event::Note, n, s.place, 0, nations[n].name + " prepares a landing at " + landing(id)->name, true).other = foe;
+        if (const int id = orderLanding(s); id > 0) say(Event::Note, n, s.place, 0, nations[n].name + " prepares a landing " + landing(id)->at(), true).other = foe;
     }
 }
 
@@ -223,16 +223,29 @@ void Campaign::coasts() {
 }
 
 // ---- Fleets ----------------------------------------------------------------------------------------------------------------------
-// Of all that should come to it over the sea in a year, so many thousandths do.
-int Campaign::arrives(uint8_t n) const {
-    int64_t plan = 0, comes = 0;
-    if (sea) for (size_t k = 0; k < sea.book->routes.size() && k < sea.traffic.size(); ++k) if (const auto& r = sea.book->routes[k]; r.ships > 0 && r.kind != navy::Route::Ferry && r.id.back() != '~' && (r.nations[0] == n || r.nations[1] == n) && navy::Stop(sea.traffic[k].why) != navy::Stop::War) plan += r.year, comes += r.year * std::max(0, sea.flow(r.id)) / 1000;
-    return plan ? int(comes * 1000 / plan) : 1000;
+// Merchant ships sunk under its flag in thirty days, thousandths of all it has.
+int Campaign::bleeds(uint8_t n) const {
+    int64_t tons = 0;
+    for (size_t k = sea.losses.size(); k-- > 0 && hour - sea.losses[k].hour < 30 * 24;) if (const auto& l = sea.losses[k]; l.kind == navy::Kind::Merchant && l.nation == n) tons += l.tons;
+    return int(tons * 1000 / std::max<int64_t>(1, int64_t(sea.book->lift[n]) * 50));       // Book::lift is a fiftieth of its merchant fleet
+}
+
+navy::Waters Campaign::aboutLanding(const Landing& l, int reach) const {
+    navy::Waters w;
+    const navy::Point there{int32_t(ground->mapX(l.place)), int32_t(ground->mapY(l.place))};
+    const int near = sea.book->water.nearest(there, 8);
+    w.line = {near >= 0 ? sea.book->water.middle(near) : there}, w.reach = reach * 1000, w.name = "the coast " + l.at();
+    std::vector<navy::Point> way;
+    for (auto& p : l.parts) if (const navy::Voyage* v = sea.voyage(p.unit); v && v->way.size() > way.size() && !v->home) way = v->way;
+    for (size_t k = way.size(); k-- > 0 && w.line.size() < 4;) if (navy::apart(way[k], w.line.back()) > 120e3) w.line.push_back(way[k]);
+    return w;
 }
 
 void Campaign::atSea() {
     if (!sea) return;
-    for (int i : std::vector<int>(at_war_)) if (const auto n = uint8_t(i); n != player && !nations[n].fallen) {
+    // The player's own too, for his landings and as long as he has not said otherwise: a fleet in his hand is his, the others do what their staffs would do for the army.
+    for (int i : std::vector<int>(at_war_)) if (const auto n = uint8_t(i); !nations[n].fallen) {
+        const bool his_ = n == player;
         std::vector<int> mine;
         for (size_t f = 0; f < sea.fleets.size(); ++f) if (sea.fleets[f].nation == n && !sea.fleets[f].held) mine.push_back(int(f));
         if (mine.empty()) continue;
@@ -250,35 +263,25 @@ void Campaign::atSea() {
                 if (ours > odds * theirs) return;
             }
         };
-        auto waters = [&](const std::vector<navy::Point>& way, int cell, int reach) {
-            navy::Waters w;
-            const navy::Point there{int32_t(ground->mapX(cell)), int32_t(ground->mapY(cell))};
-            const int near = sea.book->water.nearest(there, 8);
-            w.line = {near >= 0 ? sea.book->water.middle(near) : there}, w.reach = reach * 1000;
-            for (size_t k = way.size(); k-- > 0 && w.line.size() < 4;) if (navy::apart(way[k], w.line.back()) > 120e3) w.line.push_back(way[k]);        // the last part of the way
-            return w;
-        };
         // Our landing, from some days before it sails until the beachhead lives.
         for (auto& l : landings) if (l.live() && friends(n, l.nation) && (l.nation == n || l.phase >= Landing::Sails)) {
-            if (l.phase == Landing::Gathers && hour < l.hour - kLead && !l.away) continue;
+            if (l.phase == Landing::Gathers && hour < l.hour - kLead && !l.away && std::none_of(l.parts.begin(), l.parts.end(), [&](auto& p) { return p.is == Landing::Part::Boards; })) continue;
             if (l.phase == Landing::Ashore && !l.away && hour > l.begun + kStays && l.brings >= l.needs) continue;
-            std::vector<navy::Point> way;
-            for (auto& p : l.parts) if (const navy::Voyage* v = sea.voyage(p.unit); v && v->way.size() > way.size() && !v->home) way = v->way;
             Standing o;
-            o.what = Work::Landing, o.where = waters(way, l.place, 90), o.risk = Risk::Usual;
+            o.what = Work::Landing, o.where = aboutLanding(l, 90), o.risk = Risk::Usual;
             charge(o, 1.1, 3);
             o.what = Work::Battle, o.risk = Risk::Usual;       // and one that stands off, for his
             charge(o, 0.6, 1);
         }
         // His: at sea, on a shore of ours or of a friend's; and what is being prepared against our own.
         const int own = seat(n);
-        for (auto& l : landings) if (l.live() && enemies(n, l.nation) && (l.foe == n || friends(n, l.foe) || l.away || (own >= 0 && ground->metres(own, l.place) < 1500e3))) {        // on whose shore ever, if it is not at the other end of the world
+        for (auto& l : landings) if (!his_ && l.live() && enemies(n, l.nation) && (l.foe == n || friends(n, l.foe) || l.away || (own >= 0 && ground->metres(own, l.place) < 1500e3))) {        // on whose shore ever, if it is not at the other end of the world
             bool seen = l.phase >= Landing::Storms;
             for (auto& p : l.parts) if (const navy::Voyage* v = sea.voyage(p.unit)) seen |= v->open() && (v->seen >> n & 1);
             const bool waits_ = !seen && (l.known >> n & 1) && l.foe == n && !l.away && hour > l.hour - 20 * 24;
             if (!seen && !waits_) continue;
             Standing o;
-            o.what = Work::Battle, o.where = waters({}, seat(n) >= 0 && waits_ ? l.place : l.place, waits_ ? 160 : 130), o.risk = l.foe == n && seen && !l.away ? Risk::Any : Risk::Usual;
+            o.what = Work::Battle, o.where = aboutLanding(l, waits_ ? 160 : 130), o.risk = l.foe == n && seen && !l.away ? Risk::Any : Risk::Usual;
             charge(o, 2.0, seen ? 4 : 2);
         }
         // What feeds the country.
@@ -287,11 +290,11 @@ void Campaign::atSea() {
             for (auto& q : sea.squadrons) if (q.fleet == f && !q.ships.empty()) for (int k : q.ships) if (const auto& s = sea.ships[size_t(k)]; !s.gone()) all += s.tons, heavy += s.kind <= navy::Kind::Cruiser ? s.tons : 0;
             return heavy * 2 >= all;
         };
-        if (arrives(n) < kFed) for (auto& a : adviceAtSea(n)) if (!taken(a.fleet) && !great_(a.fleet) && std::find(mine.begin(), mine.end(), a.fleet) != mine.end() && (a.order.what == Work::Convoys || a.order.what == Work::Hunters || a.order.what == Work::Sweep)) given.push_back({a.fleet, a.order});
+        if (!his_ && bleeds(n) >= kBleeds) for (auto& a : adviceAtSea(n)) if (!taken(a.fleet) && !great_(a.fleet) && std::find(mine.begin(), mine.end(), a.fleet) != mine.end() && (a.order.what == Work::Convoys || a.order.what == Work::Hunters || a.order.what == Work::Sweep)) given.push_back({a.fleet, a.order});
         // A fleet that must not be lost.
         double great = 0, left = 0, his = 0;
         for (auto& s : sea.ships) if (s.kind <= navy::Kind::Cruiser) { if (s.nation == n) great += s.tons, left += s.gone() ? 0 : s.tons; else if (enemies(n, s.nation) && !s.gone()) his += s.tons; }
-        if (great > 40000 && left < great * kHurt && left < his * kWeak) for (int f : mine) if (!taken(f)) {
+        if (!his_ && great > 40000 && left < great * kHurt && left < his * kWeak) for (int f : mine) if (!taken(f)) {
             if (!great_(f)) continue;
             Standing o;
             o.what = Work::Threat, o.risk = Risk::Careful, given.push_back({f, o});
@@ -300,9 +303,9 @@ void Campaign::atSea() {
             const Standing* to = nullptr;
             for (auto& [k, o] : given) if (k == f) to = &o;
             const Standing& has = sea.fleets[size_t(f)].order;
-            if (!to) { if (has.what != Work::None) chargeFleet(f, {}); continue; }
+            if (!to) { if (has.what != Work::None) sea.leave(f); continue; }
             if (has.what == to->what && has.risk == to->risk && (!to->where || (has.where && navy::apart(has.where.middle(), to->where.middle()) < 40000))) continue;       // as they were
-            chargeFleet(f, *to);
+            if (considerFleet(f, *to).ok) sea.assign(f, *to, false);
         }
     }
 }

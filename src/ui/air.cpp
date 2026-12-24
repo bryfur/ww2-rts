@@ -262,6 +262,12 @@ void Ui::airThink(const app::Game& g) {
         offer(int(i), o, say("%d of %d aircraft did not come back from ", int(s->lost), int(s->planes)) + c.place(s->cell) + ". The groups are made up again and stay on their fields for five days.");
         break;
     }
+    if (c.war(g.nation)) for (auto& l : c.landings) if (l.live() && l.nation == g.nation && (l.away || (c.hour > l.hour - 10 * 24 && c.hour < l.hour + 14 * 24))) {        // a landing of ours that no fighters cover
+        if (std::any_of(c.airHqs.begin(), c.airHqs.end(), [&](const AirHq& q) { return q.nation == g.nation && q.held && q.order.cell >= 0 && c.ground->apart(q.order.cell, l.place) <= 20; })) continue;
+        AirOrder o;
+        o.what = Sortie::Superiority, o.cell = l.place, o.reach = 90;
+        offer(best(Role::Fighter, Role::Fighter, l.place, 90), o, l.away ? "Our men are being taken off " + l.at() + ", and none of our fighters is over them." : "Our landing " + l.at() + " has no fighters over it.");
+    }
     if (c.war(g.nation) && side >= 0) {
         struct Army { int hq = -1, bad = 0, help = 0, fights = 0, cell = -1; };
         std::map<int, Army> armies;

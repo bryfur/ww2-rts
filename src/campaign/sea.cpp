@@ -159,7 +159,18 @@ bool Campaign::chargeFleet(int f, const navy::Standing& o) {
 }
 std::vector<navy::Navy::Advice> Campaign::adviceAtSea(uint8_t nation) const {
     std::vector<navy::Navy::Advice> a;
-    if (sea) const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { a = sea.counsel(nation, v); });
+    if (!sea) return a;
+    withShore([&](navy::Shore& v) { a = sea.counsel(nation, v); });
+    // First of all: a landing of ours, or men who are being taken off, that nobody covers.
+    for (auto& l : landings) if (l.live() && l.nation == nation && (l.away || hour > l.hour - 12 * 24) && (l.phase < Landing::Ashore || l.away || l.brings < l.needs) && std::none_of(sea.fleets.begin(), sea.fleets.end(), [&](auto& f) { return f.nation == nation && f.order.what == navy::Charge::Landing; })) {
+        navy::Navy::Advice best;
+        best.order.what = navy::Charge::Landing, best.order.where = aboutLanding(l, 90);
+        double most = 0;
+        for (size_t f = 0; f < sea.fleets.size(); ++f) if (sea.fleets[f].nation == nation && sea.fleets[f].order.what == navy::Charge::None) if (const auto e = considerFleet(int(f), best.order); e.ok && e.ours > most) most = e.ours, best.fleet = int(f);
+        if (best.fleet < 0) break;
+        std::erase_if(a, [&](auto& o) { return o.fleet == best.fleet; }), a.insert(a.begin(), best);
+        break;
+    }
     return a;
 }
 int Campaign::tradeAt(const navy::Waters& w, uint8_t nation, bool his) const {
@@ -344,7 +355,9 @@ void Campaign::lostAtSea(int i, int dead, int taken) {
     dead = std::min(dead, u.men), taken = std::min(taken, u.men - dead);
     const int saved = u.men - dead - taken, on = rally(u, saved);
     n.dead += dead, n.prisoners += taken, n.scattered += saved - on, n.tanksLost += u.tanks + u.broken;
-    say(Event::Lost, u.nation, -1, types[size_t(u.type)].men >= 9000 ? 2 : 1, u.name + " is lost: " + std::to_string(dead) + " men drowned or killed, " + std::to_string(taken) + " taken prisoner, " + std::to_string(saved) + " rescued").unit = i;
+    say(Event::Lost, u.nation, -1, types[size_t(u.type)].men >= 9000 ? 2 : 1, [&] {
+        auto n_ = [](int v) { v = v < 100 ? v : (v + 50) / 100 * 100; std::string s = std::to_string(v); if (s.size() > 3) s.insert(s.size() - 3, ","); return s; };
+        return n_(dead) + " men of " + u.name + " have drowned or were killed" + (taken ? ", " + n_(taken) + " are taken prisoner" : "") + (saved ? ". " + n_(saved) + " were picked up" : ""); }()).unit = i;
     u.toll += u.lost + u.men;
     u.lost = u.men, u.men = 0, u.tanks = u.broken = u.guns = 0, u.endCell = u.cell, u.endHour = hour;
     put(i, -1), u.state = State::Destroyed, u.next = u.assault = -1, u.path.clear(), u.train = Rail::None;

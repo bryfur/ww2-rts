@@ -383,7 +383,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     }
     case Event::Shore: {                                        // landing.cpp: a great landing, and a great coming away, with what they cost. The dead and those who are left stand first
         if (e.weight < 3 || e.cell < 0) return false;
-        const bool ours = e.nation == me || c.friends(me, e.nation), away = e.text.find(" been brought away from ") != e.text.npos, failed = e.text.find(" has failed") != e.text.npos || e.text.find(" is lost") != e.text.npos, holds = e.text.find(" holds: ") != e.text.npos || e.text.find(" strip of sand: ") != e.text.npos || e.text.find(" is in the hands of ") != e.text.npos;
+        const bool ours = e.nation == me || c.friends(me, e.nation), away = e.text.find(" been brought away from ") != e.text.npos, failed = e.text.find(" has failed") != e.text.npos || e.text.find(" is lost") != e.text.npos, holds = e.text.find(" holds: ") != e.text.npos || e.text.find(" strip of sand: ") != e.text.npos || e.text.find(" is in the hands of ") != e.text.npos || e.text.find(" is in our hands: ") != e.text.npos;
         if (!away && !failed && !holds) return false;           // that the first men are ashore is a slip: how it ends nobody knows yet
         s.key = away ? ours ? "away.ours" : "away.theirs" : failed ? ours ? "shore.lost.ours" : "shore.lost.theirs" : ours ? "shore.ours" : "shore.on_us";
         s.who = {e.nation}, s.whom = e.other, s.shows = e.nation, s.town = e.cell, s.townName = "";

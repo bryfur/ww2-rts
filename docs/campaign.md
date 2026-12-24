@@ -17,6 +17,7 @@ the first war; no rule may name an hour. `out/same` tells whether two builds mak
 | `economy.cpp` | Germany's war economy behind the front: what goes there and what comes back |
 | `air.cpp` | Missions by zones of 128 km |
 | `intel.cpp` | What each nation knows of the others |
+| `landing.cpp`, `purposes.cpp` | Landings and coming away by sea; what fleets, aircraft and coasts have to do with it: [landings.md](landings.md) |
 | `supreme.cpp`, `main_command.cpp` | The supreme command of every country: its theatres, one plan, one task for each division; the sum is `src/command` |
 | `player.cpp` | What a player can ask and order |
 | `aims.hpp`, `aims.cpp` | Aims he sets himself: they read the war and change nothing; [aims.md](aims.md) |
@@ -642,6 +643,10 @@ after Germany laid down its arms. With Norway as a third ally whom nobody attack
 7 and 6. The Germans break through at the Meuse, far from the stretch the British hold, and are in Paris in a week. Germany has lost 2 to 12 per cent more men by day 310 where they are there.
 Poland is the same war: Warsaw on day 24 in the mean (19 to 28), the end on day 31 (30 to 34), seed by seed the same with and without them.
 
+## Over the sea (`landing.cpp`, `purposes.cpp`, `shores.hpp`, `test_landing`, `test_shores`)
+
+Landings on an enemy's shore, men taken off a beach, what a staff thinks of a shore, who guards a coast, and what fleets and aircraft of the computer do for all that: [landings.md](landings.md). Event `Shore`, save part 25.
+
 ## Air fleets with an order (`air.cpp`; what it is for: docs/sea-and-air.md)
 
 Without an order every group chooses its place and its work each morning, as before. An order of a command (`AirOrder`) holds for all groups below it that have none of a lower one. New in it, and only looked at where somebody has set it:
@@ -690,7 +695,7 @@ Poland 230,000 and 284,000 prisoners; Łódź on the 27th (9th), Warsaw still ho
 ## Not there yet
 
 - Weather, winter and mud in marching, supply and air.
-- Troops for an ally who fights a war one is not in oneself (Italians and Germans in Spain); troops for one's own land overseas (Tunisia, Libya) by the staffs' own judgement; landings on an enemy's shore.
+- Troops for an ally who fights a war one is not in oneself (Italians and Germans in Spain); troops for one's own land overseas (Tunisia, Libya) by the staffs' own judgement.
 - The Soviet gauge is only a slower repair of lines.
 - Timeline actions other than `war` and `mobilise` (annexations, bases, cessions, peace) are told, not carried out.
 - Countries fight with one skill for everyone; training differs only by kind of division.

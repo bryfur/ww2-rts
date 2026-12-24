@@ -205,6 +205,9 @@ private:
     bool landPoint(app::Game&, Spot at), landOpen(app::Game&, std::vector<int> units, int cell, bool away, int day = -1), landSign(app::Game&);
     void landClose(app::Game&), beachSheet(Paint&, app::Game&), landStatus(Paint&, app::Game&), drawLandings(Paint&, app::Game&);
     const campaign::Landing* landShown(const app::Game&) const;       // the one whose state lies in the place of the orders: its staff is in hand, and it is not ashore yet
+    bool landAway(const app::Game&, const std::vector<int>& units);         // whether these are pressed or cut off, and could come down to the sea
+    std::pair<int, std::vector<int>> awayFor_;                  // hour, units: for whom that was worked out last
+    bool awayCan_ = false;
     std::vector<std::string> landState(const app::Game&, const campaign::Landing&) const;
     // bouts.cpp: the fights of the war as marks on the map: how each goes, and what came of it
     struct Bout { int key = -1, cell = -1, since = 0, lost = 0, men = 0, men0 = 0; bool attack = false; float us = 1, them = 1, us0 = 1, them0 = 1, lean = 0; double born = 0; Spot at{}; std::vector<int> ours, theirs; };       // us, them: what each has left until it gives way, 0..1; lean: from -1, they win, to 1

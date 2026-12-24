@@ -8,6 +8,8 @@
 #include "savefile.hpp"
 #include "shores.hpp"
 #include <algorithm>
+#include <bit>
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <fstream>
@@ -183,9 +185,20 @@ int main(int argc, char** argv) {
                 if (away < 0) break;
             }
             if (away) { if (!c.landing(away)->live()) break; worst = std::max(worst, adrift(c, *c.landing(away))); if (d % 2) state(c, *c.landing(away)); }
-            for (int h = 0; h < 24; ++h) { c.step(); worst = std::max(worst, adrift(c, *c.landing(k))); if (what == "save" && d >= 7 && h % 7 == 3) { Campaign a = c, b = c; if (!b.load(c.save()) || b.save() != c.save()) { ++bad; continue; } for (int x = 0; x < 20; ++x) a.step(), b.step(); bad += a.hash() != b.hash(); } }
+            for (int h = 0; h < 24; ++h) { c.step(); if (std::getenv("HOURS") && c.landing(k)->phase == Landing::Storms) for (auto& p : c.landing(k)->parts) { const Unit& u = c.units[size_t(p.unit)]; printf("        %02d:00 %s: %d, %d men, %d ashore, cohesion %d\n", c.hour % 24, u.name.c_str(), int(p.is), u.men, p.ashore, u.cohesion); } if (c.landing(k)->live()) worst = std::max(worst, adrift(c, *c.landing(k))); if (what == "save" && d >= 7 && h % 7 == 3) { Campaign a = c, b = c; if (!b.load(c.save()) || b.save() != c.save()) { ++bad; continue; } for (int x = 0; x < 20; ++x) a.step(), b.step(); bad += a.hash() != b.hash(); } }
             news(c);
             if (d % 4 == 3) state(c, *c.landing(k));
+            if (std::getenv("FLEETS")) {
+                for (auto& q : c.sea.fleets) if (q.order.what != navy::Charge::None) printf("        %s (%s): %s\n", q.name.c_str(), c.nations[q.nation].name.c_str(), navy::words(q.order.what));
+                for (auto& p : c.landing(k)->parts) if (const auto* v = c.sea.voyage(p.unit)) {
+                    int guards = 0, near = 0;
+                    const navy::Merchant m = c.sea.steamer(*v, 0, c.hour);
+                    for (size_t j = 0; j < c.sea.squadrons.size(); ++j) if (const auto& q = c.sea.squadrons[j]; q.sea() && !q.ships.empty() && c.friends(gb, q.nation)) { const auto at = c.sea.lead(int(j), 0); const double d = std::hypot(at.x - m.x, at.y - m.y) / 1000; guards += d < 25, near += d < 120; }
+                    double lon, lat; map::unproject(m.x, m.y, lon, lat);
+                    printf("        %s: leg %d at %.1f %.1f, %d of %d sunk; %d squadrons of ours within 25 km, %d within 120\n", v->what.name.c_str(), int(v->leg), lon, lat, std::popcount(v->sunk), v->ships, guards, near);
+                }
+            }
+            if (std::getenv("DEBUG")) for (auto& p : c.landing(k)->parts) { const Unit& u = c.units[size_t(p.unit)]; printf("        %s: %d, %d men, cohesion %d, supply %d, ammo %d\n", u.name.c_str(), int(p.is), u.men, u.cohesion, u.supply, u.ammo); }
             if (!c.landing(k)->live() && !away) break;
         }
         const Landing& l = *c.landing(k);

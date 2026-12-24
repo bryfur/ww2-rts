@@ -29,6 +29,7 @@ constexpr double kCargo = 2000;                                 // tonnes a stea
 constexpr int kTail = 97;                                       // per cent of a division on board: the ships cast off
 
 std::string many(int64_t n) { std::string s = std::to_string(n); for (int i = int(s.size()) - 3; i > 0; i -= 3) s.insert(size_t(i), ","); return s; }
+std::string the(const std::string& n) { return n.starts_with("United ") || n.starts_with("Soviet ") || n == "Netherlands" ? "The " + n : n; }
 std::string some(int64_t n) { return many(n < 1000 ? (n + 5) / 10 * 10 : (n + 50) / 100 * 100); }      // as a staff would say it
 shores::Kind over(uint8_t land) { return Land(land) == Land::Marsh ? shores::Marsh : Land(land) == Land::Hills ? shores::Hills : Land(land) == Land::Mountain ? shores::Cliff : shores::Open; }
 }  // namespace
@@ -243,6 +244,22 @@ Campaign::Sketch Campaign::considerLanding(uint8_t n, const std::vector<int>& li
     return s;
 }
 
+// Where they can come down to the sea: the harbour of ours nearest to them, or else a beach that is ours. -1: nowhere.
+int Campaign::wayOut(uint8_t n, const std::vector<int>& all, int cell) const {
+    const Ground& g = *ground;
+    double best = 1e9;
+    int out = -1;
+    const std::vector<uint8_t> mine = landOf(n, {units[size_t(all[0])].cell});
+    for (int c : g.landCells) if (mine[size_t(c)] && passes(n, owner[size_t(c)]) && g.apart(c, cell) <= 24 && !hostileNear(c, n)) {
+        bool wet = false;
+        for (int d = 0; d < 8 && !wet; ++d) if (const int q = g.step(c, d); q >= 0) wet = !g.land[size_t(q)];
+        if (!wet || sea.book->water.nearest({int32_t(g.mapX(c)), int32_t(g.mapY(c))}, 2) < 0) continue;
+        const int size = sizeOf(c);
+        if (const double v = g.metres(c, cell) / 8000 + (size ? -5.0 * size : 2 / shores::wide(over(g.land[size_t(c)]))); v < best) best = v, out = c;
+    }
+    return out;
+}
+
 // Coming away: so many a day from the harbour, if it is still ours, and from the beaches; by the front, how long it can last.
 Campaign::Sketch Campaign::considerAway(uint8_t n, const std::vector<int>& list, int cell) const {
     Sketch s;
@@ -255,17 +272,10 @@ Campaign::Sketch Campaign::considerAway(uint8_t n, const std::vector<int>& list,
     for (int i : list) if (i >= 0 && size_t(i) < units.size()) if (const Unit& u = units[size_t(i)]; u.nation == n && u.inField() && u.state != State::Mobilising && !landingOf(i)) all.push_back(i), x += g.x(u.cell), y += g.y(u.cell);
     if (all.empty()) return no("nobody of those stands on land");
     if (cell < 0) cell = std::clamp(int(y / double(all.size())), 0, g.h - 1) * g.w + std::clamp(int(x / double(all.size())), 0, g.w - 1);
-    // The harbour of ours nearest to them, or else a beach that is ours.
-    double best = 1e9;
-    std::vector<uint8_t> mine = landOf(n, {units[size_t(all[0])].cell});
-    for (int c : g.landCells) if (mine[size_t(c)] && passes(n, owner[size_t(c)]) && g.apart(c, cell) <= 24 && !hostileNear(c, n)) {
-        bool wet = false;
-        for (int d = 0; d < 8 && !wet; ++d) if (const int q = g.step(c, d); q >= 0) wet = !g.land[size_t(q)];
-        if (!wet || sea.book->water.nearest({int32_t(g.mapX(c)), int32_t(g.mapY(c))}, 2) < 0) continue;
-        const int size = sizeOf(c);
-        if (const double v = g.metres(c, cell) / 8000 + (size ? -5.0 * size : 2 / shores::wide(over(g.land[size_t(c)]))); v < best) best = v, s.place = c, s.portSize = size, s.port = size ? c : -1, s.kind = size ? shores::Harbour : over(g.land[size_t(c)]);
-    }
+    s.place = wayOut(n, all, cell);
     if (s.place < 0) return no("they cannot get to the sea");
+    s.portSize = sizeOf(s.place), s.port = s.portSize ? s.place : -1, s.kind = s.portSize ? shores::Harbour : over(g.land[size_t(s.place)]);
+    const std::vector<uint8_t> mine = landOf(n, {units[size_t(all[0])].cell});
     std::stable_sort(all.begin(), all.end(), [&](int a, int b) { return hostileNear(units[size_t(a)].cell, n) != hostileNear(units[size_t(b)].cell, n) ? !hostileNear(units[size_t(a)].cell, n) : g.apart(units[size_t(a)].cell, s.place) < g.apart(units[size_t(b)].cell, s.place); });        // who has no enemy before him goes first, the rear-guard last
     s.units = all;
     for (int i : all) { const Unit& u = units[size_t(i)]; s.men += u.men, s.guns += u.guns, s.tanks += u.tanks + u.broken; }
@@ -398,7 +408,7 @@ void Campaign::noticed(Landing& l) {
         for (auto& w : wings) if (w.role == Role::Recon && w.ready > 2 && friends(foe, w.nation) && !friends(l.nation, w.nation) && ground->metres(w.cell, units[size_t(l.parts[0].unit)].cell) < w.reach * 1300.0) { eyes = 1.4; break; }
         if (double(unit(l.id * 64 + foe, 210)) < (l.surprise ? 0.25 : 1) * eyes * done * (0.006 + 0.004 * double(l.parts.size()))) {
             l.known |= 1ull << foe;
-            if (foe == player) say(Event::Shore, foe, units[size_t(l.parts[0].unit)].cell, 3, nations[l.nation].name + " is gathering ships and landing craft: a landing is being prepared", true).other = l.nation;
+            if (foe == player) say(Event::Shore, foe, units[size_t(l.parts[0].unit)].cell, 3, the(nations[l.nation].name) + " is gathering ships and landing craft: a landing is being prepared", true).other = l.nation;
             if (l.nation == player) say(Event::Shore, player, units[size_t(l.parts[0].unit)].cell, 2, "The enemy seems to have noticed what is being prepared for " + l.name, true).other = foe;
         }
     }
@@ -412,7 +422,7 @@ void Campaign::prepares(Landing& l) {
     const bool foe = enemies(n, owner[size_t(l.place)]), waits_ = l.surprise && hour < l.hour + 48;
     if (nations[n].fallen || (!foe && !waits_) || std::all_of(l.parts.begin(), l.parts.end(), [](auto& p) { return p.is == Part::Gone; })) {
         for (auto& p : l.parts) if (p.is == Part::Boards) stopVoyage(p.unit);
-        concludes(l, Landing::CalledOff);
+        concludes(l, l.phase == Landing::Sails && foe ? Landing::Thrown : Landing::CalledOff);
         return;
     }
     if (hour % 24 == 9) noticed(l);
@@ -498,11 +508,17 @@ void Campaign::foothold(Landing& l, Landing::Part& p, int cell) {
 // Back into the sea: of those on the beach some reach the boats, most do not.
 void Campaign::thrown(Landing& l, Landing::Part& p) {
     Unit& u = units[size_t(p.unit)];
+    if (!sea.voyage(p.unit)) {                                  // and there are no boats
+        const int dead = u.men / 8, held = u.men - dead;
+        p.fallen += dead, p.taken += held, p.is = Landing::Part::Gone;
+        lostAtSea(p.unit, dead, held);
+        return;
+    }
     const int on = std::clamp(p.ashore, 0, u.men), dead = on / 8, back = on * 3 / 10, held = on - dead - back;
     u.men -= dead + held, u.lost += dead + held, p.fallen += dead, p.taken += held, nations[l.nation].dead += dead, nations[l.nation].prisoners += held;
     u.guns = int16_t(u.guns - u.guns * p.ashore / std::max(1, p.men) / 2), u.cohesion = int16_t(std::max(200, u.cohesion - 100));
     p.ashore = 0, p.is = Landing::Part::Back;
-    say(Event::Shore, l.nation, p.beach, heed(l, 2), some(p.fallen) + " men of " + u.name + " are killed or wounded on the beach at " + l.name + " and " + some(held) + " taken prisoner. The rest are on the ships again").other = l.foe;
+    say(Event::Shore, l.nation, p.beach, heed(l, 2), some(p.fallen) + " men of " + u.name + " are killed or wounded on the beach " + l.at() + " and " + some(held) + " taken prisoner. The rest are on the ships again").other = l.foe;
     bool ok = false;
     withShore([&](navy::Shore& v) { ok = sea.putBack(p.unit, u.men, v); });
 }
@@ -523,7 +539,7 @@ void Campaign::storm(Landing& l) {
         }
         if (p.first < 0) {
             p.first = hour;
-            if (l.begun < 0) l.begun = hour, say(Event::Shore, l.nation, p.beach, heed(l, 3), nations[l.nation].name + " lands at " + l.name + ": the first men are ashore").other = l.foe;
+            if (l.begun < 0) l.begun = hour, say(Event::Shore, l.nation, p.beach, heed(l, 3), l.nation == player ? "Our first men are ashore " + l.at() : the(nations[l.nation].name) + " lands " + l.at() + ": the first men are ashore").other = l.foe;
         }
         l.phase = Landing::Storms, p.is = Part::Wades;
     }
@@ -582,9 +598,11 @@ void Campaign::storm(Landing& l) {
     if (l.phase != Landing::Storms || wades) return;
     if (!stands) { if (!sails) concludes(l, Landing::Thrown); return; }
     const int men = l.sum(&Part::ashore);
-    if (hour < l.begun + (sails ? 24 : 12)) return;             // the first day decides
+    int last = l.begun;
+    for (auto& p : l.parts) if (p.is == Part::OnLand) last = std::max(last, p.first);
+    if (hour < last + (sails ? 24 : 12)) return;                // the first day decides
     l.phase = Landing::Ashore;
-    say(Event::Shore, l.nation, l.place, heed(l, 3), (l.surprise && sizeOf(l.place) ? l.name + " is in the hands of " + nations[l.nation].name + ": " : "The beachhead at " + l.name + (men < 3000 ? " is no more than a strip of sand: " : " holds: ")) + some(men) + " men have landed" + (l.sum(&Landing::Part::fallen) ? ", " + some(l.sum(&Landing::Part::fallen)) + " are dead or wounded" : "") + (l.sum(&Landing::Part::drowned) ? ", " + some(l.sum(&Landing::Part::drowned)) + " have drowned or were killed in the ships" : "")).other = l.foe;
+    say(Event::Shore, l.nation, l.place, heed(l, 3), (l.surprise && sizeOf(l.place) ? l.name + (l.nation == player ? " is in our hands: " : " is in the hands of " + nations[l.nation].name + ": ") : "The beachhead " + l.at() + (men < 3000 ? " is no more than a strip of sand: " : " holds: ")) + some(men) + " men have landed" + (l.sum(&Landing::Part::fallen) ? ", " + some(l.sum(&Landing::Part::fallen)) + " are dead or wounded" : "") + (l.sum(&Landing::Part::drowned) ? ", " + some(l.sum(&Landing::Part::drowned)) + " have drowned or were killed in the ships" : "")).other = l.foe;
     if (l.hq < 0) return;
     Hq& q = hqs[size_t(l.hq)];
     q.cell = l.place;
@@ -671,7 +689,12 @@ void Campaign::takeOff(Landing& l) {
         if (p.is == Part::Boards && u.state != State::OnShip && !sea.voyage(p.unit)) p.is = Part::Back;
     }
     if (hour >= l.hour && l.phase == Landing::Gathers) l.phase = Landing::Ashore, l.begun = hour, say(Event::Shore, n, l.place, 2, "The first ships lie off " + l.name + " to take our men away", true);
-    const bool lost = !passes(n, owner[size_t(l.place)]);
+    bool lost = !passes(n, owner[size_t(l.place)]);
+    if (lost || hostileNear(l.place, n)) {                      // from another place, if there is one
+        std::vector<int> left;
+        for (auto& p : l.parts) if (p.is == Part::Waits && !units[size_t(p.unit)].gone_() && units[size_t(p.unit)].inField()) left.push_back(p.unit);
+        if (!left.empty()) if (const int c = wayOut(n, left, units[size_t(left[0])].cell); c >= 0) { l.place = c, lost = false; for (auto& p : l.parts) if (p.is == Part::Waits) p.beach = c; }
+    }
     if (l.phase == Landing::Ashore && !lost) {
         int ships = std::min(40, std::max(4, sea.shipping(n) * 2 / 3500));
         const int port = sizeOf(l.place);
@@ -682,7 +705,7 @@ void Campaign::takeOff(Landing& l) {
         // Bombers over the ships by day: of those that lie there so many are hit, with the men on board.
         double bombs_ = 0;
         if (!night() && sea.clearly({int32_t(g.mapX(l.place)), int32_t(g.mapY(l.place))}) > 6000) for (auto& w : wings) if ((w.role == Role::Dive || w.role == Role::Bomber) && w.ready > 4 && enemies(n, w.nation) && g.metres(w.cell, l.place) < w.reach * 1000.0) bombs_ += std::min<int>(w.ready, 24) * (w.role == Role::Dive ? 1.6 : 0.8) * w.quality / 100;
-        const int hit = draw(float(bombs_ / 900 * (theirs ? 1 : 0.35)), l.id, 218);
+        const int hit = draw(float(bombs_ / 3500 * (theirs ? 1 : 0.35)), l.id, 218);           // two or three large ships a day under five hundred bombers, as off Dunkirk [from memory, to be checked]
         l.sunk = int16_t(std::min(30000, l.sunk + hit)), l.ships = int16_t(ships);
         int called = 0;
         for (auto& p : l.parts) {
@@ -722,7 +745,7 @@ bool Campaign::rearGuard(Unit& u, int percent) {
         if (percent <= 0) p.ashore += u.men;
         n.prisoners += held, n.dead += dead, n.scattered += home_, p.taken += held + home_, p.fallen += dead;
         l.guns = int16_t(std::min(30000, l.guns + u.guns)), l.tanks = int16_t(std::min(30000, l.tanks + u.tanks + u.broken)), n.tanksLost += u.tanks + u.broken;
-        if (left > 200) say(Event::Shore, u.nation, u.cell, 2, some(left) + " men of " + u.name + " stay behind at " + l.name + ": " + some(held) + " are taken prisoner. " + some(p.ashore) + " are on board").other = l.foe;
+        if (left > 200) say(Event::Shore, u.nation, u.cell, 2, some(left) + " men of " + u.name + " stay behind " + l.at() + ": " + some(held) + " are taken prisoner. " + some(p.ashore) + " are on board").other = l.foe;
         u.lost += left, u.men = p.ashore, u.guns = u.tanks = u.broken = 0, u.ammo = int16_t(u.ammo / 5), u.cohesion = int16_t(std::max(250, u.cohesion - 150));
         put(i, -1), u.state = State::OnShip, u.train = Rail::None, u.next = u.assault = -1, u.path.clear(), u.cut = u.siege = 0, u.held = false;
         navy::Lift a;
@@ -749,6 +772,11 @@ bool Campaign::disembarked(const navy::Landed& d) {
             nations[u.nation].dead += dead, nations[u.nation].prisoners += taken, nations[u.nation].tanksLost += d.lostTanks;
             return true;
         }
+        if (p.is == Landing::Part::Wades) {                     // no ship is left, and the beach is not theirs: whoever was picked up or swims stands with the others under fire
+            u.men -= dead + taken, u.lost += dead + taken, u.tanks = 0, u.guns = int16_t(u.guns * p.ashore / std::max(1, u.men + dead + taken)), u.cohesion = int16_t(std::max(150, u.cohesion - 250));
+            nations[u.nation].dead += dead, nations[u.nation].prisoners += taken, nations[u.nation].tanksLost += d.lostTanks, p.ashore = u.men;
+            return true;
+        }
         if (d.all) p.is = Landing::Part::Gone;
         else if (d.home || l.away) p.is = Landing::Part::Back;
         else if (l.phase == Landing::Ashore) p.is = Landing::Part::OnLand, p.ashore = u.men - dead - taken;
@@ -763,19 +791,20 @@ void Campaign::concludes(Landing& l, Landing::End how) {
     const int fallen = l.sum(&Part::fallen), drowned = l.sum(&Part::drowned), taken = l.sum(&Part::taken);
     const bool ours = l.nation == player;
     auto loss = [&] { std::string t; if (fallen) t += some(fallen) + " men are dead or wounded"; if (drowned) t += (t.empty() ? "" : ", ") + some(drowned) + " lost at sea"; if (taken) t += (t.empty() ? "" : ", ") + some(taken) + " taken prisoner"; return t.empty() ? std::string("Hardly anybody was lost") : t; };
-    if (how == Landing::Thrown) say(Event::Shore, l.nation, l.place, heed(l, 3), "The landing at " + l.name + " has failed. " + loss()).other = l.foe;
+    if (how == Landing::Thrown) say(Event::Shore, l.nation, l.place, heed(l, 3), "The landing " + l.at() + " has failed. " + loss()).other = l.foe;
     else if (how == Landing::Lost) {
         int sailed = 0, left = 0;
         for (auto& p : l.parts) { sailed += p.men; if (const Unit& u = units[size_t(p.unit)]; !u.gone_()) left += std::min(u.men, p.men); }
-        say(Event::Shore, l.nation, l.place, heed(l, 3), "The beachhead at " + l.name + " is lost. Of the " + some(sailed) + " men who sailed " + (left > 100 ? some(sailed - left) + " do not come back" : "nobody comes back") + (drowned ? ": " + some(drowned) + " drowned or were killed in the ships, the others fell or were taken prisoner on land" : "; they fell or were taken prisoner")).other = l.foe;
+        say(Event::Shore, l.nation, l.place, heed(l, 3), "The beachhead " + l.at() + " is lost. Of the " + some(sailed) + " men who sailed " + (left > 100 ? some(sailed - left) + " do not come back" : "nobody comes back") + (drowned ? ": " + some(drowned) + " drowned or were killed in the ships, the others fell or were taken prisoner on land" : "; they fell or were taken prisoner")).other = l.foe;
     }
-    else if (how == Landing::CalledOff && ours) say(Event::Shore, l.nation, l.place, 1, (l.away ? "Nobody else is taken off at " : "There will be no landing at ") + l.name, true);
+    else if (how == Landing::CalledOff && ours) say(Event::Shore, l.nation, l.place, 1, (l.away ? "Nobody else is taken off " : "There will be no landing ") + l.at(), true);
     else if (how == Landing::Done) {
         int home_ = 0;
         for (auto& p : l.parts) if (p.is == Part::Back) home_ += units[size_t(p.unit)].men;
-        int stayed = 0;
+        int stayed = 0, fights_ = 0;
+        for (auto& p : l.parts) if (p.is == Part::Waits && !units[size_t(p.unit)].gone_()) fights_ += units[size_t(p.unit)].men;
         for (auto& p : l.parts) if (p.is == Part::Gone) stayed += p.men;
-        say(Event::Shore, l.nation, l.place, heed(l, home_ + taken + stayed > 20000 ? 3 : 2), (drowned || fallen ? some(drowned + fallen) + " men died on the beaches and in the ships at " + l.name + ", and " : "") + (taken ? some(taken) + " stayed behind there. " : drowned || fallen ? "nobody stayed behind. " : "") + (home_ < 50 ? std::string("Nobody has") : some(home_) + " have") + " been brought away from " + l.name + (l.guns ? ". " + some(l.guns) + " guns" + (l.tanks > 4 ? " and " + some(l.tanks) + " tanks" : "") + " are left on the beach" : "")).other = l.foe;
+        say(Event::Shore, l.nation, l.place, heed(l, home_ + taken + stayed > 20000 ? 3 : 2), (drowned || fallen ? some(drowned + fallen) + " men died on the beaches and in the ships " + l.at() + ", and " : "") + (taken ? some(taken) + " stayed behind there. " : drowned || fallen ? "nobody stayed behind. " : "") + (home_ < 50 ? std::string("Nobody has") : some(home_) + " have") + " been brought away from " + l.name + (l.guns ? ". " + some(l.guns) + " guns" + (l.tanks > 4 ? " and " + some(l.tanks) + " tanks" : "") + " are left on the beach" : "") + (fights_ > 100 ? ". " + some(fights_) + " are still there and cannot get to the ships" : "")).other = l.foe;
     }
     for (auto& p : l.parts) if (Unit& u = units[size_t(p.unit)]; !u.gone_()) {
         if (l.away) { if (p.is == Part::Waits) { if (u.nation == player) u.held = false; if (p.ashore > 0 && u.inField()) rearGuard(u, 0); } continue; }
@@ -787,6 +816,7 @@ void Campaign::concludes(Landing& l, Landing::End how) {
 
 void Campaign::overTheSea() {
     tonnage();
+    for (auto& l : landings) if (l.live()) for (auto& p : l.parts) if (Unit& u = units[size_t(p.unit)]; u.state == State::OnShip) u.supply = std::max<int16_t>(u.supply, 950);         // the ships feed them
     if (hour % 6 == 0) for (auto& l : landings) if (!l.live() && l.end == Landing::Joined && l.needs > 0) l.brings = brought(l);       // an island that is ours lives on its harbour for as long as the war lasts
     for (size_t k = 0; k < landings.size(); ++k) if (landings[k].live()) {
         Landing& l = landings[k];

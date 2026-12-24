@@ -57,9 +57,10 @@ Ui::BeachWords Ui::beachWords(const app::Game& g, const Campaign::Sketch& s) con
     const bool near = s.port >= 0 && c.ground->apart(s.port, s.place) <= 6;
     if (s.chance >= 42 && stays >= 60) w.verdict += " and be able to stay.";
     else {
-        const L::What what = s.chance < 42 || s.sum.lacks() == L::Worth ? s.sum.lacks() : s.sum.food < s.sum.sea && s.sum.food < s.sum.sky ? L::Food : s.sum.sea < 0 && s.sum.sea <= s.sum.sky ? L::Sea : s.sum.sky < 0 ? L::Sky : L::Chance;
+        L::What what = s.chance < 42 || s.sum.lacks() == L::Worth ? s.sum.lacks() : s.sum.food < s.sum.sea && s.sum.food < s.sum.sky ? L::Food : s.sum.sea < 0 && s.sum.sea <= s.sum.sky ? L::Sea : s.sum.sky < 0 ? L::Sky : L::Chance;
+        if (what == L::Sky && s.skyTheirs <= s.skyOurs) what = s.sum.sea < 0 ? L::Sea : L::Chance;           // what stands above says the same as the line below
         const char* const j = s.chance >= 42 ? ", but " : ": ";
-        w.verdict += j + std::string(what == L::Ships ? s.coast.craft < 60 ? "we have hardly any landing craft." : "we have too few ships." : what == L::Sea ? "the enemy's fleet rules that sea." : what == L::Sky ? "the enemy rules the sky over it." : what == L::Food ? "over the beach we can feed only " + count(std::max(0, s.feeds)) + (s.feeds == 1 ? " division." : " divisions.") : "the enemy can bring up more there than we can land.");
+        w.verdict += j + std::string(what == L::Ships ? s.coast.craft < 60 ? "we have hardly any landing craft." : "we have too few ships." : what == L::Sea ? "the enemy's fleet rules that sea." : what == L::Sky ? "the enemy rules the sky over it." : what == L::Food ? "over the beach we can feed only " + count(std::max(0, s.feeds)) + (s.feeds == 1 ? " division." : " divisions.") : s.coast.theirsLater > s.coast.oursLater ? "the enemy can bring up more there than we can land." : "too much of it would be lost on the way.");
     }
     w.mood = s.chance >= 60 && stays >= 60 ? 1 : s.chance >= 42 ? 0 : -1;
     // What comes of it if it fails.
@@ -121,6 +122,19 @@ bool Ui::landOpen(app::Game& g, std::vector<int> units, int cell, bool away, int
     g.report(std::string(away ? "evacuation: " : "landing: ") + c.place(beach_.s.place) + ", " + beachWords(g, beach_.s).verdict);
     return true;
 }
+bool Ui::landAway(const app::Game& g, const std::vector<int>& units) {
+    const Campaign& c = *g.war;
+    if (!c.sea || units.empty() || !c.war(g.nation)) return false;
+    if (awayFor_.first == c.hour && awayFor_.second == units) return awayCan_;
+    awayFor_ = {c.hour, units}, awayCan_ = false;
+    std::vector<int> all;
+    int pressed = 0;
+    for (int i : units) if (const Unit& u = c.units[size_t(i)]; u.nation == g.nation && u.inField() && u.state != State::Mobilising && !c.landingOf(i)) all.push_back(i), pressed += u.cut > 12 || c.hostileNear(u.cell, g.nation) > 0;
+    if (all.empty() || pressed * 2 < int(all.size())) return false;
+    // At home nobody goes to sea because he is attacked: only whoever has no way back over land to his own capital.
+    if (const int home = c.seat(g.nation); home >= 0 && c.landOf(g.nation, {c.units[size_t(all[0])].cell})[size_t(home)]) return false;
+    return awayCan_ = c.wayOut(g.nation, all, c.units[size_t(all[0])].cell) >= 0;
+}
 void Ui::landClose(app::Game& g) { slips_.close(kLanding, around(g)), beach_ = {}; }
 bool Ui::landSign(app::Game& g) {
     if (!beach_.open || !slips_.signs(kLanding, frame_)) return false;
@@ -128,7 +142,7 @@ bool Ui::landSign(app::Game& g) {
     const int id = g.war->orderLanding(s);
     if (id < 0) { refusal_ = "That cannot be done now", refusedAt_ = -1; return true; }
     const Landing& l = *g.war->landing(id);
-    news_.push_back({g.war->hour, s.away ? "Our divisions at " + l.name + " are to be taken off by sea." : "A landing at " + l.name + " is being prepared for " + day(l.hour) + ".", 0, 2, true, spot(g, l.place)});
+    news_.push_back({g.war->hour, s.away ? "Our divisions " + l.at() + " are to be taken off by sea." : "A landing " + l.at() + " is being prepared for " + day(l.hour) + ".", 0, 2, true, spot(g, l.place)});
     did("landing"), sound::play(sound::Cue::Stamp), g.report(std::string(s.away ? "evacuation" : "landing") + " signed: " + l.name + ", " + day(l.hour));
     landClose(g);
     if (l.hq >= 0) g.formations = {kStaff + l.hq};
@@ -153,7 +167,7 @@ void Ui::beachSheet(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}, "landing:slip"});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.title(x, slip_.y0 + 27 * s, q.away ? "Away by sea" : "Landing at " + c.shoreName(q.port >= 0 && c.ground->apart(q.port, q.place) <= 6 ? q.port : q.place), 23, kInk, inner);
+    p.title(x, slip_.y0 + 27 * s, q.away ? "Away by sea" : "Landing " + Landing::at(c.shoreName(q.port >= 0 && c.ground->apart(q.port, q.place) <= 6 ? q.port : q.place)), 23, kInk, inner);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + l, alpha(kInk, 0.6f));
     float y = slip_.y0 + 53 * s;
     for (auto& t : verdict) p.type(x, y, t, 14, w.mood > 0 ? kBlue : w.mood < 0 ? kRed : kInk), y += 17 * s;
@@ -245,7 +259,7 @@ void Ui::landStatus(Paint& p, app::Game& g) {
     p.sheet(slip_, 6);
     hots_.push_back({slip_, {}, {}, "landing:state"});
     const float x = slip_.x0 + 12 * s, r = x1 - 12 * s;
-    p.title(x, slip_.y0 + 27 * s, (l->away ? "Away from " : "Landing at ") + l->name, 21, kInk, inner);
+    p.title(x, slip_.y0 + 27 * s, l->away ? "Away from " + l->name : "Landing " + l->at(), 21, kInk, inner);
     p.t.box(x, slip_.y0 + 34 * s, r, slip_.y0 + 34 * s + line, alpha(kInk, 0.6f));
     float y = slip_.y0 + 53 * s;
     for (auto& t : words) p.type(x, y, t, 13.5f, kInk), y += 17 * s;
@@ -260,7 +274,6 @@ void Ui::landStatus(Paint& p, app::Game& g) {
 void Ui::drawLandings(Paint& p, app::Game& g) {
     if (!g.war || !g.war->sea || plans_ == 2 || p.v.camera.dist > 6e6) return;
     const Campaign& c = *g.war;
-    const auto& ground = *c.ground;
     const float s = p.s;
     const double dist = p.v.camera.dist, now = g.minutes() / 60;
     auto at_ = [&](navy::Point q) { return p.at({double(q.x), double(q.y)}); };
@@ -306,18 +319,7 @@ void Ui::drawLandings(Paint& p, app::Game& g) {
             continue;
         }
         if (l.away || dist > 2.5e6) continue;
-        // The beachhead: the rim of what they hold, and what it lives on.
-        std::vector<uint8_t> in(ground.size());
-        std::vector<int> land;
-        for (auto& q : l.parts) if (q.beach >= 0 && c.friends(l.nation, c.owner[size_t(q.beach)]) && !in[size_t(q.beach)]) in[size_t(q.beach)] = 1, land.push_back(q.beach);
-        for (size_t k = 0; k < land.size() && k < 700; ++k) for (int d = 0; d < 8; ++d) if (const int o = ground.step(land[k], d); o >= 0 && !in[size_t(o)] && ground.land[size_t(o)] && c.friends(l.nation, c.owner[size_t(o)])) in[size_t(o)] = 1, land.push_back(o);
-        const double half = campaign::kCell / 2.0;
-        if (land.size() < 700) for (int k : land) for (int d = 0; d < 8; d += 2) if (const int o = ground.step(k, d); o >= 0 && ground.land[size_t(o)] && !in[size_t(o)]) {
-            const Spot m = spot(g, k);
-            const double ex = campaign::kDx[d] * half, ey = campaign::kDy[d] * half;
-            const Pixel a = p.at({m.x + ex - ey, m.y + ey + ex}), b = p.at({m.x + ex + ey, m.y + ey - ex});
-            if (a.ok && b.ok) p.t.line(a.x, a.y, b.x, b.y, 3.4f * s, alpha(kHalo, 0.7f)), p.t.line(a.x, a.y, b.x, b.y, 2 * s, ink);
-        }
+        // The beachhead has its front like any other; here is what it lives on.
         if (mark.ok && ours && dist < 1.6e6) {
             const float share = l.needs > 0 ? std::min(1.0f, float(l.brings) / float(l.needs)) : 1;
             const std::string t = l.name + (l.phase == Landing::Storms ? "" : say(": %d %% supplied", int(share * 100 + 0.5f)));

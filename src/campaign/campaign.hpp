@@ -592,7 +592,9 @@ struct Landing {
     int32_t portAt = -1, towed = -1;                            // the hour the harbour was ours; from when on one that was brought along works
     int32_t brings = 0, needs = 0;                              // tonnes a day that come in, and that those ashore need
     int16_t ships = 0, sunk = 0, delays = 0, guns = 0, tanks = 0;       // delays: days it has been put off by the weather; guns, tanks: left behind on a beach
-    std::string name;                                           // "Narvik"
+    std::string name;                                           // "Narvik", "east of Wilhelmshaven"
+    static std::string at(const std::string& name) { return name.find(" of ") == std::string::npos ? "at " + name : name; }
+    std::string at() const { return at(name); }                 // after "the landing"
     bool live() const { return phase != Over; }
     int sum(int32_t Part::*what) const { int n = 0; for (auto& p : parts) n += p.*what; return n; }
 };
@@ -750,6 +752,7 @@ public:
     // Fleets: src/navy/fleets.cpp. orderFleet() is the player's, chargeFleet() what a staff of the computer does with one of its own, as often as it likes: a fleet whose task stays the same notices nothing.
     navy::Navy::Estimate considerFleet(int fleet, const navy::Standing& o) const, orderFleet(int fleet, const navy::Standing& o);
     bool chargeFleet(int fleet, const navy::Standing& o);
+    navy::Waters aboutLanding(const Landing& l, int reach) const;               // the sea off that shore and the last part of the way there; kilometres to either side
     std::vector<navy::Navy::Advice> adviceAtSea(uint8_t nation) const;          // what is worth doing with fleets that have no order
     int tradeAt(const navy::Waters& w, uint8_t nation, bool his) const;        // merchant ships a month that pass there
     bool decideSea(int squadron, int second, bool away);        // in a fight that goes on: Navy::decide()
@@ -1190,6 +1193,7 @@ public:
     };
     Sketch considerLanding(uint8_t nation, const std::vector<int>& units, int cell, int hour = -1, bool surprise = false) const;           // hour: of a day; -1: the staff chooses
     Sketch considerAway(uint8_t nation, const std::vector<int>& units, int cell) const;
+    int wayOut(uint8_t nation, const std::vector<int>& units, int cell) const;             // the harbour of ours, or the beach, where these could be taken off; -1: they cannot get to the sea
     int orderLanding(const Sketch& s);                          // its id, or -1
     bool putOff(int id, int hour), callOff(int id);             // another day, before the ships have sailed; given up: whoever is at sea turns back
     const Landing* landing(int id) const { for (auto& l : landings) if (l.id == id) return &l; return nullptr; }
@@ -1544,7 +1548,7 @@ private:
     void air();
     float wingCraft(const Wing& w) const;                       // lab.cpp: how good its aircraft and its way to fly them are, against history
     // purposes.cpp
-    int shoreWorth(uint8_t nation, int cell) const, harboursOf(uint8_t nation, uint8_t on, int32_t when, bool order), arrives(uint8_t nation) const;
+    int shoreWorth(uint8_t nation, int cell) const, harboursOf(uint8_t nation, uint8_t on, int32_t when, bool order), bleeds(uint8_t nation) const;
     Sketch weighed(uint8_t nation, Sketch s, int aim) const;
     int32_t comesOver(uint8_t nation, int* about = nullptr) const;
     void shoresOf(), coasts(), atSea(), inTheAir();

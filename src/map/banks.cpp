@@ -94,7 +94,7 @@ std::shared_ptr<const std::vector<World::Bank>> World::chunkBanks(int64_t x, int
         out->push_back(std::move(b));
     }
     std::lock_guard lock(bankMutex_);
-    if (bankCache_.size() > 64) bankCache_.clear();
+    if (bankCache_.size() > 400) bankCache_.clear();
     return bankCache_[k] = out;
 }
 
@@ -125,7 +125,7 @@ std::unique_ptr<World::Banks> World::banks(double X, double Y, double size, doub
     std::vector<float> line(size_t(n) * size_t(n), 1e6f), lineLevel(line.size(), 0.0f);
     bool rivers_ = false;
     for (auto y = int64_t(std::floor((Y - 500 - kY0) / side)); y <= int64_t(std::floor((Y + size + 500 - kY0) / side)); ++y) for (auto x = int64_t(std::floor((X - 500 - left) / side)); x <= int64_t(std::floor((X + size + 500 - left) / side)); ++x)
-        for (auto& b : *chunkBanks(x, y)) for (size_t q = 0; q + 1 < b.points.size(); ++q) {
+        for (const auto held = chunkBanks(x, y); auto& b : *held) for (size_t q = 0; q + 1 < b.points.size(); ++q) {
             const auto &a = b.points[q], &z = b.points[q + 1];
             const double far = std::max({a.left, a.right, z.left, z.right}) + kReach, dx = z.x - a.x, dy = z.y - a.y, l2 = dx * dx + dy * dy + 1e-9;
             const int u0 = std::max(0, int(std::floor((std::min(a.x, z.x) - far - out->x0) / g))), u1 = std::min(n - 1, int(std::ceil((std::max(a.x, z.x) + far - out->x0) / g)));
@@ -140,7 +140,7 @@ std::unique_ptr<World::Banks> World::banks(double X, double Y, double size, doub
         }
     if (!any && !rivers_) return nullptr;
     for (auto y = int64_t(std::floor((Y - wide - kY0) / side)); y <= int64_t(std::floor((Y + size + wide - kY0) / side)); ++y) for (auto x = int64_t(std::floor((X - wide - left) / side)); x <= int64_t(std::floor((X + size + wide - left) / side)); ++x)
-        for (auto& b : *chunkBridges(x, y)) {
+        for (const auto held = chunkBridges(x, y); auto& b : *held) {
             if ((b.kind != CrossingKind::RoadBridge && b.kind != CrossingKind::RailBridge) || b.length < 25) continue;
             const double ux = std::cos(b.turn), uy = std::sin(b.turn);
             for (double s = -b.length / 2; s <= b.length / 2; s += 8) for (double r = -b.width / 2 - 10; r <= b.width / 2 + 10; r += 8) {

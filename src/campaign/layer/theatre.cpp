@@ -11,6 +11,7 @@
 #include "campaign/chancellery.hpp"
 #include "ui/ui.hpp"
 #include "campaign/war.hpp"
+#include "map/weather.hpp"
 #include <SDL3/SDL.h>
 #include <chrono>
 #include <future>
@@ -69,6 +70,7 @@ private:
     void still(Game& g);                                        // waits for those
     void put(Game& g, battlefield::Fight& f);                   // this battle on the table
     void lay(Game& g);                                          // the table: which battle the interface wants on it
+    static std::vector<map::World::Square> held(const Campaign& c);
     void spans(Game& g);                                        // the bridges of this war, for the map; and those that go now
     std::vector<std::pair<uint64_t, map::BridgeState>> spans_;
     void ruins(Game& g);                                        // and its works that are broken, as far as we know
@@ -103,6 +105,7 @@ private:
     std::set<std::string> told_;
     uint8_t player_ = 0;
     std::vector<Sighting> seen_;                                // by unit; `unit` -1 where nothing is known
+    int heldOn_ = -1;                                           // of what hour Game::heldFar is
     int seenHour_ = -1, takenOn_ = -1;                          // takenOn_: of what day Game::taken is
     bool all_ = false, supply_ = false;
     Stage stage_;                                               // the divisions near the camera, company by company
@@ -167,7 +170,20 @@ void Theatre::update(View& v, Game& g) {
         return u.state == State::Away || (g.now() && eve_ && g.place == "Mokra" && (u.name == "4th Panzer Division" || u.name == "Volhynian Cavalry Brigade"));
     });
     if (const int day = war_->hour / 24; day != takenOn_) takenOn_ = day, g.taken = war_->farTaken();
+    if (!war_->awake()) g.heldFar.clear(), heldOn_ = -1; else if (war_->hour != heldOn_) heldOn_ = war_->hour, g.heldFar = held(*war_);
     borders_.follow(*war_, v.world, v.terrain, player_, g.patient || version_ < 0, g.bordersOf), version_ = war_->version;
+}
+
+// Squares of the further chart that somebody else holds than the areas say, for the colour of the land there. Its corner is the chart's own, not that of our rectangle.
+std::vector<map::World::Square> Theatre::held(const Campaign& c) {
+    std::vector<map::World::Square> out;
+    const Ground& r = *c.ground;
+    if (!c.farLand || r.sheets.size() < 2) return out;
+    const Ground::Sheet& s = r.sheets[1];
+    const int dx = int(std::lround((s.x0 - map::east(1) - map::kX0) / kCell)), dy = int(std::lround((s.y0 - map::kY0) / kCell));
+    for (int q = s.row * r.w; q < int(r.size()); ++q) if (r.land[size_t(q)]) if (const int k = r.pieceOf(q); k >= 0 && c.owner[size_t(q)] != c.farHolds[size_t(k)] && c.owner[size_t(q)] < c.farLand->realm.size())
+        out.push_back({uint16_t(r.x(q) + dx), uint16_t(r.y(q) - s.row + dy), c.farLand->realm[c.owner[size_t(q)]]});
+    return out;
 }
 
 // Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
@@ -234,7 +250,7 @@ const battlefield::Far* Theatre::further(Game& g, bool wait) {
             std::string error;
             w.chart = 1;
             battlefield::Far f;
-            if (w.open(folder + "asia.map", folder + "asia.vec", error)) f.ground = readGround(w, error), f.globe = w.globe;
+            if (w.open(folder + "asia.map", folder + "asia.vec", error)) f.ground = readGround(w, error), f.globe = w.globe, f.sky = map::Weather::of(folder + "asia.sky", error);
             if (!f.ground) fprintf(stderr, "Asia's squares: %s\n", error.c_str());
             return f;
         });

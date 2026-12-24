@@ -267,7 +267,15 @@ int Campaign::raise(uint8_t nation, const std::string& name, int cell) {
     Hq q;
     int n = 1;
     for (auto& o : hqs) n += o.own;
-    q.id = "own:" + std::to_string(n), q.name = name, q.nation = nation, q.level = 2, q.stance = Stance::Hold, q.cell = cell, q.own = true, q.until = hour;
+    // Two armies of one name in the field nobody can tell apart: an Army of Reims stood below an Army of Reims in June 1940. The second takes the next town.
+    auto borne = [&](const std::string& s) { for (size_t k = 0; k < hqs.size(); ++k) if (hqs[k].nation == nation && hqs[k].level == 2 && hqs[k].name == s && k < under_.size() && !under_[k].empty()) return true; return false; };
+    std::string called = name;
+    if (called.starts_with("Army of ") && borne(called)) {
+        const City* near = nullptr;
+        for (auto& t : ground->cities) if (t.people >= 15 && !t.suburb && law[size_t(t.cell)] == law[size_t(cell)] && !borne("Army of " + english(t.name)) && (!near || ground->apart(t.cell, cell) < ground->apart(near->cell, cell))) near = &t;
+        if (near) called = "Army of " + english(near->name);
+    }
+    q.id = "own:" + std::to_string(n), q.name = called, q.nation = nation, q.level = 2, q.stance = Stance::Hold, q.cell = cell, q.own = true, q.until = hour;
     hqs.push_back(std::move(q));                                // never taken out again: everybody knows a staff by its place in the list
     rebuild();
     return int(hqs.size()) - 1;

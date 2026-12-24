@@ -53,7 +53,9 @@ Among among(const Ground& g, int cell) {
         i = t / (2 * kWide), f = t % (2 * kWide);
     };
     int i, j, u, v;
-    side(g.x0, map::kX0, g.x(cell), i, u), side(g.y0, map::kY0, g.y(cell), j, v);
+    const int k = g.sheet(cell);                                // each chart has a table of its own, and counts within itself
+    const Ground::Sheet on = k ? g.sheets[size_t(k)] : Ground::Sheet{0, g.h, g.x0, g.y0};
+    side(on.x0 - map::east(k), map::kX0, g.x(cell), i, u), side(on.y0, map::kY0, g.y(cell) - on.row, j, v);
     return {{j * S + i, j * S + i + 1, (j + 1) * S + i, (j + 1) * S + i + 1}, {(64 - u) * (64 - v), u * (64 - v), (64 - u) * v, u * v}};
 }
 int nearest(const Among& a) { int best = 0; for (int k = 1; k < 4; ++k) if (a.w[k] > a.w[best]) best = k; return a.c[best]; }
@@ -216,12 +218,15 @@ void Skies::fill(int strip) const {
     const int first = strip * 64, end = std::min(int(g.size()), first + 64);
     // As among(), a row of squares at a time.
     auto place = [](int t) { return std::clamp(2 * t + 1 - kWide, 0, (S - 1) * 2 * kWide - 1); };
-    const int ox = int(std::lround((g.x0 - map::kX0) / kCell)), oy = int(std::lround((g.y0 - map::kY0) / kCell));
+    const int k = g.sheet(first);
+    const Ground::Sheet on = k ? g.sheets[size_t(k)] : Ground::Sheet{0, g.h, g.x0, g.y0};
+    const std::vector<int16_t>& great = k ? farGreat : this->great;
+    const int ox = int(std::lround((on.x0 - map::east(k) - map::kX0) / kCell)), oy = int(std::lround((on.y0 - map::kY0) / kCell)) - on.row;
     int x = g.x(first), y = g.y(first), row = -1, lines[6][2] = {}, column = -1, j = 0, v = 0;
     for (int c = first; c < end; ++c, ++x) {
         if (x == g.w) x = 0, ++y;
         if (!g.land[size_t(c)]) continue;
-        if (g.sheet(c)) { soil[size_t(c)] = {}; continue; }       // no weather of ours yet beyond Europe's chart: firm ground all year (docs/asia.md, row F)
+        if (k && great.empty()) { soil[size_t(c)] = {}; continue; }
         if (great.empty()) { soil[size_t(c)] = lay(g, *season, c, usually(*season, among(g, c), day)); continue; }
         const int tx = place(ox + x), i = tx / (2 * kWide), u = tx % (2 * kWide);
         if (y != row) { const int ty = place(oy + y); j = ty / (2 * kWide), v = ty % (2 * kWide), row = y, column = -1; }
@@ -242,6 +247,7 @@ void Campaign::weather() {
     const int real = skyShift ? 1 << 28 : skyReal;              // a day that a script has asked for is as it was
     if (sky && !sky->like(own, real, start / 24)) { auto w = sky->another(); w->start(own, real, start / 24), sky = std::move(w), skies_.reset(); }
     if (sea && sea.sky != sky) sea.sky = sky;
+    if (farSky && awake() && !farSky->like(own, real, start / 24)) { auto w = farSky->another(); w->start(own, real, start / 24), farSky = std::move(w), skies_.reset(); }
     if (skies_ && skies_->day == day && (sky || skies_->light.size())) return;
     const Ground& g = *ground;
     const Season& r = *season;
@@ -260,14 +266,22 @@ void Campaign::weather() {
         s->low[size_t(c)] |= uint8_t((v < r.usual[Season::Low][size_t(c)][size_t(half(day))]) << q | (v < r.usual[Season::Fog][size_t(c)][size_t(half(day))]) << (q + 4));
     }
     if (w) for (auto* f : {&w->mean, &w->least, &w->mud, &w->frost, &w->snow, &w->ice}) s->great.insert(s->great.end(), f->begin(), f->end());
+    const auto far = farSky && farSky->ready() && awake() ? farSky->whole(day) : nullptr;
+    s->farGreat.clear(), s->farLow.clear(), s->farLight.clear();
+    if (far) { s->farLow.assign(far->low.begin(), far->low.end()); for (auto* f : {&far->mean, &far->least, &far->mud, &far->frost, &far->snow, &far->ice}) s->farGreat.insert(s->farGreat.end(), f->begin(), f->end()); }
     // From sunrise to sunset, with the light before and after by which one can still aim: in quarters of an hour.
     const double dip = -0.40910518 * std::cos((calendar::dayOfYear(day) + 10.5) * 0.017202424);
-    for (int c = 0; c < S * S; ++c) {
-        double lon, lat;
-        map::unproject(map::kX0 + (c % S + 0.5) * map::kRoot / S, map::kY0 + (c / S + 0.5) * map::kRoot / S, lon, lat);
-        const double l = lat * 0.017453293, h = (std::sin(-0.05) - std::sin(l) * std::sin(dip)) / std::max(1e-6, std::cos(l) * std::cos(dip));
-        s->light[size_t(c)] = uint8_t(std::lround(std::acos(std::clamp(h, -1.0, 1.0)) * 24 / 3.14159265358979 * 4));
-    }
+    auto shines = [&](int chart, std::vector<uint8_t>& light) {
+        light.resize(size_t(S) * S);
+        for (int c = 0; c < S * S; ++c) {
+            double lon, lat;
+            map::unproject(map::east(chart) + map::kX0 + (c % S + 0.5) * map::kRoot / S, map::kY0 + (c / S + 0.5) * map::kRoot / S, lon, lat);
+            const double l = lat * 0.017453293, h = (std::sin(-0.05) - std::sin(l) * std::sin(dip)) / std::max(1e-6, std::cos(l) * std::cos(dip));
+            light[size_t(c)] = uint8_t(std::lround(std::acos(std::clamp(h, -1.0, 1.0)) * 24 / 3.14159265358979 * 4));
+        }
+    };
+    shines(0, s->light);
+    if (awake()) shines(1, s->farLight);
     s->kits.clear();
     for (auto& n : nations) s->kits.push_back(r.kits.empty() ? nullptr : wears(r, n.name, day));
     skies_ = std::move(s);
@@ -275,7 +289,7 @@ void Campaign::weather() {
     monthsSet_ = true;
 }
 
-int Campaign::lit(int cell) const { return ground->sheet(cell) ? 52 : skies_ ? skies_->light[size_t(nearest(among(*ground, cell)))] : 60; }
+int Campaign::lit(int cell) const { return !skies_ ? 60 : ground->sheet(cell) ? skies_->farLight.empty() ? 52 : skies_->farLight[size_t(nearest(among(*ground, cell)))] : skies_ ? skies_->light[size_t(nearest(among(*ground, cell)))] : 60; }
 bool Campaign::dark(int cell) const {
     if (!skies_) return night();
     double lon, lat;
@@ -285,7 +299,9 @@ bool Campaign::dark(int cell) const {
 }
 int Campaign::fair(int cell, bool high) const {
     if (!skies_) return 100;
-    const int low = skies_->low[size_t(nearest(among(*ground, cell)))] >> (high ? 4 : 0);
+    const std::vector<uint8_t>& by = ground->sheet(cell) ? skies_->farLow : skies_->low;
+    if (by.empty()) return 100;
+    const int low = by[size_t(nearest(among(*ground, cell)))] >> (high ? 4 : 0);
     const int open = 100 - 50 * ((low >> 1 & 1) + (low >> 2 & 1)), need = season->get("short_day", 10) * 4;
     return open * std::clamp(lit(cell) - 8, 0, need - 8) / std::max(1, need - 8);
 }
@@ -368,8 +384,13 @@ int Campaign::slips(int nearest_, int days) const {
     return float(h % 1000) < 1000 * kRight[std::min(days, 3)] ? 0 : h & 1024 ? 2 : h & 2048 ? 1 : -1;
 }
 Soil Campaign::ahead(int cell, int days, bool* known) const {
-    if (known) *known = !ground->sheet(cell);
-    if (ground->sheet(cell)) return {};
+    if (ground->sheet(cell)) {                                  // of that chart nobody has a table of usual years: what is known for three days, and after that what lies there today
+        if (known) *known = farSky && days <= 3;
+        if (days <= 0 || days > 3 || !farSky || !season || !season->ready()) return soil(cell);
+        const Among a = among(*ground, cell);
+        return lay(*ground, *season, cell, lieAs(*farSky->whole(heaven() + days + slips(nearest(a), days)), a));
+    }
+    if (known) *known = true;
     if (days <= 0 || !season || !season->ready()) return soil(cell);
     const int day = heaven();
     const Among a = among(*ground, cell);
@@ -385,9 +406,10 @@ Soil Campaign::ahead(int cell, int days, bool* known) const {
 Campaign::Outlook Campaign::outlook(int cell, int days) const {
     Outlook o;
     o.soil = ahead(cell, days, &o.known);
-    if (!skies_ || !sky || days > 3 || ground->sheet(cell)) return o.known = false, o;
+    const auto& from = ground->sheet(cell) ? farSky : sky;
+    if (!skies_ || !from || days > 3) return o.known = false, o;
     const Among a = among(*ground, cell);
-    const auto w = sky->whole(heaven() + days + slips(nearest(a), days));
+    const auto w = from->whole(heaven() + days + slips(nearest(a), days));
     const int low = w->low[size_t(nearest(a))], rain = a.of(w->rain), mean = a.of(w->mean);
     o.sky = rain >= 20 ? mean < 6 ? Outlook::Snow : Outlook::Rain : a.of(w->cloud) >= 50 ? Outlook::Cloud : Outlook::Clear, o.grounded = low & 6;
     return o;

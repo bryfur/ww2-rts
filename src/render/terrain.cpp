@@ -40,8 +40,12 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
 
     std::vector<uint32_t> idx;
     const int W = kGrid + 3;
-    for (int y = 0; y + 1 < W; ++y)
-        for (int x = 0; x + 1 < W; ++x) ::square(idx, x, y, W);
+    for (int b = 0; b < kBlocks * kBlocks; ++b) {           // the skirt goes with the blocks beside it
+        block_[b] = uint32_t(idx.size());
+        for (int y = 0; y + 1 < W; ++y) for (int x = 0; x + 1 < W; ++x)
+            if (std::clamp(y - 1, 0, kGrid - 1) / (kGrid / kBlocks) == b / kBlocks && std::clamp(x - 1, 0, kGrid - 1) / (kGrid / kBlocks) == b % kBlocks) ::square(idx, x, y, W);
+    }
+    block_[kBlocks * kBlocks] = uint32_t(idx.size());
     indexCount_ = uint32_t(idx.size());
     std::vector<uint32_t> pieces;
     for (int k = 0; k < 4; ++k) {
@@ -480,6 +484,24 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
             return false;
         };
         rim_ = uint32_t(drawn_.end() - std::stable_partition(drawn_.begin() + long(cut_.size()), drawn_.end(), [&](const Drawn& d) { return !fades(d); }));
+        // Of such a tile the blocks wholly on the chart hide the globe, so that nothing is worked out twice, and those wholly beyond it need not be drawn.
+        inner_.clear(), outer_.clear();
+        for (uint32_t i = 0; i < rim_; ++i) {
+            const Drawn& d = drawn_[drawn_.size() - rim_ + i];
+            constexpr int N = kBlocks + 1;
+            double lon[N * N], lat[N * N];
+            for (int k = 0; k < N * N; ++k) map::ball::lonLat(map::ball::fromChart(d.world[0] + double(d.size) * (k % N) / kBlocks, d.world[1] + double(d.size) * (k / N) / kBlocks), lon[k], lat[k]);
+            for (int b = 0; b < kBlocks * kBlocks; ++b) {
+                const int at = b / kBlocks * N + b % kBlocks, four[4] = {at, at + 1, at + N, at + N + 1};
+                double w = 1e9, e = -1e9, s = 1e9, n = -1e9;
+                for (int q : four) w = std::min(w, lon[q]), e = std::max(e, lon[q]), s = std::min(s, lat[q]), n = std::max(n, lat[q]);
+                const double bow = d.size / kBlocks > 60000 ? 0.4 : 0.05;                   // between the corners a parallel bends
+                if (e < -25 - bow || w > 60 + bow || n < 34 - bow || s > 72 + bow) continue;
+                auto& runs = frame.globe[0] >= 1 && !rim(w - bow, s - bow) && !rim(e + bow, n + bow) ? inner_ : outer_;
+                if (!runs.empty() && runs.back().tile == i && runs.back().first + runs.back().count == block_[b]) runs.back().count += block_[b + 1] - block_[b];
+                else runs.push_back({i, block_[b], block_[b + 1] - block_[b]});
+            }
+        }
     }
     stats.tiles = int(drawn_.size()), stats.resident = int(resident_.size()), stats.pending = pending_;
     gpu_->frameBlock(&frame, sizeof frame);
@@ -592,15 +614,14 @@ void Terrain::dig(const Camera& cam) {
 void Terrain::drawGround(const Pipeline& p, const Pipeline& dug, Textures land, int finerThan, int part) {
     uint32_t n = 0;                                                     // tiles are sorted, finest first
     const auto whole = uint32_t(drawn_.size()) - rim_;
-    if (part == 2) {
-        if (!rim_) return;
+    if (const auto& runs = part == 2 ? outer_ : inner_; part && !runs.empty()) {
         auto s = gpu_->alloc<Drawn>(rim_);
         std::memcpy(s.map, drawn_.data() + whole, rim_ * sizeof(Drawn));
         gpu_->use(p, {&s.buffer, &countries_}, {land, globe.near()});
         gpu_->indices(index_);
-        gpu_->drawIndexed(indexCount_, rim_, 0, 0, s.first);
-        return;
+        for (auto& r : runs) gpu_->drawIndexed(r.count, 1, r.first, 0, s.first + r.tile);
     }
+    if (part == 2) return;
     while (n < (part ? whole : drawn_.size()) && int(drawn_[n].level) > finerThan) ++n;
     if (!n) return;
     auto s = gpu_->alloc<Drawn>(n);
@@ -641,7 +662,7 @@ void Terrain::draw(const std::function<void()>& more) {
     drawThings(thing_, land_, frame.reach13);
     bridges_.draw(thing_, land_, camX_, camY_, 16000);
     if (frame.globe[1] > 1) {                                           // the globe where the chart does not hide it, then the chart's rim fading into it
-        if (frame.globe[0] > 0) drawGround(ground_, dug_, land_, -1, 1);
+        if (frame.globe[0] > 0) drawGround(ground_, dug_, land_, -1, 1);          // first the chart where it lies whole
         globe.draw(countries_);
         if (frame.globe[0] > 0) drawGround(over_, dug_, land_, -1, 2);
     } else drawGround(ground_, dug_, land_, -1);

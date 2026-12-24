@@ -161,6 +161,10 @@ private:
     double drift_[2] = {};
     std::vector<Drawn> drawn_;
     uint32_t rim_ = 0;                              // how many of them, the last ones, reach beyond the chart or fade
+    static constexpr int kBlocks = 8;               // a side: the squares of a tile's mesh lie in the index by blocks
+    uint32_t block_[kBlocks * kBlocks + 1] = {};    // where each begins
+    struct Run { uint32_t tile, first, count; };    // of a tile at the rim, counted from the first of them
+    std::vector<Run> inner_, outer_;                // blocks wholly on the chart; blocks that fade. Those beyond it are not drawn
     std::vector<ThingDraw> thingDraws_;
     std::vector<std::pair<float, uint64_t>> wanted_;
 

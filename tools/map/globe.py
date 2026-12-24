@@ -20,6 +20,7 @@ Chunks lie in the order in which they are wanted: whoever reads from the start h
   areas  text, a line each from 1 on: unit of owners.tsv, then the rows of cuts.tsv that cover this piece of it, the last goes first
   borders  u32 n, n x {u16 area, u16 the other, u32 points, points x {i32 lon, lat in 1e-6 degrees}}
   rivers   u32 n, n x {u16 rank, u16 0, u32 points, points x {i32 lon, lat}}
+  towns  text, a line each: lon, lat, rank (0 the greatest), today's people, name of 1936, name of 1939; none on Europe's chart, which has its own
 Heights: ETOPO 2022 (NOAA, public domain). Land cover of 1939: HILDA+ 1.0 (Winkler et al. 2021, CC BY 4.0), in Europe the chart's own. Shores, lakes, rivers,
 ice, units: Natural Earth (public domain). Snow and drought: Twentieth Century Reanalysis v3 (NOAA, public domain)."""
 import argparse, os, struct, time
@@ -401,6 +402,26 @@ def rivers(a):
     return struct.pack("<I", len(out)) + b"".join(out)
 
 
+def towns(a):
+    """Natural Earth's towns by the names of the time (data/world/names.tsv); those that did not exist yet left out."""
+    then = {r["ne_id"]: r for r in table("names.tsv")}
+    short = lambda n: n.split(" (")[0].strip()
+    out, gone = [], 0
+    for g, p in polygons(a.src + "/vectors/ne_10m_populated_places.zip"):
+        p = {k.lower(): v for k, v in p.items()}
+        r = then.get(str(int(p["ne_id"])))
+        if r and r["name_1936"] == "-":
+            gone += 1
+            continue
+        if (-25 < g.x < 60 and 34 < g.y < 72) or p["scalerank"] > 8:
+            continue
+        one = short(r["name_1936"]) if r and r["name_1936"] else p["name"]
+        out.append((p["scalerank"], -(p["pop_max"] or 0), g.x, g.y, one, short(r["name_1939"]) if r and r["name_1939"] else one))
+    out.sort()
+    say("towns:", len(out), ",", len(then), "with names of the time,", gone, "not there yet")
+    return "".join(f"{x:.4f}\t{y:.4f}\t{k}\t{-n}\t{one}\t{two}\n" for k, n, x, y, one, two in out).encode()
+
+
 def snow(a):
     d = means(a, "snod", True)                          # metres, for each month
     say("snow: most", float(d.max()), "m; January at Moscow", float(d[0][145, 217]), "Chicago", float(d[0][131, 92]), "North Pole", float(d[0][178, 100]))
@@ -433,7 +454,7 @@ def main():
     images["ground"] = np.load(a.steps + "/ground.npy")
     images["area"] = area_small(a)
     images["snow"] = step("snow", snow)
-    tables = {"areas": open(a.steps + "/areas.txt", "rb").read()}
+    tables = {"areas": open(a.steps + "/areas.txt", "rb").read(), "towns": towns(a)}
     for name, f in (("borders", borders), ("rivers", rivers)):
         path = f"{a.steps}/{name}.bin"
         if not os.path.exists(path) or "lines" in again or "area" in again or "all" in again:

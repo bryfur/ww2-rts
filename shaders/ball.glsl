@@ -4,6 +4,7 @@ struct Ball {
     vec4 turn;                                  // cosine and sine from the chart's axes to the screen's, and from east and north
     vec4 eye;                                   // the camera from that point; w: the first ring of the mesh, radians
     vec4 least;                                 // finest level there is of ground, coast, shade, cover
+    vec4 ink[20];                               // the land's colours in this month, as light: ten north of the line, ten south. In the order of landOf() in shaders/globe.frag
     vec4 look;                                  // how much of the countries' colours; the month; metres to a pixel in the middle; 1 when the colours tell something else
 };
 layout(set = 1, binding = 0, std430) readonly buffer Balls { Ball b[]; } balls;

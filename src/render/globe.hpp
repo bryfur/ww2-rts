@@ -34,11 +34,12 @@ public:
     const map::Globe& map() const { return map_; }
 
 private:
-    struct Ball { float c[4], e[4], n[4], turn[4], eye[4], least[4], look[4]; };        // matches shaders/ball.glsl
+    struct Ball { float c[4], e[4], n[4], turn[4], eye[4], least[4], ink[20][4], look[4]; };        // matches shaders/ball.glsl
     struct Piece { float a[3], b[3]; uint32_t kind; };                                 // and shaders/globe_line.vert
     static constexpr int kRound = 160, kRings = 90;
     void work();
     void colours();
+    void inks(float month);
     void lines();
     Gpu* gpu_ = nullptr;
     const map::World* world_ = nullptr;

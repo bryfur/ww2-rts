@@ -172,6 +172,30 @@ void Globe::lines() {
     gpu_->write(pieces_, 0, all.data(), all.size() * sizeof(Piece));
 }
 
+// The colours of the land in a month, 1 to 13 as Terrain::season: those of shaders/terrain.frag, far from the ground.
+void Globe::inks(float month) {
+    using V = Vec3;
+    auto step = [](float a, float b, float x) { x = std::clamp((x - a) / (b - a), 0.0f, 1.0f); return x * x * (3 - 2 * x); };
+    auto mix = [](V a, V b, float k) { return V{a.x + (b.x - a.x) * k, a.y + (b.y - a.y) * k, a.z + (b.z - a.z) * k}; };
+    for (int half = 0; half < 2; ++half) {
+        float m = month + 6 * float(half);
+        if (m >= 13) m -= 12;
+        const float dead = std::clamp(1 - step(3.6f, 5.0f, m) + step(10.5f, 12.0f, m), 0.0f, 1.0f), fresh = step(4.3f, 5.2f, m) * (1 - step(6.0f, 7.3f, m));
+        const float leaves = m < 7 ? step(4.3f, 5.3f, m) : 1 - step(10.6f, 11.5f, m), turned = step(9.6f, 10.7f, m);
+        const float gold = step(6.4f, 7.4f, m) * (1 - step(10.0f, 11.0f, m)), sprout = step(3.8f, 5.0f, m) * (1 - gold);
+        const V leafy = mix({0.24f, 0.215f, 0.185f}, mix({0.25f, 0.31f, 0.14f}, {0.39f, 0.275f, 0.115f}, turned * 0.75f), leaves), bare = mix({0.44f, 0.38f, 0.27f}, {0.42f, 0.45f, 0.22f}, std::max(sprout, 0.25f));
+        const V ink[10] = {mix(mix({0.425f, 0.450f, 0.235f}, {0.45f, 0.42f, 0.28f}, dead * 0.75f), {0.36f, 0.47f, 0.17f}, fresh * 0.6f),        // grass
+            mix({0.560f, 0.505f, 0.320f}, {0.42f, 0.45f, 0.24f}, dead * 0.75f), {0.36f, 0.44f, 0.18f}, {0.46f, 0.44f, 0.31f},                      // in dry land, in the rain forest's, on high mountains
+            leafy, {0.175f, 0.245f, 0.140f}, {0.165f, 0.265f, 0.115f},                                                                             // woods: leaves, needles, rain forest
+            mix(bare, {0.545f, 0.495f, 0.310f}, gold), mix(bare, {0.600f, 0.515f, 0.345f}, gold), {0.485f, 0.465f, 0.430f}};                      // corn, corn in dry land, rock
+        for (int k = 0; k < 10; ++k) {
+            float* o = now_.ink[half * 10 + k];
+            const float thin = k >= 4 && k <= 6 ? 0.95f : 1;
+            o[0] = std::pow(ink[k].x, 2.2f) * thin, o[1] = std::pow(ink[k].y, 2.2f) * thin, o[2] = std::pow(ink[k].z, 2.2f) * thin, o[3] = 0;
+        }
+    }
+}
+
 void Globe::prepare(const Camera& cam, float w, float h, float month, float wash, bool special) {
     if (!there_) return;
     std::vector<Come> take;
@@ -202,6 +226,7 @@ void Globe::prepare(const Camera& cam, float w, float h, float month, float wash
     if (!ready_) return;
     if (seen_ != world_->ownerChanges()) seen_ = world_->ownerChanges(), lines();
 
+    inks(month);
     const Bend b(cam);
     auto four = [](float* o, map::ball::Dir d, double w_) { o[0] = float(d.x), o[1] = float(d.y), o[2] = float(d.z), o[3] = float(w_); };
     four(now_.c, b.c, b.x), four(now_.e, b.e, b.y), four(now_.n, b.n, b.flat);

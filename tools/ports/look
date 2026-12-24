@@ -5,7 +5,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
 case $(uname) in Darwin) on=mac ;; MINGW*|MSYS*) on=windows ;; *) on=linux ;; esac
 case $1 in /*) p=$1 ;; *) p=$PWD/$1 ;; esac
 here=$PWD; [ $on != windows ] || here=$(cygpath -m "$PWD")
-at=$here/shots/ports bad=0
+at=$here/shots/ports bad=0 check=--validate; [ $on = mac ] || check=               # Vulkan would want a layer that only its developers have
 command -v timeout > /dev/null || timeout() { perl -e 'alarm shift; exec @ARGV or die' "$@"; }
 mkdir -p "$at"; rm -f "$at"/*.png
 photo() {
@@ -17,16 +17,23 @@ photo() {
 }
 cd / || exit 1                                          # as a click starts it: it has to find its own files
 game() { timeout "$1" "$p" --data "$here/tools/ports/small" "${@:2}" 2>&1 | cut -c1-300; }
-game "${LIMIT:-40}" --validate --size 1280x720 --fair --still --after 4 --shot "$at/europe.png:15:50:4200000"
-game "${LIMIT:-40}" --validate --size 1280x720 --front --still --after 4 --shot "$at/title.png:15:50:4200000"
+game "${LIMIT:-40}" $check --size 1280x720 --fair --still --after 4 --shot "$at/europe.png:15:50:4200000"
+game "${LIMIT:-40}" $check --size 1280x720 --front --still --after 4 --shot "$at/title.png:15:50:4200000"
 WW2_SAVES=$(mktemp -d); export WW2_SAVES
-photo 12 window & game 40 --validate --windowed --seconds 20 --tell 5; wait
+photo 12 window & game 40 $check --windowed --seconds 20 --tell 5; wait
 if [ $on = mac ]; then
   ! nm -u "$p" | grep -q '^_pthread_create$' || { echo "FAIL  its threads have the system's small stack: tools/mac/threads.cpp"; bad=1; }
   open "${p%/Contents/*}"; photo 6 nomap                # a paper that says where the map belongs, and the folder
   pkill -x "$(basename "$p")"
 elif [ $on = windows ]; then
   timeout 15 "$p" & photo 8 nomap; wait
+fi
+# A folder that he has shown it once is found again.
+case $on in mac) kept="$HOME/Library/Application Support/ww2" ;; windows) kept=$(cygpath -u "$APPDATA")/ww2 ;; esac
+if [ $on != linux ]; then
+  mkdir -p "$kept"; echo "$here/tools/ports/small" > "$kept/map.txt"
+  found=$(timeout 20 "$p" --check-map | head -1 | tr -d '\r'); rm "$kept/map.txt"
+  [ "$found" = "$here/tools/ports/small" ] && echo "ok    the folder shown once" || { echo "FAIL  the folder shown once: $found"; bad=1; }
 fi
 for f in europe title; do
   if [ "$(wc -c < "$at/$f.png" 2> /dev/null || echo 0)" -gt 200000 ]; then echo "ok    $f.png"; else echo "FAIL  no picture, or an empty one: $f.png"; bad=1; fi

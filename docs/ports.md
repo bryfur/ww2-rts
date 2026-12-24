@@ -5,15 +5,27 @@ The same program and the same recipe (`CMakeLists.txt`) everywhere. Linux and Wi
 
 ## For whoever plays
 
-**On a Mac** (Apple's processor, macOS 12 or later):
+Two things: the program, and a folder named `map` of 22.7 GB. On Windows (10 or later, a graphics card with Vulkan 1.3): unpack `WW2.zip`, start `ww2.exe`. Windows does not know us: *More info*, *Run anyway*.
+On a Mac (Apple's processor, macOS 12 or later): unpack `WW2.zip`, put `WW2.app` into Applications and open it. The first time it refuses, because Apple does not know us either: System Settings,
+Privacy & Security, *Open Anyway*; or in a terminal `xattr -dr com.apple.quarantine /Applications/WW2.app`.
 
-1. Unpack `WW2.zip`, put `WW2.app` into Applications and open it. Apple does not know us, so the first time it refuses: System Settings, Privacy & Security, *Open Anyway*. Or in a
-   terminal: `xattr -dr com.apple.quarantine /Applications/WW2.app`.
-2. It says that the map is not there and opens the folder where it belongs, `~/Library/Application Support/ww2/map`. Copy the map's files into it (22 GB; a link to a folder on another disk does as well).
-3. Open it again. Wars are saved beside the map, in `ww2/saves`.
+**The map**: put the folder beside the program, or start the game and show it where the folder is, once; it may lie on another disk. If a file is missing or cut short the game says which. `ww2 --check-map` reads
+every byte against the list `files.tsv` in the folder, in a minute or two. Wars are saved in the system's place for such files, not beside the program. The game fetches nothing from anywhere.
 
-The map comes from a folder and not from a server as in the browser: the reading of files is there already (`src/map/source.cpp`), a Mac has room for 22 GB, and nothing stops when the line does.
-`tools/ports/map FOLDER` (or `HOST:FOLDER`) gathers all it needs: map, weather, letters, models, music.
+`tools/ports/pack FOLDER` makes that folder, with the list. What is in it, and what a player needs of it:
+
+| | GB | Without it |
+|---|---|---|
+| `europe.map`, the finest tiles (heights every 32 m, what grows there every 16 m) | 10.9 | Everything close up at half the sharpness, and another war: battles are fought on these tiles |
+| `europe.map`, all coarser tiles | 6.1 | No land |
+| `south.map`, below 34° N | 3.0 | The land ends with Europe |
+| `europe.net`, roads, railways, rivers | 1.8 | No roads, no supply |
+| `models.pack` | 0.8 | Simple shapes |
+| weather, places, letters, the globe, the music and the rest | 0.1 | |
+
+So all of it. The finest tiles are spread over all of Europe, no thousand kilometres hold more than a twelfth of them, and there is no corner that no war reaches. It could be smaller without anybody seeing it, but
+that is a new map, with new hashes, for whoever has the map in hand. Measured on some hundred of the finest tiles: the plants packed harder, nothing lost, a fifth of them less (some 0.6 GB); heights kept to
+half a metre instead of a tenth, 38 % less (2.9 GB), to a metre 52 % (4.0 GB). With the coarser tiles and the south done alike some 17 GB instead of 22.7.
 
 ## Making it on a Mac
 
@@ -31,7 +43,7 @@ CMake fetches Dawn and checks it (`tools/webgpu/dawn.cmake`): the release of web
 | | |
 |---|---|
 | The window | `src/render/webgpu/window.cpp`: SDL's Metal view |
-| Files of its own | Started by a click a program has no folder: `settle()` in `src/app/main.cpp` goes to the one with `data/`, on a Mac inside `WW2.app` |
+| Files of its own | Started by a click a program has no folder: `settle()` in `src/app/where.cpp` goes to the one with `data/`, on a Mac inside `WW2.app`, and `askForMap()` asks for the map |
 | Stack of a thread | A Mac gives 512 KB, Linux 8 MB: `tools/mac/threads.cpp` asks for as much there |
 | Mathematics | Our own (`src/maths`). A Mac's compiler takes two of these calls together unless `-fmath-errno` is said, and arm64 would multiply and add in one step in log, log2 and pow: `src/maths/maths.cmake`. In the game the system's sine won over ours until ours was linked as objects: `CMakeLists.txt`; `tools/dev/same-maths` looks for that |
 | Sound | The mixer's sums in plain C++ where there is no SSE, in the same order: the same samples. Very small numbers are zero there too (FPCR) |

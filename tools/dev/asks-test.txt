@@ -1,0 +1,25 @@
+# start: --front
+# The slip on which an army asks: the first morning of the war, five armies wait, one after another; then all follow their plans. Germany, September 1939.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+click @decide:yes
+expect staffs ask: 5
+wait 0.6
+meet @ask
+click @ask:next
+wait 0.6
+mousemove @ask:course:1
+wait 0.3
+shot asks1
+click @ask:back
+wait 0.4
+click @ask:all
+wait 0.3
+key 5
+orders 6:00 plan
+wait 0.5

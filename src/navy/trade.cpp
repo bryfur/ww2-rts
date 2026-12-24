@@ -195,6 +195,17 @@ int Navy::flow(const std::string& id) const {
     return -1;
 }
 
+Navy::Missing Navy::missing(const std::string& id) const {
+    int64_t waits = 0, stopped = 0, sunk = 0, ships_ = 0;
+    if (book) for (size_t k = 0; k < book->routes.size() && k < traffic.size(); ++k) if (book->routes[k].id == id || book->routes[k].id == id + "~") {
+        const Traffic& t = traffic[k];
+        const int64_t many = book->routes[k].ships, sails = t.why == uint8_t(Stop::Ice) ? 1000 : t.open;
+        ships_ += many, (t.why == uint8_t(Stop::Danger) ? waits : stopped) += (1000 - sails) * many;
+        if (t.passed > 0) sunk += sails * std::min(t.sunk, t.passed) / t.passed * many;
+    }
+    return ships_ ? Missing{int(waits / ships_), int(stopped / ships_), int(sunk / ships_)} : Missing{};
+}
+
 bool Navy::prey(const Shore& s, uint8_t hunter, const Merchant& m) const {
     if (s.enemies(hunter, m.flag)) return true;
     if (m.route >= int(book->routes.size())) return false;

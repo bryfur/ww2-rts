@@ -36,7 +36,7 @@ New in the engine, for all of them: a route that brings weapons; a region whose 
 
 **Order.** France at both starts, then Britain, the Soviet Union, Italy, Spain. A country is ready when its output of 1936 to 1941 under history's policy is within a fifth of `accounts.tsv` where the source is sound, each fitted number is marked, and a change of each dial can be seen in the troops within a year.
 
-**Decided.** All five run on this engine whoever plays, switched on one at a time in `data/countries/economies.tsv` (`player` or `always`), each with Germany's war beside it in eight paired seeds or more. Until then a country gets men back at a rate a day, never tanks, guns or aircraft, and its shells have no end;
+**Decided.** All five run on this engine whoever plays, switched on one at a time in `data/countries/economies.tsv` (`player` or `always`), each with Germany's war beside it in eight paired seeds or more. Until then such a one of the six gets men back at a rate a day, never tanks, guns or aircraft, and its shells have no end; for all the others see "Everybody" below;
 `data/nation/nations.tsv` is read by nothing but a test. A day of one economy takes some 0.05 ms, five more are not felt.
 
 **In the campaign.** `Campaign::books(nation)` is the country's own: null while it keeps none; `home` stays Germany's. The others do not raise divisions yet (`Country::raises`): those that the calendar or a cause brings are manned and armed out of its depots as far as these go (`Economy::enrol`). Its fronts are the four sides
@@ -112,6 +112,43 @@ in no sum here. The hunger of the winter of 1936 to 1937 comes out of the harves
 
 **Weak.** Shells in tonnes are everywhere rounds of the sources times weights of ours. Stocks of the first day, floors, prices and how a year divides into months are ours. The Soviet market of goods and the farms' own bread are not told apart. The gold of Spain comes to Moscow by its day (5 November 1936), whatever becomes of that war here.
 Italy's classes come in October, not in spring. Britain's tanks of 1936 are fewer than the smallest share of a floor. Spain's works for arms are guesses of the accounts.
+
+## Everybody
+
+The six have folders. **Every other country of the chart has its books by one rule**, out of one row for each start: `src/nation/lands.cpp` makes in memory the same tables a folder has, for any day, and `load()` reads them as if they lay on a disk. No country's name stands in the code.
+
+| Table of `data/countries` | What |
+|---|---|
+| `lands_economy.tsv` | people at work, coal, ore, steel, oil, harvest, metal trades, railways, exports, gold, what the forces cost, trained men: 1 January 1936 and 1 September 1939; between them a straight line. The head says which columns have sources (League of Nations, Imperial Institute) and which are ours |
+| `lands_arms.tsv` | the weapons it had and made, a month |
+| `lands_trade.tsv` | what it bought and sold, from whom and to whom |
+| `lands_regions.tsv` | where its works stand: with the towns the works are lost |
+| `lands_sellers.tsv` | weapons that could be bought abroad: model, seller, price, months to the first, how many a month, from when until when |
+| `lands_words.tsv`, `lands_front.tsv` | how its books speak; what the front page says |
+
+- **How it is reckoned.** Everything balances on the first day: coal, steel, copper, light metal and bread that come in are shared out so that history's output is made of them; hands follow from what is dug and made; what the exports earn beyond the lines of the table buys cotton, machines and all else. The divisions are those on the chart, kinds that are alike taken together, thirteen at most; small arms by the head. `out/test_lands` runs a year of each country alone at both starts; `out/test_lands show Poland 1939-09-01 DIR` prints one by month and writes its tables for `out/economy --data DIR`.
+- **Whose.** The player's from the first morning. Others' when they go to war or call up their men for a crisis (`Campaign::moreBooks`), from that day; all others are what they were. `WW2_NO_LANDS=1`: only the player's.
+- **The minister** (`Campaign::minister`) looks after each of them that the computer leads, once a week, spread over the days: floor and steel to what the troops lack, more men called up when they are missing, one order abroad at a time for a fifth of what may be spent.
+- **Ways of trade** (`reach()`, once a week): a partner who is an enemy, has fallen or trades no more brings nothing; the others make up a third of it; what goes by sea comes as safely as the seas are.
+- **Weapons ordered abroad** (`order()`, `deliver()`, page Trade, part 32 of the save): a third is paid on the day; the first come after the months the works took, then so many every thirty days, by the way there is (`laneTo`); a seller who goes to war for himself keeps the rest. Whether a government lets them go is `wouldArm()`, a sum that can be read.
+- **In a file** such books stand whole, tables and all. So a saved war opens whatever has changed in the tables since. A war from before there were any gets the player's on its next evening.
+- **Weak.** Hands, floors, stores, budgets and all of `lands_arms.tsv` are from memory or ours. A new model of its own comes only by its row. Ships are steel without a number. Luxembourg, which had no army, has no row; Egypt, Iraq, Iran and Arabia go with Britain's wars and have none. Spain of 1936 has none, for it is soon two.
+
+## Japan, 1936 and 1939
+
+`tools/nation/country_JP.py`, both starts out of the same lists; `data/countries/JP/accounts.tsv` with its sources. **Kept by the tests alone** until Asia has its ground: Japan has no line in `economies.tsv`, and `links.tsv` has only the towns of its regions.
+The best of it is the American survey of 1947 (coal, ore, scrap, steel, aluminium by year and place, read as page images). The survey's own report on oil could not be opened: oil by year is half memory, how it divides into petrol, diesel and fuel oil is ours.
+- **The war in China does not end its peace,** as Ethiopia did not end Italy's: it eats shells, petrol, lorries and men (`away.west.*`) and keeps reservists under arms (`recall`). The war with America, Britain or the Netherlands does: from that day the routes over the sea are shut.
+- **Oil** is 4.5 million tonnes in store in 1936, 7 in 1939; four fifths of what comes is American, and `route.oil_america` and its like stand still when the oil is stopped. At war the fuel oil lasts about a year without wells.
+- **Two purses:** what goes to Manchuria and occupied China is paid in yen and buys nothing elsewhere; cotton, scrap, copper, machine tools and oil cost dollars.
+- **Korea, Formosa and Manchuria** are routes (rice, coal, pig iron) that are paid in yen, because Japan rules there; who grew and dug it is in the record. Koreans brought over by quota from the autumn of 1939 are in the curve `foreign`, by the calendar, in nobody's hand, and the report names who makes them work.
+
+| Start | Within | More |
+|---|---|---|
+| Japan 1936, to 1941 | steel 8 %, coal 13, coal from abroad 11, tanks, lorries, shells, aircraft 6 (a fifth too many in 1936), men of its army 5, fuel oil in store 9 | imports +22 to +31 % in 1936 and 1938; gold 50 % too high at the end of 1938; aluminium a fifth to a third too little from 1939 on |
+| Japan 1939, to 1941 | steel 12 %, tanks, aircraft, lorries, shells 3 % from 1940 on, fuel oil 8 | guns and tanks of the first four months +40 to +80 %; coal +14 to +21 |
+
+Of 263 rows of `start.tsv` 74 are borrowed and most others ours. Weak: stocks, floors, lorries before 1940, the shares of the months, ships (counted in destroyers).
 
 ## How a country is added
 

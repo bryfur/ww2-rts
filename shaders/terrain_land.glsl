@@ -224,7 +224,7 @@ void main() {
     vec2 local = vP * t.size;
     ivec2 w = t.world + ivec2(floor(local));
     vec2 f = fract(local);
-    bool by_ = !BEYOND(3.0);                                          // what changes slowly comes from the corners of the mesh
+    bool by_ = !BEYOND(3.0) || t.size < 2100.0;                       // what changes slowly comes from the corners of the mesh, 32 m apart at most
     float n1 = by_ ? vWide.y : noise(w, f, 211, 1u, foot), n2 = noise(w, f, 37, 2u, foot), n3 = noise(w, f, 5, 3u, foot);
     vec4 a = vec4(0), b = vec4(0);
     vec2 g = vec2(0);
@@ -429,10 +429,11 @@ void main() {
         float gone = t.level < 13u ? 1.0 : t.level > 13u ? 0.0 : smoothstep(0.80, 0.99, d / t.reach);
         vec3 bare_town = mix(town, paved, dense);
         if (gone > 0.0) {
-            float cells = t.size * (1.0 + m) / 256.0, known_ = max(1.0 - smoothstep(6.8, 7.8, near.w / cells), smoothstep(6.0, 10.0, foot));
-            vec3 c = vec3(0);
-            if (known_ > 0.0) c = blocks(w, f, foot, near.w, street, dense, n1, n2, style, town, paved) * known_;
-            if (known_ < 1.0) c += (1.0 - known_) * (dense > 0.0 ? mix(suburb(w, f, foot, n1, n2, n3, style, town), roofs(w, f, foot, n1, n2, n0, style), dense) : suburb(w, f, foot, n1, n2, n3, style, town));
+            dense = max(dense, 0.75 * smoothstep(0.52, 0.72, 0.6 * n1 + 0.4 * n2));              // among the gardens of a suburb quarters as close as in a town
+            float cells = t.size * (1.0 + m) / 256.0, known_ = max((1.0 - smoothstep(6.8, 7.8, near.w / cells)) * step(cells, 40.0), t.roofs.w > 0u ? step(cells, 40.0) : smoothstep(6.0, 10.0, foot));       // a coarse tile, while the fine ones are on their way, does not know the small streets
+            vec3 c = vec3(0), garden = mix(town, srgb(vec3(0.315, 0.350, 0.215) * (0.85 + 0.3 * n2)), 0.5);               // with its trees
+            if (known_ > 0.0) c = blocks(w, f, foot, near.w, street, dense, n1, n2, style, garden, paved, t.roofs) * known_;
+            if (known_ < 1.0) c += (1.0 - known_) * (dense > 0.0 ? mix(suburb(w, f, foot, n1, n2, n3, style, garden), roofs(w, f, foot, n1, n2, n0, style), dense) : suburb(w, f, foot, n1, n2, n3, style, garden));
             bare_town = mix(bare_town, c, gone);
         }
         town = bare_town;
@@ -572,7 +573,7 @@ void main() {
     vec3 sun = BEYOND(2.7) ? normalize(mix(frame.sun, normalize(vec3(-0.55, 0.55, 0.62)), high)) : frame.sun;
     float lit = max(dot(nrm, sun), 0.0) / max(sun.z, 0.2);
     if (lit > 1.0) lit = 1.0 + (lit - 1.0) / (0.55 + 0.45 * lit + 0.6 * (lit - 1.0));             // a bank that faces the low sun is bright, not white
-    lit *= sunlight(vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade) * (by_ ? vWide.w : cloudShade(vPos)) * mix(1.0, reached, a.z);
+    lit *= (foot > 1.5 ? sunlightFar(vPos, frame.shadeTexel, frame.shade) : sunlight(vPos, vec3(0, 0, 1), frame.shadeTexel, frame.shade)) * (by_ ? vWide.w : cloudShade(vPos)) * mix(1.0, reached, a.z);
     vec3 light = frame.sunlit * vec3(0.62, 0.64, 0.69) * lit + frame.skylit * (0.55 + 0.45 * nrm.z) / (1.0 + 0.7 * max(-deep_, 0.0));
     // Further off the mesh has no walls that could shade a trench: little light gets into it all the same.
     if (deep_ < -0.15) light *= 1.0 - 0.55 * smoothstep(0.15, 0.8, -deep_) * smoothstep(90.0, 190.0, d);

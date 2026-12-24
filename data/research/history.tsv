@@ -279,3 +279,12 @@ ES	light	T-26 and Panzer I	what the civil war left, kept running at Trubia	1936-
 ES	antitank1	45 mm and 3.7 cm guns	what the Soviet Union and Germany had sent	1936-10	1938-03	at45es	pierce=43/35/28	enwiki: 45 mm anti-tank gun M1937 (53-K)	medium	
 ES	allmetal	Messerschmitt Bf 109	left by the Condor Legion	1937-06	1939-04		speed=470;reach=330	enwiki: Condor Legion	medium	
 ES	bomber2	Heinkel He 111	left by the Condor Legion	1937-03	1939-04	sm79es	speed=400;reach=1000;bombs=1500	enwiki: Condor Legion	medium	
+JP	antitank1	37 mm gun Type 94	the army's technical bureau, Tokyo	1933-07	1936-07		pierce=37/32/25	jawiki: 九四式三十七粍砲	medium	
+JP	antitank2	47 mm gun Type 1	the arsenal at Osaka	1938-06	1942-05		pierce=62/52/39	enwiki: Type 1 47 mm anti-tank gun	medium	
+JP	fighter2	Ki-43 Hayabusa	Nakajima, Ota	1937-12	1941-10		speed=495;reach=880	enwiki: Nakajima Ki-43	medium	
+JP	dive	D3A	Aichi, Nagoya	1936-06	1939-12			enwiki: Aichi D3A	medium	
+JP	lightflak	20 mm gun Type 98	the arsenal at Kokura	1935-06	1938-10			enwiki: Type 98 20 mm AA machine cannon	medium	
+JP	landing	Daihatsu boats and the Shinshu Maru	the army's shipping command, Ujina	1930-06	1935-03			enwiki: Daihatsu-class landing craft; enwiki: Japanese landing craft carrier Shinshū Maru	medium	
+JP	corvette	Etorofu class	the shipyards at Hitachi and Mitsui	1941-11	1943-05			enwiki: Etorofu-class escort ship	medium	
+JP	coalpetrol	Oil from coal and shale	the navy's fuel depot, Tokuyama, and the South Manchuria Railway, Fushun	1928-01	1939-02			jawiki: 陸軍燃料廠; memory	low	
+JP	airborne	Parachute troops	the army, Nyutabaru, and the navy, Tateyama	1940-11	1942-01			enwiki: Teishin Shudan; memory	low	

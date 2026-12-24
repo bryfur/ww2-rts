@@ -211,6 +211,7 @@ public:
     std::vector<Saved> saved() const;                           // the newest first
     bool save(const std::string& name, const std::string& line, std::string& error);
     bool load(const std::string& path, std::string& error);     // a file that is refused changes nothing
+    std::string broken;                                         // why the first war, which lies behind the title, cannot be read: then there is no game (main.cpp)
     int wars = 0;                                               // goes up with every war that is begun or opened: whoever keeps something of the war from frame to frame looks here, and not at the clock
     std::string start;                                          // which one: an id of data/starts.tsv; empty: the first
     bool newWar(std::string* error = nullptr);                  // that of `start` and `country`, on its eve. False: it cannot be begun; the war before goes on, and both name that one again

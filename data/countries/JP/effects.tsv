@@ -7,7 +7,7 @@ act	anticomintern	2		alarm SU -2;alarm DE 1;alarm GB -1	Japan signs with Germany
 act	anticomintern	3		alarm SU -6;alarm GB -3;alarm DE 4;favour SU 6 kept out of Berlin's pact		
 act	bridge	2		wait 150;alarm CN -3;alarm US -1;will -1		What was signed on 11 July 1937 and overtaken
 act	peacetalks	2		instead;favour CN 22 kept to the terms of November;firm CN -5;will -4;alarm US -3;alarm GB -2		Then peace can be asked for under Diplomacy, and the war is not declared to be one against Chiang himself. General Tada's course
-act	wuhanfalls	2		instead;favour CN 14 took back that it would not speak with him;alarm US -3;alarm GB -3;will -3		Without the proclamation Wang stays in Chungking
+act	wuhanfalls	2		instead;favour CN 14 taken back that it would not speak with him;alarm US -3;alarm GB -3;will -3		Without the proclamation Wang stays in Chungking
 act	wuhanfalls	3		alarm US -2;alarm GB -2		
 act	tientsin	2		wait 60;alarm GB -1		
 act	burmaroad	2		wait 90;alarm GB -1		
@@ -19,3 +19,83 @@ act	neutralsuj	3		alarm SU 3;alarm DE -3;favour DE 5 kept its hands free against
 act	saigon	2		instead;alarm US -3;alarm GB -3;alarm FR -2;favour FR 4 paid for its rice and asked for no airfields		The oil goes on coming as long as nothing else stops it
 act	pearlharbor	2		wait 45;alarm US -2		Every month costs oil
 act	hokushin	2		wait 45;alarm SU 1		
+1936-Q1	The generals behind the captains	1	officersrise,!war:JP-CN			
+1936-Q1	The generals behind the captains	2		urge suiyuan -20;urge bridge -12;urge khasan -8;staff 105 for 3;will -3;alarm CN -1		
+1936-Q1	The generals behind the captains	3		urge suiyuan 10;urge bridge 8;will 1;alarm US 1;alarm GB 1		
+1936-Q2	Serving officers only	1	officersrise			
+1936-Q2	Serving officers only	2		urge bridge -12;urge tripartite -6;staff 104 for 3;will -2;alarm GB -1		Then an army that says no has to say it by itself
+1936-Q2	Serving officers only	3		urge bridge -5;will -1		
+1936-Q2	Two wars in one budget	1	!war:JP			
+1936-Q2	Two wars in one budget	2		pace JP 12 for 8;alarm SU 4;alarm US -2;dial floor.ships 75% for 8;dial floor.tanks 120% for 8		
+1936-Q2	Two wars in one budget	3		pace JP -12 for 8;alarm US 4;alarm GB 3;alarm SU -3;dial floor.ships 125% for 8;dial floor.tanks 85% for 8		
+1936-Q2	Two wars in one budget	4		pace JP -15 for 8;alarm US -3;alarm SU -3;alarm GB -2;gold 60;will -2		
+1936-Q3	North or south	1	!war:JP			
+1936-Q3	North or south	2		alarm US -4;alarm GB -4;alarm NL -4;alarm SU 5;urge khasan 8;works SU 300;urge saigon -8		
+1936-Q3	North or south	3		alarm SU -5;urge khasan -10;urge khalkhin -10;alarm NL 2;alarm GB 1;afield oil 40 in 360d;gold -20;staff 103 for 2		
+1936-Q3	North or south	4		stake northchina -8;urge bridge -12;alarm US -4;alarm GB -4;alarm SU -3;pace JP -12 for 8;will -3		
+1936-Q4	After the Mongols were beaten	1	tried:suiyuan,!war:JP-CN			
+1936-Q4	After the Mongols were beaten	2		stake northchina 6;urge bridge 14;alarm CN 6;alarm SU 3;gold -8		
+1936-Q4	After the Mongols were beaten	3		rest suiyuan;alarm CN -4;alarm SU -2;staff 103 for 2;will -1		
+1937-Q1	What we want in North China	1	!war:JP-CN			
+1937-Q1	What we want in North China	2		urge bridge -14;alarm CN -5;alarm GB -2;gold 5;staff 104 for 2;will -1		
+1937-Q1	What we want in North China	3		urge bridge 10;stake northchina 5;alarm CN 6;alarm US 2;alarm GB 3		
+1937-Q2	Bombers or fighters	1	!war:JP			
+1937-Q2	Bombers or fighters	2		study fighter2 200;alarm SU -2;dial floor.planes 104% for 6		
+1937-Q2	Bombers or fighters	3		drill 15;study octane 150;gold -10;pace JP -4 for 6		
+1937-Q3	Whom to send to China	1	war:JP-CN			
+1937-Q3	Whom to send to China	2		afield strikes 125 for 240d;firm CN -2;alarm SU -4;pace SU -3 for 4;will 1;urge khasan -10		
+1937-Q3	Whom to send to China	3		afield called 40 for 270d;afield strikes 70 for 270d;alarm US -2;alarm GB -2;will -2;gold 20;firm CN 2		
+1937-Q4	Imperial General Headquarters	1	war:JP-CN			
+1937-Q4	Imperial General Headquarters	2		staff 104 for 3;favour CN 4 let its Prime Minister hear of the war;urge peacetalks -10;will -1		
+1937-Q4	Imperial General Headquarters	3		staff 107 for 8;alarm US -1;afield strikes 90 for 180d		
+1938-Q1	The law for mobilisation	1	war:JP-CN			
+1938-Q1	The law for mobilisation	2		will 2;pace JP -5 for 6;gold -10;dial floor.guns 95% for 6		
+1938-Q1	The law for mobilisation	3		will 3;pace JP -12 for 8;gold -30;alarm US -1;dial floor.guns 85% for 8;dial steel.civil 115% for 8		
+1938-Q2	Hankow, or enough	1	war:JP-CN,losing:CN,!wuhanfalls			
+1938-Q2	Hankow, or enough	2		afield halt for 180d;afield called 60 for 360d;gold 30;alarm US -3;alarm GB -3;firm CN 2;favour CN 5 stopped before Hankow;will -2		
+1938-Q2	Hankow, or enough	3		afield strikes 78 for 270d;gold 10;firm CN 1		
+1938-Q3	A hill in Korea's corner	1	tried:khasan			
+1938-Q3	A hill in Korea's corner	2		alarm SU -5;urge khalkhin -14;rest khasan;staff 103 for 2;will -2		
+1938-Q3	A hill in Korea's corner	3		alarm SU 8;pace SU 6 for 4;urge khalkhin 10;gold -8;will 1		
+1938-Q4	What an occupied land needs	1	war:JP-CN,losing:CN			
+1938-Q4	What an occupied land needs	2		alarm US -4;alarm GB -4;firm CN -2;staff 104 for 3;will -1		
+1938-Q4	What an occupied land needs	3		firm CN -3;favour CN 5 given its towns their councils back;afield strikes 85 for 270d;alarm US -2;will -2;gold -8		
+1939-Q1	Hainan	1	war:JP-CN,!beaten:FR			
+1939-Q1	Hainan	2		alarm FR -4;alarm GB -3;alarm US -3;alarm NL -3;firm CN 1		The globe has the island as Japan's from history's day on; the word is what counts here
+1939-Q1	Hainan	3		alarm FR -7;alarm GB -3;alarm US -2;firm CN -1;favour FR 6 promised to keep away from Hainan;will -1		
+1939-Q1	The fourth programme	1	londonends			
+1939-Q1	The fourth programme	2		study carrierplane 250;study carrier 200;alarm US 1;will -1;dial floor.planes 112% for 8;dial floor.ships 92% for 8		
+1939-Q1	The fourth programme	3		study corvette 350;study asdic 200;alarm US -2;alarm GB -1;afield oil 25 in 360d;will -2;dial floor.ships 108% for 8		
+1939-Q2	Who draws the border	1	!khalkhin,!war:JP-SU			
+1939-Q2	Who draws the border	2		urge khalkhin -20;alarm SU -2;staff 104 for 2;will -1		
+1939-Q2	Who draws the border	3		rest khalkhin;alarm SU -7;urge neutralsuj 8;alarm DE 1;will -2;favour SU 5 marked the border with it		
+1939-Q3	Europe has its war	1	war:DE-GB,!beaten:FR			
+1939-Q3	Europe has its war	2		alarm GB -6;alarm FR -5;alarm US -3;alarm DE 4;urge tripartite -8;firm CN -2		
+1939-Q3	Europe has its war	3		alarm GB 6;alarm FR 5;alarm US 5;alarm DE -5;urge tripartite 10;will 1		
+1939-Q4	Prices	1	war:JP-CN			
+1939-Q4	Prices	2		gold 22;will -2;pace JP -3 for 4		
+1939-Q4	Prices	3		pace JP -10 for 6;afield strikes 80 for 360d;gold 40;will 2;dial steel.civil 112% for 6		
+1940-Q1	Three regiments or four	1	war:JP-CN			
+1940-Q1	Three regiments or four	2		pace JP -12 for 8;drill 25;dial floor.trucks 120% for 8;afield oil -15		
+1940-Q1	Three regiments or four	3		afield called 60 for 360d;drill 15;gold 25;afield strikes 85 for 360d;alarm CN -1		
+1940-Q2	Do not miss the bus	1	beaten:FR,!saigon			
+1940-Q2	Do not miss the bus	2		urge tonkin -12;urge saigon -12;gold -60;afield oil 60 in 180d;alarm NL -3;alarm GB -3;alarm US -3		
+1940-Q2	Do not miss the bus	3		urge tonkin -20;urge saigon -20;urge tripartite -12;alarm US -5;alarm GB -4;alarm DE 3;will -3;afield strikes 115 for 240d		
+1940-Q3	The end of the parties	1	beaten:FR			
+1940-Q3	The end of the parties	2		will 3;alarm US 5;alarm GB 3;alarm DE -3;staff 97;gold -10;urge tripartite 6		
+1940-Q3	The end of the parties	3		will -3;alarm US -4;alarm GB -3;staff 104 for 3;urge tripartite -6;pace JP -5 for 4		
+1940-Q4	How long the tanks last	1	tripartite,!oilstop			
+1940-Q4	How long the tanks last	2		afield oil 50 in 180d;drill -15;alarm US -1;will -1		
+1940-Q4	How long the tanks last	3		alarm US -7;alarm GB -3;alarm DE 6;urge saigon -10;will -3;favour US 5 let the pact with Berlin sleep		
+1941-Q1	A school for the jungle	1	!war:JP-US			
+1941-Q1	A school for the jungle	2		drill 20;study airborne 200;gold -10;afield strikes 85 for 240d;alarm GB 2		
+1941-Q1	A school for the jungle	3		drill -5;alarm GB -1;alarm NL -1;urge saigon -4;will -1		
+1941-Q2	Germany turns east	1	war:DE-SU,!war:JP-US			
+1941-Q2	Germany turns east	2		rest hokushin;alarm SU -8;alarm DE 6;pace SU 4 for 4;favour SU 8 told it that nothing would come from the east;urge saigon 6		
+1941-Q2	Germany turns east	3		rest hokushin;urge saigon -12;alarm US -4;alarm GB -3;alarm DE 5;alarm SU -4;will -3;afield called 60 for 360d;gold 20		
+1941-Q3	Twelve thousand tonnes a day	1	oilstop,!war:JP-US			
+1941-Q3	Twelve thousand tonnes a day	2		afield oil 90 in 120d;drill -25;urge pearlharbor -8;will -2		
+1941-Q3	Twelve thousand tonnes a day	3		afield oil 60 in 90d;goods grain -150 in 120d;will -3		
+1941-Q4	Who follows Prince Konoe	1	oilstop,!war:JP-US			
+1941-Q4	Who follows Prince Konoe	2		urge pearlharbor -14;alarm US -4;alarm GB -3;will -4;staff 106 for 3		
+1941-Q4	Who follows Prince Konoe	3		urge pearlharbor -10;alarm US -2;will -3;staff 104 for 3		

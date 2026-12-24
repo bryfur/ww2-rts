@@ -1,0 +1,278 @@
+# Japan on 1939-09-01. Written by tools/nation/country_JP.py; keys as in data/nation/1936-01-01/start.tsv. source: a key of sources.tsv of the country; ours; borrowed: Germany's figure.
+key	value	unit	source	confidence	note
+stock.coal	1300	kt	JP_USSBS36	medium	698 kt in April 1936, 1,145 in April 1939
+stock.ore	5900	kt	JP_USSBS36	medium	Iron in ore, scrap and pig iron: 3,387 kt of scrap in April 1936, 4,821 in April 1939
+stock.steel	520	kt	ours	low	
+stock.copper	55	kt	ours	low	
+stock.aluminium	8	kt	ours	low	
+stock.rubber	18	kt	ours	low	
+stock.explosive	24	kt	ours	low	
+stock.avgas	170	kt	ours	low	How the oil in store divides is ours: 4,500 kt in 1936, 7,000 in 1939 (accounts.tsv: stock.oil), more than half of it the navy's
+stock.petrol	560	kt	ours	low	
+stock.diesel	620	kt	ours	low	
+stock.fueloil	5650	kt	ours	low	
+stock.grain	10800	kt	ours	low	Rice and barley on the farms and in the storehouses, some weeks after the harvest and before it
+shells.small	26	kt	ours	low	Shells: 110 and 190 kt of the army (ours, before the 250 of January 1941), and the navy's bombs
+shells.light	82	kt	ours	low	
+shells.heavy	58	kt	ours	low	
+shells.armour	2	kt	ours	low	
+shells.flak	11	kt	ours	low	
+shells.bombs	26	kt	ours	low	
+capacity.mines	4420	kt	JP_USSBS36	medium	41,803 kt in the year 1936, 52,409 in 1939
+capacity.oremines	46	kt	ours	low	Iron in the ore: 620 kt of ore a year in 1936, 840 in 1939
+capacity.steelworks	690	kt	JP_USSBS36	medium	6,153 kt a year of open hearths in 1937, 600 of electric furnaces; what they reached is less
+capacity.synthetic	11	kt	ours	low	Fushun shale is Manchuria's and comes by a route
+capacity.refinery	36	kt	ours	low	Own crude alone: 350 kt a year. What is refined of crude from abroad comes in as products, by the routes
+capacity.buna	0.01	kt	ours	low	None yet
+capacity.smelters	2.5	kt	JP_USSBS36	medium	5,707 t in the year 1936, 29,559 in 1939, 71,740 in 1941
+capacity.powder	5.2	kt	ours	low	
+floor.ammo	34	MRM	ours	low	From what was made, as all floors here
+floor.guns	11	MRM	ours	low	
+floor.tanks	3.3	MRM	ours	low	
+floor.trucks	21	MRM	ours	low	Every lorry of the country, not the army's alone
+floor.planes	56	MRM	ours	low	
+floor.ships	52	MRM	ours	low	
+floor.rail	11	MRM	ours	low	
+floor.civil	180	MRM	ours	low	
+men.farm	5900	thousand	WP_JPCENSUS	medium	Census of 1930: 14.1 million on farms, 7.5 of them women; how men and women divide by branch is ours, here and below
+men.base	1010	thousand	ours	low	Mines, iron, chemicals and power
+men.arms	1850	thousand	ours	low	Metal, machines, ships, aircraft, instruments
+men.build	1000	thousand	ours	low	
+men.transport	1200	thousand	ours	low	
+men.civil	6100	thousand	ours	low	What is left: textiles, trade, offices, service
+women.farm	7500	thousand	WP_JPCENSUS	medium	
+women.base	120	thousand	ours	low	Women worked underground until 1933, and again from 1939 on
+women.arms	330	thousand	ours	low	
+women.build	70	thousand	ours	low	
+women.transport	110	thousand	ours	low	
+women.civil	4300	thousand	ours	low	The mills before all
+foreign.farm	0		ours	low	Koreans brought over since the autumn of 1939 (JP_LABOUR): how they divide between trades is ours, here and below
+foreign.base	640		ours	low	Coal and metal mines first
+foreign.arms	80		ours	low	Ironworks
+foreign.build	260		ours	low	Dams, harbours, airfields
+foreign.transport	20		ours	low	
+foreign.civil	0		ours	low	
+service.army	555	thousand	ours	low	The classes with the colours and the career soldiers; who was called back for China is in the rows recall: 240 thousand together in 1936, 1,249 in 1939 (data/world/army_sums.tsv)
+service.air	60	thousand	ours	low	The army's airmen, counted here apart from it
+service.navy	180	thousand	memory	medium	
+rm_per_worker	200		ours	low	Small workshops, old machines, many hands, long days
+shell_price	3300		borrowed	low	As in Germany
+powder_per_shell	260		borrowed	low	As in Germany
+copper_home	8.8	kt	memory	medium	Ashio, Besshi, Hitachi
+copper_civil	8	kt	ours	low	
+rubber_civil	1.2	kt	ours	low	
+ore_per_steel	900		ours	low	Iron in ore, scrap and pig iron bought or dug, over steel made; the rest is scrap of the works' own
+lean_ore	1000		ours	low	Everybody's
+lean_loss	600		borrowed	low	As in Germany
+rolled	760		ours	low	
+ore_flow	0	kt	ours	low	
+ore_days	60		ours	low	
+steel_returned	700		borrowed	low	As in Germany
+steel_buffer_days	35		borrowed	low	As in Germany
+export_steel	55	kt	ours	low	To Manchuria and China, for railways and works there
+synthetic_liquid	833		borrowed	low	As in Germany
+refinery_avgas	20		ours	low	
+refinery_petrol	240		ours	low	
+refinery_diesel	230		ours	low	
+refinery_fueloil	430		ours	low	
+mines_own_coal	60		ours	low	
+coal_railway	400	kt	ours	low	
+coal_power	2620	kt	ours	low	Industry, gas, bunkers of ships, cement, and power where the rivers do not give it
+coal_homes	280	kt	ours	low	Most hearths burn charcoal and wood
+coal_export	141	kt	JP_USSBS36	medium	1,988 kt in 1936, 1,689 in 1939
+coal_per_steel	1350		ours	low	
+coal_per_oil	4500		borrowed	low	As in Germany
+miners_per_mt	78000		JP_USSBS36	medium	338 thousand for 55.6 million tonnes in 1941 was far more a head; here by the month and with the men above ground
+steelmen_per_mt	330000		ours	low	
+chemists	420000		ours	low	
+chemists_more	15000		ours	low	
+wagons	88000		memory	medium	State railways, 15 tonnes each, on narrow gauge
+locomotives	4500		memory	medium	
+wagon_turn	4400		ours	low	Short ways, and quick
+loads_per_locomotive	4700		ours	low	
+loads_army	30000		ours	low	
+loads_industry	330000		ours	low	Much goes by coasting ships, which these books do not have
+loads_food	115000		ours	low	
+coal_by_rail	450		ours	low	The rest by coasters round the islands
+front_turn	4600		borrowed	low	As in Germany
+transport_workers	1310	thousand	ours	low	
+wagon_wear	1500		borrowed	low	As in Germany
+locomotive_wear	2000		borrowed	low	As in Germany
+rail_metres_per_1000	500		borrowed	low	As in Germany
+region_recovery	80		borrowed	low	As in Germany
+avgas_reserve	1400		borrowed	low	As in Germany
+diesel_reserve	800		borrowed	low	As in Germany
+bomb_repair	12		borrowed	low	As in Germany
+steel_per_builder	45		ours	low	
+upkeep_steel	48	kt	ours	low	
+cost_mines	900		borrowed	low	As in Germany
+cost_oremines	2500		borrowed	low	As in Germany
+cost_steelworks	7000		borrowed	low	As in Germany
+cost_synthetic	11000		borrowed	low	As in Germany
+cost_refinery	3000		borrowed	low	As in Germany
+cost_buna	45000		borrowed	low	As in Germany
+cost_smelters	18000		borrowed	low	As in Germany
+cost_powder	9000		borrowed	low	As in Germany
+cost_floor	3300		borrowed	low	As in Germany
+lead_mines	12		borrowed	low	Germany's by nothing, 1
+lead_oremines	10		borrowed	low	Germany's by nothing, 1
+lead_steelworks	18		borrowed	low	Germany's by nothing, 1
+lead_synthetic	18		borrowed	low	Germany's by nothing, 1
+lead_refinery	9		borrowed	low	Germany's by nothing, 1
+lead_buna	15		borrowed	low	Germany's by nothing, 1
+lead_smelters	12		borrowed	low	Germany's by nothing, 1
+lead_powder	10		borrowed	low	Germany's by nothing, 1
+lead_floor	9		borrowed	low	Germany's by nothing, 1
+floor_grow_most	80		borrowed	low	Germany's by nothing, 1
+floor_grow_least	1500		ours	low	
+floor_useful_most	380		borrowed	low	As in Germany
+machine_wear	22		borrowed	low	As in Germany
+machine_need	50		borrowed	low	As in Germany
+stores_per_man	12		borrowed	low	As in Germany
+parts_share	420		borrowed	low	As in Germany
+floor_move_most	90		borrowed	low	Germany's by nothing, 1
+floor_move_kept	880		borrowed	low	Germany's by nothing, 1
+floor_move_months	4		borrowed	low	Germany's by nothing, 1
+retool_months	2		borrowed	low	As in Germany
+ships_under_construction	420		borrowed	low	As in Germany
+comfort_floor	760		borrowed	low	As in Germany
+civil_fuel_least	190		borrowed	low	As in Germany
+civil_fuel_loss	160		borrowed	low	As in Germany
+farm_diesel_least	900		ours	low	Hardly a machine on the fields: men, women and oxen
+farm_diesel_loss	20		ours	low	
+armed_enough	800		borrowed	low	As in Germany
+supplied_enough	800		borrowed	low	As in Germany
+new_men	3000		ours	low	
+farm_exempt	560		borrowed	low	As in Germany
+farm_workers	13400	thousand	WP_JPCENSUS	medium	
+shells_wasted	12		borrowed	low	As in Germany
+urgent_share	500		borrowed	low	As in Germany
+grain_head	17.5		ours	low	
+foreign_peace	1000	thousand	ours	low	All of them are counted, in peace as in war
+foreign_food	650		borrowed	low	As in Germany
+forces_food	500		borrowed	low	As in Germany
+asked_over	1150		borrowed	low	As in Germany
+training_months	3		borrowed	low	As in Germany
+trades_need	120		borrowed	low	As in Germany
+trained_reserve	90000		ours	low	
+recruits_in_training	0		ours	low	
+comb_to_base	250		borrowed	low	As in Germany
+wounded_return	700		borrowed	low	As in Germany
+wounded_discharged	87		borrowed	low	As in Germany
+civil_workers	10400	thousand	ours	low	
+civil_goods_1939	70000		ours	low	
+cohort_fit	400		ours	low	
+grain_need	1310	kt	ours	low	Rice, barley and wheat to eat, for seed, sake and fodder: harvests and what came in, some 15.2 Mt a year
+harvest	13800	kt	memory	medium	8,625 kt of rice in 1935, 9,880 in 1938, and 3 million of barley and wheat
+nitrogen_to_powder	40		ours	low	
+petrol_home_army	6	kt	ours	low	
+diesel_home_army	3	kt	ours	low	
+petrol_air_force	3	kt	ours	low	
+avgas_training	12	kt	ours	low	
+fueloil_navy	145	kt	ours	low	More than a million tonnes a year, exercises and what is lost by evaporation with them
+diesel_navy	10	kt	ours	low	
+petrol_civil	42	kt	ours	low	On tickets since May 1938
+diesel_civil	42	kt	ours	low	Fishing boats and ships
+fueloil_civil	185	kt	ours	low	
+avgas_per_sortie	1100		borrowed	low	As in Germany
+sorties_per_plane	500		borrowed	low	As in Germany
+squadrons_fighters	760		ours	low	
+squadrons_heavy_fighters	0		ours	low	
+squadrons_bombers	640		ours	low	
+squadrons_dive_bombers	400		ours	low	
+squadrons_transports	70		ours	low	
+idle	250	thousand	ours	low	The count of 1936 has 340 thousand; those who went home to the village are not in it
+reserve	700	thousand	ours	low	Men of the second reserve, taken but never trained
+reserve_served	1500	thousand	ours	low	accounts.tsv: reserve.trained, and those of them who are in China
+officers	24000		ours	low	The army's career officers
+reserve_officers	60000		ours	low	
+cadets	2600		ours	low	
+officers_other	90		ours	low	
+officers_lost	110		ours	low	
+officers_of_class	35		borrowed	low	As in Germany
+officers_joined	29		borrowed	low	As in Germany
+officers_peace	44		borrowed	low	As in Germany
+officers_war	22		borrowed	low	As in Germany
+winter_build	800		borrowed	low	As in Germany
+trades_hire	35		borrowed	low	As in Germany
+aircraft_worn	32		borrowed	low	As in Germany
+aircraft_retired	45		borrowed	low	As in Germany
+fit_least	450		borrowed	low	As in Germany
+peace_strength	760		ours	low	The mean of its divisions
+ration_at	1000		ours	low	
+winter_other	18		borrowed	low	As in Germany
+hired_of	9		borrowed	low	As in Germany
+export_free	520		ours	low	What did not go to Manchuria and occupied China, which paid in yen (accounts.tsv: exports.bloc)
+export_dumped	700		ours	low	
+free_metals	900		ours	low	
+free_food	200		ours	low	Rice comes from Korea and Formosa
+free_fibres	930		ours	low	Cotton from America and India, wool from Australia
+free_rest	700		ours	low	Machine tools
+swap_dearer	1200		ours	low	
+swap_food	700		ours	low	
+swap_fibres	100		ours	low	
+swap_ore	350		ours	low	
+swap_oil	60		ours	low	
+swap_metals	150		ours	low	
+swap_rubber	0		ours	low	
+swap_rest	400		ours	low	
+class_serving	420	thousand	ours	low	Of 630 thousand who are looked at: a sixth taken in 1935, half in 1938
+class_age	11		ours	low	Two years with the colours
+exchange	460	MRM	BMS41	medium	425 million dollars of gold at the end of 1935; in September 1939 164 and, ours, what lay in New York
+exchange_kept	300	MRM	ours	low	What the Bank of Japan will not touch
+abroad_metals	20	MRM	ours	low	Tin, lead, zinc, nickel, manganese
+abroad_food	11	MRM	ours	low	Sugar, soya, salt
+abroad_fibres	38	MRM	ours	low	Cotton for 850 million yen in 1936, for 460 in 1939; wool, pulp
+abroad_rest	46	MRM	ours	low	Machines, timber, phosphates
+abroad_grows	100		ours	low	
+soldier_costs	170		ours	low	So that the forces cost what the budgets say
+fort_costs	400		ours	low	
+credit	60	MRM	ours	low	The Bank takes the loans
+price_weight	30000000		borrowed	low	As in Germany
+war.copper_home	9	kt	ours	low	Once war has come
+war.copper_civil	2	kt	ours	low	Once war has come
+war.rubber_civil	1	kt	ours	low	Once war has come
+war.ore_per_steel	900		ours	low	As in peace
+war.ore_flow	0	kt	ours	low	As in peace
+war.ore_days	60		ours	low	As in peace
+war.export_steel	55	kt	ours	low	Once war has come
+war.coal_power	2350	kt	ours	low	Once war has come
+war.coal_homes	280	kt	ours	low	As in peace
+war.coal_export	141	kt	JP_USSBS36	medium	As in peace
+war.loads_army	60000		ours	low	Once war has come
+war.loads_industry	330000		ours	low	As in peace
+war.loads_food	115000		ours	low	As in peace
+war.upkeep_steel	48	kt	ours	low	As in peace
+war.new_men	3000		ours	low	As in peace
+war.civil_goods_1939	70000		ours	low	As in peace
+war.petrol_home_army	12	kt	ours	low	Once war has come
+war.diesel_home_army	8	kt	ours	low	Once war has come
+war.petrol_air_force	6	kt	ours	low	Once war has come
+war.avgas_training	14	kt	ours	low	Once war has come
+war.fueloil_navy	300	kt	ours	low	The fleet at war: some 3.6 million tonnes in 1942 (memory)
+war.diesel_navy	22	kt	ours	low	Once war has come
+war.petrol_civil	14	kt	ours	low	Once war has come
+war.diesel_civil	18	kt	ours	low	Once war has come
+war.squadrons_fighters	1100		ours	low	Once war has come
+war.squadrons_heavy_fighters	0		ours	low	Once war has come
+war.squadrons_bombers	800		ours	low	Once war has come
+war.squadrons_dive_bombers	600		ours	low	Once war has come
+war.squadrons_transports	150		ours	low	Once war has come
+norm.synthetic	3	kt	ours	low	
+norm.powder	5.2	kt	ours	low	The works of 1939
+buys_in_war	1		ours	low	From Manchuria, China and whatever is taken
+called_at	20		ours	low	
+called_most	1200	thousand	ours	low	
+recall_ready	1		ours	low	
+stores_bought	100		ours	low	
+flight	25	MRM	ours	low	What leaves in a month when the yen is dearer or cheaper by the whole of its worth than it was in history
+home_prices	1000		ours	low	
+week_usual	54		ours	low	Ten hours, and every second Sunday
+hoard_fueloil	30		ours	low	Months of use that are laid by: the navy fills its tanks for two years
+trucks_home	40		ours	low	Little of the country moves by lorry
+gold_from	0		ours	low	The yen bloc and the rest of the world are two purses
+trains_usual	10		ours	low	
+from_land	25	thousand	ours	low	Second sons and daughters go to the towns: 14.1 million on farms in 1930, 13.8 in 1940, while the villages had more children than land
+war.trains_usual	80		ours	low	
+by_region	1		ours	low	
+fit_until	194201		ours	low	How far out/economy --fit follows the lists

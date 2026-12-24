@@ -199,10 +199,9 @@ SeaBooks seaBooks(const Game& g) {
         const nation::Data& d = *k->files->data;
         const auto now = k->economy.now();
         const auto* last = k->economy.months().empty() ? nullptr : &k->economy.months().back();
-        const int month = calendar::monthOf(g.war->hour / 24) % 12;
-        std::map<int, std::pair<int64_t, int64_t>> bySea;       // [Mat]: kilograms a month as planned, and as they come
-        for (auto& r : d.routes) if (!r.sea.empty() && r.design < 0 && (r.open || r.blockade)) if (const int f = n.flow(r.sea); f >= 0) bySea[r.mat].first += r.month[month], bySea[r.mat].second += r.month[month] * std::min(f, 1000) / 1000;
-        for (auto& [m, v] : bySea) if (v.first > 0) {
+        const campaign::Cargo cargo = g.war->cargo(g.nation);   // the one sum of what is bought and comes by ship: the page Trade has the same
+        b.buys = cargo.plan, b.gets = cargo.comes;
+        for (int m = 0; m < nation::kMats; ++m) if (const auto& v = cargo.goods[size_t(m)]; v.first > 0) {
             SeaGood q;
             q.name = nation::kMatName[m], q.vital = m != nation::Copper && m != nation::Aluminium, q.comes = v.second / 1000, q.share = int(v.second * 1000 / v.first);
             // What the store has to stand in for if nothing more came over the sea: what is used less what is made at home and comes by land.
@@ -258,15 +257,22 @@ std::vector<SeaFight> seaFights(const Game& g) {
         SeaFight f;
         f.from = c.from, f.until = c.until, f.x = c.at.x, f.y = c.at.y, f.place = n.place(c.at), f.on = now >= c.from, f.over = now >= c.until;
         std::set<int> mine, foes;
+        uint8_t whose[2] = {g.nation, 0};                       // the last named, of ours and of theirs
+        std::set<std::pair<uint8_t, std::string>> named;
         const bool air = c.name.rfind("air attack", 0) == 0;
         for (int k : c.squadrons) {
             const Squadron& q = n.squadrons[size_t(k)];
             const bool friendly = his(g, q.nation);
             if (!friendly && !g.war->enemies(g.nation, q.nation)) continue;
             auto& side = friendly ? f.mine : f.his;
-            side.who += (side.who.empty() ? "" : ", ") + q.name, side.strong += n.strength(q), side.fit += n.fit(q);
+            // "Destroyer Division" alone is anybody's: it was Poland's. Of several of one country the first says whose they are; and one name stands there once.
+            const std::string who = (q.nation == (friendly ? whose[0] : whose[1]) ? "" : g.war->adjective(q.nation) + " ") + q.name;
+            (friendly ? whose[0] : whose[1]) = q.nation;
+            if (named.insert({q.nation, q.name}).second) side.who += (side.who.empty() ? "" : ", ") + who;
+            side.strong += n.strength(q), side.fit += n.fit(q);
             std::map<Kind, int> kinds;
             for (int i : q.ships) if (n.ships[size_t(i)].fit()) ++kinds[n.ships[size_t(i)].kind], (friendly ? mine : foes).insert(i);
+            if (q.ships.size() == 1 && n.ships[size_t(q.ships[0])].name == q.name) kinds.clear();       // a ship that sails alone is named already: "Schlesien, Schlesien"
             for (auto& [kind, m] : kinds) side.ships += (side.ships.empty() ? "" : ", ") + (q.ships.size() == 1 || (m == 1 && kind <= Kind::Cruiser) ? n.ships[size_t(q.ships[0])].name : many(m, kind));
             if (q.nation == g.nation) f.ours = true, f.squadrons.push_back(k);
         }
@@ -289,7 +295,7 @@ std::vector<SeaFight> seaFights(const Game& g) {
             const auto end = n.ending(l.ship);
             if (end > now) continue;
             const auto m = n.men(l.ship);
-            f.told.push_back(stamp(end) + (mine.count(l.ship) ? num(m.dead) + " of the " + num(m.aboard) + " men of " + name(l.ship) + " are lost: she is " + cause(Cause(l.cause)) : name(l.ship) + " goes down with " + num(m.dead) + " of " + num(m.aboard) + " men"));
+            f.told.push_back(stamp(end) + (mine.count(l.ship) ? num(m.dead) + " of the " + num(m.aboard) + " men of " + name(l.ship) + " are lost: she is " + cause(Cause(l.cause)) : name(l.ship) + " goes down with " + num(m.aboard) + " men aboard"));       // of the enemy's nobody here has counted who was saved
         }
         std::stable_sort(f.told.begin(), f.told.end(), [](const std::string& a, const std::string& b) { return a.compare(0, 5, b, 0, 5) < 0; });
         // When it counts: even odds or worse at first sight, or when one of our great ones is badly hurt and still fighting.

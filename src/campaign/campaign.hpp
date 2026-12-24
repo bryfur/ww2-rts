@@ -163,6 +163,9 @@ struct Type {                                                   // data/oob/divi
     enum Kind : uint8_t { Infantry, Cavalry, Mountain, Motor, Panzer, Fortress } kind = Infantry;          // read from the name
     int16_t own = -1;                                           // one a player has drawn up: Campaign::designs. These stand behind all others
     std::string base;                                           // then: the one it was made from
+    mutable int8_t counts = -1;                                 // what division() has found; not saved
+    bool counted() const;
+    bool division() const;                                      // its army calls it one; else a brigade, a garrison, a frontier guard: tally.cpp
     const std::string& staffs() const { return base.empty() ? id : base; }       // whose staffs and columns it has
 };
 struct Design {                                                 // a kind of division a player has drawn up (design.hpp): whole, so that a saved war needs nothing else
@@ -627,6 +630,10 @@ struct Country {
     std::vector<int32_t> waiting;                               // formations that are ready and have no place to stand
     int32_t metres = 0;                                         // of track the railway troops can relay in a day
     nation::Demand asked;                                       // on a usual day lately; for forecasts
+    // Of one whose books are made by the rule (lands.cpp): its tables, from which day they tell, and what each Type counts as in them. In a file they stand whole, so that a saved war needs no table for them.
+    std::shared_ptr<const nation::Shelf> rule;
+    int32_t ruled = 0;
+    std::vector<int32_t> typed;
     explicit operator bool() const { return files != nullptr; }
     nation::Front frontOf(int cell) const { return nation::Front(front.empty() ? 0 : front[size_t(cell)]); }
 };
@@ -639,6 +646,23 @@ struct Terms {
     enum Army : uint8_t { Keeps, Disbanded, Joins } army = Keeps;       // the troops standing there, and all of them when the country is no more: go home, are sent home, or serve the other
 };
 // Mobilisation: a country's army comes in waves, each so many days after the order (data/oob/mobilise.tsv). No date brings anybody.
+struct Tally {                                                  // tally.cpp
+    int divisions = 0, smaller = 0;                             // what is there: those that their army calls divisions; brigades, regiments, garrisons and frontier guards
+    int coming = 0, asleep = 0, raising = 0;                    // of the first: called up and not ready yet; not called up. Beside them: being raised by its works and depots, not there yet
+    int64_t men = 0, full = 0;                                  // in all of them, and by their establishment
+    bool columns = false;                                       // a country at war with itself, whose troops go in columns: they are what it has instead of divisions
+    int bodies() const { return divisions + smaller; }
+    int percent() const { return full ? int(men * 100 / full) : 100; }
+    std::string words() const;                                  // "73 divisions and 32 brigades and garrisons"
+};
+// What a country buys abroad and has brought by ship, a month, kilograms: tally.cpp.
+struct Cargo {
+    int64_t plan = 0, comes = 0, waits = 0, stopped = 0, sunk = 0;      // what is bought; what arrives; what lies in port, for a convoy or for fear; what the enemy's fleet stops; what goes down
+    std::array<std::pair<int64_t, int64_t>, nation::kMats> goods{};     // [Mat]: what is bought, and what arrives
+    bool spoken = false;                                        // before the first night nobody has reckoned yet what the seas are like
+    int percent() const { return plan ? int(comes * 100 / plan) : 100; }
+    std::string why() const;                                    // "the rest waits for convoys"; empty when nearly all of it comes
+};
 struct Wave { uint8_t nation = 0; int16_t first = 0, last = 0, divisions = 0; std::string name; };       // half days until its first and its last division can march
 // Armies on their way to another border, by rail, for an attack that is planned or because their old enemy has fallen.
 struct Deployment { int32_t hour = -1; uint8_t nation = 0; Nations against; std::vector<int32_t> hqs, place; };            // hour of the attack, -1: none; each army, and the square at the border it goes to
@@ -838,6 +862,17 @@ struct Help {
     struct Load { int32_t day = 0, n = 0; };
     std::vector<Load> way;                                      // what is under way, and the day it comes
 };
+// Weapons ordered abroad: lands.cpp, data/countries/lands_sellers.tsv. Saved as part 32.
+struct ArmsOrder {
+    uint8_t from = 0, to = 0;
+    uint16_t seller = 0;                                        // the row it was signed by; new rows stand at the end
+    std::string design, name;
+    int32_t since = 0, next = 0;                                // days: signed; when the works have the next ones ready
+    int32_t pieces = 0, month = 1, price = 0;                   // ordered in all; a month; Reichsmark each
+    int32_t sent = 0, came = 0, lost = 0;
+    bool over = false;
+    std::vector<Help::Load> way;
+};
 struct Bargain { uint8_t from = 0, to = 0; int16_t good = 0; int32_t since = 0, brought = 0; bool over = false; };       // goods by treaty: a row of data/peace/goods.tsv every month; brought: thousand tonnes
 struct Embargo { uint8_t by = 0, on = 0; int32_t since = 0; };
 // How wars end, and what was signed: treaty.cpp, src/peace. The first three never change.
@@ -1034,7 +1069,16 @@ public:
     void replan(uint8_t nation) { plan(nation, true); }         // its supreme command makes its plan anew: tests
     bool pictures(uint8_t nation) const;                        // has it a staff that keeps cards of the others?
     Country home;                                               // Germany's, always
-    std::vector<Country> lands;                                 // the others that have one: data/countries/economies.tsv
+    std::vector<Country> lands;                                 // the others that have one: data/countries/economies.tsv, and whoever has got one by the rule
+    // Books for everybody, by one rule: lands.cpp.
+    std::string countries;                                      // data/countries; empty: nobody gets any
+    bool plainBooks = false;                                    // only the player's: WW2_NO_LANDS, to see what the others' do to a war
+    std::vector<ArmsOrder> orders;
+    bool mayKeep(uint8_t nation) const;
+    bool keepBooks(uint8_t nation, std::string* why = nullptr);                 // made and laid on the map; muster() begins them
+    std::vector<states::Cause> wouldArm(uint8_t from, uint8_t to) const;
+    uint8_t sellerOf(int seller) const;                         // a row of nation::sellers(): whose works these are, 0
+    bool mayOrder(int seller, uint8_t to, int pieces, std::string* why = nullptr) const, order(int seller, uint8_t to, int pieces);
     // lab.cpp: laboratories and doctrine (src/research, docs/research.md). Without its tables nothing is developed, and everything is as in history.
     research::Research lab;
     std::array<int8_t, kNations> science{};                     // [nation]: its place in research::Data::countries, and 1 more; 0: it develops nothing
@@ -1501,6 +1545,12 @@ public:
     void muster(uint8_t nation, int upTo);
     void disperse(Unit& u);
     int lists(uint8_t nation) const;
+    // An army as it is counted, by whoever speaks of it: tally.cpp.
+    Tally tally(uint8_t nation) const;
+    Tally tally(const std::vector<int>& units) const;           // of these alone
+    int fields(uint8_t nation, int days) const;                  // the strength of so many full divisions, in tenths, that could stand in the field so many days after an order: View::day30
+    int reckons(uint8_t by, uint8_t of, int days = 30) const;   // the same as the staff of `by` believes it, in whole divisions and rounded as staffs do; of itself and its friends it knows
+    Cargo cargo(uint8_t nation) const;
     int64_t listed(uint8_t nation, int days) const;             // men of divisions that are only lists of names, and could stand so soon after an order
     int called(uint8_t nation) const;                           // the highest wave under orders or under arms, -1: none
     std::vector<Wave> waves;                                    // of all countries, each one's in order; never changes
@@ -1925,7 +1975,8 @@ private:
     void believe();                                             // fear_ and seen_ from known
     void reckon();                                              // belief.cpp: once a day, the estimates that are due, and where the unseen could be
     void haunt();
-    std::vector<int64_t> soon30() const;
+    std::vector<int64_t> soon(int days) const;
+    void enters(Tally& r, const Unit& u) const;
     void service(), listens(), ciphers(), agency(), flies(), attaches(), deceives(), gatherings(), compare(), openBooks();        // service.cpp
     void hears_(const Agent& a, const std::string& name), hides(uint8_t nation, uint8_t foe, int cell), lent(uint8_t nation);
     bool card(uint8_t by, int unit, Report r);
@@ -1992,6 +2043,8 @@ private:
     void muster(Country& home);                                              // ties the divisions of the first morning to the economy's
     bool fights(uint8_t nation, const std::string& land) const;               // at war with the country of that name, and it still stands
     void account(Country& home);                                             // once a day
+    bool shelve(Country& k, uint8_t nation, std::shared_ptr<const nation::Shelf> shelf, int day, const std::vector<int32_t>& kinds, std::string& why) const;
+    void moreBooks(), reach(Country& k), minister(Country& k), deliver();       // lands.cpp
     bool recruit(Country& home, int formation, int quality);                   // false: no place for it today
     void equip(const Country& home, Unit& u, const nation::Formation& f) const;      // men, weapons and training as the economy gave them
     bool ends(Unit& u, const Change& c);                        // before a division of home.nation is given up; false: not yet

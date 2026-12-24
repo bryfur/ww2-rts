@@ -227,6 +227,8 @@ void Campaign::step() {
     if (waits && hour % 24 == 7) pooled();
     if (home && hour % 24 == 23) account(home);
     if (hour % 24 == 23) for (auto& k : lands) account(k);
+    if (hour % 24 == 23) moreBooks();
+    if (!orders.empty() && hour % 24 == 23) deliver();
     if (hour % 24 == 23) for (int n : at_war_) {
         const Nation& k = nations[size_t(n)];
         tolls.push_back({hour / 24, uint8_t(n), k.dead, k.prisoners, k.interned, k.scattered, k.tanksLost, k.planesLost});

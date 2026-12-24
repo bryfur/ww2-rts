@@ -80,11 +80,11 @@ against cn_hold cn_red
 weight 8
 more 10 losing:CN
 aim End the war while there is still somebody left who can sign for China.
-text Not everybody in Chungking who asks for peace is a traitor. The price is known: silence about Manchuria, and a no to everything else. Whoever offers it has to be back in the south before his own students hear of it.
+text Not everybody in Chungking who asks for peace is a traitor. The price has been named at Hong Kong: silence about Manchuria, the coal of the north, and garrisons behind the Wall. For less Tokyo does not go home while it is winning. Whoever offers it has to be back in the south before his own students hear of it.
 text Wang Ching-wei tried it by himself, and became a prisoner in a palace. A government can do it only as a whole.
 wanted Hu Shih until 1937; Chou Fo-hai and Kao Tsung-wu, before they went over; H. H. Kung, through his man in Hong Kong.
 source CN_TRAUTMANN; CN_WANG; CN_KIRI
-won The Japanese armies go on board. What they leave behind is told by the Report.
+won The Japanese armies go on board, all but those behind the Wall. What they leave behind is told by the Report.
 fails war:JP-US = Japan is at war with America, and nobody makes peace alone any more.
 fails beaten:CN = China has laid down its arms.
 step cn_peace1
@@ -114,10 +114,24 @@ text Kwangsi, Szechwan and Yunnan have lost whole armies. They want to know for 
 gives staff 104 for 2;firm JP -4
 told Chiang Kai-shek asks the governors about a peace
 step cn_peace4
+title Coal for thirty years
+days 40
+text The general in Tokyo who signs has to bring something home. It becomes coal, cotton and salt from Hopei, by contract and at a price that is written down. It is less than he wanted, and more than anybody in Chungking wants to have signed.
+takes will -5
+gives favour JP 40 offered it the coal of the north, by contract;alarm US 5;alarm GB 4;alarm CCP 5;staff 102
+told China offers Japan coal and cotton from the north
+step cn_peace5
+title Two years at Kalgan
+days 40
+text On the map of the treaty there is a hatched corner behind the Great Wall. There Japanese garrisons may stay for two years more, against the Communists, it says. Everybody at the table knows how long the two years were in Manchuria.
+takes will -7
+gives favour JP 34 let it keep its garrisons behind the Wall for two years;alarm CCP 10;alarm SU 10;alarm US 6;alarm SHN 8
+told China would leave Japan its garrisons in Inner Mongolia for two years
+step cn_peace6
 title Peace with Tokyo
 days 30
 soft
-text Everything south of the wall, within a year, and a commission on trade.
+text Everything south of the Wall is to be empty within a year. The students of Kunming read the rest in the newspaper, and march.
 ask peace JP
 gives alarm US 3;gold 20;will -3
 told China and Japan make peace

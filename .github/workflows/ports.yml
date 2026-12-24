@@ -191,3 +191,22 @@ jobs:
         run: tools/ports/tests build
         env:
           ALIKE: ${{ inputs.alike }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: success() || failure()
+        with:
+          name: WW2-windows
+      - name: The game over the small map, drawn by Chrome's SwiftShader, since this machine has no graphics card
+        if: success() || failure()
+        run: |
+          7z x -y WW2.zip > /dev/null; rm -rf WW2/map
+          chrome=$(ls -d "/c/Program Files/Google/Chrome/Application"/*/ | head -1); ls "$chrome" | grep -i -E 'vulkan|swift'
+          cp "$chrome/vulkan-1.dll" WW2/
+          export VK_DRIVER_FILES; VK_DRIVER_FILES=$(cygpath -w "$chrome/vk_swiftshader_icd.json")
+          LIMIT=90 tools/ports/look WW2/ww2.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9   # v7.0.2
+        if: success() || failure()
+        with:
+          name: pictures-windows
+          path: shots/ports
+          retention-days: 7
+          if-no-files-found: ignore

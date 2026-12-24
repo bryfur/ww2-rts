@@ -778,11 +778,16 @@ int main(int argc, char** argv) {
         else if (a == "--shot") {
             Shot s;
             char file[256] = "";
+            const char* say = value();
+            std::string drive;                          // of a file on Windows, "C:": that colon parts nothing
+#ifdef _WIN32
+            if (say[0] && say[1] == ':') drive.assign(say, 2), say += 2;
+#endif
             if (!o.view.empty()) {                      // --view NAMES --shot FILE:DISTANCE[:YAW[:TILT]]
-                if (sscanf(value(), "%255[^:]:%lf:%lf:%lf", file, &s.dist, &s.yaw, &s.tilt) < 2) { fprintf(stderr, "--view NAMES --shot FILE:DISTANCE[:YAW[:TILT]]\n"); return 2; }
+                if (sscanf(say, "%255[^:]:%lf:%lf:%lf", file, &s.dist, &s.yaw, &s.tilt) < 2) { fprintf(stderr, "--view NAMES --shot FILE:DISTANCE[:YAW[:TILT]]\n"); return 2; }
                 s.lon = kField[0], s.lat = kField[1];
-            } else if (sscanf(value(), "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
-            s.file = file, o.shots.push_back(s);
+            } else if (sscanf(say, "%255[^:]:%lf:%lf:%lf:%lf:%lf", file, &s.lon, &s.lat, &s.dist, &s.yaw, &s.tilt) < 4) { fprintf(stderr, "--shot FILE:LON:LAT:DISTANCE[:YAW[:TILT]]\n"); return 2; }
+            s.file = drive + file, o.shots.push_back(s);
         } else {
             fprintf(stderr, "ww2 "
                 "[--data DIR] "

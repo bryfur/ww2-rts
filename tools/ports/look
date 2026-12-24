@@ -1,22 +1,32 @@
 #!/bin/bash
 # The first pictures on a machine that has no map of ours, over the small one: tools/ports/look PROGRAM. Without a window, then in one, which is photographed on a
-# Mac, then as somebody would start it who has no map yet. They come into shots/ports/. Two minutes at most.
+# Mac and on Windows, then as somebody would start it who has no map yet. They come into shots/ports/. Two minutes at most.
 cd "$(dirname "${BASH_SOURCE[0]}")/../.." || exit 1
-here=$PWD at=$PWD/shots/ports bad=0
+case $(uname) in Darwin) on=mac ;; MINGW*|MSYS*) on=windows ;; *) on=linux ;; esac
 case $1 in /*) p=$1 ;; *) p=$PWD/$1 ;; esac
+here=$PWD; [ $on != windows ] || here=$(cygpath -m "$PWD")
+at=$here/shots/ports bad=0
 command -v timeout > /dev/null || timeout() { perl -e 'alarm shift; exec @ARGV or die' "$@"; }
 mkdir -p "$at"; rm -f "$at"/*.png
-photo() { sleep "$1"; command -v screencapture > /dev/null && screencapture -x "$at/$2.png"; }
+photo() {
+  sleep "$1"
+  case $on in
+    mac) screencapture -x "$at/$2.png" ;;
+    windows) powershell -NoProfile -Command "Add-Type -AssemblyName System.Windows.Forms,System.Drawing; \$s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; \$b = New-Object System.Drawing.Bitmap \$s.Width, \$s.Height; [System.Drawing.Graphics]::FromImage(\$b).CopyFromScreen(0, 0, 0, 0, \$b.Size); \$b.Save('$at/$2.png')" ;;
+  esac
+}
 cd / || exit 1                                          # as a click starts it: it has to find its own files
 game() { timeout "$1" "$p" --data "$here/tools/ports/small" "${@:2}" 2>&1 | cut -c1-300; }
-game 40 --validate --size 1280x720 --fair --still --after 4 --shot "$at/europe.png:15:50:4200000"
-game 40 --validate --size 1280x720 --front --still --after 4 --shot "$at/title.png:15:50:4200000"
+game "${LIMIT:-40}" --validate --size 1280x720 --fair --still --after 4 --shot "$at/europe.png:15:50:4200000"
+game "${LIMIT:-40}" --validate --size 1280x720 --front --still --after 4 --shot "$at/title.png:15:50:4200000"
 WW2_SAVES=$(mktemp -d); export WW2_SAVES
 photo 12 window & game 40 --validate --windowed --seconds 20 --tell 5; wait
-if [ "$(uname)" = Darwin ]; then
+if [ $on = mac ]; then
   ! nm -u "$p" | grep -q '^_pthread_create$' || { echo "FAIL  its threads have the system's small stack: tools/mac/threads.cpp"; bad=1; }
   open "${p%/Contents/*}"; photo 6 nomap                # a paper that says where the map belongs, and the folder
   pkill -x "$(basename "$p")"
+elif [ $on = windows ]; then
+  timeout 15 "$p" & photo 8 nomap; wait
 fi
 for f in europe title; do
   if [ "$(wc -c < "$at/$f.png" 2> /dev/null || echo 0)" -gt 200000 ]; then echo "ok    $f.png"; else echo "FAIL  no picture, or an empty one: $f.png"; bad=1; fi

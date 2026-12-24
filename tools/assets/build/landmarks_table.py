@@ -34,6 +34,9 @@ a = math.atan2((52.23601 - 52.23492) * 111.2, (21.04141 - 21.03624) * 68.2)     
 for s, n in ((1, 'north'), (-1, 'south')): x, y = -253 * math.cos(a) - math.sin(a) * s * 15.5, -253 * math.sin(a) + math.cos(a) * s * 15.5; T.append((f'Poniatowski bridge, {n} turret', 'PoniatowskiTurret_1', round(21.04141 + x / 68200, 6), round(52.23601 + y / 111200, 6), round(math.degrees(a) + (180 if s > 0 else 0), 1), 8, 14, 8, 18, 'computed from two Wikidata points of the bridge and its length'))
 rows += [('building', n, 'Landmark_' + m, *q[:7], '', q[7]) for n, m, *q in T]
 rows += [('bridge', 'Poniatowski bridge, Warsaw', 'SpanPoniatowski', 21.04141, 52.23601, '', '', 506, '', '', 8, W + 'Q2340139; piers PierPoniatowski; in truth 32, 55, 68, 80, 68, 58, 58 and 38 m'), ('bridge', 'Kierbedź bridge, Warsaw', 'SpanKierbedz', 21.022, 52.24925, '', '', 474, '', '', 6, W + 'Q317211; piers PierKierbedz; spans 3 and 4 are SpanKierbedzMid, rebuilt taller in 1916')]
+# ---- great cities, always behind the rows above (a Thing on the map knows its landmark by number, and wars are saved): cities_table.py
+import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from cities_table import rows as cities; rows += cities()
 with open('data/map/landmarks.tsv', 'w') as f:
     f.write("# Single buildings known by name, and bridges with parts of their own. Written by tools/assets/build/landmarks_table.py; models: tools/assets/build/landmarks.py.\n# turn: degrees counter-clockwise from east to the model's x axis. clear: metres kept free round it. length, depth, height: metres.\nkind\tname\tmodel\tlon\tlat\tturn\tclear\tlength\tdepth\theight\tspans\tsource\n")
     f.writelines('\t'.join(map(str, r)) + '\n' for r in rows)

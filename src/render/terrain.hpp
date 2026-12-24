@@ -68,6 +68,7 @@ public:
     Textures land() const { return sheets_[chart_].set; }         // the set of shaders/land.glsl: the shadow map is in it
     Textures sunless() const { return sunless_; }   // for the sun's own pass, where the shadow map may not be bound: the heights, and what is dug, at binding 1
     float landAt(double x, double y) const;         // the same without what is dug: for whoever adds dugBy() of shaders/land.glsl on the graphics card
+    bool standing(double x, double y) const;        // the things of the tile there are in this picture
     float groundAt(double x, double y) const;       // metres; the very surface that is drawn, of the finest tile loaded there, and what is dug in it
     // Where the finest tile loaded at a place lies in the land's textures: its layer, south-west corner on the map and side, metres.
     struct Under { uint32_t layer = 0; double x = 0, y = 0; float size = 0; };

@@ -388,7 +388,7 @@ void World::openLandmarks(const std::string& path) {
     std::ifstream f(path);
     for (std::string l; std::getline(f, l);) {
         const auto c = columns(l);
-        if (l[0] == '#' || c.size() < 11 || (c[0] != "building" && c[0] != "bridge") || landmarks.size() > 255) continue;
+        if (l[0] == '#' || c.size() < 11 || (c[0] != "building" && c[0] != "bridge") || landmarks.size() >= 65536) continue;
         auto num = [&](size_t i) { return std::strtof(c[i].c_str(), nullptr); };
         Landmark o;
         o.bridge = c[0] == "bridge", o.name = c[1], o.model = c[2];

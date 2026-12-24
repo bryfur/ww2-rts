@@ -139,7 +139,12 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         const float w = std::max(m.length + 8, 1.8f * m.clear), d = std::max(m.depth + 8, 1.8f * m.clear), reach = std::hypot(w, d) / 2;       // clear: from the middle
         if (m.bridge || !inside(x, y, reach)) continue;
         taken.take(x, y, m.turn, w, d);
-        put(Monument, x, y, 1, m.turn, 0, int(i));
+        const size_t before = kinds[Monument].size();
+        put(Monument, x, y, 1, m.turn, 0, int(i & 255));
+        if (kinds[Monument].size() == before) continue;
+        Thing& t = kinds[Monument].back();                      // a long front shows a turn of a degree
+        const float turns = m.turn / (2 * kPi), step = std::floor(turns * 256);
+        t.region = uint8_t(i >> 8), t.turn = uint8_t(int(step) & 255), t.tint = uint8_t(std::clamp((turns * 256 - step) * 256, 0.0f, 255.0f));
     }
     for (auto& c : near) for (auto& s : c->sites) {
         const auto x = float(s.x - X), y = float(s.y - Y);

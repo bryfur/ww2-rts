@@ -63,3 +63,49 @@ building	Poniatowski bridge, north turret	Landmark_PoniatowskiTurret_1	21.037828
 building	Poniatowski bridge, south turret	Landmark_PoniatowskiTurret_1	21.037976	52.235139	19.0	8	14	8	18		computed from two Wikidata points of the bridge and its length
 bridge	Poniatowski bridge, Warsaw	SpanPoniatowski	21.04141	52.23601			506			8	Wikidata Q2340139; piers PierPoniatowski; in truth 32, 55, 68, 80, 68, 58, 58 and 38 m
 bridge	Kierbedź bridge, Warsaw	SpanKierbedz	21.022	52.24925			474			6	Wikidata Q317211; piers PierKierbedz; spans 3 and 4 are SpanKierbedzMid, rebuilt taller in 1916
+building	Eiffel Tower	Landmark_Eiffel_1	2.294479	48.858296	212.0	85	130	130	312		place: Wikidata Q243; set between the streets of the map
+building	Notre-Dame, Paris	Landmark_NotreDame_1	2.350019	48.852924	229.6	0	51	130	96		place: Wikidata Q2981; set between the streets of the map
+building	Arc de Triomphe	Landmark_ArcDeTriomphe_1	2.295040	48.873780	50.5	95	48	28	50		place: Wikidata Q64436; set between the streets of the map
+building	Sacré-Coeur, Montmartre	Landmark_SacreCoeur_1	2.342950	48.886700	338.6	0	45	97	91		place: Wikidata Q28785; set between the streets of the map
+building	Louvre, Cour Carrée	Landmark_LouvreCourt_1	2.338400	48.860350	58.5	0	184	176	43		place: Wikidata Q1075988; set between the streets of the map
+building	Louvre, along the Seine	Landmark_LouvreSouth_1	2.333548	48.860540	327.5	0	488	80	41		place: Wikidata Q1075988; set between the streets of the map
+building	Louvre, rue de Rivoli	Landmark_LouvreNorth_1	2.334956	48.862375	139.9	0	488	80	41		place: Wikidata Q1075988; set between the streets of the map
+building	Arc de Triomphe du Carrousel	Landmark_ArcCarrousel_1	2.332900	48.861690	50.6	30	26	11	19		place: Wikidata Q631104; set between the streets of the map
+building	Les Invalides	Landmark_Invalides_1	2.312430	48.855437	164.5	0	197	278	107		place: Wikidata Q188977; set between the streets of the map
+building	Panthéon, Paris	Landmark_PantheonParis_1	2.346056	48.846212	237.7	0	87	116	83		place: Wikidata Q188856; set between the streets of the map
+building	Opéra Garnier	Landmark_OperaGarnier_1	2.331851	48.871992	0.0	0	101	160	62		place: Wikidata Q187840; set between the streets of the map
+building	La Madeleine	Landmark_Madeleine_1	2.324461	48.870021	320.9	0	45	125	34		place: Wikidata Q330564; set between the streets of the map
+building	Grand Palais	Landmark_GrandPalais_1	2.312564	48.866158	71.5	0	242	158	60		place: Wikidata Q457318; set between the streets of the map
+building	Petit Palais	Landmark_PetitPalais_1	2.314641	48.866129	251.5	0	126	91	37		place: Wikidata Q820892; set between the streets of the map
+building	Gare du Nord	Landmark_GareDuNord_1	2.355295	48.881428	326.6	0	184	241	39		place: Wikidata Q745942; set between the streets of the map
+building	Gare de l'Est	Landmark_GareDeLEst_1	2.359289	48.877070	327.0	0	182	185	34		place: Wikidata Q757180; set between the streets of the map
+building	Gare de Lyon	Landmark_GareDeLyon_1	2.374405	48.844259	212.3	0	110	200	68		place: Wikidata Q747541; set between the streets of the map
+building	Gare Saint-Lazare	Landmark_GareSaintLazare_1	2.325125	48.876800	356.0	0	192	204	30		place: Wikidata Q747506; set between the streets of the map
+building	Gare d'Orsay	Landmark_GareDOrsay_1	2.326527	48.859972	141.5	0	190	78	36		place: Wikidata Q23402; set between the streets of the map
+building	Gare Montparnasse	Landmark_GareMontparnasse_1	2.320551	48.841169	127.6	0	98	141	24		place: Wikidata Q631114; the old station, on the place de Rennes; set between the streets of the map
+building	Hôtel de Ville, Paris	Landmark_HotelDeVille_1	2.352222	48.856389	229.6	0	147	86	51		place: Wikidata Q640968; set between the streets of the map
+building	Saint-Sulpice	Landmark_SaintSulpice_1	2.334929	48.850995	256.6	0	58	114	72		place: Wikidata Q295844; set between the streets of the map
+building	Vendôme column	Landmark_Vendome_1	2.329431	48.867500	45.0	60	8	8	44		place: Wikidata Q643520; set between the streets of the map
+building	Column of July, Bastille	Landmark_Bastille_1	2.369167	48.853056	256.6	60	18	18	52		place: Wikidata Q269641; set between the streets of the map
+building	Obelisk, place de la Concorde	Landmark_Obelisk_1	2.321133	48.865475	50.5	100	8	8	32		place: Wikidata Q1503331; set between the streets of the map
+building	Saint-Jacques tower	Landmark_SaintJacques_1	2.348778	48.857764	229.6	28	13	13	57		place: Wikidata Q1431547; set between the streets of the map
+building	Porte Saint-Denis	Landmark_PorteSaintDenis_1	2.352642	48.869802	321.6	18	27	8	25		place: Wikidata Q684594; set between the streets of the map
+building	Porte Saint-Martin	Landmark_PorteSaintMartin_1	2.355530	48.869190	321.6	14	20	7	18		place: Wikidata Q950217; set between the streets of the map
+building	Palais de Chaillot	Landmark_Chaillot_1	2.288070	48.862340	32.0	0	392	123	27		place: Wikidata Q13360213; built 1935 to 1937; a plain mass, because its architects are not dead for seventy years; set between the streets of the map
+building	Palais Bourbon	Landmark_PalaisBourbon_1	2.318523	48.861930	139.1	0	112	110	26		place: Wikidata Q936633; set between the streets of the map
+building	Palais du Luxembourg	Landmark_Luxembourg_1	2.337353	48.848711	349.6	0	100	100	30		place: Wikidata Q329852; set between the streets of the map
+building	Institut de France	Landmark_Institut_1	2.337034	48.857170	151.3	0	118	62	45		place: Wikidata Q377066; set between the streets of the map
+building	Sainte-Chapelle	Landmark_SainteChapelle_1	2.345114	48.855122	229.6	0	20	45	75		place: Wikidata Q193193; set between the streets of the map
+building	Conciergerie	Landmark_Conciergerie_1	2.345606	48.856289	323.0	0	103	25	47		place: Wikidata Q138101; set between the streets of the map
+building	Palais de Justice, Paris	Landmark_PalaisDeJustice_1	2.344882	48.855537	49.6	0	126	132	31		place: Wikidata Q143080; set between the streets of the map
+building	École militaire	Landmark_EcoleMilitaire_1	2.303900	48.852200	212.0	0	212	97	33		place: Wikidata Q273480; set between the streets of the map
+building	Val-de-Grâce	Landmark_ValDeGrace_1	2.341944	48.840556	241.6	0	36	65	44		place: Wikidata Q2601262; set between the streets of the map
+building	Saint-Augustin	Landmark_SaintAugustin_1	2.319148	48.875742	7.0	0	46	96	80		place: Wikidata Q550157; set between the streets of the map
+building	Sainte-Trinité	Landmark_Trinite_1	2.331396	48.877334	358.0	0	36	92	66		place: Wikidata Q586142; set between the streets of the map
+building	Saint-Eustache	Landmark_SaintEustache_1	2.345200	48.863400	236.6	0	49	114	61		place: Wikidata Q1338207; set between the streets of the map
+building	Saint-Germain-des-Prés	Landmark_SaintGermain_1	2.334444	48.853889	246.6	0	33	72	52		place: Wikidata Q334186; set between the streets of the map
+building	Bourse, Paris	Landmark_Bourse_1	2.341197	48.869181	239.8	0	43	77	24		place: Wikidata Q1854102; set between the streets of the map
+building	Palais-Royal	Landmark_PalaisRoyal_1	2.337472	48.864371	326.6	0	104	322	20		place: Wikidata Q329948; set between the streets of the map
+building	Les Halles	Landmark_Halles_1	2.345200	48.862100	326.6	0	260	102	25		place: Wikidata Q913434; set between the streets of the map
+building	Moulin Rouge	Landmark_MoulinRouge_1	2.332222	48.884167	336.6	0	30	21	22		place: Wikidata Q151030; set between the streets of the map
+building	Gare d'Austerlitz	Landmark_GareDAusterlitz_1	2.366348	48.841714	345.0	0	86	292	28		place: Wikidata Q734017; set between the streets of the map

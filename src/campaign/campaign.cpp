@@ -148,11 +148,13 @@ void Campaign::step() {
     if (!charges.empty() || !bridges.empty()) demolitions();
     if (lab && hour % 24 == 2) study();
     if (hour % 24 == 7 && !exercises.empty()) exercisesDay();
-    if (hour % 24 == 7) supreme(), offensives(), resolved(), assemblies(), generals();
+    if (hour % 24 == 7) supreme(), offensives(), resolved(), assemblies(), generals(), shoresOf(), coasts(), atSea();
     if (hour % 12 == 6) garrisons();
     arrivals();
+    if (hour % 24 == 5) inTheAir();
     if (hour % 24 == 5 || zones_.empty()) air();
     broadside();
+    if (sea && !landings.empty()) overTheSea();
     if (hour % 6 == 0 || hour == start) supplies();
     if (hour % 24 == 3) relay();
     if (hour % 3 == 0 || hour == start) look();
@@ -451,6 +453,7 @@ int Campaign::rally(const Unit& u, int men) {
 }
 
 void Campaign::leave(Unit& u, State end, int percent) {
+    if (!landings.empty() && end != State::Interned && rearGuard(u, percent)) return;        // most of it is in the ships already
     Nation& n = nations[u.nation];
     if (end != State::Interned) shareLoss(int(&u - units.data()), float(percent) / 100, true);
     rearGoes(u.nation, int(int64_t(n.rear) * u.start / std::max(1, n.start)), end == State::Interned);

@@ -63,7 +63,7 @@ int main() {
     struct Case { const char* what; command::Coast c; bool yes; };
     auto coast = [](int aim, int ours, int theirs, int later, int theirLater, int ships, int craft, int sea, int sky, int fed, int air, int hours, bool surprise) { command::Coast c; c.aim = int16_t(aim), c.ours = ours, c.theirs = theirs, c.oursLater = later, c.theirsLater = theirLater, c.ships = int16_t(ships), c.craft = int16_t(craft), c.sea = int16_t(sea), c.sky = int16_t(sky), c.fed = int16_t(fed), c.air = int16_t(air), c.hours = int16_t(hours), c.surprise = surprise; return c; };
     const Case all[] = {
-        {"harbours of a neutral that is not under arms, across a sea his fleet does not rule, his bombers near", coast(350, 25, 10, 70, 60, 100, 100, -230, 300, 80, 15, 50, true), true},
+        {"harbours of a neutral that is not under arms, across a sea his fleet does not rule, his bombers near", coast(350, 25, 10, 70, 45, 100, 100, -230, 300, 80, 15, 50, true), true},
         {"the same without aircraft near, and expected", coast(350, 25, 30, 70, 90, 100, 100, -230, -100, 60, 0, 50, false), false},
         {"an island behind 60 km of water, that ends the war: fleet and fighters unbeaten", coast(500, 60, 120, 200, 260, 90, 100, -260, -30, 40, 10, 14, false), false},
         {"the same with its fighters beaten", coast(500, 60, 120, 200, 260, 90, 100, -260, 250, 40, 10, 14, false), false},

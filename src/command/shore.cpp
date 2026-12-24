@@ -8,8 +8,8 @@ Landing shore(const Coast& c) {
     Landing l;
     l.aim = int16_t(c.aim + c.duty);
     // The first three days decide whether one stays, the month whether it was worth it.
-    const int first = std::clamp(2 * log2of(c.ours, c.theirs), -400, 250), later = std::clamp(2 * log2of(c.oursLater, c.theirsLater), -400, 200);
-    l.chance = int16_t((first * 2 + later) / 3);
+    const int first = std::clamp(2 * log2of(c.ours, c.theirs), -400, 250), later = std::clamp(2 * log2of(c.oursLater, c.theirsLater), -600, 200);
+    l.chance = int16_t((first + later) / 2);
     const int need = std::min(100, c.ships + c.air / 2), craft = std::min(100, c.craft + c.air);
     l.ships = int16_t(-(100 - need) * 4 - (100 - craft) * 25 / 10);
     // Whoever does not rule the sea is found on the way: the longer it is, the surer; whoever comes by air is not. Ruling it is worth less than not ruling it costs.

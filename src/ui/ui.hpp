@@ -198,6 +198,14 @@ private:
     // station.cpp: another garrison in peace, and how thin a front of peace is
     struct Lodge { bool open = false; std::vector<int> hand; std::map<std::string, int> others; int32_t to = -1, hour = -1; std::vector<int> units, stay; std::vector<int32_t> cells; int first = 0, last = 0, trains = 0, wagons = 0, walk = 0, barracks = 0, later = 0; std::string seen, why; } lodge_;
     bool lodge(app::Game&, Spot, bool again = false), signLodge(app::Game&);
+    // landing.cpp: a landing on an enemy's shore, and divisions taken off by sea
+    struct BeachWords { struct Row { std::string head, text; bool bad; }; std::string verdict, fails; int mood = 0; std::vector<Row> rows; size_t main = 0, day = 99; };       // mood: 1 good, 0 even, -1 bad; fails: what comes of it if it does not succeed; main: rows shown without "More"; day: which of them is the day
+    struct Beach { bool open = false, more = false; std::vector<int> units; int cell = -1, day = -1, hour = -1; Campaign::Sketch s; } beach_;
+    BeachWords beachWords(const app::Game&, const Campaign::Sketch&) const;
+    bool landPoint(app::Game&, Spot at), landOpen(app::Game&, std::vector<int> units, int cell, bool away, int day = -1), landSign(app::Game&);
+    void landClose(app::Game&), beachSheet(Paint&, app::Game&), landStatus(Paint&, app::Game&), drawLandings(Paint&, app::Game&);
+    const campaign::Landing* landShown(const app::Game&) const;       // the one whose state lies in the place of the orders: its staff is in hand, and it is not ashore yet
+    std::vector<std::string> landState(const app::Game&, const campaign::Landing&) const;
     // bouts.cpp: the fights of the war as marks on the map: how each goes, and what came of it
     struct Bout { int key = -1, cell = -1, since = 0, lost = 0, men = 0, men0 = 0; bool attack = false; float us = 1, them = 1, us0 = 1, them0 = 1, lean = 0; double born = 0; Spot at{}; std::vector<int> ours, theirs; };       // us, them: what each has left until it gives way, 0..1; lean: from -1, they win, to 1
     struct BoutEnd { Spot at; double time; int hour, lost; bool won, attack; };
@@ -217,7 +225,7 @@ private:
     int groundWas_ = -1;                                        // squares our side held a day ago
     // The slips that stop the clock, slips.hpp: which lies on top, who may start it again, what Return signs. Whoever adds one: a name here, slips_.lay() where it comes,
     // slips_.shows() before it is drawn, slips_.close() when it is answered, and signs() before Return does anything.
-    enum : int { kGarrison, kGroup, kQuestion, kNewDivisions, kLull, kRaid, kResearch };
+    enum : int { kGarrison, kGroup, kQuestion, kNewDivisions, kLull, kRaid, kResearch, kLanding };
     Slips slips_;
     Slips::Table around(app::Game& g) { return {g.paused, papers_, g.formations, g.minutes(), tool_ != Tool::None || drawing_, modal()}; }
     void closeLodge(app::Game&);

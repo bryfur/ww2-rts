@@ -220,7 +220,14 @@ void Navy::sink(const Merchant& m, uint8_t by, Cause c, int second, const std::s
     std::string flag = m.flag ? book->nations[m.flag] : "";
     for (auto& [a, b] : peoples) if (flag == a) flag = b;
     if (m.route == kTroops) {
-        for (auto& v : voyages) if (v.id == m.convoy) tell(second, at, m.flag, by, 2, "A ship carrying troops of " + v.what.name + " is " + (c == Cause::Mine ? "sunk by a mine " : "sunk by " + who + " ") + place(at), squadron);
+        for (auto& v : voyages) if (v.id == m.convoy) {
+            const std::string whose = " carrying troops of " + v.what.name, how = c == Cause::Mine ? "sunk by mines " : "sunk by " + who + " ";
+            for (auto& n : coming) if (n.nation == m.flag && n.text.find(whose) != std::string::npos && (n.text.find(how) != std::string::npos || (c == Cause::Mine && n.text.find("sunk by a mine ") != std::string::npos))) {        // several of one hour are one report
+                n.text = std::to_string((n.text[0] == 'A' ? 1 : std::atoi(n.text.c_str())) + 1) + " ships" + whose + " are " + how + place(n.at);
+                return;
+            }
+            tell(second, at, m.flag, by, 2, "A ship" + whose + " is " + (c == Cause::Mine ? "sunk by a mine " : how) + place(at), squadron);
+        }
         return;
     }
     tell(second, at, by, m.flag, 0, "A " + flag + (flag.empty() ? "" : " ") + "ship of " + std::to_string(m.tons / 100 * 100) + " tons " + (m.convoy >= 0 ? "in convoy " : "") + "is " + (c == Cause::Mine ? "sunk by a mine " : (c == Cause::Taken ? "taken by " : "sunk by ") + who + " ") + place(at), squadron);

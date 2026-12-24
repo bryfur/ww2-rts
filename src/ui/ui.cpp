@@ -918,7 +918,7 @@ void Ui::under(app::View& v, app::Game& g) {
     view_ = &v, lookScale_ = p.s;
     if (aloft_) {
         for (auto& k : g.counters) taken_.push_back({k.x0, k.y0, k.x1, k.y1});
-        drawAir(p, g), drawFleets(p, g), drawSea(p, g), drawWar(p, g), drawRecord(p, g);
+        drawAir(p, g), drawFleets(p, g), drawSea(p, g), drawLandings(p, g), drawWar(p, g), drawRecord(p, g);
         return;
     }
     if (!g.now()) return;

@@ -424,7 +424,7 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
     std::string text;
-    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front, Line, Word, Treaty, Exile, Freed, Broken } what = Note;
+    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front, Line, Word, Treaty, Exile, Freed, Broken, Shore } what = Note;
     uint8_t nation = 0, other = 0;                              // whose news it is, and against whom
     int8_t weight = 1;                                          // 0 detail, 1 worth a line, 2 worth slowing down for, 3 worth stopping for
     int32_t unit = -1, hq = -1;
@@ -571,6 +571,31 @@ struct Overseas {
     std::vector<uint8_t> given;                                 // and whether it goes for a promise or for the player's yes: turned back, it is owed again
 };
 const char* words(Overseas::Why w);
+
+// A landing on an enemy's shore, or men who are taken off one: landing.cpp; the rules are in shores.hpp. docs/landings.md
+struct Landing {
+    enum Phase : uint8_t { Gathers, Sails, Storms, Ashore, Over, kPhases } phase = Gathers;
+    enum End : uint8_t { Under, Joined, Thrown, CalledOff, Done, Lost, kEnds } end = Under;         // Joined: the beachhead has become a front like any other; Done: whoever could be taken off is home; Lost: nobody is left there
+    struct Part {                                               // one division of it
+        enum Is : uint8_t { Waits, Boards, Wades, OnLand, Back, Gone, kIs } is = Waits;       // for ships; told off to them or on the way; under fire on the beach; it has the beach; turned back, or home; it is no more
+        int32_t unit = -1, beach = -1, first = -1, was = -1;    // the square where it goes ashore; the hour of its first man there; the staff it came from
+        int32_t men = 0, ashore = 0;                            // when it set out; on land by now. Of those who are taken off: on board by now
+        int32_t fallen = 0, drowned = 0, taken = 0;
+        bool flies = false;                                     // it comes by air
+    };
+    int32_t id = 0, place = -1, port = -1, hq = -1;             // the square he pointed at; the harbour it is after, -1: none; its staff
+    uint8_t nation = 0, foe = 0;
+    bool away = false, surprise = false;                        // away: men are taken off. surprise: on the first morning of a war, straight into harbours
+    int32_t ordered = -1, hour = -1, begun = -1;                // hour: of the first men ashore; begun: when that was
+    std::vector<Part> parts;
+    uint64_t known = 0;                                         // who on the other side has noticed that something is being prepared
+    int32_t portAt = -1, towed = -1;                            // the hour the harbour was ours; from when on one that was brought along works
+    int32_t brings = 0, needs = 0;                              // tonnes a day that come in, and that those ashore need
+    int16_t ships = 0, sunk = 0, delays = 0, guns = 0, tanks = 0;       // delays: days it has been put off by the weather; guns, tanks: left behind on a beach
+    std::string name;                                           // "Narvik"
+    bool live() const { return phase != Over; }
+    int sum(int32_t Part::*what) const { int n = 0; for (auto& p : parts) n += p.*what; return n; }
+};
 
 // The supreme command of a country: its theatres, found on the map and not written, and the one task that each division has in one of them (supreme.cpp). The sum is src/command.
 struct Theatre {
@@ -1141,6 +1166,44 @@ public:
     Venture considerForay(int cell, bool big, uint8_t nation = 0) const;
     Venture foray(int cell, bool big);
     bool stopForay(int cell);
+    // ---- Landings, and coming away by sea: landing.cpp. What the staff lays out; asking changes nothing.
+    struct Sketch {
+        bool ok = false, away = false, calm = false;            // calm: its craft need a smooth sea
+        std::string no;
+        uint8_t nation = 0, foe = 0;
+        int32_t place = -1, port = -1, hour = -1, sooner = -1, later = -1;          // the harbour it is after; the day and hour of the first men, and the days before and after it that would do
+        std::vector<int> units, beaches, from, follow, fly;     // of the first echelon each with its beach and its harbour of loading; who follows when the ships are back; who comes by air
+        int portSize = 0, days = 0, ships = 0, atSea = 0, craft = 0, wave = 0;      // days until all is ready; hours; men its craft hold, and men in the first hour on all beaches
+        int ashoreDay = 0;                                      // men on land after a day if nobody stood there
+        double moon = 0, tide = 0;                              // lit, 0 to 1; metres between high and low water
+        int kind = 0;                                           // shores::Kind
+        int divisions = 0, coming = 0, works = 0, men = 0;      // known to stand there, and within three days' march; per cent; men known on those beaches
+        double seaOurs = 0, seaTheirs = 0;
+        int skyOurs = 0, skyTheirs = 0;                         // fighters that reach the place
+        int needs = 0, beachBrings = 0, portBrings = 0, feeds = 0;          // tonnes a day; divisions the beaches alone can feed
+        int risk = 0, lost = 0;                                 // thousandths of the ships and of the men on the way
+        int chance = 0, stays = 0;                              // of a hundred: that they get ashore; that they are still there after a month
+        int perDay = 0, guns = 0, tanks = 0, leaves = 0;        // coming away: men a day; what stays on the beach; men who will not be got away before the line gives way
+        std::vector<navy::Point> way;                           // of those who are longest at sea
+        command::Coast coast;
+        command::Landing sum;
+    };
+    Sketch considerLanding(uint8_t nation, const std::vector<int>& units, int cell, int hour = -1, bool surprise = false) const;           // hour: of a day; -1: the staff chooses
+    Sketch considerAway(uint8_t nation, const std::vector<int>& units, int cell) const;
+    int orderLanding(const Sketch& s);                          // its id, or -1
+    bool putOff(int id, int hour), callOff(int id);             // another day, before the ships have sailed; given up: whoever is at sea turns back
+    const Landing* landing(int id) const { for (auto& l : landings) if (l.id == id) return &l; return nullptr; }
+    const Landing* landingOf(int unit) const { for (auto& l : landings) if (l.live()) for (auto& p : l.parts) if (p.unit == unit && p.is != Landing::Part::Back && p.is != Landing::Part::Gone) return &l; return nullptr; }
+    std::string shoreName(int cell) const;                      // as sailors would say it: the harbour near by, or else as on land
+    int craft(uint8_t nation, bool* calm = nullptr) const;      // men its landing craft hold in one go: data/navy/craft.tsv, and what it has built
+    std::vector<Landing> landings;                              // the last of them stay for his papers
+    // purposes.cpp: the shore that was worth most when a supreme command last looked, and the sum: its aircraft go by it.
+    struct Wish { uint8_t nation = 0; int32_t place = -1, hour = -1; int16_t sum = 0, clear = 0; };          // clear: what it would be if the sky over that shore were ours
+    std::vector<Wish> wishes;
+    std::vector<int> freeDivisions(uint8_t nation, int most, bool willed = false) const;             // that it could send over the sea, the best first. willed: its government has resolved it, whatever the book would keep where they are
+    Sketch shoreFor(uint8_t nation) const;                      // of an enemy's, the one worth most, laid out in full
+    int overWater(uint8_t nation, uint8_t on) const;            // states::Can::odds for a country that only ships reach
+    std::array<int32_t, kNations> craftBuilt{};                 // men that landing craft hold which a country has built beside history: whoever builds ships adds to it
     // A squadron at sea: asked without doing anything, ordered, given back to its staff. sea.cpp
     navy::Navy::Reply considerSea(int squadron, const navy::Task& t) const;
     navy::Navy::Reply orderSea(int squadron, const navy::Task& t);
@@ -1480,8 +1543,29 @@ private:
     // air.cpp
     void air();
     float wingCraft(const Wing& w) const;                       // lab.cpp: how good its aircraft and its way to fly them are, against history
+    // purposes.cpp
+    int shoreWorth(uint8_t nation, int cell) const, harboursOf(uint8_t nation, uint8_t on, int32_t when, bool order), arrives(uint8_t nation) const;
+    Sketch weighed(uint8_t nation, Sketch s, int aim) const;
+    int32_t comesOver(uint8_t nation, int* about = nullptr) const;
+    void shoresOf(), coasts(), atSea(), inTheAir();
+    // landing.cpp
+    void overTheSea(), storm(Landing& l), prepares(Landing& l), beachhead(Landing& l), takeOff(Landing& l), concludes(Landing& l, Landing::End how), noticed(Landing& l), drops(Landing& l);
+    bool board(Landing& l, Landing::Part& p, bool storm), disembarked(const navy::Landed& d), rearGuard(Unit& u, int percent);
+    void foothold(Landing& l, Landing::Part& p, int cell), thrown(Landing& l, Landing::Part& p);
+    std::vector<int> strand(int cell, uint8_t nation, int many) const;       // squares of an enemy's shore about that place, the best first
+    int harbourNear(int cell, uint8_t nation, int far) const;   // the one a landing there is after: a square
+    int landingHour(int cell, int earliest, int most, bool unseen, double* fits = nullptr) const;
+    int sizeOf(int cell) const;                                 // of the harbour on or beside that square, 0: none
+    std::vector<Seen> suspected(uint8_t nation) const;          // what it knows, or believes, of the enemy's divisions
+    double gale(int cell) const;                                // metres a second
+    void tonnage();
+    int32_t brought(Landing& l) const;
+    int heed(const Landing& l, int weight) const { return !player || l.nation == player || l.foe == player || friends(player, l.nation) || enemies(player, l.nation) ? weight : std::min(weight, 1); }       // of news of it, to the player
+    float overBeach(int unit) const;                            // the part of a division that is on land while the rest unloads
+    int32_t landings_ = 0;                                      // the last id
     // sea.cpp
     template <class F> void ashore(F f);
+    void withShore(const std::function<void(navy::Shore&)>& f) const;           // the same for other files
     void sail(bool first = false);
     void broadside();
     int offQuay(int quay, uint8_t nation) const;

@@ -410,6 +410,20 @@ template <class A> void Campaign::visit(A& a) {
             for (auto& t : affairs.treaties) for (auto& x : t.draft) if (x.land >= lands_) a.ok = false;
         }
     }
+    // Landings, and men who are taken off a beach, landing.cpp: only if there have been any. It begins with a 25.
+    bool overs = !landings.empty() || landings_ || !wishes.empty();
+    if constexpr (A::reading) overs = a.ok && a.p != a.end && *a.p == 25, landings.clear(), landings_ = 0, wishes.clear();
+    if (overs) {
+        uint8_t mark = 25, version = 1;
+        all(mark, version, landings_);
+        if (version != 1) a.ok = false;
+        a.list(landings, [&](Landing& l) {
+            all(l.phase, l.end, l.id, l.place, l.port, l.hq, l.nation, l.foe, l.away, l.surprise, l.ordered, l.hour, l.begun, l.known, l.portAt, l.towed, l.brings, l.needs, l.ships, l.sunk, l.delays, l.guns, l.tanks), a.text(l.name);
+            a.list(l.parts, [&](Landing::Part& p) { all(p.is, p.unit, p.beach, p.first, p.was, p.men, p.ashore, p.fallen, p.drowned, p.taken, p.flies); });
+        });
+        a.list(wishes, [&](Wish& w) { all(w.nation, w.place, w.hour, w.sum, w.clear); });
+        if (sea) for (auto& v : sea.voyages) all(v.what.storm, v.what.light, v.what.swift, v.what.leave);
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn
@@ -505,6 +519,11 @@ bool Campaign::sound() const {
         ok &= f.nation > 0 && f.nation < kNations && f.host > 0 && f.host < kNations && staff(f.hq) && cell(f.from) && cell(f.to) && cell(f.place) && cell(f.quay) && f.why < Overseas::kWhys && f.told < Overseas::kWhys && f.plea < Overseas::kPleas && cell(f.first) && cell(f.last) && cell(f.goal);
         ok &= f.lands.size() == f.bound.size() && f.given.size() == f.bound.size();
         for (int32_t i : f.bound) ok &= i >= 0 && size_t(i) < units.size();
+    }
+    for (auto& w : wishes) ok &= w.nation < kNations && on(w.place);
+    for (auto& l : landings) {
+        ok &= l.phase < Landing::kPhases && l.end < Landing::kEnds && l.nation > 0 && l.nation < kNations && l.foe < kNations && on(l.place) && cell(l.port) && staff(l.hq) && !l.parts.empty();
+        for (auto& p : l.parts) ok &= p.is < Landing::Part::kIs && p.unit >= 0 && size_t(p.unit) < units.size() && cell(p.beach) && staff(p.was);
     }
     for (auto& d : deployments) {
         ok &= d.nation < kNations && !d.hqs.empty() && d.hqs.size() == d.place.size();

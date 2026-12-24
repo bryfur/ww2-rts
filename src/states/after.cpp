@@ -36,7 +36,7 @@ int States::endingOf(int loser, int victor) const {             // a row of term
 
 void States::agreed(const Signing& a) {
     if (a.chair < 0 || a.chair >= kPowers) return;
-    const int n = int(data->powers.size());
+    const int n = std::min(int(data->powers.size()), kPowers);
     auto over = [&](int x, int y) { last_.side[x].foes &= ~bit(y), last_.side[y].foes &= ~bit(x); };
     for (int x = 0; x < n; ++x) if (a.first & bit(x)) for (int y = 0; y < n; ++y) if (a.second & bit(y)) {
         if (last_.side[x].foes & bit(y)) over(x, y);

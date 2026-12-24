@@ -173,6 +173,8 @@ void Campaign::helpers() {
         for (size_t p = 0; p < cabinets.nation.size(); ++p) if (const uint8_t n = cabinets.nation[p]; n && n != to && n != player && !nations[n].fallen && !enemies(n, to)) for (auto g : {Help::Guns, Help::Volunteers}) {
             int s = 0;
             if (g == Help::Volunteers && nations[n].foes) continue;
+            // In the same war the greater one gives to the smaller, as long as it is not bled itself.
+            if (const auto& side = cabinets.states.view().side; (nations[n].foes & nations[to].foes) && (side[p].lost >= 60 || side[q].day30 * 10 > side[p].day30 * 6)) continue;
             for (auto& c : wouldGive(n, to, g, Help::Given)) s += c.weight;
             if (s > best && mayHelp(n, to, g)) best = s, from = n, what = g;
         }

@@ -263,7 +263,7 @@ static Dispatch sending(const Campaign& c, const Overseas& f, const Campaign::We
         s.way += ". " + (r.men ? "The admirals expect to lose " + std::to_string(r.men) + " men in a thousand on the way" : std::string("The admirals expect no losses on the way"));
     }
     if (!f.begun()) s.way += ". The depots have to be set up first, so the first division sails in about two weeks";
-    for (size_t i = 0; i < s.names.size(); ++i) s.ashore.push_back(std::max({c.hour / 24, ready[i], c.depotDay(f, w, int(i) + 1)}) + std::max(3, sails));
+    for (size_t i = 0; i < s.names.size(); ++i) s.ashore.push_back(std::max({c.hour / 24, ready[i], c.depotDay(f, w, int(i) + 1)}) + std::max(6, sails) + 2);
     return s;
 }
 // An ally over the sea asks for divisions: allies.cpp. Nothing goes without his word.

@@ -1,5 +1,5 @@
 # What is asked of the player on the first page (front.tsv, ask1 to ask3), as a short list that lies beside the map until it is done: src/ui/steps.cpp.
-# id, start, n: the row and the question. to: where a click leads: economy, supplies, papers, orders, attack, diplomacy, navy, decisions, drill, send (divisions for an ally over the sea). done: what he must have done, one of them: economy, paper, order, attack, deed, navy, decision, drill, send, war; *N: so often
+# id, start, n: the row and the question. to: where a click leads: economy, supplies, papers, orders, attack, diplomacy, navy, decisions, drill, send (divisions for an ally over the sea). done: what he must have done, one of them: economy, paper (any), paper:ID (that act of acts.tsv), paper:order (one of a crisis), order, attack, deed, navy, decision, drill, send, war; *N: so often
 id	start	n	to	done
 DE	1936-01-01	1	economy	economy
 DE	1936-01-01	2	papers	paper
@@ -8,29 +8,29 @@ DE	1939-09-01	1	papers	paper
 DE	1939-09-01	2	orders	order*3
 DE	1939-09-01	3	orders	order*5
 FR	1936-01-01	1	economy	economy
-FR	1936-01-01	2	papers	paper
+FR	1936-01-01	2	papers	paper:order
 FR	1936-01-01	3	diplomacy	deed decision
 FR	1939-09-01	1	papers	paper war
 FR	1939-09-01	2	orders	order*3
 FR	1939-09-01	3	attack	attack
 GB	1936-01-01	1	diplomacy	deed decision
-GB	1936-01-01	2	papers	paper
+GB	1936-01-01	2	papers	paper:order
 GB	1936-01-01	3	navy	navy
 GB	1939-09-01	1	papers	paper war
 GB	1939-09-01	2	send	send
 GB	1939-09-01	3	navy	navy
 SU	1936-01-01	1	diplomacy	deed decision
 SU	1936-01-01	2	orders	order
-SU	1936-01-01	3	papers	paper
-SU	1939-09-01	1	papers	paper
-SU	1939-09-01	2	papers	paper*2
+SU	1936-01-01	3	decisions	decision
+SU	1939-09-01	1	papers	paper:polandeast war
+SU	1939-09-01	2	papers	paper:bases paper:karelia
 SU	1939-09-01	3	orders	order
 IT	1936-01-01	1	diplomacy	deed decision
 IT	1936-01-01	2	orders	order
 IT	1936-01-01	3	papers	paper
-IT	1939-09-01	1	decisions	decision paper war
+IT	1939-09-01	1	papers	paper:nonbelligerent paper:italyenters war
 IT	1939-09-01	2	orders	order
 IT	1939-09-01	3	economy	economy
-ES	1939-09-01	1	diplomacy	deed decision paper
+ES	1939-09-01	1	papers	paper:esneutral
 ES	1939-09-01	2	orders	order
 ES	1939-09-01	3	supplies	economy

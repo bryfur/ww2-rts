@@ -77,7 +77,7 @@ enemy warships sank her four in ten more are taken prisoner. What is not on boar
   8,700 to 13,000 men of 17,700 in three trial wars, and in a fourth all its ships before it was there.
 - `risk` and `men` of the answer: thousandths of the ships and of the men the admirals expect to lose, from where the enemy's fleet is at home and his aircraft are based. Not from what is
   at sea in that hour. The share for warships was set by those trial wars; for aircraft it follows from the rule itself.
-- From no source, ours: a country has a fiftieth of its merchant fleet for troops, in steamers of 3,500 tons; 2.5 tons for a man, 40 for a tank; 450 men an hour at a quay.
+- From no source, ours: a country has a fiftieth of its merchant fleet for troops (and whatever transports a player has had built, `Navy::shipping()`), in steamers of 3,500 tons; 2.5 tons for a man, 40 for a tank; 450 men an hour at a quay.
 
 ## Where the numbers come from
 

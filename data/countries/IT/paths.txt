@@ -51,7 +51,7 @@ aim Austria stays a country, and Italy the power that nobody can pass by.
 text In July 1934 four divisions went to the Brenner, and Berlin let go of Vienna. Since then Italy has a war in Ethiopia, and sanctions, and only Berlin has been friendly. To turn round once more costs pride and part of an empire. It has to be done before Austria is alone.
 text The regime stays, here and in Vienna, where the government rules without a parliament as well.
 wanted Fulvio Suvich, State Secretary until June 1936; Italo Balbo and Dino Grandi in their way; and Mussolini himself in 1934.
-source memory; IT_PLAYFAIR
+source WP_PATHS; IT_PLAYFAIR
 won There is a border at the Brenner, and beyond it a country that is nobody's province.
 fails held:austria = German troops are in Vienna. There is nothing left to guard.
 fails axis = Rome and Berlin have come to terms, and Vienna was the price.
@@ -172,7 +172,7 @@ aim End the regime by the one man who may dismiss it.
 text By the constitution of 1848 the King appoints the head of the government and can dismiss him. He has not done it in 1922, not in 1924 and not in 1938. A lost war may give him the courage, or the generals may give him no choice. The Party has a militia, and Berlin has divisions at the Brenner.
 text If it succeeds the regime ends: its courts, its islands for those who spoke, its laws against Jews. If it fails, the King is a guest in his own house.
 wanted Marshal Pietro Badoglio, Marshal Enrico Caviglia, Dino Grandi, and Princess Marie José, who carried letters. It came on 25 July 1943.
-source WP_25LUGLIO; memory
+source WP_25LUGLIO; WP_PATHS
 won Italy has a government that can be voted out of office. What the old one did in twenty years is to be told, and is.
 fails beaten:IT = Italy is beaten, and others decide who governs.
 step it_king1

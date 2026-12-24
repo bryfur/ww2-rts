@@ -56,12 +56,14 @@ PARIS = [
 ]
 # Open places: name, what (lawn, grove: trees but for `clear` metres on both sides of its middle line, gravel, square), lon, lat, turn on the map, clear (of the others: metres of trees along the long sides), length, depth. Seen on the map's plan.
 PARIS_GROUNDS = [
+ ('Cours la Reine', 'grove', 2.310678, 48.864253, -11.3, 8, 1050, 72),
+ ("Quai d'Orsay", 'grove', 2.312825, 48.863119, -10.8, 10, 760, 70),
  ('Champ de Mars', 'lawn', 2.298287, 48.855868, -57.9, 45, 960, 230),
  ('Gardens of the Trocadéro', 'lawn', 2.289889, 48.861222, -57.9, 60, 230, 280),
  ('Esplanade des Invalides', 'lawn', 2.313192, 48.860844, 74, 50, 430, 230),
  ('Gardens of the Invalides', 'lawn', 2.312826, 48.856079, 74, 14, 440, 270),
- ('Tuileries, flower beds', 'lawn', 2.329738, 48.862788, -39, 16, 215, 290),
- ('Tuileries, groves', 'grove', 2.325729, 48.864031, -39, 20, 430, 290),
+ ('Tuileries, flower beds', 'lawn', 2.329700, 48.862726, -39, 16, 215, 325),
+ ('Tuileries, groves', 'grove', 2.325331, 48.864080, -39, 18, 488, 325),
  ('Place du Carrousel', 'lawn', 2.332270, 48.862087, -36, 0, 300, 200),
  ('Cour Napoléon', 'square', 2.335067, 48.861331, -36, 0, 300, 125),
  ('Place de la Concorde', 'square', 2.321133, 48.865475, -39, 0, 212, 340),
@@ -179,9 +181,9 @@ BERLIN_GROUNDS = [
  ('Gendarmenmarkt', 'square', 13.392341, 52.513601, 90, 0, 250, 110),
  ('Königsplatz', 'lawn', 13.373574, 52.518729, 0, 35, 270, 250),
 ]
-CITIES = [PARIS, LONDON, BERLIN]
-BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES]
-GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS]
+CITIES = [PARIS]
+BRIDGES = [PARIS_BRIDGES]
+GROUNDS = [PARIS_GROUNDS]
 def days(a, b):                                                         # first day it stands there and first day it does not, '' for always; counted from 1 January 1936
     import datetime; f = lambda t, e: (datetime.date.fromisoformat(t) - datetime.date(1936, 1, 1)).days if t else e; return f(a, -1000000), f(b, 1000000)
 def rows():

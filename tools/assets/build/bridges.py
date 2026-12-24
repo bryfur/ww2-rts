@@ -62,7 +62,7 @@ def bercy(l):                                                           # stone,
     for i in range(36 if l < 2 else 0): x = -84 + 4.67 * i; [m.box(x - .55, y - .5, 0, x + .55, y + .5, 6.4, 'smooth', .95, top=False) for y in (3.2, 8.4)]
     m.box(-93, 2.6, 6.2 if l < 2 else 0, 93, 9.0, 8.2, 'lime', .95, top='gravel', bottom=True); return fin(m)
 def arts(l):                                                            # the footbridge of iron; z = 0 is the water here, for it stands on the map as a building
-    m = bridge(l, 150, 10, 8, 'iron', spring=-5.8, crown=-1.2, pier=1.8, nose=1.2, iron=(.11, .13, .12), cap='railing', road='gravel', lamps=8); t = Stone(l); t.put(m, 0, (0, 0, 9.0)); return fin(t)
+    m = bridge(l, 150, 10, 8, 'iron', spring=-5.8, crown=-1.2, pier=1.8, nose=1.2, iron=(.11, .13, .12), cap='railing', road='gravel', lamps=8); t = Stone(l); t.put(m, 0, (0, 0, 5.6)); return fin(t)
 STONE = lambda *a, **k: (lambda l: fin(bridge(l, *a, **k)))
 MODELS = {'PontNeufNorth': STONE(133, 22, 7, pier=4.4, spring=-6.6, crown=-1.7, mid=.25, niches=True), 'PontNeufSouth': STONE(70, 22, 5, pier=3.6, spring=-6.6, crown=-1.9, niches=True), 'PontAlexandre': alexandre, 'PontConcorde': STONE(152, 34, 5, pier=3.0, crown=-1.6, mid=.25), 'PontRoyal': STONE(112, 17, 5, pier=4.0, mid=.3, cap='baluster'),
           'PontInvalides': STONE(147, 18, 4, pier=4.0), 'PontAlma': STONE(142, 20, 3, pier=5.0, mid=.15), 'PontIena': STONE(140, 30, 5, pier=3.2), 'PontPassy': passy, 'PontMirabeau': STONE(158, 20, 3, 'iron', mid=1.6, pier=5, iron=(.17, .24, .20), cap='railing'), 'PontChange': STONE(104, 30, 3, pier=4.0), 'PontNotreDame': STONE(108, 20, 3, ['stone', 'iron', 'stone'], spans=[(-54, -34), (-30, 30), (34, 54)], cap='railing'),

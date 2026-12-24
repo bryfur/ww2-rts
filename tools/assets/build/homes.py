@@ -96,7 +96,7 @@ class City:
     def mesh(s, l): m = Stone(l); m.page_ = s.page; m.coarse = l > 1; return m
     def head(s, m, name, y0, deep=D, back='front'):                      # a front house: x -7.9 to 7.9, from y0 back
         f = s.fronts[name]; x = W / 2; y1 = y0 + deep; f.build(m, (-x, y0), (x, y0), name); p = s.party
-        m.cell((x, y1 + .02, 0), (-1, 0, 0), (0, 0, 1), W, s.H, 'yard2', 1.0, .1); m.poly([(x, y1, -1), (-x, y1, -1), (-x, y1, .02), (x, y1, .02)], *s.blind) if m.l < 2 else None
+        m.cell((x, y1 + .02, 0), (-1, 0, 0), (0, 0, 1), W, s.H, 'yard2', 1.0, .1); m.poly([(x, y1, -1), (-x, y1, -1), (-x, y1, .02), (x, y1, .02)], *s.blind) if m.l < 2 else None; m.l < 2 and m.poly([(x, y1, s.H - .05), (-x, y1, s.H - .05), (-x, y1, s.H + .36), (x, y1, s.H + .36)], *s.blind)
         s.roof(m, -x, y0, x, y1, s.H, name)
     def tenement(s, name):
         def f(l): m = s.mesh(l); s.head(m, name, -6.4); return m.finish(6)

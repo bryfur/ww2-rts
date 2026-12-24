@@ -28,7 +28,7 @@ void marks(Models& models, const Terrain& terrain, const map::World& world, cons
         if (const int model = models.find(b.of->model); model >= 0) put(model, b.x, b.y, b.deck, b.turn);
     for (size_t i = 0; i < which.size(); ++i) {
         const map::Landmark& l = world.landmarks[i];
-        if (which[i].second < 0 || std::fabs(l.x - ex) > 40000 || std::fabs(l.y - ey) > 40000) continue;
+        if (which[i].second < 0 || !world.stands(l) || std::fabs(l.x - ex) > 40000 || std::fabs(l.y - ey) > 40000) continue;
         if (!terrain.standing(l.x, l.y)) put(which[i].second, l.x, l.y, terrain.landAt(l.x, l.y), l.turn);
     }
 }

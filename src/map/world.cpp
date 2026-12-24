@@ -401,6 +401,7 @@ void World::openLandmarks(const std::string& path) {
         o.bridge = c[0] == "bridge", o.name = c[1], o.model = c[2];
         project(chart, std::strtod(c[3].c_str(), nullptr), std::strtod(c[4].c_str(), nullptr), o.x, o.y);
         o.turn = num(5) * 3.14159265f / 180, o.clear = num(6), o.length = num(7), o.depth = num(8), o.height = num(9), o.spans = std::atoi(c[10].c_str());
+        if (int a, b; c[0] == "building" && std::sscanf(c[10].c_str(), "%d..%d", &a, &b) == 2) o.spans = 0, o.from = a, o.to = b;
         (c[0] == "ground" ? grounds : landmarks).push_back(std::move(o));
     }
 }
@@ -737,11 +738,13 @@ void World::setDay(int day) {
     std::vector<int> before;
     for (auto& f : forts) before.push_back(int(built(f) * 12));
     const uint8_t old = quarter_;
+    const int was = day_;
     day_ = day, quarter_ = quarter(day);
     bool other = quarter_ != old;                               // bridges are made anew
     for (auto& w : works) if (const bool was = w.built > 0; was != (w.from <= day)) for (auto& y : plainYards(w)) renew(w.x + y.x - 2100, w.y + y.y - 2100, w.x + y.x + 2100, w.y + y.y + 2100);        // begun
     for (auto& w : works) { const float was = w.built; w.built = w.from < -90000 ? 1.0f : day >= w.to ? 1.0f : day < w.from ? 0.0f : float(day - w.from + 1) / float(std::max(1, w.to - w.from)); other |= int(was * 8) != int(w.built * 8); }
     if (other) ++bridgeChanges_;
+    for (auto& l : landmarks) if (const auto on = [&](int d) { return d >= l.from && d < l.to; }; on(was) != on(day)) renew(l.x - l.length, l.y - l.length, l.x + l.length, l.y + l.length);        // put up, moved or pulled down
     for (size_t i = 0; i < forts.size(); ++i) if (int(built(forts[i]) * 12) != before[i]) {
         const Fort& f = forts[i];
         const double wide = 1000 * double(f.width) + 500;
@@ -1448,7 +1451,7 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
     }
     // A palace stands on level ground. The heights of today still hold a little of its roofs, or of a hill it was dug into: a quarter of the way up from the lowest.
     if (level >= 10) for (auto& b : landmarks) {
-        if (b.bridge || std::max(b.length, b.depth) < 60 || b.model.starts_with("Landmark_Pont")) continue;            // the footbridge of the Pont des Arts stands in the river
+        if (b.bridge || std::max(b.length, b.depth) < 60 || cover(b.x, b.y) == Water) continue;       // some bridges stand like buildings, for the net has no crossing there
         constexpr double kSlope = 28;
         const double co = std::cos(b.turn), si = std::sin(b.turn), L = b.length / 2 + 3, D = b.depth / 2 + 3, rx = std::fabs(co) * L + std::fabs(si) * D + kSlope, ry = std::fabs(si) * L + std::fabs(co) * D + kSlope;
         if (b.x + rx < X - 2 * c || b.y + ry < Y - 2 * c || b.x - rx > X + size + 2 * c || b.y - ry > Y + size + 2 * c) continue;
@@ -1486,7 +1489,8 @@ void World::shapeLand(int level, uint32_t tx, uint32_t ty, Tile& t) const {
             const double dx = X + (u - 0.5) * c - b.x, dy = Y + (v - 0.5) * c - b.y, a = dx * co + dy * si, d = std::fabs(dy * co - dx * si);
             if (std::fabs(a) > b.length / 2 || d > b.depth / 2 || (o[0] & 15) == Water) continue;
             const bool shade = what == 'o' ? d > b.clear : b.clear > 0 && d > b.depth / 2 - b.clear;
-            if (shade) o[0] = Tree | Bare << 4, o[1] = 120;
+            if (shade) o[0] = Tree | Grass << 4, o[1] = 120;
+            else if (what == 'o' && b.clear < 12) o[0] = Grass | Bare << 4, o[1] = 60;                  // a walk by the river
             else o[0] = what == 'l' ? Grass | Bare << 4 : what == 's' ? uint8_t(Built | Built << 4) : uint8_t(Bare | Grass << 4), o[1] = what == 'l' ? 30 : 0;
         }
     }

@@ -142,7 +142,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         const Landmark& m = landmarks[i];
         const auto x = float(m.x - X), y = float(m.y - Y);
         const float w = std::max(m.length + 8, 1.8f * m.clear), d = std::max(m.depth + 8, 1.8f * m.clear), reach = std::hypot(w, d) / 2;       // clear: from the middle
-        if (m.bridge || !inside(x, y, reach)) continue;
+        if (m.bridge || !stands(m) || !inside(x, y, reach)) continue;
         taken.take(x, y, m.turn, w, d);
         const size_t before = kinds[Monument].size();
         put(Monument, x, y, 1, m.turn, 0, int(i & 255));

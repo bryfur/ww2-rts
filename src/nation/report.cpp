@@ -22,7 +22,7 @@ std::string kt(int64_t kg, int digits = 0) {
     if (digits) { std::snprintf(b, sizeof b, "%.*f", digits, double(kg) / 1e6); return b; }
     return number((kg + 500000) / 1000000);
 }
-std::string percent(int64_t thousandths) { return std::to_string((thousandths + 5) / 10) + " per cent"; }
+std::string percent(int64_t thousandths) { return std::to_string((thousandths + 5) / 10) + " %"; }
 std::string number(int64_t n);
 std::string million(int64_t n) { if (n < 95000) return number(n / 100 * 100); char b[32]; std::snprintf(b, sizeof b, "%.1f million", double(n) / 1e6); return b; }
 std::string low(std::string s) { if (!s.empty()) s[0] = char(std::tolower(static_cast<unsigned char>(s[0]))); return s; }
@@ -46,7 +46,7 @@ std::vector<std::string> Economy::report(const Month& m) const {
     auto change = [&](int64_t now, int64_t then) -> std::string {
         if (!before || then <= 0) return "";
         int64_t c = (now - then) * 100 / then;
-        return c == 0 ? " (as last month)" : " (" + std::string(c > 0 ? "+" : "") + std::to_string(c) + " per cent)";
+        return c == 0 ? " (as last month)" : " (" + std::string(c > 0 ? "+" : "") + std::to_string(c) + " %)";
     };
 
     say(std::string(kMonth[mon]) + " " + std::to_string(year));
@@ -62,8 +62,8 @@ std::vector<std::string> Economy::report(const Month& m) const {
     if (m.occupied[Steelworks] + m.occupied[OreMines] + m.occupied[Mines] >= 10) {
         std::string whose;
         for (size_t r = 0; r < D.regions.size(); ++r) if (m.seizedWorks >> r & 1) whose += (whose.empty() ? "" : "; ") + D.regions[r].name + " (" + D.regions[r].taken + ")";
-        say("Taken from others: of every hundred tonnes about " + std::to_string(m.occupied[Steelworks] / 10) + " of the steel, " + std::to_string(m.occupied[OreMines] / 10) + " of the ore dug and " + std::to_string(m.occupied[Mines] / 10)
-            + " of the coal come from works " + N.land + " has seized: " + whose + ". Our estimate.");
+        say("Taken from others: about " + std::to_string(m.occupied[Steelworks] / 10) + " % of the steel, " + std::to_string(m.occupied[OreMines] / 10) + " % of the ore dug and " + std::to_string(m.occupied[Mines] / 10)
+            + " % of the coal come from works " + N.land + " has seized: " + whose + ". Our estimate.");
     }
     if (m.robbed) {
         std::string what, whose;
@@ -95,7 +95,7 @@ std::vector<std::string> Economy::report(const Month& m) const {
         std::string s;
         for (int h : {GunShop, TankShop, TruckShop, PlaneShop, Shipyard, RailShop}) if (m.tightest(Shop(h)) != ByFloor && m.tightest(Shop(h)) != ByOrders)
             s += (s.empty() ? "" : "; ") + std::string(kShopName[h]) + " by " + kLimitName[m.tightest(Shop(h))];
-        if (!s.empty()) say("Held back by more than factory floor: " + s + ".");
+        if (!s.empty()) say("Held back by shortages: " + s + ".");
     }
     {
         std::string s = "Fuel, thousand tonnes made, bought, taken from others, used, left:";
@@ -117,29 +117,29 @@ std::vector<std::string> Economy::report(const Month& m) const {
         int64_t dear = 0, had = 0;
         for (int k = 0; k < kAbroad; ++k) dear += m.freeWanted[k], had += m.freeSpent[k];
         const std::string left = " The rest is " + std::string(N.german ? "goods against goods, land by land" : "trade within its own money and with those who take goods for goods") + ".";
-        say("Trade, million " + N.money + ": exports earned " + money(m.earned) + ", but only " + money(m.freeEarned) + " in currency that buys everywhere." + left + " It went to" + bought + ". In free currency " + money(dear) + " were asked for and " + money(had)
-            + " paid. " + N.bank + " has " + money(m.exchange) + " in gold and foreign money" + (m.clearing || N.german ? "; " + std::string(m.clearing >= 0 ? "other countries owe us " : "we owe other countries ") + money(std::llabs(m.clearing)) + " in clearing" : std::string()) + "." + (lacking.empty() ? "" : " Of every hundred parts that were wanted nothing came for: " + lacking + "."));
+        say("Trade, million " + N.money + ": exports earned " + money(m.earned) + ", but only " + money(m.freeEarned) + " of it in currency that is accepted everywhere." + left + " It went to" + bought + ". In free currency " + money(dear) + " were requested and " + money(had)
+            + " paid. " + N.bank + " has " + money(m.exchange) + " in gold and foreign money" + (m.clearing || N.german ? "; " + std::string(m.clearing >= 0 ? "other countries owe us " : "we owe other countries ") + money(std::llabs(m.clearing)) + " in clearing" : std::string()) + "." + (lacking.empty() ? "" : " Did not arrive, in % of what was wanted: " + lacking + "."));
     }
     if (peace) {
-        say("The forces cost " + money(m.outlay) + " million " + N.money + ". What they have cost above the taxes since the start, in bills and loans: " + number(int64_t(double(m.debt / 1000000) * N.rate)) + " thousand million. Prices stand at " + std::to_string(m.prices * 100 / m.money) + " per cent of the start" + (N.german ? ", held down by decree." : "."));
-        if (!N.german) say("A week at the works has " + std::to_string(m.week) + " hours." + (m.money != 1000 ? " A unit of the money is worth " + percent(m.money) + " of the gold that it was worth on the first day of these books." : ""));
+        say("The forces cost " + money(m.outlay) + " million " + N.money + ". Borrowed for them since the start, in bills and loans: " + number(int64_t(double(m.debt / 1000000) * N.rate)) + " thousand million. Prices stand at " + std::to_string(m.prices * 100 / m.money) + " % of the level at the start" + (N.german ? ", held down by decree." : "."));
+        if (!N.german) say("The working week has " + std::to_string(m.week) + " hours." + (m.money != 1000 ? " The currency is worth " + percent(m.money) + " of the gold it was worth at the start." : ""));
         if (N.german && m.month >= monthOf(dayOf({1938, 4, 1}))) say("What the state and its helpers take from Jews in these months, the fine, the businesses, the savings of those who flee, is in no figure of this report. The real budget had it, and the arms it paid for were bought with it as well.");
         say("Without work, by the count of the labour exchanges: " + million(m.idle) + (!N.german ? "." : ". Not in the count: " + number(m.labour) + " men in the labour service, " + number(m.courses) + " in the short courses of the army, and the soldiers; the women who gave up their work for a marriage loan; and the Jews who were driven out of theirs."));
-        say("At home and to be called up: " + million(m.reserves[Served]) + " who have served, " + million(m.reserves[Half]) + " who had ten weeks, " + million(m.reserves[Old]) + " soldiers of the old war. The army has " + number(m.officers) + " officers, " + percent(m.led) + " of what the General Staff reckons with" + (m.led < 700 ? "; new divisions learn slowly for want of them." : ".") + " Of a hundred combat aircraft " + std::to_string(m.fit / 10) + " can fly.");
+        say("Men at home who can be called up: " + million(m.reserves[Served]) + " who have served, " + million(m.reserves[Half]) + " with ten weeks of training, " + million(m.reserves[Old]) + " veterans of the last war. The army has " + number(m.officers) + " officers, " + percent(m.led) + " of what the General Staff wants" + (m.led < 700 ? "; for want of them new divisions learn slowly." : ".") + " " + percent(m.fit) + " of the combat aircraft can fly.");
         std::string owed;
         for (int u = 0; u < kUses; ++u) if (m.quota[u] > 0 && m.arrears[u] * 4 > m.quota[u]) owed += (owed.empty() ? "" : ", ") + low(kUseName[u]) + " " + kt(m.arrears[u]);
-        say(m.rationed ? "Steel is given out by quotas." + (owed.empty() ? "" : " Promised and not delivered, thousand tonnes: " + owed + ".") : "Steel is not rationed yet: half of it goes to whoever has ordered, whatever the plan says.");
+        say(m.rationed ? "Steel is rationed by quota." + (owed.empty() ? "" : " Promised and not delivered, thousand tonnes: " + owed + ".") : "Steel is not rationed yet: half of it goes to whoever orders it, whatever the plan says.");
     }
     say("Army " + million(m.service[Army]) + ", air force " + million(m.service[Air]) + ", navy " + million(m.service[Navy]) + "; " + number(m.divisions) + " divisions, " + number(m.forming) + " forming. Called up "
         + number(m.called) + (m.weak ? " (" + number(m.weak) + " of them under 19 or over 40, half of whom cannot go to the front)" : "") + ", killed or missing " + number(m.dead) + ", wounded " + number(m.hurt) + ".");
-    if (!peace) say("The field army has " + percent(m.manned) + " of its men and " + percent(m.armed) + " of its weapons and vehicles, and got " + percent(m.supplied) + " of the shells and fuel it asked for. It is worth "
-        + number(m.power) + " full divisions." + (m.waiting ? " " + number(m.waiting) + " divisions are trained and wait for weapons." : ""));
+    if (!peace) say("The field army has " + percent(m.manned) + " of its men and " + percent(m.armed) + " of its weapons and vehicles, and got " + percent(m.supplied) + " of the shells and fuel it asked for. It has the strength of "
+        + number(m.power) + " full divisions." + (m.waiting ? " " + number(m.waiting) + " divisions are trained and waiting for weapons." : ""));
     if (m.lacking > 0) say(number(m.replaced) + (peace ? " recruits joined their divisions; the army is still " : " replacements went to the fronts; the field army is still ") + number(m.lacking) + " men short.");
-    if (m.machines < 900) say("Industry got " + percent(m.machines) + " of the machines, tools and repairs it needs: the works are wearing out.");
-    if (m.stores < 900) say("The forces and the weapon works got " + percent(m.stores) + " of the radios, optics, bearings, clothing and spare parts they need.");
+    if (m.machines < 900) say("Industry got " + percent(m.machines) + " of the machines, tools and repairs it needs: the factories are wearing out.");
+    if (m.stores < 900) say("The forces and the arms factories got " + percent(m.stores) + " of the radios, optics, bearings, clothing and spare parts they need.");
     // Rations of a normal consumer in the first two years of the war: DHM. Later cuts follow the grain in this run.
-    if (!N.german) say("Food and fodder stand at " + percent(m.ration) + " of what is eaten in peace, civilian life at " + percent(m.comfort) + " of 1938.");
-    else say("A normal consumer's weekly ration: about " + number(2250 * m.ration / 1000 / 50 * 50) + " g of bread and " + number(500 * m.ration / 1000 / 25 * 25) + " g of meat. Civilian life stands at " + percent(m.comfort) + " of 1938.");
+    if (!N.german) say("Food and fodder stand at " + percent(m.ration) + " of peacetime consumption, the standard of living at " + percent(m.comfort) + " of 1938.");
+    else say("A normal consumer's weekly ration: about " + number(2250 * m.ration / 1000 / 50 * 50) + " g of bread and " + number(500 * m.ration / 1000 / 25 * 25) + " g of meat. The standard of living is at " + percent(m.comfort) + " of 1938.");
     if (const int64_t food = total(m.food, kLands); food > 0) {
         std::string whose;
         for (size_t i = 0; i < D.lands.size(); ++i) if (m.food[i]) whose += (whose.empty() ? "" : ", ") + D.lands[i].name + " " + kt(m.food[i]);
@@ -267,10 +267,10 @@ std::vector<Figure> yearly(const Economy& e, const Files& f, int year) {
     struct Line { const char *series, *name, *unit; double scale; int digits; bool sum, cost; };      // sum: over the year; else as it stood at the end
     static const Line lines[] = {
         {"steel", "Raw steel", "million t", 1e-3, 1, true, false}, {"made.oil", "Fuel made in Germany", "1,000 t", 1, 0, true, false}, {"ammo", "Shells", "1,000 t", 1, 0, true, false}, {"tanks", "Tanks", "", 1, 0, true, false},
-        {"aircraft", "Aircraft", "", 1, 0, true, false}, {"begun.submarine", "Submarines laid down", "", 1, 0, true, false}, {"divisions", "Divisions", "", 1, 0, false, false}, {"power", "as strong as so many full ones", "", 1, 0, false, false},
+        {"aircraft", "Aircraft", "", 1, 0, true, false}, {"begun.submarine", "Submarines laid down", "", 1, 0, true, false}, {"divisions", "Divisions", "", 1, 0, false, false}, {"power", "in full divisions", "", 1, 0, false, false},
         {"service.army", "Men in the army", "1,000", 1e3, 0, false, false}, {"officers", "Officers", "1,000", 1, 1, false, false}, {"reserve", "Trained men at home", "1,000", 1e3, 0, false, false},
         {"outlay", "Spent on the forces", "1,000 million RM", 1e-3, 1, true, true}, {"debt", "Owed for them by now", "1,000 million RM", 1, 1, false, true}, {"exchange", "Gold and currency left", "million RM", 1, 0, false, true}, {"imports", "Bought abroad", "million RM", 1, 0, true, true},
-        {"exports", "Sold abroad", "million RM", 1, 0, true, true}, {"idle", "Without work", "1,000", 1e3, 0, false, true}, {"comfort", "Civilian life", "% of 1938", .1, 0, false, true}};
+        {"exports", "Sold abroad", "million RM", 1, 0, true, true}, {"idle", "Without work", "1,000", 1e3, 0, false, true}, {"comfort", "Standard of living", "% of 1938", .1, 0, false, true}};
     const int first = monthOf(dayOf({year, 1, 1}));
     auto own = [&](const Line& l, int from, bool coin) {
         double v = 0;

@@ -21,7 +21,7 @@ wait 0.4
 shot wait2
 # The disc on the map is the same answer.
 click @ask:mark:1
-expect answer: 10th Army: Drive on Radomsko, in .*
+expect answer: 10th Army: Attack towards Radomsko, in .*
 wait 1
 click @ask:army:3rd_Army
 click @ask:wait

@@ -445,6 +445,8 @@ void Campaign::rest() {
         int lost = k.dead + k.prisoners + k.interned;
         if (men * 100 < int64_t(k.start) * 2 && lost * 2 > k.start) k.fallen = true, rearGoes(uint8_t(n), k.rearLeft, false), say(Event::Fallen, uint8_t(n), -1, 3, k.name + ": the last organised resistance ends"), affairs ? goAbroad(uint8_t(n), true) : void();
     }
+    // The trains of a country that has given up stop where they are: four Belgian divisions rode on, one of them for days before a full line.
+    for (auto& u : units) if (u.state == State::OnTrain && nations[u.nation].fallen) u.train = Rail::None, u.state = State::Ready, u.wait = 0, u.gone = 0, u.path.clear(), u.mission = Mission::Hold, u.target = u.cell, put(int(&u - units.data()), u.cell);
     // Whoever comes out of a battle after his country's armistice goes home like the others: there is nobody left to take him.
     for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !nations[u.nation].foes && !truce(u.nation)) disband(u), put(int(&u - units.data()), -1);
     for (auto& u : units) if (!u.gone_() && u.inField() && u.state != State::Away && nations[u.nation].fallen && !truce(u.nation) && !(owner[size_t(u.cell)] != u.nation && friends(u.nation, owner[size_t(u.cell)]))) u.endCell = u.cell, u.endHour = hour, u.state = State::Captured, u.toll += u.men, nations[u.nation].prisoners += u.men, u.men = 0;

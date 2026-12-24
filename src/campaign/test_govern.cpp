@@ -100,9 +100,9 @@ int main(int, char** argv) {
         b.declare(de, id("Belgium"));                          // arms are laid down before an enemy
         for (int h = 0; h < 6; ++h) b.step();
         b.stops(id("Belgium"), false, false, "Belgium lays down its arms");
-        for (int h = 0; h < 2; ++h) b.step();
+        for (int h = 0; h < 2; ++h) b.step();                   // those in trains too
         left = 0;
-        for (auto& u : b.units) left += u.nation == be && !u.gone_();
+        for (auto& u : b.units) if (u.nation == be && !u.gone_()) ++left, printf("      still there: %s, state %d, %d men, origin %d\n", u.name.c_str(), int(u.state), u.men, int(u.origin));
         check(!left && b.nations[be].prisoners > 100000, "whoever lays down his arms is taken prisoner: men", b.nations[be].prisoners);
     });
     parts.push_back([&] {      // Somebody else leads France, or the United Kingdom. Silence keeps his country's word on the day it would have been kept without him; he can stay out, and the others act on it.

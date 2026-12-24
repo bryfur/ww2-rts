@@ -23,6 +23,8 @@ public:
         uint8_t player;
         int day;                                                // on which this war's files begin
         bool first;                                             // nothing has been drawn of this war yet
+        std::vector<std::pair<uint8_t, uint8_t>> halves;        // of a state that is in two: src/campaign/split.cpp
+        bool half(uint8_t n) const { for (auto& h : halves) if (h.first == n || h.second == n) return true; return false; }
     };
     struct Drawn { uint32_t x = 0, y = 0, w = 0, h = 0; std::vector<uint8_t> out, owner, holders; std::vector<Line> lines; };        // holders: whose each of World::areas is by right
 private:

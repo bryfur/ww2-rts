@@ -1,0 +1,173 @@
+# Whose each town was after the first days, and so the land about it: every square follows the nearest of them, over land. Spain: about 22 to 25 July 1936, when the front lay for the first time.
+# side: state, the one that was there; other, the one that rose. reach: a town with 0.5 counts as if it lay twice as far off: places shut in, passes, villages before a larger town
+# source spain_1936-07: the garrison of that town in data/oob/spain_1936-07.tsv (Spanish Wikipedia). memory: the usual maps of the first week, not looked up again; a town by a day or two more or less
+split	name	lat	lon	side	reach	note	source
+spain	Tetuán	35.571	-5.374	other	1.0		spain_1936-07
+spain	Ceuta	35.888	-5.316	other	1.0		spain_1936-07
+spain	Larache	35.191	-6.157	other	1.0		spain_1936-07
+spain	Chauen	35.171	-5.27	other	1.0		spain_1936-07
+spain	Melilla	35.292	-2.938	other	1.0		spain_1936-07
+spain	Sevilla	37.383	-5.973	other	1.0		spain_1936-07
+spain	Algeciras	36.133	-5.451	other	1.0		spain_1936-07
+spain	Cádiz	36.527	-6.289	other	1.0		spain_1936-07
+spain	Granada	37.188	-3.607	other	1.0		spain_1936-07
+spain	Córdoba	37.892	-4.773	other	1.0		spain_1936-07
+spain	Zaragoza	41.656	-0.877	other	1.0		spain_1936-07
+spain	Jaca	42.569	-0.55	other	1.0		spain_1936-07
+spain	Huesca	42.136	-0.409	other	1.0		spain_1936-07
+spain	Calatayud	41.354	-1.643	other	1.0		spain_1936-07
+spain	Burgos	42.341	-3.702	other	1.0		spain_1936-07
+spain	Pamplona	42.817	-1.643	other	1.0		spain_1936-07
+spain	Logroño	42.466	-2.451	other	1.0		spain_1936-07
+spain	Vitoria	42.85	-2.673	other	1.0		spain_1936-07
+spain	Estella	42.672	-2.032	other	1.0		spain_1936-07
+spain	Valladolid	41.655	-4.724	other	1.0		spain_1936-07
+spain	Zamora	41.506	-5.745	other	1.0		spain_1936-07
+spain	Cáceres	39.476	-6.372	other	1.0		spain_1936-07
+spain	Salamanca	40.965	-5.664	other	1.0		spain_1936-07
+spain	Segovia	40.948	-4.118	other	1.0		spain_1936-07
+spain	Palencia	42.01	-4.524	other	1.0		spain_1936-07
+spain	Medina del Campo	41.312	-4.914	other	1.0		spain_1936-07
+spain	Plasencia	40.031	-6.088	other	1.0		spain_1936-07
+spain	A Coruña	43.371	-8.396	other	1.0		spain_1936-07
+spain	Lugo	43.01	-7.556	other	1.0		spain_1936-07
+spain	León	42.6	-5.57	other	1.0		spain_1936-07
+spain	Pontevedra	42.431	-8.644	other	1.0		spain_1936-07
+spain	Ferrol	43.483	-8.236	other	1.0		spain_1936-07
+spain	Palma	39.569	2.65	other	1.0		spain_1936-07
+spain	Oviedo	43.36	-5.845	other	0.35	Shut in by the miners from the first days; its garrison held until a column from Galicia came in October	spain_1936-07
+spain	Toledo	39.858	-4.023	other	0.12	The Alcázar alone; the town was the government's. A square of 8 km has one owner	spain_1936-07
+spain	Villa Sanjurjo	35.247	-3.93	other	1		memory
+spain	Teruel	40.344	-1.107	other	1		memory
+spain	Soria	41.764	-2.465	other	1		memory
+spain	Ávila	40.657	-4.7	other	1		memory
+spain	Ourense	42.336	-7.864	other	1		memory
+spain	Santiago de Compostela	42.88	-8.545	other	1		memory
+spain	Vigo	42.231	-8.712	other	1		memory
+spain	Ponferrada	42.546	-6.59	other	1		memory
+spain	Astorga	42.454	-6.056	other	1		memory
+spain	Aguilar de Campoo	42.794	-4.26	other	0.8		memory
+spain	Miranda de Ebro	42.686	-2.947	other	1		memory
+spain	Villarcayo	42.94	-3.573	other	0.8		memory
+spain	Aranda de Duero	41.67	-3.689	other	1		memory
+spain	Alsasua	42.895	-2.168	other	0.8		memory
+spain	Tudela	42.063	-1.605	other	1		memory
+spain	Sangüesa	42.575	-1.283	other	1		memory
+spain	Daroca	41.115	-1.414	other	1		memory
+spain	Calamocha	40.919	-1.299	other	1		memory
+spain	Molina de Aragón	40.845	-1.886	other	1		memory
+spain	Atienza	41.198	-2.87	other	0.7		memory
+spain	Medinaceli	41.172	-2.433	other	0.8		memory
+spain	Belchite	41.305	-0.756	other	0.8		memory
+spain	Fuentes de Ebro	41.51	-0.633	other	0.7		memory
+spain	Almudévar	42.04	-0.58	other	0.6		memory
+spain	Biescas	42.628	-0.322	other	0.6		memory
+spain	Alto del León	40.707	-4.142	other	0.4	The pass, taken by the column from Valladolid between 22 and 25 July	memory
+spain	Somosierra	41.135	-3.58	other	0.5	The pass, taken by the column from Navarre on 25 July	memory
+spain	Béjar	40.386	-5.763	other	1		memory
+spain	Ciudad Rodrigo	40.6	-6.533	other	1		memory
+spain	Navalmoral de la Mata	39.892	-5.54	other	0.8		memory
+spain	Trujillo	39.46	-5.882	other	1		memory
+spain	Valencia de Alcántara	39.413	-7.244	other	1		memory
+spain	Carmona	37.471	-5.642	other	1		memory
+spain	Écija	37.542	-5.083	other	1		memory
+spain	Osuna	37.237	-5.103	other	1		memory
+spain	Jerez de la Frontera	36.686	-6.137	other	1		memory
+spain	Arcos de la Frontera	36.751	-5.806	other	1		memory
+spain	Lucena	37.409	-4.485	other	0.8		memory
+spain	Montilla	37.586	-4.638	other	0.7		memory
+spain	Baena	37.617	-4.323	other	0.6		memory
+spain	Ibiza	38.908	1.432	other	1	Taken by a landing from Catalonia and Valencia on 9 August and given up in September	memory
+spain	Madrid	40.416	-3.703	state	1.0		spain_1936-07
+spain	Badajoz	38.878	-6.971	state	1.0		spain_1936-07
+spain	Alcalá de Henares	40.482	-3.36	state	1.0		spain_1936-07
+spain	Málaga	36.72	-4.42	state	1.0		spain_1936-07
+spain	Valencia	39.474	-0.38	state	1.0		spain_1936-07
+spain	Alicante	38.345	-0.481	state	1.0		spain_1936-07
+spain	Alcoy	38.705	-0.474	state	1.0		spain_1936-07
+spain	Murcia	37.987	-1.13	state	1.0		spain_1936-07
+spain	Barcelona	41.389	2.159	state	1.0		spain_1936-07
+spain	Tarragona	41.119	1.245	state	1.0		spain_1936-07
+spain	Lleida	41.617	0.622	state	1.0		spain_1936-07
+spain	Mataró	41.542	2.445	state	1.0		spain_1936-07
+spain	Santander	43.466	-3.805	state	1.0		spain_1936-07
+spain	San Sebastián	43.313	-1.975	state	1.0		spain_1936-07
+spain	Gijón	43.536	-5.662	state	1.0		spain_1936-07
+spain	Girona	41.983	2.825	state	1.0		spain_1936-07
+spain	Leganés	40.327	-3.764	state	1.0		spain_1936-07
+spain	Guadalajara	40.629	-3.162	state	1.0		spain_1936-07
+spain	Castelló de la Plana	39.986	-0.049	state	1.0		spain_1936-07
+spain	Almería	36.838	-2.46	state	1.0		spain_1936-07
+spain	Manresa	41.728	1.824	state	1.0		spain_1936-07
+spain	Seo de Urgel	42.358	1.463	state	1.0		spain_1936-07
+spain	Barbastro	42.036	0.127	state	1.0		spain_1936-07
+spain	Bilbao	43.263	-2.925	state	1.0		spain_1936-07
+spain	Cartagena	37.602	-0.984	state	1.0		spain_1936-07
+spain	Mahón	39.889	4.265	state	1.0		spain_1936-07
+spain	Aranjuez	40.031	-3.602	state	1.0		spain_1936-07
+spain	Albacete	38.995	-1.856	state	1	Rose, and was retaken on 25 July	memory
+spain	Ciudad Real	38.986	-3.929	state	1		memory
+spain	Cuenca	40.07	-2.137	state	1		memory
+spain	Jaén	37.77	-3.79	state	1		memory
+spain	Linares	38.095	-3.636	state	1		memory
+spain	Andújar	38.039	-4.051	state	0.8		memory
+spain	Montoro	38.024	-4.383	state	0.6		memory
+spain	Castro del Río	37.69	-4.48	state	0.4		memory
+spain	Puente Genil	37.389	-4.767	state	0.5	The rebels took it on 1 August	memory
+spain	Peñarroya	38.3	-5.273	state	1		memory
+spain	Pozoblanco	38.379	-4.848	state	1	Its Civil Guard rose and gave in on 15 August	memory
+spain	Puertollano	38.687	-4.107	state	1		memory
+spain	Alcázar de San Juan	39.39	-3.209	state	1		memory
+spain	Talavera de la Reina	39.963	-4.831	state	1		memory
+spain	Torrijos	39.982	-4.283	state	0.8		memory
+spain	Arenas de San Pedro	40.21	-5.087	state	0.7		memory
+spain	El Escorial	40.583	-4.127	state	0.6		memory
+spain	Guadarrama	40.673	-4.089	state	0.35		memory
+spain	Buitrago	40.997	-3.638	state	0.5		memory
+spain	Sigüenza	41.069	-2.643	state	0.6	Taken by militia about 25 July	memory
+spain	Priego	40.446	-2.313	state	1		memory
+spain	Mérida	38.916	-6.344	state	1		memory
+spain	Don Benito	38.955	-5.862	state	1		memory
+spain	Castuera	38.722	-5.544	state	1		memory
+spain	Zafra	38.425	-6.417	state	1		memory
+spain	Llerena	38.238	-6.013	state	1		memory
+spain	Jerez de los Caballeros	38.32	-6.772	state	1		memory
+spain	Alburquerque	39.218	-6.998	state	0.8		memory
+spain	Huelva	37.261	-6.945	state	1	Fell to the column from Sevilla on 29 July	memory
+spain	Aracena	37.894	-6.561	state	1		memory
+spain	Constantina	37.873	-5.62	state	0.8	Fell in the first half of August	memory
+spain	Lora del Río	37.659	-5.527	state	0.5	Fell on 7 August	memory
+spain	Ronda	36.742	-5.166	state	1		memory
+spain	Antequera	37.019	-4.561	state	0.8	Fell on 12 August	memory
+spain	Estepona	36.427	-5.146	state	0.7		memory
+spain	Loja	37.168	-4.151	state	0.5	Fell on 18 August	memory
+spain	Alcalá la Real	37.461	-3.923	state	0.6	Fell on 30 September	memory
+spain	Motril	36.746	-3.518	state	1		memory
+spain	Guadix	37.3	-3.136	state	0.9		memory
+spain	Baza	37.49	-2.772	state	1		memory
+spain	Alcañiz	41.05	-0.133	state	1		memory
+spain	Caspe	41.234	-0.04	state	1	Retaken by the columns from Catalonia on 25 July	memory
+spain	Bujaraloz	41.498	-0.153	state	0.8		memory
+spain	Sariñena	41.792	-0.157	state	0.8		memory
+spain	Tardienta	41.977	-0.538	state	0.35		memory
+spain	Boltaña	42.446	0.068	state	1		memory
+spain	Montalbán	40.832	-0.8	state	0.7		memory
+spain	Mora de Rubielos	40.253	-0.751	state	0.8		memory
+spain	Ademuz	40.061	-1.286	state	0.6		memory
+spain	Requena	39.488	-1.1	state	1		memory
+spain	Tortosa	40.812	0.521	state	1		memory
+spain	Vinaròs	40.47	0.475	state	1		memory
+spain	Reinosa	43.001	-4.138	state	0.6		memory
+spain	Torrelavega	43.35	-4.048	state	1		memory
+spain	Tolosa	43.135	-2.075	state	0.5	Fell on 11 August	memory
+spain	Irun	43.339	-1.789	state	0.7	Fell on 5 September	memory
+spain	Eibar	43.185	-2.472	state	0.8		memory
+spain	Orduña	42.994	-3.009	state	0.5		memory
+spain	Durango	43.17	-2.633	state	1		memory
+spain	Avilés	43.556	-5.925	state	0.8		memory
+spain	Mieres	43.25	-5.777	state	0.8		memory
+spain	Pajares	42.993	-5.762	state	0.5		memory
+spain	Cangas del Narcea	43.177	-6.549	state	0.8		memory
+spain	Luarca	43.543	-6.536	state	0.8		memory
+spain	Llanes	43.421	-4.756	state	1		memory
+spain	Ciutadella	40.002	3.841	state	1		memory

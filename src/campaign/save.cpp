@@ -182,7 +182,13 @@ template <class A> void Campaign::visit(A& a) {
         std::vector<uint8_t> bytes;
         if (!A::reading) bytes = cabinets.states.save();
         a.list(bytes, [&](uint8_t& b) { a.number(b); });
-        if (A::reading && !cabinets.states.load(bytes, cabinets.data)) a.ok = false;
+        if constexpr (A::reading) {                             // a government more for each state that has split: the file of the governments has them, their numbers come in part 28
+            auto& k = cabinets;
+            if (!k.plain) k.plain = k.data;
+            for (size_t p = k.plain->powers.size(); p < k.nation.size(); ++p) if (k.nation[p]) k.power[k.nation[p]] = -1;
+            k.nation.resize(k.plain->powers.size());
+            if (!k.states.load(bytes, k.plain)) a.ok = false; else k.data = k.states.data, k.nation.resize(k.data->powers.size(), 0), k.gives.resize(k.data->questions.size());
+        }
         a.list(acts, [&](states::Act& q) { all(q.day, q.by, q.about, q.what, q.question, q.row, q.due), a.text(q.text); if (A::reading && a.ok && q.what != states::What::Decree && q.what != states::What::Order) q.row = int16_t(cabinets.states.standsNow(q.row)); });
     }
     // The player's army in peace, station.cpp: only if he has moved somebody or somebody has seen it. It begins with a 2, where what follows it begins with a 1.
@@ -487,6 +493,32 @@ template <class A> void Campaign::visit(A& a) {
                 lab.renumber(were, tables - were), learn(), mendFast(), moored();
                 for (auto& m : mix) if (Country* k = books(m.first)) a.ok = a.ok && k->economy.armed(m.second);
             }
+        }
+    }
+    // States that have split in two, split.cpp: only if one has. It begins with a 28.
+    bool rift = !splits.empty();
+    if constexpr (A::reading) for (auto& s : splits) planOfFiles[s.half[0]] = s.before;         // of the war this one is read into
+    if constexpr (A::reading) rift = a.ok && a.p != a.end && *a.p == 28, splits.clear(), lifts.clear(), parted.clear();
+    if (rift && a.ok) {
+        uint8_t mark = 28;
+        a.number(mark);
+        auto days = [&](std::vector<int32_t>& v) { a.list(v, [&](int32_t& x) { a.number(x); }); };
+        a.list(splits, [&](Split& s) {
+            a.text(s.id), a.text(s.name), a.text(s.adjective), all(s.half[0], s.half[1], s.power, s.since, s.over, s.won, s.before, s.kinds);
+            for (auto& q : s.chest) all(q.men, q.guns, q.gold, q.men_, q.guns_, q.raised, q.named, q.numbers, q.divisions);
+            days(s.aided), days(s.foreign);
+        });
+        a.list(lifts, [&](Lift& l) { all(l.unit, l.to, l.men, l.since); });
+        bool map = !parted.empty();
+        a.number(map);
+        if constexpr (A::reading) if (map) parted.assign(ground->size(), 0);
+        if (map) a.runs(parted);
+        if constexpr (A::reading) {
+            for (auto& s : splits) a.ok = a.ok && s.half[0] > 0 && s.half[0] < kNations && s.half[1] > 0 && s.half[1] < kNations && s.half[0] != s.half[1] && (!cabinets || (s.power >= 0 && size_t(s.power) < cabinets.nation.size() && size_t(s.power) >= cabinets.plain->powers.size())) && (s.kinds < 0 || size_t(s.kinds) < designs.size());
+            for (auto& l : lifts) a.ok = a.ok && l.unit >= 0 && size_t(l.unit) < units.size() && l.to >= 0 && size_t(l.to) < ground->size() && ground->land[size_t(l.to)];
+            for (uint8_t o : parted) a.ok = a.ok && o < kNations;
+            if (a.ok) for (auto& s : splits) { if (s.runs() && cabinets) cabinets.nation[size_t(s.power)] = s.half[1], cabinets.power[s.half[1]] = s.power; renamed(s); }
+            for (auto& s : splits) for (size_t k = 0; k < s.foreign.size(); ++k) if (s.foreign[k] >= int32_t(std::max(units.size(), wings.size()))) a.ok = false;
         }
     }
     if constexpr (A::reading) if (a.ok) {

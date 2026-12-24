@@ -1035,6 +1035,7 @@ Sum States::endures(int p, int against) const {
     c.claimant = int8_t(against), c.opened = atWar_[p];
     const uint8_t alone[kPowers] = {};                          // only who fights is company now
     Sum s = sum(p, data->on(p), c, 2, alone, false);
+    if (data->rift(p, against)) s.trouble = 0;                  // the war it is in is this one
     s.alarm = s.deed = 0;                                       // that he cannot be trusted and has used force was a reason to take up arms; it is none for thinking that they still help
     return s;
 }
@@ -1245,6 +1246,11 @@ struct Writer { static constexpr bool reading = false; int version = 3; std::vec
 struct Reader { static constexpr bool reading = true; const uint8_t *p, *end; int version = 3; bool ok = true; void raw(void* q, size_t n) { if (size_t(end - p) < n) { ok = false; return; } std::memcpy(q, p, n), p += n; } };
 template <class A, class T> void one(A& a, T& v) { static_assert(std::is_trivially_copyable_v<T> && std::has_unique_object_representations_v<T>); a.raw(&v, sizeof v); }
 constexpr char kMagic[8] = {'W', 'W', '2', 'S', 'T', 'A', 'T', 'C'};       // B: until 23 December 2026, without the names of the rows
+template <class A> void rift_(A& a, Data::Rift& r) {
+    for (std::string* s : {&r.id, &r.name}) { auto n = uint32_t(s->size()); one(a, n); if (n > 200) { a.ok = false; return; } s->resize(n), a.raw(s->data(), n); }
+    auto over = uint8_t(r.over);
+    one(a, r.of), one(a, r.will), one(a, r.stays), one(a, r.price), one(a, over), r.over = over != 0;
+}
 uint32_t nameOf(const std::string& s) { uint32_t h = 2166136261u; for (char c : s) h = (h ^ uint8_t(c)) * 16777619u; return h; }
 }  // namespace
 // The rows of the tables are counted in a saved war, and the tables grow. So their names are saved with it: here, as numbers.
@@ -1329,17 +1335,29 @@ template <class A> void States::visit(A& a) {
 std::vector<uint8_t> States::save() const {
     Writer w;
     w.out.insert(w.out.end(), kMagic, kMagic + 8);
+    if (!data->rifts.empty()) {                                 // D: some state has split, and these powers stand behind those of the table
+        w.out.back() = 'D';
+        auto n = uint32_t(data->rifts.size());
+        one(w, n);
+        for (auto r : data->rifts) rift_(w, r);
+    }
     for (int k : {0, 1, 2}) { auto l = rowsNamed(k); auto n = uint32_t(l.size()); one(w, n); for (auto& x : l) one(w, x); }
     const_cast<States*>(this)->visit(w);                        // a Writer changes nothing
     return std::move(w.out);
 }
 bool States::load(const std::vector<uint8_t>& b, std::shared_ptr<const Data> d) {
     if (b.size() < 8 || std::memcmp(b.data(), kMagic, 7) || !d) return false;
+    Reader r{b.data() + 8, b.data() + b.size(), b[7] == 'C' || b[7] == 'D' ? 3 : b[7] == 'B' ? 2 : 0};
+    if (!r.version) return false;
+    if (b[7] == 'D') {
+        uint32_t count = 0;
+        one(r, count);
+        if (count > uint32_t(kPowers)) return false;
+        for (; count; --count) { Data::Rift x; rift_(r, x); if (!r.ok || !(d = divided(*d, x))) return false; }
+    }
     States n;
     n.begin(d, 0, 1);
     const States fresh = n;
-    Reader r{b.data() + 8, b.data() + b.size(), b[7] == 'C' ? 3 : b[7] == 'B' ? 2 : 0};
-    if (!r.version) return false;
     std::vector<int> at[3];                                     // acts, offers, matters
     for (int k : {0, 1, 2}) {
         std::vector<uint32_t> names;

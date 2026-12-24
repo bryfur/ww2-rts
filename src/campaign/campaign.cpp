@@ -1,5 +1,6 @@
 // The hour: history, ownership, rest, and the small tools everything else uses.
 #include "campaign.hpp"
+#include "kin.hpp"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -50,6 +51,7 @@ const std::string& adjectiveOf(const std::string& country) {
         {"Romania", "Romanian"}, {"Yugoslavia", "Yugoslav"}, {"Greece", "Greek"}, {"Hungary", "Hungarian"}, {"Germany", "German"}, {"Spain", "Spanish"}, {"Portugal", "Portuguese"}, {"Sweden", "Swedish"}, {"Switzerland", "Swiss"}, {"Turkey", "Turkish"}, {"Bulgaria", "Bulgarian"}, {"Austria", "Austrian"}, {"Czechoslovakia", "Czechoslovak"},
         {"Estonia", "Estonian"}, {"Latvia", "Latvian"}, {"Lithuania", "Lithuanian"}, {"Albania", "Albanian"}, {"Ireland", "Irish"}};
     const auto it = all.find(country);
+    if (it == all.end()) if (const kin::Of* o = kin::find(country); o && !o->adjective.empty()) return o->adjective;
     return it == all.end() ? country : it->second;
 }
 
@@ -157,6 +159,7 @@ void Campaign::step() {
     if (reports) watchBorders(), service();
     if (player && hour % 24 == 5) noticed();
     history();
+    if (schisms || !splits.empty()) rifts();
     if (!charges.empty() || !bridges.empty()) demolitions();
     if (lab && hour % 24 == 2) study();
     if (hour % 24 == 7 && !exercises.empty()) exercisesDay();
@@ -406,6 +409,7 @@ void Campaign::rest() {
                 auto& d = k->depot[k->frontOf(u.cell)];
                 n = int(std::min<int64_t>(n, d.men)), d.men -= n;
             }
+            else if (Split::Chest* q = splits.empty() ? nullptr : chestOf(u.nation)) n = std::max(0, std::min(n, q->men)), q->men -= n;
             if (n > 0) u.experience = int16_t((int64_t(u.experience) * u.men + int64_t(std::min<int>(u.experience, kGreen)) * n) / (u.men + n));
             u.men += n;
         }

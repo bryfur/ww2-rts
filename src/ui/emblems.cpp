@@ -2,6 +2,7 @@
 // lettering (tools/ui/letters.py, from U+E000). The colours are those of the states' flags at the time, muted as print on paper is.
 // Nobody's party sign: Germany has an eagle of our own drawing on white, Italy its green, white and red with the shield of Savoy.
 #include "calendar.hpp"
+#include "kin.hpp"
 #include "paint.hpp"
 
 namespace ui {
@@ -53,9 +54,11 @@ const Emblem kAll[] = {
 const Emblem* find(const std::string& name) { for (auto& e : kAll) if (name == e.name) return &e; return nullptr; }
 }  // namespace
 
-bool Paint::known(const std::string& name) { return find(name); }
+bool Paint::known(const std::string& name) { return find(kin::of(name)); }
 void Paint::emblem(float x, float y, float r, const std::string& country, float a) {
-    const Emblem* e = find(country == "Spain" && today < calendar::dayOf(1939, 4, 1) ? "Spain, the Republic" : country);
+    int day = today;
+    const std::string& like = kin::of(country, day);
+    const Emblem* e = find(like == "Spain" && day < calendar::dayOf(1939, 4, 1) ? "Spain, the Republic" : like);
     if (!e) {                                                   // a country nobody has drawn one for: its first letter
         t.badge(x, y, r, Plain, alpha(rgb(0x8c8470), a), kWhite, kWhite, kRim);
         if (!country.empty()) head(x, y + r * 0.42f, country.substr(0, 1), r * 1.2f / s, alpha(kWhite, a), Centre);

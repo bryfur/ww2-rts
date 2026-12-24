@@ -1,4 +1,5 @@
 #include "looks.hpp"
+#include "kin.hpp"
 #include <algorithm>
 #include <cstdio>
 #include <fstream>
@@ -45,11 +46,13 @@ std::vector<bool> made;                                         // by look: is t
 }  // namespace
 
 bool (*wagonNamed)(const std::string&, uint16_t&, float&) = nullptr;
-uint16_t lookOf(const std::string& name, const std::string& nation, int day) {
+uint16_t lookOf(const std::string& name, const std::string& whose, int day) {
+    const std::string& nation = kin::of(whose, day);
     for (auto& l : table().lines) if (day >= l.from && day < l.until && name.find(l.part) != std::string::npos && (l.nation == "*" || nation.empty() || l.nation == nation) && (made.empty() || made[l.look])) return l.look;
     return 0;
 }
-std::vector<uint16_t> looksOf(const std::string& nation, int day) {
+std::vector<uint16_t> looksOf(const std::string& whose, int day) {
+    const std::string& nation = kin::of(whose, day);
     std::vector<uint16_t> out;
     for (auto& l : table().lines) if (l.nation == nation && day >= l.from && day < l.until && std::find(out.begin(), out.end(), l.look) == out.end()) out.push_back(l.look);
     return out;

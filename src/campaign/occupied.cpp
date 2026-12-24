@@ -33,7 +33,7 @@ void Campaign::holds() {
     std::vector<peace::Hold> now;
     for (int p = 0; p < n_; ++p) if (const uint8_t n = k.nation[size_t(p)]; n && land[n]) for (int q = 0; q < n_; ++q) if (const uint8_t o = k.nation[size_t(q)]; o && o != n) {
         const int held = has[size_t(n) * kNations + o];
-        if (!held || friends(n, o)) continue;
+        if (!held || friends(n, o) || (!splits.empty() && otherHalf(n) == o)) continue;          // the other half of its own country is no foreign army
         const int part = held * 1000 / land[n];
         const peace::Hold* was = holdOf(n, o);
         if (part < (was ? 20 : nations[n].fallen ? 40 : 200) || held < 12) continue;

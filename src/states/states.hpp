@@ -164,11 +164,19 @@ struct Data {
     std::vector<Begun> done;                                    // what has happened already on the first day
     std::string start;                                          // "1936-01-01"
     std::string countries;                                      // the folder data/countries, where each state's own words lie
+    // States that have split in two, rift.cpp: the powers behind those of the table, in this order. `of`: the one it broke away from; will, stays: points of readiness to fight, its own and the old one's;
+    // price: how far the firmness of either has to fall before it lays down its arms. Saved with the governments.
+    struct Rift { std::string id, name; int of = -1, will = 0, stays = 0, price = 0; bool over = false; };
+    std::vector<Rift> rifts;
+    const Rift* rift(int a, int b) const;                       // whether these two are the halves of one, and still fight
+    int rifted(size_t i) const;                                 // the power that belongs to rifts[i]
     size_t table = 0;                                           // questions of the table; behind them one for each power, an open attack on it
     int on(int power) const { return int(table) + power; }
     int power(const std::string& id) const, question(const std::string& id) const, row(const std::string& id) const, offer(const std::string& id) const;
 };
 bool read(const std::string& folder, const std::string& start, Data& d, std::string& error);        // load.cpp. start: whose rows of promises and done facts count
+bool roomFor(const Data& d);                                    // one more power
+std::shared_ptr<const Data> divided(const Data& d, const Data::Rift& r);         // with one more; null: there is no room
 bool parse(const Data& d, const std::string& text, Facts& out, std::string& error);
 int less(int points);                                          // e^(-points / 10) in millionths: how much less likely the weaker of two is
 bool effects(const Data& d, int power, const std::string& words, std::vector<Effect>& out, std::string& why);      // of that power
@@ -289,6 +297,7 @@ public:
     int pledged(int by, int to, int against) const;             // what was signed, whatever it is worth today
     int would(int row) const;
     void choose(int row, int offer);
+    void befall(int row) { if (done_[size_t(row)] < 0) carry(row); }           // it comes today, whatever anybody thinks: for tests
     void shelve(int row) { if (asked_[size_t(row)] >= 0 && data->acts[size_t(row)].power != player) asked_[size_t(row)] = -1, wait_[size_t(row)] = last_.day + 60; }        // its staff has nobody to send: not in the next two months
     std::vector<Paper> prepares(int power) const;               // what any government has resolved and is getting ready for, and the day: its own staff knows it, nobody else
     std::vector<Paper> asks() const;                            // what lies on his desk unanswered: rows of acts.tsv, and the day on which it is done, silence being yes
@@ -424,6 +433,9 @@ public:
     std::string titleOf(const Deal& d) const, costOf(const Deal& d) const;           // in words for the player, whoever proposes it
     bool warned(int by, int to, int about) const;
     int heldBy(int p) const;                                    // who has it in his hands, -1
+    // ---- rift.cpp: a state splits in two, and is one again
+    int divide(const Data::Rift& r);                            // the new power, -1: there is no room
+    void unite(size_t rift, bool won, const std::vector<int>& helpers);         // won: the one that broke away is left. helpers: powers that helped whoever has won
     // ---- after.cpp: how a war ends, and what was signed
     bool tables = false;                                        // there is a table to sit down at: whoever runs the war says so. Not saved
     Data::Ending ending(int loser, int victor) const;           // what the victor is content with: by the rule where the view has it, else by the row of terms.tsv

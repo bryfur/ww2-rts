@@ -37,6 +37,13 @@ std::string roman(int n) { static const char* const r[] = {"I", "II", "III", "IV
 
 int Campaign::seat(uint8_t n) const {
     for (auto& q : ground->cities) if (q.capital && country(q) == n) return q.cell;
+    // The other half of a state has no capital on the map: the seat its table names, or its largest town.
+    if (const Split* s = splits.empty() ? nullptr : splitOf(n)) {
+        if (const Schism* r = rowOf(*s)) for (auto& t : r->towns) if (t.name == (n == s->half[1] ? r->seat : r->seatState)) return t.cell;
+        const City* best = nullptr;
+        for (auto& q : ground->cities) if (country(q) == n && (!best || q.people > best->people)) best = &q;
+        if (best) return best->cell;
+    }
     return -1;
 }
 int Campaign::expedition(int h) const {
@@ -372,7 +379,11 @@ const char* words(Overseas::Why w) {
     return t[size_t(w) < std::size(t) ? size_t(w) : 0];
 }
 
-std::string Campaign::city(uint8_t n) const { for (auto& q : ground->cities) if (q.capital && country(q) == n) return english(q.name); return nations[n].name; }
+std::string Campaign::city(uint8_t n) const {
+    for (auto& q : ground->cities) if (q.capital && country(q) == n) return english(q.name);
+    if (!splits.empty() && splitOf(n)) if (const int c = seat(n); c >= 0) return place(c);
+    return nations[n].name;
+}
 
 // ---- What the ally asks ------------------------------------------------------------------------------------------------
 bool Campaign::mayBeg(uint8_t ally, Overseas::Plea what, std::string* why) const {

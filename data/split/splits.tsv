@@ -1,0 +1,14 @@
+# Countries that split in two: docs/civil-war.md. One row each; the other files of this folder name it in their first column.
+# act      the fact that begins it: a row of data/states/acts.tsv, or a step of a path. country: whose. Without a row a split goes by the rule of src/campaign/split.cpp
+# other    the name of the state that rises; the one that was there keeps its own. adjective: of its people and troops. power: of its government, for data/states
+# like     whose uniforms, flags and ships it has, and from which day on, where data/units/looks.tsv changes with the date
+# seat     its capital; seat_state: where the old government goes if it leaves its own
+# colour   on the map, RRGGBB
+# will     points of readiness to fight, as in data/states/powers.tsv, of the old one and of the other from that day on
+# levy     of a thousand people under its rule, so many come under arms in a month. men, guns: what lies in the depots of each side on the first day (state, other); gold: tonnes
+# arms     pieces a month out of its own works (state, other)
+# hours    until an order of the highest staff is carried out; bold: attacks at this many per cent of the enemy's strength (state, other), as in data/campaign/nations.tsv
+# aid      the file of data/oob that has the foreign units, each with the act it waits for
+# price    how far the firmness of one of them has to fall before it lays down its arms, points (docs/prewar.md 5.7)
+id	act	country	other	adjective	power	like	like_from	seat	seat_state	colour	will_state	will_other	levy	men	guns	gold	arms	hours	bold	aid	price	leader_state	leader_other	text	source
+spain	rising	Spain	Nationalist Spain	Nationalist	ESN	Spain	1939-04-01	Burgos	Valencia	c98a3a	60	65	3	30000 15000	60 40	635 0	6 3	36 24	190 140	spain_contingents.tsv	25	José Giral	Francisco Franco	The army in Morocco has risen against the Republic, and garrisons across Spain follow it	Sides and garrisons: data/oob/spain_1936-07.tsv. Levy: ours, from data/oob/spain_armies.tsv. Gold of the Bank of Spain 635 tonnes: enwiki, Moscow gold. Depots, works, will and price: ours

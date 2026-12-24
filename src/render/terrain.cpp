@@ -131,6 +131,7 @@ void Terrain::lands(const std::vector<uint32_t>& colours) {
     if (colours == palette_) return;
     palette_ = colours, tables();
 }
+void Terrain::repaint() { tables(); }
 void Terrain::blackout(const std::vector<uint8_t>& dark) {
     if (dark == dark_) return;
     dark_ = dark, tables();

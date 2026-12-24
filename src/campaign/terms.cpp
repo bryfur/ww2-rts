@@ -11,8 +11,8 @@ void Campaign::rights() {
     const Ground& g = *ground;
     law = g.home;
     edge_.clear();                                              // borders may be somewhere else now
-    if (holders.empty() || g.area.size() != g.size()) return;
-    for (int c : g.landCells) if (const uint8_t a = g.area[size_t(c)]; a < holders.size() && holders[a] != kAsBegun) law[size_t(c)] = holders[a];
+    if (!holders.empty() && g.area.size() == g.size()) for (int c : g.landCells) if (const uint8_t a = g.area[size_t(c)]; a < holders.size() && holders[a] != kAsBegun) law[size_t(c)] = holders[a];
+    if (parted.size() == g.size()) for (int c : g.landCells) if (parted[size_t(c)]) law[size_t(c)] = parted[size_t(c)];       // a state in two halves: split.cpp
 }
 
 // Works grow from their first day to their last, as the map shows them (World::setDay). Nothing of it is saved: it follows from the date.

@@ -75,6 +75,7 @@ public:
     float tint = 0;                                 // 1: the colours of the countries lie on the land
     // Other colours for the countries, by id as 0xAABBGGRR, and laid on thicker: a picture of something else than whose land it is. Empty: their own.
     void lands(const std::vector<uint32_t>& colours);
+    void repaint();                                             // the list of countries has changed
     // Which countries keep their lamps covered at night, by id: every one that is at war did.
     void blackout(const std::vector<uint8_t>& dark);
     // The hour and the weather where the camera looks; set before prepare(). As it stands: a fair afternoon.

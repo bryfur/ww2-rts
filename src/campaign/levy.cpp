@@ -1,0 +1,270 @@
+// What both halves of a country at war with itself raise, and what others bring them: docs/civil-war.md. Neither has books of its own (a country that has them keeps them: src/nation); what it has lies in
+// its chest. Men come out of the people on the land it holds, the same small share of them every month; guns out of its works and from others; the columns of the first days grow into divisions.
+#include "campaign.hpp"
+#include <algorithm>
+#include <cmath>
+
+namespace campaign {
+namespace {
+constexpr int kMonth = 30;
+constexpr size_t kMost = 72;                                    // formations of a side: about as many divisions as each had at the end in Spain (data/oob/spain_armies.tsv: 57 and 70)
+constexpr int kRipens = 5;                                      // columns of a side that become divisions in a week, at most. Ours
+constexpr int kFlown = 10;                                      // men that a transport aircraft fit to fly brings over in a day, on the average of weeks: twenty Ju 52 took 13,500 men with their guns over the strait in ten weeks
+constexpr int kSafe = 120;                                      // thousandths of ships or men that a staff will lose on a crossing; its own country waits on the other side. Ours
+constexpr int kRaises = 60;                                     // hours a new column drills before anybody sends it anywhere. Ours
+std::string th(int n) { const int t = n % 100, o = n % 10; return std::to_string(n) + (t >= 11 && t <= 13 ? "th" : o == 1 ? "st" : o == 2 ? "nd" : o == 3 ? "rd" : "th"); }
+int part(int32_t& rest, int64_t thousandths) { const int64_t v = rest + thousandths; rest = int32_t(v % 1000); return int(v / 1000); }
+}  // namespace
+
+// Once a day. The end is looked for at every hour that somebody may have fallen in.
+void Campaign::rifts() {
+    if (schisms && hour % 24 == 6 && cabinets) for (auto& r : *schisms) if (std::none_of(splits.begin(), splits.end(), [&](auto& s) { return s.id == r.id; })) {
+        const int row = cabinets.data->row(r.act);
+        if (riseOn >= 0 && hour / 24 >= riseOn && row >= 0) cabinets.states.befall(row);
+        if (row < 0 || cabinets.states.doneOn(row) < start / 24) continue;           // it has not come, or lies behind us
+        uint8_t n = 0;
+        for (int i = 1; i < kNations; ++i) if (nations[size_t(i)].name == r.country) n = uint8_t(i);
+        std::string why;
+        if (n && split(n, &r, r.text, &why) < 0 && cabinets.states.doneOn(row) == hour / 24) say(Event::Note, n, -1, 1, nations[n].name + " stays one country in this war: " + why);
+    }
+    for (size_t k = 0; k < splits.size(); ++k) if (splits[k].runs() && hour % 6 == 0) {
+        const bool a = nations[splits[k].half[0]].fallen, b = nations[splits[k].half[1]].fallen;
+        if (a || b) unite(k, a);
+    }
+    if (hour % 24 == 5) levies();
+    if (!lifts.empty() && hour % 24 == 9) flights_();
+}
+
+void Campaign::levies() {
+    for (size_t k = 0; k < splits.size(); ++k) if (Split& s = splits[k]; s.runs() && hour / 24 > s.since) {
+        const Schism* row = rowOf(s);
+        helped(s);
+        for (int side : {0, 1}) {
+            const uint8_t n = s.half[side];
+            if (books(n)) continue;                             // its economy does it
+            Split::Chest& q = s.chest[side];
+            q.men += part(q.men_, peopleOf(n) * (row ? row->levy : 3) / kMonth);
+            q.guns += part(q.guns_, int64_t(row ? row->arms[side] : 5) * 1000 / kMonth);
+            if (row && (hour / 24 - s.since) % 7 == 3 + side) ripen(s, side), raiseNew(s, side);
+            crossings(s, side);
+        }
+        // What lies in the depots goes to those who lack it, the emptiest first.
+        for (int side : {0, 1}) if (!books(s.half[side])) {
+            Split::Chest& q = s.chest[side];
+            std::vector<std::pair<int, int>> lack;
+            for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == s.half[side] && !u.gone_() && u.inField()) if (const int g = types[size_t(u.type)].guns; g > u.guns && u.cut < 24) lack.push_back({u.guns * 100 / g, int(i)});
+            std::sort(lack.begin(), lack.end());
+            for (auto& [full, i] : lack) { if (q.guns < 4) break; const int give = std::min<int>({4, q.guns, types[size_t(units[size_t(i)].type)].guns - units[size_t(i)].guns}); units[size_t(i)].guns = int16_t(units[size_t(i)].guns + give), q.guns -= give; }
+        }
+    }
+}
+
+// A large town of its own that is not the front, another one each time.
+int Campaign::placeFor(const Split& s, int side) const {
+    const uint8_t n = s.half[side];
+    std::vector<const City*> all;
+    for (auto& t : ground->cities) if (owner[size_t(t.cell)] == n && !t.suburb && t.people >= 40 && hostileNear(t.cell, n) == 0) all.push_back(&t);
+    if (all.empty()) return -1;
+    std::stable_sort(all.begin(), all.end(), [](auto* x, auto* y) { return x->people > y->people; });
+    return room(all[size_t(s.chest[side].raised) % std::min<size_t>(all.size(), 8)]->cell, n);
+}
+
+// A new column out of the depots, under the staff that is nearest.
+void Campaign::raiseNew(Split& s, int side) {
+    const Schism* row = rowOf(s);
+    const uint8_t n = s.half[side];
+    Split::Chest& q = s.chest[side];
+    size_t many = 0;
+    for (auto& u : units) many += u.nation == n && !u.gone_() && types[size_t(u.type)].kind != Type::Fortress;
+    const int days = hour / 24 - s.since;
+    const Schism::Kind* what = nullptr;
+    for (auto& k : row->kinds) if (k.side == side && k.from >= 0 && days >= k.from && (!what || k.from > what->from)) what = &k;
+    for (int tries = 0; what && many < kMost && q.men >= what->design.men * 3 / 2 && tries < 4; ++tries, ++many) {
+        const int type = formOf(s, side, what->id), cell = placeFor(s, side);
+        if (type < 0 || cell < 0) return;
+        const Type& t = types[size_t(type)];
+        Unit u;
+        std::string name;
+        int seen = 0;
+        for (auto& [kind, one] : row->names[side]) if (kind == what->id && seen++ == q.named) { name = one, ++q.named; break; }
+        if (name.empty()) name = th(++q.numbers) + " " + (t.name == "Column" ? "Volunteer Column" : t.name == "Mixed brigade" ? "Mixed Brigade" : t.name);
+        u.id = "split:" + s.id + ":new" + std::to_string(side) + "." + std::to_string(++q.raised), u.name = name, u.nation = n, u.type = int16_t(type), u.start = t.men, u.men = std::min(t.men, q.men);
+        u.guns = int16_t(std::min<int>(t.guns, q.guns)), u.experience = int16_t(what->skill), u.cell = u.target = cell, u.state = State::Mobilising, u.ready = hour + kRaises, u.mission = Mission::Hold, u.cohesion = 850;
+        double far = 1e18;
+        for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == n && hqs[h].level == 2 && hqs[h].cell >= 0 && !under_[h].empty()) if (const double m = ground->metres(hqs[h].cell, cell) + (ground->byLand(hqs[h].cell, cell) ? 0 : 1e6); m < far) far = m, u.hq = int16_t(h);
+        q.men -= u.men, q.guns -= u.guns, nations[n].start += u.start;
+        const int at_ = u.cell;
+        units.push_back(std::move(u));
+        for (auto& k : known) if (!k.empty()) k.resize(units.size());
+        put(int(units.size()) - 1, at_);
+        say(Event::Arrives, n, at_, 0, name + " is raised " + beside(at_), true).unit = int(units.size()) - 1;
+        rebuild();
+    }
+}
+
+// The columns that have been there longest get a staff, more battalions and guns, and a number.
+void Campaign::ripen(Split& s, int side) {
+    const Schism* row = rowOf(s);
+    const uint8_t n = s.half[side];
+    Split::Chest& q = s.chest[side];
+    const int days = hour / 24 - s.since;
+    int done = 0;
+    for (size_t i = 0; i < units.size() && done < kRipens; ++i) {
+        Unit& u = units[i];
+        if (u.nation != n || u.gone_() || !u.inField() || u.state == State::Away || u.state == State::Mobilising || u.assault >= 0 || u.cut > 0 || u.train != Rail::None) continue;
+        const int own = types[size_t(u.type)].own - s.kinds;
+        if (s.kinds < 0 || own < 0 || size_t(own) >= row->kinds.size()) continue;
+        const Schism::Kind& k = row->kinds[size_t(own)];
+        if (k.becomes.empty() || days < k.after) continue;
+        const int type = formOf(s, side, k.becomes);
+        if (type < 0) continue;
+        const Type& t = types[size_t(type)];
+        const int wants = std::max(0, t.men * 8 / 10 - u.men);
+        if (q.men < wants) return;                              // they come next week, or the week after
+        const int men = std::min(q.men, t.men - u.men), guns = std::min<int>(q.guns, std::max(0, t.guns - u.guns));
+        int skill = 300;
+        for (auto& o : row->kinds) if (o.side == side && o.id == k.becomes) skill = o.skill;
+        u.experience = int16_t((int64_t(u.experience) * u.men + int64_t(std::min<int>(skill, u.experience)) * men) / std::max(1, u.men + men));
+        nations[n].start += t.men - u.start, q.men -= men, q.guns -= guns;
+        u.type = int16_t(type), u.men += men, u.start = t.men, u.guns = int16_t(u.guns + guns);
+        const std::string was = u.name, now = th(++q.divisions) + " " + t.name;
+        u.name = now, ++done;
+        say(Event::Note, n, u.cell, 0, "The " + was + " is now the " + now, true).unit = int(i);
+    }
+}
+
+// ---- Over the sea ---------------------------------------------------------------------------------------------------------
+int64_t Campaign::aloft(uint8_t n) const {
+    int64_t men = 0;
+    for (auto& w : wings) if (w.nation == n && w.role == Role::Transport) men += w.ready * kFlown;
+    return men;
+}
+// Whoever stands on a piece of land where no enemy is, while the war is on another one, goes there: by ship if the way is safe, else by air, one after another.
+void Campaign::crossings(Split& s, int side) {
+    const uint8_t n = s.half[side], foe = s.half[1 - side];
+    if (n == player && waits) return;                           // his to order: Move, over the sea. By air: flyOver()
+    if (ground->mass.empty() || hour / 24 % 2) return;
+    std::vector<uint8_t> fought(65536);
+    for (int c : ground->landCells) if (owner[size_t(c)] == foe) fought[ground->mass[size_t(c)]] = 1;
+    // The mass of land with most of the enemy's squares that has a harbour or a field of ours.
+    std::vector<int> count(65536);
+    int main_ = -1;
+    for (int c : ground->landCells) if (owner[size_t(c)] == foe || owner[size_t(c)] == n) if (const int m = ground->mass[size_t(c)]; ++count[size_t(m)] && fought[size_t(m)] && (main_ < 0 || count[size_t(m)] > count[size_t(main_)])) main_ = m;
+    if (main_ < 0) return;
+    int asked = 0;
+    for (size_t i = 0; i < units.size() && asked < 3; ++i) {
+        const Unit& u = units[i];
+        if (u.nation != n || u.gone_() || u.state != State::Ready || !u.inField() || u.held || u.train != Rail::None || types[size_t(u.type)].kind == Type::Fortress || fought[ground->mass[size_t(u.cell)]] || (sea && sea.voyage(int32_t(i))) || waitsFor(int(i)) >= 0) continue;
+        if (std::any_of(lifts.begin(), lifts.end(), [&](auto& l) { return l.unit == int(i); })) continue;
+        ++asked;
+        // The nearest harbour of ours over there.
+        int quay = -1;
+        double far = 1e18;
+        if (sea) for (auto& p : sea.book->ports) if (!p.station) if (const int c = ground->cellAt(p.at.x, p.at.y); c >= 0) for (int d = -1; d < 8; ++d) if (const int o = d < 0 ? c : ground->step(c, d); o >= 0 && ground->land[size_t(o)] && owner[size_t(o)] == n && int(ground->mass[size_t(o)]) == main_ && !hostileNear(o, n)) if (const double m = ground->metres(u.cell, o); m < far) far = m, quay = o;
+        if (quay >= 0) if (const auto r = considerVoyage(int(i), quay, true); r.ok && r.risk <= kSafe && r.men <= kSafe) { if (orderVoyage(int(i), quay, true).ok) { say(Event::Sea, n, u.cell, 1, u.name + " goes on board for " + place(quay), true).unit = int(i); continue; } }
+        if (aloft(n) <= 0) continue;
+        int field = -1;
+        far = 1e18;
+        for (auto& f : ground->fields) if (f.cell >= 0 && owner[size_t(f.cell)] == n && int(ground->mass[size_t(f.cell)]) == main_ && !hostileNear(f.cell, n)) if (const double m = ground->metres(u.cell, f.cell); m < far) far = m, field = f.cell;
+        if (field < 0 || far > 500e3) continue;
+        if (lifts.empty() || std::none_of(lifts.begin(), lifts.end(), [&](auto& l) { return units[size_t(l.unit)].nation == n; })) say(Event::Note, n, u.cell, 2, "Transport aircraft begin to carry " + u.name + " over the sea to " + place(field)).unit = int(i);
+        lifts.push_back({int32_t(i), field, 0, hour / 24});
+    }
+}
+// Day by day, the first in the row until all of it is over. It has its place where the first of it land once half of its men are there.
+void Campaign::flights_() {
+    for (int m = 1; m < kNations; ++m) {
+        const auto n = uint8_t(m);
+        int64_t men = 0;
+        for (auto& l : lifts) if (units[size_t(l.unit)].nation == n) { men = aloft(n); break; }
+        for (auto& l : lifts) if (Unit& u = units[size_t(l.unit)]; u.nation == n && men > 0) {
+            if (u.gone_() || owner[size_t(l.to)] != n) { l.unit = -1; continue; }
+            const int go = int(std::min<int64_t>(men, u.men - l.men));
+            l.men += go, men -= go;
+            if (l.men < u.men) continue;
+            const int cell = room(l.to, n);
+            if (cell < 0) continue;
+            put(l.unit, cell);
+            Unit& w = units[size_t(l.unit)];
+            w.target = cell, w.next = w.assault = w.nextTarget = -1, w.path.clear(), w.mission = Mission::Hold, w.dug = 0, w.detached = 0;
+            if (w.hq >= 0) hqs[size_t(w.hq)].cell = cell, hqs[size_t(w.hq)].stance = Stance::Attack, hqs[size_t(w.hq)].until = hour;      // the staff goes with the first of them
+            say(Event::Arrives, n, cell, 1, w.name + " has come over the sea by air and stands " + beside(cell)).unit = l.unit;
+            l.unit = -1;
+        }
+        std::erase_if(lifts, [](auto& l) { return l.unit < 0; });
+    }
+}
+
+// ---- What others bring ----------------------------------------------------------------------------------------------------
+// The foreign units of the tables, each so many days after the act of its government has come true in this war; what they lose is made good out of the monthly stream.
+void Campaign::helped(Split& s) {
+    const Schism* row = rowOf(s);
+    if (!row || !cabinets) return;
+    s.aided.resize(row->aid.size(), -1), s.foreign.resize(row->aid.size(), -1);
+    const int today = hour / 24;
+    auto since = [&](const std::string& act) { const int r = cabinets.data->row(act), d = r < 0 ? -1 : cabinets.states.doneOn(r); return d < s.since ? -1 : d; };
+    auto number = [&](const std::string& name) { for (int i = 1; i < kNations; ++i) if (nations[size_t(i)].name == name) return uint8_t(i); return uint8_t(0); };
+    for (size_t k = 0; k < row->aid.size(); ++k) {
+        const Schism::Aid& x = row->aid[k];
+        const uint8_t n = s.half[x.side];
+        const int from = since(x.act);
+        if (s.aided[k] >= 0 && today >= s.aided[k] + x.stays && s.foreign[k] >= 0) {           // home again; what it flew and fired stays where it is a wing no more
+            if (x.wing) wings[size_t(s.foreign[k])].planes = wings[size_t(s.foreign[k])].ready = 0; else if (Unit& u = units[size_t(s.foreign[k])]; !u.gone_() && u.state != State::Away) { nations[n].start -= u.start; disband(u); }
+            s.aided[k] = -2, s.foreign[k] = -1;
+            continue;
+        }
+        if (s.aided[k] != -1 || from < 0 || today < from + x.after) continue;
+        const uint8_t giver = number(x.giver);
+        int cell = owner[size_t(x.cell)] == n ? x.cell : -1;
+        if (x.wing) {
+            const int field = safeField(n, x.cell, false);
+            if (field < 0) continue;
+            Wing w;
+            w.name = x.name, w.plane = x.plane, w.nation = n, w.role = x.role, w.planes = w.start = x.planes, w.ready = int16_t(x.planes * 85 / 100), w.quality = x.role == Role::Transport ? 100 : 95, w.reach = x.role == Role::Transport ? 600 : x.role == Role::Bomber ? 500 : 320, w.cell = field;
+            for (size_t q = 0; q < airHqs.size(); ++q) if (airHqs[q].nation == n && (w.air < 0 || airHqs[q].parent < 0)) w.air = int16_t(q);
+            s.foreign[k] = int32_t(wings.size()), wings.push_back(std::move(w)), cell = field;
+        } else if (x.men >= 1500 && x.tanks * 40 < x.men) {
+            if (cell < 0) cell = placeFor(s, x.side);
+            const int at_ = cell < 0 ? -1 : room(cell, n), type = formOf(s, x.side, x.men >= 5000 ? "division" : x.side ? "army" : "brigade");
+            if (at_ < 0 || type < 0) continue;
+            Unit u;
+            u.id = "split:" + s.id + ":aid" + std::to_string(k), u.name = x.name, u.nation = n, u.type = int16_t(type), u.start = u.men = x.men, u.guns = x.guns, u.tanks = x.tanks, u.experience = 430, u.cell = u.target = at_, u.state = State::Ready, u.ready = hour, u.mission = Mission::Hold;
+            double far = 1e18;
+            for (size_t h = 0; h < hqs.size(); ++h) if (hqs[h].nation == n && hqs[h].level == 2 && hqs[h].cell >= 0 && !under_[h].empty()) if (const double m = ground->metres(hqs[h].cell, at_) + (ground->byLand(hqs[h].cell, at_) ? 0 : 1e6); m < far) far = m, u.hq = int16_t(h);
+            nations[n].start += u.start, s.foreign[k] = int32_t(units.size()), units.push_back(std::move(u));
+            for (auto& q : known) if (!q.empty()) q.resize(units.size());
+            put(int(units.size()) - 1, at_), rebuild();
+        } else {                                                // tanks and guns go to those who fight before the capital, or nearest to the enemy's
+            s.chest[x.side].guns += x.guns;
+            std::vector<std::pair<double, int>> near;
+            const int goal = seat(s.half[0]);
+            for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == n && !u.gone_() && u.inField() && types[size_t(u.type)].kind != Type::Fortress && u.cut == 0) near.push_back({goal >= 0 ? ground->metres(goal, u.cell) : 0.0, int(i)});
+            std::sort(near.begin(), near.end());
+            for (size_t i = 0; i < near.size() && i < 3; ++i) units[size_t(near[i].second)].tanks = int16_t(units[size_t(near[i].second)].tanks + x.tanks / std::min<int>(3, int(near.size())));
+            if (cell < 0 && !near.empty()) cell = units[size_t(near[0].second)].cell;
+        }
+        s.aided[k] = today;
+        const std::string what = x.wing ? std::to_string(x.planes) + " aircraft" : x.tanks ? std::to_string(x.tanks) + " tanks" : std::to_string(x.men / 100 * 100) + " men";
+        // Everybody hears of it but not where it stands: the governments that sent them denied it.
+        auto& e = say(Event::Arrives, n, cell, giver == player || n == player ? 2 : 1, x.name + " has come to " + nations[n].name + ": " + what + (x.giver == "International Brigades" ? ", volunteers from many countries" : " from " + (x.giver == "Soviet Union" ? "the " : std::string()) + x.giver));
+        e.other = giver;
+    }
+    for (auto& x : row->stream) {
+        const int from = since(x.act);
+        if (from < 0 || today < from + x.after || today >= from + x.after + x.months * kMonth) continue;
+        Split::Chest& q = s.chest[x.side];
+        const int day = today - from - x.after;
+        q.guns += x.guns * (day + 1) / kMonth - x.guns * day / kMonth;
+        for (int planes = x.aircraft * (day + 1) / kMonth - x.aircraft * day / kMonth; planes > 0; --planes) {
+            int most = -1;                                      // the emptiest of its groups, else of the country's own
+            for (int pass = 0; pass < 2 && most < 0; ++pass) for (size_t i = 0; i < wings.size(); ++i) if (const Wing& w = wings[i]; w.nation == s.half[x.side] && w.start > 0 && w.planes > 0 && w.planes < w.start) {
+                bool his = false;
+                for (size_t a = 0; a < s.foreign.size(); ++a) his |= row->aid[a].wing && s.foreign[a] == int32_t(i) && row->aid[a].giver == x.giver;
+                if ((pass == 1 || his) && (most < 0 || w.planes * wings[size_t(most)].start < wings[size_t(most)].planes * w.start)) most = int(i);
+            }
+            if (most < 0) break;
+            ++wings[size_t(most)].planes, ++wings[size_t(most)].ready;
+        }
+    }
+}
+}  // namespace campaign

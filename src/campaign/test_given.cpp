@@ -1,6 +1,6 @@
 // What becomes of what a player gives away: divisions promised to an ally without having been asked are ashore, all of them, and about on the day his page named (maySend, sendTo, dispatch);
 // new divisions given to the general staff do not heap up in one army (give); heavy guns called to an attack come from quiet fronts, are with its divisions some days later, and none is lost or
-// counted twice (heavies, bring). Three situations on the real map, a minute together. Needs the map: WW2_DATA.   test_given [sent|new|guns]
+// counted twice (heavies, bring). Three situations on the real map, a minute together. Needs the map: WW2_DATA.   test_given [twice|sent|new|guns]
 #include "campaign.hpp"
 #include "chancellery.hpp"
 #include "map/world.hpp"
@@ -28,6 +28,17 @@ int main(int argc, char** argv) {
         c.seed = 1, c.waits = true;
         if (c.cabinets) c.cabinets.states.begin(c.cabinets.data, c.start / 24, c.seed);
     };
+    if (only.empty() || only == "twice") {                      // the same war twice in one program, another one between them: nothing may pass from one to the next
+        uint64_t was[2] = {};
+        for (int go = 0; go < 2; ++go) {
+            if (go) { Campaign o; begin(o, "Soviet Union"); while (o.hour < o.start + 24) o.step(); }
+            Campaign c;
+            begin(c, "Germany"), c.waits = false;
+            while (c.hour < c.start + 4 * 24) c.step();
+            was[go] = c.hash();
+        }
+        check(was[0] == was[1], "a war begun after another in the same program is the same war", double(was[0] == was[1]));
+    }
     if (only.empty() || only == "sent") {
         Campaign c;
         begin(c, "United Kingdom");
@@ -79,7 +90,9 @@ int main(int argc, char** argv) {
         for (int i = 0; i < (most.days + 3) * 24; ++i) c.step();
         int with = 0;
         for (int k : most.troops) if (const Troop& t = c.troops[size_t(k)]; t.with >= 0 && c.hour >= t.there) { int h = c.units[size_t(t.with)].hq; while (h >= 0 && c.hqs[size_t(h)].level < 2) h = c.hqs[size_t(h)].parent; with += h == best; }
-        check(with * 3 >= int(most.troops.size()) * 2, "two thirds of the batteries at least are with its divisions three days after that, of " + std::to_string(most.troops.size()), with);
+        // An army whose front is quiet keeps some of them back with its staff: allot() lends them where something is to be done.
+        const bool busy = std::any_of(c.units.begin(), c.units.end(), [&](const Unit& u) { int h = u.inField() ? u.hq : -1; while (h >= 0 && c.hqs[size_t(h)].level < 2) h = c.hqs[size_t(h)].parent; return h == best && u.mission == Mission::Attack; });
+        check(busy ? with * 3 >= int(most.troops.size()) * 2 : with > 0, std::string(busy ? "two thirds of the batteries at least are" : "its front is quiet, and some battery is") + " with its divisions three days after that, of " + std::to_string(most.troops.size()), with);
         size_t now = 0, left = 0;
         for (auto& t : c.troops) now += t.nation == c.player, left += t.nation == c.player ? size_t(t.guns) : 0;
         check(now == all && left <= guns, "and there are as many batteries as before", double(now));

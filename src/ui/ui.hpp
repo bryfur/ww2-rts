@@ -244,7 +244,11 @@ private:
     void catchUp(const app::Game&, int hq, Directive&);
     std::map<int, std::pair<int, Directive>> joins_;           // whose front an army in hand is to share, and as it was then
     const campaign::FrontView& frontOf(const app::Game&, int hq);
-    void drawFront(Paint&, app::Game&, const Directive&, const campaign::FrontView*, float ink, bool pencil), drawFronts(Paint&, app::Game&);
+    void drawFront(Paint&, app::Game&, const Directive&, const campaign::FrontView*, float ink, bool pencil), drawFronts(Paint&, app::Game&), drawWorks(Paint&, app::Game&);
+    struct DugIn { std::vector<Spot> line; int made = 0; };     // a stretch of field works of ours, per cent
+    std::vector<DugIn> dugIn_;
+    int worksDay_ = -1;
+    const campaign::Campaign* worksOf_ = nullptr;
     std::map<int, campaign::FrontView> fronts_;                 // as they were at that hour, for the picture
     int frontsAt_ = -1;
     int32_t frontsOf_ = -1;

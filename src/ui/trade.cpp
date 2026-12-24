@@ -110,8 +110,10 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
     // Which of them will be gone first: what is used and neither made nor bought comes out of the store, and is missing if the store will not last the year.
     int worst = -1, first = 1 << 30;
     auto gap = [](const Line& q) { return q.good->mat == kMats ? int64_t(0) : std::max<int64_t>(0, q.need - q.own - q.bought - q.taken); };
-    auto missing = [&](const Line& q) { return gap(q) * 20 > q.need && runsOut(w.course, q.good->mat) >= 0; };
-    for (size_t i = 0; i < lines.size(); ++i) if (const Line& q = lines[i]; q.good->mat != kMats && q.good->mat != Steel && q.need > 0) if (const int m = runsOut(w.course, q.good->mat); m >= 0 && m < first) first = m, worst = int(i);          // steel is used as it comes: it has no store to speak of
+    // The month in which its store is gone, -1. Coal, ore and steel are used as they come, and their heaps are always small by spring: they count only for whoever buys them.
+    auto gone = [&](const Line& q) { const Mat m = q.good->mat; return m == kMats || q.need <= 0 || ((m == Coal || m == Ore || m == Steel) && q.bought * 20 < q.need) ? -1 : runsOut(w.course, m); };
+    auto missing = [&](const Line& q) { return gap(q) * 20 > q.need && gone(q) >= 0; };
+    for (size_t i = 0; i < lines.size(); ++i) if (const int m = gone(lines[i]); m >= 0 && m < first) first = m, worst = int(i);
     if (std::none_of(lines.begin(), lines.end(), [&](auto& q) { return q.good->id == w.good; })) {
         size_t at = worst >= 0 ? size_t(worst) : 0;            // the one that runs short, else the one that costs most
         static constexpr double mark[kMats] = {24, 35, 150, 449, 1100, 800, 900, 130, 62, 46, 30, 95};         // a tonne, about 1938
@@ -172,7 +174,8 @@ void Ui::tradePage(Paint& p, app::Game& g, Rect r) {
     y = r.y0 + 72 * s;
     p.sign(x, y, good.name, 21);
     if (good.mat != kMats) {
-        const int ends = runsOut(w.course, good.mat);
+        const auto line = std::find_if(lines.begin(), lines.end(), [&](auto& q) { return q.good == &good; });
+        const int ends = line == lines.end() ? -1 : gone(*line);
         p.sign(e, y, tonnes(eco.stock(good.mat)) + " t in store" + (ends >= 0 ? std::string(", gone in ") + calendar::monthName(dateOfMonth(ends).month) : ""), 13.5f, ends >= 0 && worst >= 0 && lines[size_t(worst)].good == &good ? kRed : kFaint, Right);
     }
     y += 10 * s;

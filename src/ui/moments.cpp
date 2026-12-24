@@ -262,7 +262,7 @@ void Ui::pictureFor(app::Game& g, Story& s, const std::string& wants, uint8_t sh
         else continue;
         if (s.key.empty()) {}                                   // on the page of the divisions no season matters
         else if ((p[3] == "winter" && !cold) || (p[3] == "summer" && bareTime) || (p[3] == "late" && !bareTime)) continue;
-        if (p[3] == "winter" || p[3] == "late") score += 5;
+        if (p[3] == "winter" || p[3] == "late") score += s.key.empty() ? -12 : 5;
         if (p[4] != "-" && !p[4].empty()) { if (p[4] != town) continue; score += 30; }
         const auto used = std::find(shownLately_.rbegin(), shownLately_.rend(), p[0]);
         if (used != shownLately_.rend()) score -= std::max(0, 24 - 4 * int(used - shownLately_.rbegin()));

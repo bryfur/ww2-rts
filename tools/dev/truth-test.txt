@@ -1,0 +1,45 @@
+# start: --front
+# One truth for each number (ww2-trees/CRITIC.md, points 4, 5, 6 and 8): what the pages and the paper of a country say on one morning. "note" and "agree": src/app/play.hpp.
+wait 1
+click @menu:New_war
+wait 0.5
+click @choose:FR
+click @choose:begin
+wait 1.2
+click @read:away
+wait 0.6
+click @hud:army
+wait 0.5
+note army ^ ^divisions, others$
+click @hud:recruitment
+wait 0.8
+note sectors ^Not raised here, and not in this table: (\d+) brigades and garrisons$
+click @countries
+wait 0.8
+refuse nothing of this kind
+click @country:France
+wait 0.8
+note abroad ^ ^divisions, others$
+agree army abroad
+shot truth_countries
+click @hud:trade
+wait 0.8
+key 4
+go
+sit 20 24:00
+try @story:go
+go
+sit 20 72:00
+note paper We have (\d+) divisions and \d+ brigades and garrisons
+agree army paper
+note could the strength of (\d+) full$
+try @decide:later
+wait 0.4
+click @hud:army
+wait 0.4
+click @tonight
+wait 0.6
+note month >> ^France$
+agree could month
+shot truth_tonight
+say

@@ -3,11 +3,11 @@ id	name	kind	shop	from	price_rm	steel_kg	aluminium_kg	rubber_kg	build_months	lea
 type38	Type 38 and Type 99 rifles	rifle	guns	1930-01	60	20	0	0	0	0	900000	500000	ours	The Type 99 from 1941 on
 type92	Type 92, 96 and 11 machine guns	mg	guns	1930-01	700	95	0	0	0	0	6000	16000	ours	
 knee	Grenade dischargers and mortars	mortar	guns	1930-01	380	75	0	0	0	0	4000	6000	ours	
-type41	Regimental and battalion guns	infantry_gun	guns	1908-01	5200	1900	0	0	0	0	300	900	ours	75 mm Type 41, 70 mm Type 92
+type41	Regimental and battalion guns	infantry_gun	guns	1914-01	5200	1900	0	0	0	0	300	900	ours	75 mm Type 41, 70 mm Type 92
 type94at	37 mm gun Type 94	at_gun	guns	1935-06	5600	1100	0	0	0	40	20	40	data/world/arms_made.tsv	About 3,400 in all
-type38f	75 mm field guns	field_gun	guns	1905-01	17000	7500	0	0	0	0	1500	900	ours	Types 38, 90, 94 and 95, and the 105 mm howitzer Type 91
+type38f	75 mm field guns	field_gun	guns	1914-01	17000	7500	0	0	0	0	1500	900	ours	Types 38, 90, 94 and 95, and the 105 mm howitzer Type 91
 type96h	150 mm and 105 mm heavy guns	heavy_howitzer	guns	1915-01	62000	30000	0	0	0	0	250	200	ours	Types 4, 92 and 96
-siege_jp	Fortress and siege guns	siege_gun	guns	1890-01	190000	110000	0	0	0	0	200	150	ours	
+siege_jp	Fortress and siege guns	siege_gun	guns	1914-01	190000	110000	0	0	0	0	200	150	ours	
 type98	20 mm and 25 mm guns	flak_light	guns	1936-06	14000	2300	0	0	0	100	0	40	ours	
 type88	75 mm gun Type 88	flak_heavy	guns	1928-01	38000	14000	0	0	0	0	60	190	ours	
 type95l	Type 95 light tank and tankettes	light_tank	tanks	1934-06	42000	5600	0	20	0	0	120	330	data/world/arms_made.tsv	With the 843 tankettes Type 94
@@ -24,7 +24,7 @@ g3m	G3M and G4M	bomber	planes	1936-06	290000	13500	7000	150	0	150	0	40	ours
 d3a	Dive and torpedo bombers	dive_bomber	planes	1935-01	125000	7000	3000	60	0	80	30	170	ours	D1A, B4Y, B5N, D3A, Ki-30, Ki-51
 ki57	Transports	transport_plane	planes	1935-01	200000	10000	5000	120	0	0	0	20	ours	
 ki15	Scouts, seaplanes and trainers	other_plane	planes	1934-01	46000	3300	900	35	0	0	120	620	ours	
-sensuikan	Submarine	submarine	ships	1930-01	5600000	2300000	9000	2500	18	0	0	58	data/world/ships_1936-01-01.tsv	Large ones, for the ocean; price ours
+sensuikan	Submarine	submarine	ships	1930-01	5600000	2300000	9000	2500	13	0	0	58	data/world/ships_1936-01-01.tsv	Large ones, for the ocean; price ours
 kuchikukan	Warships and merchant ships	warship	ships	1930-01	13000000	21000000	30000	6000	13	0	0	150	data/world/ships_1936-01-01.tsv	A destroyer's price, as in Germany; battleships, carriers and freighters in the same measure
 loco	Locomotive	locomotive	rail	1930-01	170000	90000	0	0	0	0	0	0	borrowed	
 wagon	Goods wagon	wagon	rail	1930-01	6000	8000	0	0	0	0	0	0	borrowed	

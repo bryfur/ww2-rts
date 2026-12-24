@@ -124,7 +124,7 @@ private:
     void shiftFire(app::Game&, bool end, int minutes);
 
     // war.cpp: the war above the battles. The same table, other papers.
-    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; int country = 0; bool others = false, day = false; int afar = 0; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely. afar: of the powers beyond the chart, for whoever looks from high above; 2: how a war there stands, a line a month for everybody
+    struct News { int hour; std::string text; int mark, weight; bool placed; Spot at; bool small = false; int country = 0; bool others = false, day = false; int afar = 0, town = -1; };       // weight: 1 for those near, 2 for the theatre, 3 for all Europe; small: a skirmish at sea or in the air, for whoever looks closely. afar: of the powers beyond the chart, for whoever looks from high above; 2: how a war there stands, a line a month for everybody
     struct Morning { int hour; std::vector<campaign::Nation> nations; std::vector<int32_t> frozen; };                        // the books as they stood
     enum WarHappening { WarDeclared, TownTaken, TownLost, FormationLost, EnemyLost, OrderDone, StaffAsks, MorningReport, kWarHappenings };
     void warBegin(app::Game&);
@@ -530,6 +530,13 @@ private:
     // paths.cpp: the long aims of his country, F2
     void pathsOpen(app::Game&), pathsTell(app::Game&), governmentSheet(Paint&, app::Game&), laneDetail(Paint&, app::Game&, Rect);
     static std::string pathNames(const std::string& id, bool war);
+    // Of a country that has no paths of its own: who governs it and what binds it, what can be decided today, and what others would agree to if they were asked.
+    struct Consent { uint8_t nation = 0; campaign::Deed deed; };
+    void bareTell(app::Game&), bareSheet(Paint&, app::Game&, Rect), consentDetail(Paint&, app::Game&, Rect);
+    campaign::CountryPage bare_;
+    std::vector<Consent> consents_;
+    std::string bareState_, barePicture_;                       // what kind of state it is, and its capital
+    int bareDay_ = -1, consentAt_ = -1, consentTop_ = 0;
     bool pathsKey(app::Game&, int k), pathsFresh(const app::Game&);         // fresh: a step can be begun on the path he is on, or he has not seen the page yet
     struct Said { std::string who, why; int yes = 0; uint8_t sure = 0; };       // what somebody who has to be asked would say
     struct Stone { int step = -1, due = -1, from = -1, odds = 100; bool done = false, next = false, asked = false, lost = false; std::string shut, word; std::vector<std::pair<std::string, bool>> gives, takes, needs; std::vector<std::pair<std::string, int>> more; std::vector<Said> says; };
@@ -540,7 +547,8 @@ private:
     int freshDay_ = -1;
     const void* pathsSeen_ = nullptr;                           // of which war he has seen the page
     std::map<int, std::string> helps_;                         // [country]: who would fight for it
-    int helpsAt_ = -1;
+    int helpsAt_ = -1, musterAt_ = -1;
+    std::map<int, std::array<float, 4>> muster_;                // [country]: what it could field tonight, in 4, 14 and 30 days (tonight.cpp)
 
     // economy.cpp: the economy in four menus: Production E, Recruitment R, Supply F, Trade F7. What they lay before him is reckoned by the economy itself, a year run on with and
     // without (nation::foresee), one matter in a picture. programmes.cpp: what he has begun, and what can be. The thirteen books lie behind it (src/nation/layer)
@@ -754,7 +762,7 @@ private:
     std::vector<app::SeaLane> seaLanes_;
     std::vector<app::SeaConvoy> seaConvoys_;
     std::vector<app::FleetIdea> seaIdeas_;
-    std::map<std::string, int> notNow_;                         // ideas he has put off, and when
+    std::map<std::string, int> notNow_, noes_;                  // ideas he has put off, and when; how often each
     std::vector<std::pair<Spot, bool>> sunkAt_;                 // merchant ships of the last days; whether it was one of our side
 
     // air.cpp: the air force: its commands, their orders, and where they fly
@@ -1168,6 +1176,8 @@ private:
     void decisions(app::Game&);                                // the papers the interface writes itself, out of the war's timeline
     app::Paper attackPaper(app::Game&, const std::vector<int>& turns) const;
     app::Paper westPaper(app::Game&);
+    bool westOpen(const app::Game&) const, westAgain(const app::Game&) const;        // whether there is still anything to ask; he left it for the spring, and it is spring, or he asks for it
+    bool westWant_ = false;                                    // he has: it opens as soon as it is written
     int westFrom_ = -1;                                        // the hour the paper first lay there; saved
     int westAt_ = -1, west_[2] = {}, westThere_[2] = {}, westAll_ = 0;       // the days it offers, and how many divisions are there by then
     void desk(app::Game&);                                     // Game::papers: what is new, what is due
@@ -1183,7 +1193,7 @@ private:
     std::map<std::string, int> put_;                           // seen: 1 heard of, 2 told that it is due
     int wroteAt_ = -1;                                         // the hour
     int choice_ = -1;                                          // the answer pointed at
-    static constexpr int kWestDecided = 1 << 20;               // in decided_, beside the timeline's numbers
+    static constexpr int kWestDecided = 1 << 20;               // in decided_, beside the timeline's numbers; and with a day added: put off again on that day
     void attackSheet(Paint&, app::Game&);
     // diplomacy.cpp: the other countries, the page of one of them, and the map as a picture of who stands how to it
     void countriesPage(Paint&, app::Game&, Rect), landSheet(Paint&, app::Game&), landsTell(app::Game&);

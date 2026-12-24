@@ -1,9 +1,9 @@
 # What the war did, for running the economy alone.
 date	key	value	unit	source	note	needs	from	war
-1939-09-01	recall	730	thousand	ours	1,249 thousand in all			
-1940-06-01	recall	740	thousand	ours				
-1941-07-15	recall	1150	thousand	ours	The special exercises of the Kwantung Army			
-1941-11-15	recall	1250	thousand	ours	2,100 thousand by the end of the year (ussbs64)			
+1939-09-01	recall	690	thousand	ours	1,249 thousand in all			
+1940-06-01	recall	650	thousand	ours				
+1941-07-15	recall	1100	thousand	ours	The special exercises of the Kwantung Army			
+1941-11-01	recall	1430	thousand	ours	2,100 thousand by the end of the year (ussbs64)			
 1939-06-01	away.west.shells	140		ours	With the Khalkhin Gol			
 1939-06-01	away.west.petrol	620		ours				
 1939-06-01	away.west.diesel	110		ours				

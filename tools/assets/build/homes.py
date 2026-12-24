@@ -80,7 +80,31 @@ def rooms(m, x0, x1, y0, y1, H, page, back='court', wall=('smooth', 1.0), roof='
         L = math.dist(p, q); al, o, _ = side(p, q); n = max(1, round(L / 7.9)); m.poly([(*p, -1), (*q, -1), (*q, H), (*p, H)], *wall, .1) if m.l < 3 else None
         for j in range(n if m.l < 3 else 1): a, b = (j / n, (j + 1) / n) if m.l < 3 else (0, 1); m.cell((p[0] + (q[0] - p[0]) * a + o[0] * .04, p[1] + (q[1] - p[1]) * a + o[1] * .04, 0), (*al, 0), (0, 0, 1), L * (b - a), H, 'yard', 1.0, .1)
     z = {'l': (H, H + lo, H + lo, H), 'r': (H + lo, H, H, H + lo), 'f': (H, H, H + lo, H + lo), None: (H,) * 4}[shed]; m.poly([(*c, t) for c, t in zip(P, z)], roof, .85, .1)
-PARTY = ('smooth', (.47, .49, .55))
+PARTY = ('fire1', 1.0)                                                   # a picture on the city's page
+def firewall(seed, wall=(.50, .48, .44), brick=(.40, .30, .25), ad=None, w=13.0, h=24.0, ppm=18, storey=3.2):
+    """The blind wall of a house whose neighbour is lower or gone: old plaster in patches over brick, soot along the flues, what is left of the rooms that stood there; ad: a painted advertisement in that colour,
+    for nothing that ever was sold: a sign nobody can read and a drawing."""
+    r = np.random.default_rng(seed); c = stone.Cell(w, h, ppm, wall, seed=seed); n, m = c.z.shape; X, Y = c.X, c.Y; c.c = lerp(np.array(wall) * .86, np.array(wall) * 1.14, noise(n, m, seed, 60, (.6, 1), 1.4)); by, bx = stone.grid(n, m)
+    for i in range(7): x0, y0, a, b = r.uniform(-1, w - 2), r.uniform(0, h - 3), r.uniform(1.5, 5), r.uniform(1.5, 6); c.c = np.where((c.box(x0, y0, x0 + a, y0 + b) & (noise(n, m, seed + 20 + i, 14) > .36))[..., None], c.c * r.uniform(.80, 1.16), c.c)      # mended again and again
+    row = np.sin(by / ppm / .16 * np.pi) ** 2; off = step(.67, .75, noise(n, m, seed + 1, 34, (.8, 1), 1.3)); c.c = lerp(c.c, lerp(np.array(brick) * .75, np.array(brick) * 1.15, np.clip(row * .6 + noise(n, m, seed + 2, 3) * .6, 0, 1)), off * .9); c.z = c.z - .03 * off
+    if ad is None:                                                       # the rooms of the house that was pulled down: floors, papers, the flue of a stove
+        top = h * r.uniform(.42, .60); x1 = w * r.uniform(.55, .9)
+        for i in range(int(top / storey)):
+            for j in range(3):
+                if r.random() < .75: q = c.box(x1 * j / 3 + .12, storey * i + .15, x1 * (j + 1) / 3 - .12, storey * (i + 1) - .15); k = [(.52, .49, .40), (.43, .46, .43), (.50, .42, .38), (.55, .53, .47), (.40, .42, .46)][int(r.integers(5))]; c.c = np.where((q & (noise(n, m, seed + 40 + i * 3 + j, 9) > .34))[..., None], c.c * .35 + np.array(k) * .65, c.c)
+            c.put(c.box(0, storey * (i + 1) - .12, x1, storey * (i + 1) + .10), .05, np.array(brick) * .8)
+        e = np.abs(Y - (top + 1.6 - np.abs(X - x1 / 2) * 3.2 / x1)); c.put((e < .12) & (X < x1), .05, (.27, .26, .25))
+    for x in r.uniform(.8, w - .8, 4): d = np.abs(X - x - .25 * np.sin(Y * .5 + x)); k = np.exp(-(d / (.30 + .03 * Y)) ** 2) * np.clip(Y / h * 1.1, .1, 1) * (.45 + .6 * noise(n, m, seed + int(x * 9), 20, (.15, 1))); c.c = c.c * (1 - .62 * k[..., None])          # soot above the flues
+    if ad is not None:
+        x0, x1, y0, y1 = 1.0, w - 1.0, h * .36, h * .72; q = c.box(x0, y0, x1, y1); base = np.array(ad); P = np.broadcast_to(base, (n, m, 3)).copy(); u, v = (X - x0) / (x1 - x0), (Y - y0) / (y1 - y0); pale = np.array((.72, .68, .56))
+        P[(u < .025) | (u > .975) | (v < .03) | (v > .97)] = pale; f = np.hypot((u - .22) * (x1 - x0), (v - .42) * (y1 - y0)); P[(f < 1.75)] = pale; P[(f < 1.45)] = base * .55; k = np.abs((u - .22) * (x1 - x0)); vv = (v - .42) * (y1 - y0); P[((k < .42) & (vv > -1.1) & (vv < .35)) | ((k < .17) & (vv >= .35) & (vv < 1.1))] = pale * .95          # a bottle in a ring
+        for ya, yb, a0, a1, cnt in ((.60, .88, .08, .94, 7), (.34, .50, .47, .94, 9), (.14, .26, .47, .94, 12)):
+            t = (u - a0) / (a1 - a0) * cnt; i = np.floor(t).astype(int); g = t - i; V = (v - ya) / (yb - ya); L = r.random((cnt + 2, 5)); L = L[np.clip(i, 0, cnt + 1)]; on = (t > 0) & (t < cnt) & (V > 0) & (V < 1) & (L[..., 0] > .08) & (((g > .08) & (g < .26)) | ((g > .64) & (g < .82) & (L[..., 1] > .3)) | ((V > .84) & (g > .08) & (g < .82) & (L[..., 2] > .4)) | ((V < .16) & (g > .08) & (g < .82) & (L[..., 3] > .45)) | ((np.abs(V - .5) < .08) & (g > .08) & (g < .82) & (L[..., 4] > .5))); P[on] = pale
+        worn = np.clip(.78 - .75 * step(.52, .80, noise(n, m, seed + 5, 22, (.7, 1), 1.2)) - .25 * noise(n, m, seed + 6, 5), .05, .8); c.c = np.where(q[..., None], lerp(c.c, P, worn), c.c)
+    c.c = c.c * (1 - .30 * np.clip(1 - Y / 1.6, 0, 1) * (.4 + noise(n, m, seed + 9, 16)))[..., None]; return c.done(1.0)
+def fires(wall, brick, colour, **k): return [('fire1', 13.0, 24.0, lambda: firewall(701, wall, brick, **k)), ('fire2', 13.0, 24.0, lambda: firewall(711, wall, brick, colour, **k))]
+FIRE = {'fire1': 18, 'fire2': 18}
+def ad(name, s): return 'fire2' if (name, s) in (('front2', 1), ('front5', -1), ('front7', 1)) else 'fire1'       # on some houses only, and seen only where the neighbour is missing
 def yard_picture(w, h, storey, ppm=20, seed=3, wall=None, page=None, win='small'):
     """Two windows to a storey on a plain wall: the backs of houses."""
     c = stone.Cell(w, h, ppm, (.60, .575, .52) if wall is None else wall, seed=seed); n = int(h / storey)

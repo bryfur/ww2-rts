@@ -417,6 +417,9 @@ public:
     // What comes through on a route of data/oob/sea_routes.tsv, thousandths of peace: ships that sail, less those sunk. Not less for ice, which whoever asks
     // knows by the month. -1: there is no such route.
     int flow(const std::string& route) const;
+    // What becomes of the rest, thousandths of its ships: they lie in port, for a convoy or because it is too dangerous; an enemy's fleet does not let them pass, or the harbour is lost; they are sunk.
+    struct Missing { int waits = 0, stopped = 0, sunk = 0; };
+    Missing missing(const std::string& route) const;
     // The player's orders. It arrives after some hours: by radio at sea at once, in port when steam is up.
     struct Reply { bool ok = false; std::string no; int arrives = 0, hours = 0; std::vector<Point> way; };
     Reply consider(int squadron, const Task& t, const Shore& s) const;

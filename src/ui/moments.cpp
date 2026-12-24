@@ -185,11 +185,14 @@ bool Ui::tellStory(app::Game& g, Story s) {
             int64_t cost = 0;
             for (size_t i = 1; i < c.nations.size(); ++i) if (c.enemies(me, uint8_t(i)) || (i < 64 && account_.foes.has(i))) cost += c.nations[i].dead;
             if (cost > 200) put("theirdead", rough(cost));
-        } else if (n.dead > 200) put("theirdead", loser == me || c.friends(me, loser) ? thousands(n.dead) : rough(n.dead));
-        if (n.prisoners > 200) both("theirtaken", loser == me || c.friends(me, loser) ? thousands(n.prisoners) : "about " + rough(n.prisoners));
+        } else if (n.dead > 200) put("theirdead", rough(n.dead));       // an ally does not report them to the last man either
+        if (n.prisoners > 200) both("theirtaken", "about " + rough(n.prisoners));
         const Nation& us = c.nations[me];
         auto own = [](int64_t n) { return thousands(n < 10000 ? n : (n + 50) / 100 * 100); };        // no staff knows its dead of a month to the last man
-        if (us.dead - account_.before.dead > 50) put("ourdead", own(us.dead - account_.before.dead));
+        // Of a war within the war only the other side's dead are known by themselves: "the war has cost us 76,900, and the enemy about 3,000", said the paper on the day Amsterdam fell, and meant Poland's too.
+        const bool late = loser != me && since >= 0 && us.warSince >= 0 && since > us.warSince + 20 * 24;
+        if (late) s.facts.insert("late");
+        if (!late && us.dead - account_.before.dead > 50) put("ourdead", own(us.dead - account_.before.dead));
         if (us.prisoners - account_.before.prisoners > 50) both("ourtaken", own(us.prisoners - account_.before.prisoners));
         int left = 0, inside = 0;
         if (loser == me || c.friends(me, loser)) { for (auto& u : c.units) left += u.nation == loser && !u.gone_() && u.men > 2000; }
@@ -279,7 +282,7 @@ void Ui::pictureFor(app::Game& g, Story& s, const std::string& wants, uint8_t sh
 
 // By the words of who writes such an event: states.cpp, data/states/acts.tsv, data/world/states/acts.tsv.
 static bool declared(const Event& e) {
-    for (const char* w : {"eclares war", "oes to war with ", "nto the war with "}) if (e.text.find(w) != e.text.npos) return true;
+    for (const char* w : {"eclares war", "oes to war with ", "nto the war with ", "s now at war with "}) if (e.text.find(w) != e.text.npos) return true;
     return false;
 }
 // A small country without an army on this map declares itself for a war that is on already: a line in the diary, no front page, and the clock goes on.
@@ -342,6 +345,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         s.whom = home, s.town = e.cell, s.townName = english(town->name), s.known["town"] = s.known["Town"] = s.townName, s.known["Takers"] = people(c.nations[e.nation].name);
         s.known["people"] = people(c.nations[home].name), s.known["whose"] = the(c.nations[home].name), s.known["Whose"] = capital(the(c.nations[home].name));
         const bool freed = e.nation == home || c.friends(home, e.nation);
+        if (!freed && c.nations[home].fallen) return false;     // its army has laid down its arms already: "if Belgium gives up", said the page about Brussels, ten hours after the page that told it
         if (!freed && e.nation != me && home != me && !c.enemies(me, home) && !c.friends(me, home) && !c.enemies(me, e.nation) && c.nations[home].start < 60000) return false;
         s.key = freed ? "capital.free" : home == me ? "capital.ours" : c.enemies(me, home) || (foesThen(books, me).has(home)) ? "capital.theirs" : c.friends(me, home) ? "capital.friend" : "capital.others";
         s.shows = home == me && !freed ? me : e.nation;
@@ -449,7 +453,9 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
             s.key = e.nation == me ? "lands.ours" : "lands.friend", s.shows = e.nation;
             s.known["unit"] = c.units[size_t(e.unit)].name;
             s.known["whose"] = the(c.nations[e.other].name);
-            const std::string at = c.place(e.cell);
+            std::string at = c.place(e.cell);
+            // They come over a quay, and it has a name: the diary said "at Le Havre", the front page "south of Le Havre".
+            if (c.sea) for (auto& q : c.sea.book->ports) if (const int k = c.ground->cellAt(q.at.x, q.at.y); k >= 0 && c.ground->apart(k, e.cell) <= 1) { at = english(q.name); break; }
             s.known["place"] = (at.find(" of ") != at.npos ? "" : "at ") + at;
         } else return false;
         s.town = e.cell, s.townName = "";

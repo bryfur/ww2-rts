@@ -154,6 +154,9 @@ struct Type {                                                   // data/oob/divi
     enum Kind : uint8_t { Infantry, Cavalry, Mountain, Motor, Panzer, Fortress } kind = Infantry;          // read from the name
     int16_t own = -1;                                           // one a player has drawn up: Campaign::designs. These stand behind all others
     std::string base;                                           // then: the one it was made from
+    mutable int8_t counts = -1;                                 // what division() has found; not saved
+    bool counted() const;
+    bool division() const;                                      // its army calls it one; else a brigade, a garrison, a frontier guard: tally.cpp
     const std::string& staffs() const { return base.empty() ? id : base; }       // whose staffs and columns it has
 };
 struct Design {                                                 // a kind of division a player has drawn up (design.hpp): whole, so that a saved war needs nothing else
@@ -634,6 +637,23 @@ struct Terms {
     enum Army : uint8_t { Keeps, Disbanded, Joins } army = Keeps;       // the troops standing there, and all of them when the country is no more: go home, are sent home, or serve the other
 };
 // Mobilisation: a country's army comes in waves, each so many days after the order (data/oob/mobilise.tsv). No date brings anybody.
+struct Tally {                                                  // tally.cpp
+    int divisions = 0, smaller = 0;                             // what is there: those that their army calls divisions; brigades, regiments, garrisons and frontier guards
+    int coming = 0, asleep = 0, raising = 0;                    // of the first: called up and not ready yet; not called up. Beside them: being raised by its works and depots, not there yet
+    int64_t men = 0, full = 0;                                  // in all of them, and by their establishment
+    bool columns = false;                                       // a country at war with itself, whose troops go in columns: they are what it has instead of divisions
+    int bodies() const { return divisions + smaller; }
+    int percent() const { return full ? int(men * 100 / full) : 100; }
+    std::string words() const;                                  // "73 divisions and 32 brigades and garrisons"
+};
+// What a country buys abroad and has brought by ship, a month, kilograms: tally.cpp.
+struct Cargo {
+    int64_t plan = 0, comes = 0, waits = 0, stopped = 0, sunk = 0;      // what is bought; what arrives; what lies in port, for a convoy or for fear; what the enemy's fleet stops; what goes down
+    std::array<std::pair<int64_t, int64_t>, nation::kMats> goods{};     // [Mat]: what is bought, and what arrives
+    bool spoken = false;                                        // before the first night nobody has reckoned yet what the seas are like
+    int percent() const { return plan ? int(comes * 100 / plan) : 100; }
+    std::string why() const;                                    // "the rest waits for convoys"; empty when nearly all of it comes
+};
 struct Wave { uint8_t nation = 0; int16_t first = 0, last = 0, divisions = 0; std::string name; };       // half days until its first and its last division can march
 // Armies on their way to another border, by rail, for an attack that is planned or because their old enemy has fallen.
 struct Deployment { int32_t hour = -1; uint8_t nation = 0; Nations against; std::vector<int32_t> hqs, place; };            // hour of the attack, -1: none; each army, and the square at the border it goes to
@@ -1506,6 +1526,12 @@ public:
     void muster(uint8_t nation, int upTo);
     void disperse(Unit& u);
     int lists(uint8_t nation) const;
+    // An army as it is counted, by whoever speaks of it: tally.cpp.
+    Tally tally(uint8_t nation) const;
+    Tally tally(const std::vector<int>& units) const;           // of these alone
+    int fields(uint8_t nation, int days) const;                  // the strength of so many full divisions, in tenths, that could stand in the field so many days after an order: View::day30
+    int reckons(uint8_t by, uint8_t of, int days = 30) const;   // the same as the staff of `by` believes it, in whole divisions and rounded as staffs do; of itself and its friends it knows
+    Cargo cargo(uint8_t nation) const;
     int64_t listed(uint8_t nation, int days) const;             // men of divisions that are only lists of names, and could stand so soon after an order
     int called(uint8_t nation) const;                           // the highest wave under orders or under arms, -1: none
     std::vector<Wave> waves;                                    // of all countries, each one's in order; never changes
@@ -1929,7 +1955,8 @@ private:
     void believe();                                             // fear_ and seen_ from known
     void reckon();                                              // belief.cpp: once a day, the estimates that are due, and where the unseen could be
     void haunt();
-    std::vector<int64_t> soon30() const;
+    std::vector<int64_t> soon(int days) const;
+    void enters(Tally& r, const Unit& u) const;
     void service(), listens(), ciphers(), agency(), flies(), attaches(), deceives(), gatherings(), compare(), openBooks();        // service.cpp
     void hears_(const Agent& a, const std::string& name), hides(uint8_t nation, uint8_t foe, int cell), lent(uint8_t nation);
     bool card(uint8_t by, int unit, Report r);

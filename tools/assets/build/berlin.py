@@ -10,10 +10,10 @@ from gothic import *
 from paris import palace, pavilion, pavilion_top, drum, holed, shed_, mansard
 from london import station
 import bridges
-T = (.74, .75, .80); SAND = (.86, .85, .84); GREEN = (.50, .84, .70); GOLD = (.55, .40, .14); BR = (.66, .66, .66); BZ = (.17, .26, .22); PLAIN = (.86, .86, .86)
+T = (.57, .57, .60); SAND = (.72, .70, .68); GREEN = (.50, .84, .70); GOLD = (.55, .40, .14); BR = (.66, .66, .66); BZ = (.17, .26, .22); PLAIN = (.86, .86, .86)
 
 def gate(l):
-    m = Stone(l); S = (.84, .84, .86); X = [-31.2 + 0, -20.0, -14.4 + .0, -4.6 - .3, 4.9, 14.4, 20.0]; W = 5.65; A = 19.8; B = 5.5; P = [(-W * 2.5 - 2.3 + i * 0, 0) for i in ()]
+    m = Stone(l); S = (.66, .65, .65); X = [-31.2 + 0, -20.0, -14.4 + .0, -4.6 - .3, 4.9, 14.4, 20.0]; W = 5.65; A = 19.8; B = 5.5; P = [(-W * 2.5 - 2.3 + i * 0, 0) for i in ()]
     xs = [-16.9, -10.3, -3.55, 3.55, 10.3, 16.9]                         # six walls, wider apart in the middle
     for x in xs: m.box(x - .7, -4.2, -2, x + .7, 4.2, 14.4, 'lime', S); [column(m, x, s * 5.0, 0, 14.4, .88, 'ring', 14, 'flutes', S) for s in (-1, 1)] if l < 3 else None
     a, b = 18.6, 6.1; Q = rect(-a, -b, a, b); lid(m, Q, 14.4, 'smooth', .45); entablature(m, Q, 14.4, 3.2, tint=S); U = rect(-a + 1.0, -b + .8, a - 1.0, b - .8); walls(m, U, 17.5, 20.4, 'lime', S); cornice(m, U, 19.8, .8, .5, tint=S, top='smooth'); lid(m, U, 20.5, 'smooth', S); l < 2 and [m.cell((-6 * s, s * -(b - .7), 17.8), (s, 0, 0), (0, 0, 1), 12 * 1, 2.4, 'crowd', S) for s in (1, -1)]
@@ -47,7 +47,7 @@ def cathedral(l):
     cy = 2.0; Q = ring(0, cy, 23, 8, math.pi / 8); walls(m, Q, 22, 34, 'lime', T); lid(m, Q, 34, 'smooth', T); drum(m, 0, cy, 34, 17.4, [(34, 'arched', 16, 15.5)], 54, 21.0, ribs=16, top=114, mat='lead', tint=GREEN, cols=1, k=.95); return m.finish()
 def palace_(l):
     """The front (-y) looks south on the Schlossplatz; the dome stands over the western gate, at the left."""
-    m = Stone(l); S = (.80, .78, .76); f = -58.0; rows = [(1.4, 'sash3', 1.6, 3.0), (6.6, 'gable', 2.0, 4.4), (13.0, 'bow', 1.9, 3.8), (18.4, 'small', 1.4, 2.0)]; K = dict(rows=rows, pitch=5.4, corn=(2.0, 1.5), balus=1.8, courses_=(6.0, 12.2), roof=('flat',), tint=S)
+    m = Stone(l); S = (.59, .57, .55); f = -58.0; rows = [(1.4, 'sash3', 1.6, 3.0), (6.6, 'gable', 2.0, 4.4), (13.0, 'bow', 1.9, 3.8), (18.4, 'small', 1.4, 2.0)]; K = dict(rows=rows, pitch=5.4, corn=(2.0, 1.5), balus=1.8, courses_=(6.0, 12.2), roof=('flat',), tint=S)
     for r, sk in (((-96, f, 96, f + 22), ()), ((-96, 36, 96, 58), ()), ((-96, f + 22, -74, 36), (0, 2)), ((74, f + 22, 96, 36), (0, 2)), ((-14, f + 22, 6, 36), (0, 2))): palace(m, rect(*r), 27.0, skip=sk, **K)
     [lid(m, rect(*r), .05, 'setts', .9) for r in ((-74, f + 22, -14, 36), (6, f + 22, 74, 36))]
     for x, y, s in ((-52, f, 1), (40, f, 1), (-52, 58, -1), (40, 58, -1)):    # gates with giant columns

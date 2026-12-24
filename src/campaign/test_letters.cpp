@@ -1,6 +1,7 @@
 // Who writes to a country (data/countries/<ID>/letters.txt), without a map: the rough world of src/states and the books of that country, side by side, two years in a second. From 1936 where it
 // keeps books from then on, else from 1939; until its own war, or two years into the great one.
 //   out/test_letters [ID]                    the checks, for every country that has letters, or that one, five to thirty seconds each; without an ID also the next
+//   out/test_letters first [ID] [show]       the first ninety days of all six from both starts: how many papers, and the longest wait; two seconds
 //   out/test_letters saves                   whatever anybody can sign, in every country and from both starts, is saved and opened again as it was: ten seconds
 //   out/test_letters show [ID] [SEED] [N] [war]    every paper with its day, and how the bread stands; N: he always gives the Nth answer, 4: now this, now that, 0: he never answers; war: from September 1939, his own war too
 #include "nation/compare.hpp"
@@ -68,7 +69,7 @@ struct Home {
         const auto now = w.states.before();
         if (show && now.matter < 0 && !days.empty() && w.view.day - days.back() >= 40 && (w.view.day - days.back()) % 20 == 0) {          // nobody writes: is there anybody left?
             printf("%s        nobody has written for %d days; there are:", calendar::words(w.view.day).c_str(), w.view.day - days.back());
-            for (size_t i = 0; i < w.data->matters.size(); ++i) if (const auto& m = w.data->matters[i]; m.letter && m.power == me && w.states.answered(int(i)) < 0 && w.states.holds(m.needs)) printf(" %s", m.id.c_str());
+            for (size_t i = 0; i < w.data->matters.size(); ++i) if (const auto& m = w.data->matters[i]; m.letter && !m.other && m.power == me && w.states.answered(int(i)) < 0 && w.states.holds(m.needs)) printf(" %s", m.id.c_str());
             for (size_t q = 0; q < w.data->questions.size(); ++q) if (const auto& c = w.states.crisis(int(q)); c.stage >= States::Talks && c.stage <= States::Fighting) printf(" [%s: table %d brief %d mine %d rise %d]", w.data->questions[q].id.c_str(), c.table, c.brief, c.mine, c.rise);
             puts("");
         }
@@ -155,6 +156,32 @@ int main(int argc, char** argv) {
         if (!read(folder, k ? "1939-09-01" : "1936-01-01", *data, error) || !Rough::numbers(folder, *data, strong, grows, error)) return printf("FAIL  %s\n", error.c_str()), 1;
         starts[k] = data;
     }
+    if (argc > 1 && !std::strcmp(argv[1], "first")) {           // nobody sits for a month without somebody at the door
+        for (int k : {0, 1}) for (const char* id : {"FR", "GB", "DE", "IT", "SU", "ES"}) {
+            if (argc > 2 && std::strcmp(argv[2], id) && std::strcmp(argv[2], "show")) continue;
+            const bool tell = !std::strcmp(argv[argc - 1], "show");
+            nation::Files f;
+            const std::string folder_ = !std::strcmp(id, "DE") ? "data/nation" : std::string("data/countries/") + id + "/economy";
+            const bool books = nation::load(folder_, f, error, k ? "1939-09-01" : "1936-01-01");            // Spain of 1936 keeps none
+            auto h_war = [](const std::string& n) { return n == "FR" || n == "GB" || n == "DE"; };         // at war from the first week: the map and its staffs ask there, and these numbers are only told
+            for (int answer : {4, 0}) {
+            int least = 1 << 30, wait = 0, all = 0, runs = 0;
+            for (uint64_t seed = 1; seed <= 4; ++seed, ++runs) {
+                Home h;
+                h.begin(starts[k], books ? &f : nullptr, starts[k]->power(id), seed);
+                const int first = h.w.view.day;
+                if (tell && seed == 1) printf("---- %s %s, %s\n", id, k ? "1939" : "1936", answer ? "answering" : "silent");
+                while (h.w.view.day < first + 90 && !h.w.view.side[h.me].beaten) h.day(answer, tell && seed == 1);
+                int last = first, longest = 0;
+                for (int d : h.days) longest = std::max(longest, d - last), last = d;
+                longest = std::max(longest, first + 90 - last), wait = std::max(wait, longest), least = std::min(least, int(h.days.size())), all += int(h.days.size());
+            }
+            // Whoever answers on the day has the next paper within ten days or so; in the month of the Rhineland, in which nobody else writes, within four weeks. Whoever lets everything lie has fewer: what lies there keeps the others away until its day.
+            check((k && h_war(id)) || (least >= (answer ? 8 : 5) && wait <= 29), std::string(id) + (k ? " 1939" : " 1936") + (answer ? ", answering" : ", silent") + ": the longest wait in the first ninety days " + std::to_string(wait) + " days; papers in the mean " + std::to_string(all / runs) + ", the fewest", least);
+            }
+        }
+        return failures != 0;
+    }
     const bool show = argc > 1 && !std::strcmp(argv[1], "show");
     const char* only = argc > (show ? 2 : 1) ? argv[show ? 2 : 1] : nullptr;
     auto wide = std::make_shared<Data>();                       // 1939 with those beyond the chart
@@ -187,7 +214,7 @@ int main(int argc, char** argv) {
             continue;
         }
         std::set<int> all, letters, war;                        // war: those that come only while it fights itself
-        for (size_t i = 0; i < d->matters.size(); ++i) if (const auto& m = d->matters[i]; m.letter && m.power == me) (std::any_of(m.needs.begin(), m.needs.end(), [&](const Fact& f) { return f.kind == Fact::AtWar && f.a == me && !f.no && !f.either; }) ? war : letters).insert(int(i));
+        for (size_t i = 0; i < d->matters.size(); ++i) if (const auto& m = d->matters[i]; m.letter && !m.other && m.power == me && std::none_of(m.needs.begin(), m.needs.end(), [&](const Fact& f) { return f.kind == Fact::From && f.no && !f.either && f.a <= first; })) (std::any_of(m.needs.begin(), m.needs.end(), [&](const Fact& f) { return (f.kind == Fact::AtWar && f.a == me && !f.no && !f.either) || (f.kind == Fact::From && f.a >= calendar::dayOf(1939, 8, 20) && !f.no && !f.either); }) ? war : letters).insert(int(i));
         int worst = 0, slow = 0, least = 1 << 30, papers = 0;
         double low[6] = {};
         int lasted = 0, months = 0, empty = 0;                  // months of peace in worlds that lasted, and those in which nothing came
@@ -207,6 +234,7 @@ int main(int argc, char** argv) {
             lasted += whole;
             for (auto& [k, n] : h.came) if (letters.count(k)) all.insert(k);
             for (size_t i = 1; i < h.days.size(); ++i) (answer ? worst : slow) = std::max(answer ? worst : slow, h.days[i] - h.days[i - 1]);
+            for (size_t i = 1; i < h.days.size(); ++i) if (h.days[i] - h.days[i - 1] == std::max(answer ? worst : slow, 90)) printf("      %s: %d days before %s, seed %d, answer %d\n", id.c_str(), h.days[i] - h.days[i - 1], calendar::words(h.days[i]).c_str(), int(seed), answer);
             if (whole) least = std::min(least, int(h.days.size()));
             papers += int(h.days.size());
             int bread = 1000;

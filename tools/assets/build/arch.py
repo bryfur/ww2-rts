@@ -12,6 +12,7 @@ class Stone(kit.Mesh):
     def white(s): x, y, w, h = s.page_.cell['white']; return ((x + w / 2) / stone.W, (y + h / 2) / stone.H)
     def v(s, row): return row / stone.H
     def poly(s, p, mat, tint=1.0, a=0.0, along=None, base=None, shift=0.0, n=None, smooth=None, plain=None):
+        if mat in s.page_.cell and mat != 'white': return s.pane(p, mat, tint, a)
         if s.l > 2 if plain is None else plain:
             if mat != 'flat': c = (tint,) * 3 if isinstance(tint, (int, float)) else tuple(tint); tint = tuple(x * y for x, y in zip(c, linear(s.page_.mean(mat)))); mat = 'flat'
         n = n or normal(p); c = (tint,) * 3 if isinstance(tint, (int, float)) else tuple(tint)
@@ -26,6 +27,12 @@ class Stone(kit.Mesh):
             if len(q) > 2: q = clip(q, lambda r: -f(r), -(i + 1) * tall)
             if len(q) > 2: s.wide([(r, smooth(r) if smooth else n, (U(r, i), s.v(y0 + (f(r) - i * tall) * rows / tall)), (*c, a)) for r in q])
             i += 1
+    def pane(s, p, name, tint=1.0, a=0.0):
+        """An upright polygon that wears one cell as a picture, its foot at z = 0: a fire wall."""
+        n = normal(p); w, h = s.page_.size[name]; x, y, tw, th = s.page_.cell[name]
+        if abs(n[2]) > .5: x, y, tw, th = x + tw * .4, y + th * .5, 8, 8
+        al = unit(cross((0, 0, 1), n)) if abs(n[2]) < .9 else (1, 0, 0); E = [dot(q, al) for q in p]; e0 = min(E); w = max(w, max(E) - e0) if max(E) - e0 > w * .5 else w; c = (tint,) * 3 if isinstance(tint, (int, float)) else tuple(tint)
+        s.fan([(q, n, ((x + min(1, (e - e0) / w) * tw) / stone.W, s.v(y + min(1, max(0, q[2] / h)) * th)), (*c, a)) for q, e in zip(p, E)])
     def wide(s, c):                                                     # U must stay within the page
         while True:
             m = min(q[2][0] for q in c); m = math.floor(m + 1e-6)

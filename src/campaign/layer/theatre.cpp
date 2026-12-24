@@ -118,7 +118,7 @@ void Theatre::init(View& v, Game& g) {
     hands_ = std::clamp(int(std::thread::hardware_concurrency()) - 2, 1, 8);
     std::string error;
     base_ = readGround(v.world, error);
-    if (!base_ || !read(g, {g.start, g.country, nullptr}, error)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); return; }
+    if (!base_ || !read(g, {g.start, g.country, nullptr}, error)) { fprintf(stderr, "no campaign: %s\n", error.c_str()); if (base_) g.broken = error; return; }
     ++g.wars, enter(g, std::move(next_));
     eve_ = g.now() != nullptr;                                  // main.cpp has laid Mokra on the table, or was told not to
     g.runner = [this, &g](int to) { return run(g, to); };

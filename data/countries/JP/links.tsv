@@ -1,0 +1,7 @@
+# How the economy of Japan lies on the map of Asia, once that has ground (docs/asia.md): the towns that decide who holds a region. Columns as in data/campaign/economy.tsv. Kinds of division come with the armies' tables; until then Japan has no line in data/countries/economies.tsv, and its books are kept by the tests alone.
+what	key	value
+region	kyushu	Yawata 130.80 33.87; Nagasaki 129.87 32.75; Omuta 130.45 33.03; Fukuoka 130.40 33.59
+region	kinki	Osaka 135.50 34.69; Kobe 135.19 34.69; Kyoto 135.77 35.01; Kure 132.56 34.24
+region	chubu	Nagoya 136.91 35.17; Niigata 139.04 37.92; Hamamatsu 137.73 34.71
+region	kanto	Tokyo 139.75 35.68; Yokohama 139.64 35.45; Hitachi 140.65 36.60
+region	north	Sapporo 141.35 43.06; Muroran 140.97 42.32; Sendai 140.87 38.27; Kamaishi 141.88 39.28

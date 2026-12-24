@@ -247,7 +247,7 @@ std::string noun(const Data& d, int type) {
     n.resize(std::min(n.find(','), n.size()));
     bool first = true;
     for (char& c : n) { if (first && c >= 'a' && c <= 'z') c = char(c - 32); first = c == ' '; }
-    for (const char* w : {" Or ", " Of ", " And "}) if (const size_t i = n.find(w); i != n.npos) n[i + 1] = char(n[i + 1] + 32);        // "Garrison or Brigade"
+    for (const char* w : {" Or ", " Of ", " And ", " For "}) if (const size_t i = n.find(w); i != n.npos) n[i + 1] = char(n[i + 1] + 32);        // "Garrison or Brigade"
     return n;
 }
 std::string noun(const Data& d, const Work& w) { return w.amount > 0 && size_t(w.amount) <= d.patterns.size() && !d.patterns[size_t(w.amount) - 1].title.empty() ? d.patterns[size_t(w.amount) - 1].title : noun(d, w.what); }

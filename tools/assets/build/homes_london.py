@@ -56,12 +56,12 @@ CORNERS['long2'], CORNERS['cut2'] = refit(None, W - 3.6, 3), refit(None, CUTW, 1
 KP = (.90, .945, 1.04)
 LAZY = lambda: PAGE
 def back_(w, h, ppm, seed): return lambda: tone(lambda: yard_picture(w, h, 3.2, ppm, seed, (.42, .37, .30)), (1, 1, 1))()
-CELLS = [('t1', 1.35, 2.95, lambda: esash(1.35, 2.95, STOCK, nx=3, ny=6, seed=21)), ('t2', 1.35, 2.45, lambda: esash(1.35, 2.45, STOCK, seed=22)), ('t3', 1.35, 1.95, lambda: esash(1.35, 1.95, STOCK, seed=23)), ('t4', 1.2, 1.5, lambda: esash(1.2, 1.5, STOCK, ny=2, seed=24)), ('w1', 1.35, 2.95, lambda: esash(1.35, 2.95, WHITE, ny=6, seed=25)), ('w2', 1.35, 2.45, lambda: esash(1.35, 2.45, WHITE, seed=26)),
+CELLS = fires((.37, .33, .27), (.34, .29, .22), (.40, .13, .10)) + [('t1', 1.35, 2.95, lambda: esash(1.35, 2.95, STOCK, nx=3, ny=6, seed=21)), ('t2', 1.35, 2.45, lambda: esash(1.35, 2.45, STOCK, seed=22)), ('t3', 1.35, 1.95, lambda: esash(1.35, 1.95, STOCK, seed=23)), ('t4', 1.2, 1.5, lambda: esash(1.2, 1.5, STOCK, ny=2, seed=24)), ('w1', 1.35, 2.95, lambda: esash(1.35, 2.95, WHITE, ny=6, seed=25)), ('w2', 1.35, 2.45, lambda: esash(1.35, 2.45, WHITE, seed=26)),
          ('w3', 1.35, 1.95, lambda: esash(1.35, 1.95, WHITE, seed=27)), ('w4', 1.2, 1.5, lambda: esash(1.2, 1.5, WHITE, ny=2, seed=28)), ('r1', 1.5, 2.35, lambda: esash(1.5, 2.35, REDB, (.62, .59, .52), 2, 2, 29)), ('r2', 1.4, 1.6, lambda: esash(1.4, 1.6, REDB, (.62, .59, .52), 2, 2, 30)), ('g1', 1.35, 2.35, lambda: esash(1.35, 2.35, WHITE, seed=31, arch=True)), *((f'edoor{i + 1}', 1.9, 3.3, lambda i=i: edoor([(.05, .055, .06), (.10, .17, .12), (.28, .07, .06)][i], 32 + i)) for i in range(3)),
          *((f'eshop{i + 1}', 5.0, 3.5, lambda i=i: eshop(i, 41 + i)) for i in range(4)), ('pub', 4.0, 3.9, pub), ('gablep', 1.9, 3.3, tone(lambda: stone.sash(1.9, 3.3, 'gable', 0, 6, wide=.24), KP)), ('sashp', 1.5, 2.6, tone(lambda: stone.sash(1.5, 2.6, 'flat', 0, 3), KP)), ('archp', 2.2, 3.6, tone(lambda: stone.arched(2.2, 3.6, 11), KP)), ('coachp', 3.0, 4.4, tone(stone.coach, KP)), ('dormer', 1.6, 2.4, stone.dormer),
          ('white', 1.0, 1.0, flatcell((1, 1, 1))), ('dark', .5, .5, flatcell((.05, .05, .05))), ('yard', 7.9, 9.6, back_(7.9, 9.6, 24, 3)), ('yard2', 15.8, H, back_(15.8, H, 16, 5))] + [(n, f.w, f.h, lambda f=f: f.picture(LAZY)) for n, f in (FRONTS | CORNERS).items()]
 ST = {q[0]: q for q in stone.STRIPS}; as_ = lambda new, old, k: (new, *ST[old][1:3], tone(ST[old][3], k))
-PAGE = Page('london', [('stock', 1.2, 48, stock), ('redbrick', 1.2, 48, redbrick), ('stucco', 1.2, 48, stucco), as_('port', 'lime', KP), as_('portr', 'rust', KP), ST['slate'], ST['lead'], ST['zinc'], ST['smooth'], ST['setts'], ST['turf'], ST['railing'], as_('cornice', 'cornice', KP), as_('tiles', 'tiles', (.86, .84, .84))], CELLS, {**stone.SIZES, 'yard': 24, 'yard2': 16, 'eshop1': 52, 'eshop2': 52, 'eshop3': 52, 'eshop4': 52, 'pub': 52, 'coachp': 56, **{n: 16 for n in FRONTS | CORNERS}})
+PAGE = Page('london', [('stock', 1.2, 48, stock), ('redbrick', 1.2, 48, redbrick), ('stucco', 1.2, 48, stucco), as_('port', 'lime', KP), as_('portr', 'rust', KP), ST['slate'], ST['lead'], ST['zinc'], ST['smooth'], ST['setts'], ST['turf'], ST['railing'], as_('cornice', 'cornice', KP), as_('tiles', 'tiles', (.86, .84, .84))], CELLS, {**stone.SIZES, **FIRE, 'yard': 24, 'yard2': 16, 'eshop1': 52, 'eshop2': 52, 'eshop3': 52, 'eshop4': 52, 'pub': 52, 'coachp': 56, **{n: 16 for n in FRONTS | CORNERS}})
 def roof(m, x0, y0, x1, y1, z, name, plan=None, top=None):
     """Behind the parapet low slates; on every wall between two houses a broad stack with its pots."""
     k = {'front3': 'stucco', 'front5': 'redbrick', 'front7': 'redbrick', 'front4': 'port', 'cut2': 'port'}.get(name, 'stock'); three = name not in ('front4', 'front5'); up = 2.5; T = (.8, .8, .8)
@@ -71,7 +71,7 @@ def roof(m, x0, y0, x1, y1, z, name, plan=None, top=None):
         if m.l > 1: zl, ya = z, y0
         if name == 'front5': m.poly([(x0, ya, zl), (x1, ya, zl), (x1, ya + 1.5, z + 3.0), (x0, ya + 1.5, z + 3.0)], 'slate'); ya += 1.5; zl = z + 3.0; up = 3.9; m.l < 2 and [m.cell((x0 + 2.0 + 3.6 * i, y0 + .7, z - .1), (1, 0, 0), (0, 0, 1), 1.7, 2.7, 'dormer') for i in range(4)]
         m.poly([(x0, ya, zl), (x1, ya, zl), (x1, yr, z + up), (x0, yr, z + up)], 'slate', 1.0, .1); m.poly([(x1, yb, z - .1), (x0, yb, z - .1), (x0, yr, z + up), (x1, yr, z + up)], 'slate', .95, .1)
-        for s, x in ((1, x1), (-1, x0)): Q = [(x, y0 + .05, -1), (x, y1 - .05, -1), (x, y1 - .05, z), (x, yr, z + up + .3), (x, y0 + .05, z)]; m.poly(Q if s > 0 else Q[::-1], *PARTY_L)
+        for s, x in ((1, x1), (-1, x0)): Q = [(x, y0 + .05, -1), (x, y1 - .05, -1), (x, y1 - .05, z), (x, yr, z + up + .3), (x, y0 + .05, z)]; m.poly(Q if s > 0 else Q[::-1], ad(name, s), 1.0)
         X = [x0 + .3, x0 + W / 3, x1 - W / 3, x1 - .3] if three else [x0 + .3, x1 - .3]
         if m.l < 2: [stacks(m, x, yr, z + up - .4, 2, 3.0, 1.9, k if k != 'port' else 'stock', (.66, .64, .62), 7 if m.l == 0 else 0, .6) for x in X]
         elif m.l == 2: [m.box(x - .3, yr - 4, z + up - 1, x + .3, yr + 4, z + up + 1.6, 'stock', (.6, .6, .6)) for x in X]
@@ -79,7 +79,7 @@ def roof(m, x0, y0, x1, y1, z, name, plan=None, top=None):
     h = W / 2; c = (h * .2, h * .2, z + up); P = [(*p, z - (.6 if m.l < 2 else 0)) for p in outset(plan, -.4 if m.l < 2 else 0)]
     if m.l < 2: [m.poly([(*plan[i], z), (*plan[(i + 1) % 5], z), (*outset(plan, -.4)[(i + 1) % 5], z), (*outset(plan, -.4)[i], z)], 'stucco' if k != 'port' else 'port', .9) for i in range(3)]
     [m.poly([P[i], P[(i + 1) % 5], c], 'slate', 1.0, .1) for i in range(5)]; stacks(m, h - .35, 0, z + up - .6, 2, 3.0, 2.4, 'stock', (.66, .64, .62), 7 if m.l == 0 else 0, .6)
-PARTY_L = ('stock', (.74, .73, .72))
+PARTY_L = ('fire1', 1.0)
 class London(City):
     def lot(s, name, total, sidewing=1, rear=True, both=False, wide=5.2, seed=1):
         """Behind each of the three houses a narrow wing, then a strip of garden between walls, and at the end of a deep plot the mews."""

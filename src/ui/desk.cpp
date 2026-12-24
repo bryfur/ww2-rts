@@ -415,12 +415,36 @@ static std::vector<uint8_t> westward(const Campaign& c, uint8_t nation) {
     return out;
 }
 static bool planned(const Turn& t, uint8_t nation, uint8_t against) { return !t.done && !t.choice && t.nation == nation && t.what == Turn::Enter && t.against == against; }
+// Whether there is anything to ask: Germany at war with France, Poland behind it, the three neutrals on the way still at peace with it, and no day set.
+bool Ui::westOpen(const app::Game& g) const {
+    if (!g.war || !g.front || idOf(*g.war, g.nation) != "DE" || !Campaign::playerDecides || !endShown_ || end_) return false;
+    const Campaign& c = *g.war;
+    const auto by = westward(c, g.nation);
+    for (auto& t : c.timeline) for (uint8_t n : by) if (planned(t, g.nation, n)) return false;
+    return !by.empty() && std::none_of(g.papers.begin(), g.papers.end(), [](auto& q) { return q.id.starts_with("act:west"); })
+        && std::any_of(c.nations.begin(), c.nations.end(), [&](auto& n) { return n.name == "France" && !n.fallen && n.foes.has(g.nation); });
+}
+// "The order comes back to you in April", the paper of October says to whoever waits; and then nothing ever came. From the middle of April it lies there again, every four weeks while the
+// ground is dry; and on any day on which he asks for it himself (Decisions, could.cpp): Berlin wanted to go in November.
+bool Ui::westAgain(const app::Game& g) const {
+    if (!westOpen(g)) return false;
+    const int hour = g.war->hour;
+    bool said = false;
+    int last = -1;
+    for (int i : decided_) { said |= i == kWestDecided; if (i > kWestDecided) last = std::max(last, i - kWestDecided); }
+    if (!said) return false;
+    if (westFrom_ >= 0 && hour < westFrom_ + 14 * 24) return true;       // it lies there
+    const calendar::Date d = calendar::dateOf(hour / 24);
+    return (d.month > 4 || (d.month == 4 && d.day >= 12)) && d.month <= 8 && (last < 0 || hour / 24 >= last + 28);
+}
 app::Paper Ui::westPaper(app::Game& g) {
     const Campaign& c = *g.war;
     if (westFrom_ < 0) westFrom_ = c.hour;
+    const bool again = std::find(decided_.begin(), decided_.end(), kWestDecided) != decided_.end();
+    if (again && std::none_of(g.papers.begin(), g.papers.end(), [](auto& q) { return q.id == "west:again"; }) && c.hour >= westFrom_ + 14 * 24) westFrom_ = c.hour;      // that was October's, of a war saved before the question came twice
     Nations whom;
     const calendar::Date now_ = calendar::dateOf(c.hour / 24);
-    int spring = calendar::dayOf(now_.year + (now_.month >= 5), 5, 10) * 24 + 5;        // when the ground is dry, if nobody has set a day
+    int spring = again ? c.hour + 75 * 24 : calendar::dayOf(now_.year + (now_.month >= 5), 5, 10) * 24 + 5;        // when the ground is dry, if nobody has set a day
     for (uint8_t n : westward(c, g.nation)) { whom.add(n); for (auto& t : c.timeline) if (planned(t, g.nation, n)) spring = t.hour; }
     if (westAt_ != c.hour / 24) {                               // once a day: when half of it, and nearly all of it, can stand there
         westAt_ = c.hour / 24;
@@ -443,7 +467,7 @@ app::Paper Ui::westPaper(app::Game& g) {
     uint8_t france = 0;
     for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == "France") france = uint8_t(i);
     for (auto& k : c.sightings(g.nation)) foes += k.nation == france;
-    q.id = "west:1939", q.from = "Army High Command", q.title = "The army after Poland", q.hour = c.hour, q.due = westFrom_ + 14 * 24;
+    q.id = again ? "west:again" : "west:1939", q.from = "Army High Command", q.title = again ? "A day for the attack in the west" : "The army after Poland", q.hour = c.hour, q.due = westFrom_ + 14 * 24;
     q.text = say("The field army has %d divisions. %s of them %s lost more than a tenth of their men, and the ammunition columns are %d %% full. We know of %d French divisions.",
                  all, weak ? std::to_string(weak).c_str() : "None", weak == 1 || !weak ? "has" : "have", int(shells / std::max(1, all) * 100 + 0.5), foes);
     q.text += "\nThe way into France leads through the Netherlands, Belgium and Luxembourg. All three are neutral.";
@@ -455,7 +479,8 @@ app::Paper Ui::westPaper(app::Game& g) {
         const int m = (calendar::monthOf(hour / 24) % 12) + 1;
         return std::string(s.mud >= 15 ? " The ground there is usually soft then." : s.snow >= 5 || s.frost >= 8 ? " Frost and snow are usual then." : "") + (m >= 11 || m <= 2 ? " Short days, little flying weather." : "");
     };
-    q.answers = {{"Rest and attack in spring", "The enemy has the winter too. The order comes back to you in " + std::string(calendar::monthName((calendar::monthOf(spring / 24 - 14) % 12) + 1)) + "."}};
+    if (again) q.answers = {{"Not yet", now_.month >= 4 && now_.month < 8 ? "The enemy has the time too. The question comes back to you in four weeks." : "The question comes back to you in April, or on any day from the page Decisions."}};
+    else q.answers = {{"Rest and attack in spring", "The enemy has the winter too. The question comes back to you in April, or on any day from the page Decisions."}};
     for (int k = 0; k < 2; ++k) if (!k || west_[1] != west_[0]) q.answers.push_back({"Attack on " + dateOf(west_[k] / 24), say("%d of the %d divisions assigned to it can be there by then.", westThere_[k], westAll_) + season(west_[k]) + " The trains start at once; the order itself comes to you two weeks before."});
     q.standing = 0;
     return q;
@@ -472,11 +497,11 @@ void Ui::decisions(app::Game& g) {
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
         const bool turn = a.id.starts_with("turn:");
-        if (!turn && a.id != "west:1939") { ++k; continue; }
+        if (!turn && !a.id.starts_with("west:")) { ++k; continue; }
         wroteAt_ = -1;
         g.answers.erase(g.answers.begin() + long(k)), std::erase_if(g.papers, [&](auto& q) { return q.id == a.id; });
         if (!turn) {
-            decided_.push_back(kWestDecided);
+            decided_.push_back(a.id == "west:again" ? kWestDecided + c.hour / 24 : kWestDecided), westFrom_ = -1;
             if (a.answer > 0) {
                 const int32_t when = west_[a.answer == 2 || west_[0] == west_[1]];
                 Nations whom;
@@ -519,11 +544,11 @@ void Ui::decisions(app::Game& g) {
         }
         put(std::move(q));
     }
-    if (g.front && idOf(c, g.nation) == "DE" && decides() && endShown_ && !end_ && !answered(kWestDecided) && !westward(c, g.nation).empty()) put(westPaper(g));
+    if (g.front && idOf(c, g.nation) == "DE" && decides() && endShown_ && !end_ && !westward(c, g.nation).empty() && (!answered(kWestDecided) || westAgain(g))) { put(westPaper(g)); if (std::exchange(westWant_, false)) open_ = answered(kWestDecided) ? "west:again" : "west:1939", choice_ = -1; }
     std::erase_if(g.papers, [&](auto& q) {                      // too late: what was not ordered does not happen, and the army rests
         if (q.id.starts_with("turn:")) { const int i = std::atoi(q.id.c_str() + 5); return size_t(i) >= c.timeline.size() || c.timeline[size_t(i)].done || c.timeline[size_t(i)].choice != 0; }
         if (q.kind != app::Paper::Question && c.hour >= q.due) return true;
-        if (q.id == "west:1939" && c.hour >= q.due) { decided_.push_back(kWestDecided); return true; }
+        if (q.id.starts_with("west:") && c.hour >= q.due) { decided_.push_back(q.id == "west:again" ? kWestDecided + c.hour / 24 : kWestDecided), westFrom_ = -1; return true; }
         return false;
     });
     desk(g);

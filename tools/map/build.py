@@ -99,6 +99,7 @@ def warp(files, box, n, how, typ, nodata, overview="AUTO"):
 
 THEN = 1939                              # the year of the land use the map is taken back to; chart.py has another
 CLEARED = ([8, 14], [30, 85])            # by longitude: how much of the loose trees on ploughland is later growth, per cent
+BACK_GRASS, BACK_WOODS = 1.0, 0.35       # how much meadow and wood count for what comes where houses go
 HIST = 8                                 # the grids of land-use history are this many times coarser than the cover
 
 
@@ -134,7 +135,7 @@ def history(a, c, box, tally):
     r = (box[2] - box[0]) / n
     R = r * HIST
     h = a.src + "/history/"
-    then, now = (warp([h + f"hilda{y}.tif"], box, m, "near", gdal.GDT_Byte, 99) // 10 for y in (THEN, 2019))
+    then, now = (warp([h + f"hilda{y}.tif"], box, m, "near", gdal.GDT_Byte, 99) // 10 if os.path.exists(h + f"hilda{y}.tif") else np.zeros((m, m), np.uint8) for y in (THEN, 2019))
     for g in (then, now):
         g[(g == 7) | (g == 9)] = 0
     built = warp([h + "GHS_BUILT_S_E1975_GLOBE_R2023A_54009_100_V1_0.tif"], box, m, "bilinear", gdal.GDT_Float32, -1)
@@ -176,7 +177,8 @@ def history(a, c, box, tally):
     # What to put where houses go: whatever of crop, grass and wood is most common within a few kilometres, by patches.
     small = c[HIST // 2::HIST, HIST // 2::HIST]
     share = np.stack([box_mean((small == k).astype(np.float32), 21) for k in (CROP, GRASS, TREE)])
-    share[2] *= 0.35
+    share[1] *= BACK_GRASS
+    share[2] *= BACK_WOODS
     back = np.array([CROP, GRASS, TREE], np.uint8)[share.argmax(0)]
     c = np.ascontiguousarray(c)
     f = kernels().history

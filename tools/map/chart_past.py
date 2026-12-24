@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """What tells the land of 1937 from today's on a further chart (chart.py): chart_past.py asia --src SRC --work W --out H STEP ...
 
-SRC as fetch.py leaves it (history/, vectors/); W/../src: tileList30.txt, tileList90.txt, cover_grid.geojson, hilda.zip. The steps, each into H:
-  history     history/hilda1937.tif, hilda2019.tif: two years of HILDA+ 1.0 over the chart (hilda.zip, 8 GB, can go afterwards), and a link to the built-up ground of 1975
+SRC as fetch.py leaves it (history/, vectors/); W/../src: tileList30.txt, tileList90.txt, cover_grid.geojson. The steps, each into H:
+  history     history/: a link to the built-up ground of 1975. (HILDA+, by which Europe's map goes back to 1939, was looked at and left: in China it has the woods of today, and Formosa it does not know)
   towns       towns39.tsv, villages.npy: how many people lived where; data/world/towns.tsv first, then Wikidata's figures of 1925 to 1950, else the usual share of today's
   reservoirs  res/: lakes that dams made after 1937, turned back into valleys (reservoirs.py)
+  woods       past.tif: where today's woods and fields were not yet, or were, by the shares of data/world/past_asia.tsv
   shores      corrections.geojson: land that was still sea, from data/world/shores_asia.tsv"""
 import argparse, collections, json, math, os, re, statistics, subprocess, sys, time, urllib.parse, urllib.request, zipfile
 from concurrent.futures import ProcessPoolExecutor
@@ -32,14 +33,6 @@ def history(a, box):
     g = "GHS_BUILT_S_E1975_GLOBE_R2023A_54009_100_V1_0.tif"
     if not os.path.lexists(f"{d}/{g}"):
         os.symlink(f"{a.src}/history/{g}", f"{d}/{g}")
-    at = a.work + "/../src"
-    z = zipfile.ZipFile(at + "/hilda.zip")
-    n = next(n for n in z.namelist() if n.endswith("f_states.nc"))
-    z.extract(n, at + "/hilda")
-    f = f"NETCDF:{at}/hilda/{n}:LULC_states"
-    for y in (B.THEN, 2019):
-        gdal.Translate(f"{d}/hilda{y}.tif", f, bandList=[y - 1898], projWin=(box[0] - 1, box[3] + 1, box[2] + 1, box[1] - 1), outputSRS="EPSG:4326", noData=99, creationOptions=["COMPRESS=DEFLATE", "TILED=YES"])
-    os.remove(f"{at}/hilda/{n}")
 
 
 def people(a):
@@ -188,6 +181,93 @@ def lakes(a, box):
     print(f"{len(good)} drained, {sum(r['km2'] for r in good):.0f} km2; failed: {sum('failed' in r for r in done.values())}")
 
 
+def today(job):
+    """One tile of ESA WorldCover at 640 m: how many squares of each kind in each cell of 2 km."""
+    name, folder, f = job
+    chart.FOLDER = folder
+    chart.use(name)
+    for turn in range(5):
+        try:
+            d = gdal.Open(f)
+            v = d.GetRasterBand(1).ReadAsArray(buf_xsize=562, buf_ysize=562)
+            break
+        except RuntimeError as e:
+            time.sleep(5 * 2 ** turn)
+    g = d.GetGeoTransform()
+    lon, lat = np.meshgrid(g[0] + (np.arange(562) + 0.5) * g[1] * d.RasterXSize / 562, g[3] + (np.arange(562) + 0.5) * g[5] * d.RasterYSize / 562)
+    x, y = Transformer.from_crs(4326, B.PROJ, always_xy=True).transform(lon, lat)
+    i, j = np.floor((x - B.X0) / 2000).astype(int), np.floor((y - B.Y0) / 2000).astype(int)
+    ok = (i >= 0) & (i < 4096) & (j >= 0) & (j < 4096) & (v > 0)
+    return np.unique((j[ok] * 4096 + i[ok]) * 16 + B.CLASS[v[ok]], return_counts=True)
+
+
+def woods(a, box):
+    from rasterio import features
+    from rasterio.transform import from_origin
+    import fiona
+    from scipy import ndimage as nd
+    from shapely.geometry import Polygon, shape
+    from shapely.ops import transform
+    f = a.out + "/today.npy"
+    if not os.path.exists(f):
+        count = np.zeros((4096 * 4096, 10), np.uint16)
+        files = chart.sources("", "cover", 3, (box[0] - 3, box[1], box[2] + 14, box[3]))
+        t0 = time.time()
+        with ProcessPoolExecutor(a.jobs) as ex:
+            for k, (at, n) in enumerate(ex.map(today, [(a.chart, chart.FOLDER, q) for q in files])):
+                count[at >> 4, at & 15] += n.astype(np.uint16)
+                if k % 60 == 59:
+                    print(f"{k + 1}/{len(files)} tiles, {time.time() - t0:.0f} s", flush=True)
+        np.save(f, count.reshape(4096, 4096, 10))
+    count = np.load(f)
+    # Whose wood it is: the units of the table, on cells of 2 km.
+    rows = [l.rstrip("\n").split("\t") for l in open(HERE + f"data/world/past_{a.chart}.tsv", encoding="utf-8") if l[0] != "#" and l.strip()][1:]
+    fwd = Transformer.from_crs(4326, B.PROJ, always_xy=True)
+    grid = np.zeros((4096, 4096), np.uint8)
+    with fiona.open(f"zip://{a.src}/vectors/ne_10m_admin_1_states_provinces.zip") as z:
+        units = [(q["properties"]["adm1_code"], shape(q["geometry"])) for q in z]
+    kinds = {"crop": B.CROP, "grass": B.GRASS, "shrub": B.SHRUB, "wood": B.TREE, "marsh": B.WETLAND, "": B.GRASS}
+    for i, r in enumerate(rows):
+        if r[0].startswith("ring "):
+            gs = [Polygon([tuple(map(float, p.split())) for p in r[0][5:].split(";")]).segmentize(0.2)]
+        else:
+            want = r[0].split(";")
+            gs = [g for u, g in units if any(u == w or w[-1] == "*" and u.startswith(w[:-1]) for w in want)]
+        gs = [transform(fwd.transform, g) for g in gs]
+        m = features.rasterize([(g, 1) for g in gs], (4096, 4096), transform=from_origin(B.X0, B.Y0 + B.ROOT, 2000, 2000), all_touched=True)[::-1]
+        grid[m > 0] = i + 1
+    land = count.sum(-1).astype(np.float32) - count[..., B.WATER]
+    out = np.zeros((6, 4096, 4096), np.float32)
+    out[3:] = B.GRASS
+    for i, r in enumerate(rows):
+        m = grid == i + 1
+        n = max(float(land[m].sum()), 1)
+        now = {k: float(count[..., k][m].sum()) / n for k in (B.TREE, B.CROP, B.GRASS, B.SHRUB, B.WETLAND, B.BUILT)}
+        wood, till = float(r[1] or 100 * now[B.TREE]) / 100, float(r[2] or 100 * now[B.CROP]) / 100
+        wild = max(0, 1 - till / max(now[B.CROP], 1e-6))
+        grown = now[B.TREE] + (wild * now[B.CROP] if r[5] == "wood" else 0)
+        less = min(0.97, max(0, grown - wood) / max(now[B.TREE], 1e-6))
+        more = min(0.95, max(0, wood - grown) / max(now[B.GRASS] + now[B.SHRUB], 1e-6))
+        print(f"{r[-1].split(':')[0][:28]:28} wood {100 * now[B.TREE]:5.1f} -> {100 * wood:5.1f}, field {100 * now[B.CROP]:5.1f} -> {100 * till:5.1f}, built {100 * now[B.BUILT]:4.1f} | goes: of the wood {less:.2f}, of the fields {wild:.2f}; of the open land wood {more:.2f}")
+        for k, v in enumerate((less, wild, more)):
+            out[k][m] = v
+        for k, v in zip((3, 4, 5), r[3:6]):
+            out[k][m] = kinds[v]
+    weight = nd.gaussian_filter((grid > 0).astype(np.float32), 5) + 1e-4
+    for k in range(3):
+        out[k] = np.where(grid > 0, nd.gaussian_filter(out[k], 5) / weight, 0) * 255
+    ij = nd.distance_transform_edt(grid == 0, return_distances=False, return_indices=True)            # the shares end at the shore, the kinds go on
+    near = nd.distance_transform_edt(grid == 0) < 5
+    for k in range(6):
+        out[k] = np.where(near, out[k][ij[0], ij[1]], out[k])
+    d = gdal.GetDriverByName("GTiff").Create(a.out + "/past.tif", 4096, 4096, 6, gdal.GDT_Byte, ["COMPRESS=DEFLATE", "TILED=YES"])
+    d.SetGeoTransform((B.X0, 2000, 0, B.Y0 + B.ROOT, 0, -2000))
+    d.SetProjection(B.WKT)
+    for k in range(6):
+        d.GetRasterBand(k + 1).WriteArray(np.clip(out[k] + 0.5, 0, 255).astype(np.uint8)[::-1])
+    d = None
+
+
 def shores(a, box):
     rows = [l.rstrip("\n").split("\t") for l in open(HERE + f"data/world/shores_{a.chart}.tsv", encoding="utf-8") if l[0] != "#" and l.strip()]
     out = []
@@ -201,7 +281,7 @@ def shores(a, box):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("chart", choices=chart.CHARTS)
-    p.add_argument("steps", nargs="+", choices=["history", "towns", "reservoirs", "shores"])
+    p.add_argument("steps", nargs="+", choices=["history", "towns", "reservoirs", "woods", "shores"])
     for n in ("src", "work", "out"):
         p.add_argument("--" + n, required=True)
     p.add_argument("--jobs", type=int, default=4)
@@ -210,7 +290,7 @@ def main():
     chart.FOLDER = a.work + "/../src"
     os.makedirs(a.out, exist_ok=True)
     for s in a.steps:
-        {"history": history, "towns": towns, "reservoirs": lakes, "shores": shores}[s](a, BOX[a.chart])
+        {"history": history, "towns": towns, "reservoirs": lakes, "woods": woods, "shores": shores}[s](a, BOX[a.chart])
 
 
 if __name__ == "__main__":

@@ -101,6 +101,10 @@ static float smooth(double x, double y, uint32_t s) {                   // 0..1,
 // town: distance to the nearest town over its size in 1939, times 64; core: 1 near the middle of a place;
 // keep: 1 where the woods of today stay;
 // cleared: how surely loose trees on farmland are later growth, per cent; built: built-up share in 1975, per cent; peat: 1 on peat, 2 on peat drained since the war; back: what to put where houses go.
+static struct { float young = 0.62f; int old = 4; } houses;
+// For a land where the villages have grown much since: the lower `young`, the fewer of the houses outside towns and villages stay; those stay where more than `old` per cent was built up in 1975.
+void scattered(float young, int old) { houses.young = young, houses.old = old; }
+
 void history(uint8_t* c, int n, double x0, double y0, double r, int q, const uint8_t* then, const uint8_t* now, const uint8_t* town, const uint8_t* core,
              const uint8_t* built, const uint8_t* peat, const uint8_t* back, const uint8_t* cleared, const uint8_t* keep, int64_t* tally) {
     const int m = n / q;
@@ -131,7 +135,7 @@ void history(uint8_t* c, int n, double x0, double y0, double r, int q, const uin
             const bool suburb = t > 0.95f && t < 3.7f && wide[e] > 0.16f && !core[e] && float(built[e]) < 30 + 90 * (t - 0.95f);
             if (v == Built) {
                 bool stays = !suburb;
-                if (!suburb && !core[e] && t > 1.05f && built[e] < 4 && n3 > 0.62f) stays = false;       // some of the scattered houses are new
+                if (!suburb && !core[e] && t > 1.05f && built[e] < houses.old && n3 > houses.young) stays = false;       // some of the scattered houses are new
                 if (!stays) v = back[e];
             } else if (suburb && (v == Tree || v == Grass || v == Shrub || v == Bare) && wide[e] > 0.2f && n4 > 0.16f) v = back[e];         // gardens and parks between them
             if (v != Built) {
@@ -148,6 +152,51 @@ void history(uint8_t* c, int n, double x0, double y0, double r, int q, const uin
             }
             if (v != was) ++tally[was * 16 + v];
         }
+}
+
+// The shares of wood and field of another year on a further chart (chart_past.py, `woods`): c as for history(). Per cell of the q times coarser grids: how much of the wood goes (dropped),
+// how much of the fields were not tilled yet (wild), how much of what is open was wood (more), 0 to 255 of the whole; what comes instead on slopes, in the plain, and on untilled land; steep: degrees.
+void past(uint8_t* c, int n, double x0, double y0, double r, int q, const uint8_t* dropped, const uint8_t* wild, const uint8_t* more, const uint8_t* hills, const uint8_t* flat, const uint8_t* open, const uint8_t* steep) {
+    const int m = n / q;
+    std::vector<float> one(size_t(m) * m, 0), woods(size_t(m) * m, 0);
+    for (int y = 0; y < n; ++y) for (int x = 0; x < n; ++x) if (c[size_t(y) * n + x] == Tree) one[size_t(y / q) * m + x / q] += 1.0f / float(q * q);
+    for (int y = 0; y < m; ++y) for (int x = 0; x < m; ++x) {
+        float s = 0; int k = 0;
+        for (int j = std::max(0, y - 1); j <= std::min(m - 1, y + 1); ++j) for (int i = std::max(0, x - 1); i <= std::min(m - 1, x + 1); ++i) s += one[size_t(j) * m + i], ++k;
+        woods[size_t(y) * m + x] = s / float(k);
+    }
+    // How much is water, and how much bare, round each of the coarser cells: a bridge of today over a great river, a building site in the fields.
+    std::vector<float> wet(size_t(m) * m, 0), bare(size_t(m) * m, 0);
+    for (int y = 0; y < n; ++y) for (int x = 0; x < n; ++x) if (const uint8_t v = c[size_t(y) * n + x]; v == Water || v == Bare) (v == Water ? wet : bare)[size_t(y / q) * m + x / q] += 1.0f / float(q * q);
+    auto around = [&](const std::vector<float>& g, int X, int Y) {
+        float s = 0; int k = 0;
+        for (int j = std::max(0, Y - 2); j <= std::min(m - 1, Y + 2); ++j) for (int i = std::max(0, X - 2); i <= std::min(m - 1, X + 2); ++i) s += g[size_t(j) * m + i], ++k;
+        return s / float(k);
+    };
+    std::vector<float> wide(size_t(m) * m), sites(size_t(m) * m);
+    for (int y = 0; y < m; ++y) for (int x = 0; x < m; ++x) wide[size_t(y) * m + x] = around(wet, x, y), sites[size_t(y) * m + x] = around(bare, x, y);
+    auto normal = [](float z) { return 0.5f * std::erfc(-z * 0.70710678f); };            // of patches of three sizes added up, as a share from 0 to 1
+    for (int y = 0; y < n; ++y) for (int x = 0; x < n; ++x) {
+        uint8_t& v = c[size_t(y) * n + x];
+        const size_t near = size_t(y / q) * m + x / q;
+        if (v == Built && wide[near] > 0.62f) { v = Water; continue; }
+        if (v == Bare && flat[near] == Crop && steep[near] < 4 && sites[near] < 0.22f && wide[near] < 0.12f) v = Crop;
+        if (v != Tree && v != Crop && v != Grass && v != Shrub) continue;
+        const double px = x0 + (x + 0.5) * r, py = y0 + (y + 0.5) * r;
+        const float a = smooth(px / 5200, py / 5200, 81), b = smooth(px / 1300, py / 1300, 82), d = smooth(px / 330, py / 330, 83), e = smooth(px / 90, py / 90, 84);
+        const float z = (0.42f * a + 0.30f * b + 0.20f * d + 0.08f * e - 0.5f) / 0.112f;
+        const int i = std::clamp(int(float(x) / q + (d - 0.5f) * 2.4f), 0, m - 1), j = std::clamp(int(float(y) / q + (e - 0.5f) * 2.4f), 0, m - 1);
+        const size_t k = size_t(j) * m + i;
+        const bool slope = steep[k] > 5 + 3 * e;
+        if (v == Tree) {
+            if (dropped[k] && normal(z + 1.3f * (woods[size_t(y / q) * m + x / q] - 0.75f) + (slope ? 0.6f : -0.6f)) * 255 < float(dropped[k])) v = slope ? hills[k] : flat[k];
+        } else if (v == Crop) {
+            if (wild[k] && normal(z) * 255 < float(wild[k])) v = open[k];
+            if (v == Wetland && b * 0.6f + d * 0.4f > 0.55f) v = Grass;
+        } else if (more[k] && normal(z) * 255 < float(more[k])) v = Tree;
+        if (v == Shrub && d * 0.6f + e * 0.4f > 0.56f) v = Grass;               // never one of them alone
+        else if (v == Grass && slope && dropped[k] && d * 0.5f + e * 0.5f > 0.66f) v = Shrub;
+    }
 }
 
 // Shift patches drawn on coarser cells about a little, so their steps do not show. Cells without a value stay so, and lend none.

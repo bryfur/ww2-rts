@@ -170,7 +170,8 @@ bool World::openChart(const std::string& vectors, std::string& error) {
         }
         add(b.data(), b.size());
     }
-    if (const std::vector<uint8_t> b = readWhole(vectors); b.size() > 16 && !std::memcmp(b.data(), "WW2VEC2", 8)) {
+    // The second and the third hold railways whose terms ask for sharing alike.
+    for (const std::string& path : {vectors, name + "-odbl.vec", name + "-bysa.vec"}) if (const std::vector<uint8_t> b = readWhole(path); b.size() >= 16 && !std::memcmp(b.data(), "WW2VEC2", 8)) {
         Reader r{b.data() + 8, b.data() + b.size()};
         for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
             Place p;
@@ -180,7 +181,6 @@ bool World::openChart(const std::string& vectors, std::string& error) {
             if (globe && a < globe->areas.size()) for (auto& c : countries) if (c.name == globe->realms[globe->areas[a].owner[era]].name[era]) p.owner = c.id;
             places.push_back(std::move(p));
         }
-        std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) { const int ra = a.capital ? -1 : a.rank, rb = b.capital ? -1 : b.rank; return ra != rb ? ra < rb : a.people > b.people; });
         std::vector<int32_t> pts;
         for (uint32_t n = r.get<uint32_t>(); n-- && r.ok();) {
             const auto kind = r.get<uint8_t>(), rank = r.get<uint8_t>();
@@ -199,9 +199,10 @@ bool World::openChart(const std::string& vectors, std::string& error) {
             }
             (void)gauge, addLine(kind, rank, pts, 0, 0);
         }
-        if (!r.ok()) return error = vectors + " is cut short", false;
+        if (!r.ok()) return error = path + " is cut short", false;
         add(b.data(), b.size());
     }
+    std::stable_sort(places.begin(), places.end(), [](const Place& a, const Place& b) { const int ra = a.capital ? -1 : a.rank, rb = b.capital ? -1 : b.rank; return ra != rb ? ra < rb : a.people > b.people; });
     openDepth(name + ".depth"), openBases("data/world/airfields.tsv");
     std::erase_if(bases, [](const Base& b) { return b.x < kX0 || b.y < kY0 || b.x > kX0 + kRoot || b.y > kY0 + kRoot; });
     return true;
@@ -1216,7 +1217,7 @@ void World::drawLines(int level, uint32_t tx, uint32_t ty, Tile& t) const {
         for (int bx = at(ox - reach, kX0); bx <= at(ox + size + reach, kX0); ++bx)
             for (auto& s : d->squares[size_t(by) << d->level | size_t(bx)]) {
                 if (s.kind == Border && holders && (*holders)[s.one] == (*holders)[s.other] && s.one) continue;                  // the same state on both sides
-                if (s.kind == River && (level > (net ? 6 : 9) || s.rank > level + 2)) continue;       // finer rivers come from europe.net
+                if (s.kind == River && (level > (net || mixed_ ? 6 : 9) || s.rank > level + 2)) continue;       // finer rivers come from europe.net
                 if (s.kind == Rail && (level < 5 || (s.rank && level < 8))) continue;
                 if (s.kind == Road && level < 5) continue;                  // only those of the south lie here; all others in europe.net
                 float x0 = float((s.x0 - ox) / cell) + 0.5f, y0 = float((s.y0 - oy) / cell) + 0.5f;  // border cell, then centres

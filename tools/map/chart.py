@@ -7,11 +7,11 @@
 
 build.py does the work; this names the plane, the sources and how fine each block is. A block is 128 km. Where a ring of data/world/chart_asia.tsv touches it, it is made with
 heights every 64 m and cover every 32 m (Copernicus GLO-30 and ESA WorldCover, each read at half its fineness), elsewhere with 256 m and 128 m (GLO-90 at half, WorldCover at an eighth).
-Nothing of the sources stays on the disk. A finished block is kept, so the work may be stopped and taken up at any time; 4 blocks at once take 4 threads and 5 GB.
+What a block took from them is kept in W/raw (8 GB in all) and can go when the map is done. A finished block is kept, so the work may be stopped and taken up at any time; 4 blocks at once take 4 threads and 5 GB.
 H holds what chart_past.py makes: towns39.tsv, villages.npy, res/, corrections.geojson, history/."""
-import argparse, json, math, os, subprocess, sys, time
+import argparse, ctypes, json, math, os, subprocess, sys, time
 from concurrent.futures import ProcessPoolExecutor, as_completed
-import numpy as np
+import numpy as np, zstandard
 import build as B
 from osgeo import gdal
 from pyproj import CRS, Transformer
@@ -33,7 +33,7 @@ def use(name):
     c = CHARTS[name]
     B.PROJ = CRS.from_proj4(f"+proj=laea +lat_0={c['lat']} +lon_0={c['lon']} +x_0={c['east']} +datum=WGS84 +units=m +no_defs")
     B.WKT = B.PROJ.to_wkt()
-    B.THEN, B.CLEARED = c["then"], ([0, 1], [35, 35])
+    B.THEN, B.CLEARED, B.BACK_GRASS, B.BACK_WOODS = c["then"], ([0, 1], [35, 35]), 0.45, 0.05
     return c
 
 
@@ -71,7 +71,32 @@ def sources(src, kind, step, box):
 warp_ = B.warp
 
 
+RAW = None                                                     # folder/column_row of the block that is being made, for its sources as they came from the net
+
+
 def warp(files, box, n, how, typ, nodata, overview="AUTO"):
+    """What the net gives is kept once for each block (10 MB a fine one), so that a block can be made again in seconds when the rules for the past change."""
+    f = RAW and files and "/vsicurl/" in files[0] and f"{RAW}_{'cover' if 'worldcover' in files[0] else 'height'}.zst"
+    if not f:
+        return warp_net(files, box, n, how, typ, nodata, overview)
+    if os.path.exists(f):
+        v = np.frombuffer(zstandard.decompress(open(f, "rb").read()), np.uint16 if typ == gdal.GDT_Float32 else np.uint8).reshape(n, n)
+        if typ != gdal.GDT_Float32:
+            return v.copy()
+        h = v / 7.0 - 500
+        # The map's numbers end at 6,053 m (codec.hpp). What stands higher is pressed together from 5,200 m on: Everest is 6,039 m high here, and still over everything else.
+        return np.where(v == 65535, nodata, np.where(h > 5200, 5200 + (h - 5200) * 0.23, h)).astype(np.float32)
+    v = warp_net(files, box, n, how, typ, nodata, overview)
+    if v is None:
+        return None
+    q = np.where(v < -499, 65535, np.rint((np.clip(v, -499, 8850) + 500) * 7)).astype(np.uint16) if typ == gdal.GDT_Float32 else v
+    with open(f + ".part", "wb") as o:
+        o.write(zstandard.compress(np.ascontiguousarray(q).tobytes(), 9))
+    os.replace(f + ".part", f)
+    return warp(files, box, n, how, typ, nodata, overview)
+
+
+def warp_net(files, box, n, how, typ, nodata, overview):
     """build.warp with the overview named: GDAL would choose by each block's own window, and neighbours would differ. A failed read is tried again."""
     if files and "/vsicurl/" in files[0]:
         r = (box[2] - box[0]) / n
@@ -87,7 +112,38 @@ def warp(files, box, n, how, typ, nodata, overview="AUTO"):
             time.sleep(5 * 3 ** turn)
 
 
-B.sources, B.warp = sources, warp
+LAST = None                                                    # the ground of this block, for its slopes
+bare_ground_, history_ = B.bare_ground, B.history
+
+
+def bare_ground(h, tree, built):
+    global LAST
+    LAST = bare_ground_(h, tree, built)
+    return LAST
+
+
+def history(a, c, box, tally):
+    """The towns as build.py does it; then the shares of wood and field of chart_past.py's past.tif."""
+    B.kernels().scattered(ctypes.c_float(0.32), 14)
+    c = np.ascontiguousarray(history_(a, c, box, tally))
+    f = a.hist + "/past.tif"
+    if not os.path.exists(f):
+        return c
+    n = c.shape[0]
+    m = n // B.HIST
+    r = (box[2] - box[0]) / n
+    bands = [warp_([gdal.Translate("", f, format="VRT", bandList=[k])], box, m, "bilinear" if k < 4 else "near", gdal.GDT_Byte, 255) for k in range(1, 7)]
+    gy, gx = np.gradient(LAST[:-1, :-1], 2 * r)                 # two cells of cover to a sample of height
+    steep = np.degrees(np.arctan(np.hypot(gx, gy)))
+    k = B.HIST // 2
+    steep = np.clip(steep[:m * k, :m * k].reshape(m, k, m, k).mean((1, 3)) * 1.6, 0, 90).astype(np.uint8)
+    p = B.kernels().past
+    p.argtypes = [ctypes.c_void_p, ctypes.c_int] + [ctypes.c_double] * 3 + [ctypes.c_int] + [ctypes.c_void_p] * 7
+    p(B.ptr(c), n, box[0], box[1], r, B.HIST, *(B.ptr(np.ascontiguousarray(g)) for g in bands + [steep]))
+    return c
+
+
+B.sources, B.warp, B.bare_ground, B.history = sources, warp, bare_ground, history
 
 
 def rings(name):
@@ -112,20 +168,33 @@ def blocks(name):
 
 
 def one(a, name, folder, b, leaf):
-    global FOLDER
+    global FOLDER, RAW
     FOLDER = folder
     use(name)
-    os.nice(0)
+    RAW = f"{a.work}/raw/{b[0]}_{b[1]}"
     q = argparse.Namespace(**vars(a))
     q.leaf, q.dem = leaf, 30 if leaf == FINE else 90
     if leaf == FINE:
         have30 = have("dem90")
         HAVE["dem90"] = set()                                  # the finer source alone
         try:
-            return B.block(q, *b)
+            return raw(q, b) if a.raw else B.block(q, *b)
         finally:
             HAVE["dem90"] = have30
-    return B.block(q, *b)
+    return raw(q, b) if a.raw else B.block(q, *b)
+
+
+def raw(a, b):
+    """Only the sources of a block, for a later turn. The same windows as in build.block."""
+    n = (1 << (a.leaf - 6)) * B.CELLS
+    r, x0, y0 = SIDE / n, B.X0 + b[0] * SIDE, B.Y0 + b[1] * SIDE
+    lo, hi = -(B.PAD + 0.5) * r, (n + B.PAD + 0.5) * r
+    hbox, cbox = (x0 + lo, y0 + lo, x0 + hi, y0 + hi), (x0 - B.PAD * r, y0 - B.PAD * r, x0 + (n + B.PAD) * r, y0 + (n + B.PAD) * r)
+    deg = B.lonlat_box(*hbox)
+    h = B.warp(sources("", "dem90", 1, deg) + (sources("", "dem30", 1, deg) if a.dem == 30 else []), hbox, n + 1 + 2 * B.PAD, "bilinear", gdal.GDT_Float32, -9999)
+    if h is not None:
+        B.warp(sources("", "cover", 3, deg), cbox, 2 * (n + 2 * B.PAD), "near", gdal.GDT_Byte, 0)
+    return {"bytes": sum(os.path.getsize(f) for f in (RAW + "_height.zst", RAW + "_cover.zst") if os.path.exists(f)), "tiles": 0, "top": False}
 
 
 def main():
@@ -139,6 +208,7 @@ def main():
     p.add_argument("--only")
     p.add_argument("--place")
     p.add_argument("--fine", action="store_true", help="only the fine blocks")
+    p.add_argument("--raw", action="store_true", help="only fetch what these blocks are made of")
     p.add_argument("--list", action="store_true")
     p.add_argument("--assemble", action="store_true")
     p.add_argument("--out")
@@ -147,7 +217,7 @@ def main():
     a.src, a.beside, a.join, a.edge = a.hist or "", None, None, False
     c = use(a.chart)
     FOLDER = a.work + "/../src"
-    os.makedirs(a.work, exist_ok=True)
+    os.makedirs(a.work + "/raw", exist_ok=True)
     lib = a.work + "/kernels.so"
     if not os.path.exists(lib) or os.path.getmtime(lib) < os.path.getmtime(HERE + "/kernels.cpp"):
         subprocess.check_call(["g++", "-std=c++20", "-O3", "-march=native", "-shared", "-fPIC", "-o", lib, HERE + "/kernels.cpp", "-lzstd"])
@@ -166,7 +236,7 @@ def main():
         B.top_levels(a, tops)
         B.assemble(a, ["top"] + [f"{x}_{y}" for x, y in sorted(tops, key=lambda b: (b[1], b[0]))])
         return
-    want = [b for b in todo if b not in done and (not a.fine or todo[b] == FINE)]
+    want = [b for b in todo if (not os.path.exists(f"{a.work}/raw/{b[0]}_{b[1]}_height.zst") if a.raw else b not in done) and (not a.fine or todo[b] == FINE)]
     if a.only:
         x0, y0, x1, y1 = map(int, a.only.split(","))
         want = [b for b in want if x0 <= b[0] <= x1 and y0 <= b[1] <= y1]
@@ -176,6 +246,10 @@ def main():
         mid = {b: back.transform(B.X0 + (b[0] + 0.5) * SIDE, B.Y0 + (b[1] + 0.5) * SIDE) for b in want}
         want = [b for b in want if w <= mid[b][0] <= e and s <= mid[b][1] <= n]
     want.sort(key=lambda b: (-todo[b], b[1], b[0]))
+    log = f"{a.hist}/res/done.jsonl"
+    if a.hist and not a.raw and os.path.exists(log):               # chart_past.py may still be at its reservoirs: as many as there are
+        json.dump([r for r in map(json.loads, open(log)) if "box" in r], open(f"{a.hist}/res/list.json", "w"))
+        json.dump([], open(f"{a.hist}/res/mines.json", "w"))
     t0, n, size = time.time(), 0, 0
     with ProcessPoolExecutor(a.jobs, max_tasks_per_child=24) as ex:
         waiting, left = {}, list(want)

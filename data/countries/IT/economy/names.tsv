@@ -1,0 +1,17 @@
+# How the books of Italy are written. rate: lire for a Reichsmark on the first day; the lira falls with the dial `money`.
+key	text
+weak	Much in these books is borrowed from Germany's or estimated.
+land	Italy
+people	Italian men and women
+books	Italy
+money	lire
+bank	The Bank of Italy
+boats	Submarines
+builders	Builders
+rate	5.02
+office.army	Ministry of War
+office.arms	General Commissariat for War Production
+office.air	Ministry of the Air Force
+office.labour	Ministry of Corporations
+office.fuel	Fuel Office
+office.rail	State Railways

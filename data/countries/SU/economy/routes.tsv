@@ -1,0 +1,24 @@
+# What the Soviet Union buys and sells, thousand tonnes a month, weapons in pieces; below nothing: it is delivered out of the stores. price: Reichsmark a tonne or a piece, 0: given. free: thousandths paid in gold or money that is taken everywhere.
+id	name	good	from	until	jan	feb	mar	apr	may	jun	jul	aug	sep	oct	nov	dec	price	free	pay	open	sea	blockade	dial	source	note
+rubber	Rubber from London and the Straits	rubber			2.6	2.6	2.6	2.6	2.6	2.6	2.6	2.6	2.6	2.6	2.6	2.6	800	1000	0	1			1	TRADE_66	31.5 kt in 1936, 30.9, 27.3, 30.7, 18.2 in 1940
+copper	Copper from America	copper			3.8	3.8	3.8	3.8	3.8	3.8	3.8	3.8	3.8	3.8	3.8	3.8	449	1000	0	1			1	TRADE_66	45 kt in 1936, 82 in 1938, 36 in 1939, 70 in 1940
+steel	Rolled steel of kinds that are not made at home	steel			20	20	20	20	20	20	20	20	20	20	20	20	150	300	0	1			1	PROKOP	245 kt in 1937, 88 in 1938, 42 in 1940
+grain_out	Grain sold abroad	grain			-100	-100	-100	-100	-100	-100	-100	-100	-100	-100	-100	-100	95	700	0	1			1	TRADE_66	321 kt in 1936, 1,277 in 1937, 2,100 in 1938, 300 in 1939. While the villages were hungry in the winter of 1936 to 1937 little was sold
+petrol_out	Petrol sold abroad	petrol			-45	-45	-45	-45	-45	-45	-45	-45	-45	-45	-45	-45	62	700	0	1			1	TRADE_66	2,643 kt of oil in 1936, 1,400 in 1938, 500 in 1939; how it divides is ours
+oil_out	Fuel oil sold abroad	fueloil			-110	-110	-110	-110	-110	-110	-110	-110	-110	-110	-110	-110	30	700	0	1			1	TRADE_66	
+gasoil_out	Gas oil and kerosene sold abroad	diesel			-55	-55	-55	-55	-55	-55	-55	-55	-55	-55	-55	-55	46	700	0	1			1	TRADE_66	
+germany_grain	Grain for Germany	grain	1940-02		-100	-100	-100	-100	-100	-100	-100	-100	-100	-100	-100	-100	95	0	0	1			1	TRADE_66	The agreement of 11 February 1940: goods for 650 million marks in a year (WP_ECON40); 1,200 kt of grain sold in 1940, nearly all of it there
+germany_oil	Oil for Germany	diesel	1940-02		-55	-55	-55	-55	-55	-55	-55	-55	-55	-55	-55	-55	46	0	0	1			1	TRADE_66	657 kt in 1940
+germany_petrol	Petrol for Germany	petrol	1940-02		-12	-12	-12	-12	-12	-12	-12	-12	-12	-12	-12	-12	62	0	0	1			1	ours	
+trucks_out	Lorries for works, farms and towns	zis5			-9300	-9300	-9300	-9300	-9300	-9300	-9300	-9300	-9300	-9300	-9300	-9300	0	0	0	1			1	ARMFORC	Of all that were made: the army had 35,300 vehicles in 1936, 272,600 in June 1941, the country 655,700 lorries in 1940 (DYN51)
+spain_tanks	Tanks for the Spanish Republic	t26	1936-10	1938-07	-16	-16	-16	-16	-16	-16	-16	-16	-16	-16	-16	-16	0	0	0	1			1	WP_GOLD	347 tanks; paid with the gold that Madrid had sent: events_history.tsv
+spain_fighters	Fighters for the Spanish Republic	i16	1936-10	1938-08	-22	-22	-22	-22	-22	-22	-22	-22	-22	-22	-22	-22	0	0	0	1			1	WP_GOLD	648 aircraft of all kinds; how they divide by month is ours
+spain_bombers	Bombers for the Spanish Republic	sb	1936-10	1938-07	-5	-5	-5	-5	-5	-5	-5	-5	-5	-5	-5	-5	0	0	0	1			1	WP_GOLD	
+aid_aircraft	Fighters from Britain and America	hurricane	1941-09		230	230	230	230	230	230	230	230	230	230	230	230	0	0	0	0			0	HILL_LL	699 aircraft landed at Archangel until December 1941. It is their act and comes, as history had it, with the war against Germany
+aid_tanks	Tanks from Britain	valentine	1941-10		150	150	150	150	150	150	150	150	150	150	150	150	0	0	0	0			0	ours	466 until December 1941, from memory of HILL_LL
+aid_aluminium	Aluminium from Britain, America and Canada	aluminium	1941-10		4	4	4	4	4	4	4	4	4	4	4	4	0	0	0	0			0	ours	
+aid_copper	Copper from America	copper	1941-11		7	7	7	7	7	7	7	7	7	7	7	7	0	0	0	0			0	ours	
+aid_avgas	Aviation spirit from America	avgas	1941-08		12	12	12	12	12	12	12	12	12	12	12	12	0	0	0	0			0	FUEL_LJ	142 kt from June to October 1941
+aid_grain	Food from America	grain	1942-01		120	120	120	120	120	120	120	120	120	120	120	120	0	0	0	0			0	ours	
+china_fighters	Fighters for China	i16	1937-10	1939-06	-20	-20	-20	-20	-20	-20	-20	-20	-20	-20	-20	-20	0	0	0	1			1	WP_ZET	225 aircraft and their pilots at first, more on credit
+china_bombers	Bombers for China	sb	1937-10	1939-06	-8	-8	-8	-8	-8	-8	-8	-8	-8	-8	-8	-8	0	0	0	1			1	WP_ZET	

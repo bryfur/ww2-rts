@@ -1301,6 +1301,7 @@ private:
     void rations(Country& home) const;
     // economy.cpp
     void muster(Country& home);                                              // ties the divisions of the first morning to the economy's
+    bool fights(uint8_t nation, const std::string& land) const;               // at war with the country of that name, and it still stands
     void account(Country& home);                                             // once a day
     bool recruit(Country& home, int formation, int quality);                   // false: no place for it today
     void equip(const Country& home, Unit& u, const nation::Formation& f) const;      // men, weapons and training as the economy gave them

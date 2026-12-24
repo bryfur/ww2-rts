@@ -1014,6 +1014,7 @@ std::vector<int> States::wouldFight(int by, int target) const {
     return out;
 }
 bool States::resists(int p, int against) const {
+    if (data->powers[size_t(p)].weight >= 200) return true;     // the sea and a great fleet lie between: nobody marches in within hours, however tired of war the country is. Britain of 1936 gave itself up to Italy here
     int q = data->on(p);
     for (size_t i = 0; i < data->table; ++i) if (crises_[i].claimant == against && data->questions[i].target == p && crises_[i].stage >= Talks && crises_[i].stage < Settled) q = int(i);
     Crisis c = crises_[size_t(q)];

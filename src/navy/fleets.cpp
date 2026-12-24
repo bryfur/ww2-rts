@@ -278,7 +278,7 @@ Navy::Estimate Navy::consider(int fleet, const Standing& o, const Shore& s) cons
         if (Kind(x.kind) == Kind::Submarine) e.boats += !(x.flags & Sight::Port) && hour - x.hour < 120;
         else if ((x.flags & Sight::Port) || hour - x.hour < 48) e.theirs += kLooks[std::min<int>(x.kind, 13)] * std::max<int>(1, x.ships);
     }
-    for (auto& m : mines) e.fields += m.left > 0 && (m.known >> f.nation & 1) && s.enemies(f.nation, m.nation) && o.where.has(m.a);
+    for (auto& m : mines) if (m.left > 0 && (m.known >> f.nation & 1) && s.enemies(f.nation, m.nation) && o.where.has(m.a)) ++e.fields, e.magnetic += unswept(m);
     e.ok = true;
     return e;
 }
@@ -582,7 +582,7 @@ std::vector<Navy::Advice> Navy::counsel(uint8_t nation, const Shore& s) const {
         for (auto& q : squadrons) if (s.allied(nation, q.nation) && q.sea() && (q.task.order == Order::Escort || q.task.order == Order::Hunt || q.task.order == Order::Patrol) && q.kind != Kind::Submarine && w.has(along(q, q.gone))) guards += fit(q);
         for (auto& f : fleets) if (s.allied(nation, f.nation) && f.order.what != Charge::None && f.order.where && w.has(f.order.where.middle())) guards += 100;
         if (war && nation < known.size()) for (size_t k = 0; k < known[nation].size() && k < squadrons.size(); ++k) if (const Sight& x = known[nation][k]; x.hour >= 0 && Kind(x.kind) == Kind::Submarine && !(x.flags & Sight::Port) && hour - x.hour < 120 && s.enemies(nation, squadrons[k].nation) && w.has(x.at)) ++a.boats;
-        for (auto& m : mines) a.fields += m.left > 0 && (m.known >> nation & 1) && s.enemies(nation, m.nation) && w.has(m.a);
+        for (auto& m : mines) a.fields += m.left > 0 && (m.known >> nation & 1) && s.enemies(nation, m.nation) && !unswept(m) && w.has(m.a);
         a.ships = ours_, a.guards = guards;
         auto offer = [&](Charge c, double value) { a.order.what = c, a.fleet = best(w, c); if (a.fleet >= 0 && value > 8) all.push_back({value, a}); };
         if (guards < 100) {

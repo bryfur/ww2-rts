@@ -1,0 +1,8 @@
+# Where Spain works, in thousandths of the whole: accounts_more.tsv, region.*; the shares of metalworking ours, by those of all industry.
+id	name	mines	oremines	steelworks	synthetic	refinery	buna	smelters	powder	floor	held	working	taken_from	own_ore	moves	source	note
+north	Asturias, the Basque country and León	838	737	889	0	0	0	300	250	330	1000	1000		0	0	ours	
+catalonia	Catalonia	18	0	50	0	0	500	200	100	330	1000	1000		0	0	ours	
+madrid	Madrid and Toledo	0	0	0	500	0	0	0	250	90	1000	1000		0	0	ours	
+levante	Valencia, Alicante and Murcia	0	20	61	0	0	0	0	100	90	1000	1000		0	0	ours	
+south	Andalusia and the mines of the south	118	214	0	500	1000	500	0	250	110	1000	1000		0	0	ours	
+aragon	Aragon and the plateau	26	29	0	0	0	0	500	50	50	1000	1000		0	0	ours	

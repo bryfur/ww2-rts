@@ -1,0 +1,6 @@
+# What is mended after the war: ours, so that the coal and steel of 1940 come out.
+plant	month	value	unit	source	confidence	note
+mines	1939-12	60	kt	ours	low	Pits of Asturias that work again
+mines	1940-04	70	kt	ours	low	
+mines	1940-09	40	kt	ours	low	
+steelworks	1940-03	3	kt	ours	low	

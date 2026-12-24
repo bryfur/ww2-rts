@@ -247,6 +247,7 @@ def check_forces():
     check_journeys()
     check_made()
     check_ways()
+    check_rivers()
     for y in ("1939", "1941"):
         sides(y)
 
@@ -358,6 +359,32 @@ def check_ways():
         said(w, r, keys)
     for r in table("china_arms_in.tsv"):
         said(f"china_arms_in {r['line']}", r, keys)
+
+
+def check_rivers():
+    """China's rivers for ships and its dykes: places in Asia, twelve depths, a flood that is not lower than the dry months, days, and that a shut river and a broken dyke are ones the tables know."""
+    keys = {r["key"] for r in table("sources.tsv")} | {r["key"] for r in table(OOB + "sources.tsv")}
+    here = lambda t: all(60 < float(p.split()[0]) < 180 and -13 < float(p.split()[1]) < 62 for p in t.split(";"))
+    rivers, dykes = {r["id"]: r for r in table("china_rivers.tsv")}, {r["id"]: r for r in table("china_dykes.tsv")}
+    for r in rivers.values():
+        w, deep = "china_rivers: " + r["id"], [int(x) for x in r["draught_dm"].split()]
+        if len(deep) != 12 or not here(r["points"]) or max(deep[4:9]) < max(deep) or bool(max(deep)) != bool(int(r["ship_t"])):
+            wrong(w, "places, depths or ships")
+        said(w, r, keys)
+    for r in table("china_rivers_shut.tsv"):
+        w = f"china_rivers_shut {r['line']}: {r['river']}"
+        if r["river"] not in rivers or r["to"] and r["to"] < r["from"] or not here(r["lon"] + " " + r["lat"]):
+            wrong(w, "no such river, days or place")
+        said(w, r, keys)
+    for r in dykes.values():
+        if not here(r["points"]):
+            wrong("china_dykes: " + r["id"], "places")
+        said("china_dykes: " + r["id"], r, keys)
+    for r in table("china_breaches.tsv"):
+        w = f"china_breaches {r['line']}: {r['dyke']}"
+        if r["dyke"] not in dykes and r["dyke"] != "hai" or not here(r["lon"] + " " + r["lat"]) or not re.fullmatch(r"19\d\d-\d\d-\d\d", r["day"]):
+            wrong(w, "no such dyke, place or day")
+        said(w, r, keys)
 
 
 def said(where, r, keys):

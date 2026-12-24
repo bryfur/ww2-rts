@@ -1,4 +1,5 @@
 // The game's window, camera and main loop. Without a window it takes screenshots or runs the benchmark.
+#include "render/marks.hpp"
 #include "game.hpp"
 #include "calendar.hpp"
 #include "campaign/campaign.hpp"
@@ -195,6 +196,7 @@ void App::render(float dt, bool text) {
     app::View v = view(dt);
     models_.begin(float(Camera::pixel(h)));
     for (auto& l : layers_) l->update(v, game_), part();
+    render::marks(models_, terrain_, world_, cam_, float(Camera::pixel(h)));
     models_.end();
     if (!blind_) terrain_.shadows([&] { models_.draw(terrain_.land(), true); for (auto& l : layers_) l->shadow(v, game_); });
     gpu_.stamp("shadows"), part();

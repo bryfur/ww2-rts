@@ -31,7 +31,7 @@ enum LineKind : uint8_t { Border, River, Rail, Road, Coast, kLineKinds, Erased =
 enum ThingKind : uint8_t { Spruce, Pine, Broadleaf, Birch, Poplar, Olive, Bush, Wall,
                            Cottage, Barn, TownHouse, Tenement, Church, EastChurch, Factory, Windmill, Castle, Bunker,
                            Stable, Shed, Yard, Well, Rick, Fence, Synagogue, Mosque, Watermill, PostMill, School, Inn, FireStation, TownHall, Manor, Cross,
-                           Station, GoodsShed, WaterTower, SignalBox, Monument,         // Monument: one of World::landmarks, by `variant`
+                           Station, GoodsShed, WaterTower, SignalBox, Monument,         // Monument: one of World::landmarks: markOf()
                            Willow, Alder, Lime, Hedge, Thicket, Fern, Reed,
                            Stook, Haycock, Hayrack,       // stand for some weeks after the harvest: see Thing::region and Thing::style
                            Fixture,        // of a harbour: the model World::fixtureModels[region], always the size it was made
@@ -52,6 +52,7 @@ struct Thing {                          // 16 bytes, read as is by the shaders
 static_assert(sizeof(Thing) == 16);
 
 inline ThingKind kindOf(const Thing& t) { return ThingKind(t.kind); }
+inline size_t markOf(const Thing& t) { return size_t(t.region) << 8 | t.variant; }             // of a Monument: which of World::landmarks. Its `tint` is the turn between two of the 256 steps
 struct Footprint { float x, y; };       // whole length and width on the ground at scale 1, metres, along the shape's own axes
 struct KindInfo {
     const char* name;                   // the first half of a model's name: Cottage_Polish_1
@@ -148,6 +149,8 @@ struct Landmark {
     float turn = 0, clear = 0;          // radians from east; metres from the middle kept free of invented things
     float length = 0, depth = 0, height = 0;
     int spans = 0;
+    int from = -1000000, to = 1000000;  // of a building: the days on which it stands there
+    bool whole() const { return bridge && model.starts_with("Landmark_"); }          // one model for all of the bridge
 };
 
 // A bridge as it stands on the map. Made from a Crossing and the ground; only `state` ever changes.
@@ -296,6 +299,9 @@ public:
     std::vector<Fixture_> fixtures;
     std::vector<std::string> fixtureModels;
     std::vector<Landmark> landmarks;
+    bool stands(const Landmark& l) const { return day_ >= l.from && day_ < l.to; }          // on the day the map shows
+    bool famous(double x, double y, double margin = 0) const;   // on the ground of one of them
+    std::vector<Landmark> grounds;                              // rows `ground` of the same table: open places in towns, `model` says of what: lawn, grove, gravel, square
     std::vector<Region> regions;                                            // in the file's order; the first that fits a place is its region
     std::shared_ptr<Globe> globe;               // the whole earth, if world.globe is there; its pictures come in later
     bool numbered() const { return !chart; }    // are `countries` numbered as the war numbers its nations

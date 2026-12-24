@@ -409,6 +409,10 @@ bool Terrain::under(double x, double y, Under& u) const {
     return false;
 }
 
+bool Terrain::standing(double x, double y) const {
+    const auto X = float(x - camX_), Y = float(y - camY_);
+    return planting_[0] && models_->here() && std::any_of(thingDraws_.begin(), thingDraws_.end(), [&](const ThingDraw& d) { return X >= d.x && Y >= d.y && X < d.x + d.size && Y < d.y + d.size && d.dist <= d.reach; });
+}
 float Terrain::groundAt(double x, double y) const { return landAt(x, y) + earth.at(x, y); }
 float Terrain::landAt(double x, double y) const {
     const int chart = map::chartOf(x);

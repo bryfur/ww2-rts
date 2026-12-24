@@ -32,7 +32,7 @@ All the tools are in `tools/map/`. `europe8.map` is a draft at 128 m, used only 
 
 `data/nation/works.tsv` (industry) and `data/map/bases.tsv` (airfields and ports) are read from the working folder.
 
-`data/map/areas.tsv` (who owned an area when), `landmarks.tsv` (single buildings known by name, and bridges with parts of their own),
+`data/map/areas.tsv` (who owned an area when), `landmarks.tsv` (single buildings known by name, bridges with parts of their own, gardens and squares: [assets.md](assets.md)),
 `regions.tsv` (who builds how, and which models that means) and `occupied.tsv` (names an occupier gave) are read there too; `plants.tsv` says which models stand for trees and for buildings that are alike everywhere.
 
 `shores_1939.tsv` puts water and land right where harbours were built or filled since, and says where a river's line is really the sea. `harbours_channel.tsv` is

@@ -215,6 +215,7 @@ CountryPage country(const Campaign& c, uint8_t n) {
         part("Fronts", l);
     }
     part("Army", {{armyOf(c, s, n, p)}});
+    if (own) { std::vector<Line> l; for (auto& t : c.inStore(n)) l.push_back({t}); part("Depots", l); }
     return page;
 }
 

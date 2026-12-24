@@ -6,18 +6,31 @@ One rule for every country: a state splits in two, both fight, one is left. Spai
 
 1. **When.** A fact of the governments (`data/states/acts.tsv`, or a step of a path) that a row of `data/split/splits.tsv` names. For Spain it is `rising`: it needs 20 April 1936 behind it and is likeliest in July, so the day drifts in every war, and in some it never comes.
 2. **Who goes where.** With tables: towns (`towns.tsv`), garrisons (`forces.tsv`), ships (`ships.tsv`), air groups (`wings.tsv`), each with its side and its source. Without: by rule. Every division throws once: how firm the state is (`will` of powers.tsv), how far it lies from the seat of the government (the nearer the more loyal), what its corps does (staffs go together: three times in four). A town follows the strongest garrison within 60 km; ships follow their harbour, one in four does not; aircraft follow their field.
-3. **The land.** Every square follows its nearest town of the tables (or of the map), over land. By right it belongs to whoever holds it on that day: two states, two capitals, a border that is a front.
+3. **The land.** Every square follows its nearest town of the tables (or of the map), over land; `reach` says how far a town's hand goes, for Sevilla less than for Burgos. Towns where it hung on hours have a `doubt`, so that no two wars begin with the same map. By right it belongs to whoever holds it on that day: two states, two capitals, a border that is a front.
 4. **The army.** Divisions of peace are dissolved into what stood in each garrison: `men` of the table, scaled by what the army really had that day, and `volunteers` beside them. These are small: columns of 1,000 to 4,000 men.
 5. **What is divided.** Men, guns, gold, stores: each side has a *chest* (`Split::Chest`), by what lay where; a country with books of its own (docs/accounts.md) keeps them, less what the other side holds.
 6. **Two governments.** The state that was there keeps its number, name, treaties and debts. The other gets a free country number, a name, colours, a government that thinks with the same rules (a power of `src/states`, made on that day out of the old one with the row's changes). All others are neutral to both.
 
 ## How it is fought
 
-By the staffs that fight every war. What is special follows from the tables: columns are loose (long orders, little training), and become brigades and divisions when there are men, guns and time (`kinds.tsv`: `becomes`, `after`). Each month a side calls up the same small share of the people it holds (`splits.tsv`, `levy`); guns come from the chest and from others. Troops cut off by the sea go over by ship if the way is safe enough, or by air with the transport aircraft there are (`Lift`).
+By the staffs that fight every war. What is special follows from the tables:
+
+- **Columns.** Loose, little trained; they become brigades and divisions when there are men, guns and time (`kinds.tsv`: `becomes`, `after`).
+- **How far a column goes.** It has no train of its own: its own town feeds it, as far as `reach` says (militia 110 km, columns of the army 220, those from Morocco any way). `Campaign::leash`. Without it militia took Valladolid and Salamanca in the first two weeks.
+- **Towns.** Where nobody but its own people can hold a town when the enemy comes near, they do (`militias()`).
+- **What comes in.** Each month a side calls up the same small share of the people it holds (`levy`); guns come from its works, out of the chest and from others (`stream.tsv`: a government's act, so many days later, so much a month, for gold or on credit, until the act in `unless`). What lies there and what comes stands on the player's own country page and under Economy (`inStore`).
+- **Over the sea.** Troops cut off go by ship if the way is safe enough, or by air with the transport aircraft there are (`Lift`).
+
+## The player
+
+- **He leads the state that was there.** In spring he hears of plots, each war other ones (`signs.tsv`), without a proof. What he decided then counts on the day (`within KEY N` in an answer's effects, `Campaign::Eve`): loyal garrisons, rifles for the unions, crews of the fleet, staffs for Madrid.
+- **On the day of the rising he may go over.** A paper with four days to answer, "Lead the Republic" first; `Campaign::choice()`, `choose()`. What he goes over to is then his; the old side is led by its staffs.
+- **As somebody else** he gets the paper of his government (arms for one side, the pact of London), and can take back later what he sent: `legionhome`, `itleaves`, `fropen`, `gbarms`.
+- **Facts for papers:** `within:ES` while the state is in two, `anew:ES` once one side of its war rules it (or, in a war begun in 1939, from 1 April 1939). What Franco's Spain is asked from 1939 on waits for `anew:ES`, so the Republic is not asked it if it has won.
 
 ## How it ends
 
-By the rules there are: an army with nothing left (`Nation::fallen`), or a government so worn that it lays down its arms (docs/prewar.md 5.7; there is nothing to sign, for both want the whole country). Then one state is left, with the number and the name of the old one, whoever won: its land, its army, its chest and its debts. The government of the loser goes abroad if somebody shelters it.
+By the rules there are: an army with nothing left (`Nation::fallen`), or a government so worn that it lays down its arms (docs/prewar.md 5.7; there is nothing to sign, for both want the whole country). Then one state is left, with the number and the name of the old one, whoever won: its land, its army, its chest and its debts. The government of the loser goes abroad if somebody shelters it. If the other side has won, it owes nothing that the old government promised, and is owed nothing: treaties, words, trust and pacts end with it; those who helped it have something to its credit. The foreign units go home. After two months the war army follows, a few divisions a week, until one in a hundred people is left with the colours; where the player governs, only when he has signed that (`home` in splits.tsv).
 
 ## Numbers
 
@@ -36,3 +49,9 @@ Part 28 of the campaign (docs/campaign.md, Saving): `Split`, its lifts, and whos
 ## What is told and never chosen
 
 What both sides did to people stands in the record, by month, with number and source (`data/countries/ES/record.tsv`). No rule, paper or price touches it.
+
+## Seeing and testing
+
+- `out/test_split` (3 s): Spain's split adds up, saves and loads the same, ends either way; Poland by the rule. `SPLIT_MAP=a.ppm out/test_split walk 1936-07-18 70` fights ten weeks and draws them (`SPLIT_ALL`, `SPLIT_UNITS`, `SPLIT_GONE`: who stands where; `SPLIT_SAVE`, `SPLIT_LOAD`: a long war in pieces).
+- `WW2_RISING=1936-04-20` puts the first split on that day, in a game too. Scripts: `civil-test`, `republic-test`, `otherside-test` (tools/dev/plays).
+- The measure is `data/oob/spain_armies.tsv`: Badajoz 14 August, Toledo 27 September, before Madrid early November 1936, the end in March 1939.

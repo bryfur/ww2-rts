@@ -65,6 +65,7 @@ int States::divide(const Data::Rift& r) {
     }
     alarm_[p][of] = alarm_[of][p] = kHatred, alarm_[p][p] = 0;
     released_[p] = 0, broken_[p] = 0, hollow_[p] = 0, slow_[p] = backed_[p] = signed_[p] = -1, atWar_[p] = atWar_[of] = last_.day, pled_[p] = 0, course_[p] = -1, governs_[p] = -1, replaced_[p] = -1;
+    if (matter_ >= 0 && !holds(data->matters[size_t(matter_)].needs, last_)) matter_ = matterDue_ = -1;           // what was asked yesterday is asked of nobody now
     last_.side[p] = {}, last_.side[p].foes = bit(of), last_.side[of].foes |= bit(p);
     return p;
 }

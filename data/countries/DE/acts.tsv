@@ -3,3 +3,4 @@
 id	power	do	about	size	against	needs	like	month	aim	lead	desk	text	reason
 airpact	DE	own		0		!war:DE,!held:austria		1936-05	0	0	21	Berlin offers London an agreement on air forces	An air pact of the powers of Locarno was talked about from February 1935 on and offered again in March 1936: from memory, to be checked. The sizes are ours
 transitdebt	DE	own		0		!war:DE,!open:danzig		1936-02	0	0	14	Berlin pays what it owes the Polish railways	Poland cut the traffic through the Corridor in February 1936 because Germany had not paid for it for want of currency: from memory, to be checked. The sizes are ours
+legionhome	DE	own		0		legion,within:ES,!war:DE		1937-01	0	0	10	Germany brings its air group home from Spain	What London asked of all in every talk of the committee (WP_NONINTERVENTION). The sizes are ours

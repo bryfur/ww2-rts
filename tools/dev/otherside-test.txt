@@ -13,10 +13,17 @@ try @tonight:away
 wait 0.3
 key 4
 go
+until 461:00 later
+go
 meet @story:on
 wait 0.3
 key Escape
 wait 0.5
+go
+meet @papers
+wait 0.3
+key space
+wait 0.3
 click @papers
 wait 0.5
 click @answer:2
@@ -28,7 +35,7 @@ look -4.0:40.0 1300000
 wait 2
 shot otherside1
 go
-until 960:00 later
+until 540:00 later
 wait 0.5
 shot otherside2
 key Escape

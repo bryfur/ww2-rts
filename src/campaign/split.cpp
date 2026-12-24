@@ -243,7 +243,7 @@ int Campaign::split(uint8_t a, const Schism* row, const std::string& text, std::
         if (!n.foes) n.warSince = hour;
         n.foes |= 1ull << s.half[1 - k], n.friends &= ~(1ull << s.half[1 - k]);
     }
-    for (auto& k : known) if (!k.empty()) k.resize(units.size());
+    for (auto& k : known) if (!k.empty()) { k.resize(units.size()); if (row) for (size_t i = 0; i < units.size(); ++i) if (units[i].nation == a && units[i].state == State::Disbanded && units[i].endHour == hour) k[i] = {}; }       // the army of peace that stood in everybody's files is no more
     for (int k : {0, 1}) if (auto& f = known[s.half[k]]; f.size() != units.size()) f.assign(units.size(), {});
     rebuild();
     peacetime(a, b), peacetime(b, a);                           // they were one army last week
@@ -360,6 +360,11 @@ void Campaign::unite(size_t k, bool won) {
         if (const Schism* row = rowOf(s)) for (size_t i = 0; i < row->aid.size() && i < s.aided.size(); ++i) if (row->aid[i].side == won && s.aided[i] != -1) for (size_t p = 0; p < cabinets.nation.size(); ++p) if (cabinets.nation[p] && nations[cabinets.nation[p]].name == row->aid[i].giver && std::find(helpers.begin(), helpers.end(), int(p)) == helpers.end()) helpers.push_back(int(p));
         cabinets.states.unite(size_t(&s - splits.data()), won, helpers), cabinets.data = cabinets.states.data;
         cabinets.nation[size_t(s.power)] = 0, cabinets.power[b] = -1;
+    }
+    // Whoever came from abroad goes home; the aircraft without their crews are of no use to anybody for long.
+    if (const Schism* row = rowOf(s)) for (size_t i = 0; i < row->aid.size() && i < s.foreign.size(); ++i) if (const int k = s.foreign[i]; k >= 0) {
+        s.foreign[i] = -1, s.aided[i] = -2;
+        if (row->aid[i].wing) wings[size_t(k)].planes = wings[size_t(k)].ready = 0; else if (Unit& u = units[size_t(k)]; u.nation == a && !u.gone_() && u.state != State::Away) nations[a].start -= u.start, disband(u);
     }
     s.over = hour / 24, s.won = won, renamed(s), eras();
     std::erase_if(lifts, [&](auto& l) { return units[size_t(l.unit)].nation == a || units[size_t(l.unit)].nation == b; });

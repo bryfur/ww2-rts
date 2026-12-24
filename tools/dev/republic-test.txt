@@ -16,16 +16,24 @@ try @tonight:away
 wait 0.3
 key 4
 go
-until 1300:00
+until 1300:00 later
 wait 0.5
-expect paper: Three generals
+expect chancellery: Three generals
+click @papers
+wait 0.5
 shot republic2
-until 2640:00 later
+until 2645:00 later
+go
 meet @story:on
 wait 0.5
 shot republic3
 key Escape
 wait 0.5
+go
+meet @papers
+wait 0.3
+key space
+wait 0.3
 click @papers
 wait 0.6
 shot republic4

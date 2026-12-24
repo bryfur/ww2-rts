@@ -12,6 +12,9 @@ constexpr int kRipens = 5;                                      // columns of a 
 constexpr int kFlown = 10;                                      // men that a transport aircraft fit to fly brings over in a day, on the average of weeks: twenty Ju 52 took 13,500 men with their guns over the strait in ten weeks
 constexpr int kSafe = 120;                                      // thousandths of ships or men that a staff will lose on a crossing; its own country waits on the other side. Ours
 constexpr int kNearby = 10;                                     // squares, 80 km: two days for a column on lorries
+constexpr int kStays = 60;                                      // days after the war before the first go home: Spain began in the summer of 1939
+constexpr int kPeace = 100;                                     // of ten thousand people, soldiers in peace: Spain went from about a million men to 250,000 by the beginning of 1940
+constexpr int kLeaves = 24;                                     // one formation in so many goes in a week, at least two. Ours: Spain needed half a year
 constexpr int kRaises = 60;                                     // hours a new column drills before anybody sends it anywhere. Ours
 std::string th(int n) { const int t = n % 100, o = n % 10; return std::to_string(n) + (t >= 11 && t <= 13 ? "th" : o == 1 ? "st" : o == 2 ? "nd" : o == 3 ? "rd" : "th"); }
 int part(int32_t& rest, int64_t thousandths) { const int64_t v = rest + thousandths; rest = int32_t(v % 1000); return int(v / 1000); }
@@ -41,6 +44,7 @@ void Campaign::rifts() {
         if (a || b) unite(k, a);
     }
     if (hour % 24 == 5) levies();
+    if (hour % 24 == 5) for (const Split& s : splits) if (!s.runs()) goesHome(s);
     if (!lifts.empty() && hour % 24 == 9) flights_();
 }
 
@@ -66,6 +70,34 @@ void Campaign::levies() {
             for (auto& [full, i] : lack) { if (q.guns < 4) break; const int give = std::min<int>({4, q.guns, types[size_t(units[size_t(i)].type)].guns - units[size_t(i)].guns}); units[size_t(i)].guns = int16_t(units[size_t(i)].guns + give), q.guns -= give; }
         }
     }
+}
+
+// The same for whoever governs it, in words: what lies there, what comes in a month and what it is for.
+std::vector<std::string> Campaign::inStore(uint8_t n) const {
+    std::vector<std::string> l;
+    const Split* s = splitOf(n);
+    if (!s || books(n)) return l;
+    const Schism* row = rowOf(*s);
+    const int side = s->side(n), days = hour / 24 - s->since;
+    const Split::Chest& q = s->chest[side];
+    auto many = [](int64_t v, int64_t step) { std::string t = std::to_string(v / step * step); for (int i = int(t.size()) - 3; i > 0; i -= 3) t.insert(size_t(i), ","); return t; };
+    l.push_back((q.men >= 100 ? many(q.men, 100) + " men wait for a unit" : std::string("Nobody waits for a unit")) + (q.guns > 0 ? ", " + many(q.guns, 1) + (q.guns == 1 ? " gun" : " guns") + " for a crew." : ", and there are no guns left."));
+    const int guns = row ? row->arms[side] : 5;
+    l.push_back("About " + many(peopleOf(n) * (row ? row->levy : 3) / 1000, 100) + " men join up in a month. " + (guns ? "Our works make " + std::to_string(guns) + (guns == 1 ? " gun" : " guns") + " in that time." : "We make no guns ourselves."));
+    const Schism::Kind* what = nullptr;
+    if (row) for (auto& k : row->kinds) if (k.side == side && k.from >= 0 && days >= k.from && (!what || k.from > what->from)) what = &k;
+    if (what) l.push_back("What we raise now has " + many(what->design.men, 100) + " men and " + std::to_string(what->design.guns) + " guns.");
+    if (row && cabinets) {
+        std::string from;
+        for (auto& x : row->stream) if (x.side == side && x.guns + x.aircraft > 0) {
+            const int r = cabinets.data->row(x.act), d = r < 0 ? -1 : cabinets.states.doneOn(r), today = hour / 24, no = x.unless.empty() ? -1 : cabinets.data->row(x.unless);
+            if (d < s->since || today < d + x.after || today >= d + x.after + x.months * kMonth || (no >= 0 && cabinets.states.doneOn(no) >= s->since)) continue;
+            from += (from.empty() ? "" : "; ") + (x.guns ? std::to_string(x.guns) + " guns" : std::string()) + (x.guns && x.aircraft ? " and " : "") + (x.aircraft ? std::to_string(x.aircraft) + " aircraft" : std::string()) + " a month from " + x.giver + (x.gold ? ", for " + std::to_string(x.gold) + " tonnes of gold" : std::string());
+        }
+        if (!from.empty()) l.push_back("From abroad: " + from + ".");
+    }
+    l.push_back(q.gold > 0 ? "The bank holds " + many(q.gold, 1) + " tonnes of gold." : "We have no gold: what comes from abroad comes on credit.");
+    return l;
 }
 
 // Where nobody but its own people can hold a town they do: police, unions, parties, whoever has a rifle. Once in each, when the enemy is a day or two away.
@@ -137,6 +169,32 @@ void Campaign::raiseNew(Split& s, int side) {
         say(Event::Arrives, n, at_, 0, name + " is raised " + beside(at_), true).unit = int(units.size()) - 1;
         rebuild();
     }
+}
+
+void Campaign::goesHome(const Split& s) {
+    const uint8_t n = s.half[0];
+    const int today = hour / 24;
+    if (nations[n].foes || nations[n].fallen || books(n)) return;
+    int from = s.over + kStays;
+    if (n == player && !waits) {
+        const Schism* row = rowOf(s);
+        const int act = row && !row->home.empty() && cabinets ? cabinets.data->row(row->home) : -1;
+        if (act >= 0 && (from = cabinets.states.doneOn(act)) < s.over) return;
+    }
+    if (today < from || (today - from) % 7) return;
+    int64_t men = 0;
+    std::vector<int> all;
+    for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.nation == n && !u.gone_() && u.state != State::Away) men += u.men, types[size_t(u.type)].kind != Type::Fortress ? all.push_back(int(i)) : void();
+    const int64_t most = std::max<int64_t>(20000, peopleOf(n) * kPeace / 10000);
+    if (men <= most) return;
+    std::stable_sort(all.begin(), all.end(), [&](int x, int y) { return units[size_t(x)].experience < units[size_t(y)].experience; });
+    int left = std::max(2, int(all.size()) / kLeaves);
+    for (int i : all) {
+        Unit& u = units[size_t(i)];
+        if (!left-- || men - u.men < most * 9 / 10) break;
+        men -= u.men, nations[n].start -= u.start, disband(u);
+    }
+    if (today == from) say(Event::Note, n, seat(n), 1, nations[n].name + " sends its war army home, a few divisions a week");
 }
 
 // The columns that have been there longest get a staff, more battalions and guns, and a number.
@@ -257,17 +315,18 @@ void Campaign::helped(Split& s) {
     s.aided.resize(row->aid.size(), -1), s.foreign.resize(row->aid.size(), -1);
     const int today = hour / 24;
     auto since = [&](const std::string& act) { const int r = cabinets.data->row(act), d = r < 0 ? -1 : cabinets.states.doneOn(r); return d < s.since ? -1 : d; };
+    auto ended = [&](const std::string& act, const std::string& giver) { for (auto& x : row->stream) if (x.act == act && x.giver == giver && !x.unless.empty() && since(x.unless) >= 0) return true; return false; };       // that government has called its own home
     auto number = [&](const std::string& name) { for (int i = 1; i < kNations; ++i) if (nations[size_t(i)].name == name) return uint8_t(i); return uint8_t(0); };
     for (size_t k = 0; k < row->aid.size(); ++k) {
         const Schism::Aid& x = row->aid[k];
         const uint8_t n = s.half[x.side];
         const int from = since(x.act);
-        if (s.aided[k] >= 0 && today >= s.aided[k] + x.stays && s.foreign[k] >= 0) {           // home again; what it flew and fired stays where it is a wing no more
+        if (s.aided[k] >= 0 && (today >= s.aided[k] + x.stays || ended(x.act, x.giver)) && s.foreign[k] >= 0) {           // home again; what it flew and fired stays where it is a wing no more
             if (x.wing) wings[size_t(s.foreign[k])].planes = wings[size_t(s.foreign[k])].ready = 0; else if (Unit& u = units[size_t(s.foreign[k])]; !u.gone_() && u.state != State::Away) { nations[n].start -= u.start; disband(u); }
             s.aided[k] = -2, s.foreign[k] = -1;
             continue;
         }
-        if (s.aided[k] != -1 || from < 0 || today < from + x.after) continue;
+        if (s.aided[k] != -1 || from < 0 || today < from + x.after || ended(x.act, x.giver)) continue;
         const uint8_t giver = number(x.giver);
         int cell = owner[size_t(x.cell)] == n ? x.cell : -1;
         if (x.wing) {
@@ -305,7 +364,7 @@ void Campaign::helped(Split& s) {
     }
     for (auto& x : row->stream) {
         const int from = since(x.act);
-        if (from < 0 || today < from + x.after || today >= from + x.after + x.months * kMonth) continue;
+        if (from < 0 || today < from + x.after || today >= from + x.after + x.months * kMonth || ended(x.act, x.giver)) continue;
         Split::Chest& q = s.chest[x.side];
         const int day = today - from - x.after;
         if (x.gold > 0) { const int pays = x.gold * (day + 1) / kMonth - x.gold * day / kMonth; if (q.gold < std::max(1, pays)) continue; q.gold -= pays; }

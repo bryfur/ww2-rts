@@ -125,7 +125,12 @@ struct Desk {
         case E::Send: t += " " + std::to_string(e.value) + " more divisions are meant for " + the(e.a) + "."; break;
         case E::Stake: { const auto& q = d.questions[size_t(e.a)]; const std::string about = size_t(e.a) >= d.table ? "an attack on " + the(q.target) : low(q.title); t += e.value > 0 ? " Our government will go further over " + about + "." : " Our government will do less over " + about + "."; break; }
         case E::Rest: { const auto& a = d.acts[size_t(e.a)]; t += a.what == states::Row::Claim ? " Our government raises no claim any more: " + low(d.questions[size_t(a.about[0])].title) + "." : " Our government will not come to this by itself any more: " + a.text + "."; break; }
-        case E::Urge: { const auto& a = d.acts[size_t(e.a)]; t += (e.value > 0 ? " Our government wants this more: " : " Our government wants this less: ") + (a.what == states::Row::Claim ? low(d.questions[size_t(a.about[0])].title) : a.text) + "."; break; }
+        case E::Urge: {
+            const auto& a = d.acts[size_t(e.a)];
+            if (!a.lead && !a.desk && !a.own && a.what == states::Row::Mark) t += (e.value > 0 ? " It makes this more likely: " : " It makes this less likely: ") + low(a.text) + ".";       // nobody's to decide
+            else t += (e.value > 0 ? " Our government wants this more: " : " Our government wants this less: ") + (a.what == states::Row::Claim ? low(d.questions[size_t(a.about[0])].title) : a.text) + ".";
+            break;
+        }
         case E::Favour: t += " " + (e.a < 0 ? "Everybody" : upper(the(e.a))) + " will remember that we have " + e.key + ". It counts whenever we ask it for something."; break;
         case E::Drop: t += " We drop our claim: " + low(d.questions[size_t(e.a)].title) + "."; break;
         case E::Firm: t += " " + upper(the(e.a)) + (e.value > 0 ? " will stand firmer in a crisis." : " will stand less firm in a crisis."); break;
@@ -142,7 +147,7 @@ struct Desk {
                : e.key == "guns" ? " " + std::to_string(n) + (up ? " more guns for our troops." : " guns fewer for our troops.")
                : e.key == "gold" ? up ? " " + std::to_string(n) + " tonnes of gold more in the treasury." : " It takes " + std::to_string(n) + " tonnes of gold that could have bought arms."
                : e.key == "theirs" ? up ? " Some " + many + " more men go to the others." : " Some " + many + " men fewer go to the others."
-               : e.key == "militia" ? up ? std::string(" In every town that the enemy comes near, more people have rifles.") : " Fewer people have rifles where the enemy comes near a town."
+               : e.key == "militia" ? up ? std::string(" Where fighting comes near a town, more of its people take a rifle for us.") : " Where fighting comes near a town, fewer of its people take a rifle for us."
                : e.key == "hours" ? up ? " Orders take " + std::to_string(n) + " hours longer, for there are more who have to agree." : " Orders reach the troops " + std::to_string(n) + " hours sooner."
                : up ? std::string(" Our troops fight as one army, and better.") : " Our troops fight worse for a time.";
             break;

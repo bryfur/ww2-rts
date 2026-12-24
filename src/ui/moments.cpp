@@ -294,7 +294,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
             // The largest towns of each, by name.
             for (int k : {0, 1}) {
                 std::vector<const City*> towns;
-                for (auto& t : c.ground->cities) if (!t.suburb && t.people >= 40 && c.owner[size_t(t.cell)] == h->half[k]) towns.push_back(&t);
+                for (auto& t : c.ground->cities) if (!t.suburb && t.people >= 40 && c.owner[size_t(t.cell)] == h->half[k] && (c.seat(h->half[k]) < 0 || c.ground->byLand(t.cell, c.seat(h->half[k])))) towns.push_back(&t);
                 std::stable_sort(towns.begin(), towns.end(), [](auto* a, auto* b) { return a->people > b->people; });
                 std::vector<std::string> names;
                 for (size_t i = 0; i < towns.size() && i < 4; ++i) names.push_back(english(towns[i]->name));

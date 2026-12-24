@@ -1,0 +1,40 @@
+# The sea and the air in a player's hand
+
+Played on 24 December 2026, Britain and Germany from 1 September 1939, half an hour with the pages Navy and Air (state 330303b6). The rules of the two wars are in docs/navy.md and in the air part of docs/campaign.md;
+this page is about who commands them and what he sees.
+
+## What a player wants there
+
+1. **To know what it is about.** Britain: does the food come, does the oil come. Germany: does the ore come, how much is sunk of what feeds the other. In ten seconds, without reading ship names.
+2. **To say who goes where and what for.** "The Home Fleet closes the North Sea, the destroyers of Plymouth bring the convoys in, nothing risked." Then to look at his armies again.
+3. **To be there when it matters.** Two squadrons meet: who, how strong, go on or break off.
+4. **To see whose sky it is** over his army and his towns, to send a fleet of aircraft somewhere for something, and to read next morning what it brought and what it cost, in aircraft, crews and people below.
+
+## What he could do until today
+
+| | Stood | Missing |
+|---|---|---|
+| Navy | A list of twenty harbours; in each up to a dozen squadrons down to the "TB Target and PV ranging vessel"; an order for one squadron to one point (patrol, hunt, watch, shell, escort) that holds until fuel runs out | A fleet: nobody orders 120 squadrons one by one. An aim. A standing order. Any sign of the trade: in 17 days of war the sea on the map is empty blue, and what 40 sunk ships mean is a line of tonnes in the diary at 07:00 |
+| Battles at sea | Worked out for the hour, told in one line when it is over | The player is never asked, and hears of the men last or never |
+| Air | Commands with aircraft fit to fly; one task at one place or for one army, from the next morning | An area; by night; an escort; something kept back; harbours, factories, one's own country. Whose sky it is: nowhere on the map. What bombs did: "2 junctions cut". Whom they killed: nothing |
+
+## What is built
+
+**One gesture for both, the one armies have.** Take a fleet or an air fleet in hand (its counter, or its line on the left paper), choose the task, click a sea or a place, or paint the stretch; sign. "Its staff leads it" gives it back.
+
+**Fleets** (`src/navy/fleets.cpp`, `data/navy/fleets.tsv`, `data/navy/areas.tsv`)
+- A fleet is an admiral, a base, and squadrons; `fleets.tsv` says who belonged to whom at each start, by harbour, name or kind; who is not named there goes to a fleet by the sea he lies in. Ships are given from one to another; a new fleet can be raised.
+- A sea is a line and how far one keeps from it (a click: a named sea of `areas.tsv`, or a circle). Nothing in the code knows a sea by its name.
+- Tasks: seek battle, guard convoys, hunt submarines, close a sea, sink trade, lay mines, sweep mines, cover a landing, stay in harbour as a threat. Risk: careful, usual, at any cost: it moves the odds that are asked for, the harm that is borne, and how many stay in port to rest.
+- What each squadron does within that is chosen by the staff's rules as before (`Navy::serve` beside `Navy::think`): fuel, repairs, weather, mines known, what has been sighted. A squadron that is no use for the task goes on as its staff wants.
+- **Staffs of the computer use the same tasks**: `Navy::assign(fleet, order, false)`. A fleet without an order behaves exactly as before, bit for bit.
+
+**What it is about.** With the page open the lanes lie on the map, as wide as what they carry, in the colour of how much arrives. On top of the paper three lines: what arrives, what was sunk against what was built, and what runs short first at home, in weeks. Behind them a page with every lane, its goods, and the books of each month.
+
+**A battle at sea** comes on a slip while it goes on: ships by name, blow by blow; when it hangs in the balance the clock stops and he is asked: go on, or break off. The rest of the hour is then laid out anew from that minute (`Navy::decide`). A lost ship is told with her men first.
+
+**Air fleets** keep their commands and get: an area, day or night, escort, a share kept back, and three more tasks (harbours and ships, factories, home defence).
+
+**The bill.** Each raid on a town is kept with what it did and what is known of it: first what crews report, then what photographs show. Works are out of action through `nation::Economy::bomb`, junctions as before, and people are killed, by the tonne and by how well a town is sheltered: whoever did it reads it, on the page and in the diary, in the same words for every country. Nothing is gained by it: there is no task "towns" and no effect but on works, railways and hours of work.
+
+**Saves.** Mark `WW2CAMQ5`; all of this is part 17, there only if somebody commands a fleet or an air fleet, or a town was bombed. `waits` stays last.

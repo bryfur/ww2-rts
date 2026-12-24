@@ -323,11 +323,16 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         break;
     }
     case Event::Arrives:
-        if (e.weight == 3 && e.other == me && e.nation != me) s.key = "leaves.friend", s.shows = e.nation;
+        if (e.weight == 3 && e.other == me && e.nation != me) {
+            s.key = "leaves.friend", s.shows = e.nation;
+            if (const size_t cut = e.text.find(": "); cut != e.text.npos) s.known["why"] = capital(e.text.substr(cut + 2)) + (e.text.back() == '.' ? "" : ".");
+        }
         else if (e.weight == 2 && e.unit >= 0 && e.other && (e.nation == me || c.friends(me, e.nation))) {
             s.key = e.nation == me ? "lands.ours" : "lands.friend", s.shows = e.nation;
             s.known["unit"] = c.units[size_t(e.unit)].name;
-            s.known["whose"] = e.other == me ? "our country" : the(c.nations[e.other].name), s.known["Town"] = c.place(e.cell);
+            s.known["whose"] = the(c.nations[e.other].name);
+            const std::string at = c.place(e.cell);
+            s.known["place"] = (at.find(" of ") != at.npos ? "" : "at ") + at;
         } else return false;
         s.town = e.cell, s.townName = "";
         break;

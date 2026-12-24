@@ -163,19 +163,19 @@ falls.us	means	-	The war is over for us. The others fight on, and you can watch 
 falls.us	go	-	The war in review
 lands.friend	picture	-	sea
 lands.friend	head	-	{People} troops land in {whose}
-lands.friend	text	-	The {unit} is ashore at {Town}, the first of them.
+lands.friend	text	-	The {unit} is ashore {place}, the first of them.
 lands.friend	text	-	They come to fight beside our armies.
-lands.friend	means	-	More follow as ships and divisions are ready.
+lands.friend	means	-	More follow as ships and divisions are ready. You can ask them to take over a stretch of our front.
 lands.friend	go	-	See where they are
 lands.ours	picture	-	sea
 lands.ours	head	-	Our troops land in {whose}
-lands.ours	text	-	The {unit} is ashore at {Town}, the first of them.
+lands.ours	text	-	The {unit} is ashore {place}, the first of them.
 lands.ours	means	-	More follow as ships and divisions are ready.
 lands.ours	go	-	See where they are
 leaves.friend	picture	-	sea
 leaves.friend	head	-	{People} troops go home
 leaves.friend	text	-	{why}
-leaves.friend	means	-	Their places in the line will be empty.
+leaves.friend	means	-	Their places in the front will be empty. Decide who fills them.
 leaves.friend	go	-	See where they stand
 shut.ours	picture	-	smoke guns fields
 shut.ours	head	-	{N} of our divisions are cut off

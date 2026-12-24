@@ -206,7 +206,7 @@ void App::hud(float w, float h) {
 }
 
 void App::zoom(double factor, double sx, double sy) {
-    goal_ = std::clamp(goal_ * factor, 120.0, 7.0e6), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false, ++game_.look.hands;
+    goal_ = std::clamp(goal_ * factor, 120.0, Camera::highest()), anchorX_ = sx, anchorY_ = sy, game_.look.wanted = false, ++game_.look.hands;
 }
 
 void App::move(double dt) {
@@ -224,12 +224,14 @@ void App::move(double dt) {
         if (std::hypot(game_.look.x - cam_.x, game_.look.y - cam_.y) < cam_.dist * 1e-3 && std::fabs(goal_ / cam_.dist - 1) < 0.01) game_.look.wanted = false;
     }
     // Glide towards the wanted height, keeping the land under the pointer where it is.
-    double k = 1 - std::exp(-dt * 9), aspect = double(gpu_.target.width) / std::max(1u, gpu_.target.height), ax, ay, bx, by;
+    double k = 1 - std::exp(-dt * 9), aspect = double(gpu_.target.width) / std::max(1u, gpu_.target.height);
     double next = std::exp(std::log(cam_.dist) + (std::log(goal_) - std::log(cam_.dist)) * k);
     if (std::fabs(next / cam_.dist - 1) > 1e-5) {
-        bool a = cam_.pick(anchorX_, anchorY_, aspect, ax, ay);
+        map::ball::Dir a, b;
+        const bool on = Bend(cam_).pick(cam_, anchorX_, anchorY_, aspect, a);
         cam_.dist = next;
-        if (a && cam_.pick(anchorX_, anchorY_, aspect, bx, by)) cam_.x += ax - bx, cam_.y += ay - by;
+        if (on && Bend(cam_).pick(cam_, anchorX_, anchorY_, aspect, b)) carry(cam_, a, b);
+        keepOnEarth(cam_);
     }
     if (game_.sheet) { turnHeld_ = 0; return; }         // the keys belong to the paper
     const bool* keys = SDL_GetKeyboardState(nullptr);
@@ -243,9 +245,9 @@ void App::move(double dt) {
     double turn = (turnHeld_ > 0.25) - down(K::TurnLeft);
     if (fwd != 0 || side != 0) game_.look.wanted = false, ++game_.look.hands;
     double v = cam_.dist * 0.9 * game_.travel * dt * (keys[SDL_SCANCODE_LSHIFT] ? 2.5 : 1), s = std::sin(cam_.yaw), c = std::cos(cam_.yaw);
-    cam_.x += (s * fwd + c * side) * v, cam_.y += (c * fwd - s * side) * v;
+    slide(cam_, (s * fwd + c * side) * v, (c * fwd - s * side) * v);
     cam_.yaw += turn * dt * 1.2, cam_.tilt = std::clamp(cam_.tilt + lean * dt * 0.8, -1.2, 1.2);
-    cam_.x = std::clamp(cam_.x, -3.9e6, 3.5e6), cam_.y = std::clamp(cam_.y, -2.0e6, 2.7e6);
+    keepOnEarth(cam_);
 }
 
 // One frame of time: the camera glides, and the clock goes as fast as it may from there.
@@ -277,10 +279,10 @@ void App::event(const SDL_Event& given, bool& quit, bool usual) {
     else if (e.type == SDL_EVENT_MOUSE_WHEEL) zoom(std::pow(0.80, e.wheel.y * game_.travel), nx(e.wheel.mouse_x), ny(e.wheel.mouse_y));
     else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & (SDL_BUTTON_RMASK | (game_.now() ? 0 : SDL_BUTTON_LMASK)))) {
         game_.look.wanted = false, ++game_.look.hands;
-        double ax, ay, bx, by;                      // drag the land
-        if (cam_.pick(nx(e.motion.x - e.motion.xrel), ny(e.motion.y - e.motion.yrel), aspect, ax, ay) && cam_.pick(nx(e.motion.x), ny(e.motion.y), aspect, bx, by) &&
-            std::hypot(ax - bx, ay - by) < cam_.dist)
-            cam_.x += ax - bx, cam_.y += ay - by;
+        const Bend k(cam_);                         // drag the land, or turn the globe
+        map::ball::Dir a, b;
+        if (k.pick(cam_, nx(e.motion.x - e.motion.xrel), ny(e.motion.y - e.motion.yrel), aspect, a) && k.pick(cam_, nx(e.motion.x), ny(e.motion.y), aspect, b) &&
+            map::ball::metres(a, b) < cam_.dist) carry(cam_, a, b), keepOnEarth(cam_);
     } else if (e.type == SDL_EVENT_MOUSE_MOTION && (e.motion.state & SDL_BUTTON_MMASK))
         cam_.yaw += e.motion.xrel * 0.005, cam_.tilt = std::clamp(cam_.tilt + e.motion.yrel * 0.004, -1.2, 1.2);
     else if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat) {
@@ -493,6 +495,7 @@ int App::run(const Options& o) {
     const std::string models = other ? other : o.data + "/models.pack";
     auto loaded = std::async(std::launch::async, [&] { return models_.load(models, why); });
     if (!world_.open(o.data + "/europe.map", o.data + "/europe.vec", error) && !world_.open(o.data + "/europe8.map", o.data + "/europe.vec", error)) { fprintf(stderr, "%s\n", error.c_str()); return 1; }
+    terrain_.globe.start(o.data + "/world.globe");
     if (!weather_.open(o.data + "/europe.sky", error)) fprintf(stderr, "%s: the sky stays clear\n", error.c_str());
     bool screen = o.shots.empty() && !o.bench && o.play.empty();
     if (screen) {

@@ -92,11 +92,13 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
     fill(owners_, world.owner.data()), fill(lands_, land.data()), fill(skies_, std::vector<uint8_t>(4 * Weather::kSide * Weather::kSide).data());
     for (uint32_t m = 0; m < NM; ++m) fill(noise_, noise.data() + mipAt[m], m);
 
+    globe.init(gpu, world, colour, depth, samples, owners_, noise_);
     land_ = gpu.textures({&heights_, &covers_, &lines_, &owners_, &noise_, &shadow_, &marks_, &lands_, &skies_, &digs_, &soils_});       // as in shaders/land.glsl
-    PipelineInfo p{.vert = terrain_vert, .frag = terrain_frag, .buffers = 2, .textures = {land_}, .colour = colour, .depth = depth, .samples = samples};
+    PipelineInfo p{.vert = terrain_vert, .frag = terrain_frag, .buffers = 2, .textures = {land_, globe.near()}, .colour = colour, .depth = depth, .samples = samples};
     ground_ = gpu.pipeline(p);
+    p.blend = true, over_ = gpu.pipeline(p), p.blend = false;       // where the chart ends, and from high up: the globe is under it
     p.vert = terrain_dug_vert, p.buffers = 3;
-    dug_ = gpu.pipeline(p), p.buffers = 2;
+    dug_ = gpu.pipeline(p), p.buffers = 2, p.textures[1] = {};
     p.vert = things_vert, p.frag = things_frag;
     thing_ = gpu.pipeline(p);
     p.vert = full_vert, p.frag = sky_frag, p.buffers = 0, p.write = false, p.compare = Compare::Equal;   // only where nothing was drawn
@@ -136,10 +138,10 @@ void Terrain::shutdown() {
     wake_.notify_all();
     for (auto& t : workers_) t.join();
     workers_.clear();
-    bridges_.shutdown();
+    bridges_.shutdown(), globe.shutdown();
     for (auto* i : {&heights_, &covers_, &lines_, &marks_, &lands_, &skies_, &owners_, &noise_, &shadow_, &digs_, &soils_}) gpu_->destroy(*i);
     for (auto* b : {&things_, &meshes_, &countries_, &index_, &cutIndex_, &pieceIndex_}) gpu_->destroy(*b);
-    for (auto* q : {&ground_, &thing_, &sky_, &rain_, &groundShadow_, &thingShadow_, &dug_, &dugShadow_}) gpu_->destroy(*q);
+    for (auto* q : {&ground_, &over_, &thing_, &sky_, &rain_, &groundShadow_, &thingShadow_, &dug_, &dugShadow_}) gpu_->destroy(*q);
     gpu_->destroy(land_), gpu_->destroy(sunless_);
     gpu_ = nullptr;
 }
@@ -169,6 +171,21 @@ void Terrain::work() {
     }
 }
 
+// Does the picture show land beyond the chart, or its fading rim?
+bool Terrain::beyond(const Camera& cam, double aspect) {
+    double x, y, lon, lat;
+    for (double sx : {-1.0, 0.0, 1.0}) for (double sy : {-1.0, 0.0, 1.0}) {
+        if (!cam.pick(sx, sy, aspect, x, y) || std::hypot(x - cam.x, y - cam.y) > cam.dist * 40 + 60000) {         // the sky, or land that far off
+            double d[3];
+            cam.ray(sx, sy, aspect, d);
+            const double l = std::hypot(d[0], d[1]) + 1e-9, far = cam.dist * 40 + 60000;
+            x = cam.x + d[0] / l * far, y = cam.y + d[1] / l * far;
+        }
+        map::ball::lonLat(map::ball::fromChart(x, y), lon, lat);
+        if (lon < -23 || lon > 58 || lat < 35.2 || lat > 70.8) return true;
+    }
+    return false;
+}
 bool Terrain::outside(float x0, float y0, float x1, float y1, float z0, float z1) const {
     for (auto& p : planes_)
         if (p[0] * (p[0] > 0 ? x1 : x0) + p[1] * (p[1] > 0 ? y1 : y0) + p[2] * (p[2] > 0 ? z1 : z0) + p[3] < 0) return true;
@@ -423,7 +440,15 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     upload(time);
     drawn_.clear(), thingDraws_.clear(), wanted_.clear();
     pending_ = fading_ = 0;
-    if (resident_.count(key(0, 0, 0))) visit(0, 0, 0, -1);
+    // The globe is drawn wherever the picture may go beyond the chart; over it the chart fades as one rises.
+    globe.prepare(cam, width, height, frame.season, std::max(palette_.empty() ? tint : 1.7f, 0.85f * float(Camera::ease(std::log(5.4e6), std::log(1.0e7), std::log(cam.dist)))), !palette_.empty());
+    const double flat = cam.flat();
+    frame.ball = float(1 - flat);
+    frame.globe[0] = globe.begun() ? float((1 - Camera::ease(std::log(5.3e6), std::log(6.3e6), std::log(cam.dist))) * (flat >= 1)) : 1.0f;
+    frame.globe[1] = globe.begun() && (cam.dist > 1.2e6 || beyond(cam, width / height)) ? 1.0f : 0.0f;
+    frame.globe[2] = std::max({globe.least(0), globe.least(1), globe.least(2)}), frame.globe[3] = 0;
+    if (frame.globe[0] <= 0) {}                                         // nothing of the chart is seen: what it has stays at hand
+    else if (resident_.count(key(0, 0, 0))) visit(0, 0, 0, -1);
     else want(0, 0, 0, 0), ++pending_;
     {
         std::lock_guard l(mutex_);
@@ -442,6 +467,19 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
     wake_.notify_all();
     std::sort(drawn_.begin(), drawn_.end(), [](const Drawn& a, const Drawn& b) { return a.level > b.level; });      // near ones first
     dig(cam);
+    rim_ = 0;
+    if (frame.globe[1] > 0) {
+        auto rim = [&](const Drawn& d) {
+            if (frame.globe[0] < 1) return true;
+            for (int k = 0; k < 9; ++k) {
+                double lon, lat;
+                map::ball::lonLat(map::ball::fromChart(d.world[0] + double(d.size) * (k % 3) / 2, d.world[1] + double(d.size) * (k / 3) / 2), lon, lat);
+                if (lon < -23 || lon > 58 || lat < 35.3 || lat > 70.7) return true;
+            }
+            return false;
+        };
+        rim_ = uint32_t(drawn_.end() - std::stable_partition(drawn_.begin() + long(cut_.size()), drawn_.end(), [&](const Drawn& d) { return !rim(d); }));
+    }
     stats.tiles = int(drawn_.size()), stats.resident = int(resident_.size()), stats.pending = pending_;
     gpu_->frameBlock(&frame, sizeof frame);
     bridges_.prepare(cam.x, cam.y, cam.dist);
@@ -550,14 +588,26 @@ void Terrain::dig(const Camera& cam) {
     }
 }
 
-void Terrain::drawGround(const Pipeline& p, const Pipeline& dug, Textures land, int finerThan) {
+void Terrain::drawGround(const Pipeline& p, const Pipeline& dug, Textures land, int finerThan, int part) {
     uint32_t n = 0;                                                     // tiles are sorted, finest first
-    while (n < drawn_.size() && int(drawn_[n].level) > finerThan) ++n;
+    const auto whole = uint32_t(drawn_.size()) - rim_;
+    if (part == 2) {
+        if (!rim_) return;
+        auto s = gpu_->alloc<Drawn>(rim_);
+        std::memcpy(s.map, drawn_.data() + whole, rim_ * sizeof(Drawn));
+        gpu_->use(p, {&s.buffer, &countries_}, {land, globe.near()});
+        gpu_->indices(index_);
+        gpu_->drawIndexed(indexCount_, rim_, 0, 0, s.first);
+        return;
+    }
+    while (n < (part ? whole : drawn_.size()) && int(drawn_[n].level) > finerThan) ++n;
     if (!n) return;
     auto s = gpu_->alloc<Drawn>(n);
     std::memcpy(s.map, drawn_.data(), n * sizeof(Drawn));
     const auto cuts = uint32_t(cut_.size());
-    gpu_->use(p, {&s.buffer, &countries_}, {land});
+    const Textures round = p.handle == groundShadow_.handle ? Textures{} : globe.near();
+    if (round) gpu_->use(p, {&s.buffer, &countries_}, {land, round});
+    else gpu_->use(p, {&s.buffer, &countries_}, {land});
     gpu_->indices(index_);
     if (n > cuts) gpu_->drawIndexed(indexCount_, n - cuts, 0, 0, s.first + cuts);
     if (!cuts) return;
@@ -566,7 +616,8 @@ void Terrain::drawGround(const Pipeline& p, const Pipeline& dug, Textures land, 
     for (int k = 0; k < 4; ++k) if (!squares_[k].empty()) {
         auto q = gpu_->alloc<uint32_t>(squares_[k].size());
         std::memcpy(q.map, squares_[k].data(), squares_[k].size() * 4);
-        gpu_->use(dug, {&s.buffer, &countries_, &q.buffer}, {land});
+        if (round) gpu_->use(dug, {&s.buffer, &countries_, &q.buffer}, {land, round});
+        else gpu_->use(dug, {&s.buffer, &countries_, &q.buffer}, {land});
         gpu_->constants(s.first);
         gpu_->indices(pieceIndex_);
         gpu_->drawIndexed(pieceCount_[k], uint32_t(squares_[k].size()), pieceFirst_[k], 0, q.first);
@@ -588,7 +639,11 @@ void Terrain::draw(const std::function<void()>& more) {
     stats.things = 0;
     drawThings(thing_, land_, frame.reach13);
     bridges_.draw(thing_, land_, camX_, camY_, 16000);
-    drawGround(ground_, dug_, land_, -1);
+    if (frame.globe[1] > 0) {                                           // the globe where the chart does not hide it, then the chart's rim fading into it
+        if (frame.globe[0] > 0) drawGround(ground_, dug_, land_, -1, 1);
+        globe.draw(countries_);
+        if (frame.globe[0] > 0) drawGround(over_, dug_, land_, -1, 2);
+    } else drawGround(ground_, dug_, land_, -1);
     gpu_->use(sky_, {}, {land_});
     gpu_->draw(3);
     if (more) more();                                                   // after the sky, so that smoke can stand against it

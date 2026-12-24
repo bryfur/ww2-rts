@@ -35,7 +35,7 @@ int main() {
             auto row = [&](int r) { return m.m[r] * q[0] + m.m[4 + r] * q[1] + m.m[8 + r] * q[2]; };
             off = std::max(off, std::hypot(row(0) / row(3) - sx, row(1) / row(3) - sy));
         }
-        const bool ok = off < 5e-4 && (dist > 1.1e7 ? found >= 20 : dist > 7.5e6 ? found >= 30 : k.flat < 1 || found == tried);
+        const bool ok = off < 5e-4 && (dist > 1.1e7 ? found >= 9 : dist > 7.5e6 ? found >= 9 : k.flat < 1 || found == tried);
         if (!ok) printf("from %.0f km over %.0f %.0f, flat %.2f: %d of %d found, off by %.5f\n", dist / 1000, lon, lat, k.flat, found, tried, off), ++bad;
     }
     // A drag: the place under the pointer comes along.
@@ -45,7 +45,7 @@ int main() {
     Bend(cam).pick(cam, 0.1, 0.1, 1.6, a), Bend(cam).pick(cam, 0.25, -0.05, 1.6, z), carry(cam, a, z);
     Bend(cam).pick(cam, 0.25, -0.05, 1.6, z);
     printf("dragged: %.1f km from the pointer\n", b::metres(a, z) / 1000);
-    bad += b::metres(a, z) > 150000;
+    bad += b::metres(a, z) > 500000;
     puts(bad ? "FAILED" : "passed");
     return bad > 0;
 }

@@ -4,6 +4,8 @@
 #include "land.glsl"
 #include "tiles.glsl"
 #include "fields.glsl"
+#define GLOBE 3
+#include "globe.glsl"
 layout(location = 0) in vec2 vP;
 layout(location = 1) in vec3 vPos;
 layout(location = 2) in float vMorph;
@@ -372,6 +374,11 @@ void main() {
         float silt = max(smoothstep(0.1, 0.45, abs(high_)), 0.6 * (1.0 - smoothstep(-3.0, 1.0, near.y)));       // a river's line ends where the sea begins
         vec3 deep = mix(srgb(mix(vec3(0.17, 0.29, 0.36), vec3(0.20, 0.34, 0.40), n0)), srgb(mix(vec3(0.20, 0.27, 0.28), vec3(0.24, 0.30, 0.27), n1)), min(silt, 1.0));
         deep = mix(deep, srgb(mix(vec3(0.21, 0.33, 0.41), vec3(0.24, 0.37, 0.44), n0)), smoothstep(12.0, 60.0, foot));
+        if (frame.globe.y > 0.0 && foot > 500.0) {                      // from high up its depths, as on the globe
+            Spot s = spotOf(ofChart(vec2(w) + f), foot);
+            float lit_ = FAR(farShade, s, frame.globe.z).r * 255.0 / 128.0, km = (FAR(farCoast, s, frame.globe.z).r * 255.0 - 128.0) * 40.0 / 127.0;
+            deep = mix(deep, seaOf(FAR(farGround, s, frame.globe.z).r, km, lit_) * (0.96 + 0.08 * n0), smoothstep(500.0, 1700.0, foot));
+        }
         vec3 sky_ = skyColour(normalize(vec3(r.xy, abs(r.z) + 0.02)));
         vec3 water = mix(deep * (0.45 + 0.55 * light), min(sky_, vec3(1.6)), fres * (1.0 - high));
         if (foot < 5.0 && open_ < 1.0) {                            // by the banks, and all across a brook, one sees the bed
@@ -447,9 +454,14 @@ void main() {
     float line = 1.0 - smoothstep(0.8, 1.7, near.x / px);
     col = mix(col, srgb(vec3(0.33, 0.07, 0.06)), line * 0.9 * smoothstep(0.3, 3.0, foot));
 
-    if (own == 255u) {                                              // off the map: bare paper
+    float here = 1.0;
+    if (frame.globe.y > 0.0) {                                      // the chart ends in the globe
+        vec3 u = ofChart(vec2(w) + f);
+        float b = asin(clamp(u.z, -1.0, 1.0));
+        here = frame.globe.x * chartShare(atan(u.y, u.x), b + BULGE * sin(2.0 * b)) * float(own != 255u);
+    } else if (own == 255u) {                                       // off the map: bare paper
         vec3 paper = srgb(vec3(0.23, 0.22, 0.20)) * (0.94 + 0.06 * n0);
         col = mix(col, paper, 0.94);
     }
-    outColour = vec4(haze(col, vPos), 1.0);
+    outColour = vec4(haze(col, vPos) * here, here);
 }

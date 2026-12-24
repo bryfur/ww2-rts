@@ -239,6 +239,11 @@ public:
     // it was in history, for a start. Days are those of src/calendar.hpp: 1 January 1936 is 0.
     std::vector<uint8_t> ownersOn(int day) const;                           // country by area, [0] unused; empty without europe.areas
     void setOwners(const std::vector<uint8_t>& byArea);                     // changes `owner`, and which borders are drawn in tiles loaded from now on. Not while others read `owner`
+    // The borders in force, coarsely: calls f(x0, y0, x1, y1) for each straight piece.
+    template <class F> void borders(F f) const {
+        const auto held = [&] { std::lock_guard lock(areaMutex_); return holders_; }();
+        for (auto& q : detail_[2].squares) for (auto& s : q) if (s.kind == Border && !(held && s.one && (*held)[s.one] == (*held)[s.other])) f(s.x0 * 0.1, s.y0 * 0.1, s.x1 * 0.1, s.y1 * 0.1);
+    }
     bool holdsLand(uint8_t country) const;                                  // does it own any area now; without europe.areas every country does
     uint8_t areaAt(double x, double y) const;                               // 0 sea or nobody's, 255 off the map
     uint32_t ownerChanges() const { return ownerChanges_; }

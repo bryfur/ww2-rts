@@ -1,0 +1,67 @@
+// Draws the earth under and beyond Europe's chart: the sheet it lies on, which bends to a ball as the camera rises. Terrain has it.
+#pragma once
+#include "gpu.hpp"
+#include "view.hpp"
+#include "map/globe.hpp"
+#include "map/world.hpp"
+#include <atomic>
+#include <condition_variable>
+#include <deque>
+#include <mutex>
+#include <thread>
+
+namespace render {
+
+class Globe {
+public:
+    // `owners`, `noise`, `countries`: the chart's own, of Terrain. Without the file there is no globe, and near() has empty pictures.
+    void init(Gpu& gpu, const map::World& world, Format colour, Format depth, int samples, const Image& owners, const Image& noise);
+    void start(const std::string& file);        // before init(): opens the file and begins to read
+    void shutdown();
+    ~Globe() { shutdown(); }
+    bool there() const { return there_; }
+    Textures near() const { return near_; }     // ground, coast, shade: for the chart's own sea
+    float least(int k) const { return k < int(least_.size()) ? float(least_[size_t(k)]) : 0.0f; }     // the finest level there is of picture k of shaders/globe.glsl
+    bool settled() const { return !there_ || done_ >= wanted_; }        // every picture is in
+    bool begun() const { return ready_; }       // enough to be drawn
+    // Once a frame, outside passes: takes in what has been read.
+    void prepare(const Camera& cam, float w, float h, float month, float wash, bool special);
+    void draw(const Buffer& countries);         // in the main pass, after what hides it and before what fades into it
+    // Whose land it is on that of the two days (0: 1936, 1: 1939), by map::Globe's areas.
+    void setEra(int era);
+    int era() const { return era_; }
+    map::Globe& map() { return map_; }
+    const map::Globe& map() const { return map_; }
+
+private:
+    struct Ball { float c[4], e[4], n[4], turn[4], eye[4], least[4], look[4]; };        // matches shaders/ball.glsl
+    struct Piece { float a[3], b[3]; uint32_t kind; };                                 // and shaders/globe_line.vert
+    static constexpr int kRound = 160, kRings = 90;
+    void work();
+    void colours();
+    void lines();
+    Gpu* gpu_ = nullptr;
+    const map::World* world_ = nullptr;
+    map::Globe map_;
+    bool there_ = false, ready_ = false;
+    int era_ = 1, skip_[8] = {};                // skip_: finest levels left out on a small card
+    uint32_t seen_ = ~0u;                       // World::ownerChanges() the lines stand at
+    Image pictures_[6];                         // as shaders/globe.frag binds them: ground, coast, shade, cover, area, snow
+    std::vector<int> least_ = std::vector<int>(6, 0);
+    std::vector<std::vector<uint32_t>> rows_;   // of each picture and level, that have come
+    Textures set_, near_;
+    Buffer areas_, pieces_, index_;
+    uint32_t indexCount_ = 0, border_ = 0, all_ = 0;
+    std::vector<uint32_t> rank_;                // pieces up to each kind
+    Pipeline ball_, plane_, line_;
+    Ball now_{};
+    std::thread thread_;
+    std::mutex mutex_;
+    std::condition_variable wake_;
+    struct Come { uint32_t chunk; std::vector<uint8_t> bytes; };
+    std::deque<Come> come_;
+    size_t done_ = 0, wanted_ = 0;
+    std::atomic<bool> stop_ = false, lost_ = false;
+};
+
+}  // namespace render

@@ -9,7 +9,7 @@ layout(set = 0, binding = 0, std140) uniform Frame {        // matches FrameData
     vec3 sun; float time;
     vec2 screen; float pixel; float dist;       // radians per pixel; distance from the camera to what it looks at
     float camZ; float exag; float fog; float tint;
-    float reach13; float shade; float shadeTexel; float pad;    // how far trees are drawn; shadow strength and texel, metres
+    float reach13; float shade; float shadeTexel; float ball;   // how far trees are drawn; shadow strength and texel, metres; 1: the land is a ball, not a plane
     mat4 sunView;                               // into the shadow map
     vec3 sunlit; float snow;                    // colour of direct light, sun or moon; cm of snow where the camera looks
     vec3 skylit; float wet;                     // colour of light from the sky; how wet everything is, 0..1
@@ -20,6 +20,7 @@ layout(set = 0, binding = 0, std140) uniform Frame {        // matches FrameData
     float mist, mistZ, mistDeep;                // how much of it one looks through from straight above; height of its floor from the camera; metres in which it thins to a third
     vec4 earth[3];                              // the sheets of dug ground: their middle from the camera; metres from there that are in order; metres along one
     vec2 wind;                                  // metres a second, towards the east and north
+    vec4 globe;                                 // how much of the chart's own land is still to be seen over the globe; 1: the globe is drawn, so the chart ends in it; the finest level its pictures have
 } frame;
 // To be joined with a texture where it is read: texture(sampler2D(atlas, SMOOTH), uv).
 layout(set = 0, binding = 1) uniform sampler NEAREST;

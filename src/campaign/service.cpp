@@ -106,6 +106,14 @@ void Campaign::listens() {
             card(n, int(i), q);
         }
     }
+    // And now and then an order for an attack is read: who gathers for it, where, and on about which day.
+    for (auto& k : keys) if (enemies(k.by, k.of) && k.reads >= 50 && pictures(k.by) && (hour / kDay + k.of) % 3 == 0) for (auto& d : deployments) if (d.nation == k.of && d.hour > hour && d.hour < hour + 18 * kDay && !d.place.empty() && unit(k.of, 403, k.by) < 0.4f * float(k.reads) / 1000) {
+        for (int32_t h : d.hqs) if (size_t(h) < under_.size()) for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.inField() && unit(i, 404, k.by) < 0.7f) card(k.by, i, Report{u.cell, hour, near_(double(power(u, false)) * 10, 0.9, 1.1, unit(i, 405, k.by)), near_(double(u.men) / 100, 0.9, 1.1, unit(i, 406, k.by)), -1, uint8_t(Report::Kind | Report::Named | (k.use ? 0 : int(Report::Old)))}.from(Report::Cipher));
+        if (k.by != player || std::any_of(events.rbegin(), events.rend(), [&](auto& e) { return e.what == Event::Secret && e.other == k.of && e.hour > hour - 9 * kDay && e.text.starts_with("From a message"); })) continue;
+        std::vector<std::string> whom;
+        for (int o = 1; o < kNations; ++o) if (d.against >> o & 1) whom.push_back(o == player ? "us" : the(nations[size_t(o)].name));
+        whispers(player, d.place[0], 3, "From a message our codebreakers have read: " + spelt(int(d.hqs.size())) + " " + adjective(k.of) + (d.hqs.size() == 1 ? " army gathers " : " armies gather ") + about(place(d.place[0])) + " for an attack on " + phrase::listed(whom) + ", about " + dateOf(d.hour / kDay + int(5 * unit(k.of, 407)) - 2), k.of);
+    }
     // Allies who fight the same enemy tell one another everything, a day later.
     for (int a : at_war_) for (int b : at_war_) if (a != b && friends(uint8_t(a), uint8_t(b)) && pictures(uint8_t(a)) && known[size_t(a)].size() == units.size() && known[size_t(b)].size() == units.size()) for (size_t i = 0; i < units.size(); ++i) {
         const Report& r = known[size_t(b)][i];
@@ -181,7 +189,9 @@ bool Campaign::plant(uint8_t by, uint8_t of, int cell, std::string* why) {
     Agent a;
     a.by = by, a.of = of, a.cell = cell >= 0 ? cell : seat(of), a.since = hour;
     for (auto& q : agents) a.id = std::max(a.id, q.id + 1);
-    a.name = int16_t((seed * 31 + size_t(by) * 7 + size_t(a.id) * 13) % std::max<size_t>(1, services->names.size()));
+    const size_t many = std::max<size_t>(1, services->names.size());
+    a.name = int16_t((seed * 31 + size_t(by) * 7 + size_t(a.id) * 13) % many);
+    for (size_t k = 0; k < many && std::any_of(agents.begin(), agents.end(), [&](auto& q) { return q.by == by && q.name == a.name; }); ++k) a.name = int16_t((size_t(a.name) + 1) % many);          // each name once
     a.ready = hour + int((60 + 60 * double(unit(a.id, 350, by))) * (war(by) || war(of) ? 1.6 : 1) * std::clamp(double(bureau(of).guard), 80.0, 200.0) / 100) * kDay;
     agents.push_back(a);
     return true;
@@ -231,6 +241,10 @@ void Campaign::agency() {
         const bool foe = enemies(a.by, a.of);
         if (a.state == Agent::Writes && unit(a.id, 354) < kArrest * float(them.guard) / 100 * (war(a.of) ? 2.0f : 1.0f) * (foe ? 1.5f : 1.0f)) {
             a.state = foe && unit(a.id, 355) < 0.35f ? Agent::Turned : Agent::Shot, a.ended = hour;
+            if (a.of == player) {                               // whom his own police has found; what is done to them is said once
+                const bool first = std::none_of(events.begin(), events.end(), [&](auto& e) { return e.what == Event::Secret && e.nation == player && e.text.find("who wrote to") != std::string::npos; });
+                whispers(player, a.cell, 1, upper(them.police) + " has arrested somebody in " + town + " who wrote to " + city(a.by) + (a.state == Agent::Turned ? ". He goes on writing, and we tell him what" : first ? ". " + them.truth.substr(0, them.truth.size() - 1) : ""), a.by);
+            }
             if (a.state == Agent::Shot) continue;
         }
         ++a.letters, a.heard = hour;
@@ -277,6 +291,21 @@ int Campaign::flier(uint8_t by, int cell) const {
     for (size_t i = 0; i < wings.size(); ++i) if (const Wing& w = wings[i]; w.nation == by && w.ready >= 3 && w.cell >= 0 && (w.role == Role::Recon || w.role == Role::Bomber)) if (const double d = ground->metres(w.cell, cell) * (w.role == Role::Recon ? 1 : 1.5); d < kFlies && d < near) near = d, best = int(i);
     return best;
 }
+// The place to look at next: where most must stand that nobody has seen, and that is not far. -1: there is none.
+int Campaign::unseen(uint8_t by, uint8_t of) const {
+    std::vector<Seen> all = believed(by);
+    std::erase_if(all, [&](auto& s) { return s.unit >= 0 || (of ? s.nation != of : !enemies(by, s.nation)); });
+    int best = -1;
+    double most = 0;
+    for (auto& s : all) {
+        const int w = flier(by, s.cell);
+        if (w < 0 || friends(by, owner[size_t(s.cell)])) continue;
+        double v = 0;
+        for (auto& o : all) if (ground->apart(o.cell, s.cell) <= kSees) v += o.strength;
+        if (v *= (0.6 + 0.4 * double(unit(s.cell, 372, by))) / (1 + ground->metres(wings[size_t(w)].cell, s.cell) / 250e3); v > most) most = v, best = s.cell;
+    }
+    return best;
+}
 bool Campaign::mayPhotograph(uint8_t by, int cell, std::string* why) const {
     auto no = [&](const std::string& t) { if (why) *why = t; return false; };
     if (cell < 0 || !ground->land[size_t(cell)]) return no("There is only water.");
@@ -296,10 +325,7 @@ void Campaign::flies() {
     if (hour % kDay == 5) for (int m : at_war_) if (const auto n = uint8_t(m); pictures(n) && !quiet_[n] && unit(m, 370) < (n == player ? 0.25f : 0.5f) && std::none_of(flights.begin(), flights.end(), [&](auto& f) { return f.by == n && f.done < 0; })) {
         int32_t cell = -1;
         for (auto& r : resolves) if (r.nation == n && r.begun < 0 && r.place >= 0 && unit(m, 371) < 0.6f) cell = r.place;
-        if (cell < 0) {
-            double most = 0;
-            for (auto& s : believed(n)) if (s.unit < 0 && enemies(n, s.nation)) if (const double v = s.strength * (0.3 + double(unit(s.cell, 372, m))); v > most && flier(n, s.cell) >= 0) most = v, cell = s.cell;
-        }
+        if (cell < 0) cell = unseen(n);
         if (cell >= 0 && !friends(n, owner[size_t(cell)])) orderPhotograph(n, cell, nullptr, false);
     }
     if (hour % kDay != 13) return;

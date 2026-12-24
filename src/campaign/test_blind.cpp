@@ -107,7 +107,8 @@ int main(int argc, char** argv) {
         const auto before = [&] { double n = 0; for (auto& s : w.believed(fr)) if (s.unit < 0 && s.nation == de && ground->apart(s.cell, cell) <= 4) n += s.strength; return n / 10; };
         const double reckoned = before();
         check(cell >= 0 && w.orderPhotograph(fr, cell), "France photographs " + (cell >= 0 ? w.place(cell) : std::string("nothing")), most / 10);
-        for (int h = 0; h < 5 * 24 && !w.flights.empty() && std::any_of(w.flights.begin(), w.flights.end(), [&](auto& f) { return f.by == fr && f.done < 0; }); ++h) w.step();
+        auto flown = [&] { return std::any_of(w.flights.begin(), w.flights.end(), [&](auto& f) { return f.by == fr && f.cell == cell && f.done >= 0; }); };
+        for (int h = 0; h < 12 * 24 && !flown(); ++h) { if (h % 24 == 0 && std::none_of(w.flights.begin(), w.flights.end(), [&](auto& f) { return f.by == fr && f.cell == cell; })) w.orderPhotograph(fr, cell); w.step(); }          // the first may not come back
         check(before() < reckoned / 2, "and no longer reckons with divisions there that nobody has seen: strength", before());
         // It puts up tents for eight divisions in the south: Germany believes in some of them, counts no more divisions in all, and sees through it when it photographs the place.
         int32_t south = -1;
@@ -139,6 +140,14 @@ int main(int argc, char** argv) {
         }
         check(!bad, "saved at eight hours of a day, read and gone on with: another war", bad);
         printf("      a saved war has %.1f MB\n", double(c.save().size()) / 1e6);
+        // A war from before there was any of this: only those at war had cards, and nobody an estimate.
+        Campaign old = c, now = c;
+        old.estimates.clear(), old.haunts.clear(), old.letters.clear(), old.agents.clear(), old.keys.clear(), old.ruses.clear(), old.massings.clear(), old.flights.clear(), old.envoys.clear(), old.truths.clear();
+        for (size_t n = 0; n < old.known.size(); ++n) if (!old.war(uint8_t(n)) && n != old.player) old.known[n].clear();
+        const auto bytes = old.save();
+        check(bytes.size() < c.save().size() && now.load(bytes) && now.estimates.empty(), "a war from before there were estimates opens: MB", double(bytes.size()) / 1e6);
+        for (int h = 0; h < 30; ++h) now.step();
+        check(now.reckoned(fr, de).divisions > 500 && !now.keys.empty(), "and on its first morning everybody has them", now.reckoned(fr, de).divisions / 10.0);
     }
     puts(failures ? "FAILED" : "all good");
     return failures != 0;

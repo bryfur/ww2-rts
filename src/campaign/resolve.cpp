@@ -177,7 +177,8 @@ void Campaign::resolved() {
         if (!done) {
             // Those that stand before his works while the others attack join in when what one of them has is enough for what lies before it, works and all: not because the
             // whole army is stronger than his. Sixty divisions stormed the works of Lorraine from the fourth day on, while two went to Paris.
-            if (r.foe) for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.stance == Stance::Hold && !q.held && !q.runs && q.cell >= 0 && !under_[h].empty() && opposite(int(h), r.foe) >= kJoins) {
+            const std::vector<Seen> seen = r.foe ? believed(n, true) : std::vector<Seen>{};
+            if (r.foe) for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.stance == Stance::Hold && !q.held && !q.runs && q.cell >= 0 && !under_[h].empty() && opposite(int(h), r.foe, seen) >= kJoins) {
                 setsOut(int(h), r, -1);
                 for (auto& e : deployments) if (e.nation == n) for (size_t x = e.hqs.size(); x-- > 0;) if (e.hqs[x] == int32_t(h)) e.hqs.erase(e.hqs.begin() + long(x)), e.place.erase(e.place.begin() + long(x));
                 say(Event::Note, n, hqs[h].cell, 1, hqs[h].name + " joins the offensive", true).hq = int32_t(h);
@@ -228,13 +229,13 @@ double Campaign::means(const Resolve& r) const {
 }
 
 // What this army would bring against the thinnest place of that country's border before it, against what stands there with ground, trenches and works. 0: there is none.
-double Campaign::opposite(int h, uint8_t foe) const {
+double Campaign::opposite(int h, uint8_t foe, const std::vector<Seen>& seen) const {
     const Ground& g = *ground;
     const Hq& q = hqs[size_t(h)];
     double own = 0, best = 1e18;
     for (int i : under_[size_t(h)]) if (const Unit& u = units[size_t(i)]; u.inField() && u.state != State::Mobilising && u.train == Rail::None && !types[size_t(u.type)].local && types[size_t(u.type)].kind != Type::Fortress && g.apart(u.cell, q.cell) <= kReach + kWide) own += double(power(u, true));
     std::vector<std::pair<int, float>> there;
-    for (auto& k : believed(q.nation, true)) if (enemies(q.nation, k.nation) && g.apart(k.cell, q.cell) <= kReach + kWide) there.push_back({k.cell, float(k.strength / 10.0 * bulwark(k.nation, k.cell, trenches(k)))});
+    for (auto& k : seen) if (enemies(q.nation, k.nation) && g.apart(k.cell, q.cell) <= kReach + kWide) there.push_back({k.cell, float(k.strength / 10.0 * bulwark(k.nation, k.cell, trenches(k)))});
     for (int c : g.landCells) if (law[size_t(c)] == foe && g.apart(c, q.cell) <= kReach && enemies(q.nation, owner[size_t(c)])) {
         bool edge = false;
         for (int e = 0; e < 8 && !edge; ++e) if (const int k = g.step(c, e); k >= 0 && g.land[size_t(k)]) edge = friends(q.nation, owner[size_t(k)]);

@@ -43,3 +43,22 @@ Agents were tortured and shot, by every side's police; resisters and those who h
 ## Save
 
 `Report` keeps its bytes (its source and the lie are bits of `flags`); the rest is the optional part 22, before the 1 at the end. A war without it opens: its estimates are made on its first morning.
+
+## Compared (24 December 2026, one war each, `WW2_NO_REPORTS=1` beside it)
+
+| | With reports | Everybody sees everything |
+|---|---|---|
+| Poland, seed 1: first Germans before Warsaw, Warsaw, the last resistance | day 7, 27, 29 | day 12, 28, 32 |
+| German killed and wounded; Polish prisoners | 43,000; 658,000 | 45,000; 644,000 |
+| The west, armies of October set into April 1940: resolved after, came after | 18 days, 47 days, 25 divisions | 18 days, 47 days, 24 divisions |
+| From 1936, seed 1: Austria; the Sudetenland demanded; Albania | 23 May, 14 September, 12 October 1938 | 5 May, 14 September, 12 October 1938 |
+| What France believes of the German army on 13 September 1939 | 108 divisions, 43 of them in the west | 108, 41 |
+
+One war shows a kind of mistake and no frequency. A longer comparison, with the owner's leave: two dozen seeds from 1939 to the end of 1940 and a dozen from 1936 to the end of 1939, with and without, and it has to show that the day of the attack in the west, the days on which countries fall, the losses and the share of wars in which France holds stay within the spread they have without reports; that staffs do not attack at worse true odds than they believed more often than one time in five; that no front stands empty for sixty days because nobody knows what is opposite; and how often in ten years of peace a false alarm calls up an army (meant: some three or four in Europe).
+
+## Weak
+
+- What stands opposite a quiet front is told by patrols as it is (`finds()`), not by the cards; so a deception does not make them report a gathering.
+- The staffs of the computer use a cipher always with care; they do not weigh when it is worth losing.
+- The estimate knows divisions and strength, not aircraft and ships: those are still seen by everybody as the navy and the air force have them.
+- Agents of the computer against the player are hunted by his police without him; he reads whom it has caught, and decides nothing about them.

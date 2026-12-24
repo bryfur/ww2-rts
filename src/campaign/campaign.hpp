@@ -665,6 +665,7 @@ public:
     const Bureau& bureau(uint8_t nation) const;
     // What one can do about it, the player as everybody: service.cpp. why: the reason it cannot be done, a whole sentence.
     int photograph(uint8_t by, int cell, int reach);            // what comes of a flight over a place by day: for whoever has flown one. The divisions found
+    int unseen(uint8_t by, uint8_t of = 0) const;               // the square to photograph next: where most must stand that nobody has seen; -1. of 0: of all its enemies
     int flier(uint8_t by, int cell) const;                      // a group that could: an index into wings, -1
     bool mayPhotograph(uint8_t by, int cell, std::string* why = nullptr) const, orderPhotograph(uint8_t by, int cell, std::string* why = nullptr, bool ordered = true);
     int agentsOf(uint8_t by) const;                             // those that are out, as far as it knows
@@ -951,7 +952,8 @@ public:
     struct Seen { int32_t cell = -1; uint8_t nation = 0; int32_t strength = 0, whole = 0; int16_t men = 0, size = 0; bool fast = false, works = false; int32_t unit = -1, age = 0; };          // tenths of power(); whole: with all its men; hundreds of men; size: tenths of divisions; works: the garrison of fortifications; unit: -1 for what is only reckoned, and only of one seen within a day may anything be read from it
     std::vector<Seen> believed(uint8_t nation, bool works = false) const;         // works: the garrisons of fortifications too
     const Estimate& reckoned(uint8_t by, uint8_t of) const;
-    double bulwark(uint8_t nation, int cell, int dug) const;    // what ground, works and trenches would give somebody there: shield()
+    float fence(uint8_t nation, int cell, int dug) const;       // shield() of somebody there who has dug in so far
+    double bulwark(uint8_t nation, int cell, int dug) const { return double(fence(nation, cell, dug)); }          // what ground, works and trenches would give somebody there: shield()
     static int trenches(const Seen& s) { return s.unit >= 0 && s.fast ? 300 : 700; }        // how far he has dug in: whoever is on wheels has not come to stay. From habit, nobody has measured it
     std::vector<Estimate> counted() const;                      // the truth, for reckon() and tests alone
     Estimate force_(uint8_t by, uint8_t of) const;              // reckoned(), and the truth where nobody reckons: friends, tests
@@ -1350,7 +1352,7 @@ private:
     bool meant(const Hq& q, int cell) const { return !q.only || (q.only >> law[size_t(cell)] & 1) || (q.only >> owner[size_t(cell)] & 1); }       // whether it goes for that place
     double means(const Resolve& r) const;                       // of an attack on nobody but those it goes against: what its armies are worth against all that stands there
     void setsOut(int hq, const Resolve& r, int first);          // one of them, and what it sets out to do; first: the place where it breaks through
-    double opposite(int hq, uint8_t foe) const;                 // resolve.cpp
+    double opposite(int hq, uint8_t foe, const std::vector<Seen>& seen) const;                 // resolve.cpp
     bool invaded(uint8_t nation, uint8_t but) const;            // an enemy, other than that one and its friends, holds more of its own land than a corner: general.cpp
     void generals();                                            // daily: general.cpp, what a general staff does with those it can miss
     struct Piece { int hq = -1; std::vector<int> units; int cell = -1; float strength = 0; };       // a corps, or one division that has none

@@ -41,11 +41,6 @@ double Campaign::trust(const Report& r) const {
     return std::exp2(-days / (r.flags & Report::Peace ? kFiled : r.heading >= 0 ? kMarched : kHalf));
 }
 
-double Campaign::bulwark(uint8_t n, int cell, int dug) const {
-    Unit u;
-    u.nation = n, u.cell = cell, u.dug = int16_t(dug);
-    return double(shield(u));
-}
 
 const Estimate& Campaign::reckoned(uint8_t by, uint8_t of) const { static const Estimate none; return by < estimates.size() && of < estimates[by].size() ? estimates[by][of] : none; }
 

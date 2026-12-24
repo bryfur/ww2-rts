@@ -18,6 +18,7 @@ std::string few(int n) { return count(n) + (n == 1 ? " division" : " divisions")
 std::string share(int thousandths) {                            // of the messages
     return thousandths >= 700 ? "three messages in four" : thousandths >= 580 ? "two messages in three" : thousandths >= 420 ? "every second message" : thousandths >= 290 ? "one message in three" : thousandths >= 210 ? "one message in four" : thousandths >= 130 ? "one message in six" : thousandths >= 70 ? "one message in ten" : "a message now and then";
 }
+std::string beside(const Campaign& c, int cell) { const std::string t = c.place(cell); return t.find(' ') == t.npos ? "near " + t : t; }          // "north of Radom" is a place already
 constexpr uint32_t kHis = rgb(0xb4362a), kOurs = rgb(0x1d4aa6);
 constexpr int kDays = 24;
 }  // namespace
@@ -50,10 +51,8 @@ Ui::Gap Ui::intelGap(const app::Game& g) const {
     auto act = [&](uint8_t n, int cell) {                       // what can be done today, the likeliest first
         if (c.enemies(me, n)) {
             // Where the most must be that nobody has seen, as near to us as our aircraft fly.
-            double most = 0;
-            int at = cell;
-            if (at < 0 || !c.mayPhotograph(me, at)) { at = -1; for (auto& s : c.believed(me)) if (s.unit < 0 && s.nation == n && s.strength > most && c.mayPhotograph(me, s.cell)) most = s.strength, at = s.cell; }
-            if (at >= 0) { best.what = Gap::Photograph, best.cell = at, best.answer = "Photograph " + c.place(at); return; }
+            const int at = cell >= 0 && c.mayPhotograph(me, cell) ? cell : c.unseen(me, n);
+            if (at >= 0 && c.mayPhotograph(me, at)) { best.what = Gap::Photograph, best.cell = at, best.answer = "Photograph " + c.place(at); return; }
         } else if (c.maySendEnvoy(me, n)) { best.what = Gap::Envoy, best.answer = "Send our attaché travelling"; return; }
         if (c.mayPlant(me, n)) { best.what = Gap::Plant, best.answer = "Send an agent to " + c.city(n); return; }
         best.what = Gap::Nothing, best.answer.clear();
@@ -77,7 +76,7 @@ Ui::Gap Ui::intelGap(const app::Game& g) const {
         if (v <= most) continue;
         const Hq& q = c.hqs[size_t(h)];
         most = v, best.of = q.nation, best.cell = a.last;
-        best.text = "Nobody has seen the " + people(c.nations[best.of].name) + " " + q.name + " since " + (a.peace ? "it left its barracks." : day(a.hour) + ", " + words_.at(c.ground->mapX(a.last), c.ground->mapY(a.last)) + ".");
+        best.text = "Nobody has seen the " + people(c.nations[best.of].name) + " " + q.name + " since " + (a.peace ? "it left its barracks." : day(a.hour) + ", " + beside(c, a.last) + ".");
     }
     if (best.of) { act(best.of, best.cell); return best; }
     // Most of an army of which we do not know where it lies.
@@ -335,6 +334,13 @@ void Ui::intelSheet(Paint& p, app::Game& g) {
     line("Its army: between " + std::to_string(fives(whole * 9 / 10)) + " and " + std::to_string(fives(whole * 11 / 10)) + " divisions. We have placed " + (placed ? std::to_string(placed) : "none") + (old ? ", " + std::to_string(old) + " of them not seen for a week" : "") + "; we know " + (named ? std::to_string(named) : std::string("none")) + " by name.");
     if (const int more = est.coming > 0 && est.whole > 0 ? int(std::lround(double(est.coming) * est.divisions / est.whole / 10)) : 0; more >= 2) line("It is raising about " + few(fives(more)) + " more until " + std::string(calendar::monthName(calendar::dateOf(c.hour / 24 + 150).month)) + ".");
     else if (est.later > est.soon * 21 / 20) line("More of its divisions will be ready every month.");
+    // What it has that is new, as far as one has heard: src/research tells whom, when, and never of what is secret.
+    if (c.lab && c.science[me] && c.science[of]) {
+        std::vector<std::string> l;
+        const auto& heard = c.lab.heard();
+        for (size_t i = heard.size(); i-- > 0 && l.size() < 3;) if (heard[i].country == c.science[of] - 1 && !c.lab.secret(heard[i].programme)) l.push_back(c.lab.title(heard[i].country, heard[i].programme));
+        if (!l.empty()) line("The newest it has, as far as we have heard: " + phrase::listed(l) + ".");
+    }
     // What it may be about to do: what stands in the newspapers, what the border sees.
     if (c.cabinets && c.cabinets.power[of] >= 0) for (size_t k = 0, said = 0; k < c.cabinets.data->table && said < 2; ++k) if (const auto& z = c.cabinets.states.crisis(int(k)); z.claimant == c.cabinets.power[of] && z.stage >= states::States::Talks && z.stage < states::States::Settled) if (const int t = c.cabinets.data->questions[k].target; t >= 0) line("It is pressing " + (t == c.cabinets.power[me] ? std::string("us") : c.cabinets.data->powers[size_t(t)].name) + " over " + c.cabinets.data->questions[k].title + ".", kRed), ++said;
     for (auto& m : c.massings) if (m.by == me && m.of == of && m.now - m.usual / 10 >= 30) line("About " + few(fives((m.now - m.usual / 10 + 5) / 10)) + " more than usual stand within 100 km of our border.", kRed);
@@ -388,7 +394,7 @@ void Ui::intelSheet(Paint& p, app::Game& g) {
         const auto quiet = lulls(g);
         const auto& v = intel_.raid;
         const bool ordered = v.cell >= 0 && std::any_of(c.forays.begin(), c.forays.end(), [&](auto& f) { return c.units[size_t(f.unit)].nation == me && c.ground->apart(f.cell, v.cell) <= 1; });
-        row("Patrols and raids", v.cell >= 0 ? say("Prisoners know who lies opposite, and what they have heard. Best chance tonight %s: %d in 10, with about %d of %d men lost.", words_.at(c.ground->mapX(v.cell), c.ground->mapY(v.cell)).c_str(), std::max(1, (v.odds + 5) / 10), v.lose, v.men) : quiet.empty() ? "They go out where a front has been quiet for some days." : "Prisoners know who lies opposite, and what they have heard.",
+        row("Patrols and raids", v.cell >= 0 ? say("Prisoners know who lies opposite, and what they have heard. Best chance tonight %s: %d in 10, with about %d of %d men lost.", beside(c, v.cell).c_str(), std::max(1, (v.odds + 5) / 10), v.lose, v.men) : quiet.empty() ? "They go out where a front has been quiet for some days." : "Prisoners know who lies opposite, and what they have heard.",
             {{ordered ? "Ordered" : "Raid", [this, &g, cell = v.cell] { if (g.war->foray(cell, false)) sound::play(sound::Cue::Stamp), g.report("intelligence: raid " + g.war->place(cell)); intel_.at = -1; }, ordered ? "They go at four in the morning." : v.cell < 0 ? "Nobody of ours lies before a place where it would be worth it." : "", "intel:foray"}, {"Fronts", [this, &g] { intel_.open = false; lullOpen(g); }, quiet.empty() ? "None of our fronts is quiet." : "", "intel:raid"}});
     }
     {
@@ -403,7 +409,7 @@ void Ui::intelSheet(Paint& p, app::Game& g) {
     }
     if (y < y1 - 40 * s) {
         std::string t = "Tents and wireless sets where nobody is, or a rumour in its capital: it will believe in divisions of ours there, until somebody looks closely.";
-        for (auto& r : c.ruses) if (r.by == me && r.on == of && c.hour < r.until) t = r.seen >= 0 ? "It no longer believes in our divisions near " + c.place(r.cell) + "." : "Tents and wireless " + words_.at(c.ground->mapX(r.cell), c.ground->mapY(r.cell)) + " until " + day(r.until) + ".";
+        for (auto& r : c.ruses) if (r.by == me && r.on == of && c.hour < r.until) t = r.seen >= 0 ? "It no longer believes in our divisions " + beside(c, r.cell) + "." : "Tents and wireless " + beside(c, r.cell) + " until " + day(r.until) + ".";
         row("Deceive it", t, {{intel_.picks == Pointing::Camp ? "Point at the map" : "A camp", [this] { intel_.picks = intel_.picks == Pointing::Camp ? Pointing::None : Pointing::Camp, sound::play(sound::Cue::Pencil); }, "", "intel:camp"}, {intel_.picks == Pointing::Rumour ? "Point at the map" : "A rumour", [this] { intel_.picks = intel_.picks == Pointing::Rumour ? Pointing::None : Pointing::Rumour, sound::play(sound::Cue::Pencil); }, "", "intel:rumour"}});
     }
     const std::string foot = !intel_.said.empty() ? intel_.said : intel_.picks == Pointing::Photograph ? "Point at the place on this map that is to be photographed." : intel_.picks != Pointing::None ? "Point at a place on our own side of the border, out of its sight." : "What we leave alone the service does as it sees fit.";

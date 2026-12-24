@@ -23,10 +23,10 @@ wait 0.4
 shot hud3
 click @countries
 wait 0.3
-click @hud:aims
+key i
 wait 0.6
 shot hud4
-click @hud:aims
+key i
 wait 0.3
 click @hud:could
 wait 0.6

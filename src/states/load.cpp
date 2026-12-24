@@ -101,6 +101,8 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
         std::vector<std::string> t;
         for (auto& x : split(w, ' ')) if (!x.empty()) t.push_back(x);
         if (t.empty()) continue;
+        // "alarm US 3" in a war that is read without the powers beyond the chart: there is nobody to be alarmed.
+        if (!d.world && t.size() > 2 && t[1].size() > 1 && std::all_of(t[1].begin(), t[1].end(), [](char c) { return c >= 'A' && c <= 'Z'; }) && d.power(t[1]) < 0) continue;
         Effect e;
         using E = Effect;
         auto power = [&] { return t.size() > 1 && (e.a = d.power(t[1])) >= 0; };
@@ -153,6 +155,11 @@ bool effects(const Data& d, int p, const std::string& words, std::vector<Effect>
             for (size_t k = 1; k < t.size(); ++k) e.key += (k > 1 ? " " : "") + t[k];
             ok = split(e.key, '=').size() == 3 && t.size() > 6;
         }
+        else if (t[0] == "landmark") {                          // "landmark mast 1.40 51.99 Bawdsey"
+            e.kind = E::Landmark, e.value = 1, ok = t.size() >= 5;
+            for (size_t k = 1; ok && k < t.size(); ++k) e.key += (k > 1 ? " " : "") + t[k];
+        }
+        else if (t[0] == "study") { e.kind = E::Study, ok = t.size() == 3 && value(2) && std::abs(e.value) <= 900; if (ok) e.key = t[1]; }      // "study chain 200": radar along the coast needs a fifth less work
         else if (t[0] == "gold") e.kind = E::Gold, ok = t.size() == 2 && value(1);
         else if (t[0] == "goods") {                             // "goods grain 30 in 60d"
             static const char* const known[] = {"coal", "ore", "steel", "copper", "aluminium", "rubber", "avgas", "petrol", "diesel", "fueloil", "grain"};

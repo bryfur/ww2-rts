@@ -608,6 +608,13 @@ template <class A> void Campaign::visit(A& a) {
         if (skyReal < 0 || (!frozen.empty() && frozen.size() != kNations)) a.ok = false;
         for (auto& q : grounds) if (q.hq < 0 || size_t(q.hq) >= hqs.size() || q.what >= Going::kGoings) a.ok = false;
     } else grounds.clear();
+    // What stands on the map since a letter was answered: masts, works, yards. Only if there are any. It begins with a 31.
+    bool marked = !landmarks.empty();
+    if constexpr (A::reading) marked = a.ok && a.p != a.end && *a.p == 31, landmarks.clear();
+    if (marked) {
+        uint8_t mark = 31;
+        a.number(mark), a.list(landmarks, [&](Landmark& m) { all(m.x, m.y, m.day), a.text(m.sign), a.text(m.name); });
+    }
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn

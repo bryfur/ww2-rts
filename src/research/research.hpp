@@ -127,6 +127,7 @@ public:
     void renumber(int from, int by);            // programmes from that one on have moved by so many places: a file written with other tables
     void handBack();                            // the ministries do it all by themselves again; what runs goes on
     bool touched() const { return touched_ != 0; }
+    void spur(int c, int p, int saved);         // its government gives a programme people and money: so many thousandths of the work that is left are saved, below 0: added. It is begun if it can be and is not
     void lend(int c, int p);                    // another country gives what it knows: what is a gift in history.tsv goes as in history from now on
 
     // To read.

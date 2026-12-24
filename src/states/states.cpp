@@ -869,6 +869,8 @@ void States::effect(const Effect& e, int by) {
     case E::Troops: act(What::Order, by, -1, -1, e.value, "troops:" + e.key); break;
     case E::Dig: act(What::Order, by, -1, -1, e.value, "dig:" + e.key); break;
     case E::Raise: act(What::Order, by, -1, -1, 1, "raise:" + e.key); break;
+    case E::Landmark: act(What::Order, by, -1, -1, 1, "landmark:" + e.key); break;
+    case E::Study: act(What::Order, by, -1, -1, e.value, "study:" + e.key); break;
     case E::Again: if (const int m = data->letter(e.key); m >= 0 && settled_[size_t(m)] && settled_[size_t(m)] != kLeft) settled_[size_t(m)] |= kAgain; break;
     case E::Wait: case E::Instead: case E::kKinds: break;
     }
@@ -917,7 +919,7 @@ void States::matters() {
     int letter = -1, presses = 0;
     const auto& post = data->post[player];
     if (since >= kHurry) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && m.power == player && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && holds(m.needs, last_) && askable(int(i))) {
-        int w = m.weight + int(roll(player, 931 + int(i), lastAsked_) % 10);
+        int w = m.weight + int(roll(player, m.dice, lastAsked_) % 10);
         for (auto& [when, points] : m.more) if (holds(when, last_)) w += points;
         if ((since >= post.least + luck % (post.most - post.least + 1) || w >= kHurries) && (letter < 0 || w > presses)) letter = int(i), presses = w;
     }

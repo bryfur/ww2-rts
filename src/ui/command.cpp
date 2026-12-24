@@ -55,14 +55,21 @@ Directive& Ui::pencil(const app::Game& g, int hq) {
 Ui::Base Ui::base(const app::Game& g, int hq) const {
     Base b;
     double w = 0;
-    std::vector<Spot> at;
+    struct One { Spot s; double m; bool line; };
+    std::vector<One> all;
+    Spot line{};                                                // where those of it are that have the enemy before them
+    int there = 0;
     for (int i : under(g, hq)) {
         const Unit& u = g.war->units[size_t(i)];
         if (!u.inField() || u.held) continue;
         const Spot s = spot(g, u.cell);
-        const double m = std::max(1.0f, g.war->power(u, false));
-        b.at.x += s.x * m, b.at.y += s.y * m, w += m, at.push_back(s), ++b.divisions;
+        const bool faced = g.war->war(g.nation) && g.war->faced(u);
+        all.push_back({s, std::max(1.0f, g.war->power(u, false)), faced});
+        if (faced) line.x += s.x, line.y += s.y, ++there;
     }
+    if (there) line.x /= there, line.y /= there;
+    std::vector<Spot> at;                                       // whoever is still on the way to it from the depots does not draw it back to them
+    for (const One& o : all) if (!there || o.line || std::hypot(o.s.x - line.x, o.s.y - line.y) < 110e3) b.at.x += o.s.x * o.m, b.at.y += o.s.y * o.m, w += o.m, at.push_back(o.s), ++b.divisions;
     if (!w) return b;
     b.at.x /= w, b.at.y /= w;
     double far = 0;

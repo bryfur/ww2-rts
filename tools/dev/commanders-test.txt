@@ -1,0 +1,34 @@
+# start: --front
+# Commanders (docs/commanders.md): Germany on the eve. The plate on an army's card, the man's sheet, the list of who could take the post with its prices, appointed; the corps he left has no
+# commander and is given one; relieved; saved and opened. For ww2 --front --play with WW2_SAVES naming an empty folder.
+wait 1
+click @menu:New_war
+click @choose:DE
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+click @decide:yes
+expect staffs ask: 5
+try @ask:later
+wait 0.5
+click @army:10th_Army
+wait 0.4
+meet @plate
+shot commanders1
+click @plate
+wait 0.4
+shot commanders2
+click @person:close
+click @army:XIX_Corps*
+wait 0.4
+click @plate
+wait 0.4
+shot commanders3
+click @person:close
+click @army:10th_Army
+wait 0.3
+click @plate:post
+expect post: 10th Army
+wait 0.4
+shot commanders4

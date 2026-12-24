@@ -87,6 +87,8 @@ COLUMNS = {
     "equipment": "id name nation kind design battle_name calibre_mm note source",
     "support_units": "id name nation kind men horses vehicles motorcycles equipment native_name source confidence",
     "formations": "id nation level name native_name note source confidence",
+    "characters": "id dial value why source",
+    "ranks": "nation grade rank post",
     "commanders": "id name also nation rank_1939 rank_1940 rank_highest born died posts_1939 posts_1940 posts_other war_crimes note wikidata source confidence",
     "structure": "owner part_kind part count role note source confidence",
     "sources": "key title where used_for",
@@ -148,10 +150,6 @@ errors, notes = [], []
 
 def table(name, optional=False):
     path = DATA + name + ".tsv"
-    if name == "commanders" and not os.path.exists(path):          # not for the game yet: being checked against its sources
-        path = ROOT + "/tools/oob/wip/commanders.tsv"
-        if not os.path.exists(path):
-            return []
     if not os.path.exists(path):
         if not optional:
             errors.append(f"{name}.tsv is missing")
@@ -1578,6 +1576,17 @@ def check_commanders(keys):
         sources_known(r, keys, w)
     for n in sorted(named - set(seen)):
         errors.append(f"commanders.tsv: nobody called {n[1]} ({n[0]})")
+    kinds = {"risk": range(-2, 3), "pace": range(-2, 3), "obedience": range(-2, 3), "craft": ("armour", "plan", "defence", "mountains")}
+    for r in table("characters"):                                  # each with a reason and a source, and nothing read out of a crime
+        w = f"character {r['id']} {r['dial']}"
+        if r["id"] not in ids:
+            errors.append(f"{w}: no such commander")
+        if r["dial"] not in kinds or r["value"] not in [str(v) for v in kinds[r["dial"]]]:
+            errors.append(f"{w}: {r['value']!r}")
+        if not r["why"] or not r["source"]:
+            errors.append(f"{w}: no reason or no source")
+        if CRIME.search(r["why"]):
+            errors.append(f"{w}: a crime is no trait")
     print(f"{len(men)} commanders, {sum(bool(r['born']) for r in men)} with dates of life, {sum(bool(r['rank_1939'] or r['rank_1940']) for r in men)} with a rank, "
           f"{sum(bool(r['note']) for r in men)} with a note, "
           + ", ".join(f"{sum(r['war_crimes'] == m for r in men)} {m}" for m in MARKS))

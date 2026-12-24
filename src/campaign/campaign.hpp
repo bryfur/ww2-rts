@@ -9,6 +9,7 @@
 #include "arsenal/arsenal.hpp"
 #include "command/command.hpp"
 #include "intelligence.hpp"
+#include "people.hpp"
 #include "nation/nation.hpp"
 #include "navy/navy.hpp"
 #include "research/research.hpp"
@@ -463,7 +464,7 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
     std::string text;
-    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front, Line, Word, Treaty, Exile, Freed, Broken, Secret } what = Note;       // Secret: what a service has heard, and what has become of its people: service.cpp
+    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front, Line, Word, Treaty, Exile, Freed, Broken, Secret, Person } what = Note;       // Secret: what a service has heard, and what has become of its people: service.cpp. Person: of a commander: people.cpp
     uint8_t nation = 0, other = 0;                              // whose news it is, and against whom
     int8_t weight = 1;                                          // 0 detail, 1 worth a line, 2 worth slowing down for, 3 worth stopping for
     int32_t unit = -1, hq = -1;
@@ -1233,6 +1234,39 @@ public:
     std::vector<int> pool() const;                              // new divisions that wait to be given to somebody
     int give(const std::vector<int>& units, int hq);            // to an army; to an army group, which shares them out; -1: where the staffs want them. How many went
     std::map<int, std::vector<Hq::Option>> propose(const std::vector<int>& hqs) const;     // two or three courses for each, best first; what a staff would do itself is the first
+    // ---- Commanders (people.cpp, docs/commanders.md). Only a game with a player sets it; then everybody lives by it. They decide, and touch no fight.
+    bool persons = false;                                       // set by setPersons() alone
+    void setPersons(bool on);
+    std::shared_ptr<const People> roll;                         // never changes: data/oob/commanders.tsv, characters.tsv, ranks.tsv
+    std::vector<Officer> officers;                              // [People::men]
+    std::vector<Chair> chairs;                                  // [hqs]
+    enum How : uint8_t { Moved, Relieved, Overrun, Dissolved };              // how a post ended
+    int leader(int hq) const { return size_t(hq) < seats_.size() ? seats_[size_t(hq)] : -1; }          // of People::men; -1: nobody, or nobody knows him
+    int leaderOf(int unit) const { return size_t(unit) < unitSeats_.size() ? unitSeats_[size_t(unit)] : -1; }
+    bool vacant(int hq) const { return persons && size_t(hq) < chairs.size() && chairs[size_t(hq)].had && leader(hq) < 0; }        // his chief of staff leads
+    std::string rankOf(int man) const;                          // as his army says it, "" if it is not known for this day
+    std::string titled(int man) const;                          // "Generaloberst Gerd von Rundstedt"
+    std::string postOf(int man) const;                          // "commands the 10th Army", "without a command"
+    int ageOf(int man) const;                                   // -1: not known
+    int dial(int hq, Dial d) const;                             // of whoever leads there: 0 is average; a chief of staff in his place asks rather than dares
+    int dialFor(const Unit& u, Dial d) const;                   // of the nearest above a division for whom anything is documented
+    int paced(const Hq& q, int hours) const;                    // from his decision to the order
+    float venture(int hq) const;                                // times the usual odds he asks for
+    struct Posting {                                            // what it would cost to give him that post
+        std::string why;                                        // not empty: it cannot be done
+        int days = 0;                                           // until he has the staff in hand
+        int hole = -1, holeUnit = -1;                           // the staff or division he leaves
+        int lacks = 0;                                          // grades
+        bool knows = false;                                     // that army already: he comes from below in it
+        int out = -1;                                           // who has to go
+        explicit operator bool() const { return why.empty(); }
+    };
+    Posting considerPosting(int hq, int man) const;
+    std::vector<int> candidates(int hq, size_t most = 12) const;               // whom one could take, the most sensible first
+    bool appoint(int hq, int man), relieve(int hq, How how = Relieved), promote(int man);
+    bool mayPromote(int man, std::string* why = nullptr) const;
+    int believedLeader(int hq) const;                           // of a foreign staff: whom the player's country believes there, -1: nobody it knows of
+    void fought(const std::vector<int>& won, const std::vector<int>& lost);     // divisions of a battle that is over
     // ---- A front on which nothing moves (quiet.cpp). Only a game with a player sets it; then all countries at war live by it, the others by their staffs' judgement.
     bool calms = false;
     void setCalm(bool on);
@@ -1486,6 +1520,15 @@ private:
     // combat.cpp
     void fight();
     void patrols();                                             // patrols.cpp: what a front costs where nobody attacks
+    // people.cpp
+    std::vector<int32_t> seats_, unitSeats_;                    // [hqs], [units]: who leads there. Follows from `officers`
+    void seat();
+    void careers();                                             // hourly
+    void takesOver(int man, int hq, int unit), leaves(int man, How how), lose(int hq, bool interned), newcomers(), postings(uint8_t nation), hearsOfThem();
+    void credit(int cell, uint8_t from, uint8_t to);
+    double fitness(int hq, int man) const;
+    bool failing(int hq, double* how = nullptr) const;
+    std::vector<int> chain(const Unit& u) const;                // the men above it, its own first
     // quiet.cpp
     void calmly();                                              // hourly
     void school(int unit);

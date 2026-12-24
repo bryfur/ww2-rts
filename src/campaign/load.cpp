@@ -704,6 +704,54 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             if (books(k, n, folder + "/economy", folder + "/links.tsv")) c.lands.push_back(std::move(k));
         }
     }
+    // Who leads what, and who he was: people.cpp. Without the table a commander is a name on a card.
+    if (Table men; men.read(f.oob + "/commanders.tsv")) {
+        auto d = std::make_shared<People>();
+        auto date = [](const std::string& s, bool& rough) { int y = 0, m = 0, k = 0; const int n = std::sscanf(s.c_str(), "%d-%d-%d", &y, &m, &k); rough = n < 3; return n < 1 ? 0 : calendar::dayOf(y, n > 1 ? m : 7, n > 2 ? k : 1); };
+        if (Table t; t.read(f.oob + "/ranks.tsv")) for (auto& r : t.rows) if (const uint8_t n = nation(t.text(r, "nation"))) {
+            const int grade = int(t.number(r, "grade", 0));
+            auto& q = d->ladder[{n, grade}];
+            for (std::istringstream w(t.text(r, "rank")); std::getline(w, q.rank, '|');) q.all.push_back(q.rank);
+            if (!q.all.empty()) q.rank = q.all.front();
+            std::string post;
+            for (std::istringstream w(t.text(r, "post")); w >> post;) d->due[{n, post == "corps" ? 1 : post == "army" ? 2 : post == "army_group" ? 3 : 0}] = grade;
+        }
+        auto add = [&](Man m) { d->byId[m.id] = int(d->men.size()), d->byName.emplace(std::pair{m.nation, m.name}, int(d->men.size())), d->men.push_back(std::move(m)); };
+        for (auto& r : men.rows) {
+            Man m;
+            bool rough = false;
+            m.id = men.text(r, "id"), m.name = men.text(r, "name"), m.nation = nation(men.text(r, "nation")), m.known = true;
+            if (!m.nation || m.id.empty() || d->byId.count(m.id)) continue;
+            for (int k = 0; auto* w : {"rank_1936", "rank_1939", "rank_1940", "rank_highest"}) m.rank[k] = men.text(r, w), m.grade[k] = int8_t(d->gradeOf(m.nation, m.rank[k])), ++k;
+            m.died = date(men.text(r, "died"), rough), m.born = date(men.text(r, "born"), m.bornYear);
+            m.verdict = men.text(r, "war_crimes"), m.note = men.text(r, "note"), m.source = men.text(r, "source");
+            if (!men.text(r, "posts_1939").empty()) m.first = calendar::dayOf(1939, 9, 1); else if (!men.text(r, "posts_1940").empty()) m.first = calendar::dayOf(1940, 5, 10);
+            for (std::istringstream w(men.text(r, "posts_other")); w >> why;) if (int day = 0; calendar::read(why.substr(0, 10).c_str(), day)) m.first = std::min(m.first, day);
+            why.clear();
+            const int at_ = int(d->men.size());
+            for (std::istringstream w(men.text(r, "also")); std::getline(w >> std::ws, why, ';');) d->byName.emplace(std::pair{m.nation, why}, at_);
+            why.clear();
+            add(std::move(m));
+        }
+        if (Table t; t.read(f.oob + "/characters.tsv")) for (auto& r : t.rows) {
+            const auto who = d->byId.find(t.text(r, "id"));
+            const std::string dial = t.text(r, "dial"), value = t.text(r, "value");
+            const int k = dial == "risk" ? 0 : dial == "pace" ? 1 : dial == "obedience" ? 2 : dial == "craft" ? 3 : -1;
+            if (who == d->byId.end() || k < 0) { notes.push_back("characters.tsv: " + t.text(r, "id") + ", " + dial); continue; }
+            auto& q = d->men[size_t(who->second)].dial[k];
+            q.why = t.text(r, "why"), q.source = t.text(r, "source");
+            q.value = k < 3 ? int8_t(std::clamp(t.number(r, "value", 0), -2.0, 2.0)) : int8_t(value == "armour" ? 1 : value == "plan" ? 2 : value == "defence" ? 3 : value == "mountains" ? 4 : 0);
+        }
+        // The posts of this start, divisions too. Whoever has no row is a name.
+        for (const Table* t : {&u, &young}) for (auto& r : t->rows) if (const std::string who = t->text(r, "commander"), id = t->text(r, "id"); !who.empty() && !id.empty()) if (const uint8_t n = nation(t->text(r, "nation"))) {
+            d->at.emplace(id, who);
+            if (d->named(n, who) >= 0) continue;
+            Man m;
+            m.id = "name:" + who, m.name = who, m.nation = n, m.first = at.day;
+            if (!d->byId.count(m.id)) add(std::move(m));
+        }
+        c.roll = std::move(d);
+    } else notes.push_back("no commanders.tsv");
     // The navies: data/navy, beside this area's folder. Without them the sea is empty, as it was.
     std::string dry;
     if (navy::Files at{f.own + "/../navy", f.oob, f.own + "/../units"}; !std::getenv("WW2_NO_NAVY") && std::filesystem::exists(at.navy + "/classes.tsv") && !navy::read(at, world, c.start / 24, c.sea, dry, notes)) notes.push_back("no navies: " + dry), c.sea = {};

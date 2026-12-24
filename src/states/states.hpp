@@ -222,6 +222,7 @@ struct Push {
     bool desert = false;                                        // no mud and no snow, and what road and wells can feed is the first question
     bool around = false;                                        // the way through neutral countries is better, and its government may go it
     int16_t bog = 0;                                            // per cent that the ground there takes from the pace of its columns today and for the next days
+    int16_t frost = -1;                                         // the ground there is frozen hard and usually stays so for as long as the attack needs: tenths of points that winter costs it all the same, by how its army is dressed. -1: it is not
 };
 // Between which days of the year armies get on in a country, 0 for 1 January: from `thaw` on the ground dries, on `dry` it carries, from `mud` on it does not. The middle of Europe until somebody who
 // knows the land says otherwise (src/campaign/sky.cpp).

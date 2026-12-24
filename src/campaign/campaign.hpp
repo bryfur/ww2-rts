@@ -76,6 +76,7 @@ struct Ground {                                                 // never changes
         const int i = z % wide - oldX / 4, j = z / wide - oldY / 4, w_ = oldW / 4 + 1;
         return i >= 0 && j >= 0 && i < w_ && j < oldH / 4 + 1 ? j * w_ + i : 1000000 + z;
     }
+    std::vector<uint8_t> metalled;                              // per cent of its columns that find a made road: out of the two below, sumRoads()
     std::vector<uint8_t> hard, earth;                           // kilometres of made road and of earth road in the square, 1939: data/map/roads_1939.sq. Empty: nobody has counted them
     std::vector<uint8_t> pact;                                  // 1 beyond the line Germany and the Soviet Union agreed on
     std::vector<int16_t> city;                                  // index, or -1
@@ -108,16 +109,18 @@ struct Season {                                                 // the tables: d
     std::map<std::string, int> rule;
     struct Kit { std::string nation; int32_t from = 0; int16_t coat = -8, skis = 0, engine = -12; };            // coat: degrees at night down to which men in the field keep well; skis: thousandths of the infantry that has them; engine: degrees down to which engines start
     std::vector<Kit> kits;                                      // by nation "" for all others, and by date
-    enum What : uint8_t { Mean, Night, Mud, Frost, Snow, Ice, Low, Fog, kWhats };
+    enum What : uint8_t { Mean, Night, Mud, Frost, Snow, Ice, Low, Fog, Stuck, kWhats };
     std::vector<std::array<int16_t, 24>> usual[kWhats];         // [square of 256 km][half month]
     bool ready() const { return !usual[Mean].empty(); }
+    int marsh = 25, column = 2, lorry = 5, tank = 12, ice = 12, flowing = 60, warming = 2, colder = 5, whiter = 160, hard = 10, stone = 40, deep = 40, soft = 15;         // those of the rules that are asked for at every step: readSeason() has them out of `rule`
     int get(const char* name, int otherwise) const { const auto i = rule.find(name); return i == rule.end() ? otherwise : i->second; }
 };
 struct Skies {                                                  // of one day
     int32_t day = -1000000;
     std::vector<Soil> soil;                                     // [square]
     std::vector<uint8_t> low;                                   // [square of 256 km]: map::Weather::Whole::low
-    std::vector<uint8_t> light;                                 // [row of squares of 256 km]: quarters of an hour of daylight
+    std::vector<uint8_t> light;                                 // [square of 256 km]: quarters of an hour of daylight
+    std::vector<const Season::Kit*> kits;                       // [nation]: what it wears that day
 };
 
 // ---- Who fights -----------------------------------------------------------------------------------------------
@@ -1185,11 +1188,14 @@ public:
     int pace(const Unit& u, int cell) const { return skies_ ? pace(u, skies_->soil[size_t(cell)]) : 100; }        // per cent of its dry march
     int pace(const Unit& u, const Soil& s) const;
     int afield(int cell, bool tracks, int skis) const;          // across country, where they fight: of tanks, or of men with so many thousandths on skis
+    std::vector<int32_t> worksOf(int hq) const;                 // command.cpp: the works of its own country that an army which holds has to man, from one end to the other. Empty: there are none, or somebody mans them
     float room(const Unit& u, int cell) const;                  // the share of a division that comes to fight there: along the roads all of it, through a wood without any only who gets through the snow or the mud under the trees
     bool bears(int cell, int tons, bool flows) const;           // the ice there carries so heavy a thing; flows: on a great river
     const Season::Kit& kit(uint8_t nation) const;               // how it is dressed for the winter today
+    int hardened(uint8_t nation, int cell, int days) const;     // sky.cpp: states::Push::frost
     int bog(int cell) const;                                    // sky.cpp: per cent that the ground takes from the pace of men and carts there, today or on the third day
     states::Months marchDays(int cell) const;                   // sky.cpp: between which days of the year an army usually gets on there
+    states::Months marchDays(int from, int to) const;           // and all along that way
     void turns();                                               // sky.cpp: once a day: his armies say when mud or frost has changed what they can do, once
     int skis(const Unit& u) const;                              // thousandths of its men that have them
     Going going(const Soil& s) const;
@@ -1203,7 +1209,7 @@ public:
     int fair(int cell, bool high) const;                        // per cent of today's daylight in which aircraft fly there; high: those that bomb from above
     int lit(int cell) const;                                    // quarters of an hour of daylight there today
     bool dark(int cell) const;                                  // now
-    bool frozenOver(const Unit& u, int cell, bool great) const { return skies_ && skies_->soil[size_t(cell)].ice >= 10 && bears(cell, season->get(types[size_t(u.type)].armoured ? "tank" : types[size_t(u.type)].motorised ? "lorry" : "column", 5), great); }        // the river beside that square carries it
+    bool frozenOver(const Unit& u, int cell, bool great) const { return skies_ && skies_->soil[size_t(cell)].ice >= 10 && bears(cell, types[size_t(u.type)].armoured ? season->tank : types[size_t(u.type)].motorised ? season->lorry : season->column, great); }        // the river beside that square carries it
     int64_t wants(const Unit& u) const;                         // supply.cpp: tonnes a day that go to it
     std::vector<uint8_t> carried(std::vector<int32_t>* load = nullptr) const;       // [unit]: per cent of what its supply is that the roads behind it bring, with all others who want the same; load: [square] tonnes a day asked of it
     int64_t roadTons(int cell) const;                           // what the roads of a square carry in a day, tonnes, as the ground is today

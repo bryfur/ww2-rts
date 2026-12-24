@@ -97,7 +97,8 @@ std::vector<uint8_t> Campaign::carried(std::vector<int32_t>* load) const {
     const Ground& g = *ground;
     std::vector<uint8_t> out(units.size(), 100);
     if (!skies_) return out;
-    // desert: whoever lives there by one road shares it already, in supplies(): not a second time.
+    // In the desert whoever lives by one road shares it already, by the ton, in supplies(): not a second time here.
+    auto sand = [&](int c) { return g.south() && g.desert[size_t(c)]; };
     static thread_local std::vector<int32_t> asked, stamp;      // [square]: tonnes a day over it
     static thread_local std::vector<int> touched;
     if (asked.size() != g.size()) asked.assign(g.size(), 0);
@@ -107,11 +108,11 @@ std::vector<uint8_t> Campaign::carried(std::vector<int32_t>* load) const {
         for (int d = 0; d < 8; ++d) if (const int q = g.step(c, d); q >= 0 && haul[size_t(q)] >= 0 && haul[size_t(q)] < far && friends(owner[size_t(c)], owner[size_t(q)])) far = haul[size_t(q)], best = q;
         return best;
     };
-    auto fed = [&](const Unit& u) { return u.inField() && war(u.nation) && (companies || u.state != State::Away) && haul[size_t(u.cell)] > 0; };
-    for (auto& u : units) if (fed(u)) { const auto w = int32_t(wants(u)); for (int c = u.cell; c >= 0 && haul[size_t(c)] > 0; c = back(c)) { if (!asked[size_t(c)]) touched.push_back(c); asked[size_t(c)] += w; } }
+    auto fed = [&](const Unit& u) { return u.inField() && war(u.nation) && (companies || u.state != State::Away) && haul[size_t(u.cell)] > 0 && !sand(u.cell); };
+    for (auto& u : units) if (fed(u)) { const auto w = int32_t(wants(u)); for (int c = u.cell; c >= 0 && haul[size_t(c)] > 0 && !sand(c); c = back(c)) { if (!asked[size_t(c)]) touched.push_back(c); asked[size_t(c)] += w; } }
     for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; fed(u)) {
         int64_t part = 100;
-        for (int c = u.cell; c >= 0 && haul[size_t(c)] > 0; c = back(c)) part = std::min(part, roadTons(c) * 100 / std::max(1, asked[size_t(c)]));
+        for (int c = u.cell; c >= 0 && haul[size_t(c)] > 0 && !sand(c); c = back(c)) part = std::min(part, roadTons(c) * 100 / std::max(1, asked[size_t(c)]));
         out[i] = uint8_t(std::clamp<int64_t>(part, 0, 100));
     }
     if (load) *load = asked;

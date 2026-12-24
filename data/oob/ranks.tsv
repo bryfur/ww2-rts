@@ -65,3 +65,15 @@ Estonia	3	kindralleitnant	army army_group
 Latvia	3	ģenerālis	division army army_group
 Lithuania	2	brigados generolas	division
 Lithuania	3	generolas majoras|generolas	corps army army_group
+Japan	1	Taisa	
+Japan	2	Shosho	
+Japan	3	Chujo	division corps army
+Japan	4	Taisho	army_group
+Japan	5	Gensui	
+China	1	Shangxiao	
+China	2	Shaojiang	division
+China	3	Zhongjiang	corps army
+China	4	Zhongjiang (brevet Shangjiang)	
+China	5	Erji Shangjiang	army_group
+China	6	Yiji Shangjiang	
+China	7	Teji Shangjiang	

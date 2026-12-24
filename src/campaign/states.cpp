@@ -48,7 +48,7 @@ states::View Campaign::view() const {
             if (const Afield::Way* q = wayOf(n); q && q->store) if (const int cut = k.states.since(q->stop); !asleep && cut >= 0) {
                 bool wells = false;
                 for (size_t i = 0; i < farHolds.size(); ++i) wells |= farHolds[i] == n && farLand->pieces[i].oil;
-                s.petrol = int16_t(wells ? 999 : std::max(0, q->store - (hour / 24 - cut)));
+                s.petrol = int16_t(wells ? 999 : std::clamp(q->store + farWord(n).oil - (hour / 24 - cut), 0, 999));
             }
             v.near[p] |= w->near;
             for (int o : w->near) v.near[o] |= states::bit(int(p));

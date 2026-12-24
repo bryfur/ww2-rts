@@ -702,7 +702,7 @@ void Ui::seaFightSlip(Paint& p, app::Game& g) {
     for (auto& t : f.told) for (auto& u : p.lines(t, 13, inner)) told.push_back(u);
     const size_t most = 7;
     if (told.size() > most) told.erase(told.begin(), told.end() - long(most));
-    const auto mine = p.lines(f.mine.ships, 13, inner / 2 - 14 * s), his = p.lines(f.his.ships.empty() ? f.his.who : f.his.ships, 13, inner / 2 - 14 * s);
+    const auto mine = p.lines(f.mine.ships, 13, inner / 2 - 14 * s), his = p.lines(f.his.ships, 13, inner / 2 - 14 * s);
     const float sides = float(std::max(mine.size(), his.size())) * 15;
     const float high = (40 + 18 + sides + 16 + float(told.size()) * 16 + 14 + (fight_.asks ? 22 : 0) + 38) * s;
     const float y1 = p.v.h - 70 * s, y0 = std::floor(y1 - high);

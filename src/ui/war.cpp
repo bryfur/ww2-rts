@@ -152,7 +152,7 @@ void Ui::warBegin(app::Game& g) {
     ask_ = pool_ = ordersOpen_ = false, askAt_ = askOver_ = coursesAt_ = -1, askHour_ = poolHour_ = -1000, askLater_.clear(), courses_.clear();
     wentOn_.clear(), evening_.anew(), toStaffs_ = false, lullAt_ = -1000, calledFor_.clear(), owed_.clear(), stoodStill_ = -1, nowAt_ = -1, lessonAsked_ = false, asked_.clear(), newsAt_ = -1, paperRan_ = false, dutyOf_.clear(), leadRan_ = clockRan_ - 1e6;
     if (crisisWas_ >= 0) g.pace.notch[2] = crisisWas_, crisisWas_ = -1;
-    groundWas_ = -1, bouts_.clear(), ends_.clear(), stories_.clear(), told_.clear(), clips_.clear(), news_.clear(), mornings_.clear(), warHeard_ = 0, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
+    groundWas_.clear(), bouts_.clear(), ends_.clear(), stories_.clear(), told_.clear(), clips_.clear(), news_.clear(), mornings_.clear(), warHeard_ = 0, morning_ = end_ = endShown_ = over_all_ = accountDue_ = false, account_ = {}, warScroll_ = 0;
     warHour_ = g.war ? g.war->hour : -1, seenHour_ = -2;
     aimsBegin(g);
     warOld_ = g.war ? g.war->events.size() : 0, warOldHour_ = g.war ? g.war->hour : -1;
@@ -187,8 +187,12 @@ static std::string menFirst(const Campaign& c, const Event& e, std::string t) {
         if (!starts(t, s.name + " ")) continue;
         const auto m = c.sea.men(l.ship);
         if (s.state != navy::State::Sunk || !m.dead) return t;
+        // Nobody comes home from under water to tell. Her staff knows that she no longer answers, where she was, and how many were aboard; not what became of her.
+        const bool below = s.kind == navy::Kind::Submarine && c.friends(c.player, e.nation);
         for (auto [was, now] : {std::pair{" strikes a mine and sinks ", "she struck a mine "}, {" is torpedoed and sinks ", "she was torpedoed "}, {" is sunk by aircraft ", "she was sunk by aircraft "}, {" is sunk ", "she was sunk "}}) if (const size_t k = t.find(was); k == s.name.size())
-            return thousands(m.dead) + " of the " + thousands(m.aboard) + " men of " + (c.friends(c.player, e.nation) ? "" : "the " + people(c.nations[e.nation].name) + " ") + s.name + " are lost: " + now + t.substr(k + std::string(was).size());
+            return below ? s.name + " no longer answers. She was " + t.substr(k + std::string(was).size()) + ", with " + thousands(m.aboard) + " men aboard"
+                : c.friends(c.player, e.nation) ? thousands(m.dead) + " of the " + thousands(m.aboard) + " men of " + s.name + " are lost: " + now + t.substr(k + std::string(was).size())
+                : "The " + people(c.nations[e.nation].name) + " " + t + ". " + thousands(m.aboard) + " men were aboard";       // how many of them were saved the enemy does not tell us
     }
     return t;
 }
@@ -828,7 +832,7 @@ void Ui::armySheet(Paint& p, app::Game& g) {
     float tall = float(rows.size()) * step + line + below + (unseen.empty() ? 0 : step);
     if (countries_) {                                           // as long as the list, as far as there is room
         const int n = std::max(4, landRows_);
-        tall = std::min(float(n) * 22 * s, std::floor((p.v.h - (200 + kHud) * s) / (22 * s)) * 22 * s);
+        tall = 46 * s + std::min(float(n) * 22 * s, std::floor((p.v.h - (200 + kHud) * s) / (22 * s)) * 22 * s);
     }
     if (waters_ && !countries_) {
         tall = layFleets(p, g, kWide * s, p.v.h * (g.squadron >= 0 ? 0.55f : 0.9f) - (kHud + 6) * s);

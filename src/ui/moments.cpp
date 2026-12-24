@@ -188,11 +188,12 @@ bool Ui::tellStory(app::Game& g, Story s) {
         } else if (n.dead > 200) put("theirdead", loser == me || c.friends(me, loser) ? thousands(n.dead) : rough(n.dead));
         if (n.prisoners > 200) both("theirtaken", loser == me || c.friends(me, loser) ? thousands(n.prisoners) : "about " + rough(n.prisoners));
         const Nation& us = c.nations[me];
-        if (us.dead - account_.before.dead > 50) put("ourdead", thousands(us.dead - account_.before.dead));
-        if (us.prisoners - account_.before.prisoners > 50) both("ourtaken", thousands(us.prisoners - account_.before.prisoners));
+        auto own = [](int64_t n) { return thousands(n < 10000 ? n : (n + 50) / 100 * 100); };        // no staff knows its dead of a month to the last man
+        if (us.dead - account_.before.dead > 50) put("ourdead", own(us.dead - account_.before.dead));
+        if (us.prisoners - account_.before.prisoners > 50) both("ourtaken", own(us.prisoners - account_.before.prisoners));
         int left = 0, inside = 0;
         if (loser == me || c.friends(me, loser)) { for (auto& u : c.units) left += u.nation == loser && !u.gone_() && u.men > 2000; }
-        else for (auto& [unit, q] : seen_) left += q.nation == loser;
+        else for (auto& [unit, q] : seen_) left += q.nation == loser && !q.brigade && !q.old && !q.peacetime;       // divisions, and seen in these days: 38 were said to fight on when the war had four days to go
         if (left) both("left", number(left));
         if (loser == me && left && s.key == "capital.ours") {   // the button leads to what is left of the army, not to the town
             std::vector<int> field;

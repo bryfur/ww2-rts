@@ -23,16 +23,16 @@ void Campaign::holds() {
     const Cabinets& k = cabinets;
     const int today = hour / 24, n_ = int(k.nation.size());
     // Of each country the squares, and who has them; towns weigh by their people, the open land the rest.
-    std::vector<int32_t> land(kNations), has(size_t(kFar) * kFar), people(kNations);
-    for (int c : g.landCells) { const uint8_t n = law[size_t(c)]; ++land[n]; if (owner[size_t(c)] != n) ++has[size_t(n) * kFar + owner[size_t(c)]]; }
+    std::vector<int32_t> land(kNations), has(size_t(kHolders) * kHolders), people(kNations);
+    for (int c : g.landCells) { const uint8_t n = law[size_t(c)]; ++land[n]; if (owner[size_t(c)] != n) ++has[size_t(n) * kHolders + owner[size_t(c)]]; }
     for (size_t a = 1; a < affairs.land.size(); ++a) if (affairs.land[a] >= 0) {
         uint8_t n = !holders.empty() && holders[a] != kAsBegun ? holders[a] : uint8_t(0);
         if (!n) for (int c : g.landCells) if (g.area[size_t(c)] == a) { n = law[size_t(c)]; break; }
         people[n] += affairs.data->lands[size_t(affairs.land[a])].people;
     }
     std::vector<peace::Hold> now;
-    for (int p = 0; p < n_; ++p) if (const uint8_t n = k.nation[size_t(p)]; n && land[n]) for (int q = 0; q < n_; ++q) if (const uint8_t o = k.nation[size_t(q)]; o && o != n && o < kFar) {
-        const int held = has[size_t(n) * kFar + o];
+    for (int p = 0; p < n_; ++p) if (const uint8_t n = k.nation[size_t(p)]; n && land[n]) for (int q = 0; q < n_; ++q) if (const uint8_t o = k.nation[size_t(q)]; o && o != n && o < kHolders) {
+        const int held = has[size_t(n) * kHolders + o];
         if (!held || friends(n, o) || (!splits.empty() && otherHalf(n) == o)) continue;          // the other half of its own country is no foreign army
         const int part = held * 1000 / land[n];
         const peace::Hold* was = holdOf(n, o);

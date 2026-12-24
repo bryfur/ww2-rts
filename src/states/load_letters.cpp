@@ -14,8 +14,8 @@ std::string fileOf(const std::string& folder, const Data& d, size_t p) { return 
 
 int Data::letter(const std::string& id) const { for (size_t i = 0; i < matters.size(); ++i) if (matters[i].letter && matters[i].id == id) return int(i); return -1; }
 
-bool lettersNamed(const std::string& folder, Data& d, std::string& error) {
-    for (size_t p = 0; p < d.powers.size(); ++p) {
+bool lettersNamed(const std::string& folder, Data& d, size_t from, std::string& error) {
+    for (size_t p = from; p < d.powers.size(); ++p) {
         std::vector<Line> l;
         const std::string file = fileOf(folder, d, p);
         if (!lines(file, l)) continue;

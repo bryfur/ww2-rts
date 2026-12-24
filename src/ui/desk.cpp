@@ -253,7 +253,11 @@ void Ui::savesPage(Paint& p, app::Game& g, Rect r) {
         if (!who.empty()) p.emblem(r.x0 + 19 * s, y + step / 2, 19 * s, who);
         const std::time_t when = std::time_t(f.written);
         std::tm tm{};
+#ifdef _WIN32
+        localtime_s(&tm, &when);
+#else
         localtime_r(&when, &tm);
+#endif
         char at[64];
         std::strftime(at, sizeof at, "%d %B, %H:%M", &tm);
         const float n = p.sign(r.x1, y + 24 * s, (f.path.find("/auto-") != std::string::npos ? "Autosave, " : "Saved ") + std::string(at[0] == '0' ? at + 1 : at), 13, kInk, Right);
@@ -438,7 +442,7 @@ app::Paper Ui::westPaper(app::Game& g) {
     q.id = "west:1939", q.from = "Army High Command", q.title = "The army after Poland", q.hour = c.hour, q.due = westFrom_ + 14 * 24;
     q.text = say("The field army has %d divisions. %s of them %s lost more than a tenth of their men, and the ammunition columns are %d %% full. We know of %d French divisions.",
                  all, weak ? std::to_string(weak).c_str() : "None", weak == 1 || !weak ? "has" : "have", int(shells / std::max(1, all) * 100 + 0.5), foes);
-    q.text += "\nThe way into France leads through the Netherlands, Belgium and Luxembourg.";
+    q.text += "\nThe way into France leads through the Netherlands, Belgium and Luxembourg. All three are neutral.";
     if (east) q.text += say(" %d of our divisions are east of Berlin and would have to go there by rail.", east);
     int way = -1;                                               // what is usual there at that time of the year
     for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == "Belgium") way = c.seat(uint8_t(i));

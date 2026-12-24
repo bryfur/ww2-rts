@@ -80,8 +80,10 @@ Ui::Gap Ui::intelGap(const app::Game& g) const {
         const double v = a.divisions * (a.peace ? 14 : std::min(30, (c.hour - a.hour) / kDays)) / (1 + a.near / 400e3);
         if (v <= most) continue;
         const Hq& q = c.hqs[size_t(h)];
+        if (!a.peace && a.near > 700e3 && c.enemies(me, q.nation)) continue;       // Berlin does not lie awake over the garrison of Tunis
         most = v, best.of = q.nation, best.cell = a.last;
-        best.text = "Nobody has seen the " + people(c.nations[best.of].name) + " " + q.name + " since " + (a.peace ? "it left its barracks." : day(a.hour) + ", " + beside(c, a.last) + ".");
+        const std::string whose = people(c.nations[best.of].name) + " ";
+        best.text = "Nobody has seen the " + (q.name.starts_with(whose) ? "" : whose) + q.name + " since " + (a.peace ? "it left its barracks." : day(a.hour) + ", " + beside(c, a.last) + ".");
     }
     if (best.of) { act(best.of, best.cell); return best; }
     // Most of an army of which we do not know where it lies.

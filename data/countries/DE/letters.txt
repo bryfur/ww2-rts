@@ -883,10 +883,10 @@ writer The Coal Commissioner
 title Coal that lies beside the pit
 place 7.22 51.48 Bochum
 sign train
-need war:DE, season:12-12|season:1-2
+need war:DE, season:1-2
 weight 70
 again 11
-text It is eighteen degrees below zero, and the Rhine has ice on it. In the Ruhr the coal lies beside the pit in heaps as high as a church, because there are no wagons. In Berlin people burn their banisters. The schools have been shut "for the time being".
+text Hard frost, and there is ice on the Rhine. In the Ruhr the coal lies beside the pit in heaps as high as a church, because there are no wagons. In Berlin people burn their banisters. The schools have been shut "for the time being".
 text The army has twenty thousand wagons, loaded with things that it might need. The Commissioner has asked whether it needs them now.
 source TOOZE; memory: the winter of 1939 to 1940, frozen canals, coal that could not be moved. The number of the army's wagons is ours
 answer Unload the army's wagons

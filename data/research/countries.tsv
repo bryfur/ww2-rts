@@ -1,12 +1,12 @@
 # Who develops anything. id as in data/states/powers.tsv; name as the map has it. war: the day on which it was at war in history, and until: the day after which history has nothing more to say of it (its rows end; if it fights on, it goes its own way).
-# teams: how many programmes it can lead at a time, by month: ours, by what is known of its laboratories (docs/research.md). away: it lies beyond the map. friends: who had a share in what it knew, from which month on.
-id	name	war	until	teams	away	friends	note
-DE	Germany	1939-09-01		1936-01:4;1939-01:5;1942-01:6		IT:1939-05;JP:1940-09	Large firms and universities, and nobody above them all: army, navy and air force each had their own. Many of the best had been driven out since 1933 for being Jews
-GB	United Kingdom	1939-09-03		1936-01:3;1939-01:4;1940-06:6		US:1940-09;FR:1939-09;SU:1941-07	The Tizard mission gave the United States all it had in September 1940
-FR	France	1939-09-03	1940-06-22	1936-01:3;1939-01:4		GB:1939-05	
-SU	Soviet Union	1941-06-22		1936-01:4;1941-07:5;1943-01:6		GB:1941-07;US:1941-10	Hundreds of engineers were arrested from 1937 on; some worked on in the prisons of the NKVD
-IT	Italy	1940-06-10	1943-09-08	1936-01:3		DE:1939-05	
-US	United States	1941-12-08		1936-01:3;1940-06:5;1942-01:6	1	GB:1940-09;SU:1941-10	The Office of Scientific Research and Development began in June 1941
-JP	Japan	1937-07-07		1936-01:3;1941-12:4	1	DE:1940-09	
-PL	Poland	1939-09-01	1939-10-06	1936-01:2		FR:1939-07;GB:1939-07	The codebreakers gave France and Britain all they knew on 25 and 26 July 1939
-ES	Spain			1936-01:1;1940-01:2			Its factories and its best people were gone with the civil war
+# teams: how many programmes it can lead at a time, by month: ours, by what is known of its laboratories (docs/research.md). away: it lies beyond the map. friends: who had a share in what it knew, from which month on. closed: no foreigner hears what is being tried out there: Germany met the T-34 in June 1941 and had not known of it.
+id	name	war	until	teams	away	closed	friends	note
+DE	Germany	1939-09-01		1936-01:4;1939-01:5;1942-01:6			IT:1939-05;JP:1940-09	Large firms and universities, and nobody above them all: army, navy and air force each had their own. Many of the best had been driven out since 1933 for being Jews
+GB	United Kingdom	1939-09-03		1936-01:3;1939-01:4;1940-06:6			US:1940-09;FR:1939-09;SU:1941-07	The Tizard mission gave the United States all it had in September 1940
+FR	France	1939-09-03	1940-06-22	1936-01:3;1939-01:4			GB:1939-05	
+SU	Soviet Union	1941-06-22		1936-01:4;1941-07:5;1943-01:6		1	GB:1941-07;US:1941-10	Hundreds of engineers were arrested from 1937 on; some worked on in the prisons of the NKVD
+IT	Italy	1940-06-10	1943-09-08	1936-01:3			DE:1939-05	
+US	United States	1941-12-08		1936-01:3;1940-06:5;1942-01:6	1		GB:1940-09;SU:1941-10	The Office of Scientific Research and Development began in June 1941
+JP	Japan	1937-07-07		1936-01:3;1941-12:4	1		DE:1940-09	
+PL	Poland	1939-09-01	1939-10-06	1936-01:2			FR:1939-07;GB:1939-07	The codebreakers gave France and Britain all they knew on 25 and 26 July 1939
+ES	Spain			1936-01:1;1940-01:2				Its factories and its best people were gone with the civil war

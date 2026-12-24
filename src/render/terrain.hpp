@@ -103,7 +103,7 @@ private:
         uint64_t used = 0;
         double born = 0;
         float lo = 0, hi = 0;
-        bool sea = false;
+        bool sea = false, town = false;        // town: of a tile one coarser than those with houses, a twelfth of it is built on
         uint32_t count[map::kThingKinds] = {};
         uint32_t made = 0;              // World::changes() when it was made
         int things = -1;                // slot in the thing buffer
@@ -119,7 +119,7 @@ private:
         uint32_t layer, parent;
         float parentOffset[2]; float fade; uint32_t level;
     };
-    struct ThingDraw { int slot; float x, y, size, fade, dist, z0, z1; };
+    struct ThingDraw { int slot; float x, y, size, fade, dist, z0, z1, reach; };
     void visit(int level, uint32_t x, uint32_t y, int parent);
     void want(int level, uint32_t x, uint32_t y, float dist);
     void upload(double time);
@@ -173,6 +173,8 @@ private:
     int thingOwner_[kThingSlots];
     double camX_ = 0, camY_ = 0, camZ_ = 0, now_ = 0;
     float reach_[map::kFinest + 2];
+    static constexpr float kHouses = 5000;          // metres: so far off the houses of a town are drawn at least, however few pixels the picture has; elsewhere, and trees, as far as reach13
+    float houses_ = 0;
     float planes_[5][4];
     uint64_t tick_ = 0;
     int pending_ = 0, fading_ = 0;

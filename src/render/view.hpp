@@ -19,6 +19,7 @@ struct Camera {
     static inline double kLeast = 0.12, kHigh = 6;                  // the flattest look, radians, and how far above the ground the eye stays, metres; photographs are taken by a man on his feet: --stand
     static inline bool world = false;                               // the whole earth is there (world.globe): one may rise until it is a ball
     static inline bool whole = false;                               // a further chart is looked at alone (--chart): every corner of its square, and all of it at once
+    static constexpr double kGlobe = 150e3;                         // metres: closer to the globe a town would be a name on one flat colour
     static double highest() { return world ? 1.75e7 : whole ? 1.3e7 : 7.0e6; }
     static double ease(double a, double b, double x) { x = std::clamp((x - a) / (b - a), 0.0, 1.0); return x * x * (3 - 2 * x); }
     // 1: the land is the chart's plane, as everything on it is drawn. 0: a ball. It is flat from below 6,000 km over the chart and the seas and
@@ -189,6 +190,21 @@ inline void carry(Camera& cam, map::ball::Dir a, map::ball::Dir b) {
     const m::Dir w = k * (1 / s);
     m::toChart(chart, m::unit(c * q + m::cross(w, c) * s + w * (m::dot(w, c) * (1 - q))), cam.x, cam.y);
 }
+// How far a place on the table lies beyond every chart, metres; `asia`: hers is open. There is only the globe there, which knows the land to some kilometres.
+inline double offCharts(double x, double y, bool asia) {
+    namespace m = map::ball;
+    if (Camera::whole || !Camera::world) return 0;
+    const m::Dir c = m::fromChart(x, y);
+    double lon, lat;
+    m::lonLat(c, lon, lat);
+    const auto off = [&](double w, double s) { return std::hypot(std::max({w - lon, lon - 60, 0.0}) * std::cos(lat * m::kDeg), std::max({s - lat, lat - 72, 0.0})) * 111195; };
+    double d = off(-25, 34);
+    if (m::southern) d = std::min(d, off(m::kSouthWest, m::kSouth));
+    if (asia && d > 0) m::toChart(1, c, x, y), d = std::min(d, std::max(0.0, -m::within(x, y, lon, lat)));
+    return d;
+}
+// How low the camera may go there: on a chart down to the men, beyond it only as far as the globe still has something to show. The floor rises like a slope behind the chart's edge.
+inline double lowest(double x, double y, bool asia) { return std::clamp(offCharts(x, y, asia) * 0.6, 120.0, Camera::kGlobe); }
 // Off the poles, where there is no north, and off the one point the chart does not have.
 inline void keepOnEarth(Camera& cam) {
     namespace m = map::ball;

@@ -604,7 +604,7 @@ void Terrain::prepare(const Camera& cam, float width, float height, float share,
 void Terrain::drawThings(const Pipeline& p, Textures land, float farthest) {
     if (thingDraws_.empty()) return;
     gpu_->use(p, {&things_, &meshes_}, {land});
-    const bool bare = planting_ && !models_->here();                // over a slow line the models' shapes come later than the land: until then the simple ones stand in their places
+    const bool bare = planting_[chart_] && !models_->here();                // over a slow line the models' shapes come later than the land: until then the simple ones stand in their places
     for (auto& d : thingDraws_) {
         Slot& t = slots_[size_t(d.slot)];
         if (d.dist > std::min(farthest, d.reach)) continue;

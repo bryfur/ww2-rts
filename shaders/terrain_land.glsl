@@ -33,9 +33,18 @@ void cover(uint layer, vec2 p, inout vec4 a, inout vec4 b, float w) {
     vec2 c = p * 256.0 + 0.5;
     ivec2 i = ivec2(floor(c));
     vec2 f = c - vec2(i);
+    uvec2 four[4];
+    for (int k = 0; k < 4; ++k) four[k] = texelFetch(covers, ivec3(clamp(i + ivec2(k & 1, k >> 1), ivec2(0), ivec2(257)), layer), 0).rg;
+    if (four[0].y + four[1].y + four[2].y + four[3].y == 0u && four[0].x == four[1].x && four[0].x == four[2].x && four[0].x == four[3].x) {      // most pixels lie in one kind of land: one look into the tables
+        uint c0 = four[0].x & 15u;
+        a += w * SHARE_A[c0], b += w * SHARE_B[c0];
+        if (c0 == 10u) city += w;
+        if (c0 == 11u) turf += w;
+        return;
+    }
     for (int k = 0; k < 4; ++k) {
         ivec2 o = ivec2(k & 1, k >> 1);
-        uvec2 v = texelFetch(covers, ivec3(clamp(i + o, ivec2(0), ivec2(257)), layer), 0).rg;
+        uvec2 v = four[k];
         float s = w * (o.x == 1 ? f.x : 1.0 - f.x) * (o.y == 1 ? f.y : 1.0 - f.y);
         float second = float(v.y) / 510.0;
         uint c0 = v.x & 15u, c1 = v.x >> 4;
@@ -716,7 +725,7 @@ void main() {
         // Roads: their real width close up, never thinner than a pixel or so, and small ones fade out with height.
         int kind = int(mark.x & 7u), surface = int(mark.x >> 3 & 7u);
         float wide = float(mark.y) / 8.0;
-        if (mark.y > 0u) {
+        if (mark.y > 0u && near.w < 3.5 * px + 6.0) {              // further from its edge nothing of a road is drawn
             const float LEAST[6] = float[6](1.0, 0.95, 0.7, 0.5, 0.42, 0.38);           // half a line's least width, pixels
             const float GONE[6] = float[6](1400.0, 900.0, 170.0, 34.0, 22.0, 11.0);     // metres a pixel at which it is gone
             // From higher up they are lines on a map: thin, pale and see-through, so that land, towns and troops come first.

@@ -1170,7 +1170,7 @@ gives goods petrol 6;will -3
 told Italy leaves its private cars in the garages
 answer Let the owners run them on charcoal and gas from the Po
 costs A stove at the back takes two months to build in, half the power, and shirts. Somebody will have to be paid for the stoves.
-gives gold -9;goods petrol 3 in 90d;study oil 60;will -1
+gives gold -9;goods petrol 7 in 90d;will -1
 told Italian cars are to run on charcoal
 
 letter it39_finland

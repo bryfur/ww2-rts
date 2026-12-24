@@ -335,7 +335,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     }
     // The page comes rarely: what is less than our own fate comes as a slip when its like was on the front page a day ago.
     const std::string key = s.key;
-    if (rankOf(key) < rankOf("war.turns") || key == "war.with_us") {
+    if (rankOf(key) < rankOf("war.with_us") || (key == "war.with_us" && c.nations[e.nation].start < 250000)) {         // a great power that comes in on our side is no lesser news because another did so this morning
         for (auto& [what, when] : told_) if (what == key && c.hour - when.first < 36 && !(stories_.size() && stories_.back().hour == c.hour)) return false;
     }
     if (!tellStory(g, std::move(s))) return false;

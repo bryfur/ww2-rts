@@ -23,7 +23,16 @@ public:
     struct Chunk { uint32_t picture, level, row, rows; uint64_t at, bytes; };
     struct Line { uint16_t one, other; uint32_t first, count; };               // of borders: the areas on its two sides; of rivers: rank, 0; places in `points`
     struct Area { std::string unit; std::vector<std::string> cuts; uint16_t owner[2] = {}, holder[2] = {}; };       // holder: whose army stands there, the owner if nobody else's
-    struct Label { std::string text; double lon, lat; float reach; uint16_t realm; };       // reach: metres of land round it
+    struct Label {
+        enum Kind : uint8_t { Land, Whole, Held, Sea } kind = Land;       // Whole: over several lands (French West Africa); Held: land under another's army
+        std::string text, under;                // under: a second, smaller line: who holds it
+        double lon = 0, lat = 0;
+        float reach = 0;                        // metres of land round it
+        uint16_t realm = 0;
+        std::string group;                      // of a Land: the Whole it belongs to
+        bool edge = false;                      // the chart has a part of it, and writes its name there while one is near
+    };
+    struct Town { double lon, lat; int64_t people; uint8_t rank; bool capital = false, great = false; std::string name[2]; };        // rank: 0 the greatest. great: a great power's capital
 
     bool open(const std::string& file);         // the tables; false without the file
     bool read(const Chunk& c, std::vector<uint8_t>& out) const;     // its bytes, whole; any thread
@@ -34,12 +43,13 @@ public:
     std::vector<Area> areas;                    // [0]: nobody's
     std::vector<Line> borders, rivers;
     std::vector<int32_t> points;                // lon, lat in 1e-6 degrees
+    std::vector<Town> towns;                    // beyond the chart, the greatest first
     std::vector<uint8_t> area;                  // the picture of that name, for asking: u16 each, row 0 at the south pole
     int era = 1;                                // which of the two days it stands at
 
     uint16_t realm(const std::string& id) const;
     uint16_t areaAt(double lon, double lat) const;          // 0 at sea far from land, or before the picture is there
-    // Names over the land each realm holds on that day, or over a whole empire's part (British India, French West Africa). Needs `area`.
+    // Names over the land each realm holds on that day, over an empire's parts, over what is occupied, and on the seas; the greatest first. Needs `area`; any thread, 0.3 s.
     std::vector<Label> labels(int era) const;
     struct Told { std::string label, text; };
     const Told* occupied(uint16_t area, int era) const;     // what is to be read where another's army stands; null: nothing
@@ -47,6 +57,9 @@ public:
 private:
     std::unique_ptr<Source> file_;
     struct Notice { std::string where; int era; Told told; };
+    struct Whole { std::string id, name; uint16_t under; double lon, lat; int since; };      // since: 19360101 for all but Italian East Africa
+    std::vector<Whole> wholes_;
+    std::vector<Label> seas_;
     std::vector<Notice> told_;
 };
 

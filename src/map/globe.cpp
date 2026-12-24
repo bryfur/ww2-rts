@@ -5,7 +5,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
-#include <numeric>
+#include <tuple>
 #include <unordered_map>
 #include <zstd.h>
 
@@ -39,6 +39,19 @@ uint32_t pale(uint32_t c, double k) {           // towards paper
     return o;
 }
 const char* const kDay[2] = {"_1936", "_1939"};
+bool onChart(double lon, double lat) { return lon > -25 && lon < 60 && lat > 34 && lat < 72; }
+std::string of(const std::string& id) {         // whose
+    static const std::unordered_map<std::string, std::string> all{{"GB", "British"}, {"FR", "French"}, {"IT", "Italian"}, {"JP", "Japanese"}, {"NL", "Dutch"}, {"PT", "Portuguese"}, {"BE", "Belgian"}, {"ES", "Spanish"},
+        {"US", "American"}, {"DK", "Danish"}, {"AU", "Australian"}, {"NZ", "New Zealand's"}, {"ZA", "South African"}, {"NO", "Norwegian"}, {"SU", "Soviet"}, {"CN", "Chinese"}, {"EG", "Egyptian"}, {"DE", "German"}};
+    const auto i = all.find(id);
+    return i == all.end() ? "" : i->second;
+}
+// "China, occupied by Japan" and "Manchukuo (Manchuria, taken from China by Japan)": the name, and what stands under it.
+std::pair<std::string, std::string> parted(const std::string& s) {
+    const size_t i = s.find(" ("), k = s.find(", ");
+    if (i < k && s.back() == ')') return {s.substr(0, i), s.substr(i + 2, s.size() - i - 3)};
+    return k == std::string::npos ? std::pair{s, std::string()} : std::pair{s.substr(0, k), s.substr(k + 2)};
+}
 }  // namespace
 
 uint16_t Globe::realm(const std::string& id) const {
@@ -135,6 +148,20 @@ bool Globe::open(const std::string& path) {
         }
         areas.push_back(std::move(a));
     }
+    for (auto& l : split(std::string(tables["towns"].begin(), tables["towns"].end()), '\n')) if (auto c = split(l, '\t'); c.size() >= 6)
+        towns.push_back({std::atof(c[0].c_str()), std::atof(c[1].c_str()), std::atoll(c[3].c_str()), uint8_t(std::atoi(c[2].c_str())), false, false, {c[4], c[5]}});
+    // Capitals beyond the chart by the table of lands: the town that lies there, or a new one.
+    for (size_t i = 1; i < realms.size(); ++i) if (const Realm& r = realms[i]; !r.capital.empty() && !onChart(r.lon, r.lat)) {
+        const bool own = !r.under[1] || r.kind[1] == "puppet", great = r.id == "US" || r.id == "JP" || r.id == "CN";
+        Town* best = nullptr;
+        for (auto& t : towns) if (std::hypot((t.lon - r.lon) * std::cos(r.lat * 0.01745), t.lat - r.lat) < 0.35 && (!best || t.rank < best->rank)) best = &t;
+        if (!best) towns.push_back({r.lon, r.lat, r.people[1] / 100, uint8_t(own ? 5 : 7), false, false, {r.capital, r.capital}}), best = &towns.back();
+        if (best->rank > (own ? 5 : 6)) best->rank = own ? 5 : 6;
+        best->capital |= own, best->great |= great;
+    }
+    std::stable_sort(towns.begin(), towns.end(), [](const Town& a, const Town& b) { return std::tuple(!a.great, a.rank, -a.people) < std::tuple(!b.great, b.rank, -b.people); });
+    for (auto& r : table("groups.tsv")) { int y = 1936, m = 1, d = 1; std::sscanf(r["since"].c_str(), "%d-%d-%d", &y, &m, &d), wholes_.push_back({r["id"], r["name"], number[r["under"]], std::atof(r["lon"].c_str()), std::atof(r["lat"].c_str()), y * 10000 + m * 100 + d}); }
+    for (auto& r : table("seas.tsv")) seas_.push_back({Label::Sea, r["name"], "", std::atof(r["lon"].c_str()), std::atof(r["lat"].c_str()), float(std::atof(r["reach"].c_str()) * 1000)});
     for (auto& r : table("occupied.tsv")) told_.push_back({r.at("where"), r.at("year") == "1939", {r.at("label"), r.at("text")}});
     return true;
 }
@@ -172,11 +199,25 @@ std::vector<Globe::Label> Globe::labels(int era) const {
     if (area.empty()) return out;
     // On squares of 20 km at the equator: steps to the edge of each realm's land, the nearest way over eight neighbours, east and west shorter to the north.
     constexpr int W = 2048, H = 1024;
+    // Each area has the number of what it is named after: its owner, or the piece another's army holds, one number for each text.
+    std::vector<uint16_t> named(areas.size(), 0);
+    std::vector<const Told*> held;
+    for (size_t a = 1; a < areas.size(); ++a) {
+        named[a] = areas[a].owner[era];
+        if (const Told* t = areas[a].holder[era] != areas[a].owner[era] ? occupied(uint16_t(a), era) : nullptr; t) {
+            const auto i = std::find_if(held.begin(), held.end(), [&](const Told* o) { return o->label == t->label; });
+            named[a] = uint16_t(realms.size() + size_t(i - held.begin()));
+            if (i == held.end()) held.push_back(t);
+        }
+    }
+    const size_t count = realms.size() + held.size();
+    std::vector<uint8_t> chart(count, 0), beyond(count, 0);
     std::vector<uint16_t> own(size_t(W) * H);
     for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) {
         const size_t i = (size_t(y) * 2 * 4096 + size_t(x) * 2) * 2;
         const auto a = uint16_t(area[i] | area[i + 1] << 8);
-        own[size_t(y) * W + size_t(x)] = a < areas.size() ? areas[a].owner[era] : uint16_t(0);
+        const uint16_t o = a < areas.size() ? named[a] : uint16_t(0);
+        own[size_t(y) * W + size_t(x)] = o, (onChart((x + 0.5) * 360 / W - 180, (y + 0.5) * 180 / H - 90) ? chart : beyond)[o] = 1;
     }
     std::vector<float> deep(own.size(), 0);
     const float cell = 20015.0f / H;            // km
@@ -198,32 +239,63 @@ std::vector<Globe::Label> Globe::labels(int era) const {
             for (int x = W * 2 - 1; x >= 0; --x) if (own[at(x, y)]) relax(x, y, 1, 0, e), relax(x, y, 0, 1, cell), relax(x, y, 1, 1, g), relax(x, y, -1, 1, g);
         }
     }
-    // The middle of each realm's land, on the ball; then the widest place, and among wide ones the one nearest to the middle.
-    std::vector<ball::Dir> mid(realms.size());
-    std::vector<float> most(realms.size(), 0);
+    // The middle of each one's land, on the ball; then the widest place, and among wide ones the one nearest to the middle.
+    std::vector<ball::Dir> mid(count);
+    std::vector<float> most(count, 0), best(count, -1e9f);
+    std::vector<double> size(count, 0);
     auto dir = [&](int x, int y) { return ball::at((double(x) + 0.5) * 360 / W - 180, (double(y) + 0.5) * 180 / H - 90); };
     for (int y = 0; y < H; ++y) {
         const double k = std::cos(((double(y) + 0.5) / H - 0.5) * 3.14159265);
-        for (int x = 0; x < W; ++x) if (const uint16_t o = own[at(x, y)]) if (deep[at(x, y)] > 30) mid[o] = mid[o] + dir(x, y) * k, most[o] = std::max(most[o], deep[at(x, y)]);
+        for (int x = 0; x < W; ++x) if (const uint16_t o = own[at(x, y)]) {
+            size[o] += k * cell * cell;
+            if (deep[at(x, y)] > 30) mid[o] = mid[o] + dir(x, y) * k, most[o] = std::max(most[o], deep[at(x, y)]);
+        }
     }
-    std::vector<float> best(realms.size(), -1e9f);
-    std::vector<Label> found(realms.size());
+    std::vector<Label> found(count);
     for (auto& m : mid) if (ball::dot(m, m) > 0) m = ball::unit(m);
     for (int y = 0; y < H; ++y) for (int x = 0; x < W; ++x) {
         const uint16_t o = own[at(x, y)];
         const float d = deep[at(x, y)];
         if (!o || d < most[o] * 0.55f) continue;
         const float v = d - float(ball::metres(dir(x, y), mid[o])) / 1000 * 0.35f;
-        if (v > best[o]) best[o] = v, found[o] = {realms[o].name[era], (x + 0.5) * 360 / W - 180, (y + 0.5) * 180 / H - 90, d * 1000, o};
+        // How far the letters may run: a long land has room for more than the circle in it, along its length at least.
+        if (v > best[o]) best[o] = v, found[o].lon = (x + 0.5) * 360 / W - 180, found[o].lat = (y + 0.5) * 180 / H - 90, found[o].reach = d * 1000;
     }
-    for (size_t i = 1; i < realms.size(); ++i) {
-        if (best[i] <= -1e8f) {                 // too small for a square: by its capital, once one is near
-            if (realms[i].kind[era] == "none") continue;
-            found[i] = {realms[i].name[era], realms[i].lon, realms[i].lat, 25000, uint16_t(i)};
+    for (size_t i = 1; i < count; ++i) {
+        Label& l = found[i];
+        if (i >= realms.size()) {
+            if (best[i] <= -1e8f) continue;
+            std::tie(l.text, l.under) = parted(held[i - realms.size()]->label);
+            l.kind = Label::Held, l.realm = 0, l.edge = chart[i] && beyond[i];
+        } else {
+            const Realm& r = realms[i];
+            if (best[i] <= -1e8f) {             // too small for a square: by its capital, once one is near
+                if (r.kind[era] == "none" || chart[i]) continue;
+                l.lon = r.lon, l.lat = r.lat, l.reach = 25000;
+            }
+            if (chart[i] && !beyond[i]) continue;               // the chart's own names
+            l.text = r.name[era], l.realm = uint16_t(i), l.edge = chart[i], l.group = r.group;
+            const Realm& top = realms[r.holder[era]];
+            if (const Told* t = nullptr; r.kind[era] == "puppet") {
+                for (auto& n : told_) if (n.era == era && n.where == r.id) t = &n.told;
+                if (t) std::tie(l.text, l.under) = parted(t->label);
+            } else if (const std::string whose = of(top.id); &top != &r && !whose.empty() && r.kind[era] != "warlord" && r.kind[era] != "rebel" && l.text.find(whose) == std::string::npos && l.text.find(top.name[era]) == std::string::npos) {
+                const std::string& k = r.kind[era];
+                l.under = whose + (k == "leased" ? " lease" : k == "department" ? " land" : k == "company" ? " protectorate" : " " + k);
+            }
         }
-        out.push_back(found[i]);
+        // Long letters for wide lands: between the circle in it and its whole surface.
+        l.reach = float(std::sqrt(double(l.reach) * std::max(double(l.reach), std::sqrt(size[i] / 3.14159265) * 1000 * 0.8)));
+        out.push_back(l);
     }
-    std::sort(out.begin(), out.end(), [](const Label& a, const Label& b) { return a.reach != b.reach ? a.reach > b.reach : a.realm < b.realm; });
+    for (auto& w : wholes_) {
+        if (era == 0 ? w.since > 19360101 : false) continue;
+        double all = 0;
+        for (size_t i = 1; i < realms.size(); ++i) if (realms[i].group == w.id) all += size[i];
+        out.push_back({Label::Whole, w.name, "", w.lon, w.lat, float(std::sqrt(all / 3.14159265) * 1000 * 0.85), w.under, w.id});
+    }
+    std::stable_sort(out.begin(), out.end(), [](const Label& a, const Label& b) { return a.reach > b.reach; });
+    out.insert(out.end(), seas_.begin(), seas_.end());
     return out;
 }
 

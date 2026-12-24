@@ -147,6 +147,7 @@ void App::render(float dt, bool text) {
     if (opt_.hour != -2) terrain_.fair = false, terrain_.sky = weather_.at(hours, cam_.x, cam_.y), terrain_.skies(weather_, hours), terrain_.season = map::Weather::month(hours);
     if (opt_.hour != -2 && opt_.rain >= 0) terrain_.sky.rain = float(opt_.rain), terrain_.sky.cloud = std::max(terrain_.sky.cloud, 0.9f), terrain_.sky.base = 500, terrain_.sky.mud = std::max(terrain_.sky.mud, 0.5f);
     terrain_.patient = game_.patient;
+    terrain_.globe.setEra((opt_.owners >= 0 ? opt_.owners : game_.begins / 1440) >= 1339);     // 1 September 1939; the world beyond the chart stands as it did at the start
     parts_.clear();
     auto part = [&, last = worked()]() mutable { const double now = worked(); parts_.push_back(now - last), last = now; };
     terrain_.prepare(cam_, w, h, float(hdr_.height) / h, time_, dt), part();
@@ -518,7 +519,7 @@ int App::run(const Options& o) {
     game_.staff = o.staff, game_.companies = o.companies, game_.hashes = o.hashes;
     game_.trace = o.trace || !o.play.empty() || !o.targets.empty();
     if (o.battle) scenario::villages(world_);
-    labels_.init(world_);
+    labels_.init(world_, terrain_.globe);
     if (o.owners >= 0) world_.setOwners(world_.ownersOn(o.owners));
     {
         const auto all = campaign::readStarts(campaign::findFiles("."));

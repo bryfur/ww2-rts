@@ -222,7 +222,7 @@ void Globe::prepare(const Camera& cam, float w, float h, float month, float wash
         ++done_;
     }
     ready_ = true;
-    for (int k = 0; k < 6; ++k) ready_ = ready_ && least_[size_t(k)] <= std::max(3, skip_[k]);
+    for (int k = 0; k < 6; ++k) ready_ = ready_ && least_[size_t(k)] <= (k < 4 ? 3 : 0);       // whose land it is, whole; the rest may still be coarse
     if (!ready_) return;
     if (seen_ != world_->ownerChanges()) seen_ = world_->ownerChanges(), lines();
 

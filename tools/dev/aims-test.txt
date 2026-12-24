@@ -27,6 +27,8 @@ shot aims2
 click @aims:aside:saar
 expect aim saar put aside
 wait 0.3
+key i
+wait 0.3
 key 4
 go
 until 6:30

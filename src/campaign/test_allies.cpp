@@ -142,15 +142,15 @@ struct Walk {
                     ++words, waiting = -1;
                     if (std::getenv("WW2_TRACE")) tell("      %s %02d:00 %s\n", dateOf(e.hour / 24).c_str(), e.hour % 24, e.text.c_str());
                     const Weighed w = c.weighAlly(e.nation, me);
-                    if (const size_t k = e.text.find(" more sail"); k != std::string::npos && e.text.find(" says yes") != std::string::npos) owed += std::atoi(e.text.c_str() + e.text.find_first_of("0123456789"));
+                    if (const size_t k = e.text.find(" more division"); k != std::string::npos && e.text.find(" says yes") != std::string::npos) owed += std::atoi(e.text.c_str() + e.text.find_first_of("0123456789"));
                     if (const size_t k = e.text.find("cannot keep its word: "); k != std::string::npos) {
                         const int n = std::atoi(e.text.c_str() + k + 22);
                         owed -= n, taken += n;
                         int at_sea = 0;
                         for (auto& v : c.sea.voyages) at_sea += v.what.nation == e.nation;
-                        if (e.text.find("the ships are all at sea") != std::string::npos && !at_sea) fail(c, "\"%s\", and not one of them is at sea", e.text.c_str());
+                        if (e.text.find("all the ships are at sea") != std::string::npos && !at_sea) fail(c, "\"%s\", and not one of them is at sea", e.text.c_str());
                     }
-                    if (e.text.find("what it promised does not come") != std::string::npos) taken += owed, owed = 0;
+                    if (e.text.find("what it promised will not come") != std::string::npos) taken += owed, owed = 0;
                     if (e.text.find("is with us already") != std::string::npos && w.there + w.coming < 10) fail(c, "\"%s\", and nobody is there", e.text.c_str());
                     if (e.text.find("promised us nothing") != std::string::npos && w.word >= 10) fail(c, "\"%s\", and its word stands", e.text.c_str());
                 } else if (e.what == Event::Arrives && e.weight == 3) ++homes, waiting = -1; else if (e.what == Event::Fallen) waiting = -1;

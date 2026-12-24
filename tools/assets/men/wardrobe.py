@@ -90,7 +90,7 @@ class Wardrobe:
             for n, (w, h) in {**self.STUFFS, **dict(stuffs)}.items():
                 page.want(n, w, h)
             return page
-        for px in range(1500, 600, -50):
+        for px in range(1500, 400, -50):
             if filled(px, lambda k, page, px: Garment.wants(k[0], page, k[1], px)).layout():
                 page = filled(px, lambda k, page, px: Garment(k[0], page, k[1], px))
                 page.layout()
@@ -591,7 +591,7 @@ class Wardrobe:
         ph = math.pi + np.arange(n) * TAU / n
         r = np.max([np.hypot(*b.torso_ring(z + k * high / 2, ph, 0.004)[:, :2].T) for k in (-1, 0, 1)], 0)
         r = np.maximum(r, 0.5 * (np.roll(r, 1) + np.roll(r, -1)))           # leather does not follow every fold
-        ring_ = lambda zz, grow: np.stack([np.cos(ph) * (r + grow), np.sin(ph) * (r + grow), np.full(n, zz)], 1)
+        ring_ = lambda zz, grow, more=0.001 if q == 0 else 0.006: np.stack([np.cos(ph) * (r + grow + more), np.sin(ph) * (r + grow + more), np.full(n, zz)], 1)
         m.kind = 'leather'
         R = [ring_(z - high / 2, -0.004), ring_(z - high / 2, 0.002), ring_(z + high / 2, 0.002), ring_(z + high / 2, -0.004)]
         loft(m, R if q == 0 else R[1:3], self.C['belt' if buckle else 'cloth'], leather, b.torso_w, vs=[0, 0.02, 0.98, 1] if q == 0 else [0, 1], crease=30)
@@ -774,10 +774,10 @@ class Wardrobe:
         if q:
             return
         m.kind = 'leather'
-        on = lambda a, z: b.surf(a, z, 0.010)
+        on = lambda a, z: b.surf(a, z, 0.013 + 0.6 * max(self.now.stout, 0))
         for s in (1, -1):
             pts = [on(s * a, z) for a, z in ((33, 1.075), (34, 1.13), (35, 1.19), (36, 1.25), (37, 1.31), (39, 1.36), (43, 1.41), (50, 1.445))]
-            pts += [self.over(s * y, t) for y, t in ((0.098, 0.35), (0.100, 0.5), (0.098, 0.65), (0.092, 0.8))]
+            pts += [self.over(s * y, t, 0.012) for y, t in ((0.098, 0.35), (0.100, 0.5), (0.098, 0.65), (0.092, 0.8))]
             pts += [on(s * a, z) for a, z in ((150, 1.43), (156, 1.39), (163, 1.345), (171, 1.30), (177, 1.27))]
             self.lay(m, pts, wide, leather)
         self.lay(m, [on(180, z) for z in (1.275, 1.23, 1.18, 1.13, 1.08)], wide, leather)

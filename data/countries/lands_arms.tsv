@@ -1,0 +1,351 @@
+# What the countries of lands_economy.tsv had and made of weapons, for src/nation/lands.cpp. kind, from: as in data/nation/designs.tsv. made36, made39: pieces a month on 1 January 1936 and in the autumn of 1939 (in between and after, a straight line for four years at most; a model that comes later is made at the second rate from its day on).
+# had36, had39: pieces in the country on these days, with the troops, in store and in the schools together; what the divisions of data/oob have is counted out of them. price: thousand Reichsmark where it is not the usual one of its kind.
+# All of it from memory of the usual books on each army, rounded; rifles, machine guns, lorries and what was made in a month are the weakest. Whoever knows better changes a row here, and nothing else.
+# New rows of a country at its end.
+id	design	name	kind	from	made36	made39	had36	had39	price	note
+PL	kbk29	Mauser wz.29	rifle	1930-01	1600	4500	900000	1150000		The arms works of Radom
+PL	ckm30	Machine guns wz.30 and wz.28	mg	1931-01	180	270	24000	32000		Warsaw; Brownings, and the Maxims of 1908
+PL	moz31	Mortars wz.31 and wz.36	mortar	1931-01	15	90	900	4100		81 and 46 mm
+PL	bofors37	37 mm wz.36	at_gun	1936-10	12	45	0	1200		Pruszkow, on a licence of Bofors
+PL	arm75	75 mm guns wz.97 and wz.02/26	field_gun	1920-01	0	0	1950	1840		None is made
+PL	haub100	100 mm howitzer wz.14/19	field_gun	1931-01	6	8	600	900		Starachowice
+PL	arm105	105 and 155 mm guns and howitzers	heavy_howitzer	1930-01	4	7	480	600		Starachowice, on French licences
+PL	plot40	40 mm wz.36 and wz.38	flak_light	1937-03	0	18	0	358		On a licence of Bofors; some are sold abroad
+PL	plot75	75 mm wz.36/37	flak_heavy	1938-01	0	4	90	150		Starachowice; the rest are French guns of 1897 to 1924
+PL	tp7	7TP	light_tank	1935-09	2	3	22	139		Ursus; with them 38 Vickers
+PL	tks	TK and TKS	light_tank	1931-01	8	0	530	575		
+PL	r35pl	Renault R 35	medium_tank	1936-01	0	0	0	50		Bought in July 1939
+PL	wz34	Armoured cars wz.29 and wz.34	carrier	1931-01	0	0	100	100		
+PL	c2p	Tractors C2P and C4P	tractor	1937-01	2	14	500	1300		Ursus
+PL	fiat621	Fiat 621 and 508	truck	1935-06	140	330	2200	9000		Ursus, on a licence of Fiat; with what the army calls up
+PL	p11	PZL P.11 and P.7	fighter	1933-01	9	0	300	330		
+PL	p23	PZL P.23	bomber	1936-09	2	0	60	210		
+PL	p37	PZL P.37	bomber	1938-04	0	6	0	96		
+PL	rwd14	RWD 14, Lublin R.XIII and trainers	other_plane	1932-01	25	22	700	1100		
+PL	sub_pl	Submarines	submarine	1931-01	0.01	0.02	3	5		
+PL	ship_pl	Destroyers, minelayers and boats	warship	1930-01	0.01	0.04	4	10		
+RO	vz24ro	ZB vz.24 and Mannlicher	rifle	1924-01	300	2500	650000	1050000		Most came from Brno; Cugir begins in 1938
+RO	zb30ro	ZB 30 of Cugir and ZB 53	mg	1931-01	30	250	12000	24000		
+RO	brandtro	Brandt mortars	mortar	1935-01	5	26	250	1100		Voina, on a French licence
+RO	sch47	47 mm Schneider	at_gun	1936-01	0	3	0	350		Bought in France and Austria; Ploiești begins
+RO	field75ro	75 mm of Krupp, Putilov and Schneider	field_gun	1902-01	0	0	1700	1650		
+RO	sk100ro	100 mm Škoda	field_gun	1930-01	0	0	300	500		Bought at Pilsen
+RO	sk150ro	150 mm Škoda and 105 mm	heavy_howitzer	1934-01	0	0	220	320		Bought at Pilsen
+RO	rh37ro	37 mm Rheinmetall and 25 mm	flak_light	1938-01	0	6	60	200		Astra, on a licence
+RO	vick75	75 mm Vickers	flak_heavy	1937-06	0	5	60	150		Reșița, on a licence
+RO	r2	R-2	light_tank	1937-01	0	0	0	126		Bought at Pilsen: LT-35
+RO	ft17ro	FT-17 and R-1	light_tank	1918-01	0	0	76	111		
+RO	malaxa	Malaxa UE	carrier	1939-10	0	10	10	0		On a French licence
+RO	tract_ro	Gun tractors	tractor	1930-01	0	2	120	350		
+RO	truck_ro	Lorries	truck	1936-01	10	40	1500	5000		Ford of Bucharest and what is bought
+RO	p11ro	PZL P.11f and P.24E	fighter	1935-01	4	2	90	130		IAR, on Polish licences
+RO	iar80	IAR 80	fighter	1941-01	0	8	0	0		
+RO	iar37	IAR 37, 38 and 39	bomber	1937-06	3	12	80	210		
+RO	sm79ro	SM.79, Potez 63 and Blenheim	bomber	1938-01	0	0	0	90		Bought in Italy, France and Britain
+RO	set7	Fleet, SET 7 and trainers	other_plane	1932-01	12	14	350	420		
+RO	sub_ro	Submarines	submarine	1936-01	0	0.02	1	1		
+RO	ship_ro	Destroyers and river monitors	warship	1920-01	0.01	0.02	12	14		
+TR	k98tr	Mauser of Kırıkkale	rifle	1935-01	1200	2500	800000	1000000		
+TR	mg_tr	Maxim, Hotchkiss and ZB 26	mg	1920-01	0	40	11000	18000		
+TR	mort_tr	Mortars	mortar	1932-01	2	8	300	800		
+TR	at_tr	37 and 45 mm anti-tank guns	at_gun	1934-01	0	0	20	60		Soviet guns
+TR	field75tr	75 mm of Krupp, Škoda and Bofors	field_gun	1904-01	0	0	1300	1400		
+TR	how_tr	105 and 150 mm howitzers	heavy_howitzer	1914-01	0	0	230	300		
+TR	aa40tr	40 mm Bofors	flak_light	1937-01	0	0	20	60		
+TR	aa75tr	75 mm Vickers	flak_heavy	1929-01	0	0	40	90		
+TR	t26tr	T-26 and Vickers	light_tank	1934-01	0	0	64	80		A gift of Moscow's friendship in 1934
+TR	ba6tr	BA-6	carrier	1935-01	0	0	34	34		
+TR	tract_tr	Gun tractors	tractor	1930-01	0	0	100	300		
+TR	truck_tr	Lorries	truck	1930-01	0	0	900	3000		Bought abroad
+TR	p24tr	PZL P.24	fighter	1937-03	0	0	40	60		Forty bought, some put together at Kayseri; before them Curtiss Hawks
+TR	bomb_tr	Martin 139, He 111 and Blenheim	bomber	1937-06	0	0	10	75		
+TR	vultee	Vultee V-11 and Breguet 19	dive_bomber	1937-09	0	0	100	120		
+TR	gotha	Gotha 145 and trainers	other_plane	1934-01	4	5	120	200		Kayseri, on a licence
+TR	sub_tr	Submarines	submarine	1928-01	0.01	0.04	5	9		The Golden Horn builds two on a German plan
+TR	ship_tr	Destroyers and repairs	warship	1930-01	0.01	0.02	12	14		
+SE	m38	Mauser m/96 and m/38	rifle	1896-01	1800	5000	480000	560000		Eskilstuna and Husqvarna
+SE	ksp36	Machine guns m/36 and m/37	mg	1932-01	60	330	9000	14000		
+SE	grk29	Mortars m/29	mortar	1929-01	4	30	200	500		
+SE	pvkan	37 mm m/38 Bofors	at_gun	1937-06	0	22	0	180		
+SE	kan02	75 mm m/02	field_gun	1902-01	0	0	480	420		
+SE	haub105	105 mm m/10 and m/39	field_gun	1910-01	2	6	190	240		Bofors
+SE	haub150	150 mm m/06 and m/38	heavy_howitzer	1906-01	1	4	80	110		Bofors
+SE	lvakan40	40 mm m/36 Bofors	flak_light	1936-01	12	45	20	190		
+SE	lvkan75	75 mm m/30 and m/37	flak_heavy	1930-01	3	10	40	150		
+SE	strv38	Strv m/38 and m/39	light_tank	1937-06	0	3	14	80		Landskrona; with the tankettes m/37
+SE	lynx	Armoured cars	carrier	1931-01	0	1	10	45		Landskrona
+SE	tract_se	Tractors	tractor	1930-01	12	40	300	1100		
+SE	volvo	Volvo and Scania lorries	truck	1930-01	170	420	1200	5500		
+SE	j8	Gladiator and Bulldog	fighter	1930-01	0	0	20	62		Bought in Britain
+SE	b3	Ju 86 and Hart	bomber	1936-06	1	3	10	96		Trollhättan, on licences
+SE	b5	B 5 of Trollhättan	dive_bomber	1940-05	0	8	0	0		A Northrop, on a licence
+SE	s6	S 6 and trainers	other_plane	1929-01	3	5	140	200		
+SE	sub_se	Submarines	submarine	1920-01	0.1	0.2	14	18		
+SE	ship_se	Destroyers and coastal ships	warship	1910-01	0.1	0.35	45	52		
+CZ	vz24	ZB vz.24	rifle	1924-01	9000	9000	900000	1000000		Brno: a third is sold abroad
+CZ	zb26	ZB 26 and ZB 37	mg	1926-01	700	1000	42000	58000		Brno
+CZ	minomet	Mortars vz.36	mortar	1936-01	20	40	500	1300		
+CZ	kpuv	37 mm vz.34 and vz.37	at_gun	1934-06	18	40	250	1200		Škoda of Pilsen
+CZ	kan76	80 mm vz.30 and 76 mm	field_gun	1917-01	6	6	820	900		Škoda
+CZ	how100	100 mm vz.14/19 and vz.30	field_gun	1914-01	8	10	900	980		Škoda
+CZ	how150	150 mm vz.25 and vz.37, 105 mm	heavy_howitzer	1925-01	7	10	560	680		Škoda
+CZ	oerl_cz	20 mm guns	flak_light	1936-06	0	20	30	250		
+CZ	pl83	83.5 mm vz.22 and 75 mm vz.37	flak_heavy	1922-01	3	6	170	320		Škoda
+CZ	lt35	LT-34 and LT-35	light_tank	1935-12	6	12	52	350		Pilsen and Prague
+CZ	ha30	Armoured cars	carrier	1930-01	1	0	75	75		
+CZ	praga_t	Praga tractors	tractor	1930-01	25	60	700	1800		
+CZ	tatra	Tatra and Praga lorries	truck	1930-01	250	400	3500	9000		
+CZ	b534	Avia B-534	fighter	1935-01	16	10	180	440		
+CZ	b71	Aero A.100, Marcel Bloch 200 and B-71	bomber	1935-06	8	10	110	260		
+CZ	s328	Letov S 328 and trainers	other_plane	1934-01	20	16	500	900		
+AT	m95	Mannlicher M.95 of Steyr	rifle	1895-01	800	800	350000	400000		
+AT	m30at	MG 30 and Schwarzlose	mg	1930-01	50	60	4500	5500		Steyr
+AT	mortat	Mortars	mortar	1932-01	3	5	80	200		
+AT	boehler	47 mm Böhler	at_gun	1935-06	8	15	30	330		Kapfenberg; sold to many
+AT	m18at	76 mm and 100 mm of the old war	field_gun	1915-01	0	0	260	280		
+AT	m99at	150 mm howitzers	heavy_howitzer	1914-01	0	0	30	40		
+AT	aa_at	40 mm Bofors	flak_light	1936-06	0	2	6	40		
+AT	aa80	80 mm guns	flak_heavy	1918-01	0	0	12	24		
+AT	cv35at	CV.35 of Ansaldo	light_tank	1935-06	0	0	36	72		Bought in Italy
+AT	adgz	ADGZ	carrier	1935-01	1	0	6	27		
+AT	tract_at	Steyr and ADMK	tractor	1935-01	8	12	60	400		
+AT	steyr640	Steyr lorries	truck	1930-01	60	90	700	2500		
+AT	cr32at	Fiat CR.32	fighter	1935-06	0	0	24	69		Bought in Italy
+AT	ca133at	Ca.133 and Ju 86	bomber	1935-06	0	0	8	14		
+AT	falke	Trainers	other_plane	1930-01	3	3	80	150		
+BE	fn35	Mauser of Herstal	rifle	1924-01	1800	4000	560000	720000		
+BE	fn30	FN 30 and Maxim	mg	1930-01	80	160	9000	14500		
+BE	dbt	Mortars and grenade throwers	mortar	1932-01	40	60	1100	2500		
+BE	c47	47 mm of Herstal	at_gun	1932-06	14	22	180	730		
+BE	kan75be	75 mm guns	field_gun	1905-01	2	2	900	920		
+BE	how105be	105, 120 and 155 mm	heavy_howitzer	1917-01	1	2	390	420		
+BE	bofors40be	40 mm Bofors	flak_light	1936-01	0	2	10	52		
+BE	vickers75be	75 mm Vickers	flak_heavy	1933-01	1	2	40	90		
+BE	t13	T-13 and T-15	light_tank	1935-01	5	2	60	250		Familleureux; with twelve French tanks
+BE	vclm	Carriers of Herstal	carrier	1935-01	10	8	60	380		
+BE	tract_be	Tractors	tractor	1930-01	10	25	300	900		
+BE	fordbe	Lorries of Antwerp	truck	1930-01	130	250	2000	9500		Put together by Ford and General Motors
+BE	foxbe	Firefly and Fairey Fox	fighter	1932-01	5	0	100	50		Gosselies
+BE	hurribe	Hurricane, Gladiator and CR.42	fighter	1938-01	0	1	0	40		
+BE	battlebe	Battle and Fox	bomber	1933-01	4	0	50	80		
+BE	sv4	Renard R.31 and trainers	other_plane	1932-01	4	5	150	190		
+NL	hembrug	Mannlicher M.95 of Hembrug	rifle	1895-01	400	1400	300000	350000		
+NL	m20nl	Lewis M.20 and Schwarzlose	mg	1908-01	10	40	7500	8600		
+NL	mort8	Mortars of 8	mortar	1932-01	2	10	60	330		
+NL	sid47	47 mm Böhler	at_gun	1936-01	0	10	20	290		The Hague, on a licence
+NL	tl75	75 mm of 7 Veld	field_gun	1904-01	0	0	310	310		
+NL	how12nl	105 to 150 mm	heavy_howitzer	1912-01	0	0	210	230		
+NL	vic40	40 and 20 mm guns	flak_light	1936-01	0	3	10	200		
+NL	vic75	75 mm Vickers	flak_heavy	1930-01	0	1	18	70		
+NL	m39	Armoured cars DAF and Landsverk	carrier	1935-01	0	1	12	36		
+NL	traj	DAF tractors	tractor	1935-01	5	15	80	500		
+NL	dafnl	Lorries	truck	1930-01	40	90	700	2800		
+NL	d21	Fokker D.XXI	fighter	1938-06	1	3	40	58		
+NL	g1	Fokker G.I	heavy_fighter	1939-04	0	3	0	20		
+NL	t5	Fokker T.V and C.X	bomber	1937-01	2	2	20	40		
+NL	cx	Fokker C.V and trainers	other_plane	1926-01	3	5	160	230		
+NL	sub_nl	Submarines	submarine	1920-01	0.1	0.15	22	23		
+NL	ship_nl	Cruisers, destroyers and minesweepers	warship	1910-01	0.1	0.3	60	64		
+DK	krag	Krag Jørgensen	rifle	1889-01	100	300	120000	130000		
+DK	madsen	Madsen	mg	1902-01	80	140	4000	4800		Sold to half the world
+DK	mortdk	Mortars	mortar	1932-01	1	3	30	110		
+DK	pvk37	37 mm Bofors	at_gun	1937-06	0	3	0	60		On a licence
+DK	kan75dk	75 mm of Krupp	field_gun	1903-01	0	0	120	128		
+DK	how149dk	105 and 149 mm	heavy_howitzer	1916-01	0	0	40	40		
+DK	mk20dk	20 mm Madsen	flak_light	1935-01	5	15	40	220		
+DK	kan75lv	75 mm Vickers	flak_heavy	1932-01	0	0	24	36		
+DK	lynxdk	Landsverk cars	carrier	1937-06	0	0	2	4		
+DK	truckdk	Ford and Triangel lorries	truck	1930-01	80	110	300	900		
+DK	tractdk	Tractors	tractor	1930-01	2	4	20	60		
+DK	gaunt	Gauntlet and Fokker D.XXI	fighter	1936-06	1	0.3	13	36		The army's own works
+DK	cvdk	Fokker C.V and trainers	other_plane	1926-01	2	1	60	75		
+DK	sub_dk	Submarines	submarine	1920-01	0.02	0.05	9	11		
+DK	ship_dk	Torpedo boats	warship	1920-01	0.05	0.08	30	34		
+NO	kragno	Krag of Kongsberg	rifle	1894-01	80	300	180000	190000		
+NO	colt29	Colt M/29 and Madsen	mg	1929-01	10	25	3800	4300		
+NO	mortno	Mortars	mortar	1937-01	0	2	0	70		
+NO	kan75no	75 mm of Ehrhardt	field_gun	1901-01	0	0	190	190		
+NO	how120no	120 mm howitzers	heavy_howitzer	1909-01	0	0	50	50		
+NO	bofors40no	40 mm Bofors	flak_light	1937-01	0	0	0	20		
+NO	k75no	75 mm of Kongsberg	flak_heavy	1932-01	0.3	0.6	14	30		
+NO	truckno	Lorries	truck	1930-01	10	15	250	800		
+NO	tractno	Tractors	tractor	1930-01	0	0	10	40		
+NO	gladno	Gladiator	fighter	1938-06	0	0	0	12		Bought in Britain
+NO	cano	Ca.310 and torpedo aircraft	bomber	1937-01	0.3	0.3	10	30		
+NO	cvno	Fokker C.V and Tiger Moth	other_plane	1926-01	1.5	1.5	80	90		Kjeller
+NO	sub_no	Submarines	submarine	1915-01	0	0	9	9		
+NO	ship_no	Destroyers and boats	warship	1900-01	0.05	0.12	58	60		
+FI	m27	Rifles M/27 and M/28	rifle	1928-01	700	900	250000	290000		
+FI	m32	Maxim and Lahti	mg	1932-01	90	130	5600	7300		
+FI	suomimort	Tampella mortars	mortar	1932-01	8	22	120	480		
+FI	pstk37	37 mm Bofors	at_gun	1936-06	0	7	0	60		Tampella and the state works, on a licence
+FI	k02	76 mm guns of the Tsar	field_gun	1902-01	0	0	380	390		
+FI	h122	105 and 122 mm howitzers	field_gun	1909-01	0	0.6	80	100		
+FI	h152	105 to 152 mm guns	heavy_howitzer	1909-01	0	0	100	110		
+FI	itk40	40 and 20 mm guns	flak_light	1937-06	0	2	10	90		
+FI	itk76	76 mm Bofors and older guns	flak_heavy	1928-01	0	1	30	50		
+FI	vicfi	Vickers 6 ton	light_tank	1938-07	0	0	32	58		26 without their guns, and Renaults of 1917
+FI	truckfi	Lorries	truck	1932-01	30	90	400	1800		
+FI	tractfi	Tractors	tractor	1930-01	0	1	20	60		
+FI	d21fi	Fokker D.XXI	fighter	1937-06	0.5	3	17	56		Tampere, on a licence; with ten Bulldogs
+FI	blenfi	Blenheim	bomber	1937-07	0	0	0	17		Bought in Britain
+FI	cxfi	Fokker C.X, C.V and trainers	other_plane	1936-06	2	2	130	170		
+FI	sub_fi	Submarines	submarine	1930-01	0.05	0.02	4	5		
+FI	ship_fi	Coastal ships and boats	warship	1920-01	0.02	0.03	9	12		
+EE	rif_ee	Rifles	rifle	1891-01	60	100	105000	120000		Tallinn
+EE	mg_ee	Maxim and Madsen	mg	1910-01	5	10	3400	3900		
+EE	mort_ee	Mortars	mortar	1932-01	0	2	10	40		
+EE	at_ee	37 mm guns	at_gun	1936-01	0	0	0	44		
+EE	field_ee	18 pounder and 76 mm	field_gun	1902-01	0	0	170	170		
+EE	how_ee	105 to 155 mm	heavy_howitzer	1908-01	0	0	45	50		
+EE	aa_ee	20 and 40 mm guns	flak_light	1937-01	0	0	0	20		
+EE	tank_ee	Renault FT and TKS	light_tank	1918-01	0	0	18	18		
+EE	car_ee	Armoured cars	carrier	1920-01	0	0	10	10		
+EE	truck_ee	Lorries	truck	1930-01	2	2	120	300		
+EE	air_ee	Bulldog and Gladiator	fighter	1930-01	0	0	12	12		
+EE	oth_ee	Anson, Hart and trainers	other_plane	1930-01	0.3	0.3	40	50		
+EE	sub_ee	Submarines	submarine	1936-06	0	0	0	2		
+LV	rif_lv	Rifles	rifle	1891-01	40	80	140000	165000		
+LV	mg_lv	Vickers, Maxim and Madsen	mg	1910-01	5	10	3600	4300		
+LV	mort_lv	Mortars	mortar	1932-01	0	3	20	70		
+LV	at_lv	47 mm Böhler	at_gun	1937-01	0	0	0	60		
+LV	field_lv	18 pounder and 76 mm	field_gun	1902-01	0	0	230	240		
+LV	how_lv	114 and 155 mm	heavy_howitzer	1908-01	0	0	55	60		
+LV	aa_lv	20 and 40 mm guns	flak_light	1937-01	0	0	0	30		
+LV	tank_lv	Vickers and Carden Loyd	light_tank	1935-01	0	0	18	27		
+LV	car_lv	Armoured cars	carrier	1920-01	0	0	6	6		
+LV	truck_lv	Ford Vairogs	truck	1936-06	2	15	150	500		
+LV	air_lv	Gladiator	fighter	1937-06	0	0	12	25		
+LV	oth_lv	Letov and trainers	other_plane	1930-01	1	1	60	75		
+LV	sub_lv	Submarines	submarine	1926-01	0	0	2	2		
+LT	rif_lt	Mauser of Brno and Herstal	rifle	1924-01	10	20	130000	150000		
+LT	mg_lt	Maxim and ZB 26	mg	1910-01	3	5	3300	4000		
+LT	mort_lt	Mortars	mortar	1932-01	0	1	40	130		
+LT	at_lt	20 mm Oerlikon	at_gun	1937-01	0	0	0	150		
+LT	field_lt	75 mm guns	field_gun	1897-01	0	0	120	130		
+LT	how_lt	105 and 155 mm	heavy_howitzer	1913-01	0	0	70	100		
+LT	aa_lt	75 mm Vickers	flak_heavy	1935-01	0	0	6	12		
+LT	tank_lt	Vickers and FT	light_tank	1935-01	0	0	28	44		
+LT	car_lt	Landsverk cars	carrier	1935-01	0	0	6	6		
+LT	truck_lt	Lorries	truck	1930-01	0	0	150	400		
+LT	air_lt	CR.20, D.501 and Gladiator	fighter	1928-01	0	0	28	35		
+LT	anbo	ANBO	other_plane	1929-01	2	2	60	90		Kaunas
+HU	m35	Mannlicher M.35	rifle	1935-01	1300	3500	340000	450000		Budapest
+HU	solo31	Solothurn and Schwarzlose	mg	1931-01	40	120	6500	9800		
+HU	mort_hu	Mortars M.36	mortar	1936-01	2	40	60	500		
+HU	at36hu	37 mm M.36 and 47 mm	at_gun	1936-06	0	18	0	280		
+HU	field_hu	80 mm and 76 mm Böhler	field_gun	1905-01	2	2	330	430		
+HU	how105hu	105 mm M.37	field_gun	1937-06	0	3	70	180		Diósgyőr
+HU	how149hu	149 mm howitzers	heavy_howitzer	1914-01	0	2	55	130		
+HU	aa40hu	40 mm Bofors	flak_light	1937-01	1	10	6	90		Győr and Diósgyőr, on a licence; many are sold abroad
+HU	aa80hu	80 mm Bofors	flak_heavy	1930-01	0.5	2	20	60		
+HU	cv35hu	CV.35 of Ansaldo	light_tank	1935-06	0	0	30	140		Bought in Italy
+HU	toldi	Toldi	light_tank	1940-04	0	6	0	0		On a licence of Landsverk
+HU	csaba	Csaba	carrier	1939-12	0	3	0	0		Weiss Manfred
+HU	pavesihu	Pavesi and Hansa Lloyd	tractor	1928-01	6	15	150	500		
+HU	botond	Rába Botond and others	truck	1937-06	40	140	900	3500		Gyor
+HU	cr32hu	CR.32 and CR.42	fighter	1936-01	0	0	26	110		Bought in Italy
+HU	ju86hu	Ju 86	bomber	1937-01	0	0	10	80		Bought in Germany
+HU	wm21	WM 21 and trainers	other_plane	1929-01	3	7	120	240		
+YU	m24yu	Mauser of Kragujevac	rifle	1928-01	3000	5000	800000	1100000		
+YU	zb30yu	ZB 30J	mg	1936-06	60	400	14000	22000		Kragujevac
+YU	mort_yu	Mortars	mortar	1934-01	10	60	600	2100		
+YU	at37yu	37 and 47 mm Škoda	at_gun	1937-01	0	10	20	700		Bought at Pilsen, and Kragujevac
+YU	field_yu	75 to 80 mm guns	field_gun	1897-01	2	3	1650	1700		
+YU	how100yu	100 mm Škoda	field_gun	1914-01	1	2	380	440		
+YU	how155yu	105 to 155 mm	heavy_howitzer	1914-01	0	0	360	440		
+YU	aa15yu	15 mm ZB 60 and 20 mm	flak_light	1937-06	0	2	10	120		
+YU	aa75yu	75 and 83.5 mm Škoda	flak_heavy	1928-01	0	0	60	160		
+YU	ft17yu	FT-17 and S-I-D	light_tank	1918-01	0	0	50	64		
+YU	car_yu	Armoured cars	carrier	1930-01	0	0	5	5		
+YU	tract_yu	Tractors	tractor	1930-01	0	2	60	250		
+YU	praga_yu	Praga of Rakovica	truck	1937-01	2	40	700	2800		
+YU	fury	Hawker Fury	fighter	1932-01	2	1	70	70		
+YU	hurriyu	Hurricane and Bf 109	fighter	1938-12	0	2	0	20		Zemun, on a licence
+YU	do17yu	Do 17	bomber	1938-01	0	3	0	45		Kraljevo, on a licence
+YU	br19	Breguet 19 and Potez 25	dive_bomber	1926-01	3	0	280	220		
+YU	oth_yu	Trainers	other_plane	1928-01	8	10	250	350		
+YU	sub_yu	Submarines	submarine	1928-01	0	0	4	4		
+YU	ship_yu	Destroyers and torpedo boats	warship	1910-01	0.02	0.06	14	17		
+BG	man95	Mannlicher M.95 and Mauser	rifle	1895-01	100	200	330000	430000		
+BG	mg_bg	Schwarzlose and ZB 39	mg	1908-01	5	20	4200	8000		
+BG	mort_bg	Mortars	mortar	1936-01	0	5	40	250		
+BG	at_bg	37 mm Pak	at_gun	1937-01	0	0	0	150		Bought in Germany
+BG	field_bg	75 mm of Krupp and Schneider	field_gun	1904-01	0	0	480	540		
+BG	how_bg	105 and 150 mm	heavy_howitzer	1909-01	0	0	110	200		
+BG	aa_bg	20 mm guns	flak_light	1937-01	0	0	10	80		
+BG	aa88bg	88 mm Flak	flak_heavy	1937-06	0	0	6	30		
+BG	cv33bg	CV.33 and Vickers	light_tank	1935-01	0	0	14	22		
+BG	truck_bg	Lorries	truck	1930-01	0	2	400	1200		
+BG	tract_bg	Tractors	tractor	1930-01	0	0	30	150		
+BG	avia_bg	Avia B-534 and PZL P.24	fighter	1937-01	0	0	20	100		
+BG	p43	PZL P.43 and Do 17	bomber	1937-06	0	0	12	60		
+BG	dar	DAR and trainers	other_plane	1926-01	4	4	80	160		
+GR	y1930	Mannlicher Schönauer and Mauser	rifle	1903-01	0	0	380000	470000		
+GR	hot_gr	Hotchkiss	mg	1924-01	0	0	7500	10500		
+GR	mort_gr	Brandt mortars	mortar	1932-01	0	4	160	315		
+GR	at_gr	37 mm guns	at_gun	1938-01	0	0	0	24		
+GR	m65	75 mm mountain guns	field_gun	1906-01	0	0	720	760		Schneider and Danglis
+GR	m105gr	85 and 105 mm Schneider	field_gun	1925-01	0	0	290	290		
+GR	h155gr	155 mm howitzers	heavy_howitzer	1917-01	0	0	108	108		
+GR	aa37gr	20 and 37 mm Rheinmetall	flak_light	1938-01	0	0	8	160		
+GR	aa88gr	80 and 88 mm	flak_heavy	1935-01	0	0	6	30		
+GR	truck_gr	Lorries	truck	1930-01	0	0	300	900		
+GR	tract_gr	Tractors	tractor	1930-01	0	0	20	60		
+GR	tank_gr	FT-17 and Vickers	light_tank	1918-01	0	0	13	15		
+GR	p24gr	PZL P.24	fighter	1937-03	0	0	12	40		Bought in Poland
+GR	potezgr	Potez 63 and Breguet 19	bomber	1927-01	0	0	50	40		
+GR	hs126gr	Hs 126 and trainers	other_plane	1930-01	2	3	90	120		Phaleron
+GR	sub_gr	Submarines	submarine	1927-01	0	0	6	6		
+GR	ship_gr	Destroyers	warship	1912-01	0.01	0.04	24	26		
+CH	k31	Karabiner 31	rifle	1933-01	3000	7000	420000	530000		Bern
+CH	lmg25	Machine guns 25 and 11	mg	1925-01	60	200	8800	13000		
+CH	mw33	Mortars 33	mortar	1933-01	5	40	80	700		
+CH	ik35	47 mm of Thun	at_gun	1935-06	8	40	10	480		On a licence of Böhler
+CH	f75ch	75 mm guns	field_gun	1903-01	0	0	520	520		
+CH	h105ch	105 mm Bofors	field_gun	1935-06	1	8	10	80		Thun, on a licence
+CH	h12ch	120 and 150 mm	heavy_howitzer	1912-01	0	0	150	155		
+CH	oerlikon	20 mm Oerlikon	flak_light	1937-06	10	60	0	60		Most are sold abroad
+CH	flab75	75 mm of Thun	flak_heavy	1938-06	0	4	0	20		
+CH	pz39	Panzerwagen 39	light_tank	1939-04	0	1	2	10		From Prague
+CH	saurer	Saurer and Berna	truck	1930-01	70	160	700	4500		
+CH	tract_ch	Tractors	tractor	1930-01	5	15	60	400		
+CH	bf109ch	Dewoitine D.27 and Bf 109	fighter	1931-01	0	0	60	100		Bought in Germany
+CH	c35	C.35 and Fokker C.V	bomber	1937-01	2	2	50	120		
+CH	oth_ch	Trainers	other_plane	1930-01	2	4	70	120		
+PT	m37pt	Mauser and Mannlicher	rifle	1904-01	50	200	220000	330000		
+PT	mg_pt	Vickers, Lewis and Madsen	mg	1916-01	0	0	3800	6500		
+PT	mort_pt	Mortars	mortar	1931-01	0	2	70	200		
+PT	at_pt	37 mm guns	at_gun	1937-01	0	0	0	20		
+PT	field_pt	75 mm guns	field_gun	1904-01	0	0	230	240		
+PT	how_pt	105 to 150 mm	heavy_howitzer	1917-01	0	0	60	80		
+PT	aa_pt	20 to 75 mm guns	flak_light	1937-01	0	0	4	20		
+PT	tank_pt	Vickers and Renault	light_tank	1931-01	0	0	9	14		
+PT	truck_pt	Lorries	truck	1930-01	0	0	200	700		
+PT	air_pt	Fury and Gladiator	fighter	1934-01	0	0	3	18		
+PT	bom_pt	Ju 52 and Ju 86	bomber	1935-01	0	0	14	20		
+PT	oth_pt	Trainers	other_plane	1930-01	2	2	80	110		Alverca
+PT	sub_pt	Submarines	submarine	1934-01	0	0	3	3		
+PT	ship_pt	Destroyers and sloops	warship	1930-01	0.02	0.02	14	16		
+IE	smle	Lee Enfield	rifle	1907-01	0	0	45000	60000		
+IE	vic_ie	Vickers, Lewis and Bren	mg	1912-01	0	0	1000	1300		
+IE	mort_ie	Mortars	mortar	1935-01	0	0	4	24		
+IE	field_ie	18 pounder	field_gun	1904-01	0	0	24	34		
+IE	how_ie	4.5 inch howitzers	heavy_howitzer	1908-01	0	0	4	12		
+IE	aa_ie	40 mm and 3 inch	flak_light	1937-01	0	0	4	10		
+IE	lands_ie	Landsverk tanks and cars	carrier	1935-01	0	0	4	20		
+IE	truck_ie	Ford of Cork	truck	1930-01	60	60	120	400		
+IE	glad_ie	Gladiator	fighter	1938-01	0	0	4	4		
+IE	oth_ie	Lysander, Anson and trainers	other_plane	1935-01	0	0	16	30		
+SK	vz24sk	ZB vz.24	rifle	1924-01	500	1200	180000	180000		Považská Bystrica
+SK	zb26sk	ZB 26 and ZB 37	mg	1926-01	0	40	8000	8000		
+SK	mort_sk	Mortars vz.36	mortar	1936-01	0	0	200	200		
+SK	kpuvsk	37 mm vz.37	at_gun	1937-01	0	6	180	180		Dubnica
+SK	field_sk	80 mm and 75 mm	field_gun	1917-01	0	2	230	230		Dubnica
+SK	how_sk	100 and 150 mm	heavy_howitzer	1914-01	0	1	120	120		
+SK	aa_sk	20 mm and 83.5 mm	flak_light	1922-01	0	3	60	60		
+SK	lt35sk	LT-35	light_tank	1935-12	0	0	52	52		
+SK	ha_sk	Armoured cars	carrier	1930-01	0	0	18	18		
+SK	truck_sk	Lorries	truck	1930-01	0	0	1500	1500		
+SK	b534sk	Avia B-534	fighter	1935-01	0	0	79	79		
+SK	s328sk	S 328 and trainers	other_plane	1934-01	0	0	150	150		

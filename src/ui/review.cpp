@@ -66,6 +66,13 @@ void Ui::reviewOpen(app::Game& g, int foe) {
     if (won > 20) r.story.push_back("Our armies stand on enemy soil.");
     if (foe) { r.story.clear(); std::vector<std::string> still; for (size_t i = 1; i < c.nations.size() && i < 64; ++i) if (c.enemies(me, uint8_t(i)) && !c.nations[i].fallen) still.push_back(the(c.nations[i].name)); r.story.push_back(still.empty() ? "Nobody else is at war with us." : "The war goes on: " + andList(still) + (still.size() > 1 ? " are" : " is") + " still at war with us."); }
 
+    // The treaty it ended with, in its own words: the first three lines that are about more than prisoners.
+    if (!foe && (r.end == Account::Peace || r.end == Account::Armistice)) if (const peace::Treaty* t = c.affairs.last(); t && c.cabinets && ((t->first | t->second) >> std::max(0, int(c.cabinets.power[me])) & 1)) {
+        std::string all;
+        for (size_t i = 0, n = 0; i < t->lines.size() && n < 3; ++i) if (t->draft[i].kind != peace::Article::Captives) all += (n++ ? ". " : "") + t->lines[i];
+        if (!all.empty()) r.story.push_back("The treaty: " + all + ".");
+    }
+
     // The price: what had been lost before this war is taken off, day by day out of the tolls.
     auto before = [&](int n) { Review::Price p; p.nation = n; for (auto& t : c.tolls) if (t.nation == n && t.day * 24 + 23 < r.from) p.dead = t.dead, p.taken = t.prisoners + t.interned, p.tanks = t.tanks, p.planes = t.planes; return p; };
     auto price = [&](int n, bool ours) {

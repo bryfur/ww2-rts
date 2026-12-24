@@ -88,6 +88,7 @@ peace::View Campaign::tableView(uint8_t loser, uint8_t victor) const {
         for (size_t o = 1; o < nations.size(); ++o) if (enemies(n, uint8_t(o)) && !nations[o].fallen && k.power[o] >= 0 && std::none_of(who.begin(), who.end(), [&](auto& x) { return x.first == o; }) && (q.rival < 0 || (!(w.near[p] & bit(k.power[o])) && !q.sea) || (w.side[k.power[o]].day30 > w.side[q.rival].day30 && q.sea == !(w.near[p] & bit(k.power[o]))))) q.rival = k.power[o], q.busy = true, q.sea = !(w.near[p] & bit(q.rival));       // one that it cannot reach by land before all others
         for (size_t o = 0; o < k.nation.size(); ++o) if (int(o) != p) { q.fears[o] = int16_t(s.alarm(p, int(o))); if (s.pledged(p, int(o), -1) >= 12 || s.pledged(int(o), p, -1) >= 12 || friends(n, k.nation[o])) if (k.nation[o]) q.word |= bit(int(o)); }
         for (auto& r : affairs.data->regimes) if (r.power == p && s.holds(r.needs)) { q.votes = r.votes, q.hunts = r.hunts; break; }
+        if (s.replaced(p) >= 0) q.votes = s.heldBy(p) < 0, q.hunts = false;
         v.parties.push_back(q);
     }
     // The lands: whose by right, who stands there, whose before. Those of a party, or taken by one of them.
@@ -243,6 +244,14 @@ void Campaign::keep() {
             if (Country* b = books(land(x.to))) b->economy.gain(much);
             if (Country* b = books(land(x.by))) b->economy.gain(-much);
         }
+        // An army has a limit as long as the paper is kept: what is raised beyond it is counted by the other side.
+        if (t.broke < 0 && today % 7 == 3 && !t.armistice) for (auto& x : t.draft) if (x.kind == peace::Article::Army && land(x.by) && !war(land(x.by))) {
+            const uint8_t n = land(x.by);
+            int many = 0;
+            for (auto& u : units) many += u.nation == n && !u.gone_() && u.state != State::Mobilising && types[size_t(u.type)].kind != Type::Fortress && u.men >= 6000;
+            if (n != player && many > x.size + 2) limit(n, x.size);
+            else if (n == player && many * 10 > (x.size + 2) * 12 && today % 28 == 3) { for (int o = 0; o < states::kPowers; ++o) if (t.first & bit(o)) cabinets.states.anger(o, x.by, 60); say(Event::Note, chair, -1, 2, cabinets.states.The(t.chair) + " has counted " + std::to_string(many) + " of our divisions, where the treaty allows " + std::to_string(x.size)).other = n; }
+        }
         for (int p = 0; p < states::kPowers; ++p) if ((t.second & bit(p)) && land(p) && p != me && (today + p) % 7 == 0) {
             const uint8_t n = land(p);
             if (t.armistice || t.cost[p] < 200 || today - t.day < 300 || nations[n].fallen || war(n)) continue;
@@ -254,7 +263,7 @@ void Campaign::keep() {
             if (strain > 60 && mine.broke < 0) {
                 mine.broke = int8_t(p);
                 for (int o = 0; o < states::kPowers; ++o) if (t.first & bit(o)) cabinets.states.anger(o, p, 80);
-                say(Event::Note, n, -1, chair == player ? 3 : 2, cabinets.states.The(p) + " no longer keeps the treaty: it raises divisions that it may not have, and stops paying").other = chair;
+                say(Event::Broken, n, -1, chair == player ? 3 : 2, cabinets.states.The(p) + " no longer keeps the treaty: it raises divisions that it may not have, and stops paying").other = chair;
                 std::erase_if(mine.draft, [&](auto& x) { return x.by == p && (x.kind == peace::Article::Army || x.kind == peace::Article::Money || x.kind == peace::Article::Empty); });
             } else if (strain > 160 && mine.broke == p && back > 0) {
                 mine.over = today;
@@ -272,6 +281,25 @@ void Campaign::keep() {
         }
     }
 }
+// A war that has worn both out, or that one of them can only lose: once a month those who lead a side find out whether there is a treaty that both could sign. Nobody of the player's is sat down unasked:
+// he hears that the other would come.
+void Campaign::weariness() {
+    const int today = hour / 24;
+    if (today % 30 != 11 || affairs.table.state == peace::Table::Open) return;
+    for (int i : at_war_) for (int j : at_war_) if (i < j && enemies(uint8_t(i), uint8_t(j)) && !nations[size_t(i)].fallen && !nations[size_t(j)].fallen && cabinets.power[size_t(i)] >= 0 && cabinets.power[size_t(j)] >= 0) {
+        const uint8_t a = uint8_t(i), b = uint8_t(j);
+        if (hour - std::max(nations[a].warSince, nations[b].warSince) < 24 * 240) continue;
+        // Only the leaders of either side: whoever has a stronger friend against the same enemy waits for him.
+        bool leads = true;
+        for (int o : at_war_) for (auto [me, him] : {std::pair{a, b}, {b, a}}) leads &= o == me || !friends(me, uint8_t(o)) || !enemies(uint8_t(o), him) || nations[size_t(o)].fallen || cabinets.states.view().side[std::max(0, int(cabinets.power[size_t(o)]))].day30 <= cabinets.states.view().side[cabinets.power[me]].day30;
+        const auto& v = cabinets.states.view();
+        if (!leads || (v.silent & (bit(cabinets.power[a]) | bit(cabinets.power[b])))) continue;
+        if (!wouldTalk(a, b)) continue;
+        if (a == player || b == player) { const uint8_t o = a == player ? b : a; say(Event::Asks, o, -1, 3, cabinets.states.The(cabinets.power[o]) + " would sit down with us and talk about peace").other = player; }
+        else talks(a, b, nullptr, true);
+        return;
+    }
+}
 // The victor marches into what the armistice had left free.
 bool Campaign::breakTruce(uint8_t n, uint8_t by) {
     for (auto& t : affairs.treaties) if (t.over < 0 && t.armistice && (t.second & bit(cabinets.power[n])) && t.chair == cabinets.power[by]) {
@@ -280,7 +308,7 @@ bool Campaign::breakTruce(uint8_t n, uint8_t by) {
         for (int c : ground->landCells) if (law[size_t(c)] == n && owner[size_t(c)] == n) owner[size_t(c)] = by;
         ++version;
         for (size_t o = 0; o < cabinets.nation.size(); ++o) if (int(o) != t.chair) cabinets.states.anger(int(o), t.chair, 60);
-        say(Event::Note, by, seat(n), 3, cabinets.states.The(t.chair) + " breaks the armistice and marches into the unoccupied part of " + cabinets.states.the(cabinets.power[n])).other = n;
+        say(Event::Broken, by, seat(n), 3, cabinets.states.The(t.chair) + " breaks the armistice and marches into the unoccupied part of " + cabinets.states.the(cabinets.power[n])).other = n;
         rebuild();
         return true;
     }
@@ -431,6 +459,7 @@ void Campaign::enact(const peace::Table& t) {
     for (auto& x : r.draft) {
         if (x.kind == Article::Pact) a.lonely |= bit(x.by);
         if (x.kind == Article::Rule && x.size == 3) a.governs[x.by] = x.to;
+        if (x.kind == Article::Rule && x.size == 1) a.elects |= bit(x.by);
     }
     cabinets.states.agreed(a);
     r.day = hour / 24;

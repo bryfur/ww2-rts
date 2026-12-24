@@ -257,3 +257,32 @@ treaty.others	means	foe	Its divisions there are free now.
 treaty.others	means	hard	It is a hard treaty, and everybody has read it.
 treaty.others	means	-	We did not sit at that table.
 treaty.others	go	-	See the map
+exile	picture	-	sea empty road
+exile	head	ours	Our government goes to {seat}
+exile	head	-	The {people} government goes to {seat}
+exile	text	-	The ministers have left the country. They have not signed anything, and their war goes on.
+exile	text	-	Some {men} men have followed them.
+exile	text	-	{tons} tons of its warships sail under its flag.
+exile	brief	-	The {people} government goes to {seat}.
+exile	means	ours	What is left to us is the fleet, the men who came along, and whoever listens to us at home.
+exile	means	guest	They are our guests. Their men will stand beside ours when they have been armed.
+exile	means	hostile	The land is ours to govern, and its people will listen to {seat}.
+exile	means	-	Its army is gone, and we have an ally without a country.
+exile	go	-	See the map
+freed	picture	-	empty march road
+freed	head	-	{Who} is free
+freed	text	-	Troops of {whom} had held it for {held} days.
+freed	brief	-	{Who} is free.
+freed	means	-	What was found there lies on your desk.
+freed	go	-	See the map
+broken	picture	-	march road tanks
+broken	head	march	{Who} breaks the armistice
+broken	head	-	{Who} no longer keeps the treaty
+broken	text	march	Troops of {who} march into the part of the country that had been left free.
+broken	text	!march	It raises divisions that the treaty forbids, and has stopped paying.
+broken	text	-	Everybody who has a paper from {who} reads it again today.
+broken	brief	-	{Who} has broken a treaty.
+broken	means	foe	Nobody will believe the next paper it signs.
+broken	means	-	It is ours to say what follows: look away, warn it, or march.
+broken	go	-	See the map
+

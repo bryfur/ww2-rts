@@ -61,6 +61,10 @@ void States::agreed(const Signing& a) {
             for (int o = 0; o < n; ++o) if (!((a.first | a.second) & bit(o)) && o != p) alarm_[o][a.chair] = int16_t(std::min(800, alarm_[o][a.chair] + std::min(80, cost / 10)));
         }
         if (a.governs[p] >= 0) governs_[p] = a.governs[p];
+        if (a.governs[p] >= 0 || (a.elects & bit(p))) {          // another government: whoever feared the old one is less on his guard
+            replaced_[p] = last_.day;
+            for (int o = 0; o < n; ++o) if (o != p) alarm_[o][p] = int16_t(alarm_[o][p] * 6 / 10);
+        }
         if (a.lonely & bit(p)) for (int o = 0; o < n; ++o) if (o != p && !(others & bit(o))) word_[p][o] = 0, released_[p] |= bit(o), std::erase_if(treaties_, [&](auto& t) { return t.kind == 3 && ((t.a == p && t.b == o) || (t.a == o && t.b == p)); });
         if (a.lonely & bit(p)) for (int o = 0; o < n; ++o) if (others & bit(o)) treaties_.push_back({0, int8_t(p), int8_t(o), last_.day});
     }

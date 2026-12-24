@@ -634,6 +634,7 @@ bool States::aims(const Row& a) const {
 }
 void States::row(int r) {
     const Row& a = data->acts[size_t(r)];
+    if (replaced_[a.power] >= 0 && (a.told || a.what == Row::Claim || a.what == Row::Join)) return;        // those who did such things do not govern any more
     if (a.told || a.dated) {                                               // a crime of the state: no urge and no chance, but its day. Nobody orders, hastens or prevents it, and it is missing from no world in which that state exists
         if (done_[size_t(r)] < 0 && !last_.side[a.power].beaten && holds(a.needs, last_)) carry(r);
         return;

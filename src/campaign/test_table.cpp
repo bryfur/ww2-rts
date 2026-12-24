@@ -54,6 +54,11 @@ int main(int argc, char** argv) {
     c.affairs.on = true;
     while (c.since() < 4 * 24) c.step();
     check(c.enemies(fr, de) && c.enemies(gb, de) && bool(c.affairs), "4 September 1939: France and Britain are at war with Germany, and there is a table");
+    {   // Nobody sits down in the first week of a war that he thinks to win.
+        std::string why;
+        const bool comes = c.wouldTalk(gb, de, &why);
+        check(!comes, "in the first week nobody comes to a table: " + why);
+    }
     {   // France alone asks. Britain fights on: an armistice, part of the country stays free, some divisions with it, nothing by right.
         Campaign a = c;
         const size_t from = a.events.size();

@@ -404,13 +404,13 @@ struct Passage { int unit; int32_t hour, cell; };              // by sea, on a k
 struct Event {
     int32_t hour = 0, cell = -1;                                // -1: nowhere in particular
     std::string text;
-    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front, Line, Word, Treaty } what = Note;
+    enum What : uint8_t { Note, War, TownFalls, Lost, Interned, FallsBack, Strikes, Arrives, Garrison, Fallen, Asks, Done, Stuck, Demand, Fought, Raid, Sea, Front, Line, Word, Treaty, Exile, Freed, Broken } what = Note;
     uint8_t nation = 0, other = 0;                              // whose news it is, and against whom
     int8_t weight = 1;                                          // 0 detail, 1 worth a line, 2 worth slowing down for, 3 worth stopping for
     int32_t unit = -1, hq = -1;
     bool secret = false;                                        // only its own side knows
     int8_t minute = 0;                                          // of the hour, where that is known
-    int32_t squadron = -1;                                      // of Sea: whose it is. Treaty: which of Affairs::treaties. Word: what an ally answers to a request (nation: whose answer, other: who has asked)
+    int32_t squadron = -1;                                      // of Sea: whose it is. Treaty: which of Affairs::treaties. Exile: a government goes abroad (other: to whom). Freed: a land is its own again (other: who had held it). Broken: an armistice or a peace (other: with whom). Word: what an ally answers to a request (nation: whose answer, other: who has asked)
 };
 // Losses of a day, for graphs. Totals are in Nation.
 struct Toll { int32_t day = 0; uint8_t nation = 0; int32_t dead = 0, prisoners = 0, interned = 0, scattered = 0, tanks = 0, planes = 0; };
@@ -1237,7 +1237,7 @@ private:
     void rights();
     void helpers(), shutRoutes(Country& b);                     // help.cpp
     void holds(), guardLands(), abroad();                         // occupied.cpp
-    void keep(), tables(), enact(const peace::Table& t), limit(uint8_t nation, int divisions);         // treaty.cpp
+    void keep(), weariness(), tables(), enact(const peace::Table& t), limit(uint8_t nation, int divisions);         // treaty.cpp
     void handOver();
     void barracks();
     void goHome(Unit& u);

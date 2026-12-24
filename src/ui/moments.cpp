@@ -85,8 +85,8 @@ std::string fill(const std::string& t, const std::map<std::string, std::string>&
     return out;
 }
 int rankOf(const std::string& key) {                             // which of two that come in one hour has the headline
-    static const char* const order[] = {"treaty.ours", "treaty.others", "falls.us", "capital.ours", "war.on_us", "war.by_us", "falls.foe", "falls.friend", "capital.theirs", "capital.friend", "war.turns", "war.with_us", "war.on_friend", "lost.ours", "shut.ours", "capital.free",
-        "lost.theirs", "shut.theirs", "battle.lost", "battle.won", "falls.others", "war.others", "capital.others", "lands.ours", "lands.friend", "leaves.friend"};
+    static const char* const order[] = {"treaty.ours", "treaty.others", "broken", "freed", "falls.us", "capital.ours", "war.on_us", "war.by_us", "falls.foe", "falls.friend", "capital.theirs", "capital.friend", "war.turns", "war.with_us", "war.on_friend", "lost.ours", "shut.ours", "capital.free",
+        "lost.theirs", "shut.theirs", "battle.lost", "battle.won", "exile", "falls.others", "war.others", "capital.others", "lands.ours", "lands.friend", "leaves.friend"};
     for (int i = 0; i < int(std::size(order)); ++i) if (key == order[i]) return 100 - i;
     return 0;
 }
@@ -330,6 +330,30 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         s.town = e.cell;
         break;
     }
+    case Event::Exile: {                                        // a government goes abroad: an ally's, or one of a country we have taken
+        const peace::Exile* x = c.exileOf(e.nation);
+        if (!x || (e.nation != me && !c.friends(me, e.nation) && !c.enemies(me, e.nation))) return false;
+        s.key = "exile", s.shows = e.other;
+        s.facts.insert(e.nation == me ? "ours" : e.other == me ? "guest" : c.enemies(me, e.nation) ? "hostile" : "ally");
+        s.known["seat"] = english(c.city(e.other));
+        if (x->men >= 1000) s.known["men"] = rough(x->men);
+        if (x->ships >= 20) s.known["tons"] = thousands(x->ships) + ",000";
+        s.town = e.cell;
+        break;
+    }
+    case Event::Freed: {
+        if (e.nation != me && !c.friends(me, e.nation) && !c.enemies(me, e.other)) return false;
+        s.key = "freed", s.shows = c.owner[size_t(std::max(0, c.seat(e.nation)))];
+        for (auto& x : c.affairs.freed) if (x.land == e.nation && x.from == e.other) s.known["held"] = say("%d", int(x.day - x.since));
+        s.town = e.cell;
+        break;
+    }
+    case Event::Broken:
+        if (e.nation != me && e.other != me && !c.enemies(me, e.nation) && !c.friends(me, e.other)) return false;
+        s.key = "broken", s.shows = e.nation;
+        if (c.friends(e.nation, c.owner[size_t(std::max(0, c.seat(e.other)))])) s.facts.insert("march");
+        s.town = e.cell;
+        break;
     case Event::Fallen: {
         const uint64_t was = foesThen(books, me);
         if (!c.nations[e.nation].foes) s.facts.insert("truce");

@@ -104,6 +104,8 @@ void Ui::records(app::Game& g) {
     q.text = "What was done in this month, as history has it. Nothing decided at this table changes it.";
     q.hour = c.hour, q.due = calendar::dayOf(calendar::dateOfMonth(month + 2)) * 24;
     const std::string me = idOf(c, g.nation);
+    // A treaty has put another government in the place of the one whose deeds these were: the record ends with it.
+    if (c.cabinets && c.cabinets.power[g.nation] >= 0) if (const int since = c.cabinets.states.replaced(c.cabinets.power[g.nation]); since >= 0 && calendar::monthOf(since) < month) return;
     if (me != "DE") {                                           // month, by, text, source
         const std::string of = iso(calendar::dayOf(calendar::dateOfMonth(month))).substr(0, 7);
         std::string told;

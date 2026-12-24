@@ -95,7 +95,7 @@ void Campaign::holds() {
         for (int c : g.landCells) if (law[size_t(c)] == n) own += owner[size_t(c)] == n || friends(n, owner[size_t(c)]);
         if (!land[n] || own * 10 < land[n] * 6) continue;       // it only has another master
         affairs.freed.push_back({n, o, h.since, today});
-        say(Event::Note, n, seat(n), 3, k.states.The(h.of) + " is free, after " + std::to_string(today - h.since) + " days").other = o;
+        say(Event::Freed, n, seat(n), 3, k.states.The(h.of) + " is free, after " + std::to_string(today - h.since) + " days").other = o;
         for (auto& e : affairs.exiles) if (e.power == h.of && nations[n].fallen) { nations[n].fallen = false; break; }         // its government goes home, and who served abroad stands under it again
     }
     std::erase_if(affairs.exiles, [&](auto& e) { return !nations[k.nation[size_t(e.power)]].fallen; });
@@ -183,7 +183,7 @@ void Campaign::goAbroad(uint8_t n, bool lawful) {
     for (auto& q : sea.ships) if (q.nation == n && !q.gone()) e.ships += q.tons / 1000;
     affairs.exiles.push_back(e);
     nations[n].friends |= 1ull << host, nations[host].friends |= 1ull << n;
-    say(Event::Note, n, seat(host), lawful ? 3 : 2, lawful ? "The government of " + k.states.the(p) + " goes to " + city(host) + " and fights on from there" : "Some of the officers of " + k.states.the(p) + " do not accept the armistice and go to " + city(host)).other = host;
+    say(lawful ? Event::Exile : Event::Note, n, seat(host), lawful ? 3 : 2, lawful ? "The government of " + k.states.the(p) + " goes to " + city(host) + " and fights on from there" : "Some of the officers of " + k.states.the(p) + " do not accept the armistice and go to " + city(host)).other = host;
 }
 // Once a day: whose host has fallen moves on, and every quarter those who have come form a division, armed by the host.
 void Campaign::abroad() {

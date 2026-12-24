@@ -163,7 +163,7 @@ int main(int argc, char** argv) {
             nation::Files f;
             const std::string folder_ = !std::strcmp(id, "DE") ? "data/nation" : std::string("data/countries/") + id + "/economy";
             const bool books = nation::load(folder_, f, error, k ? "1939-09-01" : "1936-01-01");            // Spain of 1936 keeps none
-            auto h_war = [](const std::string& n) { return n == "FR" || n == "GB" || n == "DE"; };         // at war from the first week: the map and its staffs ask there, and these numbers are only told
+            auto h_war = [](const std::string& n) { return n == "FR" || n == "GB" || n == "DE"; };         // at war from the first week
             for (int answer : {4, 0}) {
             int least = 1 << 30, wait = 0, all = 0, runs = 0;
             for (uint64_t seed = 1; seed <= 4; ++seed, ++runs) {
@@ -171,13 +171,16 @@ int main(int argc, char** argv) {
                 h.begin(starts[k], books ? &f : nullptr, starts[k]->power(id), seed);
                 const int first = h.w.view.day;
                 if (tell && seed == 1) printf("---- %s %s, %s\n", id, k ? "1939" : "1936", answer ? "answering" : "silent");
-                while (h.w.view.day < first + 90 && !h.w.view.side[h.me].beaten) h.day(answer, tell && seed == 1);
+                const int uk = starts[k]->power("GB");
+                auto joined = [&] { return !(k && h_war(id)) && h.me != uk && h.w.view.side[h.me].foes.has(uk); };
+                while (h.w.view.day < first + 90 && !h.w.view.side[h.me].beaten && !joined()) h.day(answer, tell && seed == 1);
+                if (joined()) { --runs; continue; }                                  // its own first answer led it into the great war, and there the front writes
                 int last = first, longest = 0;
                 for (int d : h.days) longest = std::max(longest, d - last), last = d;
                 longest = std::max(longest, first + 90 - last), wait = std::max(wait, longest), least = std::min(least, int(h.days.size())), all += int(h.days.size());
             }
             // Whoever answers on the day has the next paper within ten days or so; in the month of the Rhineland, in which nobody else writes, within four weeks. Whoever lets everything lie has fewer: what lies there keeps the others away until its day.
-            check((k && h_war(id)) || (least >= (answer ? 8 : 5) && wait <= 29), std::string(id) + (k ? " 1939" : " 1936") + (answer ? ", answering" : ", silent") + ": the longest wait in the first ninety days " + std::to_string(wait) + " days; papers in the mean " + std::to_string(all / runs) + ", the fewest", least);
+            check(runs > 1 && least >= (answer ? 8 : 5) && wait <= 29, std::string(id) + (k ? " 1939" : " 1936") + (answer ? ", answering" : ", silent") + ": the longest wait in the first ninety days " + std::to_string(wait) + " days; papers in the mean " + std::to_string(all / std::max(1, runs)) + ", the fewest", least);
             }
         }
         return failures != 0;
@@ -228,6 +231,8 @@ int main(int argc, char** argv) {
                     for (auto& o : h.w.view.side) o.foes &= ~Bits{de};
                 }
                 h.day(answer, false);
+                if (answer && !h.days.empty() && h.w.view.day - h.days.back() == 100) for (size_t q = 0; q < d->questions.size(); ++q) if (const auto& c = h.w.states.crisis(int(q)); c.stage >= States::Talks && c.stage <= States::Fighting)       // what keeps everybody else away
+                    printf("      %s, %s, seed %d, answer %d, 100 days without a paper: open is %s: stage %d, rise %d, table %d, brief %d, mine %d, asked by %s%s\n", id.c_str(), calendar::words(h.w.view.day).c_str(), int(seed), answer, d->questions[q].id.c_str(), int(c.stage), int(c.rise), int(c.table), int(c.brief), int(c.mine), c.claimant >= 0 ? d->powers[size_t(c.claimant)].id.c_str() : "-", c.claimant >= 0 && h.w.view.side[c.claimant].beaten ? ", who is beaten" : "");
             }
             const bool whole = h.w.view.day >= until;
             for (int day = first; day + 30 <= h.w.view.day; day += 30) ++months, empty += std::none_of(h.days.begin(), h.days.end(), [&](int x) { return x > day && x <= day + 30; });

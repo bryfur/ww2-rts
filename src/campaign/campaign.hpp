@@ -150,6 +150,8 @@ struct Skies {                                                  // of one day. A
     std::vector<int16_t> great;                                 // [what][square of 256 km], as map::Weather::Whole has them; empty: there is no table of days
     std::vector<uint8_t> low;                                   // [square of 256 km]: map::Weather::Whole::low
     std::vector<uint8_t> light;                                 // [square of 256 km]: quarters of an hour of daylight
+    std::vector<int16_t> farGreat;                              // the same three of the further chart; empty: it sleeps, or nobody knows its weather
+    std::vector<uint8_t> farLow, farLight;
     std::vector<const Season::Kit*> kits;                       // [nation]: what it wears that day
 };
 
@@ -1400,6 +1402,7 @@ public:
     bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || nations[land].opens.has(guest); }
     // ---- The weather: sky.cpp. What is asked here changes nothing.
     std::shared_ptr<const Season> season;                       // null: summer for ever, as before there was a weather
+    std::shared_ptr<const map::Weather> farSky;                 // the same of the further chart, once it is awake; null: there it is always a fine day
     std::shared_ptr<const map::Weather> sky;                    // of this war, for the map, the battles and the sea as well; null: there is no table of days, and the seasons are as usual
     int32_t skyReal = 14;                                       // days from the start that are as they were; from then on the seed draws them. Saved
     static inline int32_t skyShift = 0;                            // days: for pictures and scripts alone, the sky of another day over the war of today
@@ -1548,6 +1551,14 @@ public:
     void disperse(Unit& u);
     int lists(uint8_t nation) const;
     // An army as it is counted, by whoever speaks of it: tally.cpp.
+    // On the map in peace, beside manoeuvres: ships on a visit, field works near a border. errands.cpp
+    struct Visit { int squadron = -1, port = -1, days = 0; uint8_t host = 0; std::string place, ship, no; };
+    Visit visitTo(double x, double y) const;                    // the harbour nearest to that place of the map, and which ship would go; no: why nobody can
+    bool mayVisit() const, sendVisit(double x, double y, std::string* why = nullptr);
+    struct Digging { uint8_t neighbour = 0; std::string place, no; };
+    Digging digsAt(int cell) const;
+    bool mayFortify() const, fortify(int cell, std::string* why = nullptr);
+    void visited(int squadron, int port);
     Tally tally(uint8_t nation) const;
     Tally tally(const std::vector<int>& units) const;           // of these alone
     int fields(uint8_t nation, int days) const;                  // the strength of so many full divisions, in tenths, that could stand in the field so many days after an order: View::day30

@@ -15,7 +15,7 @@ a = a.parse_args()
 page = root / ("out/play" if a.kept else "out/web")
 if a.kept: root = page
 PIECES = {"europe.map", "south.map", "europe8.map", "europe.net", "world.globe", "models.pack", "europe.sky.parts", "asia.map", "asia.net", "asia.sky.parts"}            # read by ranges; the other files of the map go to the browser whole
-WHOLE = {"europe.squares", "europe.same", "europe.areas", "europe.sea", "europe.depth", "names-1936.tsv", "europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin", "rail-africa.lin", "rail-missing.lin"}
+WHOLE = {"europe.squares", "europe.same", "europe.areas", "europe.sea", "europe.depth", "names-1936.tsv", "europe.vec", "europe.sky", "europe.land", "font.bin", "forts.tsv", "rail-odbl.lin", "rail-bysa.lin", "rail-gaps.lin", "rail-africa.lin", "rail-missing.lin", "rail-tunnels.lin"}
 
 lock, free, spent, packed = threading.Lock(), 0.0, collections.Counter(), {}
 def pack(f):
@@ -26,7 +26,7 @@ def pack(f):
 
 # The map's folder may hold less/, made by tools/webgpu/less: the same tables in fewer bytes. What is there goes in place of the great ones,
 # unless the map is newer.
-ASIDE = {"asia.areas", "asia.vec", "asia-odbl.vec", "asia-bysa.vec", "asia-gaps.lin", "asia.wet", "asia.land", "asia.depth", "asia.sky", "asia.map.index.less", "asia.net.index.less"}      # not with the page: when somebody looks at Asia
+ASIDE = {"asia.squares", "asia.areas", "asia.vec", "asia-odbl.vec", "asia-bysa.vec", "asia-gaps.lin", "asia-tunnels.lin", "asia.wet", "asia.land", "asia.depth", "asia.sky", "asia.map.index.less", "asia.net.index.less"}      # not with the page: when somebody looks at Asia
 LESS = {"europe.vec.less": "europe.vec", "europe.sky.parts": "europe.sky", "europe.map.index.less": "europe.map", "south.map.index.less": "south.map", "europe.net.index.less": "europe.net", "asia.sky.parts": "asia.sky", "asia.map.index.less": "asia.map", "asia.net.index.less": "asia.net"}
 def on_map(name):
     if name not in LESS: return a.map / name

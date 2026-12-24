@@ -15,6 +15,7 @@ names=() bad=0
 for f in europe.map south.map europe.{net,vec,land,areas,depth,sky,squares,sea} world.globe names-1936.tsv forts.tsv font.bin rail-{odbl,bysa,gaps,africa,missing}.lin; do
   if [ -f "$from/$f" ]; then put "$from/$f" "$f"; else echo "not there: $from/$f" >&2; bad=1; fi
 done
+for f in "$from"/{europe.same,rail-tunnels.lin} "$from"/asia.* "$from"/asia-*; do [ ! -f "$f" ] || put "$f" "${f##*/}"; done          # what a set may be without
 m=${MODELS:-out/assets/models.pack}
 if [ -s "$m" ]; then put "$m" models.pack; else echo "no $m: the game would draw its simple shapes" >&2; bad=1; fi
 music=${MUSIC:-$(tools/sound/music)} || true

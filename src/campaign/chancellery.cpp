@@ -873,6 +873,20 @@ std::vector<Could> could(const Campaign& c) {
         x.price = "They fight some 5 % better afterwards and use up shells. A neighbour within 80 km takes note. If war breaks out meanwhile, they are far from their depots.";
         out.push_back(std::move(x));
     }
+    if (c.mayFortify()) {
+        Could x;
+        x.id = "dig:0", x.days = 100, x.title = "Fortify part of the border", x.point = true;
+        x.text = "Choose a place in our own country, no farther than forty kilometres from a border. For a hundred days builders and soldiers dig there, for twenty-six kilometres round it: trenches, wire, and concrete at the crossroads. The works stay.";
+        x.price = "Whoever attacks there later runs into them. For half a year we build fewer guns and raise our divisions a little later, and the neighbour is on his guard.";
+        out.push_back(std::move(x));
+    }
+    if (c.mayVisit()) {
+        Could x;
+        x.id = "visit:0", x.days = 14, x.title = "Send ships on a visit", x.point = true;
+        x.text = "Choose a harbour abroad. The nearest cruiser or battleship that can be spared sails there, lies in the harbour for five days, with flags and open gangways, and comes home.";
+        x.price = "That country trusts us a little more, the more the less it did before. Whoever is asking something of it just then will not like to see us there. If war breaks out meanwhile, she is where she is.";
+        out.push_back(std::move(x));
+    }
     for (int r : k.s.may()) {
         const auto& a = k.d.acts[size_t(r)];
         const int days = k.s.leadOf(r);
@@ -913,6 +927,12 @@ bool undertake(Campaign& c, const std::string& id, std::string* why) {
     if (what == "drill") {                                      // "drill:0:SQUARE"
         const size_t second = of.find(':');
         return second == std::string::npos ? no("Choose a place in our country.") : c.exercise(std::atoi(of.c_str() + second + 1), why);
+    }
+    if (what == "dig" || what == "visit") {                     // "dig:0:SQUARE", "visit:0:SQUARE"
+        const size_t second = of.find(':');
+        const int cell = second == std::string::npos ? -1 : std::atoi(of.c_str() + second + 1);
+        if (cell < 0 || size_t(cell) >= c.ground->size()) return no(what == "dig" ? "Choose a place in our own country." : "Choose a harbour abroad.");
+        return what == "dig" ? c.fortify(cell, why) : c.sendVisit(c.ground->mapX(cell), c.ground->mapY(cell), why);
     }
     if (what == "do") return c.cabinets.states.undertake(d.row(of)) || no("It is no longer possible: something it depends on has changed.");
     const int q = d.question(of);

@@ -27,6 +27,7 @@ void Ui::holdPages(app::Game& g) {
 // What one staff would propose this hour; empty: nothing.
 Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
     const Campaign& c = *g.war;
+    const bool torn = c.war(g.nation) && c.counsel.relief && c.counsel.said >= 0 && c.hour < c.counsel.said + 14 * 24;     // his staff has just told him that the front is broken
     Bid q;
     q.key = key;
     if (key == "sea") {
@@ -85,6 +86,7 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         q.who = "What we most need to know", q.text = k.text, q.word = k.answer, q.id = k.text;
         q.go = [this, &g, k] { intelDo(g, k); };
     } else if (key == "paths") {
+        if (torn) return q;                                     // "Where shall our country go in the next years?", asked the cabinet while the enemy was before Paris
         const auto& k = c.cabinets;
         if (!k || k.power[g.nation] < 0 || !pathsFresh(g)) return q;
         const auto& d = *k.data;
@@ -108,7 +110,7 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         q.who = name + " has no commander", q.text = "Its chief of staff leads. He asks where a commander would decide." + [&] { const auto who = c.candidates(h, 1); return who.empty() ? std::string() : " The General Staff proposes " + c.titled(who[0]) + "."; }(), q.word = "Look at it", q.id = "men:" + std::to_string(h);
         q.go = [this, &g, h] { postOpen(g, h); };
     } else if (key == "could") {
-        for (auto& x : could_) if (!couldSeen_.count(x.id) && !x.id.starts_with("send:") && !x.id.starts_with("drill")) { q.who = "The cabinet proposes", q.text = x.title + ".", q.id = x.id; break; }
+        for (auto& x : could_) if (!couldSeen_.count(x.id) && !x.id.starts_with("send:") && !x.id.starts_with("drill") && x.text.find("It is sending no more for now") == std::string::npos && !(torn && (x.id.starts_with("place:") || x.id.starts_with("attack:")))) { q.who = "The cabinet proposes", q.text = x.title + ".", q.id = x.id; break; }
         if (!q.id.empty()) q.go = [this, id = q.id] { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), couldWant_ = id; };
     }
     return q;
@@ -123,10 +125,12 @@ void Ui::propose(app::Game& g) {
     // He has gone there by himself: that staff has had his ear.
     for (auto [key, open] : {std::pair{"sea", waters_ && openFleet(g) >= 0}, {"air", skies_ && airHq_ >= 0}, {"books", works_.open}, {"lab", lab_.open}, {"intel", intel_.open}, {"paths", pathsOpen_}, {"aims", aims_}, {"could", couldOpen_}})
         if (open) { if (turn_.key == key) turn_ = {}, turnFrom_ = c.hour + (peace ? 72 : 24); heardOut_[key] = c.hour; }
+    // War has come, or he leads the other half now: what was proposed in peace, or to somebody else, falls away at once, and what can be done is worked out anew. On the morning of the rising the cabinet still wanted to send ships on a visit.
+    if (const int whom = g.nation * 2 + peace; whom != turnFor_) { if (turnFor_ >= 0) turn_ = {}, turnHour_ = couldDay_ = -1, coulds(g); turnFor_ = whom; }
     if (turnHour_ == c.hour) return;
     turnHour_ = c.hour, abroadHour(g);
     struct Staff { const char* key; int first; };               // not before this day of the war
-    static const Staff war[] = {{"send", 0}, {"men", 0}, {"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"men", 1}, {"intel", 3}, {"lab", 6}, {"aims", 12}, {"paths", 18}, {"could", 25}, {"sea", 40}};
+    static const Staff war[] = {{"send", 0}, {"men", 0}, {"sea", 0}, {"front", 1}, {"intel", 1}, {"air", 1}, {"books", 2}, {"lab", 3}, {"aims", 5}, {"paths", 6}, {"could", 8}}, calm[] = {{"books", 0}, {"men", 1}, {"intel", 3}, {"lab", 6}, {"could", 8}, {"aims", 12}, {"paths", 18}, {"sea", 40}};
     const int day = (c.hour - c.start) / 24, rest = peace ? 30 * 24 : 7 * 24;
     // An army without a commander does not wait until another staff's four days are over.
     if (!peace && turn_.key != "men") if (Bid q = proposalOf(g, "men"); q.go && !q.id.empty()) turn_ = std::move(q), turnSince_ = c.hour, g.report("proposal: " + turn_.key + ": " + turn_.text);

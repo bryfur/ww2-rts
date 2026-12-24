@@ -696,7 +696,8 @@ int main(int, char** argv) {
             {"GB", "1936-01-01", "1939-09-01", "Germany", {"steel", "made.coal", "exports", "kind.truck"}},
             {"IT", "1936-01-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}}, {"ES", "1939-09-01", "1941-12-31", "United Kingdom", {"made.coal", "steel", "exports", "imported.petrol", "ammo"}},
             {"IT", "1939-09-01", "1940-06-01", "United Kingdom", {"steel", "imported.coal", "made.aluminium", "aircraft", "ammo", "kind.truck", "kind.field_gun"}},
-            {"JP", "1936-01-01", "1941-12-01", "United Kingdom", {"steel", "made.coal", "imported.coal", "tanks", "aircraft", "ammo", "kind.truck"}}, {"JP", "1939-09-01", "1941-12-01", "United Kingdom", {"steel", "imported.coal", "aircraft", "ammo", "kind.truck"}}}) {
+            {"JP", "1936-01-01", "1941-12-01", "United Kingdom", {"steel", "made.coal", "imported.coal", "tanks", "aircraft", "ammo", "kind.truck"}}, {"JP", "1939-09-01", "1941-12-01", "United Kingdom", {"steel", "imported.coal", "aircraft", "ammo", "kind.truck"}},
+            {"CN", "1936-01-01", "1937-07-01", "Japan", {"steel", "made.coal", "exports", "ammo"}}}) {
         Files c;
         std::string why;
         const std::string id = std::string(l.id) + " " + std::string(l.start, 4);
@@ -878,6 +879,25 @@ int main(int, char** argv) {
         for (const char* n : {"start.tsv", "designs.tsv", "regions.tsv", "routes.tsv", "types.tsv", "curves.tsv", "pipeline.tsv", "cohorts.tsv", "history.tsv", "nations.tsv", "powers.tsv", "events_history.tsv", "choices_history.tsv"})
             rows(n, [&](const std::string& h, const std::string& v, const std::string& s) { if (h == "source") ++figures, check(v == "fit" || v == "history.tsv" || keys.count(v), std::string(n) + " names no known source: " + s); });
         std::printf("%d figures, each with a source or marked as ours.\n", figures);
+    }
+
+    // China builds no tank and no gun, and has books all the same: what it can want is short, and what is promised comes.
+    for (const char* start : {"1936-01-01", "1939-09-01"}) {
+        Files g;
+        const std::string id = std::string("CN ") + start;
+        check(load(folder + "/../countries/CN/economy", g, error, start), id + ": " + error);
+        Economy e;
+        e.policy = g.start, e.begin(g.data);
+        Replay replay(g);
+        Demand last;
+        int day = 0;
+        for (readDate(start, day), day += 90; e.today() < day;) last = replay.day(e), e.day(last);
+        const auto all = wants(e);
+        check(all.size() >= 5 && std::none_of(all.begin(), all.end(), [](auto& w) { return std::string(w.group) == "Tanks"; }), id + ": there is something to want, and no tanks");
+        for (auto& w : all) if (std::string(w.group) == "Shell reserves" || std::string(w.group) == "Infantry division") check(e.start(w.of[0]) > 0, id + ": " + title(*g.data, w.of[0]) + " is begun");
+        const Outlook o = foresee(g, e, true, 365, last);
+        for (int i = 0; i < 365; ++i) decide(g, e), e.day(usual(e, last));
+        for (auto& w : e.works()) check(w.done == o.day(w.id), id + ": " + title(*g.data, w) + " comes on the day it was promised for");
     }
 
     // Programmes of the player: the day they are promised for is the day they are finished, the order counts, nothing comes from nowhere, and without one nothing is different.

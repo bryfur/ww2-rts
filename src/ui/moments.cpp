@@ -116,9 +116,14 @@ bool Ui::tellStory(app::Game& g, Story s) {
     if (const Nation& us = c.nations[me]; me && us.start > 5000) put("ourarmy", rough(us.start - us.dead - us.prisoners - us.interned));
     if (const int day = c.warAge() / 24 + 1; day > 1) put("day", ordinal(day));
     if (whom) {
-        const Nation& w = c.nations[whom];
-        both("whom", the(w.name));
-        if (const int64_t m = w.start - w.dead - w.prisoners - w.interned; m > 5000) put("army2", rough(m));
+        std::vector<int> all = s.more;                          // the greatest first
+        all.push_back(whom), std::stable_sort(all.begin(), all.end(), [&](int a, int b) { return c.nations[size_t(a)].start > c.nations[size_t(b)].start; });
+        std::vector<std::string> l;
+        int64_t m = 0;
+        for (int i : all) { const Nation& w = c.nations[size_t(i)]; l.push_back(the(w.name)), m += std::max(0, w.start - w.dead - w.prisoners - w.interned); }
+        both("whom", list(l));
+        if (m > 5000) put("army2", rough(m));
+        if (all.size() > 1) s.facts.insert("several");
     }
     // Who else is at war on our side, and against us.
     std::vector<std::string> friends, foes;
@@ -238,6 +243,16 @@ bool Ui::tellStory(app::Game& g, Story s) {
             stories_.pop_back();
             return tellStory(g, std::move(joined));
         }
+        // And one who falls upon several in one night: "Luxembourg lays down its arms" was the headline of 10 May 1940, with "at war with the Netherlands too, with Luxembourg too, with Belgium too" in small print beside it.
+        if (last.key == s.key && last.whom != s.whom && !drawn && (s.key == "war.on_friend" || s.key == "war.others" || s.key == "war.by_us") && (s.key == "war.by_us" || last.who == s.who) && last.facts.count("attack") == s.facts.count("attack") && last.facts.count("undeclared") == s.facts.count("undeclared")) {
+            Story joined;
+            joined.key = s.key, joined.who = last.who, joined.whom = last.whom, joined.more = last.more, joined.shows = last.shows, joined.also = last.also;
+            for (const char* f : {"attack", "undeclared"}) if (s.facts.count(f)) joined.facts.insert(f);
+            joined.more.push_back(s.whom);
+            if (s.key == "war.by_us") joined.who.push_back(who);
+            stories_.pop_back();
+            return tellStory(g, std::move(joined));
+        }
         if (s.rank > last.rank && !drawn) { s.also = last.also; if (!last.brief.empty()) s.also.push_back(last.brief); last = std::move(s); }
         else if (s.key == "war.with_us" && std::any_of(last.text.begin(), last.text.end(), [&](auto& t) { return t.find(names[0]) != t.npos; })) {}        // it stands there already
         else if (last.also.size() < 3 && !s.brief.empty()) last.also.push_back(s.brief);
@@ -343,12 +358,14 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         if (!town) return false;
         const uint8_t home = town->country;
         s.whom = home, s.town = e.cell, s.townName = english(town->name), s.known["town"] = s.known["Town"] = s.townName, s.known["Takers"] = people(c.nations[e.nation].name);
+        // "Belgian troops have taken back the capital of Belgium", when France's had: whose they are stands in the event.
+        if (const size_t by = e.text.find(" is freed by "); by != std::string::npos) for (size_t i = 1; i < c.nations.size(); ++i) if (e.text.ends_with(" is freed by " + c.nations[i].name)) s.known["Takers"] = int(i) == me ? "Our" : people(c.nations[i].name), s.shows = int(i);
         s.known["people"] = people(c.nations[home].name), s.known["whose"] = the(c.nations[home].name), s.known["Whose"] = capital(the(c.nations[home].name));
         const bool freed = e.nation == home || c.friends(home, e.nation);
         if (!freed && c.nations[home].fallen) return false;     // its army has laid down its arms already: "if Belgium gives up", said the page about Brussels, ten hours after the page that told it
         if (!freed && e.nation != me && home != me && !c.enemies(me, home) && !c.friends(me, home) && !c.enemies(me, e.nation) && c.nations[home].start < 60000) return false;
         s.key = freed ? "capital.free" : home == me ? "capital.ours" : c.enemies(me, home) || (foesThen(books, me).has(home)) ? "capital.theirs" : c.friends(me, home) ? "capital.friend" : "capital.others";
-        s.shows = home == me && !freed ? me : e.nation;
+        if (!s.shows) s.shows = home == me && !freed ? me : e.nation;
         break;
     }
     case Event::Treaty: {                                       // campaign/treaty.cpp: what was signed, in its own words
@@ -418,6 +435,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         s.key = e.nation == me ? "falls.us" : c.enemies(me, e.nation) || was.has(e.nation) || (account_.foes.has(e.nation) && account_.open) ? "falls.foe" : c.friends(me, e.nation) ? "falls.friend" : "falls.others";
         s.whom = 0, s.shows = e.nation;
         if (s.key == "falls.others" && c.nations[e.nation].start < 60000) return false;
+        if (e.nation != me && c.nations[e.nation].start < 5000) return false;      // Luxembourg: no divisions of anybody's "fought there", and the page of the attack is the page of that day
         if (s.key == "falls.foe" || s.key == "falls.us") s.review = true;
         break;
     }

@@ -1,10 +1,165 @@
-# Who writes to Moscow from January 1936 to the autumn of 1939, and what each letter brings and takes. The words: src/states/load_letters.cpp; how it works: docs/questions.md, sections 6 and 7.
+# Who writes to Moscow from January 1936 on, and what each letter brings and takes. The words: src/states/load_letters.cpp; how it works: docs/questions.md, sections 6 and 7.
 # need, stands, from:, since: as in data/countries/FR/letters.txt. Through it runs one question that every neighbour asks in his own way: what would come through the door if one opened it.
 # The demands and quarrels are of the time, by the sources named; the wording, the third course and all sizes are ours, and so is a detail that nobody has written down. Sources: keys of sources.tsv and sources_more.tsv of this folder; memory: from the general histories, waits for a second reader.
 # On no paper here: the terror and whom it killed, camps and the labour of prisoners, deportation, the farms and their hunger, the gold of the Kolyma, the trials, Mongolia's dead. They are told in record.tsv, and nobody can order, stop, sell or buy them. Where a letter comes from somebody whose predecessor was arrested, it says so in one sentence and asks nothing about it. No answer speaks of building with prisoners. Spain itself: its own papers.
 
 every !war:SU
 post 18-30
+# In the first weeks after somebody has sat down they come faster: there is nobody who waits for a month until somebody knocks.
+opening 1936 100 7-11
+opening 1939 45 2-4
+
+# ==== The first weeks of 1936
+letter su_wargame
+from SU
+writer Marshal Yegorov, Chief of the General Staff
+title Who begins?
+place 37.60 55.75 Moscow
+sign tents
+need !from:1936-05-20, !purge
+weight 63
+text In April the General Staff plays a war against Germany and Poland on the map. Marshal Tukhachevsky is to play the Germans. He has asked for eighty divisions at the border on the first day, and to be allowed to attack before the other side has called up its reservists. That, he says, is what they would do.
+text The rules of the game say that both sides need two weeks to assemble. Marshal Yegorov would like to keep to them. Otherwise, he says, it is over before lunch on the first day, and nobody has learnt anything about the second week.
+source RMT_GAME36: the game of 19 to 25 April 1936 on the Belorussian border, and that a first blow of the enemy had not been foreseen; memory: Tukhachevsky as the Germans, his eighty divisions and the quarrel, as Isserson told it; the lunch is ours
+answer Keep to the rules
+stands
+costs Both sides assemble. The Germans lose in the third week, near Minsk.
+gives drill 3
+told The General Staff plays a war on the map, by the rules
+answer Let him attack on the first day
+costs On the evening of the second day somebody asks where our airfields had been. The answer costs concrete, and a year of work at the border.
+gives works DE 260;staff 95;dial floor.rail 94% for 4;alarm PL 3
+told The General Staff plays a war that begins with a surprise
+answer Play it on the ground, with troops
+costs Ten divisions march for a month, and the sowing waits for their horses. The Polish attaché has been invited to watch, and watches.
+gives drill 18;goods grain -45;goods petrol -12;alarm PL 5;alarm RO 3;alarm DE 3
+told The Red Army plays the first weeks of a war on the ground
+
+letter su_titulescu
+from RO
+writer Mr Titulescu, Geneva
+title A river that nobody names
+place 29.47 46.83 Tighina
+sign train
+need !from:1936-09-01, !beaten:RO, !bessarabia, !held:bessarabia, !war:SU
+weight 58
+text Mr Titulescu wants a treaty: each country helps the other if it is attacked. Our troops would come over the Dniester when Bucharest calls, and go back over the Dniester when Bucharest says so.
+text That is the sentence he has come for. If they go back, there is something on this side of the river from which they go. For eighteen years we have said that Bessarabia is an open question, and he has never contradicted us in public. He only asks what we would call the river.
+source HRISCU: the protocol that both initialled at Montreux on 21 July 1936, and the understanding of 1933 or 1934 not to speak of Bessarabia; EUCENT: the Dniester in the draft; memory: that the troops would go back over it. In public he denied that Soviet troops would ever cross Romania (PP_TITULESCU36). The way he asks is ours
+answer Call it the Dniester, and sign
+costs The archives have three metres of files on Bessarabia. They are tied up with string. In Warsaw nobody congratulates anybody.
+gives stake bessarabia -14;alarm RO -9;alarm CZ -4;alarm FR -4;alarm PL 4;alarm DE 3;pledge RO 20 DE;offer alliance 3
+told Moscow signs with Romania, and names the river
+answer Sign without the sentence
+stands
+costs He says that he will have to think about how to read that aloud in Bucharest.
+gives alarm RO -2
+told Moscow and Bucharest go on talking about a treaty
+answer First the question, then the treaty
+costs He folds his paper. In Bucharest there are people who had told him so, and who would rather talk with Berlin.
+gives stake bessarabia 6;alarm RO 7;alarm PL -2;alarm DE -1
+told Moscow reminds Romania of Bessarabia
+
+letter su_debts
+from FR
+writer Our Ambassador in Paris, Mr Potemkin
+title What the Tsar still owes
+place 2.32 48.86 Paris
+sign gold
+need !from:1936-07-01, !beaten:FR, !held:austria
+weight 57
+more 12 !held:rhineland
+text The French Chamber is to vote on the pact with us. Mr Potemkin writes that a million and a half French families have a drawer with Russian loans in it, sold to them before 1914 by banks that are still in the same streets. We do not pay them. On Sundays they take the papers out and look at them, and in spring they vote.
+text He does not say that we should pay. He says that he is asked about it by everybody who takes his coat.
+source memory: the Tsar's loans in France and the holders of the bonds as an argument against the pact, ratified by the Chamber on 27 February 1936; the drawer is ours, and so is the offer
+answer A tenth, over twenty years, and for the smallest holders first
+costs Gosbank calls it the most expensive votes in the world. In the Creuse an old teacher gets forty-one francs and frames the letter.
+gives gold -55;alarm FR -9;alarm GB -5;offer alliance 5;alarm DE 3
+told Moscow pays the smallest French holders of the Tsar's loans
+answer The Tsar is dead, and so is his signature
+stands
+costs It is what we have always said. He knows the sentence, and so do they.
+gives alarm FR 1
+told Moscow does not pay the Tsar's debts
+answer Orders instead: machines from Lyon and Saint-Étienne
+costs The holders of the bonds get nothing. Their sons get work, and say so at home.
+gives gold -28;alarm FR -5;dial floor.guns 107% for 4;alarm DE 2
+told Moscow orders machines in France instead of paying old debts
+
+letter su_wagonboat
+from SU
+writer The Commander of the Pacific Fleet
+title A boat that fits on a wagon
+place 30.27 59.90 Leningrad
+sign anchor
+need !from:1936-08-01, !war:JP-SU
+weight 50
+text In Gorky and in Leningrad they build a submarine that is just short enough for a railway wagon. Six men sleep in it in turns. It has two torpedoes and no others, and it is at Vladivostok in a month without having seen the sea.
+text The Commander of the Pacific Fleet, who is supposed to keep the Japanese navy away with it, would like thirty more. The Baltic Fleet, which is frozen in until April, would like something in which a crew can turn round.
+source memory: the small submarines of the type M, series VI, sent to the Pacific by rail from 1933 on; two torpedoes and none in reserve are theirs, the quarrel is ours
+answer Thirty more, by rail
+costs Every one of them takes the place of a coal train. In Tokyo they are photographed through the curtain of a sleeping car.
+gives dial floor.ships 118% for 4;dial floor.rail 92% for 4;alarm JP 4;guard JP 4
+told Thirty small submarines go to the Pacific by rail
+answer Larger ones, and later
+costs The designers ask for a year. In the Far East the Commander counts his boats again, and gets the same number.
+gives dial floor.ships 90% for 2;dial floor.ships 116% for 6 in 2;alarm SE 1;alarm FI 1
+told The Soviet navy waits for a larger submarine
+answer As planned, a few of each
+stands
+costs Both write that they had expected it.
+gives will 1
+told The shipyards build submarines as planned
+
+letter su_metro
+from SU
+writer The Mosmetrostroi
+title The deeper it is, the more it is for
+place 37.62 55.76 Moscow
+sign crowd
+need !from:1936-06-15
+weight 47
+text The first line of the Metro has been running for nine months, and people ride on it on Sundays with their children, there and back. The second is being dug. It could lie just under the street, like the one in Berlin, or fifty metres down, like nothing else.
+text At fifty metres there is room for half a million people to whom something is being dropped from above. It is also where the diggers, the cement and the pumps go which the army has asked for on the western border.
+source memory: the first line of 15 May 1935 and the deep stations of the second; the army's demand and the half million are ours
+answer Fifty metres, and marble
+costs The army gets its cement in the autumn of next year. The marble is there already.
+gives will 3;dial steel.building 92% for 6;goods grain -8;landmark factory 37.62 55.75 The deep line of the Metro in 270d
+told Moscow digs its second Metro line fifty metres deep
+answer Under the street
+costs Nobody will hide there from anything heavier than rain. The diggers go to the border with their pumps.
+gives dig 380 27.60 53.95 30 Minsk in 240d;alarm PL 3;will -1
+told Moscow's diggers go to the works on the western border
+answer Fifty metres here, and wait with marble
+stands
+costs The architects write a joint letter.
+gives will 1
+told The second line of the Moscow Metro is dug, and the architects write a letter
+
+letter su_norms
+from SU
+writer The People's Commissar of Heavy Industry
+title What one man can cut in a night
+place 38.68 48.57 The Donbass
+sign pit
+need !from:1936-06-15
+weight 52
+text Last August a miner called Stakhanov cut a hundred and two tonnes of coal in one shift. Two men went behind him to put up the props, and the newspapers forgot them. By now there is somebody like him at every bench. The Central Committee would like to take what they do as a measure for the others, and to raise the norms in spring.
+text The engineers say that a lathe has a norm too, and that it does not read newspapers.
+source memory: Stakhanov's shift of 30 to 31 August 1935, the plenum of December 1935 and the higher norms of spring 1936; the engineers' remark is ours
+answer Raise the norms
+stands
+costs Those who worked by the piece get the same as before for a fifth more. In two pits the lamp of a record holder is found broken.
+gives will -1
+told The norms are raised in Soviet industry
+answer Two men for the props, everywhere
+costs The records become smaller, and there are fewer of them. The coal becomes more.
+gives goods coal 220 in 60d;goods coal 220 in 150d;dial floor.tanks 95% for 2;will 1
+told Soviet pits put two men behind everybody who cuts coal
+answer Let the lathes run as fast as they can for a year
+costs In November tools are scarce, then bearings, then lathes.
+gives dial floor.tanks 112% for 3;dial floor.guns 108% for 3;dial floor.tanks 88% for 3 in 3;dial floor.guns 92% for 3 in 3
+told Soviet works run for records
 
 # ==== 1936
 letter su_schacht
@@ -835,6 +990,374 @@ answer Then without Poland: aircraft and guns, and a fleet in the Baltic
 costs The General kisses the Marshal on both cheeks. It is not what he had come for, but it will go into a telegram.
 gives offer alliance 12;offer pactberlin -4;alarm PL -7;alarm FR -8;alarm GB -6;alarm DE 4;favour PL 6 offered it help without marching in
 told Moscow offers its aircraft and guns without a way through Poland
+
+# ==== The autumn of 1939: beside a war of others
+# From 1 September on, and by the state of things: Berlin's ambassador every other day, Warsaw's for the last time, a truce in the steppe, a ship, a submarine, and what Leningrad thinks about at night. These letters are plainer than those of the years before, wherever they touch Poland.
+# On no paper here: what the army and the NKVD did in eastern Poland and in the Baltic lands. It is told in record.tsv, and nobody can order, stop, sell or buy it.
+every war:DE-PL|beaten:PL|held:polandeast, !war:SU-DE, !war:SU-FI, from:1939-08-25
+
+letter su39_nineteen
+from SU
+writer The People's Commissar of Defence
+title Everybody, at nineteen
+place 37.61 55.75 Moscow
+sign tents
+need !from:1939-10-15
+weight 82
+days 5
+text On 1 September, the day on which Germany marched into Poland, the Supreme Soviet was given a new law on service in the army. Everybody is to serve, from nineteen on, or from eighteen if he has finished school, whatever his father was: a soldier for two years, a sergeant for three, a sailor for five. The territorial divisions, in which people from the farms drilled for some weeks after the harvest, are gone.
+text Marshal Voroshilov would like to call up two classes at once this autumn. The Planning Commission asks who then stands at the lathes on which he wants his guns to be made.
+source WP_CONSCRSU: the law of 1 September 1939, nineteen, or eighteen with a school certificate, and five years in the navy; memory: two years for a soldier and three for a sergeant, for sources differ; the two classes at once are ours
+answer The law, and one class after the other
+stands
+costs There are barracks for one class.
+gives will 1
+told The Soviet Union has a new law on military service
+answer Two classes this autumn
+costs Four hundred thousand people more learn to march, half of them in halls without stoves.
+gives pace SU 16 for 4;dial floor.tanks 93% for 4;dial floor.guns 93% for 4;drill -7;alarm FI 2;alarm RO 2;alarm DE 2;alarm PL 2
+told The Red Army calls up two classes at once
+answer Whoever turns shells or gears stays at the lathe until he is twenty-two
+costs The districts report which companies are short of people who can read a drawing. It is all of them.
+gives dial floor.guns 106% for 4;dial floor.tanks 106% for 4;dial floor.planes 104% for 4;pace SU -9 for 4
+told Skilled workers stay in Soviet works until they are twenty-two
+
+letter su39_schulenburg
+from DE
+writer The German Ambassador
+title At the proper time
+place 37.60 55.76 Moscow
+sign train
+need war:DE-PL, pactberlin, !held:polandeast, !war:SU-PL
+weight 90
+days 4
+text Count von der Schulenburg has brought a telegram from Herr von Ribbentrop. The German army expects to have beaten the Polish army in the field in a few weeks. Would we not find it desirable to move against the Polish forces in our own sphere at the proper time? It would be a relief to the German army as well.
+text On the map which was signed here in August there is a line. Whoever goes to it first is called an attacker in every capital. Whoever goes last finds somebody standing on it. The Ambassador asks what he may telegraph.
+source NSR: Ribbentrop's telegram of 3 September 1939, and Molotov's answer of the 5th that the time had not yet come
+answer The time will come. It has not come yet
+stands
+costs He writes the sentence down word for word. He will be back in two days.
+gives alarm DE 1
+told Moscow tells Berlin that the time has not yet come
+answer Name him a day
+costs The staffs have fewer days left than they had asked for. London and Paris will know who has divided Poland with whom, and not have to guess.
+gives urge polandeast 28;alarm DE -6;alarm GB 5;alarm FR 5;drill -6
+told Moscow names Berlin a day
+answer The line binds Germany. It does not oblige us to march
+costs He asks whether he may report that. In Berlin it is read twice.
+gives urge polandeast -30;alarm DE 7;alarm GB -4;alarm FR -4;alarm PL -5;alarm RO -3
+told Moscow tells Berlin that it is not obliged to march
+
+letter su39_exercise
+from SU
+writer Boris Shaposhnikov, Chief of the General Staff
+title Large training exercises
+place 30.52 50.45 Kiev
+sign crowd
+need war:DE-PL, from:1939-09-05, !level:SU-2, !held:polandeast, !war:SU-PL
+weight 88
+days 4
+text The General Staff wants to call up reservists in seven military districts, from Leningrad to Kharkov. In the orders this is called large training exercises. With the reservists come some six hundred thousand horses, and the lorries and tractors of whoever has any, in the week in which the potatoes are lifted and the winter grain is sown.
+text At stations that see ten trains a day there would be forty. Boris Shaposhnikov, who has done this before, for the Tsar, says that the second day is the worst.
+source MELT_POL2 and MELTYUKHOV table 28: the call-up from 7 September 1939 in seven districts, 2.6 million men and 634,000 horses; FRUS39: the partial call-up announced in the press
+answer All seven districts, now
+costs Potatoes stay in the ground, and schoolchildren are sent out to them.
+gives call 1;goods grain -60;alarm PL 3;alarm RO 5;alarm FI 4;alarm EE 4;alarm LV 4;alarm LT 3
+told The Red Army calls up reservists for large training exercises
+answer The two districts at the Polish border, and quietly
+stands
+costs It is as quiet as it can be when somebody's horse is fetched at four in the morning.
+gives alarm PL 1
+told Kiev and Minsk call up their reservists
+answer After the harvest
+costs The divisions stay as they are in peace. If something is to happen before October, it will have to happen without us.
+gives goods grain 60;urge polandeast -18;drill -4;alarm RO -3;alarm FI -2;alarm EE -2
+told The Red Army waits for the harvest
+
+letter su39_grzybowski
+from PL
+writer The Polish Ambassador
+title Raw materials, and a way through
+place 31.05 52.40 The Polish border
+sign train
+need war:DE-PL, !beaten:PL, !held:polandeast, !war:SU-PL, from:1939-09-04
+weight 86
+days 3
+text Ambassador Grzybowski asks for raw materials for the Polish works, for medicines, and for leave to bring arms through our country that are bought in the west. Three days ago our own ambassador in Warsaw had asked why Poland did not turn to us for such things.
+text We have a pact of non-aggression with his country as well. It is valid until 1945. He mentions it, and does not look at the map on the wall.
+source FRUS39: Molotov evasive towards the Polish ambassador (telegram of 6 September), and that Poland hoped for raw materials and for transit by way of Murmansk; memory: the talk of 5 September and Sharonov's words in Warsaw of the 2nd; WP_PLPACT; the map is ours
+answer What is agreed is delivered. No arms, and nobody passes
+stands
+costs He thanks us for a clear answer.
+gives alarm DE -2;alarm PL 2
+told Moscow delivers no arms to Poland
+answer Medicines and cotton, at once and on credit
+costs The wagons are over the border by the next evening. Berlin asks what is in them.
+gives gold -2;alarm PL -7;alarm DE 5;alarm GB -4;alarm FR -4;favour PL 4 sent it medicines when it was attacked;urge polandeast -10
+told Moscow sends Poland medicines and cotton
+answer Shells and aircraft, and the way through
+costs They are missing in our own depots. In Berlin they say aloud what they think a signature in Moscow is worth.
+gives pace PL 14 for 2;alarm PL -14;alarm GB -8;alarm FR -8;alarm DE 16;urge polandeast -45;dial floor.planes 95% for 2;will 1
+told Moscow sends Poland shells and aircraft
+
+letter su39_togo
+from JP
+writer The Japanese Ambassador
+title Each where he stands
+place 118.60 47.63 The Khalkhin Gol
+sign tents
+need from:1939-09-08, !from:1940-01-01, !beaten:JP, !war:JP-SU
+weight 87
+days 5
+text In the last days of August Corps Commander Zhukov surrounded a Japanese division in the steppe at the Khalkhin Gol, six hundred kilometres beyond the end of our railway, and destroyed it. On both sides many thousands are dead. Mr Togo proposes that the fighting stop, that each stay where he stands, and that the prisoners go home.
+text Zhukov has two tank brigades and three armoured ones there, and all the lorries of Siberia. The General Staff would like to have some of them on the other side of the country by the end of the month.
+recall pactberlin = Tokyo had read of our pact with Berlin in the newspapers. Its government resigned over it. The next one wants quiet in the north.
+source WP_KHALKHIN; KRIVOSHEEV; FRUS39: the communiqué on the truce of 15 September between Molotov and Togo, in force on the 16th
+answer Sign it
+stands
+costs The line is drawn where the last shot fell. A commission will need until next summer to find it again.
+gives alarm JP -7
+told Moscow and Tokyo end the fighting in Mongolia
+answer Sign, and send those who fought there to teach the others
+costs Out there they will be missed, if somebody does not keep to it.
+gives drill 15;staff 97;alarm JP -4;guard JP -5;alarm CN 3
+told The men of the Khalkhin Gol teach the Red Army
+answer Not before he has the heights beyond the river
+costs There are wagons for the Far East or for Kiev. There are not enough for both.
+gives alarm JP 13;alarm CN -7;urge polandeast -14;staff 107;goods petrol -18;will -2
+told The fighting in Mongolia goes on
+
+letter su39_bremen
+from DE
+writer The harbour master of Murmansk
+title The fastest ship of the Atlantic
+place 33.05 68.97 Murmansk
+sign anchor
+need war:DE-GB, pactberlin, from:1939-09-06, !from:1940-01-01, !beaten:DE
+weight 76
+days 6
+text The liner Bremen has come in, from New York, without a single passenger. On the way her stewards have hung over the side and painted her grey. She has room for two thousand people and an opera singer, and lies beside the fish quay. A row of German freighters has followed her, and others ask by wireless whether there is any room left.
+text London would like to know what we call this.
+source PP_BREMEN39: the Bremen at Murmansk from 6 September 1939, one of some two dozen German ships there, and at home in December; the fish quay and the singer are ours
+answer A harbour
+stands
+costs London makes a note of it. The stewards teach the pilots skittles.
+gives alarm GB 2;alarm DE -1
+told German ships lie in Murmansk
+answer Coal, fog and a pilot
+costs By the first snow they are gone, close to the coast and without lights. The Admiralty writes a letter that somebody there has written with pleasure.
+gives alarm DE -8;alarm GB 8;alarm FR 4;favour DE 4 helped its ships home from Murmansk;goods coal -12
+told German ships leave Murmansk with a Soviet pilot
+answer They may go tomorrow, or stay for good
+costs They stay. The crews go home by train, and the cargoes are found to be worth having.
+gives alarm DE 8;alarm GB -5;goods rubber 4;goods copper 6;goods grain 25
+told Moscow keeps the German ships in Murmansk
+
+letter su39_queues
+from SU
+writer The Trade Department of the City of Moscow
+title Salt, sugar, matches
+place 37.60 55.77 Gorky Street
+sign bread
+need level:SU-1|held:polandeast, from:1939-09-08, !from:1940-02-01
+weight 72
+days 6
+text Since the reservists were called up, people have been buying what people buy: salt, sugar, flour, soap and matches. Nobody has told them to, and nobody has told them not to. The depots are full. The shops are empty by ten, and by half past nine it is known in the queue what there will not be tomorrow.
+text The Trade Department asks whether it may put up a notice, and what should be on it.
+source memory: the run on Soviet shops in September 1939; FRUS39 speaks of it; the notice is ours
+answer Nothing on it. Deliver twice a day
+costs After two weeks people have as much salt as they need until 1942, and stop. The army's lorries had to bring it.
+gives goods grain -40;goods petrol -6;will 2
+told Moscow's shops are filled twice a day
+answer One kilogram for each customer
+stands
+costs Families come one by one.
+gives will -1
+told So much and no more for each customer in Soviet shops
+answer A word in the newspaper: there is enough of everything
+costs Everybody reads it. The queue gets longer.
+gives will -3;goods grain 15
+told The newspapers say that there is enough of everything
+
+letter su39_mikoyan
+from SU
+writer Anastas Mikoyan, Foreign Trade
+title What goes first
+place 28.33 57.82 Pskov
+sign train
+need pactberlin, war:DE-GB, from:1939-09-10, !beaten:DE
+weight 73
+days 9
+text By the agreement of 19 August Berlin lends us two hundred million marks for machines, and gets timber, cotton, manganese and fodder for it over two years. Now the British fleet lies across its way to everything else, and Dr Schnurre writes every other day. He needs all of it at once. His machines, he says, take eighteen months.
+text Whoever has delivered can only wait. Whoever has not can still ask for something.
+source WP_ECON34; NSR; memory: the credit agreement of 19 August 1939. That he writes every other day is ours
+answer Wagon against wagon
+stands
+costs Two rows of officials count wagons at the border, each its own and the other's.
+gives alarm DE 1
+told Moscow and Berlin exchange goods, wagon against wagon
+answer Deliver now, and choose what we want for it
+costs What rolls to Germany in autumn is not there in spring. London keeps a list as well.
+gives dial route.germany_grain 145% for 3;dial route.germany_oil 145% for 3;alarm DE -7;alarm GB 5;alarm FR 4;dial floor.tanks 108% for 6 in 2;dial floor.ships 112% for 6 in 2
+told Moscow delivers to Germany first, and chooses machines
+answer First the machines
+costs Dr Schnurre is astonished in two languages. The lathes that he sends are used ones, and good.
+gives dial route.germany_grain 55% for 3;dial route.germany_oil 55% for 3;alarm DE 6;alarm GB -3;dial floor.guns 106% for 4 in 1
+told Moscow waits for German machines before it delivers
+
+letter su39_orzel
+from SU
+writer Our naval attaché in Tallinn
+title A submarine without a chart
+place 24.75 59.45 Tallinn
+sign anchor
+need war:DE-PL|beaten:PL, from:1939-09-18, !beaten:EE, !held:estonia, !war:SU-EE
+weight 93
+days 5
+text The Polish submarine Orzeł had put into Tallinn with a captain who was ill. The Estonians interned her, as neutrals must, took out the breech of her gun, her charts and most of her torpedoes, and posted two guards on board. Last night she went to sea, past the searchlights and under fire, with the guards.
+text If an interned ship can leave a harbour, our navy asks, what else could come out of it or go in? It has wanted a harbour on that coast since 1918, and has never had so good a reason to say so.
+source WP_ORZEL: at Tallinn from 14 September 1939, interned on the 15th, gone in the night to the 18th; Moscow's charge against Estonia, and the treaty of 28 September on bases
+answer Our ships will look after that coast themselves
+stands
+costs From the walls of Tallinn people count the destroyers. So do people in Riga and Helsinki.
+gives alarm EE 5;alarm LV 3;alarm FI 4
+told Soviet destroyers patrol off Tallinn
+answer Ask Tallinn for a harbour
+costs Everybody else on that sea asks himself when his turn comes.
+gives urge bases 26;alarm EE 10;alarm LV 8;alarm LT 5;alarm FI 9;alarm SE 4
+told Moscow asks Tallinn who guards its harbours
+answer One boat without a chart is no danger to us
+costs The navy points out that Kronstadt is frozen in for five months of the year, and that this will not have been the last word.
+gives urge bases -24;alarm EE -7;alarm LV -5;alarm LT -3;alarm FI -6;alarm GB -2
+told Moscow lets the matter of a Polish submarine rest
+
+letter su39_zhdanov
+from SU
+writer Andrei Zhdanov, Leningrad
+title Thirty-two kilometres
+place 29.95 60.10 The Finnish border
+sign bunker
+need held:polandeast|from:1939-09-24, !beaten:FI, !held:karelia, !karelia
+weight 84
+days 7
+text From the Finnish border to the first tram stop of Leningrad it is thirty-two kilometres. A gun in the dunes near Terijoki would reach Kronstadt, and a longer one the city. Finland says that it has no such gun there, and would not lend its dunes to anybody who has one.
+text Andrei Zhdanov says that he believes the first half. Three million people live in Leningrad, and a third of all our guns and ships are made there.
+source MELT ch. 4; FINWAR; WP_WINTERWAR: Moscow's demands of October 1939 and the thirty-two kilometres; the tram stop is ours
+answer Invite somebody from Helsinki to talk about it
+stands
+costs Helsinki answers that it will send somebody who can listen.
+gives alarm FI 2
+told Moscow invites Helsinki to talks
+answer Concrete on our own side of the border
+costs It is the dearer way, and the slower one, and nobody has to be asked.
+gives dig 560 29.98 60.13 28 Sestroretsk in 150d;urge karelia -22;dial steel.building 93% for 4;alarm FI -3
+told Leningrad builds works on its own side of the border
+answer The district is to work out how long it would take
+costs The district writes: two to three weeks. The Chief of the General Staff has a thicker paper, and it does not speak of weeks.
+gives urge karelia 20;alarm FI 9;alarm SE 6;alarm EE 2;drill 4
+told Leningrad's staff works on a plan against Finland
+
+letter su39_vilnius
+from LT
+writer The Lithuanian Minister
+title A town that is given with something in it
+place 25.28 54.69 Vilnius
+sign crowd
+need held:polandeast, !beaten:LT, !war:SU-LT, from:1939-10-08
+weight 75
+days 8
+text Vilnius was Lithuania's capital in the constitution and Poland's town on the map for nineteen years. Now our troops are in it. The Minister has been asked to Moscow, and has heard that he could have the town back, and with it our soldiers, in garrisons that would be a good way off from it. At first it was fifty thousand of them, and now it is twenty.
+text In Kaunas people have a saying about it already, and it rhymes. He does not translate it. He asks whether the town can be had without the garrisons, or the garrisons with a day on which they leave.
+source WP_LTPACT: the treaty of 10 October 1939, a fifth of the Vilnius land, the fifty thousand asked for and the twenty thousand signed, and the saying "Vilnius is ours, Lithuania is Russia's"; WP_BALTIC
+answer The town and the garrisons, on one paper
+stands
+costs He signs at night. In Vilnius the money changes, and the queue before the bank is in three languages.
+gives alarm LT 3
+told Lithuania is given Vilnius, and Soviet garrisons
+answer The town, and nothing else
+costs In Kaunas they ring the bells and cannot believe it, and in Riga and Helsinki they ask what is behind it. The General Staff asks the same.
+gives alarm LT -13;alarm LV -4;alarm EE -4;alarm FI -4;alarm GB -3;alarm US -3;urge bases -12;will -1
+told Moscow gives Vilnius to Lithuania and asks for nothing
+answer The town stays with Minsk
+costs He takes his hat. On the map in the school books of Kaunas the town is shaded, as before.
+gives alarm LT 8;alarm LV 2;will 1;urge bases 4
+told Vilnius stays with the Soviet Union
+
+letter su39_tevosyan
+from DE
+writer Ivan Tevosyan, Trade Commission in Berlin
+title Sixty people with notebooks
+place 13.30 52.52 Berlin
+sign factory
+need pactberlin, war:DE-GB, from:1939-11-20, !beaten:DE, !war:SU-DE
+weight 70
+text Sixty of our engineers have been going through German works for weeks with notebooks. They have seen Messerschmitts, Krupp's gun shop, a heavy cruiser without its upper half, and a good many doors that were just being closed. They would like to buy one of everything, and of the cruiser the plans as well.
+text General Keitel finds the list longer each time, and unreasonable. The engineers think that so much would not be shown to them if it were the latest.
+source WP_LUTZOW39: the wish of October 1939 for three cruisers, plans of battleships and guns, and the Lützow, sold in February 1940; WP_ECON40; FRUS39 (volume I, document 511): Tevosyan's mission in Berlin at the end of October, no fewer than sixty people; NSR: Keitel's complaint of early December that the demands grew ever larger and more unreasonable
+answer One of each, and take it apart
+stands
+costs Thirty aircraft come in crates. In Moscow the Germans' best is put on the scales, and is lighter than had been hoped.
+gives gold -6;alarm DE 1
+told Moscow buys German aircraft, one of each
+answer The cruiser
+costs Tugs bring her to Leningrad, with half of her guns. She takes the steel of two hundred tanks to finish, and a harbour to lie in.
+gives gold -34;dial floor.ships 118% for 6;dial floor.tanks 94% for 4;alarm FI 4;alarm SE 4;alarm EE 2
+told Moscow buys an unfinished German cruiser
+answer Machine tools, and leave the show-pieces to them
+costs The engineers are disappointed. The foremen are not.
+gives gold -18;dial floor.guns 109% for 6 in 1;dial floor.planes 106% for 6 in 1;alarm DE -2
+told Moscow buys German machine tools
+
+letter su39_basis
+from DE
+writer The German Naval Attaché
+title A bay that is not on the chart
+place 32.40 69.45 Zapadnaya Litsa
+sign anchor
+need pactberlin, war:DE-GB, from:1939-10-17, !beaten:DE, !war:SU-DE
+weight 74
+text The German navy asks for a bay in the north, for ships that supply submarines and raiders. It need not have a name. West of Murmansk there is one with rocks, a stream, and nothing else as far as anybody can see. The attaché has been there in the rain, and was satisfied.
+text If the British found out, they would call it an act of war. If they did not find out, Berlin would owe us something that it could not mention either.
+source WP_BASIS: Zapadnaya Litsa, offered on 17 October 1939; supply ships lay there, and no warship used it. The visit in the rain is ours
+answer Give it to him, and look the other way
+stands
+costs Three ships lie there through the winter. Their crews write home that nothing happens, and it is true.
+gives alarm DE -3;alarm GB 2
+told The German navy gets a bay near Murmansk
+answer No bay. Repairs in Murmansk, for whoever pays
+costs That is what a neutral may do, or nearly. The attaché says that it is not what he had meant.
+gives gold 3;alarm DE 3
+told German ships may be repaired in Murmansk, and no more
+answer Let London hear of the request
+costs A clerk in our Embassy leaves a folder in a taxi. The destroyers off the North Cape look into every bay. In Berlin they look for the clerk.
+gives alarm GB -7;alarm FR -4;alarm DE 8;alarm NO -3
+told London learns what the German navy asks for in the north
+
+letter su39_saracoglu
+from TR
+writer The Turkish Foreign Minister
+title Two treaties for one sea
+place 29.05 41.10 The Bosphorus
+sign anchor
+need from:1939-09-28, war:DE-GB, !beaten:TR, !war:TR
+weight 81
+days 8
+text Mr Saracoğlu has come for a few days, to sign that Turkey and we help each other at the Straits and in the Black Sea. London and Paris have a treaty of the same kind ready for him. On his third day Berlin's Foreign Minister arrived as well, and Mr Saracoğlu was shown the ballet.
+text He has seen Swan Lake now. He asks whether the two treaties disturb each other.
+source PP_SARACOGLU39: his long stay, both drafts in his bag, the talks that rested while Ribbentrop was there, and his departure on 17 October 1939; the Times by way of paperspast.natlib.govt.nz, October 1939: in Moscow since 25 September; memory: the treaty of 19 October; the ballet is ours
+answer They do, if the Straits stay open to those who fight Germany
+stands
+costs He says that he cannot close a door for one guest only. He goes home without a treaty, and signs the other.
+gives alarm TR 4;alarm DE -2
+told Turkey signs with London and Paris, and not with Moscow
+answer They do not. We sign too
+costs In Berlin somebody asks which side of the table we are sitting on.
+gives alarm TR -9;alarm GB -6;alarm FR -5;alarm DE 6;pledge TR 15;guard TR -4
+told Moscow signs with Turkey, beside London and Paris
+answer Ask him for a quay on the Bosphorus
+costs He is so polite that it takes an hour before we have understood that he has refused. Ankara calls up two classes.
+gives alarm TR 14;alarm GB 4;alarm RO 4;alarm BG 2;pace TR 14 for 6;guard TR 6;stake bessarabia 4
+told Moscow asks Turkey for a base at the Straits
 
 # ==== At war
 # From here on only while the Soviet Union is at war, against Finland or against Germany, and by the state of things. The matters are of the time, by the sources named; sizes, third courses and details that nobody has written down are ours.

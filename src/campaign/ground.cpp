@@ -1,6 +1,7 @@
 // The campaign's squares, made from the map: what covers the land, where rivers must be crossed, how the railways run.
 #include "campaign.hpp"
 #include "map/world.hpp"
+#include "map/source.hpp"
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -139,8 +140,9 @@ uint64_t dry(const Ground& g) {                                 // where any cou
     return s;
 }
 bool stored(const map::World& world, Ground& g) {
-    std::ifstream f(world.folder + map::charts[world.chart].name + ".squares", std::ios::binary);
-    const std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), {});
+    const std::string path = world.folder + map::charts[world.chart].name + ".squares";
+    std::ifstream f(path, std::ios::binary);
+    const std::vector<uint8_t> b = world.chart ? map::readFar(path) : std::vector<uint8_t>((std::istreambuf_iterator<char>(f)), {});
     SquaresHead h;
     if (b.size() < sizeof h) return false;
     std::memcpy(&h, b.data(), sizeof h);

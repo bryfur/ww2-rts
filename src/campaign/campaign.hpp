@@ -849,9 +849,10 @@ public:
     void eras() const;                                          // the same for whoever draws: kin.hpp
     void unite(size_t k, bool won);                             // one is left; won: the one that rose
     void goesHome(const Split& s);                              // its war is over: the war army goes, week by week, until as many are left as a poor country feeds
+    void turns(const Split& s, int side);                       // which of its armies attack in these weeks
     void feeds(const Split& s, int side);                       // which town each of its columns lives on
     int highest(uint8_t n, int cell) const;                     // the staff whoever is new at `cell` belongs to
-    int64_t peopleOf(uint8_t n) const;                          // on the land it holds: towns count half, squares half
+    int64_t peopleOf(uint8_t n) const;                          // heads, on the land it holds: towns count half, squares half
     int64_t aloft(uint8_t n) const;                             // men its transport aircraft carry in a day
     struct Loads { int food, ammo, fuel; };
     Loads loads(const Unit& u, float points) const;             // how `points` that arrive by road are shared by what is lacking: thousandths

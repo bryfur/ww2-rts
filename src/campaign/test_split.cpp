@@ -59,6 +59,8 @@ int main(int argc, char** argv) {
             printf("%s (%.0f s)", dateOf(c.hour / 24).c_str(), seconds());
             for (int k : {0, 1}) { const Of o = of(c, s.half[k]); const Nation& n = c.nations[s.half[k]]; printf(" | %s: %d squares, %d units (%d big), %d men, %d guns, %d aircraft, %d ships, lost %d+%d, depot %d/%d", k ? "other" : "state", o.squares, o.units, o.big, o.men, o.guns, o.planes, o.ships, n.dead, n.prisoners, s.chest[k].men, s.chest[k].guns); }
             printf("\n    ");
+            for (int k : {0, 1}) for (auto& l : c.inStore(s.half[k])) printf("%s ", l.c_str());
+            printf("\n    ");
             for (auto* t : towns) printf("%s %c  ", t, holds(c, t)[0]);
             printf("\n");
         }

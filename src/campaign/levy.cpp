@@ -12,6 +12,9 @@ constexpr int kRipens = 5;                                      // columns of a 
 constexpr int kFlown = 10;                                      // men that a transport aircraft fit to fly brings over in a day, on the average of weeks: twenty Ju 52 took 13,500 men with their guns over the strait in ten weeks
 constexpr int kSafe = 120;                                      // thousandths of ships or men that a staff will lose on a crossing; its own country waits on the other side. Ours
 constexpr int kNearby = 10;                                     // squares, 80 km: two days for a column on lorries
+constexpr int kLoose = 105;                                     // days until its columns are armies under one command: the Republic's decree is of October 1936, Franco's of the same weeks
+constexpr int kWeeks = 6;                                       // so long an offensive lasts: from Jarama to Catalonia it was three weeks to four months. Ours
+constexpr int kShells = 900;                                    // guns of a side for each army more that can attack in the same weeks. Ours
 constexpr int kAgain = 30;                                      // days until a town that has lost its militia finds men for another. Ours
 constexpr int kStays = 60;                                      // days after the war before the first go home: Spain began in the summer of 1939
 constexpr int kPeace = 100;                                     // of ten thousand people, soldiers in peace: Spain went from about a million men to 250,000 by the beginning of 1940
@@ -59,7 +62,7 @@ void Campaign::levies() {
             Split::Chest& q = s.chest[side];
             q.men += part(q.men_, peopleOf(n) * (row ? row->levy : 3) / kMonth);
             q.guns += part(q.guns_, int64_t(row ? row->arms[side] : 5) * 1000 / kMonth);
-            if (row && (hour / 24 - s.since) % 7 == 3 + side) ripen(s, side), raiseNew(s, side), feeds(s, side);
+            if (row && (hour / 24 - s.since) % 7 == 3 + side) ripen(s, side), raiseNew(s, side), feeds(s, side), turns(s, side);
             crossings(s, side);
         }
         // What lies in the depots goes to those who lack it, the emptiest first.
@@ -99,6 +102,29 @@ std::vector<std::string> Campaign::inStore(uint8_t n) const {
     }
     l.push_back(q.gold > 0 ? "The bank holds " + many(q.gold, 1) + " tonnes of gold." : "We have no gold: what comes from abroad comes on credit.");
     return l;
+}
+
+// The columns of the first weeks all go for themselves. Once there are armies there are shells for one of them at a time, or for two where many guns come in: the others hold until it has had its weeks.
+void Campaign::turns(const Split& s, int side) {
+    const uint8_t n = s.half[side];
+    const int days = hour / 24 - s.since;
+    if (days < kLoose || (n == player && waits)) return;
+    if (const int week = (days - kLoose) / 7; week % kWeeks && days - kLoose >= 7) return;
+    int guns = 0;
+    for (auto& u : units) if (u.nation == n && !u.gone_()) guns += u.guns;
+    std::vector<std::pair<float, int>> all;
+    for (size_t h = 0; h < hqs.size(); ++h) if (const Hq& q = hqs[h]; q.nation == n && q.level == 2 && q.cell >= 0 && !q.held && !q.runs) {
+        float own = 0;
+        for (int i : under_[h]) own += power(units[size_t(i)], true);
+        const float there = expected(n, q.cell, 14);
+        if (own > 0 && there > 0) all.push_back({-own / there, int(h)});
+    }
+    std::sort(all.begin(), all.end());
+    for (size_t k = 0; k < all.size(); ++k) {
+        Hq& q = hqs[size_t(all[k].second)];
+        const Stance to = int(k) < 1 + guns / kShells ? Stance::Attack : Stance::Hold;
+        if (q.stance != to) q.stance = to, q.legs.clear(), q.leg = 0, q.plan = to == Stance::Hold ? Hq::Line : Hq::None, q.objective = -1, q.options.clear(), q.until = hour;
+    }
 }
 
 // A column lives on the town behind it, and goes so far from that and no further: leash(). As it gets on, once a week, another one takes that over: the nearest that its side holds.

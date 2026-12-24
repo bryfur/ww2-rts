@@ -321,7 +321,7 @@ int64_t Campaign::peopleOf(uint8_t n) const {
     for (auto& q : ground->cities) if (his(q.cell)) towns += q.people, mine += owner[size_t(q.cell)] == n ? q.people : 0;
     for (int c : ground->landCells) if (his(c) && !(ground->south() && ground->desert[size_t(c)])) ++land, own += owner[size_t(c)] == n;      // the Sahara has no recruits
     if (!all) all = towns * 3;
-    return all * (mine * 1000 / std::max<int64_t>(1, towns) + own * 1000 / std::max<int64_t>(1, land)) / 2000;
+    return all * (mine * 1000 / std::max<int64_t>(1, towns) + own * 1000 / std::max<int64_t>(1, land)) / 2;       // the tables count in thousands
 }
 
 // ---- One is left -----------------------------------------------------------------------------------------------------------

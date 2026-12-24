@@ -1,0 +1,53 @@
+type	nation	name	men	horses	trucks	tanks	guns	at_guns	battalions	speed_km_day	motorised	armoured	source	weapons
+# Formations outside Europe at full strength; columns as in data/oob/division_types.tsv, then weapons: what they had, in words and numbers. horses: also mules and camels where weapons does not count them. tanks: also tankettes and armoured cars.
+# Much of this is "ours": the sources give the units, seldom the lorries and small arms. A type of 1935 serves for 1 January 1936.
+Italian motor-transportable division, Africa	Italy	Divisione fanteria autotrasportabile tipo A.S.	10978	0	350	46	36	8	8	35	0	0	itwiki (men; the Marmarica's tankette battalion; guns); ours (lorries: enough for a third at a time, small arms). On foot unless a column of lorries is lent to it	L3/35 tankettes 46; 75/27 guns 24; 100/17 howitzers 12; 47/32 guns 8; 20 mm guns 8; 81 mm mortars 12
+Italian Libyan infantry group	Italy	Raggruppamento fanteria libica	2700	300	40	0	12	0	3	35	0	0	itwiki (half of a Libyan division of 1940); ours	77/28 guns 12; 81 mm mortars 6
+Italian Saharan command	Italy	Comando truppe del Sahara libico	1500	0	180	0	8	0	3	120	1	0	ours	20 mm guns 12; 65/17 guns 8; machine guns 60; camels 300
+Italian frontier command, Libya	Italy	Settore di copertura, Guardia alla Frontiera	3000	100	30	0	40	8	3	10	0	0	ours	77/28 guns 32; 47/32 guns 8; machine guns 150
+Italian grenadier division, East Africa	Italy	Divisione fanteria "Granatieri di Savoia"	8000	800	150	0	24	0	7	28	0	0	enwiki, itwiki (units); ours (men, lorries)	65/17 guns 24; 81 mm mortars 18
+Italian Blackshirt legion, Africa	Italy	Legione CC.NN. d'Africa	2000	0	120	15	0	0	3	80	1	0	itwiki (motorised battalions of two companies in lorries, one of armoured cars, one of tankettes); ours (numbers)	L3 tankettes 10; armoured cars 5; machine guns 36
+Italian colonial brigade	Italy	Brigata coloniale	3500	900	20	0	4	0	4	35	0	0	itwiki (four battalions of three rifle and one machine-gun company, one battery, two mortar batteries, one engineer company); ours (men, mules)	65/17 guns 4; 81 mm mortars 12; machine guns 48
+British armoured division, Egypt 1939	United Kingdom	Mobile Division	6500	0	900	190	24	16	6	110	1	1	nafziger (units); ours (tanks: many old, the cruisers just coming; men, lorries)	light tanks Mk II to VI 140; cruiser and medium tanks 20; armoured cars 30; 25-pounders and 3.7 inch howitzers 24; 2-pounders 16
+British infantry brigade, Middle East 1939	United Kingdom	Infantry Brigade	2800	0	160	0	0	0	3	40	0	0	nafziger (units); ours. Field regiments stood beside the brigades: 24 guns with Matruh and with the Indians	Bren guns 150; Vickers guns 16; 2 inch and 3 inch mortars 42; Boys rifles 60
+British infantry division, Palestine 1939	United Kingdom	8th Infantry Division	6800	0	350	0	8	0	7	40	0	0	nafziger (units); ours. Guards against the rising; hardly any artillery	Bren guns 350; Vickers guns 40; 3.7 inch howitzers 8
+British horsed cavalry group, Palestine	United Kingdom	Lydda Area	1900	1100	80	0	0	0	3	45	0	0	nafziger (units); ours	Bren guns 60; Vickers guns 12
+British armoured brigade, Egypt 1936	United Kingdom	Mobile Force	3000	0	450	110	16	0	5	90	1	1	memory; ours	light and medium tanks 70; armoured cars 40; 3.7 inch howitzers 16
+Indian infantry brigade, Middle East 1939	British India	Indian Infantry Brigade	3700	0	300	0	24	0	3	40	0	0	nafziger (units, with the 4th Field Regiment); ours	18-pounders 16; 4.5 inch howitzers 8; Vickers-Berthier guns 120; Vickers guns 16
+Transjordan Frontier Force	United Kingdom	Trans-Jordan Frontier Force	1000	600	40	0	0	0	1	50	0	0	enwiki (980 men in 1930); ours	machine guns 20
+Arab Legion, 1939	Transjordan	الجيش العربي	1600	300	40	0	0	0	1	50	0	0	enwiki (1,600 men); ours	machine guns 20
+Iraq Levies	United Kingdom	Iraq Levies	1200	0	40	12	0	0	1	35	0	0	nafziger (units); memory, ours (men)	machine guns 24; armoured cars of the RAF 12
+Sudan Defence Force corps	United Kingdom	Sudan Defence Force corps	900	250	35	0	0	0	1	60	0	0	enwiki (4,500 in all, five corps); ours	machine guns 20; some motor machine-gun companies on Ford lorries
+King's African Rifles brigade	United Kingdom	King's African Rifles brigade	1490	0	40	0	0	0	3	30	0	0	enwiki (94 officers, 60 sergeants, 2,821 Africans in both brigades)	Lewis and Bren guns 60; Vickers guns 12
+Kenya Regiment	United Kingdom	The Kenya Regiment	600	0	20	0	0	0	1	35	0	0	ours	Bren guns 24
+Somaliland Camel Corps	United Kingdom	Somaliland Camel Corps	560	400	12	0	0	0	1	45	0	0	memory (14 British officers, some 550 Somalis and Nyasas); ours	machine guns 20; Boys rifles 1
+African colonial battalion	United Kingdom	Battalion of the King's African colonies	700	0	12	0	0	0	1	28	0	0	ours. Also for the small garrisons of others	machine guns 24
+Southern Rhodesian territorial brigade	United Kingdom	The Rhodesia Regiment	2400	0	80	0	4	0	2	35	0	0	nafziger (units); ours	3.7 inch howitzers 4; machine guns 40
+West African infantry brigade	United Kingdom	Royal West African Frontier Force brigade	2500	0	30	0	4	0	3	28	0	0	ours	3.7 inch howitzers 4; machine guns 48; carriers on the head
+South African permanent force	South Africa	Permanent Force	3353	0	120	2	24	0	2	40	0	0	memory (3,353 in September 1939); ours	18-pounders and 4.5 inch howitzers 24; medium tanks 2; armoured cars 2; coast guns
+South African citizen force brigade	South Africa	Active Citizen Force brigade	2900	0	60	0	0	0	3	35	0	0	nafziger (units); memory (14,000 of them in all); ours	Lewis and Vickers guns 80
+Egyptian infantry brigade	Egypt	لواء مشاة	2400	200	60	0	4	0	3	28	0	0	rothwell (units); ours	3.7 inch howitzers 4; machine guns 48
+Egyptian mobile force	Egypt	القوة المتحركة	2600	0	250	10	24	8	4	70	1	0	rothwell (units); ours	light tanks 6 to 10; field guns 16; medium guns 8; 2-pounders 8; machine guns 72
+Egyptian Frontier Force	Egypt	سلاح الحدود	800	0	120	0	0	0	1	130	1	0	rothwell (five squadrons); ours	machine guns 40 on Ford lorries
+Iraqi infantry division	Iraq	فرقة مشاة	12000	2500	200	4	36	0	9	28	0	0	enwiki (three brigades of three battalions; 60,000 men in four divisions); ours. The army had 16 tankettes in all	18-pounders and 3.7 inch howitzers 36; L3 tankettes 4; machine guns 150
+Iranian infantry division	Iran	لشکر پیاده	9000	2500	60	8	24	0	9	28	0	0	enwiki (126,000 men, nine divisions); ours	75 mm and 105 mm guns 24; Brno light machine guns 200; tanks TNH and AH-IV (Tehran's two divisions had the 100 of the army)
+Saudi regular army	Saudi Arabia	الجيش النظامي	3000	800	60	2	16	0	3	35	0	0	ours	old field guns 16; machine guns 60; armoured cars 2
+Arabian levies	Saudi Arabia	أهل الجهاد	10000	8000	50	0	0	0	10	40	0	0	ours	rifles; camels 6,000
+Yemeni regular army	Yemen	الجيش المظفر	15000	3000	10	0	30	0	15	25	0	0	ours	old Turkish field and mountain guns 30
+Ethiopian Patriots	Ethiopia	አርበኞች	8000	1500	0	0	0	0	8	35	0	0	ours. A guerrilla of their own land: they come and go	rifles, taken machine guns
+Ethiopian provincial army, 1935	Ethiopia	የክፍለ ሀገር ጦር	10000	2500	0	0	1	0	10	28	0	0	enwiki (350,000 men, 200 old guns, 1,050 machine guns, a quarter trained); ours	rifles of many kinds, one man in two or three; machine guns 20; 37 mm and 75 mm guns 1; no wagons, the women and boys carry
+Ethiopian Imperial Guard	Ethiopia	ክቡር ዘበኛ	4000	500	20	4	6	0	4	30	0	0	enwiki; ours	Mauser rifles; machine guns 60; mortars; 75 mm guns 6; tanks Fiat 3000 4; 20 mm Oerlikon guns
+Italian infantry division, Ethiopia 1935	Italy	Divisione fanteria, A.O.	14500	3000	300	0	36	0	10	25	0	0	enwiki (three regiments, some with a fourth attached); ours (men, animals, lorries)	65/17 guns and 75/13 howitzers 36; heavy machine guns 150; light ones 400
+Italian Blackshirt division, Ethiopia 1935	Italy	Divisione CC.NN.	8500	1000	80	0	12	0	6	25	0	0	enwiki (three legions of two battalions, a group of guns); ours	65/17 guns 12; heavy machine guns 80; light ones 220
+Italian Eritrean division	Italy	Divisione eritrea	12500	3500	40	0	24	0	12	32	0	0	enwiki (two brigades, four groups of battalions); ours	75/13 howitzers and 65/17 guns 24; machine guns 200
+Italian Libyan division, 1935	Italy	Divisione fanteria "Libia"	8800	1500	350	0	12	0	6	40	0	0	enwiki (three regiments, one of guns); ours	77/28 guns 12; machine guns 150
+Italian colonial brigade, 1935	Italy	Colonna coloniale	6000	2500	150	15	8	0	6	35	0	0	enwiki; ours	L3 tankettes and armoured cars 15; 65/17 guns 8; machine guns 100
+French Levant brigade	France	Territoire du Levant	5000	900	150	0	24	0	5	28	0	0	frwiki (regiments); ours	75 mm and 65 mm guns 24; FM 24/29 150
+French tank group, Levant	France	Groupe de bataillons de chars	700	0	80	90	0	0	2	60	1	1	frwiki (two battalions); ours (numbers)	FT tanks 45; R 35 tanks 45
+Special Troops of the Levant	France	Troupes spéciales du Levant	10000	3000	60	10	4	0	15	30	0	0	frwiki, enwiki (10,000 men; ten battalions, twenty-two squadrons); ours	armoured cars 10; machine guns 150; old guns 4
+French Moroccan region troops	France	Région militaire du Maroc	8000	2000	150	0	24	0	8	30	0	0	ours	75 mm and 65 mm guns 24; FM 24/29 250; goums on foot and on horses
+French Saharan companies	France	Compagnies sahariennes	1800	1200	60	0	0	0	2	50	0	0	ours	machine guns 40; camels 1,500; armoured lorries 12
+French colonial brigade, Africa	France	Brigade de tirailleurs sénégalais	5000	300	60	0	8	0	6	28	0	0	ours	75 mm and 65 mm guns 8; machine guns 80
+French garrison of Djibouti	France	Troupes de la Côte française des Somalis	7000	400	150	15	36	8	7	25	0	0	enwiki (the span of 5,000 to 15,000); ours	FT and H 35 tanks 15; field and coast guns 36
+Force Publique group	Belgium	Groupement de la Force Publique	5000	0	40	0	6	0	6	25	0	0	ours (15,000 men in three groups)	70 mm guns 6; machine guns 60; carriers
+Portuguese colonial garrison	Portugal	Tropas coloniais	3500	100	20	0	8	0	6	22	0	0	ours	old 7 cm guns 8; machine guns 40

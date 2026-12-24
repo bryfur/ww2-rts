@@ -1,0 +1,130 @@
+id	parent	nation	level	type	name	commander	lat	lon	strength_pct	available	source	confidence	native	place	note
+# The same for 1 January 1936: Ethiopia in its third month of war with Italy, everywhere else garrisons at peace. Columns as in units_1939-09-01.tsv; the types with ", 1936" are those of data/oob/division_types_1936.tsv.
+# Italy, northern front in Ethiopia
+ita_ao		Italy	army_group		Supreme Command East Africa	Pietro Badoglio	14.280	39.460			enwiki,itwiki	high	Comando Superiore Africa Orientale	Adigrat	Badoglio took over from De Bono in November 1935. The Ethiopian counter-stroke of 15 December had thrown the Italians out of Shire and out of Abbi Addi
+ita_ao1	ita_ao	Italy	corps		I Corps	Ruggero Santini	13.500	39.470			enwiki	high	I Corpo d'armata	Makale	
+ita_ao2	ita_ao	Italy	corps		II Corps	Pietro Maravigna	14.130	38.720			enwiki	high	II Corpo d'armata	Axum	
+ita_ao3	ita_ao	Italy	corps		III Corps	Ettore Bastico	13.450	39.400			enwiki	medium	III Corpo d'armata	Makale	Set up in these weeks for the battle of Enderta
+ita_ao4	ita_ao	Italy	corps		IV Corps	Ezio Babbini	14.640	38.830			enwiki	medium	IV Corpo d'armata	Adi Qala	Formed in January 1936
+ita_aoe	ita_ao	Italy	corps		Eritrean Corps	Alessandro Pirzio Biroli	13.970	39.420			enwiki	high	Corpo d'armata eritreo	Hausien	
+ita_d30	ita_ao1	Italy	division	Italian infantry division, Ethiopia 1935	30th Infantry Division Sabauda	Italo Gariboldi	13.490	39.490	95	1936-01-01	enwiki	high	30ª Divisione fanteria "Sabauda"	Makale	
+ita_d26	ita_ao1	Italy	division	Italian infantry division, Ethiopia 1935	26th Infantry Division Assietta	Enrico Riccardi	13.600	39.500	95	1936-01-01	enwiki	medium	26ª Divisione fanteria "Assietta"	Enda Jesus	Landed in the autumn of 1935; the place is ours
+ita_dcc4	ita_ao1	Italy	division	Italian Blackshirt division, Ethiopia 1935	4th Blackshirt Division 3 Gennaio	Alessandro Traditi	13.690	39.590	90	1936-01-01	enwiki	medium	4ª Divisione CC.NN. "3 Gennaio"	Agula	Still in Italy on 8 October 1935; the place is ours
+ita_dpus	ita_ao1	Italy	division	Italian alpine division, 1936	5th Alpine Division Pusteria	Luigi Negri Cesi	15.610	39.450	95	1936-01-20	enwiki,ours	medium	5ª Divisione alpina "Pusteria"	Massaua	Sailed from 6 January 1936 on
+ita_d19	ita_ao2	Italy	division	Italian infantry division, Ethiopia 1935	19th Infantry Division Gavinana	Nino Salvatore Villa Santa	14.160	38.900	95	1936-01-01	enwiki	high	19ª Divisione fanteria "Gavinana"	Adowa	
+ita_d24	ita_ao2	Italy	division	Italian infantry division, Ethiopia 1935	24th Infantry Division Gran Sasso	Adalberto di Savoia, Duke of Bergamo	14.120	38.700	95	1936-01-01	enwiki	high	24ª Divisione fanteria "Gran Sasso"	Axum	Fell back from Selaclaca before Ras Imru at the end of December
+ita_dcc3	ita_ao2	Italy	division	Italian Blackshirt division, Ethiopia 1935	3rd Blackshirt Division 21 Aprile	Giacomo Appiotti	14.250	38.950	90	1936-01-01	enwiki	medium	3ª Divisione CC.NN. "21 Aprile"	Mai Enda Baria	The place is ours
+ita_der1	ita_aoe	Italy	division	Italian Eritrean division	1st Eritrean Division	Salvatore Di Pietro	13.770	39.070	90	1936-01-01	enwiki	medium	1ª Divisione eritrea	Warieu Pass	Eritrean askari under Italian officers
+ita_der2	ita_aoe	Italy	division	Italian Eritrean division	2nd Eritrean Division	Achille Vaccarisi	14.170	38.750	90	1936-01-01	enwiki	medium	2ª Divisione eritrea	Axum	Went to help at Axum in the last days of December
+ita_dcc2	ita_aoe	Italy	division	Italian Blackshirt division, Ethiopia 1935	2nd Blackshirt Division 28 Ottobre	Umberto Somma	13.800	39.030	90	1936-01-01	enwiki	high	2ª Divisione CC.NN. "28 Ottobre"	Warieu Pass	Three weeks later cut off here and freed by bombs with mustard gas
+ita_ccd	ita_aoe	Italy	brigade	Italian Blackshirt legion, Africa	1st Blackshirt Group of Eritrea	Filippo Diamanti	13.830	39.080	85	1936-01-01	enwiki	medium	1º Gruppo battaglioni CC.NN. d'Eritrea	Warieu Pass	
+ita_d27s	ita_ao3	Italy	division	Italian infantry division, Ethiopia 1935	27th Infantry Division Sila	Francesco Bertini	13.550	39.350	95	1936-01-01	enwiki	high	27ª Divisione fanteria "Sila"	Doghea	The place is ours
+ita_dcc1	ita_ao3	Italy	division	Italian Blackshirt division, Ethiopia 1935	1st Blackshirt Division 23 Marzo	Filiberto of Savoy-Genoa, Duke of Pistoia	13.470	39.360	90	1936-01-01	enwiki	high	1ª Divisione CC.NN. "23 Marzo"	Makale	
+ita_d5c	ita_ao4	Italy	division	Italian infantry division, Ethiopia 1935	5th Infantry Division Cosseria	Pietro Pintor	14.890	38.820	95	1936-01-05	enwiki	medium	5ª Divisione fanteria "Cosseria"	Adi Ugri	Came over from Libya in these weeks
+ita_dcc5	ita_ao4	Italy	division	Italian Blackshirt division, Ethiopia 1935	5th Blackshirt Division 1 Febbraio	Attilio Teruzzi	14.620	38.800	85	1936-01-10	enwiki	medium	5ª Divisione CC.NN. "1 Febbraio"	Adi Qala	
+ita_west	ita_ao	Italy	brigade	Italian colonial brigade, 1935	Western Lowlands	Amedeo Couture	14.320	36.650	60	1936-01-01	enwiki	medium	Zona del Bassopiano occidentale	Om Hajer	Two Eritrean battalions, bands, fast tanks
+ita_east	ita_ao	Italy	brigade	Italian colonial brigade, 1935	Danakil Column	Oreste Mariotti	13.600	39.800	60	1936-01-01	enwiki	medium	Zona del Bassopiano orientale	Dessa	Two Eritrean battalions, one Libyan, bands of the Danakil
+# Italy, southern front
+ita_aos	ita_ao	Italy	army		Southern Front, Somalia	Rodolfo Graziani	3.110	43.650			enwiki	high	Comando truppe Somalia	Baidoa	About to strike from Dolo at Neghelli with a motorised column; his aircraft had begun to throw mustard gas, on 30 December also bombs on the Swedish Red Cross hospital at Melka Dida
+ita_d29	ita_aos	Italy	division	Italian infantry division, Ethiopia 1935	29th Infantry Division Peloritana	Giuseppe Pavone	4.740	45.200	95	1936-01-01	enwiki	medium	29ª Divisione fanteria "Peloritana"	Belet Uen	The place is ours; parts of it were at Dolo
+ita_dlib	ita_aos	Italy	division	Italian Libyan division, 1935	1st Libyan Division	Guglielmo Nasi	5.750	44.900	90	1936-01-10	enwiki,itwiki	medium	Divisione fanteria "Libia"	Danane	Coming in from Libya
+ita_dcc6	ita_aos	Italy	division	Italian Blackshirt division, Ethiopia 1935	6th Blackshirt Division Tevere	Enrico Boscardi	2.050	45.320	80	1936-01-15	enwiki	medium	6ª Divisione CC.NN. "Tevere"	Mogadishu	Veterans, students and Italians from abroad; landing
+ita_dolo	ita_aos	Italy	brigade	Italian colonial brigade, 1935	Dolo Column	Luigi Agostini	4.170	42.070	130	1936-01-01	enwiki,memory	medium	Colonne del Giuba	Dolo	Somali battalions, the machine-gun squadrons of Genova and Aosta in lorries, tankettes, blackshirt foresters
+ita_ogad	ita_aos	Italy	brigade	Italian colonial brigade, 1935	Ogaden Command	Luigi Frusci	6.620	44.270	130	1936-01-01	enwiki	high	Settore dell'Ogaden	Gorrahei	Six battalions of Arabs and Somalis, six bands of Dubat, 20 armoured cars, 9 tankettes, the Sultan of Shavelli's 1,000 riders
+# Italy, Libya
+ita_dtre	ita_lib36	Italy	division	Italian motorised division, 1936	1st Motorised Division Trento		32.760	22.600	90	1936-01-01	enwiki,itwiki	medium	Divisione motorizzata "Trento"	Derna	Sent against the British in Egypt; the place is ours
+ita_dccc	ita_lib36	Italy	division	Italian Blackshirt division, Ethiopia 1935	7th Blackshirt Division Cirene		32.110	20.100	90	1936-01-01	enwiki,itwiki	medium	7ª Divisione CC.NN. "Cirene"	Benghazi	Eight legions to work and to guard; the place is ours
+ita_lib36		Italy	army		Troops of Libya	Italo Balbo	32.890	13.190			enwiki,itwiki	high	Comando truppe della Libia	Tripoli	enwiki lists the Metauro and an Assietta II here too; units_1936-01-01.tsv has both in Italy, the first back since November 1935
+ita_libt36	ita_lib36	Italy	brigade	Italian Libyan infantry group	Royal Corps of Colonial Troops, Tripolitania		32.850	13.170	100	1936-01-01	itwiki,ours	low	Regio Corpo Truppe Coloniali della Libia	Tripoli	
+ita_libc36	ita_lib36	Italy	brigade	Italian Libyan infantry group	Royal Corps of Colonial Troops, Cyrenaica		32.080	23.960	100	1936-01-01	itwiki,ours	low	Regio Corpo Truppe Coloniali della Libia	Tobruk	
+ita_sah36	ita_lib36	Italy	brigade	Italian Saharan command	Southern Military Territory		29.120	15.940	70	1936-01-01	memory,ours	low	Territorio militare del Sud	Hon	
+# Ethiopia
+eth_neg		Ethiopia	army_group		Imperial Headquarters	Haile Selassie	11.130	39.630			enwiki	high	የንጉሠ ነገሥት ጦር ሰፈር	Dessie	The Emperor's quarters since 30 November 1935. By Italian estimates of 1935 the empire had 350,000 men, of whom perhaps one in five had a modern rifle and training
+eth_imru	eth_neg	Ethiopia	army		Army of the Left	Imru Haile Selassie	14.110	38.270			enwiki	high	የግራ ጦር	Selaclaca	Had crossed the Takazze on 15 December, beaten Criniti at Dembeguina, and taken Shire
+eth_imru1	eth_imru	Ethiopia	division	Ethiopian provincial army, 1935	Army of Gojjam	Imru Haile Selassie	14.100	38.250	130	1936-01-01	enwiki	high	የጎጃም ጦር	Selaclaca	13,000 regulars of Gojjam; twelve thousand more under Gessesse Belew went home and rose against the Emperor
+eth_imru2	eth_imru	Ethiopia	division	Ethiopian provincial army, 1935	Army of Wolkait and Semien	Ayalew Birru	13.980	38.050	100	1936-01-01	enwiki	high	የወልቃይትና ሰሜን ጦር	Dabat, Shire	10,000 mountaineers
+eth_kassa	eth_neg	Ethiopia	army		Army of the Right	Kassa Haile Darge	13.620	39.000			enwiki	high	የቀኝ ጦር	Abbi Addi	Commander of the whole northern front
+eth_kassa1	eth_kassa	Ethiopia	division	Ethiopian provincial army, 1935	Army of Begemder	Kassa Haile Darge	13.600	38.980	400	1936-01-01	enwiki	medium	የበጌምድር ጦር	Abbi Addi	53,000 by the Italian estimate of 1935, about 40,000 in January 1936 by others
+eth_seyum	eth_kassa	Ethiopia	division	Ethiopian provincial army, 1935	Army of Tigre	Seyum Mengesha	13.660	39.030	200	1936-01-01	enwiki	medium	የትግራይ ጦር	Abbi Addi	15,000 by the estimate, 30,000 by others in January
+eth_wag	eth_kassa	Ethiopia	division	Ethiopian provincial army, 1935	Armies of Wag, Lasta and Yejju	Haile Kebede	12.630	39.030	100	1936-01-01	enwiki	low	የዋግ፣ ላስታና የጁ ጦር	Socota	7,000 of Wag, one in six with a rifle; 3,000 regulars with three machine guns came in December
+eth_mul	eth_neg	Ethiopia	army		Army of the Centre	Mulugeta Yeggazu	13.330	39.520			enwiki	high	የመሀል ጦር	Amba Aradam	The Minister of War himself, a man of about seventy
+eth_mul1	eth_mul	Ethiopia	division	Ethiopian provincial army, 1935	Central Army	Mulugeta Yeggazu	13.310	39.500	700	1936-01-01	enwiki	high	የመሀል ሰፋሪ	Amba Aradam	70,000 of the southern and western provinces; 80,000 with 18 guns and 400 machine guns in February by enwiki
+eth_dan	eth_neg	Ethiopia	brigade	Ethiopian provincial army, 1935	Men of the Danakil	Kassa Sebhat	11.960	41.310	5	1936-01-01	enwiki	medium	የአፋር ጦር	Sardo, Aussa	Five hundred men with five machine guns
+eth_guard	eth_neg	Ethiopia	brigade	Ethiopian Imperial Guard	Imperial Guard		11.120	39.660	100	1936-01-01	enwiki	high	ክቡር ዘበኛ	Dessie	Three battalions at Addis Ababa and with the Emperor, trained by Belgians and Swedes; more in the south
+eth_mak	eth_neg	Ethiopia	division	Ethiopian provincial army, 1935	Army of Wollega-Ardjo	Makonnen Demissie	11.100	39.600	120	1936-01-20	enwiki	medium	የወለጋ አርጆ ጦር	Dessie	12,000 men, the best armed of the north, on their way
+eth_get	eth_neg	Ethiopia	division	Ethiopian provincial army, 1935	Army of Kaffa	Getachew Abate	11.160	39.600	100	1936-02-01	enwiki,ours	low	የከፋ ጦር	Dessie	Number not known: ours
+eth_nas		Ethiopia	army		Army of Harar and the Ogaden	Nasibu Zamanuel	8.220	43.560			enwiki	high	የሐረርና ኦጋዴን ጦር	Degehabur	With the Turkish general Wehib Pasha as adviser
+eth_nas1	eth_nas	Ethiopia	division	Ethiopian provincial army, 1935	Army of the Ogaden	Nasibu Zamanuel	7.920	43.620	120	1936-01-01	enwiki	medium	የኦጋዴን ጦር	Sasa Baneh	12,000 with two battalions of the Guard; its best leader, Afewerk Walda Samayat, was dead since November
+eth_ill	eth_nas	Ethiopia	division	Ethiopian provincial army, 1935	Army of Illubabor	Makonnen Endelkachew	9.350	42.790	120	1936-01-15	enwiki	medium	የኢሉባቦር ጦር	Jijiga	12,000 men
+eth_gem	eth_nas	Ethiopia	division	Ethiopian provincial army, 1935	Armies of Gamu Gofa, Arussi and Kula	Abebe Damtew	9.320	42.830	70	1936-01-15	enwiki	medium	የገሙ ጎፋ፣ አርሲና ቆላ ጦር	Jijiga	3,000, 3,000 and 1,000 men with few modern rifles
+eth_bale		Ethiopia	division	Ethiopian provincial army, 1935	Army of Bale	Beyene Merid	6.460	42.140	40	1936-01-01	enwiki	high	የባሌ ጦር	Imi	4,000 men on the Webi Shebelle
+eth_des		Ethiopia	army		Army of Sidamo	Desta Damtew	4.550	41.600			enwiki	high	የሲዳሞ ጦር	Ganale Doria	Beaten from 12 to 16 January 1936
+eth_des1	eth_des	Ethiopia	division	Ethiopian provincial army, 1935	Army of Sidamo	Desta Damtew	4.570	41.570	200	1936-01-01	enwiki	high	የሲዳሞ ጦር	Ganale Doria	20,000 well armed men and a battalion of the Guard with light anti-aircraft guns
+# Britain and Egypt
+gbr_bte		United Kingdom	corps		British Troops in Egypt	George Weir	30.040	31.230			enwiki	high	British Troops in Egypt	Cairo	Reinforced since September 1935 because of the war in Ethiopia
+gbr_mob36	gbr_bte	United Kingdom	brigade	British armoured brigade, Egypt 1936	Mobile Force, Mersa Matruh		31.340	27.230	100	1936-01-01	memory,ours	low	Cairo Cavalry Brigade and reinforcements	Mersa Matruh	Hussars in armoured cars and light cars, a battalion of tanks from Britain, horse artillery
+gbr_cai36	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	Cairo Brigade		30.070	31.280	100	1936-01-01	memory,ours	low	Cairo Brigade	Cairo	
+gbr_can36	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	Canal Brigade		30.600	32.240	100	1936-01-01	memory,ours	low	Canal Brigade	Moascar	
+gbr_ale36	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	Alexandria, reinforcements		31.190	29.890	70	1936-01-01	memory,ours	low		Alexandria	
+gbr_pal36		United Kingdom	brigade	British infantry brigade, Middle East 1939	Garrison of Palestine		31.770	35.200	65	1936-01-01	memory,ours	medium		Jerusalem	Two battalions until the rising of April 1936
+trj_ff	gbr_pal36	United Kingdom	brigade	Transjordan Frontier Force	Transjordan Frontier Force	C. H. Miller	32.070	36.090	90	1936-01-01	enwiki	high	Trans-Jordan Frontier Force	Zerqa	980 men in 1930
+trj_al		Transjordan	brigade	Arab Legion, 1939	Arab Legion	Frederick Peake	31.960	35.940	65	1936-01-01	enwiki	medium	الجيش العربي	Amman	About 1,000 men, a police
+gbr_kh36		United Kingdom	brigade	British infantry brigade, Middle East 1939	Garrison of Khartoum		15.620	32.520	65	1936-01-01	memory,ours	low		Khartoum	
+sdf_n		United Kingdom	brigade	Sudan Defence Force corps	Shendi Horse		16.690	33.430	100	1936-01-01	enwiki,ours	medium	Sudan Defence Force	Shendi	4,500 Sudanese under British officers in all
+sdf_cc		United Kingdom	brigade	Sudan Defence Force corps	Camel Corps		13.180	30.220	100	1936-01-01	enwiki,ours	medium	Sudan Defence Force	El Obeid	
+sdf_ea		United Kingdom	brigade	Sudan Defence Force corps	Eastern Arab Corps		14.030	35.380	100	1936-01-01	enwiki,ours	medium	Sudan Defence Force	Gedaref	
+sdf_wa		United Kingdom	brigade	Sudan Defence Force corps	Western Arab Corps		13.630	25.350	100	1936-01-01	enwiki,ours	medium	Sudan Defence Force	El Fasher	
+sdf_eq		United Kingdom	brigade	Sudan Defence Force corps	Equatorial Corps		4.410	32.570	100	1936-01-01	enwiki,ours	medium	Sudan Defence Force	Torit	
+gbr_aden		United Kingdom	brigade	British garrison brigade, 1936	Garrison of Aden		12.800	45.030	40	1936-01-01	memory,ours	low		Aden	An Indian battalion, coast guns, the Aden Protectorate Levies
+gbr_irq		United Kingdom	brigade	Iraq Levies	Iraq Levies		33.270	44.460	100	1936-01-01	enwiki,ours	medium	Iraq Levies	Hinaidi	Guards of the RAF's stations: Hinaidi, Shaibah; Habbaniya was being built
+kar_n		United Kingdom	brigade	King's African Rifles brigade	Northern Brigade, King's African Rifles		-1.290	36.820	90	1936-01-01	enwiki,ours	medium		Nairobi	
+kar_s		United Kingdom	brigade	King's African Rifles brigade	Southern Brigade, King's African Rifles		-6.820	39.280	90	1936-01-01	enwiki,ours	medium		Dar es Salaam	
+gbr_scc		United Kingdom	battalion	Somaliland Camel Corps	Somaliland Camel Corps		9.520	45.530	90	1936-01-01	enwiki,ours	medium		Burao	
+nrh_reg		United Kingdom	battalion	African colonial battalion	Northern Rhodesia Regiment		-15.420	28.280	80	1936-01-01	memory,ours	low		Lusaka	
+waf_n		United Kingdom	brigade	West African infantry brigade	Nigeria Regiment		10.540	7.420	130	1936-01-01	enwiki,ours	low		Kaduna	Four battalions
+waf_g		United Kingdom	brigade	West African infantry brigade	Gold Coast Regiment		6.690	-1.620	40	1936-01-01	memory,ours	low		Kumasi	
+waf_s		United Kingdom	battalion	African colonial battalion	Sierra Leone Battalion		8.480	-13.250	70	1936-01-01	memory,ours	low		Freetown	
+egy_army		Egypt	corps		Egyptian Army	Charlton Spinks	30.080	31.290			rothwell,memory	medium	الجيش المصري	Cairo	12,300 men in 1935 and 1,200 of the Royal Guard, under a British inspector-general; eleven battalions
+egy_cairo	egy_army	Egypt	brigade	Egyptian infantry brigade	Egyptian Garrison of Cairo and the Delta		30.100	31.330	230	1936-01-01	rothwell,ours	medium		Cairo	Eleven battalions in three brigades in all; none in the Sudan since 1924
+egy_fr	egy_army	Egypt	brigade	Egyptian Frontier Force	Frontier Force		31.550	25.160	70	1936-01-01	rothwell,ours	low	قوات الحدود	Sollum	
+# Iraq, Iran, Arabia
+irq_army		Iraq	corps		Royal Iraqi Army	Taha al-Hashimi	33.330	44.390			enwiki,memory	medium	الجيش الملكي العراقي	Baghdad	Some 20,000 men, doubled since conscription came in 1934. General Bakr Sidqi put down the tribes of the Euphrates in 1935, had Assyrians massacred in 1933, and made the first coup in October 1936
+irq_d1	irq_army	Iraq	division	Iraqi infantry division	1st Division		33.360	44.450	60	1936-01-01	memory,ours	low	الفرقة الأولى	Baghdad	
+irq_d2	irq_army	Iraq	division	Iraqi infantry division	2nd Division	Bakr Sidqi	35.470	44.390	60	1936-01-01	memory,ours	low	الفرقة الثانية	Kirkuk	
+irn_army		Iran	corps		Imperial Iranian Army		35.690	51.420			enwiki,memory	low	ارتش شاهنشاهی ایران	Tehran	About 100,000 men by conscription since 1926; the towns as in 1939
+irn_t1	irn_army	Iran	division	Iranian infantry division	1st Division (Tehran)		35.730	51.460	70	1936-01-01	memory,ours	low	لشکر یکم	Tehran	
+irn_t2	irn_army	Iran	division	Iranian infantry division	2nd Division (Tehran)		35.660	51.360	70	1936-01-01	memory,ours	low	لشکر دوم	Tehran	
+irn_tab	irn_army	Iran	division	Iranian infantry division	Division of the North-West		38.080	46.290	70	1936-01-01	memory,ours	low	لشکر آذربایجان	Tabriz	
+irn_mes	irn_army	Iran	division	Iranian infantry division	Division of the East		36.300	59.610	60	1936-01-01	memory,ours	low	لشکر خراسان	Meshed	
+irn_far	irn_army	Iran	division	Iranian infantry division	Division of the South		29.610	52.540	50	1936-01-01	memory,ours	low	لشکر جنوب	Shiraz	
+irn_ker	irn_army	Iran	division	Iranian infantry division	Division of the West		34.310	47.070	50	1936-01-01	memory,ours	low	لشکر غرب	Kermanshah	
+irn_khu	irn_army	Iran	brigade	Iranian infantry division	Brigade of Khuzistan		31.320	48.670	40	1936-01-01	memory,ours	low	تیپ خوزستان	Ahwaz	
+sau_reg		Saudi Arabia	brigade	Saudi regular army	Regular Army		21.270	40.420	70	1936-01-01	enwiki,ours	low	الجيش العربي السعودي	Taif	
+sau_lev		Saudi Arabia	brigade	Arabian levies	Levies of Nejd		24.630	46.710	100	1936-01-01	memory,ours	low	الإخوان وأهل نجد	Riyadh	They had beaten Yemen in 1934
+yem_reg		Yemen	brigade	Yemeni regular army	Army of the Imam		15.350	44.210	100	1936-01-01	memory,ours	low	الجيش المظفر	Sana	
+# France
+fra_lev		France	army		Levant Army	Charles Huntziger	33.900	35.490			frwiki	high	Armée du Levant	Beirut	
+fra_lev_s	fra_lev	France	brigade	French Levant brigade	Troops of the South, Damascus		33.510	36.290	80	1936-01-01	frwiki,ours	low		Damascus	General strike in the Syrian towns from 20 January to March 1936; the troops shot at demonstrators
+fra_lev_l	fra_lev	France	brigade	French Levant brigade	Troops of Lebanon		33.880	35.520	70	1936-01-01	frwiki,ours	low		Beirut	
+fra_lev_n	fra_lev	France	brigade	French Levant brigade	Troops of the North, Aleppo		36.200	37.160	80	1936-01-01	frwiki,ours	low		Aleppo	
+fra_lev_ts	fra_lev	France	brigade	Special Troops of the Levant	Special Troops of the Levant		32.710	36.570	100	1936-01-01	frwiki,enwiki	medium	Troupes spéciales du Levant	Soueida	
+fra_mar		France	corps		Troops of Morocco		34.020	-6.840			memory	medium	Commandement supérieur des troupes du Maroc	Rabat	The last tribes of the Anti-Atlas were beaten in 1934
+fra_mar_mk	fra_mar	France	brigade	French Moroccan region troops	Region of Marrakesh		31.630	-8.000	120	1936-01-01	frwiki,memory,ours	low		Marrakech	4th Foreign Regiment
+fra_mar_mn	fra_mar	France	brigade	French Moroccan region troops	Region of Meknes		33.890	-5.550	120	1936-01-01	memory,ours	low		Meknes	
+fra_mar_ag	fra_mar	France	brigade	French Moroccan region troops	Confines of Agadir		29.700	-9.730	80	1936-01-01	memory,ours	low		Tiznit	
+fra_sah		France	brigade	French Saharan companies	Saharan Territories		31.950	5.330	90	1936-01-01	memory,ours	low		Ouargla	
+fra_aof_d		France	brigade	French colonial brigade, Africa	Dakar and Senegal		14.700	-17.460	80	1936-01-01	memory,ours	low		Dakar	
+fra_aof_s		France	brigade	French colonial brigade, Africa	French Sudan		12.740	-8.070	60	1936-01-01	memory,ours	low		Kati	
+fra_aef		France	brigade	French colonial brigade, Africa	Senegalese Rifles of Chad		12.110	15.040	80	1936-01-01	frwiki,memory	medium	Régiment de tirailleurs sénégalais du Tchad	Fort-Lamy	
+fra_dji		France	brigade	French garrison of Djibouti	Troops of French Somaliland		11.550	43.130	25	1936-01-01	enwiki,ours	low		Djibouti	Reinforced because of the war next door
+fra_mad		France	brigade	French colonial brigade, Africa	Troops of Madagascar		-18.910	47.520	90	1936-01-01	memory,ours	low		Tananarive	
+# Southern Africa and the other colonies
+zaf_hq		South Africa	corps		Union Defence Force		-25.750	28.190			memory	medium	Union Defence Force	Pretoria	Fewer than 2,000 regulars after the years of thrift; the citizen force grew under Pirow's plan
+zaf_ssb	zaf_hq	South Africa	brigade	South African permanent force	Special Service Battalion		-25.780	28.130	60	1936-01-01	memory,ours	low	Special Service Battalion	Roberts Heights	Founded in 1933 for young men without work
+zaf_cf	zaf_hq	South Africa	brigade	South African citizen force brigade	Active Citizen Force		-26.200	28.050	260	1936-01-01	memory,ours	low		Johannesburg	Some 7,000 men in regiments all over the Union, no brigades yet
+bco_1		Belgium	brigade	Force Publique group	1st Group, Force Publique		-4.330	15.320	95	1936-01-01	memory,ours	low		Léopoldville	
+bco_2		Belgium	brigade	Force Publique group	2nd Group, Force Publique		0.520	25.190	95	1936-01-01	memory,ours	low		Stanleyville	
+bco_3		Belgium	brigade	Force Publique group	3rd Group, Force Publique (Katanga)		-11.660	27.480	95	1936-01-01	memory,ours	low		Élisabethville	
+pt_ang		Portugal	brigade	Portuguese colonial garrison	Garrison of Angola		-8.840	13.230	90	1936-01-01	memory,ours	low		Luanda	
+pt_moz		Portugal	brigade	Portuguese colonial garrison	Garrison of Mozambique		-25.970	32.580	90	1936-01-01	memory,ours	low		Lourenço Marques	
+es_sah		Spain	battalion	African colonial battalion	Garrison of Ifni and the Sahara		29.380	-10.170	150	1936-01-01	memory,ours	low	Tiradores de Ifni	Sidi Ifni	

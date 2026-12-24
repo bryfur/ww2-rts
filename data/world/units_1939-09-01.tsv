@@ -1,0 +1,166 @@
+id	parent	nation	level	type	name	commander	lat	lon	strength_pct	available	source	confidence	native	place	note
+# Armies outside the present map of Europe on 1 September 1939: North Africa, the Near East, East Africa, the rest of Africa. Columns as in data/oob/units.tsv, then native (the name in its own language), place and note as in unit_names.tsv.
+# nation: a name of countries.tsv, whoever raised it (the Arab Legion is Transjordan's, the Indian Army British India's); countries.tsv says under whom that land stood. Troops raised by the coloniser in his colony have his nation, and the note says who the soldiers were.
+# Ids that also stand in data/oob are the same formation. strength_pct: of its type in division_types.tsv here (or, for the few that fit, there). Sources: sources.tsv here and in data/oob.
+# Italy, Libya
+ita_asi		Italy	army_group		Armed Forces of Italian North Africa	Italo Balbo	32.890	13.190			itwiki,enwiki	high	Comando Superiore FF.AA. Africa Settentrionale	Tripoli	The Governor General commands the troops. The 5th Army for Tripolitania was set up on 7 September, the 10th for Cyrenaica on 15 October 1939
+ita_c20	ita_asi	Italy	corps		XX Corps	Ferdinando Cona	32.860	13.240			itwiki	high	XX Corpo d'armata	Tripoli	Tripolitania, against Tunisia
+ita_c21	ita_asi	Italy	corps		XXI Corps		32.120	20.070			itwiki	high	XXI Corpo d'armata	Benghazi	Cyrenaica, against Egypt. XXII Corps came to Tobruk on 15 September, XXIII Corps to Homs on 15 October 1939
+ita_d60	ita_c20	Italy	division	Italian motor-transportable division, Africa	60th Infantry Division Sabratha	Guido Della Bona	32.170	13.020	75	1939-09-01	enwiki,itwiki	high	60ª Divisione fanteria "Sabratha"	Garian	85th Regiment at Yefren, 86th at Zawia. Strength ours
+ita_d61	ita_c20	Italy	division	Italian motor-transportable division, Africa	61st Infantry Division Sirte		32.380	15.090	75	1939-09-01	enwiki,itwiki	high	61ª Divisione fanteria "Sirte"	Misurata	69th Regiment at Tarhuna, 70th at Misurata, guns at Homs. Strength ours
+ita_d27	ita_c20	Italy	division	Italian motor-transportable division, Africa	27th Infantry Division Brescia	Giuseppe Cremascoli	32.750	12.730	75	1939-09-01	enwiki,itwiki	medium	27ª Divisione fanteria "Brescia"	Zawia	Brought over in summer 1939. The Bologna, the Savona and the Pavia followed after the outbreak of the war (units.tsv has them in Italy), with four Blackshirt divisions. Strength ours
+ita_d62	ita_c21	Italy	division	Italian motor-transportable division, Africa	62nd Infantry Division Marmarica	Francesco Laviano	32.750	22.620	75	1939-09-01	enwiki,itwiki	high	62ª Divisione fanteria "Marmarica"	Derna	115th Regiment at Derna, 116th at Tobruk. 46 tankettes L3 in 1940. Strength ours
+ita_d63	ita_c21	Italy	division	Italian motor-transportable division, Africa	63rd Infantry Division Cirene	Carlo Spatocco	32.500	20.830	75	1939-09-01	enwiki,itwiki	high	63ª Divisione fanteria "Cirene"	Barce	enwiki has it at Benghazi in 1937, itwiki at Barce. Strength ours
+ita_lib_t	ita_asi	Italy	brigade	Italian Libyan infantry group	Libyan Troops of Tripolitania		31.870	10.980	100	1939-09-01	itwiki,ours	low	Regio Corpo Truppe Libiche, Tripolitania	Nalut	Libyan soldiers under Italian officers. How many battalions stood where was not found: three here is ours. The two Libyan divisions were formed on 1 March 1940
+ita_lib_c	ita_asi	Italy	brigade	Italian Libyan infantry group	Libyan Troops of Cyrenaica		31.760	25.080	100	1939-09-01	itwiki,ours	low	Regio Corpo Truppe Libiche, Cirenaica	Bardia	As above
+ita_sah	ita_asi	Italy	brigade	Italian Saharan command	Sahara Command		29.120	15.940	100	1939-09-01	memory,ours	low	Comando Truppe del Sahara libico	Hon	Motorised Saharan companies and camel companies with aircraft of their own; posts at Murzuk, Ghat, Kufra
+ita_gaf20	ita_asi	Italy	brigade	Italian frontier command, Libya	20th Frontier Guard Command		32.930	12.080	70	1939-09-01	itwiki,ours	low	XX Comando Guardia alla Frontiera	Zuara	Works against Tunisia
+ita_gaf21	ita_asi	Italy	brigade	Italian frontier command, Libya	21st Frontier Guard Command		32.080	23.960	70	1939-09-01	memory,ours	low	XXI Comando Guardia alla Frontiera	Tobruk	Tobruk and Bardia; their works were begun in 1935 and grew until 1940
+# Italy, East Africa
+ita_aoi		Italy	army_group		Armed Forces of Italian East Africa	Amedeo, Duke of Aosta	9.030	38.750			itwiki	high	Forze armate dell'Africa Orientale Italiana	Addis Ababa	Viceroy since December 1937. 23 colonial brigades in 1939: five in Shoa, four in Eritrea, five in Amhara, four in Galla and Sidamo, three in Harar, two in Somalia (itwiki). Which brigade stood in which government is taken from its place in June 1940, the town is ours
+ita_d65	ita_aoi	Italy	division	Italian grenadier division, East Africa	65th Infantry Division Granatieri di Savoia		9.010	38.710	90	1939-09-01	enwiki,itwiki	high	65ª Divisione fanteria "Granatieri di Savoia"	Addis Ababa	Two regiments of grenadiers with battalions of alpine troops and bersaglieri. The second Italian division, Cacciatori d'Africa, was put together on 27 July 1940
+ita_ccaoi	ita_aoi	Italy	brigade	Italian Blackshirt legion, Africa	Blackshirt Legions of East Africa		9.100	38.830	100	1939-09-01	itwiki,ours	medium	Gruppi legioni CC.NN. d'Africa	Addis Ababa	Five legions in 1937, twenty-five battalions in June 1940, spread over the empire; one legion here stands for those near Addis Ababa
+ita_er	ita_aoi	Italy	corps		Troops of Eritrea		15.340	38.930			itwiki	high	Comando truppe dell'Eritrea	Asmara	
+ita_am	ita_aoi	Italy	corps		Troops of Amhara		12.600	37.470			itwiki	high	Comando truppe dell'Amhara	Gondar	
+ita_sc	ita_aoi	Italy	corps		Troops of Shoa		9.030	38.740			itwiki	high	Comando truppe dello Scioa	Addis Ababa	
+ita_ha	ita_aoi	Italy	corps		Troops of Harar	Guglielmo Nasi	9.310	42.130			itwiki,memory	medium	Comando truppe dell'Harar	Harar	
+ita_gs	ita_aoi	Italy	corps		Troops of Galla and Sidamo	Pietro Gazzera	7.670	36.830			itwiki,memory	medium	Comando truppe del Galla e Sidama	Jimma	
+ita_so	ita_aoi	Italy	corps		Troops of Somalia	Gustavo Pesenti	2.040	45.340			itwiki	medium	Comando truppe della Somalia	Mogadishu	Pesenti commanded in June 1940
+ita_bc5	ita_er	Italy	brigade	Italian colonial brigade	5th Colonial Brigade		15.780	38.450	90	1939-09-01	itwiki,ours	low	V Brigata coloniale	Keren	Eritrean askari under Italian officers, like all numbered brigades up to 21
+ita_bc6	ita_er	Italy	brigade	Italian colonial brigade	6th Colonial Brigade		15.310	38.900	90	1939-09-01	itwiki,ours	low	VI Brigata coloniale	Asmara	In June 1940 in the general reserve
+ita_bc8	ita_er	Italy	brigade	Italian colonial brigade	8th Colonial Brigade		15.110	37.590	90	1939-09-01	itwiki,ours	low	VIII Brigata coloniale	Barentu	
+ita_bc12	ita_er	Italy	brigade	Italian colonial brigade	12th Colonial Brigade		15.550	37.880	90	1939-09-01	itwiki,ours	low	XII Brigata coloniale	Agordat	
+ita_bc3	ita_am	Italy	brigade	Italian colonial brigade	3rd Colonial Brigade		12.620	37.450	90	1939-09-01	itwiki,ours	low	III Brigata coloniale	Gondar	
+ita_bc4	ita_am	Italy	brigade	Italian colonial brigade	4th Colonial Brigade		12.950	36.150	90	1939-09-01	itwiki,ours	low	IV Brigata coloniale	Metemma	
+ita_bc16	ita_am	Italy	brigade	Italian colonial brigade	16th Colonial Brigade		11.850	38.010	90	1939-09-01	itwiki,ours	low	XVI Brigata coloniale	Debra Tabor	In June 1940 in the general reserve
+ita_bc19	ita_am	Italy	brigade	Italian colonial brigade	19th Colonial Brigade		10.340	37.720	90	1939-09-01	itwiki,ours	low	XIX Brigata coloniale	Debra Markos	In Gojjam, against Belay Zeleke
+ita_bc21	ita_am	Italy	brigade	Italian colonial brigade	21st Colonial Brigade		11.260	36.840	90	1939-09-01	itwiki,ours	low	XXI Brigata coloniale	Dangila	In Gojjam
+ita_bc2	ita_sc	Italy	brigade	Italian colonial brigade	2nd Colonial Brigade		9.590	39.730	90	1939-09-01	itwiki,ours	low	II Brigata coloniale	Ankober	In June 1940 in the general reserve
+ita_bc7	ita_sc	Italy	brigade	Italian colonial brigade	7th Colonial Brigade		9.800	38.730	90	1939-09-01	itwiki,ours	low	VII Brigata coloniale	Ficce	In June 1940 in the general reserve
+ita_bc11	ita_sc	Italy	brigade	Italian colonial brigade	11th Colonial Brigade		9.680	39.530	90	1939-09-01	itwiki,ours	low	XI Brigata coloniale	Debra Berhan	In June 1940 in the general reserve
+ita_bc17	ita_sc	Italy	brigade	Italian colonial brigade	17th Colonial Brigade		8.980	37.850	90	1939-09-01	itwiki,ours	low	XVII Brigata coloniale	Ambo	In June 1940 in Harar
+ita_bc20	ita_sc	Italy	brigade	Italian colonial brigade	20th Colonial Brigade		8.540	39.270	90	1939-09-01	itwiki,ours	low	XX Brigata coloniale	Adama	
+ita_bc13	ita_ha	Italy	brigade	Italian colonial brigade	13th Colonial Brigade		9.330	42.100	90	1939-09-01	itwiki,ours	low	XIII Brigata coloniale	Harar	
+ita_bc14	ita_ha	Italy	brigade	Italian colonial brigade	14th Colonial Brigade		9.350	42.800	90	1939-09-01	itwiki,ours	low	XIV Brigata coloniale	Jijiga	
+ita_bc15	ita_ha	Italy	brigade	Italian colonial brigade	15th Colonial Brigade		9.600	41.860	90	1939-09-01	itwiki,ours	low	XV Brigata coloniale	Diredawa	
+ita_bc1	ita_gs	Italy	brigade	Italian colonial brigade	1st Colonial Brigade		7.700	36.800	90	1939-09-01	itwiki,ours	low	I Brigata coloniale	Jimma	
+ita_bc9	ita_gs	Italy	brigade	Italian colonial brigade	9th Colonial Brigade		4.890	38.100	90	1939-09-01	itwiki,ours	low	IX Brigata coloniale	Yavello	
+ita_bc10	ita_gs	Italy	brigade	Italian colonial brigade	10th Colonial Brigade		9.080	36.550	90	1939-09-01	itwiki,ours	low	X Brigata coloniale	Lekemti	
+ita_bc18	ita_gs	Italy	brigade	Italian colonial brigade	18th Colonial Brigade		6.750	38.410	90	1939-09-01	itwiki,ours	low	XVIII Brigata coloniale	Yirgalem	
+ita_bc91	ita_so	Italy	brigade	Italian colonial brigade	91st Colonial Brigade		2.340	42.280	90	1939-09-01	itwiki,ours	low	XCI Brigata coloniale	Bardera	Somali and Arab soldiers
+ita_bc92	ita_so	Italy	brigade	Italian colonial brigade	92nd Colonial Brigade		2.060	45.300	90	1939-09-01	itwiki,ours	low	XCII Brigata coloniale	Mogadishu	Somali and Arab soldiers
+# Ethiopia
+eth_goj		Ethiopia	brigade	Ethiopian Patriots	Patriots of Gojjam	Belay Zeleke	10.700	38.050	100	1939-09-01	enwiki,ours	medium	አርበኞች	East Gojjam	Fighters against the Italian occupation; with him Mengesha Jembere. The Italian offensive of 1938 with some 60 battalions did not break them. Number ours
+eth_sho		Ethiopia	brigade	Ethiopian Patriots	Patriots of Shoa	Abebe Aregai	10.100	39.550	100	1939-09-01	enwiki,ours	medium	አርበኞች	Menz	The best known of them; he kept the Italians talking of submission until March 1940. Number ours
+eth_beg		Ethiopia	brigade	Ethiopian Patriots	Patriots of Begemder		12.400	38.000	60	1939-09-01	enwiki,ours	low	አርበኞች	Belesa, Begemder	Several chiefs between Gondar and Debra Tabor
+# Egypt and the British there
+gbr_mec		United Kingdom	army_group		Middle East Command	Archibald Wavell	30.050	31.250			enwiki	high	Middle East Command	Cairo	Set up in July and August 1939 over Egypt, Palestine, Transjordan, Sudan, Cyprus and, in war, East Africa, Aden, Iraq
+gbr_bte	gbr_mec	United Kingdom	corps		British Troops in Egypt	Henry Maitland Wilson	30.040	31.230			nafziger,enwiki	high	British Troops in Egypt	Cairo	
+gbr_dae	gbr_bte	United Kingdom	division	British armoured division, Egypt 1939	Armoured Division (Egypt)	Percy Hobart	31.230	27.330	80	1939-09-01	nafziger,enwiki	high	Mobile Division, later 7th Armoured Division	Gerawla	7th, 8th, 11th Hussars; 1st and 6th Royal Tank Regiment; one battalion of rifles. Wilson dismissed Hobart in November 1939
+gbr_mm	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	Garrison of Mersa Matruh	Richard O'Connor	31.350	27.240	100	1939-09-01	nafziger	high	29th Infantry Brigade; 7th Infantry Division staff	Mersa Matruh	2nd Scots Guards, 1st Buffs, 1st Royal Northumberland Fusiliers with machine guns, 31st Field Regiment; 1st Hampshire at El Daba. O'Connor's division staff was on its way from Palestine
+gbr_b18c	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	18th Infantry Brigade and Cairo Area		30.070	31.280	45	1939-09-01	nafziger	high	18th Infantry Brigade	Cairo	1st Bedfordshire and Hertfordshire only; the machine gunners were leaving for Matruh
+gbr_bcan	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	Canal Brigade		30.600	32.240	65	1939-09-01	nafziger	high	Canal Brigade, later 23rd Infantry Brigade	Moascar	1st Royal Sussex, 1st Essex, a company of it in Cyprus and one at Port Said
+gbr_alex	gbr_bte	United Kingdom	brigade	British infantry brigade, Middle East 1939	Garrison of Alexandria		31.190	29.890	40	1939-09-01	nafziger	high	Alexandria Area	Alexandria	3rd Coldstream Guards, anti-aircraft guns of the Royal Marines
+ind_b11	gbr_bte	British India	brigade	Indian infantry brigade, Middle East 1939	11th Indian Infantry Brigade		30.330	32.300	100	1939-09-01	nafziger	high	11th Indian Infantry Brigade	Fayid	2nd Queen's Own Cameron Highlanders, 1/6th Rajputana Rifles, 4/7th Rajput, 4th Field Regiment. The staff of the 4th Indian Division came in September, the 5th Brigade in October
+egy_mm	egy_army	Egypt	brigade	Egyptian mobile force	Egyptian Troops at Mersa Matruh		31.330	27.200	100	1939-09-01	rothwell	medium	القوات المتحركة	Mersa Matruh	Two battalions of machine guns, a cavalry regiment with light tanks or lorries, field and anti-tank guns
+egy_army		Egypt	corps		Egyptian Army		30.080	31.290			rothwell,enwiki	medium	الجيش المصري	Cairo	23,000 to 25,000 men in 1938 and 1939, trained by a British mission. Egypt broke with Germany on 3 September 1939 but declared no war until 1945
+egy_fr	egy_army	Egypt	brigade	Egyptian Frontier Force	Frontier Force		31.550	25.160	100	1939-09-01	rothwell	high	قوات الحدود	Sollum	Five squadrons on Ford lorries, Sudanese soldiers, called very efficient: Siwa, Sollum
+egy_cairo	egy_army	Egypt	brigade	Egyptian infantry brigade	Egyptian Garrison of Cairo and the Delta		30.100	31.330	130	1939-09-01	rothwell	medium		Cairo	Four battalions
+egy_ar	egy_army	Egypt	brigade	Egyptian infantry brigade	Egyptian Garrison of El Arish		31.130	33.800	65	1939-09-01	rothwell	medium		El Arish	Two battalions; one more at Aswan
+egy_kh	egy_army	Egypt	brigade	Egyptian infantry brigade	Egyptian Garrison of Khartoum		15.600	32.540	65	1939-09-01	rothwell	medium		Khartoum	Two battalions, back in the Sudan by the treaty of 1936
+# Palestine and Transjordan
+gbr_pal	gbr_mec	United Kingdom	corps		British Forces in Palestine and Transjordan	Michael Barker	31.780	35.230			enwiki,nafziger	high	British Forces in Palestine and Trans-Jordan	Jerusalem	The rising of the Arabs since April 1936 was being put down in these months
+gbr_d8	gbr_pal	United Kingdom	division	British infantry division, Palestine 1939	8th Infantry Division	Alfred Reade Godwin-Austen	32.800	35.000	100	1939-09-01	nafziger,enwiki	high	8th Infantry Division	Haifa	14th Brigade at Nablus (2nd Rifle Brigade, 1st Argylls, 2nd Queen's), 16th in the north (1st South Staffordshire, 1st Welch, 2nd Leicestershire, 1st Sherwood Foresters)
+gbr_jer	gbr_pal	United Kingdom	brigade	British infantry brigade, Middle East 1939	Jerusalem Area		31.770	35.200	100	1939-09-01	nafziger	high	Jerusalem Area	Jerusalem	2nd Black Watch, 2nd Highland Light Infantry, 2nd King's Own at Hebron
+gbr_lyd	gbr_pal	United Kingdom	brigade	British horsed cavalry group, Palestine	Lydda Area		31.960	34.850	100	1939-09-01	nafziger	high	Lydda Area	Sarafand	1st Royal Dragoons and Royal Scots Greys, both on horses, 2nd West Yorkshire
+trj_ff	gbr_pal	United Kingdom	brigade	Transjordan Frontier Force	Transjordan Frontier Force	J. I. Chrystall	32.070	36.090	100	1939-09-01	enwiki,nafziger	high	Trans-Jordan Frontier Force	Zerqa	Arabs, Circassians, Sudanese and some Jews under British officers; paid by Britain, not of the Emir's army
+trj_al		Transjordan	brigade	Arab Legion, 1939	Arab Legion	John Bagot Glubb	31.960	35.940	100	1939-09-01	enwiki,nafziger	high	الجيش العربي	Amman	1,600 men, most of them police; a mechanised force and a desert patrol of Bedouin
+gbr_cyp	gbr_mec	United Kingdom	brigade	British garrison brigade	Garrison of Cyprus		35.170	33.360	8	1939-09-01	nafziger	high		Nicosia	Two companies: Essex and Sherwood Foresters
+# Sudan, Aden, Iraq
+gbr_sud	gbr_mec	United Kingdom	corps		British Troops in the Sudan	William Platt	15.610	32.530			enwiki,nafziger	high	Sudan	Khartoum	
+gbr_khar	gbr_sud	United Kingdom	brigade	British infantry brigade, Middle East 1939	Garrison of Khartoum		15.620	32.520	100	1939-09-01	nafziger	high		Khartoum	1st Cheshire with machine guns, 2nd York and Lancaster; 1st Worcestershire on its way up the Nile, at Wadi Halfa on 3 September
+sdf_n	gbr_sud	United Kingdom	brigade	Sudan Defence Force corps	Shendi Horse		16.690	33.430	100	1939-09-01	nafziger,enwiki	high	Sudan Defence Force, Northern Area	Shendi	The Sudan Defence Force: 4,500 to 5,000 Sudanese under British officers, shared out evenly here
+sdf_cc	gbr_sud	United Kingdom	brigade	Sudan Defence Force corps	Camel Corps		13.180	30.220	100	1939-09-01	nafziger,enwiki	high	Sudan Defence Force, Central Area	El Obeid	
+sdf_ea	gbr_sud	United Kingdom	brigade	Sudan Defence Force corps	Eastern Arab Corps		14.030	35.380	100	1939-09-01	nafziger,enwiki	high	Sudan Defence Force, Eastern Area	Gedaref	A detachment at Kassala, on Eritrea's border
+sdf_wa	gbr_sud	United Kingdom	brigade	Sudan Defence Force corps	Western Arab Corps		13.630	25.350	100	1939-09-01	nafziger,enwiki	high	Sudan Defence Force, Western Area	El Fasher	
+sdf_eq	gbr_sud	United Kingdom	brigade	Sudan Defence Force corps	Equatorial Corps		4.410	32.570	100	1939-09-01	nafziger,enwiki	high	Sudan Defence Force, Southern Area	Torit	
+gbr_aden	gbr_mec	United Kingdom	brigade	British garrison brigade	Garrison of Aden		12.800	45.030	45	1939-09-01	nafziger	high		Aden	2/5th Mahratta Light Infantry, coast and anti-aircraft guns, the Aden Protectorate Levies
+gbr_irq	gbr_mec	United Kingdom	brigade	Iraq Levies	Iraq Levies		33.370	43.570	100	1939-09-01	nafziger	high	Iraq Levies	Habbaniya	Assyrians, Kurds and Arabs under the Royal Air Force; companies at Basra and Shaibah; an armoured car company of the RAF
+# Iraq, Iran, Saudi Arabia, Yemen
+irq_army		Iraq	corps		Royal Iraqi Army		33.330	44.390			enwiki,niehorster	medium	الجيش الملكي العراقي	Baghdad	Trained by a British mission; officers of the army made five coups from 1936 to 1941. Four divisions with 60,000 men on paper in 1941; that a fourth stood by September 1939 was not found
+irq_d1	irq_army	Iraq	division	Iraqi infantry division	1st Division		33.360	44.450	60	1939-09-01	niehorster,ours	low	الفرقة الأولى	Baghdad	Station of 1941
+irq_d2	irq_army	Iraq	division	Iraqi infantry division	2nd Division		35.470	44.390	60	1939-09-01	niehorster,ours	low	الفرقة الثانية	Kirkuk	Station of 1941
+irq_d3	irq_army	Iraq	division	Iraqi infantry division	3rd Division		33.280	44.330	50	1939-09-01	niehorster,ours	low	الفرقة الثالثة	Baghdad	Station of 1941
+irq_d4	irq_army	Iraq	division	Iraqi infantry division	4th Division		31.990	44.930	25	1939-09-01	niehorster,ours	low	الفرقة الرابعة	Diwaniya	Station of 1941; the few men of 1939 are ours
+irn_army		Iran	corps		Imperial Iranian Army		35.690	51.420			enwiki	medium	ارتش شاهنشاهی ایران	Tehran	126,000 men in 1941 by enwiki, 200,000 by others. Nine divisions with a few of them split just before the invasion of August 1941; those of 1939 are named here by their towns, which are certain; numbers and strength are not
+irn_t1	irn_army	Iran	division	Iranian infantry division	1st Division (Tehran)		35.730	51.460	120	1939-09-01	enwiki,fawiki,ours	low	لشکر یکم	Tehran	Tanks FT-17, TNH and AH-IV from Czechoslovakia with the two divisions of Tehran
+irn_t2	irn_army	Iran	division	Iranian infantry division	2nd Division (Tehran)		35.660	51.360	120	1939-09-01	enwiki,fawiki,ours	low	لشکر دوم	Tehran	
+irn_tab	irn_army	Iran	division	Iranian infantry division	Division of Tabriz		38.080	46.290	90	1939-09-01	fawiki,ours	low	لشکر تبریز	Tabriz	
+irn_rez	irn_army	Iran	division	Iranian infantry division	Division of Rezaieh		37.550	45.080	90	1939-09-01	fawiki,ours	low	لشکر رضائیه	Rezaieh	
+irn_ras	irn_army	Iran	division	Iranian infantry division	Division of Gilan		37.280	49.580	120	1939-09-01	fawiki,ours	low	لشکر گیلان	Rasht	
+irn_mes	irn_army	Iran	division	Iranian infantry division	Division of Khorasan		36.300	59.610	90	1939-09-01	fawiki,ours	low	لشکر مشهد	Meshed	
+irn_ker	irn_army	Iran	division	Iranian infantry division	Division of Kermanshah		34.310	47.070	90	1939-09-01	fawiki,ours	low	لشکر کرمانشاه	Kermanshah	
+irn_khu	irn_army	Iran	division	Iranian infantry division	Division of Khuzistan		31.320	48.670	100	1939-09-01	enwiki,ours	low	لشکر خوزستان	Ahwaz	The oil of Abadan
+irn_far	irn_army	Iran	division	Iranian infantry division	Division of Fars		29.610	52.540	120	1939-09-01	memory,ours	low	لشکر فارس	Shiraz	
+sau_reg		Saudi Arabia	brigade	Saudi regular army	Regular Army		21.270	40.420	100	1939-09-01	enwiki,ours	low	الجيش العربي السعودي	Taif	Infantry, guns and machine guns since 1930, the school at Taif; how many was not found, 3,000 is ours. The King's strength was the levy of tribes and towns
+sau_lev		Saudi Arabia	brigade	Arabian levies	Levies of Nejd		24.630	46.710	100	1939-09-01	memory,ours	low	الإخوان وأهل نجد	Riyadh	Called for a campaign; 10,000 is ours
+yem_reg		Yemen	brigade	Yemeni regular army	Army of the Imam		15.350	44.210	100	1939-09-01	memory,ours	low	الجيش المظفر	Sana	Regulars trained once by Turkish officers; number ours
+# France: Levant
+fra_lev_s	fra_lev	France	brigade	French Levant brigade	Troops of the South, Damascus		33.510	36.290	100	1939-09-01	frwiki,ours	low	Territoire du Sud-Syrie	Damascus	17th Senegalese Rifles, cavalry; regiments from frwiki, their places are ours
+fra_lev_l	fra_lev	France	brigade	French Levant brigade	Troops of Lebanon		33.880	35.520	100	1939-09-01	frwiki,ours	low	Territoire du Liban	Beirut	24th Mixed Colonial Regiment, battalions of the Foreign Legion that became the 6th Regiment on 1 October 1939. The 86th African Division came from Oran in the autumn, the 191st and 192nd were put together in 1940
+fra_lev_n	fra_lev	France	brigade	French Levant brigade	Troops of the North, Aleppo		36.200	37.160	100	1939-09-01	frwiki,ours	low	Territoire du Nord-Syrie	Aleppo	16th Tunisian Rifles
+fra_lev_ch	fra_lev	France	brigade	French tank group, Levant	Tanks of the Levant		34.730	36.710	50	1939-09-01	frwiki,ours	low	63e et 68e bataillons de chars	Homs	FT and later R 35; when the 68th arrived was not found
+fra_lev_ts	fra_lev	France	brigade	Special Troops of the Levant	Special Troops of the Levant		32.710	36.570	100	1939-09-01	frwiki,enwiki	medium	Troupes spéciales du Levant	Soueida	10,000 Syrians and Lebanese in 1938: ten battalions, twenty-two squadrons, most of them Alawites, Druzes, Circassians, Kurds, Christians, because France kept the Sunni majority out. They stood all over the country
+fra_lev		France	army		Levant Army	Henri Caillault	33.900	35.490			frwiki	high	Armée du Levant	Beirut	units.tsv has the same army at the map's present edge, 34.43 35.83. Weygand came on 30 August 1939 as commander in the eastern Mediterranean
+# France: Morocco, Sahara
+fra_mar		France	corps		Troops of Morocco	Charles Noguès	34.020	-6.840			memory	medium	Commandement supérieur des troupes du Maroc	Rabat	Noguès was also resident general and commander in North Africa in war
+fra_mar_mk	fra_mar	France	brigade	French Moroccan region troops	Region of Marrakesh		31.630	-8.000	100	1939-09-01	frwiki,memory,ours	low	Région de Marrakech	Marrakech	4th Foreign Regiment, Moroccan rifles, goums
+fra_mar_mn	fra_mar	France	brigade	French Moroccan region troops	Region of Meknes		33.890	-5.550	100	1939-09-01	memory,ours	low	Région de Meknès	Meknes	2nd Foreign Regiment, Moroccan rifles, goums
+fra_mar_fz	fra_mar	France	brigade	French Moroccan region troops	Region of Fez		34.030	-5.000	100	1939-09-01	memory,ours	low	Région de Fès	Fez	3rd Foreign Regiment, Algerian and Moroccan rifles, goums; against Spanish Morocco
+fra_mar_ag	fra_mar	France	brigade	French Moroccan region troops	Confines of Agadir		29.700	-9.730	60	1939-09-01	memory,ours	low	Commandement des confins algéro-marocains	Tiznit	Goums, camel companies, a battalion of the Legion
+fra_sah		France	brigade	French Saharan companies	Saharan Territories		31.950	5.330	100	1939-09-01	memory,ours	low	Compagnies sahariennes	Ouargla	Camel companies of Touat, Ajjer, Hoggar, Saoura; motorised companies of the Legion at Colomb-Béchar and Ouargla
+# France: Africa
+fra_aof		France	corps		Troops of French West Africa		14.670	-17.440			memory	medium	Groupe de l'Afrique occidentale française	Dakar	
+fra_aof_d	fra_aof	France	brigade	French colonial brigade, Africa	Dakar and Senegal		14.700	-17.460	100	1939-09-01	memory,ours	low	1re brigade d'AOF	Dakar	7th Senegalese Rifles at Dakar, 1st at Saint-Louis, coast guns
+fra_aof_s	fra_aof	France	brigade	French colonial brigade, Africa	French Sudan		12.740	-8.070	70	1939-09-01	memory,ours	low	2e brigade d'AOF	Kati	2nd Senegalese Rifles
+fra_aof_t	fra_aof	France	brigade	French colonial brigade, Africa	Niger and Zinder		13.810	8.990	30	1939-09-01	memory,ours	low	Bataillon de tirailleurs sénégalais n° 3	Zinder	
+fra_aef	fra_aef0	France	brigade	French colonial brigade, Africa	Senegalese Rifles of Chad		12.110	15.040	100	1939-09-01	frwiki,memory	medium	Régiment de tirailleurs sénégalais du Tchad	Fort-Lamy	Camel and motor companies at Faya, Fada, Zouar, against Libya
+fra_aef0		France	corps		Troops of French Equatorial Africa		-4.270	15.270			memory	medium	Groupe de l'Afrique équatoriale française	Brazzaville	
+fra_aef_b	fra_aef0	France	brigade	French colonial brigade, Africa	Middle Congo, Gabon, Ubangi		-4.250	15.250	50	1939-09-01	memory,ours	low		Brazzaville	Battalions at Brazzaville, Bangui, Libreville
+fra_dji		France	brigade	French garrison of Djibouti	Troops of French Somaliland	Paul Legentilhomme	11.550	43.130	100	1939-09-01	enwiki	medium	Troupes de la Côte française des Somalis	Djibouti	Senegalese and Somali battalions, light tanks, works of concrete. enwiki has 15,000 men in 1938 and Mockler 5,000; 9,000 with the British in Somaliland in June 1940
+fra_mad		France	brigade	French colonial brigade, Africa	Troops of Madagascar		-18.910	47.520	100	1939-09-01	memory,ours	low	Groupe de Madagascar	Tananarive	Malagasy rifles; guns at Diego-Suarez
+# British East and West Africa
+kar_n	kar	United Kingdom	brigade	King's African Rifles brigade	Northern Brigade, King's African Rifles		-1.290	36.820	100	1939-09-01	nafziger,enwiki	high	1st (East Africa) Infantry Brigade later	Nairobi	3rd, 4th, 5th Battalions; the 4th at Mombasa. Both brigades together had 2,975 men; by March 1940 some 22,000
+kar_s	kar	United Kingdom	brigade	King's African Rifles brigade	Southern Brigade, King's African Rifles		-6.820	39.280	100	1939-09-01	nafziger,enwiki	high	2nd (East Africa) Infantry Brigade later	Dar es Salaam	1st, 2nd, 6th Battalions in Tanganyika and Nyasaland, to watch the Germans there
+kar		United Kingdom	corps		East Africa Force	Douglas Dickinson	-1.280	36.810			nafziger,memory	medium	East Africa Force	Nairobi	
+kar_r	kar	United Kingdom	battalion	Kenya Regiment	Kenya Regiment		-1.300	36.800	100	1939-09-01	nafziger	high	The Kenya Regiment	Nairobi	White settlers
+gbr_scc	kar	United Kingdom	battalion	Somaliland Camel Corps	Somaliland Camel Corps	Arthur Chater	9.560	44.060	100	1939-09-01	nafziger,memory	medium	Somaliland Camel Corps	Hargeisa	Four companies: Hargeisa, Burao, Laferug, Tug Argan
+nrh_reg	kar	United Kingdom	battalion	African colonial battalion	Northern Rhodesia Regiment		-13.020	28.720	100	1939-09-01	nafziger	high	The Northern Rhodesia Regiment	Bwana Mkubwa	
+srh_reg		United Kingdom	brigade	Southern Rhodesian territorial brigade	Rhodesia Regiment		-17.830	31.050	35	1939-09-01	nafziger	high	The Rhodesia Regiment	Salisbury	White settlers; two groups at Salisbury, a company each at Umtali and Gwelo. Most went as officers and sergeants to African troops
+waf		United Kingdom	corps		Royal West African Frontier Force		10.520	7.440			nafziger	high	Royal West African Frontier Force	Kaduna	
+waf_n	waf	United Kingdom	brigade	West African infantry brigade	Nigeria Regiment	G. R. Smallwood	10.540	7.420	165	1939-09-01	nafziger,niehorster	high	The Nigeria Regiment	Kaduna	Five battalions: Kaduna, Kano, Enugu, Ibadan, Zaria
+waf_g	waf	United Kingdom	brigade	West African infantry brigade	Gold Coast Regiment		6.690	-1.620	90	1939-09-01	nafziger	high	The Gold Coast Regiment	Kumasi	Two battalions and a territorial one
+waf_s	waf	United Kingdom	battalion	African colonial battalion	Sierra Leone Battalion		8.480	-13.250	100	1939-09-01	nafziger	high	The Sierra Leone Battalion	Freetown	A company in the Gambia; British coast guns at Freetown
+# South Africa
+zaf_hq		South Africa	corps		Union Defence Force	Pierre van Ryneveld	-25.750	28.190			nafziger,memory	high	Union Defence Force, Unie-Verdedigingsmag	Pretoria	Some 3,350 regulars and 14,000 of the citizen force. At war from 6 September 1939, after parliament had voted Hertzog down. Only white men might carry arms
+zaf_ssb	zaf_hq	South Africa	brigade	South African permanent force	Special Service Battalion and Artillery School		-25.780	28.130	100	1939-09-01	nafziger	high	Special Service Battalion	Roberts Heights	The regulars; two armoured trains, coast guns at Cape Town, Durban, Port Elizabeth, East London
+zaf_b1	zaf_hq	South Africa	brigade	South African citizen force brigade	1st Infantry Brigade		-29.600	30.380	45	1939-09-01	nafziger	high		Pietermaritzburg	Royal Natal Carabineers, Umvoti Mounted Rifles
+zaf_b2	zaf_hq	South Africa	brigade	South African citizen force brigade	2nd Infantry Brigade		-33.960	25.600	45	1939-09-01	nafziger	high		Port Elizabeth	Prince Alfred's Guard, Kaffrarian Rifles, First City
+zaf_b3	zaf_hq	South Africa	brigade	South African citizen force brigade	3rd Infantry Brigade		-33.930	18.420	45	1939-09-01	nafziger	high		Cape Town	Duke of Edinburgh's Own Rifles, Cape Town Highlanders, Kimberley Regiment
+zaf_b4	zaf_hq	South Africa	brigade	South African citizen force brigade	4th Infantry Brigade		-29.120	26.210	45	1939-09-01	nafziger	high		Bloemfontein	Regiments de Wet, Louw Wepener, President Steyn
+zaf_b5	zaf_hq	South Africa	brigade	South African citizen force brigade	5th Infantry Brigade		-26.200	28.050	45	1939-09-01	nafziger	high		Johannesburg	Imperial Light Horse, Transvaal Scottish
+zaf_b6	zaf_hq	South Africa	brigade	South African citizen force brigade	6th Infantry Brigade		-25.740	28.210	45	1939-09-01	nafziger	high		Pretoria	Pretoria Regiment, Regiment De la Rey
+zaf_b7	zaf_hq	South Africa	brigade	South African citizen force brigade	7th Infantry Brigade		-29.860	31.020	45	1939-09-01	nafziger	high		Durban	Natal Mounted Rifles, Royal Durban Light Infantry
+zaf_b8	zaf_hq	South Africa	brigade	South African citizen force brigade	8th Infantry Brigade		-33.590	22.200	45	1939-09-01	nafziger	high		Oudtshoorn	Western Province, South-Western Districts and Midlands Regiments
+zaf_b9	zaf_hq	South Africa	brigade	South African citizen force brigade	9th Infantry Brigade		-26.230	28.000	45	1939-09-01	nafziger	high		Johannesburg	Witwatersrand Rifles, Rand Light Infantry, Regiment Botha
+# Belgian, Portuguese, Spanish Africa
+bco_fp		Belgium	corps		Force Publique		-4.320	15.310			enwiki,memory	medium	Force Publique	Léopoldville	15,000 Congolese under Belgian officers, the police of the colony as much as its army
+bco_1	bco_fp	Belgium	brigade	Force Publique group	1st Group, Force Publique		-4.330	15.320	100	1939-09-01	memory,ours	low	1er groupement	Léopoldville	
+bco_2	bco_fp	Belgium	brigade	Force Publique group	2nd Group, Force Publique		0.520	25.190	100	1939-09-01	memory,ours	low	2e groupement	Stanleyville	
+bco_3	bco_fp	Belgium	brigade	Force Publique group	3rd Group, Force Publique (Katanga)		-11.660	27.480	100	1939-09-01	memory,ours	low	3e groupement	Élisabethville	
+pt_ang		Portugal	brigade	Portuguese colonial garrison	Garrison of Angola		-8.840	13.230	100	1939-09-01	memory,ours	low	Forças coloniais de Angola	Luanda	African companies under Portuguese officers, spread over the colony
+pt_moz		Portugal	brigade	Portuguese colonial garrison	Garrison of Mozambique		-25.970	32.580	100	1939-09-01	memory,ours	low	Forças coloniais de Moçambique	Lourenço Marques	As above
+pt_gui		Portugal	battalion	African colonial battalion	Garrison of Portuguese Guinea		11.580	-15.480	60	1939-09-01	memory,ours	low		Bolama	
+es_sah		Spain	battalion	African colonial battalion	Garrison of Ifni and the Sahara		29.380	-10.170	200	1939-09-01	memory,ours	low	Grupo de Tiradores de Ifni; Grupo Nómada	Sidi Ifni	
+es_gui		Spain	battalion	African colonial battalion	Colonial Guard of Spanish Guinea		3.750	8.780	60	1939-09-01	memory,ours	low	Guardia Colonial	Santa Isabel	
+lib_ff		Liberia	battalion	African colonial battalion	Liberian Frontier Force		6.310	-10.800	100	1939-09-01	memory,ours	low	Liberian Frontier Force	Monrovia	

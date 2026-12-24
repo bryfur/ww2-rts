@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Check data/world: ids, days, coordinates, sums. Returns 0 when all is well. A second or two.
 
-    world_check.py [--png FILE [--year 1939] [--box W S E N] [--wide 1600] --ne NE_DIR]
+    world_check.py [--ne NE_DIR [--png FILE [--year 1939] [--box W S E N] [--wide 1600]]]
 
---png draws the owners with the cuts over them (hatched: another's army). That needs pyshp, shapely and pillow, and the folder of
-ne_10m_admin_1_states_provinces; the check itself needs only Python.
+--ne: the folder of ne_10m_admin_1_states_provinces; then it is also looked up on whose land every formation stands (some seconds; needs
+pyshp, shapely). --png draws the owners with the cuts over them (hatched: another's army) and the formations; needs pillow too. The
+check itself needs only Python.
 """
 import argparse, os, re, sys
 
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../data/world/")
+OOB = "../oob/"
+DAYS = {"1936": "1936-01-01", "1939": "1939-09-01"}
+LEVELS = "army_group front army corps division brigade battalion".split()
 KINDS = "state dominion colony protectorate mandate condominium territory department puppet occupied warlord rebel leased city company province none".split()
 WORLD = {"1936": 2180e6, "1939": 2250e6}          # people on earth: worldpop in sources.tsv
 bad = 0
@@ -139,6 +143,117 @@ def check():
                 wrong(name, r["line"], "from memory alone, and high")
 
 
+def forces(year):
+    return table(f"units_{DAYS[year]}.tsv")
+
+
+def check_forces():
+    """The armies: ids, parents, types, places in the words of data/oob; the men of each nation, to be looked at."""
+    names = {}
+    for r in table("countries.tsv"):
+        names[r["name"]] = r
+        names[r["name_1939"] or r["name"]] = r
+    types = {r["type"]: r for f in ("division_types_1936.tsv", "division_types.tsv") for r in table(OOB + f)}
+    ours = {r["type"]: r for r in table("division_types.tsv")}
+    for t, r in ours.items():
+        if t in types:
+            wrong("division_types: data/oob has it already:", t)
+        for f in "men horses trucks tanks guns at_guns battalions speed_km_day motorised armoured".split():
+            if not r[f].isdigit():
+                wrong("division_types:", t, f, r[f])
+    types.update(ours)
+    used = set()
+    for y in DAYS:
+        rows, men = forces(y), {}
+        old = {r["id"] for r in table(OOB + ("units_1936-01-01.tsv" if y == "1936" else "units.tsv"))}
+        ids = {r["id"] for r in rows}
+        if len(ids) != len(rows):
+            wrong(y, "an id twice:", *[i for i in ids if sum(r["id"] == i for r in rows) > 1])
+        for r in rows:
+            place(f"units {y}", r)
+            w = f"units {y}: {r['id']}"
+            if r["nation"] not in names or names[r["nation"]]["kind_" + y] == "none":
+                wrong(w, "nation", r["nation"])
+            if r["level"] not in LEVELS:
+                wrong(w, "level", r["level"])
+            if r["parent"] and r["parent"] not in ids | old or r["parent"] == r["id"]:
+                wrong(w, "parent", r["parent"])
+            field = r["level"] in ("division", "brigade", "battalion")
+            if field != bool(r["type"]) or field != bool(r["strength_pct"]) or field != bool(r["available"]):
+                wrong(w, "type, strength and day belong to divisions, brigades and battalions, to all of them and to them only")
+            if r["type"]:
+                used.add(r["type"])
+                if r["type"] not in types:
+                    wrong(w, "no such type:", r["type"])
+                else:
+                    men[r["nation"]] = men.get(r["nation"], 0) + int(types[r["type"]]["men"]) * int(r["strength_pct"]) // 100
+            if r["available"] and not re.fullmatch(r"\d{4}-\d\d-\d\d", r["available"]):
+                wrong(w, "day", r["available"])
+            if r["id"] in old and r["id"] not in ("fra_lev",):
+                wrong(w, "stands in data/oob too")
+        print(y, len(rows), "formations; thousand men:", ", ".join(f"{n} {m / 1e3:.0f}" for n, m in sorted(men.items(), key=lambda v: -v[1])))
+        air = table(f"air_units_{DAYS[y]}.tsv")
+        flying = {r["id"] for r in air}
+        old = {r["id"] for r in table(OOB + ("air_units_1936-01-01.tsv" if y == "1936" else "air_units.tsv"))}
+        for r in air:
+            place(f"air {y}", r)
+            if r["nation"] not in names or r["parent"] and r["parent"] not in flying | old | ids or r["supports"] and r["supports"] not in ids or r["id"] in old:
+                wrong(f"air {y}: {r['id']}", "nation, parent, supports, or the id stands in data/oob too:", r["nation"], r["parent"], r["supports"])
+            if r["level"] == "unit" and not r["strength"].isdigit():
+                wrong(f"air {y}: {r['id']}", "strength", r["strength"])
+        print(y, len(air), "rows of the air,", sum(int(r["strength"] or 0) for r in air), "aircraft")
+    ports = {r["base"] for r in table("bases.tsv")}
+    for r in table("bases.tsv"):
+        place("bases", r)
+    for f in ("ships.tsv", "ships_1936-01-01.tsv", "small_craft.tsv"):
+        for r in table(OOB + f):
+            if r["base"] and not r["lat"] and r["base"] not in ports:
+                wrong(f, r["id"], "a harbour without a place:", r["base"])
+    if set(ours) - used:
+        print("types nobody has:", *sorted(set(ours) - used), sep="\n  ")
+
+
+def on_land(args):
+    """Whose land every formation stands on: its nation's, or land that nation holds, protects or occupies."""
+    import shapefile
+    from shapely.geometry import shape, Point, Polygon, LineString
+    lands = {r["id"]: r for r in table("countries.tsv")}
+    name = {}
+    for r in lands.values():
+        name[r["name"]] = name[r["name_1939"] or r["name"]] = r["id"]
+    owner = {r["adm1"]: r for r in table("owners.tsv")}
+    cut = [(c, Polygon(ring(c["points"])).buffer(0) if c["form"] == "area" else LineString(ring(c["points"])).buffer(float(c["width_km"]) / 111)) for c in table("cuts.tsv")]
+    outline = [(s.record["adm1_code"], s.shape.bbox, s.shape) for s in shapefile.Reader(os.path.join(args.ne, "ne_10m_admin_1_states_provinces.shp"), encoding="utf-8").iterShapeRecords()]
+    shapes = {}
+    for y in DAYS:
+        def chain(i):
+            out = [i]
+            while lands[i]["under_" + y]:
+                i = lands[i]["under_" + y]
+                out.append(i)
+            return out
+        for r in forces(y):
+            x, z = float(r["lon"]), float(r["lat"])
+            best, near = None, 0.15                       # ports may lie beside a coarse coast
+            for code, b, s in outline:
+                if b[0] - near <= x <= b[2] + near and b[1] - near <= z <= b[3] + near:
+                    g = shapes.setdefault(code, None) or shapes.__setitem__(code, shape(s.__geo_interface__).buffer(0)) or shapes[code]
+                    d = g.distance(Point(x, z))
+                    if d <= near and (best is None or d < best[0]):
+                        best = (d, code)
+            if not best:
+                wrong(f"units {y}: {r['id']} stands in the sea at", r["lon"], r["lat"])
+                continue
+            o = owner[best[1]]
+            who, held = o["owner_" + y], o["holder_" + y]
+            for c, area in cut:
+                if any(u == best[1] or u[-1] == "*" and best[1].startswith(u[:-1]) for u in c["adm1"].split(";")) and area.contains(Point(x, z)) and (c["owner_" + y] or c["holder_" + y]):
+                    who, held = c["owner_" + y] or who, c["holder_" + y] or ("" if c["owner_" + y] else held)
+            me = name[r["nation"]]
+            if me not in chain(who) + chain(held or who) and who not in chain(me) and not (chain(who)[-1] == chain(me)[-1]):
+                print(f"note: units {y}: {r['id']} ({r['nation']}) stands on land of {lands[who]['name']}", f"held by {held}" if held else "")
+
+
 def draw(args):
     import shapefile
     from PIL import Image, ImageDraw
@@ -201,6 +316,11 @@ def draw(args):
         if 0 < x < wide and 0 < y < high:
             d.ellipse((x - 2, y - 2, x + 2, y + 2), fill="#202020")
             d.text((x + 4, y - 5), r["id"], fill="#202020")
+    for r in forces(args.year):
+        x, y = at((float(r["lon"]), float(r["lat"])))
+        if 0 < x < wide and 0 < y < high:
+            k = {"division": 5, "brigade": 3, "battalion": 2}.get(r["level"], 1)
+            d.rectangle((x - k - 1, y - k, x + k + 1, y + k), fill="#" + next((c["colour"] for c in table("countries.tsv") if r["nation"] in (c["name"], c["name_1939"])), "ffffff"), outline="#101010")
     img.save(args.png)
 
 
@@ -210,6 +330,9 @@ if __name__ == "__main__":
     a.add_argument("--box", nargs=4, type=float, default=(-180, -60, 180, 84)), a.add_argument("--wide", type=int, default=1600)
     a = a.parse_args()
     check()
+    check_forces()
+    if a.ne:
+        on_land(a)
     if a.png:
         draw(a)
     print("all is well" if not bad else f"{bad} faults")

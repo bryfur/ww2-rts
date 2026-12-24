@@ -58,6 +58,10 @@ void Ui::layout(app::View& v, app::Game& g) {
     const float top = (kHud + 6) * s;                           // under the buttons
     force_ = {e, top, e + w, top + (80 + std::min(tall, std::max(kTile * 3, v.h * 0.60f / s - 90 - kHud))) * s};
     diary_ = {v.w - e - w, e, v.w - e, e + std::clamp(v.h * 0.37f, 220 * s, 440 * s)};
+    if (aloft_ && g.war && papers_) {                           // what he has ordered stands at its head, and the news keep their room below it
+        marches_ = marches(g);
+        diary_.y1 = std::min(e + v.h * 0.6f, diary_.y1 + float(std::min<size_t>(marches_.size(), 5)) * 31 * s);
+    }
 }
 
 // Drawn on the map: a round length near 160 units at the middle of the screen.

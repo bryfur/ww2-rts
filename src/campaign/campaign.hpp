@@ -662,7 +662,7 @@ public:
     std::array<int8_t, kNations> planOfFiles{};                // of the files, before radio and doctrine: lab.cpp
     float craft(uint8_t nation, research::Measure m) const { return science[nation] ? float(lab.edge(science[nation] - 1, m)) / 1000 : 1.0f; }      // against history: 1 while nothing is otherwise
     int crafts(uint8_t nation, research::Measure m) const { return science[nation] ? lab.edge(science[nation] - 1, m) : 1000; }
-    int inBattle(const Unit& u, sim::Branch b, int experience) const;           // the skill with which a company of it goes into a battle of companies
+    int skilled(const Unit& u, sim::Branch b, int experience) const;            // the skill with which a company of it goes into a battle of companies
     void develop(const std::function<void(research::Research&)>& what) { if (lab) what(lab), outfit(); }        // what he decides about it
     void study(), outfit();                                     // once a day; and what follows from it in the economies, which is in no file
     Country* books(uint8_t nation) { if (home && home.nation == nation) return &home; for (auto& k : lands) if (k.nation == nation) return &k; return nullptr; }

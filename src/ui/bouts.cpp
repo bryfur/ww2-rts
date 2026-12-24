@@ -77,6 +77,7 @@ void Ui::boutsHour(app::Game& g) {
 }
 
 void Ui::boutEnds(app::Game& g, const Bout& b, bool won) {
+    if (!won && b.attack && b.lost < 100) return;               // broken off before it was one: nobody has lost anything
     ends_.push_back({b.at, time_, g.war->hour, b.lost, won, b.attack});
     if (aloft_) sound::play(won ? sound::Cue::Stamp : sound::Cue::Paper);
     g.report(say("fight over: %s, %d lost", won ? b.attack ? "taken" : "held" : b.attack ? "beaten off" : "given up", b.lost));
@@ -85,8 +86,11 @@ void Ui::boutEnds(app::Game& g, const Bout& b, bool won) {
 void Ui::boutOver(app::Game& g, const Event& e) {
     const Bout* b = nullptr;
     for (auto& k : bouts_) if (k.key >= kOpened && k.cell == e.cell && std::find(k.ours.begin(), k.ours.end(), e.unit) != k.ours.end()) b = &k;
-    if (!b) return;
-    const Bout was = *b;
+    Bout was;
+    if (b) was = *b;
+    else if (e.cell < 0) return;
+    else was.at = spot(g, e.cell), was.attack = g.war->law[size_t(e.cell)] != g.nation;
+    if (const size_t n = e.text.find("We lost "); n != std::string::npos) { std::string t; for (size_t i = n + 8; i < e.text.size() && (std::isdigit(uint8_t(e.text[i])) || e.text[i] == ','); ++i) if (e.text[i] != ',') t += e.text[i]; was.lost = std::max(was.lost, std::atoi(t.c_str())); }
     boutEnds(g, was, e.text.find("the position is ours") != std::string::npos || (was.attack && e.text.find(battlefield::kWeStand) != std::string::npos) || (!was.attack && e.text.find(battlefield::kTheyStand) != std::string::npos));
 }
 
@@ -143,7 +147,15 @@ void Ui::boutGo(app::Game& g, size_t k) {
     if (k >= bouts_.size()) return;
     const Bout b = bouts_[k];
     for (auto& f : g.fights) if (b.key == kOpened + f.key) return goTo(g, app::Game::Fight(f));
-    for (int i : b.ours) if (commanded(g, i)) { g.formations = {i}; break; }
+    // None yet: it opens where he looks, with one of his own that fights there.
+    // One that is all but decided is over before he is there.
+    if (b.us > 0.15f && b.them > 0.15f) for (int i : b.ours) if (const Unit& u = g.war->units[size_t(i)]; commanded(g, i) && u.nation == g.nation && g.war->types[size_t(u.type)].kind != Type::Fortress && (!b.attack || u.assault >= 0)) {
+        int foe = -1;
+        for (int k : b.theirs) if (foe < 0 && sighted(k)) foe = k;
+        if (leadTo(g, i, foe, b.cell, !b.attack)) return;
+        g.formations = {i};
+        break;
+    }
     g.lookAt(b.at.x, b.at.y, 180e3);
 }
 
@@ -183,7 +195,7 @@ Ui::March Ui::advance(const app::Game& g, int h) const {
     March m;
     m.hq = h;
     if (!c.war(g.nation) || pencils_.count(h)) return m;
-    if (q.orderIn >= 0) { if (q.order.stance == Stance::Attack) m.goal = q.order.objective, m.line = "the order arrives in " + hours(q.orderIn); return m; }
+    if (q.orderIn >= 0) { if (q.order.stance == Stance::Attack) m.goal = q.order.objective, m.line = "the order arrives in " + hours(q.orderIn), m.brief = "ordered"; return m; }
     int near = -1, cost = 0, since = 0;
     bool broad = false;
     if (c.striking(q)) {
@@ -242,7 +254,7 @@ std::vector<Ui::March> Ui::marches(const app::Game& g) const {
 
 // The head of the diary: what he has ordered, how far it has come, and what holds it up. A click goes there.
 float Ui::marchRows(Paint& p, app::Game& g, float y) {
-    const auto all = marches(g);
+    const auto& all = marches_;
     if (all.empty()) return y;
     const Campaign& c = *g.war;
     const float s = p.s, x = diary_.x0 + 12 * s, e = diary_.x1 - 12 * s;
@@ -254,13 +266,15 @@ float Ui::marchRows(Paint& p, app::Game& g, float y) {
         if (way.starts_with("Attack ") && way.size() > 7) way = way.substr(7);        // "3rd Army: towards Merzig"
         if (!way.empty()) who += ": " + way;
         const auto why = m.why.empty() ? std::vector<std::string>{} : p.lines(m.why + ".", 12.5f, e - x);
-        const float tall = (33 + 14 * float(why.size())) * s;
+        const auto line = p.lines(m.line, 12.5f, e - x);
+        const float tall = (19 + 14 * float(line.size() + why.size())) * s;
         const Rect r{diary_.x0 + 5 * s, y, diary_.x1 - 5 * s, y + tall};
         if (over(r)) p.t.box(r.x0, r.y0, r.x1, r.y1, alpha(kInk, 0.07f));
         p.t.box(diary_.x0 + 5 * s, y + 3 * s, diary_.x0 + 8 * s, y + tall - 3 * s, m.stuck ? kRed : kBlue);
         while (who.size() > 8 && p.t.width(who, {13.5f * s, 0, 0, 0.012f, Text::Sign}) > e - x) chop(who);
-        p.sign(x, y + 14 * s, who, 13.5f, kBlue), p.sign(x, y + 28 * s, m.line, 12.5f, m.stuck ? kRed : kInk);
-        for (size_t i = 0; i < why.size(); ++i) p.sign(x, y + (42 + 14 * float(i)) * s, why[i], 12.5f, m.stuck ? kRed : kFaint);
+        p.sign(x, y + 14 * s, who, 13.5f, kBlue);
+        for (size_t i = 0; i < line.size(); ++i) p.sign(x, y + (28 + 14 * float(i)) * s, line[i], 12.5f, m.stuck ? kRed : kInk);
+        for (size_t i = 0; i < why.size(); ++i) p.sign(x, y + (28 + 14 * float(line.size() + i)) * s, why[i], 12.5f, m.stuck ? kRed : kFaint);
         hots_.push_back({r, [this, &g, h = m.hq] { const Spot t = middle(g, under(g, h)); g.formations = {app::Game::kStaffKey + h}; if (t.x != 0) g.lookAt(t.x, t.y, 450e3); sound::play(sound::Cue::Paper); }, {}, say("march:%zu", k + 1)});
         y += tall + 1 * s;
     }

@@ -32,6 +32,17 @@ static const std::vector<Who>& whos() {
 static std::vector<const Who*> of(int year) { std::vector<const Who*> v; for (auto& w : whos()) if (w.start == kIds[year]) v.push_back(&w); return v; }
 
 // Over the player's own country, where its army stands.
+// A war that is opened again begins where his front is, unless he had left it with an eye on some place near there.
+void Ui::overFront(app::Game& g, double x0, double y0, double dist) const {
+    std::vector<double> xs, ys;
+    if (g.war && g.nation && g.war->war(g.nation)) for (auto& u : g.war->units) if (u.nation == g.nation && u.inField() && u.cell >= 0 && g.war->faced(u)) { const Spot s = spot(g, u.cell); xs.push_back(s.x), ys.push_back(s.y); }
+    if (xs.size() < 3) return;
+    std::sort(xs.begin(), xs.end()), std::sort(ys.begin(), ys.end());
+    const size_t n = xs.size();
+    const double x = xs[n / 2], y = ys[n / 2], far = std::clamp(std::max((xs[n * 9 / 10] - xs[n / 10]) * 1.5, (ys[n * 9 / 10] - ys[n / 10]) * 2.2), 500e3, 1.6e6);
+    if (dist < 1.2e6 && std::hypot(x0 - x, y0 - y) < std::max(250e3, far * 0.45)) return;
+    g.lookAt(x - far * 0.04, y, far);
+}
 void Ui::overOwn(app::Game& g) const {
     if (g.nation && g.war && g.war->nations[g.nation].name != "Germany") {
         // Where the middle of them is, whatever stands far off in Africa or on an island; somewhat to the right, for the papers lie at the left.

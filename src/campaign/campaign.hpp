@@ -903,7 +903,7 @@ public:
     Errand errand(int unit) const;
     int theatreAt(const Book& b, int cell) const;               // the id of the one that place belongs to, 0: none
     int theatreOf(const Unit& u) const;                         // whose book it is in, by its id; 0 home
-    struct Fronts { std::string head, text; int tone = 0; };    // for his page: one theatre each, the most important first
+    struct Fronts { std::string head, text; int tone = 0; };    // for his page: one theatre each, the most important first; tone: -1 there are too few, 1 enough
     std::vector<Fronts> fronts(uint8_t nation) const;
     // What it knows of foreign divisions. Today that is the truth; reports take its place here, and nowhere else (PLAN-strategy.md, step 3).
     struct Seen { int32_t cell = -1; uint8_t nation = 0; int32_t strength = 0, whole = 0; int16_t men = 0; bool fast = false; };          // tenths of power(); whole: with all its men; hundreds of men

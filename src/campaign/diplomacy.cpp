@@ -153,7 +153,7 @@ CountryPage country(const Campaign& c, uint8_t n) {
     // What stands where and why, by the book of its supreme command (supreme.cpp): our own, and an ally's in a war we share.
     if (!gone && (own || (c.war(n) && c.friends(c.player, n)))) {
         std::vector<Line> l;
-        for (auto& f : c.fronts(n)) l.push_back({f.head + ". " + f.text, 0});
+        for (auto& f : c.fronts(n)) l.push_back({f.head + ". " + f.text, f.tone});
         if (own && !l.empty() && c.waits) l.push_back({"This is what our general staff would do. It moves nobody whom you lead.", 0});
         part("Fronts", l);
     }

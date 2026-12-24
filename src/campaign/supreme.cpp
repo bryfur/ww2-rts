@@ -682,7 +682,7 @@ std::vector<Campaign::Fronts> Campaign::fronts(uint8_t n) const {
         // Over the sea it is not the plan that is short.
         if (t.kind == Kind::Abroad) if (const Overseas* o = force(n, t.foe); o && l.needs > t.now + b->unit / 2) s += " " + std::string("The front there could use ") + number(int(std::lround(double(l.needs - t.now) / b->unit))) + " more: " + words(o->why) + ".";
         while (!s.empty() && s.back() == ' ') s.pop_back();
-        f.text = s, f.tone = l.worth > 0 || more > 0 ? -1 : 0;
+        f.text = s, f.tone = l.worth > 0 || more > 0 ? -1 : 1;           // red: too few there
         out.push_back(std::move(f));
     }
     return out;

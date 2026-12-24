@@ -1,6 +1,6 @@
 // The general staffs (general.cpp): the border with neutral countries is covered, nobody is sent to and fro, no front is emptied, nobody goes who has the player's word, what it says to him
 // and his one answer, the save; walks with orders at random. And the towns on borders. Needs the map: WW2_DATA.
-//   test_general [WALKS] [DAYS]
+//   test_general [WALKS] [DAYS] [winter|player|east|walks]     only that part: all of them together take some minutes
 #include "campaign.hpp"
 #include "map/world.hpp"
 #include <algorithm>
@@ -78,6 +78,8 @@ int main(int argc, char** argv) {
         return c;
     };
     const int walks = argc > 1 ? atoi(argv[1]) : 4, days = argc > 2 ? atoi(argv[2]) : 150;
+    const std::string part = argc > 3 ? argv[3] : "";
+    auto on = [&](const char* p) { return part.empty() || part == p; };
 
     // A town lies in its own country. Tangier is an international zone smaller than a square.
     int wrong = 0;
@@ -92,7 +94,7 @@ int main(int argc, char** argv) {
     }
 
     // France led by its staffs, in the winter: somebody stands on the border with Belgium, and the works are not empty.
-    {
+    if (on("winter")) {
         Campaign c = begin("France", false);
         const uint8_t fr = c.player;
         const std::set<uint8_t> low{id(c, "Belgium"), id(c, "Luxembourg")}, foe{id(c, "Germany")};
@@ -114,7 +116,7 @@ int main(int argc, char** argv) {
     }
 
     // As a player. It moves nobody, says what it sees and whom it would send; his yes is for those, once; and any other word of his, before it or after, counts more.
-    {
+    if (on("player")) {
         Campaign c = begin("France", true);
         const uint8_t fr = c.player;
         auto of = [&](const Campaign& w, int hq) { std::set<int> out; for (size_t i = 0; i < w.units.size(); ++i) for (int k = w.units[i].hq; k >= 0; k = w.hqs[size_t(k)].parent) if (k == hq) { out.insert(int(i)); break; } return out; };
@@ -226,7 +228,7 @@ int main(int argc, char** argv) {
     }
 
     // A war that never was: the Soviet Union goes to war with Germany in March 1940, with a hundred divisions in the west. Those who can be missed there go east.
-    {
+    if (on("east")) {
         Campaign c = begin("France", false);
         const uint8_t de = id(c, "Germany"), su = id(c, "Soviet Union");
         for (int h = 0; h < 180 * 24; ++h) c.step();
@@ -243,7 +245,7 @@ int main(int argc, char** argv) {
 
     // Walks: a player who does anything at any time. Nobody of an army with his word is sent, nobody to and fro, and a file in the middle changes nothing.
     int his = 0, fro = 0, empty = 0, differs = 0, sent = 0, most = 0;
-    for (int walk = 0; walk < walks; ++walk) {
+    for (int walk = 0; walk < (on("walks") ? walks : 0); ++walk) {
         const char* const who[] = {"France", "United Kingdom", "Germany", "Poland"};
         Campaign c = begin(who[walk % 4], walk % 3 != 2);
         c.seed = uint64_t(100 + walk);
@@ -291,7 +293,7 @@ int main(int argc, char** argv) {
         const uint8_t fr = id(c, "France"), de = id(c, "Germany");
         if (me != fr && c.enemies(fr, de) && !c.nations[fr].fallen && c.resolves.empty()) empty += thinnest(c, fr, {de}) == 0;
     }
-    check(sent > 0, "walks: divisions the general staffs have sent", sent);
+    check(sent > 0 || !on("walks") || !walks, "walks: divisions the general staffs have sent", sent);
     check(!his, "of them with his word", his);
     check(fro * 50 <= sent, "sent again within three weeks, one in fifty at most: only to a front that is broken, when nobody else can go", fro);
     check(most <= 5, "the most journeys of one division", most);

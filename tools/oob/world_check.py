@@ -540,7 +540,7 @@ def check_states():
                 wrong(where, "no such power:", i)
 
     def fact(where, text):                          # the words of parse() in src/states/load.cpp; a|b: one of them is enough
-        for w in filter(None, re.split("[,|]", text)):
+        for w in filter(None, re.replace("|", ",").split("[,|]", text)):          # a|b: one of the two
             w = w.lstrip("!")
             kind, _, of = w.partition(":")
             if not of:
@@ -572,7 +572,7 @@ def check_states():
             elif q not in asked:
                 wrong(w, "no such question:", q)
         if r["do"] in ("vouch", "join"):
-            power(w, r["about"])
+            power(w, *r["about"].split(","))
         if not re.fullmatch(r"19\d\d-\d\d", r["month"]) or not r["aim"].isdigit():
             wrong(w, r["month"], r["aim"])
     for q in questions.values():

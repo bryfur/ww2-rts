@@ -39,6 +39,9 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
     const Cast& cast = *t.cast;
     if (d > 4200 || share <= 0 || cast.travel == Travel::Rail || !m.sees(mid.x, mid.y, mid.z, 700)) return;
     const auto& bodies = field.bodies(i);
+    int raisers = 0;                                            // where many drive together one cloud hides the next, and no more of the men than one alone
+    for (size_t k = 0; k < cast.items.size(); ++k) raisers += (cast.items[k].role == Item::Fighting || cast.items[k].role == Item::Transport || cast.items[k].role == Item::Mount) && bodies[k].far > 55 * m.secs / 60;
+    const float thick = std::clamp(3.2f / std::max(1.0f, float(raisers)), 0.10f, 1.0f) * (0.75f + 0.25f * ramp(900, 300, d));
     for (size_t k = 0; k < cast.items.size(); ++k) {
         const Item& it = cast.items[k];
         const Body& o = bodies[k];
@@ -70,7 +73,7 @@ void Fire::dust(const app::Game& g, Stage& stage, int i) {
             const float strays = (1 + 2.4f * u) * size;
             e.x += wind_.x * u * 9 * size + (chance(p) - 0.5f) * strays, e.y += wind_.y * u * 9 * size + (chance(hashOf(p, 2)) - 0.5f) * strays, e.z += (0.3f + 0.2f * stirs + (1.6f + 2.2f * chance(hashOf(p, 5))) * std::sqrt(u) * stirs) * size;
             if (powder_ > dry_) puff(e, (1.0f + 1.8f * u) * size, 0.92f, 0.94f, 0.98f, 0.20f * powder_ * stirs * (1 - u) * ramp(0, 0.15f, u), p);
-            else puff(e, (1.0f + 4.4f * std::sqrt(u)) * size, 0.76f, 0.69f, 0.55f, 0.40f * loose * dry_ * stirs * (1 - u) * std::sqrt(1 - u) * ramp(0, 0.10f, u), p);
+            else puff(e, (1.0f + 4.4f * std::sqrt(u)) * size * (it.model == Motorcycle || it.role == Item::Mount ? 0.55f : 1.0f), 0.76f, 0.69f, 0.55f, 0.44f * thick * loose * dry_ * stirs * (1 - u) * std::sqrt(1 - u) * ramp(0, 0.10f, u), p);
         }
     }
 }
@@ -444,9 +447,9 @@ void Fire::embers(const app::Game& g, const Moment& m) {
             const uint32_t p = hashOf(o.id, q, 82);
             const Vec3 at{e.x + (chance(p) - 0.5f) * o.size * 0.5f, e.y + (chance(hashOf(p, 1)) - 0.5f) * o.size * 0.5f, e.z};
             plume(at, s * (0.8f + 0.5f * chance(hashOf(p, 2))), o.age, std::max(0.1f, o.strong), true, p, clock + 10 * chance(p));
-            if (o.strong > 0.25f && d < 3000) flames(at, s * (0.7f + 0.8f * o.strong), 4.0f, small_ ? 5 : 9, p, clock);
+            if (o.strong > 0.25f && d < 3000) flames({e.x, e.y, e.z - 0.2f * s}, s * (0.42f + 0.55f * o.strong), std::max(4.0f, 0.62f * o.size / (s * (0.42f + 0.55f * o.strong))), small_ ? 9 : 10, p, clock);        // all along the roof
         }
-        if (dark_ > 0.1f) add(Ground, {e.x, e.y, e.z - o.up + 0.3f}, 2.6f * o.size, rgba(1, 0.48f, 0.18f, (0.085f + 0.015f * std::sin(float(std::fmod(clock * 9 + double(o.id % 64), 6.2832)))) * dark_ * o.strong), 1, o.id);
+        if (dark_ > 0.1f) add(Ground, {e.x, e.y, e.z - o.up + 0.3f}, 3.4f * o.size, rgba(1, 0.48f, 0.18f, (0.15f + 0.025f * std::sin(float(std::fmod(clock * 9 + double(o.id % 64), 6.2832)))) * dark_ * o.strong), 1, o.id);
     }
 }
 

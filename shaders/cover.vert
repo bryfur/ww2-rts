@@ -151,13 +151,14 @@ void main() {
         q = n == 2 ? vec3(from + (out_ * lean * (0.5 + a) + wind) * high, high) : vec3(from + side * wide * (n == 0 ? -0.5 : 0.5), -0.02);
         light = n == 2 ? (kind == STUBBLE ? 1.45 : tilled ? 1.30 : 1.35) + 0.55 * b : kind == STUBBLE ? 0.8 : kind == TUFT ? (tilled ? 0.80 : 0.55) : 0.45;
     } else if (kind == LEAVES) {                                    // haulm of potatoes: a low dome of small leaves, dark inside
-        float round_ = 6.28318 * a, up = 0.15 + 0.85 * sqrt(b);
+        float round_ = 6.28318 * a, up = 0.10 + 0.90 * b;
         vec2 out_ = way(round_), side = vec2(-out_.y, out_.x);
         vec3 on = vec3(out_ * size * sqrt(max(0.0, 1.0 - up * up)) * 1.15, size * 1.05 * up);
-        float wide = size * (child == 0 ? 0.62 : 0.46);
-        q = on + (n == 2 ? vec3(out_ * 0.85, 0.15 - 0.5 * (1.0 - up)) * wide : vec3(side * (n == 0 ? -0.62 : 0.62) - out_ * 0.35, 0.10) * wide);
+        float wide = size * (child == 0 ? 0.95 : 0.80), tilt = 6.28318 * unit(h * uint(k + 11));       // each leaf lies its own way
+        side = way(tilt) * 0.55, out_ = mix(out_, way(tilt + 1.5708), 0.45);
+        q = on + (n == 2 ? vec3(out_ * 0.75, 0.30 - 0.75 * (1.0 - up)) * wide : vec3(side * (n == 0 ? -1.0 : 1.0) - out_ * 0.30, n == 0 ? 0.16 : -0.10) * wide);
         q.z = max(q.z, 0.02);
-        light = (0.42 + 0.62 * up) * (n == 2 ? 1.16 : 0.92) * (0.8 + 0.35 * max(dot(out_, frame.sun.xy), 0.0) / max(frame.sun.z, 0.35));
+        light = (0.38 + 0.66 * up) * (0.78 + 0.46 * unit(h * uint(k + 29))) * (n == 2 ? 1.16 : 0.92) * (0.8 + 0.35 * max(dot(out_, frame.sun.xy), 0.0) / max(frame.sun.z, 0.35));
     } else if (kind == BEET) {                                      // a rosette of long leaves that arch over
         float round_ = turn + (float(k) + 0.33 * float(child)) * 0.7854 + 0.5 * a, up = 0.35 + 0.65 * b;
         vec2 out_ = way(round_), side = vec2(-out_.y, out_.x);

@@ -609,7 +609,7 @@ static Cast put(const Kit& t, uint32_t seed) {
     // No squad keeps the line of the one beside it: some metres ahead or behind, and in it pairs in an open wedge, one man covering the other. The distances are ours, after what
     // manuals of the time ask for: some thirty metres for a squad, nobody near enough to another to fall with him.
     std::vector<Spot> hearts(static_cast<size_t>(squads));
-    for (size_t s = 0; s < hearts.size(); ++s) hearts[s] = {(s % 3 == 1 ? 9.0f : -4.0f) + k.r(9), k.r(5)};
+    for (size_t s = 0; s < hearts.size(); ++s) hearts[s] = {(s % 3 == 1 ? 15.0f : -8.0f) + k.r(15), k.r(6)};
     Spot pair{};
     for (int i = 0; i < leaders; ++i, --men) {
         Item n{Item::Leader, i ? carries : bare, carries};
@@ -624,7 +624,7 @@ static Cast put(const Kit& t, uint32_t seed) {
         float pu = squads >= 6 ? (reserve ? 0.0f : platoon ? 62.0f : -62.0f) : 0, pv = reserve ? -80.0f : 0;
         if (guns || t.branch == Branch::MachineGun) pv -= 48;               // they carry ammunition for the crews in front
         const float apart = std::max(31.0f, float(per) * 2.4f) / float((per + 1) / 2), off = (float(p / 2) - float((per + 1) / 2 - 1) / 2) * apart;       // of his pair from the middle of the squad
-        if (p % 2 == 0) pair = {hearts[size_t(s)].x - std::fabs(off) * 0.38f + k.r(4.2f), pu + (float(inP) - float(squadsHere - 1) / 2) * 41 + hearts[size_t(s)].y + off + k.r(1.3f)};
+        if (p % 2 == 0) pair = {hearts[size_t(s)].x - std::fabs(off) * 0.50f + k.r(6.5f), pu + (float(inP) - float(squadsHere - 1) / 2) * 41 + hearts[size_t(s)].y + off + k.r(1.3f)};
         const bool gunner = s * light / squads != (s + 1) * light / squads && p == per / 2;
         Item n{Item::Rifleman, gunner ? lmgun : carries, gunner ? lmgun : carries};
         n.index = int16_t(s), n.rests = rests, n.trench = !c.unarmed, n.front = pv, n.leads = p == std::max(0, per / 2 - 1) && !gunner && per > 4;

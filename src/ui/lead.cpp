@@ -169,7 +169,8 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
             g.lookAt(l.eye.x, l.eye.y, l.high);
             if (time_ > l.flight.begun + l.flight.lasts) l.flight.on = l.flown = false;
         }
-    } else if (!l.free && l.company >= 0 && (l.stage == Leading::Coming || (l.stage == Leading::There && time_ - l.since < kFollow)) && g.now() && table(g) == l.table && size_t(l.company) < g.now()->companies.size() && !g.now()->companies[size_t(l.company)].gone()) {
+    } else if (l.tour && l.stage == Leading::There) leadTour(v, g);
+    else if (!l.free && l.company >= 0 && (l.stage == Leading::Coming || (l.stage == Leading::There && time_ - l.since < kFollow)) && g.now() && table(g) == l.table && size_t(l.company) < g.now()->companies.size() && !g.now()->companies[size_t(l.company)].gone()) {
         // Then it goes with the company, until he takes it.
         if (l.flown && !g.look.wanted && std::hypot(v.camera.x - l.eye.x, v.camera.y - l.eye.y) > 0.5 * v.camera.dist) l.free = true;
         else l.eye = where(g, l.company), l.flown = true, pickedAt_ = l.eye, g.lookAt(l.eye.x, l.eye.y, l.stage == Leading::Coming ? kAbove : kLand);
@@ -317,11 +318,47 @@ void Ui::leadWatch(app::View& v, app::Game& g) {
         if (l.flight.on) { if (!his) g.pace.run = kSlow; return; }              // from up there the map's own pace would be hours
         g.pace.run = 0;
         l.stage = Leading::There, l.since = time_;
-        if (const Spot at_ = leadPlace(g, l.company); !l.free) l.flight.go({v.camera.x, v.camera.y}, v.camera.dist, at_, kLand, time_), pickedAt_ = at_;
+        if (const Spot at_ = leadPlace(g, l.company); !l.free) leadShow(v, g, at_), pickedAt_ = at_;
         l.say = first >= 0 && start - g.minutes() < 60 ? "First to attack: " + Words::bare(g, g.now()->battalions[size_t(first)]) + ", at " + clock(start) + "." : touch ? "They are in contact with the enemy." : "Nothing has started yet.";
         l.below = first >= 0 ? "The staff leads the battle, and any unit you select obeys you. N runs the clock on to the attack, Z returns to the map." : "The staff leads the battle, and any unit you select obeys you. Z returns to the map.";
         g.report("lead: " + l.say);
     }
+}
+
+// What he sees first when he has come: the ground between the two from high up, then his own men, then the enemy as far as anybody has seen him, and back to his men. The wheel or a key, and the map is his.
+void Ui::leadShow(app::View& v, app::Game& g, Spot ours) {
+    Leading& l = lead_;
+    l.tour = 0, l.foe.clear();
+    const sim::Battle& b = *g.before();
+    double best = 6000;
+    for (const auto& e : b.companies) if (e.side != g.player && !e.gone() && e.seen >= 300) {
+        const Spot at_{g.scene.x + e.x / 10.0, g.scene.y + e.y / 10.0};
+        if (const double d = std::hypot(at_.x - ours.x, at_.y - ours.y); d < best) best = d, l.him = at_, l.foe = e.seen >= 600 ? sim::types[e.type].name : "nobody can tell yet who they are";
+    }
+    if (!moves_ || l.company < 0) { l.flight.go({v.camera.x, v.camera.y}, v.camera.dist, ours, kLand, time_); return; }
+    const Spot middle = l.foe.empty() ? ours : Spot{(ours.x + l.him.x) / 2, (ours.y + l.him.y) / 2};
+    l.flight.go({v.camera.x, v.camera.y}, v.camera.dist, middle, std::clamp(1.35 * (l.foe.empty() ? 900.0 : best), 1100.0, 2600.0), time_);
+    l.tour = 1, l.next = time_ + l.flight.lasts + 3.5;
+}
+void Ui::leadTour(app::View& v, app::Game& g) {
+    Leading& l = lead_;
+    const sim::Battle& b = *g.now();
+    if (l.free || l.company < 0 || size_t(l.company) >= b.companies.size() || table(g) != l.table) { l.tour = 0; return; }
+    const Spot ours = where(g, l.company), from{v.camera.x, v.camera.y};
+    auto to = [&](int step, Spot at_, double high, double stays) { l.flight.go(from, v.camera.dist, at_, high, time_), l.tour = step, l.next = time_ + l.flight.lasts + stays; };
+    if (time_ < l.next) {                                       // with his men, as they go
+        if (l.tour == 2) l.eye = ours, l.flown = true, pickedAt_ = ours, g.lookAt(ours.x, ours.y, l.high);
+        return;
+    }
+    const sim::Company& c = b.companies[size_t(l.company)];
+    if (l.tour == 1) {
+        to(2, ours, 150, 7);
+        l.say = Words::bare(g, c) + (c.vehiclesRunning() ? ": " + std::to_string(c.vehiclesRunning()) + (c.vehiclesRunning() == 1 ? " vehicle" : " vehicles") : ": " + std::to_string(c.men) + " men") + ".";
+    } else if (l.tour == 2 && !l.foe.empty()) {
+        to(3, l.him, 280, 5);
+        const double far = std::hypot(l.him.x - ours.x, l.him.y - ours.y);
+        l.say = "The enemy, " + std::string(far < 950 ? say("%d m", std::max(1, int(std::lround(far / 100))) * 100) : say("%.1f km", far / 1000)) + " ahead: " + l.foe + ".";
+    } else to(0, ours, kLand, 0), l.since = time_ - 10;
 }
 
 // The slip under the clock, in the place of the calls.
@@ -329,7 +366,7 @@ void Ui::leadSlip(Paint& p, app::Game& g) {
     if (!g.war || !begun_) return;
     leadWatch(p.v, g);
     Leading& l = lead_;
-    const bool asks = l.stage == Leading::Asked, over_ = l.stage == Leading::Over, there = l.stage == Leading::There && time_ - l.since < 14;
+    const bool asks = l.stage == Leading::Asked, over_ = l.stage == Leading::Over, there = l.stage == Leading::There && (time_ - l.since < 14 || l.tour);
     // While the battle goes on a slip lies there for half an hour of it, and a question no longer than it can be answered: then it lapses, and what comes next is not kept waiting.
     if (over_ && l.open && g.now() && time_ - l.since > 12 && g.now()->tick > l.asked + 30) {
         if (l.offer) note(g.now()->tick, "No answer about the reserve: the staff carries on with its own plan.", 0, {}), g.report("lapsed: the reserve");

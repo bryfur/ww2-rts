@@ -933,6 +933,10 @@ private:
         double since = 0, from = 0, high = 0;                   // seconds of the program; the minute he came
         int table = -1, men = 0, tanks = 0, prisoners = 0, company = -1;        // company: the one the map goes with
         Flight flight;
+        int tour = 0;                                           // the first half minute there: 1 the ground, 2 his men, 3 the enemy; 0 over, or he has taken the map
+        double next = 0;                                        // when it goes on
+        Spot him{};                                             // where of the enemy somebody is known, and who
+        std::string foe;
         Spot eye{};
         int hands = 0, sent = 0;                                // Game::look.hands and .sent when he said yes
         std::shared_ptr<sim::Battle> fought;                    // the battle as it was last seen: what decided it is read from it when it is over
@@ -947,7 +951,7 @@ private:
         bool open = false;                                      // the slip says how it stands, and the battle goes on
         bool flown = false, free = false, handed = false;       // free: he has taken the map into his own hand; handed: and given the battle back before its end
     } lead_;
-    void leadSlip(Paint&, app::Game&), leadWatch(app::View&, app::Game&), leadNo(app::Game&);
+    void leadSlip(Paint&, app::Game&), leadWatch(app::View&, app::Game&), leadNo(app::Game&), leadShow(app::View&, app::Game&, Spot ours), leadTour(app::View&, app::Game&);
     bool leadYes(app::View&, app::Game&), leadTo(app::Game&, int unit, int foe, int cell, bool attacked);
     Spot leadPlace(const app::Game&, int& company) const;
     std::vector<int32_t> leadWas_;                              // [division]: the square it attacked an hour ago

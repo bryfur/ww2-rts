@@ -258,6 +258,12 @@ public:
                     map::project(lon, lat, x_, y_), at_[0] = x_, at_[1] = y_, look(x_, y_, opt(1), opt(2), opt(3));
                     continue;
                 }
+                if (who == "fire") {                            // the nearest vehicle that burns in the battles near the camera: DISTANCE YAW TILT
+                    double best = 1e18, x_ = 0, y_ = 0;
+                    for (auto& h : g.heard) for (auto& f : h.fires) if (const double fx = h.x + double(f.x), fy = h.y + double(f.y), d = std::hypot(fx - there_[0], fy - there_[1]); d < best) best = d, x_ = fx, y_ = fy;
+                    if (best < 1e18) there_[0] = x_, there_[1] = y_, look(x_, y_, opt(1), opt(2), opt(3)); else printf("NOBODY fire\n"), good_ = false;
+                    continue;
+                }
                 if (who == "there") { look(there_[0] + opt(4), there_[1] + opt(5), opt(1), opt(2), opt(3)); continue; }          // the company looked at last, or so many metres east and north of it, from another height: DISTANCE YAW TILT EAST NORTH
                 if (who.rfind("division:", 0) == 0) {           // one of his by its name, wherever the war has taken it: division:4th_Panzer_Division DISTANCE
                     const auto u = g.war ? std::find_if(g.war->units.begin(), g.war->units.end(), [&](const campaign::Unit& q) { return q.nation == g.nation && !q.gone_() && q.name == who.substr(9); }) : decltype(g.war->units.begin()){};

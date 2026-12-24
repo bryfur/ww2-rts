@@ -28,7 +28,7 @@ void main() {
         if (r > 1.0) return;
         vec2 o = vec2(fract(vMisc.y * 7.13), fract(vMisc.y * 31.7));
         float n = billow(vUv * 2.1, o);
-        float a = smoothstep(1.0, 0.22, r + (n - 0.5) * 1.5) * vColour.a;
+        float a = smoothstep(1.0, 0.22, r + (n - 0.5) * 1.5) * smoothstep(1.0, 0.72, r) * vColour.a;
         if (a < 0.004) return;
         vec2 e = vec2(0.14, 0.0);
         vec2 g = vec2(billow((vUv + e.xy) * 2.1, o) - n, billow((vUv + e.yx) * 2.1, o) - n) / e.x;

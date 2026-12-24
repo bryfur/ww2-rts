@@ -7,6 +7,7 @@ every !war:DE
 post 20-34
 # In the first weeks after somebody has sat down they come faster: nobody waits for a month until somebody knocks.
 opening 1936 100 7-11
+opening 1939 92 8-12
 
 # ==== 1936
 letter de_sergeants
@@ -850,7 +851,263 @@ told Berlin offers to guarantee the British Empire
 # On no paper here, and this is most of what that state did in the war: the occupied lands and who was robbed, starved, deported and shot in them, the murder of the sick, of the Jews and of prisoners, the people fetched for forced labour, whose hands stand behind every figure of coal, harvest and arms from the autumn of 1939 on, and the camps. They are told in the record, month by month, and nobody can order, stop, sell or buy them.
 # Nobody writes from the war in the Soviet Union. What army, SS and administration did there leaves no room for a letter about gloves.
 every war:DE
-post 38-62
+post 26-40
+
+letter dew_offer
+from DE
+writer State Secretary von Weizsäcker, Foreign Office
+title An offer that keeps Poland
+place 13.38 52.51 Berlin
+sign crowd
+need beaten:PL, war:DE-GB, war:DE-FR, !war:BE-DE, !losing:DE, !beaten:FR
+weight 76
+text Poland is beaten and divided. In Paris and London they wait for what Berlin will say, and in the Chancellery a speech is being written in which Germany offers them peace. The State Secretary has read the draft. The Poland of Versailles will never rise again, it says; what is left of the country is for Berlin and Moscow to settle, peoples are to be resettled, and "the Jewish problem" is to be dealt with.
+text In these weeks SS, police and a militia of local Germans shoot teachers, priests, farmers and Jews in Poland, day after day, and patients out of the hospitals. That is not in the draft; the record has it. A Swede who travels between here and London has talked with Chamberlain. He asks whose word an offer from Berlin would be.
+source SPEECH39: the speech of 6 October 1939, points three and six of its aims and the sentence on Versailles; WP_REICHSTAG39: Daladier's answer of the 10th and Chamberlain's of the 12th; WP_DAHLERUS: in London on 28 and 29 September; the killings: IPN_POMERANIA, USHMM_1939; the Swede's question is ours
+answer The speech, as it is
+stands
+costs Paris answers within a few days, and London two days after. Both say no, and name Poland.
+gives will 3;alarm GB 3;alarm FR 3;urge west 5
+told Germany offers peace to Paris and London, and means to keep Poland
+answer A Polish state, with a government of its own
+costs Moscow does not want one, and says so first. In the Party they ask what the war was for. In London they ask who would believe it, and discuss it for a week. In Poland the shooting goes on meanwhile.
+gives will -8;alarm SU 7;alarm GB -7;alarm FR -5;alarm US -5;urge west -9
+told Berlin speaks of a Polish state, and London wants to know who gives its word for it
+answer No speech
+costs Nobody abroad can refuse what has not been offered. At home people had hoped for peace, and are told nothing.
+gives will -4;drill 3
+told Berlin offers nobody peace
+
+letter dew_shells
+from DE
+writer General Thomas, War Economy Staff
+title Three gentlemen and one ingot
+place 13.37 52.51 Berlin
+sign factory
+need beaten:PL, war:DE-FR, !war:BE-DE, !beaten:FR
+weight 72
+text The depots have been counted since Poland. There are shells for a third of the divisions, for four weeks. The Air Force has few bombs left. General Thomas had written all that down in May, and does not say so.
+text He has steel for this quarter, and it has been promised three times: to the army for shells, to the navy for submarines, and to the Ministry of Economics, which sells it abroad and pays with it for ore and oil. He asks which of the three gentlemen he should disappoint in person.
+recall said:de_thomas-1 = What he had asked for before the war lies in the folder on top. It has been read since.
+source TOOZE: the crisis of ammunition in the autumn of 1939 and the quarrel over steel; memory: a third of the divisions for four weeks, by Halder's diary
+answer Shells
+stands
+costs The presses work at night. The Admiral counts how many boats there will not be next summer.
+gives dial floor.ammo 128% for 5;dial mix.uboat 84% for 5;dial floor.tanks 94% for 4
+told German steel goes into shells
+answer Submarines
+costs What the yards get now sails in a year and a half. The generals say that their divisions cannot march before spring, and are not unhappy about it.
+gives dial mix.uboat 126% for 7;dial floor.ammo 88% for 5;urge west -7
+told German steel goes to the submarine yards
+answer Sell it, for ore and oil
+costs In Stockholm and Bucharest they are astonished to be paid on the day. Neither the army nor the navy greets the Minister.
+gives gold 16;goods ore 700 in 90d;goods petrol 40 in 60d;dial floor.ammo 92% for 4;dial floor.guns 93% for 4
+told Germany goes on selling steel, and pays for ore and oil with it
+
+letter dew_ice
+from DE
+writer The Ore Buyers of the Ruhr, Düsseldorf
+title Before the sea freezes
+place 22.15 65.58 Luleå
+sign ship
+need war:DE-GB, !beaten:SE, !war:DE-SE, !beaten:NO, !war:DE-NO, season:9-12
+weight 70
+text In the last year of peace some nine million tonnes of ore came from Sweden. In summer it is loaded at Luleå, and no British ship gets there. In December the sea at Luleå freezes, and is ice until spring.
+text Then there is Narvik, which never freezes. From there our ships sail for a thousand miles along the coast of Norway, close to the rocks, where it is neutral. In London there is a First Lord of the Admiralty who does not like to see that.
+source WP_SWEORE: between 8.4 and 9.5 million tonnes in 1938, by different counts, Luleå shut by ice, Narvik open all the year, the rail to Oxelösund, and Churchill's plans against it
+answer Every ship to Luleå, until the ice comes
+costs The colliers go as well. In November houses in Hamburg are heated with what there is.
+gives goods ore 1100 in 60d;goods coal -600 in 60d;will -2
+told German ore ships race the ice to Luleå
+answer By Narvik, close to the rocks
+stands
+costs Most of them get through. The navy says that it would sleep better if the coast were not only neutral.
+gives goods ore 600 in 120d;alarm GB 3;urge norway 6
+told Germany's ore comes by way of Narvik
+answer By rail to the south of Sweden
+costs Oxelösund does not freeze. The Swedes would have to buy wagons for it, and would like to have them from us.
+gives goods ore 700 in 150d;gold -14;goods steel -20;alarm SE -4
+told Sweden brings its ore to an ice-free harbour for Germany
+
+letter dew_mackensen
+from IT
+writer Ambassador von Mackensen, Rome
+title Neither neutral nor at war
+place 12.51 41.90 Rome
+sign train
+need axis, war:DE-GB, beaten:PL, !war:IT, !beaten:IT, !war:DE-IT
+weight 71
+text Rome has found a word for what it is doing. It is not neutral. It "wages no war". Count Ciano has explained the difference to the Ambassador, who has written it down and would be glad if somebody in Berlin understood it.
+text Meanwhile Italy sells to whoever pays, and builds towards the Brenner. What it needs from us is coal, a million tonnes a month. It comes by sea from Rotterdam, as long as London lets it pass.
+source WP_VALLO; PP_COAL40I: German coal for Italy by sea until March 1940 and then by rail; memory: "non belligerenza" and the million tonnes. Ciano's explanation is ours
+answer Coal for the friend, by rail
+costs It takes every fourth wagon that the Ruhr has. In Rome the Duce says that a friend has been remembered.
+gives goods coal -900 in 90d;alarm IT -9;dial rail.coal 95% for 3;gold 9
+told Germany sends Italy coal over the Alps
+answer Let them stay as they are, and buy for us
+stands
+costs What a neutral may buy at Genoa is not only for Italy. Nobody in Berlin asks any more what the word means.
+gives goods copper 5 in 60d;goods rubber 2 in 60d;gold -12;alarm GB 2
+told Italy wages no war, and Germany buys at Genoa
+answer Remind them of what they have signed
+costs They remember it very well, and also what we had said about 1942. In the offices at the Brenner two shifts become three.
+gives alarm IT 9;will 2
+told Berlin reminds Rome of the pact
+
+letter dew_dorpmueller
+from DE
+writer Julius Dorpmüller, Reichsbahn
+title Potatoes, coal, or an army
+place 9.73 52.38 Hanover
+sign train
+need beaten:PL, war:DE-FR, !beaten:FR, season:10-12
+weight 73
+text The armies go from Poland to the west, and need most of the wagons in the country for it. In the same weeks the potatoes have to get into the towns before the frost, and the coal into the cellars. Dr Dorpmüller has said since 1937 that all that together does not go.
+text In the same weeks the Reichsbahn runs the first trains in which Jews and Poles are deported from their homes. The record has them, and he does not mention them. He asks for an order of precedence for the rest, on one sheet, and signed.
+source TOOZE; USHMM_1939, DHM_POLAND: the trains to Nisko in October 1939 and out of the annexed lands from 1 December; memory: the crisis of the railways in the autumn and winter of 1939
+answer Potatoes and coal, then the army
+costs The divisions wait at their sidings, some of them for three weeks. The commanders in the west report that they are not ready, and this time it is true.
+gives goods coal 600 in 45d;goods grain 200 in 45d;will 4;urge west -9;drill -3
+told Germany's potatoes travel before its army
+answer The army first
+stands
+costs It is in the west by the middle of November. In Berlin the cellars are half full, and frozen potatoes taste sweet.
+gives will -5;drill 4;goods coal -300 in 45d
+told Germany's armies go to the west, and the coal waits
+answer No journeys until the New Year
+costs The passenger trains stand still over Christmas, and with them everybody who had wanted to see his son at the Westwall.
+gives will -7;goods coal 450 in 45d;goods grain 150 in 45d;dial floor.rail 108% for 4
+told Nobody travels in Germany at Christmas
+
+letter dew_taifun
+from DE
+writer General Jodl, High Command
+title Two majors and a stove
+place 5.72 50.98 Mechelen on the Maas
+sign plane
+need from:1940-01-11, war:DE-FR, !war:BE-DE, !beaten:BE, !beaten:FR, season:1-4
+weight 78
+text Major Hoenmanns lost his way in the fog and came down in Belgium with a small aircraft. With him sat Major Reinberger, who had been told not to fly, and had orders in his bag for the attack in the west, through Belgium and the Netherlands, which are neutral. He tried to burn them, with a borrowed match and then in the stove of a guardroom. Some of the paper was pulled out again.
+text Nobody knows how much of it can be read. In Brussels they say nothing, politely. General von Manstein has written a different plan, and until now nobody had wished to see it.
+source WP_MECHELEN: 10 January 1940, the two majors, the stove, General Felmy dismissed the next day, the attack called off on the 16th; that historians dispute how much it changed the plan. What the new commander does is ours
+answer Another plan, and time to practise it
+costs Everything that had been learnt is learnt anew. The tank divisions practise at rivers, and the infantry does not see why.
+gives drill 9;urge west -10;dial floor.trucks 106% for 4;will -2
+told Berlin puts off its attack, and nobody in Brussels sleeps better for it
+answer The same plan, and fewer people who carry it
+stands
+costs From now on an order hangs in every office: nobody is to know more than he needs. It hangs there without saying what for.
+gives staff 104;alarm BE 6;alarm NL 5
+told An aircraft lands in Belgium with papers that were not meant for it
+answer A new commander for the Air Fleet, and silence
+costs He had not known of the flight. His successor has Belgium photographed from above on every clear day.
+gives staff 97;will 1;alarm BE 3;drill 2
+told A General of the Air Force is dismissed
+
+letter dew_year
+from DE
+writer General Udet, Air Ministry
+title Whatever takes longer than a year
+place 13.38 52.51 Berlin
+sign plane
+need from:1940-02-07, war:DE-GB, !losing:DE, !beaten:GB, !from:1941-02-01
+weight 71
+text Göring expects that the war will be over within a year. He has asked what all those are doing whose work is ready only after that. General Udet has a list: an engine without a propeller, a bomber for long distances, wireless eyes for night fighters.
+text If they stop, some thousand engineers and fitters are free for aircraft that exist. General Udet has always liked best to fly what exists.
+recall beaten:PL = The year is reckoned with the hands of others. On 25 January the Governor-General at Cracow gave out that at least a million men and women from Poland are to work in Germany. Most of them are fetched by force; the record has them.
+source GOERING_STOP40: the order of 7 February 1940 against whatever was not ready within a year, and some thirty-five engineers left with the jet engine; PS1375: Frank's directive of 25 January 1940, written to Göring; HERBERT p. 194; memory: Udet's part. The thousand are ours
+answer Stop whatever takes longer than a year
+stands
+costs In summer there are more aircraft. The engineers are called up, and learn to march.
+gives dial floor.planes 108% for 8;study jetengine -350;study airradar -200
+told Germany stops what is not ready within a year
+answer Stop it, but leave the engine alone
+costs Thirty-five people go on in a shed. Somebody has to sign for their paraffin every month.
+gives dial floor.planes 105% for 8;study airradar -200;study jetengine 80
+told Germany goes on with one engine that nobody needs yet
+answer Nobody stops
+costs Göring is told that it had been done. The front gets what it gets.
+gives study jetengine 180;study airradar 120;dial floor.planes 96% for 6;will -1
+told German engineers go on with work that will take years
+
+letter dew_nitrogen
+from DE
+writer Herbert Backe, Four Year Plan, Food
+title What the field gets
+place 12.00 51.32 Leuna
+sign factory
+need war:DE, season:2-4, !losing:DE
+weight 69
+again 12
+text Powder and fertiliser are made from the same nitrogen, in the same works. In spring the fields want it, and the shell factories always do. What a field does not get in March is missing from the bread in September.
+text The fields can be told by the calendar when they will notice. The army can not. Both have sent somebody today, and they sit in the same anteroom.
+recall from:1941-01-01, !beaten:SU, !war:DE-SU = Mr Backe has another paper on his desk this spring. By it Germany and its army are to eat from the fields of the Soviet Union, and tens of millions of people there are to starve. He sends no letter about that; the record has it.
+source TOOZE; memory: nitrogen shared between farming and explosives from the winter of 1939 on. The anteroom is ours. The plan to let others starve: USHMM_BARB, KARLSHORST
+answer Half and half
+stands
+costs Both say that it is not enough. Both are right.
+gives goods grain -150 in 170d;dial floor.ammo 103% for 4
+told German fields get half of their fertiliser
+answer The field first
+costs It is green early. In the shell works a shift is sent home, and comes to the farms on Sundays.
+gives goods grain 550 in 170d;dial floor.ammo 86% for 4
+told German nitrogen goes to the fields
+answer Powder first
+costs The rye stands thin. That can be explained until August.
+gives dial floor.ammo 118% for 5;goods grain -650 in 170d;will -2
+told German nitrogen goes into powder
+
+letter dew_welles
+from US
+writer Sumner Welles, Under Secretary of State
+title A guest who asks questions
+place 13.38 52.52 Berlin
+sign crowd
+need from:1940-03-01, war:DE-GB, war:DE-FR, !beaten:US, !war:DE-US, !war:BE-DE, !losing:DE, !from:1940-05-10
+weight 75
+text President Roosevelt has sent somebody to Rome, Berlin, Paris and London to ask whether a peace could still be had. Mr Welles offers nothing, promises nothing, and listens. That makes him difficult to talk to.
+text The Foreign Minister has spoken for more than two hours, with his eyes closed. He spoke of what Poles had done to Germans, and not of what Germans are doing in Poland. Mr Welles has heard of that in Berlin all the same, in a whisper, from somebody who knows that he is watched: it is far worse than people imagine, and beggars description. The record has it.
+text He would now like to know what he is to tell the President.
+source FRUS40_WELLES: his report, document 28: Ribbentrop on 1 March 1940, Hitler on the 2nd, Göring on the 3rd, and what Hjalmar Schacht told him in a whisper, of the atrocities in Poland too
+answer Peace, when Britain's will to destroy us is broken
+stands
+costs He writes it down. In three days he has been told it three times, in nearly the same words.
+gives alarm US 4;alarm GB 2;will 2
+told The President's envoy leaves Berlin with a long answer
+answer Name conditions that somebody could accept
+costs They are talked about for ten days in four capitals. In our own army officers ask what they are to tell their men.
+gives alarm US -9;alarm GB -5;alarm FR -5;urge west -7;will -6
+told Berlin names conditions for a peace
+answer Show him the works, not the Ministers
+costs He is polite about them. In Washington he says that they are large, and that one should build some.
+gives alarm US 8;alarm FR 4;will 3
+told The President's envoy is shown German works
+
+letter dew_bells
+from DE
+writer The Metal Office, Four Year Plan
+title Bronze that rings
+place 9.99 53.55 Hamburg
+sign factory
+need from:1940-03-15, war:DE-GB, !losing:DE
+weight 66
+text Copper used to come from Chile, and does not any more. There is some in the cupboards: candlesticks, ashtrays, the busts of former Chancellors. There is more in the church towers. All the bells in the country are to be put on a list, by age, from A to D.
+text The parish priests ask what the list is for. The Metal Office says that it is a list.
+recall beaten:PL = In occupied Poland nobody is asked for a list. The bells there are to be fetched as well, and many of the priests who might have asked have been shot or are in camps. The record has them.
+source PP_BELLS40; WP_METALMOB: the decree of 15 March 1940 on the bells, the collection of metal at the end of that month, and that the bells were fetched from the end of 1941 on; WP_GLOCKEN: the kinds from A to D, and some 35,000 bells melted that came from the occupied lands; the taking of bells in Poland was at its height in 1941 and 1942 (LODZ_BELLS); memory: the decree of 29 March that threatened death
+answer The cupboards, as a gift from the people
+stands
+costs They bring more than had been thought, and look back at it once. Whoever takes a candlestick home from the heap is threatened with death by a decree.
+gives goods copper 9 in 60d;will -2
+told Germans bring their candlesticks to the melting works
+answer The bells as well, at once
+costs On Sundays it is quiet. People who had never gone to church notice it.
+gives goods copper 24 in 90d;will -8
+told The bells are taken from German towers
+answer Buy it, wherever it can be had
+costs Turkey, Yugoslavia and Spain sell to whoever pays, and know what it is worth to us.
+gives goods copper 11 in 80d;gold -21
+told Germany buys copper from the neutrals
 
 letter dew_leeb
 from DE

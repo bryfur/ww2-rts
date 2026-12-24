@@ -1,0 +1,9 @@
+# Quarters as in cores.tsv, but for the picture alone: they close up the houses where cores.tsv knows only rows, and count neither into the map's sum nor for the war. They win over rows and villas there, and give way to everything else.
+kind	city	lon	lat	half_length	half_width	bearing	grid	people	source	stem
+inner	London	-0.0950	51.4960	3300	1300	172	172		general knowledge: Lambeth, Southwark, Bermondsey	British
+inner	London	-0.1420	51.4915	1350	900	170	130		general knowledge: Westminster south of Victoria Street, Pimlico	British
+inner	London	-0.1740	51.4910	1700	900	150	150		general knowledge: Chelsea, Brompton	British
+inner	London	-0.0480	51.5150	2100	1300	170	170		general knowledge: Whitechapel, Stepney, Bethnal Green	British
+inner	London	-0.1130	51.5370	2500	900	170	165		general knowledge: Somers Town, Pentonville, Islington	British
+inner	London	-0.1560	51.4680	1600	850	170	165		general knowledge: Battersea, Clapham	British
+inner	London	-0.0350	51.4800	1700	900	165	165		general knowledge: Deptford, New Cross	British

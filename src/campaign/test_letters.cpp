@@ -163,7 +163,7 @@ int main(int argc, char** argv) {
             nation::Files f;
             const std::string folder_ = !std::strcmp(id, "DE") ? "data/nation" : std::string("data/countries/") + id + "/economy";
             const bool books = nation::load(folder_, f, error, k ? "1939-09-01" : "1936-01-01");            // Spain of 1936 keeps none
-            auto h_war = [](const std::string& n) { return n == "FR" || n == "GB" || n == "DE"; };         // at war from the first week: the map and its staffs ask there, and these numbers are only told
+            auto h_war = [](const std::string& n) { return n == "FR" || n == "GB" || n == "DE"; };         // at war from the first week
             for (int answer : {4, 0}) {
             int least = 1 << 30, wait = 0, all = 0, runs = 0;
             for (uint64_t seed = 1; seed <= 4; ++seed, ++runs) {
@@ -180,7 +180,7 @@ int main(int argc, char** argv) {
                 longest = std::max(longest, first + 90 - last), wait = std::max(wait, longest), least = std::min(least, int(h.days.size())), all += int(h.days.size());
             }
             // Whoever answers on the day has the next paper within ten days or so; in the month of the Rhineland, in which nobody else writes, within four weeks. Whoever lets everything lie has fewer: what lies there keeps the others away until its day.
-            check((k && h_war(id)) || (runs > 1 && least >= (answer ? 8 : 5) && wait <= 29), std::string(id) + (k ? " 1939" : " 1936") + (answer ? ", answering" : ", silent") + ": the longest wait in the first ninety days " + std::to_string(wait) + " days; papers in the mean " + std::to_string(all / std::max(1, runs)) + ", the fewest", least);
+            check(runs > 1 && least >= (answer ? 8 : 5) && wait <= 29, std::string(id) + (k ? " 1939" : " 1936") + (answer ? ", answering" : ", silent") + ": the longest wait in the first ninety days " + std::to_string(wait) + " days; papers in the mean " + std::to_string(all / std::max(1, runs)) + ", the fewest", least);
             }
         }
         return failures != 0;

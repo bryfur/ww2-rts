@@ -706,6 +706,7 @@ bool Ui::labStory(app::Game& g, const research::Event& q) {
     const Programme& P = r.data->programmes[size_t(q.programme)];
     const Row* own = r.data->of(c, q.programme);
     if (unseen_ > 5 || (own && !own->truth.empty())) return false;      // nobody could put the page away; and see above
+    if (const auto& s = g.war->counsel; s.relief && s.said >= 0 && g.war->hour < s.said + 14 * 24) return false;       // "Tall masts stand on the coast", said the front page of Paris on 31 May 1940
     const Facts& f = r.facts(c, q.programme);
     Story s;
     if (f.pierce[0] && (P.field == Tanks || P.field == Guns)) {

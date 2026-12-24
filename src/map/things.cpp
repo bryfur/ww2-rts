@@ -129,7 +129,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     if (net_.count) {
         const double side = tileSize(kNetLevels[0]);
         for (auto j = int64_t(std::floor((Y - 60 - kY0) / side)); j <= int64_t(std::floor((Y + size + 60 - kY0) / side)); ++j)
-            for (auto i = int64_t(std::floor((X - 60 - left) / side)); i <= int64_t(std::floor((X + size + 60 - left) / side)); ++i) near.push_back(chunk(kNetLevels[0], i, j));
+            for (auto i = int64_t(std::floor((X - 60 - left) / side)); i <= int64_t(std::floor((X + size + 60 - left) / side)); ++i) { near.push_back(chunk(kNetLevels[0], i, j)); if (auto l = laid(i, j); !l->lines.empty()) near.push_back(std::move(l)); }
     }
     if (net_.count) for (auto& b : bridges(X - 300, Y - 300, X + size + 300, Y + size + 300, 6)) taken.take(float(b.x - X), float(b.y - Y), b.turn, b.length + 8, b.width + 5);
     for (auto& w : works) if (std::fabs(w.x - X - size / 2) < size * 3.2 && std::fabs(w.y - Y - size / 2) < size * 3.2) for (auto& y : yards(w)) taken.take(float(w.x - X) + y.x, float(w.y - Y) + y.y, float(y.eighth) * kPi / 4, 400, 270);    // drawn by src/render/bridges.cpp
@@ -255,7 +255,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
     }
 
     // The inside of cities: house fronts without gaps, a corner house at each crossing, yards and wings behind as far as there is room.
-    const auto cores = coresIn(X - 60, Y - 60, X + size + 60, Y + size + 60);
+    const auto cores = coresSeen(X - 60, Y - 60, X + size + 60, Y + size + 60);
     if (!cores.empty()) {
         Taken street;                                           // no wing across the next street, or over the rails
         for (auto& c : near) for (auto& l : c->lines) if ((l.kind == Road && l.cls <= uint8_t(RoadClass::Street) && !(l.flags & kTunnel)) || l.kind == Rail) for (size_t i = 0; i + 1 < l.size(); ++i) {
@@ -473,6 +473,7 @@ void World::placeThings(int level, uint32_t tx, uint32_t ty, Tile& t, const Plot
         for (auto& w : works) plant |= std::hypot(w.x + 150 - X - x, w.y - 80 - Y - y) < 1100;
         if (plant) { if (unit32(g * 7) < 0.13f) build(Factory, x, y, smooth(ox / 900, oy / 900, 66) * 1.5f, 0.6f + 0.5f * unit32(g * 13), uint8_t(h >> 24), 4); continue; }
         if (unit32(g * 7) > (net_.count ? (T >= 4 ? 0.7f : 0.38f) : 0.72f)) continue;
+        if (T == 0 && unit32(g * 11) > 0.12f && later(X + x, Y + y)) continue;             // a farm here and there
         const float turn = smooth((ox + x) / 380, (oy + y) / 380, 52) * 6.28f + (g & 1 ? kPi / 2 : 0);
         build(T >= 5 ? Tenement : T >= 3 ? TownHouse : unit32(h * 3) < 0.35f ? Barn : Cottage, x, y, turn, 0.8f + 0.25f * unit32(g * 13), uint8_t(h >> 24), 2);
     }

@@ -705,7 +705,11 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         }
     }
     // Who leads what, and who he was: people.cpp. Without the table a commander is a name on a card.
-    if (Table men; men.read(f.oob + "/commanders.tsv")) {
+    std::vector<std::string> books_;                            // commanders*.tsv and characters*.tsv, whoever has written them
+    { std::error_code none; for (auto& e : std::filesystem::directory_iterator(f.oob, none)) if (const std::string n = e.path().filename().string(); n.ends_with(".tsv") && (n.starts_with("commanders") || n.starts_with("characters"))) books_.push_back(n); }
+    std::sort(books_.begin(), books_.end());
+    auto all_ = [&](const char* first) { Table sum; for (auto& n : books_) if (Table t; n.starts_with(first) && t.read(f.oob + "/" + n)) { if (sum.column.empty()) sum = std::move(t); else if (t.column == sum.column) for (auto& r : t.rows) sum.rows.push_back(std::move(r)); else notes.push_back(n + " has other columns than the first of its kind"); } return sum; };
+    if (Table men = all_("commanders"); !men.column.empty()) {
         auto d = std::make_shared<People>();
         auto date = [](const std::string& s, bool& rough) { int y = 0, m = 0, k = 0; const int n = std::sscanf(s.c_str(), "%d-%d-%d", &y, &m, &k); rough = n < 3; return n < 1 ? 0 : calendar::dayOf(y, n > 1 ? m : 7, n > 2 ? k : 1); };
         if (Table t; t.read(f.oob + "/ranks.tsv")) for (auto& r : t.rows) if (const uint8_t n = nation(t.text(r, "nation"))) {
@@ -725,15 +729,16 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             for (int k = 0; auto* w : {"rank_1936", "rank_1939", "rank_1940", "rank_highest"}) m.rank[k] = men.text(r, w), m.grade[k] = int8_t(d->gradeOf(m.nation, m.rank[k])), ++k;
             m.died = date(men.text(r, "died"), rough), m.born = date(men.text(r, "born"), m.bornYear);
             m.verdict = men.text(r, "war_crimes"), m.note = men.text(r, "note"), m.source = men.text(r, "source");
-            if (!men.text(r, "posts_1939").empty()) m.first = calendar::dayOf(1939, 9, 1); else if (!men.text(r, "posts_1940").empty()) m.first = calendar::dayOf(1940, 5, 10);
-            for (std::istringstream w(men.text(r, "posts_other")); w >> why;) if (int day = 0; calendar::read(why.substr(0, 10).c_str(), day)) m.first = std::min(m.first, day);
+            if (!men.text(r, "posts_1939").empty()) m.posts.push_back(calendar::dayOf(1939, 9, 1));
+            if (!men.text(r, "posts_1940").empty()) m.posts.push_back(calendar::dayOf(1940, 5, 10));
+            for (std::istringstream w(men.text(r, "posts_other")); w >> why;) if (int day = 0; calendar::read(why.substr(0, 10).c_str(), day)) m.posts.push_back(day);
             why.clear();
             const int at_ = int(d->men.size());
             for (std::istringstream w(men.text(r, "also")); std::getline(w >> std::ws, why, ';');) d->byName.emplace(std::pair{m.nation, why}, at_);
             why.clear();
             add(std::move(m));
         }
-        if (Table t; t.read(f.oob + "/characters.tsv")) for (auto& r : t.rows) {
+        for (const Table t = all_("characters"); auto& r : t.rows) {
             const auto who = d->byId.find(t.text(r, "id"));
             const std::string dial = t.text(r, "dial"), value = t.text(r, "value");
             const int k = dial == "risk" ? 0 : dial == "pace" ? 1 : dial == "obedience" ? 2 : dial == "craft" ? 3 : -1;
@@ -742,12 +747,13 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             q.why = t.text(r, "why"), q.source = t.text(r, "source");
             q.value = k < 3 ? int8_t(std::clamp(t.number(r, "value", 0), -2.0, 2.0)) : int8_t(value == "armour" ? 1 : value == "plan" ? 2 : value == "defence" ? 3 : value == "mountains" ? 4 : 0);
         }
+        if (Table t; t.read(f.oob + "/purged.tsv")) for (auto& r : t.rows) if (const auto who = d->byId.find(t.text(r, "id")); who != d->byId.end()) if (int day = 0; calendar::read(t.text(r, "day").c_str(), day)) d->men[size_t(who->second)].taken = day, d->men[size_t(who->second)].fate = t.text(r, "what");
         // The posts of this start, divisions too. Whoever has no row is a name.
         for (const Table* t : {&u, &young}) for (auto& r : t->rows) if (const std::string who = t->text(r, "commander"), id = t->text(r, "id"); !who.empty() && !id.empty()) if (const uint8_t n = nation(t->text(r, "nation"))) {
             d->at.emplace(id, who);
             if (d->named(n, who) >= 0) continue;
             Man m;
-            m.id = "name:" + who, m.name = who, m.nation = n, m.first = at.day;
+            m.id = "name:" + who, m.name = who, m.nation = n;
             if (!d->byId.count(m.id)) add(std::move(m));
         }
         c.roll = std::move(d);

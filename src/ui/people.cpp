@@ -10,7 +10,7 @@ namespace ui {
 using namespace campaign;
 constexpr int kStaff = app::Game::kStaffKey;
 constexpr float kEdge = 12, kWide = 430;
-static std::string bare(const std::string& s) { return s.substr(0, s.find(" (")); }
+static std::string bare(const std::string& s) { return s.substr(0, std::min(s.find(" ("), s.find(", "))); }
 static std::string plural(int n, const char* one) { return say("%d %s%s", n, one, n == 1 ? "" : "s"); }
 static std::string list(const std::vector<std::string>& v) { std::string s; for (size_t i = 0; i < v.size(); ++i) s += (i ? i + 1 == v.size() ? " and " : ", " : "") + v[i]; return s; }
 static std::string dayAndMonth(int hour) { const std::string d = dateOf(hour / 24); return d.substr(0, d.rfind(' ')); }
@@ -31,7 +31,7 @@ static std::string dialWord(int d, int v) { return d == 0 ? kRisk[v + 2] : d == 
 static std::string dialDoes(int d, int v) {
     if (d == 0) return v > 0 ? say("Attacks at odds up to %d %% worse than usual, and holds on longer", 12 * v) : v < 0 ? say("Asks for odds %d %% better than usual, and falls back in good time", -12 * v) : "Attacks at the usual odds of his army";
     if (d == 1) return v ? say("His orders are out %d %% %s than usual", 15 * std::abs(v), v > 0 ? "sooner" : "later") : "His orders take as long as usual in his army";
-    if (d == 2) return v < 0 ? "When something changes on the way of an attack he acts, and reports it" : v > 0 ? "When something changes on the way of an attack he halts and asks" : "When something changes on the way of an attack he asks, and carries on meanwhile";
+    if (d == 2) return v < 0 ? v < -1 ? "When something changes on the way of an attack he acts first and reports then, and he may not halt at the first word" : "When something changes on the way of an attack he acts first and reports then" : v > 0 ? "As soon as something changes on the way of an attack he asks" : "When something changes on the way of an attack he asks";
     static const char* const does[] = {"Prefers no kind of plan", "Prefers the drive and the pocket, where he has the tanks for it", "Prefers to bring up guns and supplies, and to attack along the whole front", "Prefers to strike back, and to step back before he has to", "Attacks in high ground where others wait"};
     return does[v];
 }
@@ -49,7 +49,7 @@ std::vector<std::string> Ui::deedsOf(const app::Game& g, int m) const {
     const Officer& o = c.officers[size_t(m)];
     const Deeds& d = o.all;
     std::vector<std::string> out;
-    if (!d.any()) return {c.war(c.roll->men[size_t(m)].nation) ? "His troops have not been in action yet." : "His country is at peace."};
+    if (!d.any()) return {"Nothing yet."};
     if (d.won + d.beaten) out.push_back(plural(d.won + d.beaten, "battle") + ": " + (d.won && d.beaten ? say("%d won, %d lost.", d.won, d.beaten) : d.won ? d.won == 1 ? "won." : "all won." : d.beaten == 1 ? "lost." : "all lost."));
     if (d.taken || d.given) out.push_back((d.taken ? area(d.taken) + " taken" : std::string()) + (d.taken && d.given ? ", " : "") + (d.given ? area(d.given) + " given up" : "") + ".");
     if (!o.towns.empty()) {
@@ -87,7 +87,7 @@ void Ui::plate(Paint& p, app::Game& g, Rect r, int hq, int unit) {
         while (size > 10 && p.t.width(name, {size * s, 0, 0, 0, Text::Typewriter}) > room) size -= 0.5f;
         p.type(x, r.y0 + 28 * s, name, size, kInk);
         hots_.push_back({face, [this, &g, m, hq, unit] { personOpen(g, m, hq, unit); }, {}, "plate"});
-        if (over(face)) hint_ = "Who he is, what he has done, how he leads";
+        if (over(face) && !person_.open) hint_ = "Who he is, what he has done, how he leads";
     } else {
         p.sign(x, r.y0 + 13 * s, gap ? "No commander" : "Commander", 11.5f, gap ? kRed : kFaint);
         p.sign(x, r.y0 + 28 * s, gap ? "His chief of staff leads" : "Not known to us", 13.5f, gap ? kRed : kFaint);
@@ -123,10 +123,10 @@ void Ui::personSheet(Paint& p, app::Game& g) {
     auto body = [&](const std::string& t, uint32_t ink = kInk, float size = 13) { for (auto& q : p.wrap(t, size, inner)) all.push_back({q, size, size + 3.5f, ink, true, false}); };
     std::string note = k.note, crime;
     if (const size_t i = note.find("War crimes: "); i != std::string::npos) crime = note.substr(i + 12), note = note.substr(0, i);
-    static const std::map<std::string, const char*> verdicts = {{"convicted", "Convicted of war crimes"}, {"charged", "Charged with war crimes, never judged"}, {"acquitted", "Tried for war crimes and acquitted"}, {"overturned", "Convicted of war crimes; the verdict did not stand"}};
+    static const std::map<std::string, const char*> verdicts = {{"convicted", "Convicted: "}, {"charged", "Charged, never judged: "}, {"acquitted", "Tried and acquitted: "}, {"overturned", "Convicted, and the verdict did not stand: "}};
     if (!k.verdict.empty()) {
         const auto it = verdicts.find(k.verdict);
-        head("After the war"), body(std::string(it == verdicts.end() ? "War crimes" : it->second) + ".", kRed, 14), body(upper(crime));
+        head("War crimes"), body((it == verdicts.end() ? "" : it->second) + crime, kRed);
     }
     head("In history");
     if (!note.empty()) body(note);
@@ -135,8 +135,8 @@ void Ui::personSheet(Paint& p, app::Game& g) {
         head("In this war");
         for (auto& t : deedsOf(g, m)) body(t);
         for (size_t i = o.past.size() > 3 ? o.past.size() - 3 : 0; i < o.past.size(); ++i) {
-            static const char* const how[] = {"left for another post", "relieved", "overrun", "dissolved"};
-            body(upper(called(o.past[i].what)) + ", " + dayAndMonth(o.past[i].from) + " to " + dayAndMonth(o.past[i].until) + ": " + how[std::min<int>(o.past[i].how, 3)] + ".", kFaint, 12.5f);
+            static const char* const how[] = {"left for another post", "relieved", "overrun", "dissolved", "arrested"};
+            body(upper(called(o.past[i].what)) + ", " + dayAndMonth(o.past[i].from) + " to " + dayAndMonth(o.past[i].until) + ": " + how[std::min<int>(o.past[i].how, 4)] + ".", kFaint, 12.5f);
         }
     }
     head("How he leads");
@@ -209,13 +209,9 @@ void Ui::personSheet(Paint& p, app::Game& g) {
 }
 
 // ---- Who could take the post ------------------------------------------------------------------------------------------------
-static std::string priceOf(const Campaign& c, int hq, const Campaign::Posting& q) {
-    std::string t = plural(q.days, "day") + " until he has the staff in hand";
-    if (q.knows) t += ": he knows this army";
-    if (q.lacks) t += "; his rank is below the post";
-    if (q.hole >= 0) t += ". " + upper(called(bare(c.hqs[size_t(q.hole)].name))) + " is left to its chief of staff";
-    else if (q.holeUnit >= 0) t += ". " + upper(called(bare(c.units[size_t(q.holeUnit)].name))) + " goes to its senior colonel";
-    (void)hq;
+static std::string priceOf(const Campaign& c, const Campaign::Posting& q) {              // what is the same for all stands above the list
+    std::string t = plural(q.days, "day") + (q.lacks ? ", below the rank of the post" : q.knows ? ", he knows this army" : "");
+    if (q.hole >= 0 || q.holeUnit >= 0) t += "; " + called(bare(q.hole >= 0 ? c.hqs[size_t(q.hole)].name : c.units[size_t(q.holeUnit)].name)) + " without a man";
     return t + ".";
 }
 void Ui::postSheet(Paint& p, app::Game& g) {
@@ -236,7 +232,7 @@ void Ui::postSheet(Paint& p, app::Game& g) {
     p.title(x, y0 + 32 * s, "Command of " + called(bare(q.name)), 22, kInk, r - x);
     const int now = c.leader(hq);
     p.sign(x, y0 + 50 * s, now >= 0 ? fitting(p, "Now " + c.titled(now) + ". He would be without a command.", 12.5f, r - x) : c.vacant(hq) ? "Now his chief of staff leads. He asks where a commander would decide." : "Its commander is not known to us.", 12.5f, now < 0 && c.vacant(hq) ? kRed : kFaint);
-    p.sign(x, y0 + 66 * s, "Until the new man has the staff in hand its orders take twice as long.", 12.5f, kFaint);
+    p.sign(x, y0 + 66 * s, "Days: until the new man has the staff in hand. Until then its orders take twice as long.", 12.5f, kFaint);
     p.t.box(x, y0 + 76 * s, r, y0 + 76 * s + l, alpha(kInk, 0.6f));
     float y = y0 + 80 * s;
     if (who.empty()) p.type(x, y + 22 * s, "Nobody of this rank is free, and nobody below can be spared.", 13, kFaint);
@@ -261,7 +257,7 @@ void Ui::postSheet(Paint& p, app::Game& g) {
         const std::string does = o.all.won + o.all.beaten ? say("%d of %d battles won", o.all.won, o.all.won + o.all.beaten) : "";
         std::string line = upper(c.postOf(m)) + (age > 0 ? say(", %d", age) : "") + (does.empty() ? "" : ", " + does) + (known.empty() ? "" : ". " + upper(known)) + ".";
         p.sign(x, y + 34 * s, fitting(p, line, 12.5f, room), 12.5f, known.empty() ? kInk : kBlue);
-        p.sign(x, y + 50 * s, fitting(p, priceOf(c, hq, price), 12, r - x - 62 * s), 12, kFaint);
+        p.sign(x, y + 50 * s, fitting(p, priceOf(c, price), 12, r - x - 62 * s), 12, kFaint);
         button(p, {r - 72 * s, y + 9 * s, r, y + 32 * s}, "Appoint", 0, !(i + person_.top), [this, &g, hq, m] {
             if (!g.war->appoint(hq, m)) return;
             person_ = {}, did("appoint"), sound::play(sound::Cue::Stamp), g.report("appointed: " + g.war->titled(m) + ", " + g.war->hqs[size_t(hq)].name);

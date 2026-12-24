@@ -13,7 +13,7 @@ constexpr int kDays[4] = {2, 3, 5, 7};                          // until a new m
 constexpr float kOdds = 0.12f, kHours = 0.15f;                  // a step of risk, and of pace
 constexpr int kNear = 4;                                        // squares: whose ground it was that has changed hands
 constexpr int kTowns = 8;
-std::string brief(const std::string& s) { return s.substr(0, s.find(" (")); }
+std::string brief(const std::string& s) { return s.substr(0, std::min(s.find(" ("), s.find(", "))); }
 std::string the(const std::string& s) {                        // "the 10th Army", "XIX Corps", "Army Łódź", "the Ukrainian Front"
     const bool number = !s.empty() && s[0] >= '0' && s[0] <= '9';
     for (const char* e : {" Front", " Force", " District", " Command", " Division", " Staff"}) if (s.ends_with(e)) return "the " + s;
@@ -44,6 +44,7 @@ void Campaign::setPersons(bool on) {
     officers.resize(roll->men.size());
     const int day = hour / 24, k = day < calendar::dayOf(1939, 6, 1) ? 0 : day < calendar::dayOf(1940, 3, 1) ? 1 : 2;
     for (size_t i = 0; i < officers.size(); ++i) officers[i].grade = roll->men[i].grade[k] >= 0 ? roll->men[i].grade[k] : k == 2 ? roll->men[i].grade[1] : int8_t(-1);
+    for (size_t i = 0; i < officers.size(); ++i) officers[i].nation = roll->men[i].nation;
     seat();
     // The staffs from above to below: whoever has two posts has the higher one first, and the other beside it.
     for (int level = 3; level > 0; --level) for (size_t h = 0; h < hqs.size(); ++h) {
@@ -104,10 +105,20 @@ std::string Campaign::postOf(int m) const {
     const Officer& o = officers[size_t(m)];
     if (o.state == Officer::Fallen) return "killed in this war";
     if (o.state == Officer::Taken) return "a prisoner of war";
+    if (o.state == Officer::Purged) return "arrested, and shot by his own state";
     if (o.hq >= 0) return "commands " + the(brief(hqs[size_t(o.hq)].name)) + (o.other >= 0 ? " and " + the(brief(hqs[size_t(o.other)].name)) : "");
     if (o.unit >= 0) return "commands " + the(brief(units[size_t(o.unit)].name));
-    return "without a command";
+    return "without a field command";
 }
+std::string Campaign::surname(int m) const {
+    if (m < 0) return "";
+    const std::string& s = roll->men[size_t(m)].name;
+    if (const size_t i = s.rfind(" von "); i != s.npos) return s.substr(i + 5);
+    for (const char* w : {" de ", " di ", " van ", " Van "}) if (const size_t i = s.find(w); i != s.npos) return s.substr(i + 1);
+    const size_t i = s.rfind(' ');
+    return i == s.npos ? s : s.substr(i + 1);
+}
+std::string Campaign::voice(int h) const { const std::string army = hqs[size_t(h)].name; return persons && leader(h) >= 0 ? surname(leader(h)) + ", " + brief(army) : army; }
 int Campaign::believedLeader(int h) const {
     if (!persons || h < 0) return -1;
     return friends(player, hqs[size_t(h)].nation) ? leader(h) : chairs[size_t(h)].seen;
@@ -120,6 +131,14 @@ int Campaign::dial(int h, Dial d) const {
     if (m >= 0) return roll->men[size_t(m)].dial[int(d)].value;
     if (!vacant(h)) return 0;
     return d == Dial::Risk ? -1 : d == Dial::Obedience ? 1 : 0;       // a chief of staff in his place. Ours
+}
+float Campaign::leaning(int h, Hq::Plan p, bool fast) const {
+    if (!persons) return 0;
+    const auto craft = Craft(dial(h, Dial::Craft));
+    const int cell = hqs[size_t(h)].cell;
+    const bool high = cell >= 0 && Land(ground->land[size_t(cell)]) == Land::Mountain;
+    const bool his = craft == Craft::Armour ? fast && (p == Hq::Trap || p == Hq::Drive) : craft == Craft::Plan ? p == Hq::Broad : craft == Craft::Defence ? p == Hq::Strike || p == Hq::FallBack : craft == Craft::Mountains && high && (p == Hq::Drive || p == Hq::Broad || p == Hq::Strike);
+    return his ? 12.0f : 0.0f;
 }
 int Campaign::dialFor(const Unit& u, Dial d) const {
     if (!persons) return 0;
@@ -172,6 +191,7 @@ void Campaign::fought(const std::vector<int>& won, const std::vector<int>& lost)
 // ---- Hourly ----------------------------------------------------------------------------------------------------------------
 void Campaign::careers() {
     if (chairs.size() != hqs.size() || unitSeats_.size() != units.size()) seat();
+    for (Officer& o : officers) if (o.state == Officer::Serves) if (const uint8_t n = o.hq >= 0 ? hqs[size_t(o.hq)].nation : o.unit >= 0 ? units[size_t(o.unit)].nation : o.nation; n) o.nation = n;       // his troops have gone over, and he with them
     bool gone = false;
     for (size_t i = 0; i < units.size(); ++i) {
         const Unit& u = units[i];
@@ -211,7 +231,17 @@ void Campaign::careers() {
         }
         seat();
     }
-    if (hour % 24 == 9) newcomers(), seat(), hearsOfThem();
+    if (hour % 24 == 9) {
+        // Those whom their own state killed are gone on that day, whoever plays: nobody orders it, and nobody gains by it.
+        for (size_t i = 0; i < officers.size(); ++i) if (const Man& k = roll->men[i]; k.taken <= hour / 24 && officers[i].state < Officer::Fallen && !nations[officers[i].nation].fallen) {
+            Officer& o = officers[i];
+            const int h = o.hq, u = o.unit;
+            const std::string who = titled(int(i)), post = h >= 0 ? ", commander of " + the(brief(hqs[size_t(h)].name)) + "," : u >= 0 ? ", commander of " + the(brief(units[size_t(u)].name)) + "," : "";
+            leaves(int(i), Arrested), o.state = Officer::Purged;
+            if (h >= 0 || u >= 0) say(Event::Person, k.nation, h >= 0 ? hqs[size_t(h)].cell : units[size_t(u)].cell, 2, who + post + " " + k.fate).hq = h;
+        }
+        seat(), newcomers(), seat(), hearsOfThem();
+    }
     if (hour % 24 == 10) for (size_t n = 1; n < nations.size(); ++n) if (n != player && !nations[n].fallen && (hour / 24 + int(n)) % 7 == 0) postings(uint8_t(n));
 }
 
@@ -246,13 +276,13 @@ Campaign::Posting Campaign::considerPosting(int h, int m) const {
     Posting r;
     if (!persons || h < 0 || size_t(h) >= hqs.size() || m < 0 || size_t(m) >= officers.size()) return r.why = "There is no such post.", r;
     const Hq& q = hqs[size_t(h)];
-    const Man& k = roll->men[size_t(m)];
     const Officer& o = officers[size_t(m)];
     r.out = leader(h);
-    if (k.nation != q.nation) return r.why = "He serves another country.", r;
+    if (o.nation != q.nation) return r.why = "He serves another country.", r;
     if (r.out == m) return r.why = "He commands there already.", r;
     if (o.state == Officer::Fallen) return r.why = "He has been killed.", r;
     if (o.state == Officer::Taken) return r.why = "He is a prisoner of war.", r;
+    if (o.state == Officer::Purged) return r.why = "His own state has killed him.", r;
     const int due = roll->dueFor(q.nation, q.level);
     int grade = o.grade;
     if (grade < 0) grade = o.hq >= 0 ? roll->dueFor(q.nation, hqs[size_t(o.hq)].level) : o.unit >= 0 ? roll->dueFor(q.nation, 0) : due > 0 ? due - 1 : due;        // his rank is not known: what his post asks for
@@ -262,7 +292,7 @@ Campaign::Posting Campaign::considerPosting(int h, int m) const {
     int from = o.hq >= 0 ? hqs[size_t(o.hq)].parent : o.unit >= 0 ? units[size_t(o.unit)].hq : -1;
     for (int n = 0; from >= 0 && n < 8; from = hqs[size_t(from)].parent, ++n) r.knows |= from == h;
     r.days = std::max(1, r.knows ? (kDays[q.level] + 1) / 2 : kDays[q.level]) + 2 * r.lacks;
-    if (!war(q.nation)) r.days = std::max(1, r.days / 2);       // in peace nothing presses
+    if (!war(q.nation) && !(q.nation < eve_.size() && eve_[q.nation])) r.days = std::max(1, r.days / 2);       // in peace nothing presses
     return r;
 }
 
@@ -297,11 +327,11 @@ std::vector<int> Campaign::candidates(int h, size_t most) const {
     for (size_t i = 0; i < officers.size(); ++i) {
         const Man& k = roll->men[i];
         const Officer& o = officers[i];
-        if (k.nation != q.nation || (o.state != Officer::Free && o.state != Officer::Serves) || int(i) == leader(h)) continue;
+        if (o.nation != q.nation || (o.state != Officer::Free && o.state != Officer::Serves) || int(i) == leader(h)) continue;
         if (o.hq >= 0 && hqs[size_t(o.hq)].level >= q.level) continue;                     // from below, or free
         if (o.unit >= 0 && q.level > 2) continue;
         if (o.state == Officer::Free && o.past.empty()) {       // somebody of whom we know that he was fit for a command: not years before history gave him one
-            if (!k.known || k.first > day + 400 || (o.grade < 0 && std::max(k.grade[1], k.grade[2]) < due - 1)) continue;
+            if (!k.known || (k.died && k.died <= start / 24) || std::none_of(k.posts.begin(), k.posts.end(), [&](int d) { return d >= start / 24 - 31 && d <= day + 400; }) || (o.grade < 0 && std::max(k.grade[1], k.grade[2]) < due - 1)) continue;
             if (const int age = yearsAt(k, day); age > 68 || (age >= 0 && age < 38)) continue;
         }
         if (!considerPosting(h, int(i))) continue;
@@ -334,6 +364,25 @@ bool Campaign::relieve(int h, How how) {
     leaves(m, how), seat();
     q.settled = std::max(q.settled, hour + 48);
     say(Event::Person, q.nation, q.cell, q.level > 1 && q.nation != player ? 2 : 1, who + " has been relieved of the command of " + the(brief(q.name)) + "; his chief of staff leads", true).hq = h;
+    return true;
+}
+bool Campaign::installs(const std::string& man, int h, int unit_) {
+    const auto it = persons ? roll->byId.find(man) : decltype(roll->byId.end()){};
+    if (!persons || it == roll->byId.end() || (h < 0) == (unit_ < 0) || h >= int(hqs.size()) || unit_ >= int(units.size())) return false;
+    const int m = it->second;
+    if (officers[size_t(m)].state > Officer::Serves) return false;
+    seat();
+    if (const int was = h >= 0 ? leader(h) : leaderOf(unit_); was == m) return true; else if (was >= 0) leaves(was, Moved);
+    leaves(m, Moved), takesOver(m, h, unit_), officers[size_t(m)].nation = h >= 0 ? hqs[size_t(h)].nation : units[size_t(unit_)].nation;
+    seat();
+    if (h >= 0 && friends(player, hqs[size_t(h)].nation)) chairs[size_t(h)].seen = m, chairs[size_t(h)].seenAt = hour;
+    return true;
+}
+bool Campaign::sides(const std::string& man, uint8_t nation) {
+    if (!persons || !nation || nation >= kNations) return false;
+    const auto it = roll->byId.find(man);
+    if (it == roll->byId.end() || officers[size_t(it->second)].state != Officer::Free) return false;
+    officers[size_t(it->second)].nation = nation;
     return true;
 }
 bool Campaign::mayPromote(int m, std::string* why) const {

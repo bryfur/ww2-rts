@@ -511,7 +511,7 @@ template <class A> void Campaign::visit(A& a) {
                 a.text(id);
                 if constexpr (A::reading) { const auto it = roll->byId.find(id); i = it == roll->byId.end() ? -1 : it->second; }
                 Officer& o = i < 0 ? nobody : officers[size_t(i)];
-                all(o.state, o.hq, o.other, o.unit, o.grade, o.since, o.raised);
+                all(o.state, o.hq, o.other, o.unit, o.grade, o.nation, o.since, o.raised);
                 for (Deeds* d : {&o.all, &o.here}) all(d->lost, d->gone, d->taken, d->given, d->won, d->beaten);
                 a.list(o.past, [&](Officer::Past& k) { a.text(k.what), all(k.from, k.until, k.how); });
                 a.list(o.towns, [&](Officer::Town& k) { all(k.cell, k.hour); });
@@ -523,7 +523,7 @@ template <class A> void Campaign::visit(A& a) {
             });
             if constexpr (A::reading) if (a.ok) {
                 a.ok = chairs.size() <= hqs.size();
-                for (auto& o : officers) a.ok = a.ok && o.state < Officer::kStates && o.hq >= -1 && o.hq < int(hqs.size()) && o.other >= -1 && o.other < int(hqs.size()) && o.unit >= -1 && o.unit < int(units.size());
+                for (auto& o : officers) a.ok = a.ok && o.state < Officer::kStates && o.nation < kNations && o.hq >= -1 && o.hq < int(hqs.size()) && o.other >= -1 && o.other < int(hqs.size()) && o.unit >= -1 && o.unit < int(units.size());
                 persons = true;
                 if (a.ok) seat();
             }

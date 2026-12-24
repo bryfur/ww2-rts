@@ -954,7 +954,7 @@ public:
     int limit(int hq) const { return limit(hq, hqs[size_t(hq)].running.price, false); }
     int64_t paid(int hq) const;                                 // men lost for the present price by those who are with it
     int togo(int hq) const;                                     // squares from the foremost of them to the goal, -1: nobody
-    void pause(int hq);                                         // Stop: they halt where they are, and the plan is kept
+    bool pause(int hq);                                         // Stop: they halt where they are, and the plan is kept. False: he goes on, this once, and has said why (people.cpp, obedience)
     void resume(int hq);                                        // Start again
     enum class After : uint8_t { Hold, GoOn, Rest, Reserve, Harder, Through, Cover, Leave };        // his answer when it has stopped: this is the line now; at any price; two days, then on; with more of those who hold the front; at the next price. On the way: the fast ones do not wait; one of them turns aside and holds the flank; as before
     void answer(int hq, After what);
@@ -1240,7 +1240,7 @@ public:
     std::shared_ptr<const People> roll;                         // never changes: data/oob/commanders.tsv, characters.tsv, ranks.tsv
     std::vector<Officer> officers;                              // [People::men]
     std::vector<Chair> chairs;                                  // [hqs]
-    enum How : uint8_t { Moved, Relieved, Overrun, Dissolved };              // how a post ended
+    enum How : uint8_t { Moved, Relieved, Overrun, Dissolved, Arrested };    // how a post ended
     int leader(int hq) const { return size_t(hq) < seats_.size() ? seats_[size_t(hq)] : -1; }          // of People::men; -1: nobody, or nobody knows him
     int leaderOf(int unit) const { return size_t(unit) < unitSeats_.size() ? unitSeats_[size_t(unit)] : -1; }
     bool vacant(int hq) const { return persons && size_t(hq) < chairs.size() && chairs[size_t(hq)].had && leader(hq) < 0; }        // his chief of staff leads
@@ -1252,6 +1252,7 @@ public:
     int dialFor(const Unit& u, Dial d) const;                   // of the nearest above a division for whom anything is documented
     int paced(const Hq& q, int hours) const;                    // from his decision to the order
     float venture(int hq) const;                                // times the usual odds he asks for
+    float leaning(int hq, Hq::Plan p, bool fast) const;         // points of a staff's score that he adds to the kind of plan he is known for
     struct Posting {                                            // what it would cost to give him that post
         std::string why;                                        // not empty: it cannot be done
         int days = 0;                                           // until he has the staff in hand
@@ -1265,6 +1266,12 @@ public:
     std::vector<int> candidates(int hq, size_t most = 12) const;               // whom one could take, the most sensible first
     bool appoint(int hq, int man), relieve(int hq, How how = Relieved), promote(int man);
     bool mayPromote(int man, std::string* why = nullptr) const;
+    // For whoever makes staffs and divisions in the middle of a war: a man, by his id in data/oob/commanders*.tsv, at the head of one of them at once, without news and without days to settle in;
+    // and somebody without troops who takes a side. False: nobody knows him, or he is dead or a prisoner.
+    bool installs(const std::string& man, int hq, int unit = -1), sides(const std::string& man, uint8_t nation);
+    void seat(), careers();                                     // who sits where, after `officers` has been changed; hourly, what they have done: for step() and tests
+    std::string surname(int man) const;                         // "Rundstedt", "de Gaulle"
+    std::string voice(int hq) const;                            // who speaks for it: "Guderian, XIX Corps"
     int believedLeader(int hq) const;                           // of a foreign staff: whom the player's country believes there, -1: nobody it knows of
     void fought(const std::vector<int>& won, const std::vector<int>& lost);     // divisions of a battle that is over
     // ---- A front on which nothing moves (quiet.cpp). Only a game with a player sets it; then all countries at war live by it, the others by their staffs' judgement.
@@ -1522,8 +1529,6 @@ private:
     void patrols();                                             // patrols.cpp: what a front costs where nobody attacks
     // people.cpp
     std::vector<int32_t> seats_, unitSeats_;                    // [hqs], [units]: who leads there. Follows from `officers`
-    void seat();
-    void careers();                                             // hourly
     void takesOver(int man, int hq, int unit), leaves(int man, How how), lose(int hq, bool interned), newcomers(), postings(uint8_t nation), hearsOfThem();
     void credit(int cell, uint8_t from, uint8_t to);
     double fitness(int hq, int man) const;

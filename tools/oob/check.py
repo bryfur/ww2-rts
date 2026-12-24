@@ -88,8 +88,9 @@ COLUMNS = {
     "support_units": "id name nation kind men horses vehicles motorcycles equipment native_name source confidence",
     "formations": "id nation level name native_name note source confidence",
     "characters": "id dial value why source",
+    "purged": "id day what source",
     "ranks": "nation grade rank post",
-    "commanders": "id name also nation rank_1939 rank_1940 rank_highest born died posts_1939 posts_1940 posts_other war_crimes note wikidata source confidence",
+    "commanders": "id name also nation rank_1936 rank_1939 rank_1940 rank_highest born died posts_1939 posts_1940 posts_other war_crimes note wikidata source confidence",
     "structure": "owner part_kind part count role note source confidence",
     "sources": "key title where used_for",
     "corps_troops": "id parent nation type name lat lon available source confidence note",
@@ -1525,11 +1526,11 @@ def disagreements(r):
             out.append(f"born {r['born']}, but holds {p}")
     grades = re.split(r"\|(?![^(]*\))", RANKS.get(r["nation"], ""))
     grade = {}
-    for k in ("rank_1939", "rank_1940", "rank_highest"):
+    for k in ("rank_1936", "rank_1939", "rank_1940", "rank_highest"):
         grade[k] = next((i for i, g in enumerate(grades) if r[k] and re.fullmatch(g, r[k])), None)
         if r[k] and grade[k] is None:
             out.append(f"{k} {r[k]!r} is not a rank of {r['nation']} in its own words")
-    for a, b in (("rank_1939", "rank_1940"), ("rank_1939", "rank_highest"), ("rank_1940", "rank_highest")):
+    for a, b in (("rank_1936", "rank_1939"), ("rank_1936", "rank_highest"), ("rank_1939", "rank_1940"), ("rank_1939", "rank_highest"), ("rank_1940", "rank_highest")):
         # The Red Army changed its ranks in 1940: old and new ones are not to be compared.
         if grade[a] is not None and grade[b] is not None and grade[b] < grade[a] and r["nation"] != "Soviet Union":
             out.append(f"{a} {r[a]}, but {b} {r[b]}")
@@ -1542,10 +1543,10 @@ def check_commanders(keys):
     if not men:
         return
     where = {}
-    for name in ["units"] + ["units_" + d for d in DAYS] + ["units_later"]:
+    for name in ["units"] + ["units_" + d for d in DAYS] + ["units_later", "units_1936-01-01"]:
         for r in table(name):
             where.setdefault(r["id"], set()).add(r["commander"])
-            if r["commander"] and r["level"] in ("army_group", "front", "army", "corps", "division", "brigade"):
+            if name != "units_1936-01-01" and r["commander"] and r["level"] in ("army_group", "front", "army", "corps", "division", "brigade"):
                 named.add((r["nation"], r["commander"]))
     seen, ids = {}, set()
     for r in men:
@@ -1567,7 +1568,7 @@ def check_commanders(keys):
         for k in ("born", "died"):
             if r[k] and not re.fullmatch(r"1[89]\d\d(-\d\d(-\d\d)?)?", r[k]):
                 errors.append(f"{w}: {k} {r[k]!r}")
-        if r["born"] and not "1855" <= r["born"][:4] <= "1915" or r["died"] and r["died"] < "1939":
+        if r["born"] and not "1855" <= r["born"][:4] <= "1915" or r["died"] and r["died"] < "1939" and r["id"] not in {q["id"] for q in table("purged")}:
             errors.append(f"{w}: born {r['born']}, died {r['died']}")
         if r["confidence"] not in CONFIDENCE:
             errors.append(f"{w}: confidence {r['confidence']!r}")

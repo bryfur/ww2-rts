@@ -19,7 +19,9 @@ struct Man {                                                    // a row of comm
     int8_t grade[4] = {-1, -1, -1, -1};                         // of these in ranks.tsv
     int32_t born = 0, died = 0;                                 // days of the calendar, below 0 before 1936; 0: not known
     bool bornYear = false;                                      // only the year or the month is known
-    int32_t first = 1 << 29;                                    // the first day on which history has him in a command
+    std::vector<int32_t> posts;                                 // the days on which history has him in a command in the field
+    int32_t taken = 1 << 29;                                    // the day his own state took him from his post, and what the news of it says: data/oob/purged.tsv
+    std::string fate;
     std::string verdict, note, source;                          // verdict: what a court or an official body decided, in one word of tools/oob/wip/README.md
     struct Trait { int8_t value = 0; std::string why, source; } dial[int(Dial::kDials)];        // characters.tsv; no why: average, nothing is documented
     bool average() const { for (auto& d : dial) if (!d.why.empty()) return false; return true; }
@@ -44,10 +46,11 @@ struct Deeds {                                                  // out of the ca
     bool any() const { return lost || gone || taken || given || won || beaten; }
 };
 struct Officer {                                                // a man in this war, by his place in People::men
-    enum State : uint8_t { Free, Serves, Fallen, Taken, kStates } state = Free;
+    enum State : uint8_t { Free, Serves, Fallen, Taken, Purged, kStates } state = Free;     // Purged: killed by his own state
     int16_t hq = -1, other = -1;                                // his post, and one he holds beside it
     int32_t unit = -1;                                          // or his division
     int8_t grade = -1;                                          // -1: his rank is not known
+    uint8_t nation = 0;                                         // whom he serves; he goes with his troops when they change sides
     int32_t since = -1, raised = -1;                            // hours: in this post; when he was last promoted in this war
     Deeds all, here;                                            // in this war; in this post
     struct Past { std::string what; int32_t from = -1, until = -1; uint8_t how = 0; };           // how: Campaign::How

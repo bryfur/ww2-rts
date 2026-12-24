@@ -306,9 +306,10 @@ bool Ui::strikeButton(Paint& p, app::Game& g, const std::vector<int>& list, Rect
         Spot at{};
         for (int h : all) {
             const Hq& q = g.war->hqs[size_t(h)];
-            if (stop) g.war->pause(h); else g.war->resume(h);
+            if (!stop) g.war->resume(h); else if (!g.war->pause(h)) continue;             // he has said why himself
             who += (who.empty() ? "" : h == all.back() ? " and " : ", ") + bare(q.name), at.x += base(g, h).at.x / double(all.size()), at.y += base(g, h).at.y / double(all.size());
         }
+        if (who.empty()) { sound::play(sound::Cue::Stamp); return; }
         news_.push_back({g.war->hour, who + (stop && before ? all.size() == 1 ? " does not start yet. The plan is kept." : " do not start yet. The plan is kept." : stop ? all.size() == 1 ? " halts where it is. The plan is kept." : " halt where they are. The plan is kept." : all.size() == 1 ? " continues." : " continue."), 0, 1, true, at});
         g.report((stop ? "stopped: " : "started: ") + who), sound::play(sound::Cue::Stamp);
     }, {}, stop ? "button:Stop" : "button:Again"});
@@ -364,7 +365,7 @@ void Ui::strikeSheet(Paint& p, app::Game& g) {
     } else if (way) {
         if (const int i = c.coverer(a); i >= 0) all.push_back({"Cover it", c.units[size_t(i)].name + " turns aside and holds there. The attack continues without it.", "strike:cover", say_(Campaign::After::Cover)});
         all.push_back({"Continue regardless", "No division turns aside. If the enemy breaks through there, it is in their rear.", "strike:leave", say_(Campaign::After::Leave)});
-        all.push_back({"Halt", "They stop where they are until you press Start again.", "strike:halt", [this, &g, a] { g.war->pause(a), pencils_.erase(a); const std::string t = g.war->hqs[size_t(a)].name + " halts where it is. The plan is kept."; news_.push_back({g.war->hour, t, 0, 1, true, base(g, a).at}), sound::play(sound::Cue::Stamp), g.report("answer: " + t); }});
+        all.push_back({"Halt", "They stop where they are until you press Start again.", "strike:halt", [this, &g, a] { while (!g.war->pause(a)) {} pencils_.erase(a); const std::string t = g.war->hqs[size_t(a)].name + " halts where it is. The plan is kept."; news_.push_back({g.war->hour, t, 0, 1, true, base(g, a).at}), sound::play(sound::Cue::Stamp), g.report("answer: " + t); }});
     } else if (there) {
         all.push_back({"Hold this front", "All its divisions take up positions, with a reserve behind them.", "strike:hold", say_(Campaign::After::Hold)});
         const Spot at = spot(g, q.cell);

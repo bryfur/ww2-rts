@@ -72,13 +72,23 @@ cdr_sov_chuikov	craft	defence	Held Stalingrad by keeping his men as close to the
 cdr_sov_yeremenko	pace	1	In September 1939 he drove on into Poland until fuel had to be flown to him; called "the Russian Guderian".	enwiki (Glantz)
 cdr_sov_yeremenko	craft	armour	Led the mobile corps of the Belorussian Front in 1939.	enwiki (Glantz)
 cdr_sov_katukov	craft	armour	Held up a panzer division at Mtsensk in October 1941; counted among the ablest Soviet tank commanders.	enwiki (Glantz and House 1999)
-cdr_ita_badoglio	craft	plan	Won his battles in Ethiopia with massed artillery, one position after the other.	memory
+cdr_ita_badoglio	craft	plan	Brought up two more corps in Ethiopia before he moved, and then advanced position by position, with artillery and aircraft.	enwiki
+cdr_ita_badoglio	risk	-1	Did not want to expose himself to any risk on the march to Addis Ababa.	enwiki
 cdr_ita_badoglio	obedience	1	Known for his compliance with those in power.	enwiki (Mack Smith 1989)
 cdr_pol_kutrzeba	risk	1	Planned the counter-attack on the Bzura and struck at the flank of an army that was stronger than his.	enwiki
 cdr_pol_szylling	risk	-1	Led the Army Kraków with great prudence and avoided risky solutions.	plwiki (Wieczorkiewicz)
 cdr_pol_szylling	craft	defence	Kept his army together through three weeks of retreat, and let no detachment be cut off alone.	plwiki
 cdr_pol_dab_biernacki	pace	-1	Commanded in confusion, and his orders cost him the army he was to lead.	plwiki (Wieczorkiewicz, Porwit)
 cdr_pol_rommel	craft	defence	Commanded the defence of Warsaw to its end.	enwiki
-cdr_pol_thommee	craft	defence	Held the fortress of Modlin a day longer than Warsaw.	memory
+cdr_pol_thommee	craft	defence	Held the fortress of Modlin until food, water, medicine and ammunition were gone.	plwiki
 cdr_pol_maczek	craft	defence	Held up a panzer corps in the mountains: it made no more than 10 km a day against his brigade.	enwiki
 cdr_spa_aranda	craft	defence	Held Oviedo for three months in 1936, surrounded.	enwiki
+cdr_ger_geyr_von_schweppenburg	craft	armour	A pioneer of armoured warfare, and an expert in it.	enwiki (Fraser, Copp)
+cdr_uk_franklyn	craft	defence	His division bore the hardest of the fighting on the canal from Ypres to Comines in May 1940: "a very fine show", Brooke wrote.	enwiki (Mead)
+cdr_uk_wavell	risk	-1	Contained a stronger enemy and built up his forces before he attacked; Churchill thought him not aggressive enough.	enwiki (Reynolds)
+cdr_sov_kirponos	obedience	-1	In June 1941 he moved troops to the border against the instructions of the high command.	enwiki
+cdr_sov_zhukov	risk	1	Struck at Khalkhin Gol in 1939 with his tanks alone when the infantry had not come up.	memory
+cdr_sov_zhukov	craft	plan	Prepared his blows in secret and with everything he could mass, at Khalkhin Gol and after.	memory
+cdr_sov_uborevich	craft	plan	Made the manoeuvres of the Belorussian district the school of the deep operation.	memory
+cdr_sov_yakir	craft	armour	Led a thousand tanks and a parachute landing in the Kiev manoeuvres of 1935.	memory
+cdr_pol_bortnowski	risk	-1	On the Bzura he took a division back out of the attack, for fear of tanks that might come.	enwiki

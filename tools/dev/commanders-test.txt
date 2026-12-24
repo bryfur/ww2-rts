@@ -20,15 +20,26 @@ click @plate
 wait 0.4
 shot commanders2
 click @person:close
+click @plate:post
+expect post: 10th Army
+wait 0.4
+shot commanders4
+# The first of them is appointed, and the corps he left has a gap.
+click @post:appoint:1
+expect appointed: .*, 10th Army
+wait 0.4
+meet @plate
+shot commanders5
+click @plate
+wait 0.3
+click @person:relieve
+expect relieved: 10th Army
+wait 0.4
+shot commanders6
+click @army:4th_Army
+wait 0.3
 click @army:XIX_Corps*
 wait 0.4
 click @plate
 wait 0.4
 shot commanders3
-click @person:close
-click @army:10th_Army
-wait 0.3
-click @plate:post
-expect post: 10th Army
-wait 0.4
-shot commanders4

@@ -35,7 +35,7 @@ this page is about who commands them and what he sees.
 
 **Air fleets** keep their commands and get: an area, day or night, escort, a share kept back, and three more tasks (harbours and ships, factories, home defence).
 
-**The bill.** Each raid on a town is kept with what it did and what is known of it: first what crews report, then what photographs show. Works are out of action through `nation::Economy::bomb`, junctions as before, and people are killed, by the tonne and by how well a town is sheltered: whoever did it reads it, on the page and in the diary, in the same words for every country. Nothing is gained by it: there is no task "towns" and no effect but on works, railways and hours of work.
+**The bill.** Each raid on a town is kept with what it did and what is known of it: first what crews report, then what photographs show. Works are out of action through `nation::Economy::bomb`, junctions as before, and people are killed, by the rules of `src/campaign/bombs.hpp`, which are held against Germany 1940, London, Coventry, Rotterdam and Wilhelmshaven (`out/test_bombs`): whoever did it reads it, on the page and in the diary, in the same words for every country. Nothing is gained by it: there is no task "towns" and no effect but on works, railways and hours of work.
 
 **Saves.** The mark stays; all of this is part 17, there only if somebody commands a fleet or an air fleet, or a town was bombed. `waits` stays last.
 
@@ -52,9 +52,20 @@ this page is about who commands them and what he sees.
 - **Ideas.** Navy and Air each propose one thing with its reason, "Look at it" puts it on the slip in pencil. They come from what is true in that hour: submarines reported where nobody hunts, lanes nobody guards, minefields on them, the enemy's trade; an army under the enemy's sky or attacking without
   bombers, a town that was bombed, the junction his trains run through. "Not now" is good for a week.
 - **What runs short first** is the least of oil, grain, ore, coal and rubber, by the country's own books: its store against what comes by sea and what is used. Copper and aluminium stand in the table only, for their stores are guesses.
-- **The diary** has of the sea what counts: ships of ours, great ships of anybody, troops. Every shot stands under Reports. A lost warship is told with her men first; a ship named after a town keeps her name.
+- **The diary** has of the sea what counts: ships of ours, great ships of anybody, troops; of the raids on towns the first on each and those that kill forty and more. Every shot stands under Reports. A lost warship is told with her men first; a ship named after a town keeps her name.
 - **A fight** is laid before him when a cruiser or three destroyers of ours, or a cruiser of theirs, are in it and it is not decided by numbers alone (2.2 to 1). "Leave it to them" is an answer. What he says holds for three hours.
 - **Bases on the map**: ships in harbour are shown with the page open, in peace too; at sea always. Convoys are six short dashes, blue with an escort.
+
+## Played through autumn 1939
+
+As Britain to 10 January 1940 and as Germany to the middle of November, by eye. What it changed:
+
+- 47 submarines sent to the Western Approaches sank 75 ships in six weeks, the boats of 250 tons among them. These stay within 900 km of their harbour now (`Navy::reaches`), and the others look for ships up to 180 km from the lane: 57 ships to 24 October, in history some 65.
+- Destroyers laid 4,290 mines off the Thames in six weeks. Now by night only, and some 1,500 in five weeks; from October 1939 to February 1940 it was some 2,000 (from memory, to be checked).
+- 118 bombers over Paris by day lost four in ten each time and flew again the next morning. Many together lose a smaller part (15 August 1940 stands in `out/test_bombs`), after a day that cost a fifth they are made up for five days, and the page Air proposes the night.
+- Ships went down with all hands too often: the dead follow from how she was lost, not from the blows that sank her as well.
+- A sea full of magnetic mines cannot be swept before the spring of 1940: the slip and the fleet say so, and nobody is told to.
+- Nobody proposes any more that the few great ships of the weaker side go for trade off the other's coast; its submarines and its mines do.
 
 ## Weak, and next
 
@@ -63,4 +74,6 @@ this page is about who commands them and what he sees.
 - Carriers have no aircraft of their own in the rules: they count as guns and as hunters with their destroyers.
 - Computer-led countries give no such orders yet: `chargeFleet()` and `chargeAir()` wait for the book of the supreme commands (step 5 of PLAN-strategy.md).
 - H-class submarines are taken for H-class destroyers by `classes.tsv` (the first row with that letter): found while counting the men of H32, not mended here, because it would change every war.
+- Small ships whose base is not on the map and has no coordinates in `small_craft.tsv` (the Yangtse, Shanghai, Haiphong, Tientsin, the Persian Gulf: some 25, half of them British river gunboats) are put into the greatest port of their country: `take()` in `src/navy/load.cpp`.
+  Gnat and Cockchafer are bombed at London in September 1939 while they were in China. Not mended here for the same reason; `data/world/bases.tsv` knows where these places lie, and the nearest station is right for them.
 - No yard loses its slips when its town is bombed; `building.tsv` goes on by the calendar.

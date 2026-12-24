@@ -57,6 +57,7 @@ one fleet. A fleet's order (`Standing`) is a `Charge`, a `Risk` and `Waters`: a 
 - **`decide()`**: before an hour is laid out the navy keeps a copy of itself, if a warship of the player's is at sea in a war (`was_`, some 1 ms). A decision in the middle of a fight goes back to that copy and lays the hour out again; chance is a function of hour and ship, so all that has
   been seen stays as it was, and the rest differs from that second on. Orders given meanwhile are made on both (`both()`).
 - **Men** of a lost ship (`men()`) follow from how, where and in what month she was lost and are not kept: they change nothing in the war. Ours, held against a dozen losses of 1939 to 1941.
+- Submarines of the small kind are not sent farther than 900 km (`reaches()`); destroyers lay mines when they are there between nine and half past two at night, on one night in eight by the usual risk.
 - All numbers above are ours. An order changes only the war of whoever has one: 381 hashes over 16 days are those of the state before.
 
 ## Troops by sea

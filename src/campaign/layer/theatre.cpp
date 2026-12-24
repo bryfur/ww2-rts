@@ -160,7 +160,7 @@ void Theatre::update(View& v, Game& g) {
 
 // Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
 void Theatre::chancellery(Game& g) {
-    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:") || id.starts_with("ally:") || id.starts_with("deal:"); };        // chancellery.cpp
+    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:") || id.starts_with("ally:") || id.starts_with("deal:") || id.starts_with("hold:"); };        // chancellery.cpp
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
         if (a.id.starts_with("begin:")) {                       // of his own accord: the page "What we could do"
@@ -503,7 +503,7 @@ void Theatre::counters(View& v, Game& g) {
             if (k.unit < 0) continue;
             const int age = c.hour - k.hour;
             p.told = true, cell = k.cell, next = -1, p.vague = !k.known || (!k.peacetime && age > 9);
-            p.size = k.men > 0 ? std::clamp(float(k.men) / 16000, 0.1f, 1.0f) : 0.5f, p.alpha = k.peacetime ? 0.8f : 1 - 0.6f * ramp(12, 60, float(age));
+            p.size = k.men > 0 ? std::clamp(float(k.men) / 16000, 0.1f, 1.0f) : 0.5f, p.alpha = k.peacetime && (!k.old || !c.war(u.nation)) ? 0.8f : (1 - 0.55f * ramp(12, 60, float(age))) * (1 - 0.5f * ramp(60, 21 * 24, float(age)));          // old ones look it at a glance
         } else if (u.gone_()) continue;
         if (cell < 0) continue;
         p.x = gr.mapX(cell), p.y = gr.mapY(cell), p.shown = true;
@@ -537,6 +537,7 @@ void Theatre::counters(View& v, Game& g) {
         s.piece.strength = at.told ? at.size : float(u.men) / float(std::max(1, u.start)) * (0.4f + 0.6f * float(u.cohesion) / 1000), s.piece.supply = at.told ? 1 : float(c.stores(u)) / 1000, s.piece.heading = hx;
         s.piece.size = 25 * S * (0.76f + 0.24f * (1 - ramp(220e3f, 480e3f, dist)));
         if (dist < 420e3f || !war) s.label = shortName(at.told ? k.name : u.name);
+        if (at.told && k.old && war && !s.label.empty()) s.label += ", " + std::to_string((c.hour - k.hour) / 24) + " d"; else if (at.told && k.old && war && dist < 420e3f) s.label = std::to_string((c.hour - k.hour) / 24) + " d";
         if (!war) s.alpha *= u.nation == player_ ? 1.0f : 0.7f, s.piece.size *= 0.85f, s.label = dist < 250e3f ? s.label : "";
         shown_.push_back(std::move(s));
     };
@@ -573,7 +574,7 @@ void Theatre::counters(View& v, Game& g) {
         double w = 0; float men = 0, start = 0, sup = 0, coh = 0; int votes[7] = {}, vague = 0;
         for (int i : units) {
             const Unit& u = c.units[size_t(i)];
-            const double m = place[size_t(i)].told ? place[size_t(i)].size * 28 : std::max(1.0f, c.power(u, false));
+            const double m = place[size_t(i)].told ? place[size_t(i)].size * 28 * place[size_t(i)].alpha : std::max(1.0f, c.power(u, false));
             s.x += place[size_t(i)].x * m, s.y += place[size_t(i)].y * m, w += m;
             men += float(u.men), start += float(u.start), sup += float(c.stores(u)) * float(m), coh += float(u.cohesion) * float(m), ++votes[kindOf(size_t(i))], vague += place[size_t(i)].vague;
         }

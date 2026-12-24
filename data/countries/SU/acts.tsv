@@ -1,0 +1,9 @@
+# Acts of this state beside those of data/states/acts.tsv, in the same columns: out of new_acts.tsv those that change something the war is reckoned with (docs/questions.md, section 5). The papers are in papers.tsv under the same id, what the answers do in effects.tsv.
+# mark: its government comes to it by itself, like to the others, and the player who leads it is asked. own: nobody comes to it by himself; only a player can take it up.
+id	power	do	about	size	against	needs	like	month	aim	lead	desk	text	reason
+frenchstaff	SU	own		0		chamber,held:rhineland,!pactberlin,!alliance,!war:SU		1936-11	0	0	21	Moscow tells the French General Staff what it could send, in numbers	The talks of winter 1936 to 1937 (VERSHININ). In history nothing came of them
+bordersilence	SU	own		0		!held:polandeast,!war:SU,!pactberlin		1937-05	0	0	30	Moscow pulls its troops back from the Polish and Romanian border	Ours: what Litvinov's commissariat would have needed to be believed in Warsaw and Bucharest. In history the border districts were strengthened
+helpprague	SU	own		0		open:sudetenland,!pactberlin,!war:SU		1938-09	0	0	4	The Red Army moves up to the Polish border	Orders of 21 to 28 September 1938 to the districts of Kiev and Belorussia (MELT_POL2)
+tripleoffer	SU	own		0		broken:DE,!pactberlin,!alliance,!moscow,!war:SU		1939-04	0	0	10	Moscow offers Britain and France an alliance of three	17 April 1939 (MELT ch. 2)
+newline	SU	own		0		held:polandeast,!war:SU		1940-06	0	0	60	The Red Army builds works on its new border	From June 1940 (WP_STALINLINE; MELT ch. 9)
+moscow3	SU	choose		0		gb_moscow4,!pactberlin,!alliance,!moscow,!moscow2	guarantee	1939-05	40	0	5	Moscow chooses its side	Ours: the British Foreign Secretary is in Moscow with full powers (data/countries/GB/paths.txt), and somebody has to answer him though nobody asks for Danzig yet

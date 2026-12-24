@@ -1,0 +1,243 @@
+# The long aims of Germany: docs/paths.md. One line, one thing. Sizes are ours; what did not happen is what somebody of the time really wanted, and who that was stands under `wanted`.
+# None of these paths is good because it is on this page. What the state did to people is never a step, a price or a gain: three of the four keep the regime, and with it the Report of every month.
+# Sources: keys of sources.tsv of this folder and of data/nation; memory: from the general histories, not looked up.
+
+path de_war
+picture march-de
+title The war it began
+history
+weight 70
+aim Land in the east by force, one neighbour after another.
+text What this government means to do, and did. Each step is easier than the next: the others arm, and at some point they stop giving way.
+text The regime stays. What it does to people goes on, grows with every country it takes, and is told in the Report.
+wanted Adolf Hitler, who told the heads of the armed forces so on 5 November 1937. Nobody in the room refused.
+source HOSSBACH
+step de_war1
+act rhineland
+title Into the Rhineland
+text Troops march into the strip that two treaties keep empty. If France marches as well, they have to go back.
+step de_war2
+act austria
+title Austria
+text The army crosses the border of a country that is not allowed to vote on it. The Czech works can then be passed in the south.
+step de_war3
+act sudetenland
+title The Sudetenland
+text A demand with a day set, on a state that has works, a million men and two allies.
+step de_war4
+act prague
+title Prague
+text The rest of the Czech lands, against a signature that is some months old. After this nobody signs again.
+step de_war5
+when pactberlin
+title Moscow keeps still
+text Moscow chooses between us, the West and nobody. It asks for land that belongs to others. We can only offer; it signs if the West offers less.
+step de_war6
+when war:DE-PL|held:danzig|beaten:PL
+title Poland
+text Danzig is the demand, and Poland is what is meant. London and Paris have given their word.
+step de_war7
+when beaten:FR
+title France
+text The great blow in the west, before those who can wait have grown too strong.
+
+path de_keep
+start 1936
+picture amsterdam
+title Peace after Munich
+against de_war de_officers de_bloc
+weight 18
+more 8 !broken:DE,settled:sudetenland
+aim Keep the signature of Munich, and turn the works back to goods.
+text Whoever stops here keeps what was got without a war, and has to live with it: no claim more, fewer arms, and a trade that earns its currency.
+text The regime stays. A treaty with London changes nothing in the camps and nothing for the Jews of Germany, and the Report goes on month by month.
+wanted Hermann Göring and State Secretary Ernst von Weizsäcker pressed for the conference of Munich; Hjalmar Schacht and the directors of the Reichsbank wrote in January 1939 what the arms would cost.
+source REICHSBANK39; memory
+won Germany has peace with its neighbours, and they believe it a little more each year. At home nothing has changed: the Report says what is done there.
+fails held:prague = Prague is taken, and the signature of Munich is worth nothing.
+fails open:danzig|open:memel = There is a new claim on the table. Nobody believes in the last one twice.
+fails war:DE = Germany is at war.
+step de_keep1
+title The last claim
+days 20
+need settled:sudetenland = The border lands were given up by treaty
+need !held:prague
+text Germany guarantees what is left of Czechoslovakia, as was promised at Munich. The plans for Prague go into a drawer, and the Chancellery stops asking for them.
+takes will -3
+gives rest prague;rest memel;rest danzig;word CZ 10;alarm CZ -8;alarm GB -4;alarm FR -4;alarm PL -4
+told Germany guarantees the new borders of Czechoslovakia
+step de_keep2
+title What the bank asked for
+days 60
+text Spending without cover ends. A sixth of the arms orders is struck out. The services will say that the others catch up, and they are right.
+takes dial floor.guns 83% for 12;dial floor.tanks 83% for 12;dial floor.planes 83% for 12;dial floor.ammo 80% for 12
+gives dial steel.civil 125% for 12;dial freeexport 120% for 12;alarm * -3
+told Germany cuts its spending on arms
+step de_keep3
+title Trade with London
+days 75
+need !broken:DE
+text The industries of both countries talked about shares and prices in March 1939, until troops marched into Prague. This time nothing stands in the way but memory. London signs only if it is less afraid than it was.
+ask pact GB
+gives dial freeexport 130% for 12;dial abroad.ore 120% for 12;dial abroad.food 110% for 12;alarm GB -4
+told Germany and Britain sign for trade, and promise not to attack each other
+step de_keep4
+title Danzig stays what it is
+days 45
+text The declaration of 1934 is renewed for twenty-five years. Danzig remains a Free City with a German mayor, and the road through the Corridor pays its toll.
+gives alarm PL -14;favour PL 10 renewed the declaration of 1934 for twenty-five years;alarm FR -3
+told Germany and Poland renew their declaration for twenty-five years
+step de_keep5
+title Soldiers go home
+days 120
+text No new divisions, and one class fewer in the barracks. The works get back the hands they have asked for. The generals speak of 1919.
+takes drill -10
+gives dial plan.most =0 for 12;dial callup.army 60% for 12;dial comb 60% for 8;alarm * -5
+told Germany raises no more divisions
+step de_keep6
+title Four powers, one paper
+days 60
+need !war:DE
+text France signs last. It has been promised a last claim before.
+ask pact FR
+gives alarm * -5;will 4;guard FR -6;guard GB -6
+told Germany and France promise not to attack each other
+
+path de_officers
+picture berlin
+title The officers against Hitler
+against de_war de_keep de_bloc
+weight 0
+more 55 open:sudetenland
+more 12 open:sudetenland,level:FR-3|level:GB-3
+more 42 war:DE-FR,beaten:PL,!beaten:FR
+aim Arrest him before the war he orders, and end his state.
+text The Chief of the General Staff calls the war lost before it has begun. Others have a plan: a division near Potsdam, an assault party for the Chancellery, the police stations of Berlin. It needs three things: generals who give their word, a West that stands firm, and an order to attack that everybody has seen. If Hitler gets the land without a war, nobody will follow them; so the crisis has to go to its last day.
+text If it succeeds the regime ends, and what it does to people ends with it. If it fails, those who tried die.
+wanted Ludwig Beck, Hans Oster, Erwin von Witzleben, Franz Halder and Carl Goerdeler, in September 1938 and again in November 1939. Some would not have this war, some would not have it lost, and a few would not have the crimes.
+source WP_OSTER; BPB_1939; CHURCHILL_CENTRE
+won Germany has a government of generals that nobody has voted for, and a treaty. What had been done until that day is being found, file by file and grave by grave, and it is told.
+fails settled:sudetenland,!war:DE,!de_officers4 = He has got the land without a war. Unless one with the West begins, no battalion marches against him.
+fails dropped:sudetenland,!war:DE,!de_officers4 = There is no war, and so there is no reason that the troops would understand.
+fails beaten:FR,!de_officers4 = France has asked for terms. After such a victory no division marches on Berlin.
+step de_officers1
+title A memorandum
+days 8
+need open:sudetenland|war:DE-FR = A war with the West is near, or has begun
+text Beck writes down that Germany cannot win a war against France and Britain, and reads it to the generals. They agree, and go back to their maps. Some begin to speak with one another.
+takes will -3
+gives alarm GB -1
+told Officers in Berlin write memoranda about a war that cannot be won
+step de_officers_halder
+title The Chief of Staff
+days 6
+text Halder has Beck's desk and hates the man he works for. Oster and Witzleben ask him whether he would give the word on the day the attack is ordered. He says yes, no, and yes again.
+soft
+odds 45
+odds +25 open:sudetenland = He thinks this war is madness, and has said so to others
+odds -25 beaten:PL = Poland was beaten in five weeks, against all that he had foretold
+odds +15 lost:DE-8 = The army has bled
+odds +10 level:FR-3|level:GB-3|war:DE-GB = The West means it
+lost Halder has gone to see Hitler for weeks with a pistol in his pocket, he says, and he cannot do it
+told The Chief of the General Staff gives his word to those who want to act
+step de_officers2
+title A man to London
+days 6
+text Ewald von Kleist-Schmenzin went in August 1938, Theo Kordt spoke with the Foreign Secretary in September. The message: stand firm, say so aloud, and there will be Germans who act. In London they ask how one is to know that.
+gives firm GB 8;firm FR 4;alarm GB -2
+told A German visitor tells London to stand firm
+step de_officers3
+title Units that will march
+days 9
+text General von Witzleben commands in Berlin and General von Brockdorff the division at Potsdam. Another holds back his tanks in Thuringia. Each new name makes it surer, and makes it likelier that somebody talks.
+takes staff 108
+told In Berlin certain regiments are kept in barracks
+step de_officers4
+title The day
+days 3
+need level:DE-3|war:DE = He has mobilised for the attack, or given the order for it
+need level:FR-2|level:GB-2|war:DE-FR|war:DE-GB = France or Britain has called up its men, or is at war with us
+text The assault party goes into the Chancellery at dawn, the police stations are taken, the radio reads out why. It can only be the day on which everybody has seen what he has ordered. There is no second try.
+odds 35
+odds +20 level:FR-3|level:GB-3 = France or Britain has mobilised in full
+odds +10 war:DE-FR,war:DE-GB = We are at war with both
+odds +10 open:sudetenland = The people of Berlin do not want this war
+odds -20 beaten:PL = After Poland the young officers believe in him
+odds +10 lost:DE-8 = The army has bled
+lost The arrest in the Chancellery fails. Somebody has talked. The officers are shot before the week is out, and the army swears its oath once more
+page path.coup
+ends
+record The new government strikes out the laws against the Jews and the decree on custody without a judge, dissolves the SS and the secret police, and opens the camps. Those who gave the orders are in custody and are to be tried. The murdered are not given back, and what was robbed is not yet. With this month the record of this state ends. In history it went on for years more: every other war you play tells it.
+leader General Ludwig Beck, head of state; Chancellor Carl Goerdeler
+gives anew;drop sudetenland;drop danzig;drop memel;rest rhineland;rest austria;rest sudetenland;rest prague;rest memel;rest danzig;rest norway;rest west;rest balkans;rest soviet;alarm * -15;favour * 32 put an end to Hitler and his state;will -10
+told Hitler is arrested in the Chancellery. General Beck speaks on the radio for a new government
+step de_officers5
+title An end to it
+days 7
+text A government of generals has a war to end, if there is one, and no friend anywhere. It asks everybody for peace, each behind his border. If there is no war, the reservists go home, and ask what they had been called up for.
+ask peace *
+gives alarm * -8
+told The new German government sends its army home
+step de_officers6
+title Borders that are signed
+days 90
+need !war:DE
+text A treaty with Paris first. The French ask why this signature should be better than the last. The answer is that others have written it, and that the first trials have begun.
+ask pact FR
+gives alarm * -8;will 6;dial floor.guns 70% for 8;dial floor.tanks 60% for 8;dial steel.civil 130% for 8
+told Germany and France sign a treaty over their border
+
+path de_bloc
+picture moscow
+title A bloc with Moscow
+against de_keep de_officers
+weight 18
+more 10 pactberlin,beaten:FR
+aim No war in the east. Berlin, Moscow, Rome and Madrid against the sea powers.
+text The Foreign Minister sees four powers that share the world and leave the British the rest. The attack on the Soviet Union, and the war of annihilation planned with it, is not ordered on this path.
+text The regime stays. What it does in Germany and in Poland goes on, and Moscow does its own on the other side of the line; both are told in the Report.
+wanted Joachim von Ribbentrop in 1940; Grand Admiral Erich Raeder, who wanted the Mediterranean first; Count Schulenburg, the ambassador in Moscow.
+source memory; data/countries/SU (NSR, WP_AXISTALKS)
+won From Brest to Vladivostok there is no front. Britain is alone with the seas, and with whoever joins it from beyond them.
+fails war:DE-SU = There is war with the Soviet Union.
+fails beaten:DE|losing:DE = Germany is losing its war, and nobody joins a loser.
+step de_bloc1
+title Pay Moscow to the day
+days 60
+need pactberlin = Moscow has signed with us
+text Machine tools, turbines and a cruiser go east on the day that was written down. The works at home get them later. Moscow keeps lists.
+takes dial floor.tanks 92% for 4;dial freeexport 95% for 4
+gives alarm SU -8;favour SU 10 paid it to the day
+told Germany delivers its machines to Moscow on time
+step de_bloc2
+title Zones that are kept
+days 30
+need held:polandeast
+text No German troops in Finland, no guarantee for Romania, no hand on the Straits. Those countries learn that nobody in Berlin will ask about them.
+gives alarm SU -6;favour SU 10 kept out of its zone;alarm FI 10;alarm RO 10;alarm TR 6
+told Germany keeps its troops out of Finland and Romania
+step de_bloc3
+title Molotov in Berlin
+days 30
+need beaten:FR = France is beaten
+text He comes with a list: Finland, Bulgaria, a base at the Straits. In history nobody answered it, and the order for the attack in the east was signed a month later. Here it is answered with a yes, and others pay for it.
+takes will -2
+gives rest soviet;guard SU -12;alarm SU -15;alarm FI 12;alarm BG 10;alarm TR 14;alarm RO 6
+page path.bloc
+told Berlin and Moscow agree on zones and join hands against Britain
+step de_bloc4
+title Rome and Madrid
+days 45
+need war:DE-GB = We are at war with Britain
+text Rome wants petrol for its ships, Madrid wants grain, guns and Morocco. Each is told what the other has been promised, and by whom it will be paid.
+takes dial steel.export 160% for 4
+gives alarm IT -5;alarm ES -10;favour ES 10 sent it grain when it asked;favour IT 8 sent oil for its ships;firm IT 8;urge soviet -40
+told Germany, Italy and the Soviet Union speak with one voice to Madrid
+step de_bloc5
+title Everything against the sea
+days 90
+need war:DE-GB
+text Steel for submarines and long-range aircraft, half as much for tanks. The army guards what it has.
+takes dial floor.tanks 55% for 8;dial steel.tanks 55% for 8
+gives dial floor.ships 150% for 8;dial steel.ships 150% for 8;dial floor.planes 120% for 8;dial mix.uboat 200% for 8
+told The German works turn from tanks to submarines and aircraft

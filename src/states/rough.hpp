@@ -132,6 +132,7 @@ struct Rough {
             if (a.about >= 0 && data->questions[size_t(a.question)].form == Question::Attack) view.side[a.about].beaten = true;
             break;
         }
+        case What::Peace: if (a.about >= 0) view.side[a.by].foes &= ~(Bits(1) << a.about), view.side[a.about].foes &= ~(Bits(1) << a.by); break;          // as Campaign::peaceAlone
         case What::Truce: case What::LayDown:
             view.side[a.by].beaten = true, view.side[a.by].foes = 0;
             for (auto& o : view.side) o.foes &= ~(Bits(1) << a.by);

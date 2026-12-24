@@ -36,6 +36,11 @@ void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground)
         box(-0.9f, -8, 0.9f, 8, ink), box(-0.9f, -7, 6, -3.2f, ink), line(5.6f, -6.6f, 8, -5.1f, 1.5f), line(8, -5.1f, 5.6f, -3.6f, 1.5f);
         box(-6, -1.6f, 0.9f, 2.2f, ink), line(-5.6f, -1.2f, -8, 0.3f, 1.5f), line(-8, 0.3f, -5.6f, 1.8f, 1.5f);
         break;
+    case Sign::Stones:                                          // steps that lead up
+        line(-8, 6.5f, -3, 3, 1.4f), line(-3, 3, 2.5f, -1, 1.4f), line(2.5f, -1, 7.5f, -6, 1.4f);
+        for (auto [a, b] : {std::pair{-8.0f, 6.5f}, {-3.0f, 3.0f}, {2.5f, -1.0f}}) p.t.disc(x + a * s, y + b * s, 2.7f * s, ink, 0);
+        p.t.disc(x + 7.5f * s, y - 6 * s, 3.4f * s, ink, 0), p.t.disc(x + 7.5f * s, y - 6 * s, 1.7f * s, ground, 0);
+        break;
     case Sign::Troops:
         p.t.frame(x - 8.5f * s, y - 5.5f * s, x + 8.5f * s, y + 5.5f * s, 1.6f * s, ink), line(-8, -5, 8, 5, 1.3f), line(-8, 5, 8, -5, 1.3f);
         break;
@@ -57,6 +62,10 @@ void glyph(Paint& p, float x, float y, Sign what, uint32_t ink, uint32_t ground)
         p.t.frame(x - 8 * s, y - 6 * s, x + 8 * s, y + 6 * s, 1.4f * s, ink), box(-7, -5, -0.6f, 5, alpha(ink, 0.45f)), box(-0.8f, -6, 0.8f, 6, ink);
         break;
     case Sign::Arrow: line(-7.5f, 5, 4, -3, 2.6f), line(5.6f, -4.2f, -0.6f, -5, 2), line(5.6f, -4.2f, 3.6f, 1.8f, 2); break;
+    case Sign::Eye:                                             // field glasses
+        p.t.disc(x - 4.4f * s, y + 2.6f * s, 4.2f * s, ink, 0), p.t.disc(x + 4.4f * s, y + 2.6f * s, 4.2f * s, ink, 0), p.t.disc(x - 4.4f * s, y + 2.6f * s, 2.1f * s, ground, 0), p.t.disc(x + 4.4f * s, y + 2.6f * s, 2.1f * s, ground, 0);
+        box(-6.4f, -6.6f, -2.4f, 0, ink), box(2.4f, -6.6f, 6.4f, 0, ink), box(-2.6f, -3.4f, 2.6f, -1, ink);
+        break;
     case Sign::Spade: line(0, -8, 0, 1, 1.8f), line(-3, -8, 3, -8, 1.8f), box(-4, 1, 4, 5, ink), line(-3.4f, 5, 0, 8, 2), line(3.4f, 5, 0, 8, 2); break;
     case Sign::Papers: p.t.frame(x - 7 * s, y - 7 * s, x + 3 * s, y + 4 * s, 1.4f * s, ink), box(-3, -3, 7.4f, 7.4f, ground), p.t.frame(x - 3 * s, y - 3 * s, x + 7 * s, y + 7 * s, 1.4f * s, ink); break;
     }
@@ -116,10 +125,15 @@ void Ui::hudBar(Paint& p, app::Game& g) {
     }
     if (war) add(Sign::Works, "Economy", "Economy: production, manpower, divisions, supplies", "hud:books", SDLK_E, true, "", works_.open, {}, front && booksOf(g) && !booksOf(g)->economy.running() ? "!" : "");          // nothing is being built
     if (const int n = labFree(g); war && n >= 0) add(Sign::Flask, "Research", "Research: new weapons, and how we fight", "hud:lab", SDLK_Y, true, "", lab_.open, [this, &g] { labOpen(g); }, n ? std::to_string(n) : "");
+    if (front && aloft_) add(Sign::Eye, "Intelligence", "Intelligence: what we know of the others, agents, photographs, ciphers", "hud:intel", SDLK_F9, true, "", intel_.open, [this, &g] { intelOpen(g); });
     if (aloft_) {
         add(Sign::Flag, "Diplomacy", "Diplomacy: allies, enemies, treaties and offers", "countries", 0, true, "", countries_, [this] { countries_ = !countries_, skies_ = waters_ = false; });
         const bool fresh = book_.running() < aims::Book::kMost && std::any_of(aimOffers_.begin(), aimOffers_.end(), [&](auto& o) { return !aimsSeen_.count(o.aim.id); });
         add(Sign::Aim, "Objectives", "Objectives you set yourself", "hud:aims", SDLK_I, aims_ || aimsLine(g), "there are none for this country", aims_, {}, fresh ? "!" : "");
+        {
+            const bool any = g.war->cabinets && g.nation && g.war->cabinets.power[g.nation] >= 0 && std::any_of(g.war->cabinets.data->paths.begin(), g.war->cabinets.data->paths.end(), [&](auto& q) { return q.here && q.power == g.war->cabinets.power[g.nation]; });
+            if (any) add(Sign::Stones, "Paths", "The long aims of our country, step by step", "hud:paths", SDLK_F2, front, "your government decides in this war", pathsOpen_, [this, &g] { pathsOpen(g); }, pathsFresh(g) ? "!" : "");
+        }
         add(Sign::Ways, "Decisions", "Decisions of state you can take now", "hud:could", SDLK_U, front, "your government decides in this war", false, {}, could_.empty() ? "" : std::to_string(could_.size()));
     }
     if (war && !aloft_) add(Sign::Page, "Report", "The latest morning report", "hud:report", 0, mornings_.size() > 1, "the first comes tomorrow morning", false, [this] { morning_ = true, sound::play(sound::Cue::Paper); });

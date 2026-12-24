@@ -241,6 +241,11 @@ std::vector<Campaign::Forecast> Campaign::yardsAhead(const Docks& now) const {
 void Campaign::shipyards() {
     const int day = hour / 24;
     for (Docks& d : docks) {
+        // A ship that a treaty has given to somebody else is finished by him, in the time she still needs.
+        for (size_t i = 0; i < d.keels.size(); ++i) if (const Keel& k = d.keels[i]; sea.ships[size_t(k.ship)].nation != d.nation || sea.ships[size_t(k.ship)].gone()) {
+            if (!sea.ships[size_t(k.ship)].gone()) sea.promise(k.ship, hour + int((k.need - k.work) / 1000 + kTrials) * 24);
+            d.keels.erase(d.keels.begin() + long(i--));
+        }
         // A yard in the enemy's hands is lost with all that lies in it.
         for (size_t i = 0; i < d.keels.size(); ++i) if (Keel& k = d.keels[i]; !yardHeld(d.nation, k.yard)) {
             if (k.state != Keel::Waits) sea.drop(k.ship, navy::State::Taken, "taken in the yard");

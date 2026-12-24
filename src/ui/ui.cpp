@@ -627,7 +627,7 @@ void Ui::watch(app::Game& g) {
         if (!ownBattalion(g, int(i)) || n.plan.empty() || n.task < 0) continue;
         const Task& t = n.plan[size_t(n.task)];
         const bool idle = size_t(n.task) + 1 == n.plan.size() && n.arrives < 0 && t.mission == Mission::Attack && (n.phase == Holding || (n.phase > Attacking && b.tick >= t.end));
-        if (idle && !idle_[i]) note(b.tick - 1, n.name + " has carried out its orders", 0, middle(n)), happens(g, NothingToDo, n.name + " has carried out its orders", middle(n), int(i));
+        if (idle && !idle_[i]) note(b.tick - 1, Words::bare(g, n) + " has carried out its orders", 0, middle(n)), happens(g, NothingToDo, Words::bare(g, n) + " has carried out its orders", middle(n), int(i));
         idle_[i] = idle;
     }
 }
@@ -825,6 +825,13 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     const auto mod = mod_;
     if (menu_) return menuKey(k, g);
     if (storyKey(g, k)) return true;
+    if (seat_.open) {                                           // the peace table: Escape puts away what lies on top, then the page, and a slip leads back to it
+        if (k == SDLK_ESCAPE) {
+            if (seat_.land >= 0) seat_.land = -1; else if (seat_.who >= 0) seat_.who = -1; else if (seat_.sure) seat_.sure = false;
+            else seat_.aside = true, seat_.open = false, g.lands.clear(), call(g, "The delegates are waiting.", "Back to the table", {}, TablePage);
+        }
+        return k != SDLK_F11;
+    }
     if (open_.starts_with("opening:")) {                         // the first page: Enter begins, and closes the long text as Escape does
         if (about_ && (k == SDLK_ESCAPE || k == SDLK_RETURN || k == SDLK_KP_ENTER)) about_ = false, readTop_ = 0;
         else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) firstAway(g, open_);
@@ -843,12 +850,16 @@ bool Ui::key(int code, int k, app::View& v, app::Game& g) {
     if (k == SDLK_I && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_ && (aims_ || aimsLine(g))) { aims_ = !aims_, aimsCame_ = false, sound::play(sound::Cue::Paper); return true; }
     if (k == SDLK_SPACE && aimsCame_) aims_ = aimsCame_ = false;             // and the clock starts as always
     if (lab_.open) return labKey(k, g);
+    if (intel_.open) return intelKey(k, g);
+    if (k == SDLK_F9 && g.front && g.war && !modal() && begun_) { intelOpen(g); return true; }
     if (k == SDLK_Y && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && g.war && !modal() && labFree(g) >= 0) { labOpen(g); return true; }
     if (works_.open && worksKey(k)) return true;
     if (seaPage_ && seaTab_ == 4 && yardKey(k)) return true;
     if ((seaPage_ || airPage_) && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { seaPage_ = airPage_ = false, sound::play(sound::Cue::Slide); return true; }
     if (works_.open && (k == SDLK_RETURN || k == SDLK_ESCAPE)) { works_.open = false, sound::play(sound::Cue::Slide); return true; }
     if (works_.open && k != SDLK_E) return k != SDLK_F11 && k != SDLK_SPACE;
+    if (pathsOpen_) return pathsKey(g, k);
+    if (k == SDLK_F2 && !(mod & (SDL_KMOD_CTRL | SDL_KMOD_SHIFT)) && aloft_ && g.war && !modal() && begun_) { pathsOpen(g); return true; }
     if (couldOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_U)) { couldOpen_ = false, g.refused.clear(); return true; }
     if (k == SDLK_U && g.front && g.war && !modal() && begun_) { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), sound::play(sound::Cue::Paper); return true; }
     if (ordersOpen_ && (k == SDLK_RETURN || k == SDLK_ESCAPE || k == SDLK_SPACE)) { ordersOpen_ = false; return true; }
@@ -928,7 +939,7 @@ void Ui::overlay(app::View& v, app::Game& g) {
     Paint::today = int(g.minutes()) / 1440;
     if (!fronts() && begun_ && !g.stage.on && !menu_) scaleBar(p);
     layout(v, g);
-    g.veiled = fronts() || !begun_ || menu_ || g.stage.on, g.hushed = menu_ && menu_ != Starts;
+    g.veiled = fronts() || !begun_ || menu_ || g.stage.on || seat_.open, g.hushed = (menu_ && menu_ != Starts) || seat_.open;
     if (menu_ != Starts && g.bordersOf >= 0) g.bordersOf = -1, g.lands.clear(), g.realms.clear();        // the map of the choice is put away
     if (!begun_ || fronts()) {                                  // the front page: only the map behind it
         menu_ == Starts ? choosePage(p, g) : menuSheet(p, g), leaving(p);

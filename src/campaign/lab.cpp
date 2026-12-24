@@ -83,7 +83,10 @@ void Campaign::outfit() {
     for (int x = 1; x < kNations && x < int(nations.size()); ++x) if (science[size_t(x)]) {
         const int c = science[size_t(x)] - 1;
         const auto n = uint8_t(x);
-        if (sea) sea.craft[size_t(x)] = {craft(n, Submarine), craft(n, Escort), craft(n, Convoy), craft(n, Hunt)};
+        // Whoever reads what the other sends to his convoys finds them; whoever reads what he sends to his boats leads the convoys round them, and finds the boats: service.cpp.
+        float reads = 0;
+        for (auto& k : keys) if (k.by == n) reads = std::max(reads, float(k.reads) / 1000);
+        if (sea) sea.craft[size_t(x)] = {craft(n, Submarine) * (1 + 0.3f * reads), craft(n, Escort) * (1 + 0.2f * reads), craft(n, Convoy) * (1 + 0.3f * reads), craft(n, Hunt) * (1 + 0.2f * reads)};
         // Orders: the hours of the files, by radio and by the way they are given. Where the books count officers, account() has them already.
         Country* k = books(n);
         const int quick = lab.edge(c, Orders) * lab.edge(c, Talk) / 1000;

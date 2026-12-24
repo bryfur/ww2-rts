@@ -21,7 +21,7 @@ inline std::string plain(std::string s) {
 }
 
 // An order for a narrow line, shorter step by step: "within 120 km of Essen" is "near Essen", and what is kept back is left out.
-inline std::string shorter(std::string s) {
+inline std::string orderBrief(std::string s) {
     if (const size_t a = s.find("within "), b = a == std::string::npos ? a : s.find(" km of ", a); b != std::string::npos) return s.replace(a, b + 7 - a, "near ");
     if (const size_t a = s.find(", with "), b = a == std::string::npos ? a : s.find(" kept back", a); b != std::string::npos) return s.erase(a, b + 10 - a);
     return s;

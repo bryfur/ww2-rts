@@ -28,8 +28,9 @@ int main() {
     check(dead, 14000, 28000, "London in its eight months: people killed by 18,291 tons", 20083);
     { bombs::Raid r{503 * 1.016, 480, true, true, false, true, bombs::moon(day(1940, 11, 14) + 0.9), 240, 1300, 20000, 438}; check(bombs::killed(r), 280, 1100, "Coventry, 14 November 1940: 503 tons, beams, full moon", 568); }
     { bombs::Raid r{97, 380, false, false, false, false, 0, 600, 750, 0, 5}; check(bombs::killed(r), 450, 1000, "Rotterdam, 14 May 1940: 97 tonnes on the middle of the town, by day", 711); }
-    check(22 * bombs::lost(false, 560, 45, 0), 7, 13, "Wilhelmshaven, 18 December 1939: of 22 without fighters, by day", 12);
-    check(1000 * bombs::lost(true, 600, 0, 0), 30, 55, "of 1,000 sorties by night to Germany: enemy and accidents together", 39);
+    check(22 * bombs::lost(false, 560, 45, 0, 22), 7, 13, "Wilhelmshaven, 18 December 1939: of 22 without fighters, by day", 12);
+    check(123 * bombs::lost(false, 650, 90, 34, 123), 12, 25, "the north of England, 15 August 1940: of 123 bombers with 34 fighters, by day", 16);
+    check(1000 * bombs::lost(true, 600, 0, 0, 1000), 30, 55, "of 1,000 sorties by night to Germany: enemy and accidents together", 39);
     printf("%s\n", failed ? "OFF" : "all well");
     return failed != 0;
 }

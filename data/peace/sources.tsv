@@ -1,0 +1,21 @@
+# From which country a trade route of an economy comes, so that it stops when one of the two stops the trade. books: whose economy; route: an id of its routes.tsv (data/nation for Germany, data/countries/<ID>/economy)
+books	route	from
+DE	lulea	SE
+DE	narvik	SE
+DE	oxelosund	SE
+DE	norway_ore	NO
+DE	spain	ES
+DE	romania_petrol	RO
+DE	romania_diesel	RO
+DE	romania_fuel	RO
+DE	hungary	HU
+DE	soviet_oil	SU
+DE	soviet_diesel	SU
+DE	soviet_fuel	SU
+DE	soviet_grain	SU
+DE	soviet_copper	SU
+DE	transsib	SU
+DE	danube	RO
+DE	balkans	YU
+DE	minette	FR
+GB	ore	SE

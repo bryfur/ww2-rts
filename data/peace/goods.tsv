@@ -1,0 +1,25 @@
+# What each country could sell by treaty beyond what it sells anyway, a month: for States that buy by agreement (docs/peace.md, section 5). It comes over the rails and lanes there are, as far as they are open, and is paid for.
+# good    as in src/nation: ore (iron content), copper, aluminium, rubber, petrol, diesel, grain, coal, steel
+# tons    tonnes a month. Sizes ours, between a fifth and a third of what it exported in 1938 by the usual figures, from memory
+# price   Reichsmark a tonne, about 1938
+from	good	tons	price	text
+SE	ore	120000	22	Swedish ore
+NO	aluminium	1500	1400	Norwegian aluminium
+FI	copper	900	520	Copper from Outokumpu
+RO	petrol	30000	95	Romanian petrol
+RO	diesel	15000	70	Romanian gas oil
+SU	grain	80000	100	Soviet grain
+SU	petrol	18000	95	Soviet petrol
+YU	copper	3000	520	Copper from Bor
+HU	grain	30000	110	Hungarian grain
+BG	grain	12000	110	Bulgarian grain
+TR	copper	600	520	Turkish copper
+ES	ore	60000	20	Ore from Bilbao
+BE	steel	40000	130	Belgian steel
+NL	rubber	1500	900	Rubber from the Indies
+GB	rubber	2500	900	Rubber from Malaya
+GB	coal	300000	15	British coal
+PL	coal	300000	13	Polish coal
+FR	ore	110000	12	Ore from Lorraine
+CH	aluminium	900	1500	Swiss aluminium
+EE	diesel	3000	75	Oil out of Estonian shale

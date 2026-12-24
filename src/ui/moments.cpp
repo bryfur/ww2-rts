@@ -44,6 +44,19 @@ std::string number(int n) {
     return n >= 0 && n < 13 ? word[n] : thousands(n);
 }
 std::string rough(int64_t n) { return thousands(n < 100 ? n : n < 5000 ? (n + 50) / 100 * 100 : n < 100000 ? (n + 500) / 1000 * 1000 : (n + 5000) / 10000 * 10000); }
+std::string ordinal(int n) {
+    static const char* const word[] = {"", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"};
+    if (n < 13) return word[n];
+    const int t = n % 100, u = n % 10;
+    return std::to_string(n) + (t > 10 && t < 14 ? "th" : u == 1 ? "st" : u == 2 ? "nd" : u == 3 ? "rd" : "th");
+}
+}  // namespace
+// The map writes towns as their own people do; an English newspaper does not.
+std::string english(const std::string& town) {
+    for (auto [a, b] : {std::pair{"Warszawa", "Warsaw"}, {"København", "Copenhagen"}, {"Roma", "Rome"}, {"Lisboa", "Lisbon"}, {"Praha", "Prague"}, {"Wien", "Vienna"}, {"Beograd", "Belgrade"}, {"București", "Bucharest"}, {"İstanbul", "Istanbul"}, {"Bruxelles", "Brussels"}, {"Athína", "Athens"}, {"Den Haag", "The Hague"}, {"Moskva", "Moscow"}, {"Kyiv", "Kiev"}, {"Lwów", "Lwow"}}) if (town == a) return b;
+    return town;
+}
+namespace {
 std::string list(const std::vector<std::string>& a) {
     std::string out;
     for (size_t i = 0; i < a.size(); ++i) out += (i ? i + 1 == a.size() ? " and " : ", " : "") + a[i];
@@ -91,6 +104,10 @@ bool Ui::tellStory(app::Game& g, Story s) {
         both("who", list(names)), both("whose", list(names)), both("people", people(c.nations[who].name));
         if (army > 5000) put("army", rough(army));
     }
+    const int hour = c.hour % 24;
+    put("when", hour < 6 ? "before dawn" : hour < 12 ? "this morning" : hour < 18 ? "this afternoon" : "this evening");
+    if (const Nation& us = c.nations[me]; me && us.start > 5000) put("ourarmy", rough(us.start - us.dead - us.prisoners - us.interned));
+    if (const int day = c.warAge() / 24 + 1; day > 1) put("day", ordinal(day));
     if (whom) {
         const Nation& w = c.nations[whom];
         both("whom", the(w.name));
@@ -106,6 +123,10 @@ bool Ui::tellStory(app::Game& g, Story s) {
     if (!foes.empty()) both("foes", list(foes) + (foes.size() > 1 ? " are" : " is"));
     if (c.war(me)) s.facts.insert("war");
     if (friends.empty()) s.facts.insert("alone");
+    if (c.cabinets && whom && whom != me && who) {
+        const int us = c.cabinets.power[me], him = c.cabinets.power[whom], by = c.cabinets.power[who];
+        if (us >= 0 && him >= 0 && by >= 0 && c.cabinets.states.promised(us, him, by) >= 12) s.facts.insert("vow");
+    }
     if (who && c.friends(me, who)) s.facts.insert("friend");
     if (who && c.enemies(me, who)) s.facts.insert("foe");
     // Where the two meet, and how many of ours stand near it.
@@ -126,6 +147,9 @@ bool Ui::tellStory(app::Game& g, Story s) {
                 int near = 0;
                 for (auto& u : c.units) if (u.nation == me && !u.gone_() && u.cell >= 0 && std::any_of(seam.begin(), seam.end(), [&](int e) { return q.apart(e, u.cell) <= 8; })) ++near;
                 if (near) both("ours", number(near));
+                int seen = 0;
+                for (auto& u : c.sightings(me)) if (std::find(s.who.begin(), s.who.end(), int(u.nation)) != s.who.end() && u.cell >= 0 && std::any_of(seam.begin(), seam.end(), [&](int e) { return q.apart(e, u.cell) <= 12; })) ++seen;
+                if (seen > 2) both("seen", number(seen));
             }
         }
     }
@@ -138,15 +162,24 @@ bool Ui::tellStory(app::Game& g, Story s) {
         int64_t land = 0, held = 0;
         for (int cell : c.ground->landCells) if (c.ground->home[size_t(cell)] == loser) ++land, held += c.owner[size_t(cell)] == loser;
         if (land) put("share", std::to_string(int(100 * held / land)));
-        if (n.dead > 200) put("theirdead", loser == me || c.friends(me, loser) ? thousands(n.dead) : rough(n.dead));
-        if (n.prisoners > 200) put("theirtaken", loser == me || c.friends(me, loser) ? thousands(n.prisoners) : "about " + rough(n.prisoners));
+        if (loser == me) {
+            int64_t cost = 0;
+            for (size_t i = 1; i < c.nations.size(); ++i) if (c.enemies(me, uint8_t(i)) || (i < 64 && (account_.foes >> i & 1))) cost += c.nations[i].dead;
+            if (cost > 200) put("theirdead", rough(cost));
+        } else if (n.dead > 200) put("theirdead", loser == me || c.friends(me, loser) ? thousands(n.dead) : rough(n.dead));
+        if (n.prisoners > 200) both("theirtaken", loser == me || c.friends(me, loser) ? thousands(n.prisoners) : "about " + rough(n.prisoners));
         const Nation& us = c.nations[me];
         if (us.dead - account_.before.dead > 50) put("ourdead", thousands(us.dead - account_.before.dead));
-        if (us.prisoners - account_.before.prisoners > 50) put("ourtaken", thousands(us.prisoners - account_.before.prisoners));
+        if (us.prisoners - account_.before.prisoners > 50) both("ourtaken", thousands(us.prisoners - account_.before.prisoners));
         int left = 0, inside = 0;
         if (loser == me || c.friends(me, loser)) { for (auto& u : c.units) left += u.nation == loser && !u.gone_() && u.men > 2000; }
         else for (auto& [unit, q] : seen_) left += q.nation == loser;
         if (left) both("left", number(left));
+        if (loser == me && left && s.key == "capital.ours") {   // the button leads to what is left of the army, not to the town
+            std::vector<int> field;
+            for (size_t i = 0; i < c.units.size(); ++i) if (const Unit& u = c.units[i]; u.nation == me && u.inField() && u.men > 2000) field.push_back(int(i));
+            if (!field.empty()) s.at = middle(g, field), s.far = 600e3;
+        }
         for (auto& u : c.units) inside += u.nation == me && u.inField() && u.cell >= 0 && c.ground->home[size_t(u.cell)] == loser;
         if (inside) both("free", number(inside));
     }
@@ -229,7 +262,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
     const auto& books = mornings_.empty() ? c.nations : mornings_.back().nations;
     Story s;
     s.who = {e.nation}, s.whom = e.other;
-    if (!why.empty()) s.known["why"] = why;
+    if (!why.empty() && why != "It is not at war with us.") s.known["why"] = why;
     switch (e.what) {
     case Event::War: {
         if (!e.other || !e.nation || ((e.other == me || e.nation == me) && warHolds_[WarDeclared] != 2)) return false;         // he does not want to be stopped for it
@@ -237,8 +270,8 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         auto beside = [&](uint8_t a, uint8_t b) { return a < books.size() && (books[a].friends >> b & 1) && (books[a].foes & foesThen(books, b)); };
         s.key = e.other == me ? "war.on_us" : e.nation == me ? "war.by_us" : beside(e.nation, e.other) ? "war.turns" : with && !against ? "war.with_us" : c.friends(me, e.other) && c.war(me) ? "war.on_friend" : "war.others";
         if (s.key == "war.by_us") s.who = {e.other}, s.shows = me;
-        if (s.key == "war.on_us" && e.text.find(" attack") == e.text.npos) s.shows = me;
-        if (e.text.find("ttack") != e.text.npos || (e.nation < c.nations.size() && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == e.nation && u.inField() && u.cell >= 0 && c.ground->home[size_t(u.cell)] == e.other; }))) s.facts.insert("attack");
+        if (s.key == "war.on_us") s.shows = me;
+        if (e.text.find("ttack") != e.text.npos || e.text.find("nvades ") != e.text.npos || e.text.find("nvasion") != e.text.npos || (e.nation < c.nations.size() && std::any_of(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == e.nation && u.inField() && u.cell >= 0 && c.ground->home[size_t(u.cell)] == e.other; }))) s.facts.insert("attack");
         if (s.key == "war.others") {                            // of strangers' wars those that matter: a great power's, or a neighbour's
             const int64_t men = std::max(c.nations[e.nation].start, c.nations[e.other].start);
             if (men < 250000) return false;
@@ -250,7 +283,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         for (auto& k : c.ground->cities) if (k.capital && k.cell == e.cell) town = &k;
         if (!town) return false;
         const uint8_t home = town->country;
-        s.whom = home, s.town = e.cell, s.townName = town->name, s.known["town"] = s.known["Town"] = town->name, s.known["Takers"] = people(c.nations[e.nation].name);
+        s.whom = home, s.town = e.cell, s.townName = english(town->name), s.known["town"] = s.known["Town"] = s.townName, s.known["Takers"] = people(c.nations[e.nation].name);
         s.known["people"] = people(c.nations[home].name), s.known["whose"] = the(c.nations[home].name), s.known["Whose"] = capital(the(c.nations[home].name));
         const bool freed = e.nation == home || c.friends(home, e.nation);
         if (!freed && e.nation != me && home != me && !c.enemies(me, home) && !c.friends(me, home) && !c.enemies(me, e.nation) && c.nations[home].start < 60000) return false;
@@ -268,7 +301,7 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         break;
     }
     case Event::Front: {
-        if (e.nation != me || e.text.find(" divisions are shut in ") == e.text.npos) return false;
+        if (e.nation != me || (e.text.find(" divisions are shut in ") == e.text.npos && e.text.find(" divisions are surrounded ") == e.text.npos)) return false;
         const int n = std::atoi(e.text.c_str());
         if (n < 3) return false;
         s.key = "shut.ours", s.who = {me}, s.whom = 0, s.known["N"] = capital(number(n)), s.known["n"] = number(n), s.shows = me;
@@ -289,7 +322,14 @@ bool Ui::great(app::Game& g, const Event& e, const std::string& why) {
         break;
     default: return false;
     }
-    return tellStory(g, std::move(s));
+    // The page comes rarely: what is less than our own fate comes as a slip when its like was on the front page a day ago.
+    const std::string key = s.key;
+    if (rankOf(key) < rankOf("war.turns") || key == "war.with_us") {
+        for (auto& [what, when] : told_) if (what == key && c.hour - when.first < 36 && !(stories_.size() && stories_.back().hour == c.hour)) return false;
+    }
+    if (!tellStory(g, std::move(s))) return false;
+    told_.push_back({key, {c.hour, std::max(0, e.cell)}});
+    return true;
 }
 
 // Divisions lost one after another, or shut in together: an army that is no more. Looked at once an hour.
@@ -303,9 +343,10 @@ void Ui::storyHour(app::Game& g) {
     std::map<uint8_t, std::vector<const Event*>> lost;
     for (auto e = c.events.rbegin(); e != c.events.rend() && e->hour > c.hour - 72; ++e)
         if ((e->what == Event::Lost || e->what == Event::Interned) && e->weight > 0 && e->cell >= 0 && c.hears(me, *e) && (e->nation == me || c.enemies(me, e->nation)) && !c.nations[e->nation].fallen) lost[e->nation].push_back(&*e);
-    for (auto& [n, all] : lost) {
+    for (auto& [n_, all] : lost) {
+        const uint8_t n = n_;
         const std::string key = n == me ? "lost.ours" : "lost.theirs";
-        const int least = n == me ? 3 : 5;
+        const int whole = int(std::count_if(c.units.begin(), c.units.end(), [&](auto& u) { return u.nation == n && u.men > 3000; })), least = n == me ? std::max(3, whole / 20) : std::max(5, whole / 12);
         if (int(all.size()) < least) continue;
         for (auto* a : all) {
             std::vector<const Event*> near;
@@ -319,10 +360,10 @@ void Ui::storyHour(app::Game& g) {
             const std::string at = c.place(a->cell);
             s.known["place"] = (at.find(" of ") != at.npos ? "" : "at ") + at;
             std::vector<std::string> names;
-            for (auto* b : near) if (b->unit >= 0 && names.size() < 3) names.push_back("the " + c.units[size_t(b->unit)].name);
+            for (auto* b : near) if (b->unit >= 0 && names.size() < 3) { std::string name = c.units[size_t(b->unit)].name; if (const size_t i = name.find(" ("); i != name.npos) name.resize(i); names.push_back("the " + name); }
             if (n == me && near.size() <= 3) s.known["names"] = capital(list(names));
             int64_t taken = c.nations[n].prisoners;
-            for (auto& m : mornings_) if (m.hour <= c.hour - 72 && n < m.nations.size()) taken = c.nations[n].prisoners - m.nations[n].prisoners;
+            for (auto t = c.tolls.rbegin(); t != c.tolls.rend(); ++t) if (t->nation == n && t->day <= c.hour / 24 - 4) { taken -= t->prisoners; break; }
             if (taken > 1000) s.known["taken"] = rough(taken);
             told_.push_back({key, {c.hour, a->cell}});
             if (tellStory(g, std::move(s))) hush(g), g.report("war held: the front page, " + key);
@@ -420,6 +461,11 @@ void Ui::storySheet(Paint& p, app::Game& g) {
     if (stories_.empty() || !stories_[0].open) return;
     Story& it = stories_[0];
     it.drawn = true;
+    Paint page = p;
+    page.s *= std::clamp(std::min((p.v.h / p.s - 40) / 660, (p.v.w / p.s - 60) / 760), 1.0f, 1.32f);       // it is the one thing to look at: as large as the window lets it be
+    storyPage(page, g, it);
+}
+void Ui::storyPage(Paint& p, app::Game& g, Story& it) {
     const Campaign& c = *g.war;
     const float s = p.s, l = std::max(1.0f, std::floor(s)), w = 760 * s, in = 44 * s;
     const int day = it.hour / 24;
@@ -436,18 +482,21 @@ void Ui::storySheet(Paint& p, app::Game& g) {
     const float room = p.v.h - 48 * s;
     float pw = picture ? 440 * s : 0, ph = pw / 1.5f;
     const float gap = 22 * s, cw = picture ? wide - pw - gap : (wide - gap) / 2;
-    const Text::Style body{15.5f * s, kPrint, 0, 0, Text::Print};
-    const float step = 19.5f * s;
+    Text::Style body{19 * s, kPrint, 0, 0, Text::Print};
+    float step = 0, alsoHigh = 0, textHigh = 0;
     std::vector<std::string> lines;
     std::vector<size_t> begins;
-    for (auto& t : it.text) { begins.push_back(lines.size()); for (auto& q : broken(p.t, t, body, cw - 1 * s)) lines.push_back(q); }
     std::vector<std::vector<std::string>> also;
-    float alsoHigh = 0;
-    for (auto& t : it.also) also.push_back(broken(p.t, t, body, cw)), alsoHigh += float(also.back().size()) * step + 6 * s;
-    if (!also.empty()) alsoHigh += 24 * s;
-    const float textHigh = picture ? float(lines.size()) * step + float(begins.size()) * 6 * s + alsoHigh : (float(lines.size()) / 2 + 1.5f) * step + alsoHigh;
+    for (float z = 19; z > 14; z -= 0.5f) {                     // as large as the column beside the photograph holds
+        body.size = z * s, step = z * 1.25f * s, lines.clear(), begins.clear(), also.clear(), alsoHigh = 0;
+        for (auto& t : it.text) { begins.push_back(lines.size()); for (auto& q : broken(p.t, t, body, cw - 1 * s)) lines.push_back(q); }
+        for (auto& t : it.also) also.push_back(broken(p.t, t, body, cw)), alsoHigh += float(also.back().size()) * step + 6 * s;
+        if (!also.empty()) alsoHigh += 30 * s;
+        textHigh = picture ? float(lines.size()) * step + float(begins.size()) * 9 * s + alsoHigh : (float(lines.size()) / 2 + 1.5f) * step + alsoHigh;
+        if (textHigh <= ph || !picture) break;
+    }
     const std::vector<std::string> means = it.means.empty() ? std::vector<std::string>{} : p.wrap(it.means, 14.5f, wide - 24 * s - 190 * s);
-    const float slip = (it.means.empty() ? 52 : std::max(64.0f, 40 + 19 * float(means.size()))) * s;
+    const float slip = (it.means.empty() ? 52 : std::max(74.0f, 40 + 19 * float(means.size()))) * s;
     const float above = 92 * s + high + 14 * s, below = 30 * s + slip + 22 * s;
     const float bodyHigh = std::max(picture ? ph + 20 * s : 0, textHigh);
     if (above + bodyHigh + below > room && picture && ph + 20 * s > textHigh) ph = std::max(textHigh - 20 * s, room - above - below - 20 * s);      // the picture gives way, not the text
@@ -463,7 +512,7 @@ void Ui::storySheet(Paint& p, app::Game& g) {
     y += 9 * s, p.t.box(x, y, e, y + l, kPrint), y += 17 * s;
     static const char* const week[] = {"Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"};
     std::string home;
-    for (auto& k : c.ground->cities) if (k.capital && k.country == g.nation) home = k.name;
+    for (auto& k : c.ground->cities) if (k.capital && k.country == g.nation && c.owner[size_t(k.cell)] == g.nation) home = english(k.name);      // while it is ours
     const Text::Style small{12.5f * s, kPrint, 0, 0, Text::Print};
     print(p, x, y - 4 * s, (home.empty() ? "" : home + ", ") + week[((day + 2) % 7 + 7) % 7] + ", " + dateOf(day), small);
     print(p, e, y - 4 * s, "Special edition", small, Right);
@@ -483,12 +532,12 @@ void Ui::storySheet(Paint& p, app::Game& g) {
         print(p, x, top + ph + 14 * s, it.caption, {12 * s, kPale, 0, 0, Text::Print});
         cx = x + pw + gap, p.t.box(cx - gap / 2, top, cx - gap / 2 + l, top + std::max(ph, textHigh), alpha(kPrint, 0.35f));
     }
-    y = top + 12 * s;
+    y = top + body.size * 0.74f;
     size_t n = 0;
     const size_t half = picture ? lines.size() : (lines.size() + 1) / 2;
     for (size_t i = 0; i < lines.size(); ++i) {
-        if (i && i == half) cx += cw + gap, y = top + 12 * s;
-        if (n < begins.size() && begins[n] == i) { if (i && y > top + 13 * s) y += 6 * s; ++n; }
+        if (i && i == half) cx += cw + gap, y = top + body.size * 0.74f;
+        if (n < begins.size() && begins[n] == i) { if (i && y > top + 13 * s) y += 9 * s; ++n; }
         print(p, cx, y, lines[i], body), y += step;
     }
     if (!also.empty()) {

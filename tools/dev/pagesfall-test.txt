@@ -1,5 +1,5 @@
 # start: --front
-# A capital falls: France hears of Warsaw.
+# A capital falls: France hears of Warsaw. Then Poland lays down its arms.
 wait 1
 click @menu:New_war
 click @choose:FR
@@ -7,9 +7,11 @@ click @choose:begin
 wait 1
 try @read:away
 try @tonight:away
-key 5
+key 4
+go
 through 480:00
 clear
+go
 until 1100:00 later
-wait 0.6
+wait 0.8
 shot page-fall

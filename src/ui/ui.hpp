@@ -29,6 +29,7 @@ Spot midway(Spot a, Spot b, int seed);                          // of an arrow t
 // data/countries/<ID> of a country, for what it says of itself; WW2_COUNTRIES names another folder than data/countries.
 std::string countries();
 std::string idOf(const campaign::Campaign&, uint8_t nation);          // "FR"; empty if it has no government here
+std::string english(const std::string& town);                  // "Warsaw", where the map has Warszawa
 std::string pictureFolder();                                   // data/pictures
 std::string office(const app::Game&, const char* key, const char* other);          // who writes to him: "Quai d'Orsay"; `other` if his country has no such word
 std::string the(const std::string& name);                       // "the Netherlands"
@@ -147,11 +148,11 @@ private:
     bool great(app::Game&, const campaign::Event&, const std::string& why);        // it has gone on the front page
     bool tellStory(app::Game&, Story);
     void pictureFor(app::Game&, Story&, const std::string& wants, uint8_t shown);
-    void storyHour(app::Game&), storyLay(app::Game&), storyClose(app::Game&, bool go), storySheet(Paint&, app::Game&);
+    void storyHour(app::Game&), storyLay(app::Game&), storyClose(app::Game&, bool go), storySheet(Paint&, app::Game&), storyPage(Paint&, app::Game&, Story&);
     bool storyKey(app::Game&, int key);
     // review.cpp: the end of a campaign and of a war, one sheet for every country
     struct Review { struct Price { int nation = 0; int64_t dead = 0, taken = 0, tanks = 0, planes = 0; bool ours = true; }; struct Turn { int hour; std::string text; int mark; }; struct Army { int hq = -1, divisions = 0, lost = 0, fought = 0; int64_t men = 0; std::string name, commander; };
-        int foe = 0, from = -1, until = -1, end = 0, more = 0; bool whole = true; std::string title, dates, what, picture; std::vector<std::string> story; std::vector<Price> prices; std::vector<std::pair<int64_t, int64_t>> daily; std::vector<Turn> turns; std::vector<Army> armies; std::vector<std::pair<std::string, std::string>> aims; } review_;
+        int foe = 0, from = -1, until = -1, end = 0; bool whole = true; std::string title, dates, what, picture; std::vector<std::string> story; std::vector<Price> prices; std::vector<std::pair<int64_t, int64_t>> daily; std::vector<Turn> turns; std::vector<Army> armies; std::vector<std::pair<std::string, std::string>> aims; } review_;
     std::string kept_;                                          // the picture of it he has saved
     void reviewOpen(app::Game&, int foe), reviewClose(app::Game&);
     void photograph(Paint&, Rect, const std::string& name, uint32_t ink, uint32_t paper, bool print = false);        // print: with a white border, lying by itself

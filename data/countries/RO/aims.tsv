@@ -1,0 +1,4 @@
+# Aims the player may set himself: docs/aims.md, src/campaign/aims.cpp; the columns and the rules for the words are in the head of data/countries/FR/aims.tsv. Each is measured by the war and gives nothing.
+id	from	until	offer	win	lose	by	keep	title	text	won	missed	source
+out	1939-09-01	1940-06-20			war:Germany | war:Soviet_Union | war:United_Kingdom | war:Hungary	1940-12-31	keep	Stay out of every war until the end of 1940	Three neighbours have claims on our land, and the great ones want our oil. Be at war with none of them on the last day of next year.	On {day} we were at war with nobody.	We have been at war since {day}.	ours
+bessarabia	1939-09-01	1940-06-20			no hold:Chișinău	1940-12-31	keep	Keep Chișinău until the end of 1940	In history the army left Bessarabia between 28 June and 3 July 1940, without a war. Let the town still be ours at the end of that year.	On {day} Chișinău was still ours.	Chișinău was lost on {day}.	WP_BESSARABIA40; ours (what counts)

@@ -189,6 +189,57 @@ int main(int argc, char** argv) {
         for (int m : who) for (int k : {0, 1}) worst = std::max(worst, list(*far[k], far[0]->powers[size_t(m)].id.c_str(), true, k ? 1339 : 0, far[k]));
         check(worst <= 35, "    and of those beyond the chart, " + std::to_string(who.size()), worst);
     }
+    {   // A demand on the player's own country: silence is what his government would say, a refusal is never an agreement, and whoever gives way has no war over it.
+        const std::pair<const char*, const char*> asked_[] = {{"CZ", "sudetenland"}, {"PL", "danzig"}, {"AT", "austria"}, {"RO", "bessarabia"}, {"FI", "karelia"}, {"EE", "estonia"}, {"DK", "on:DK"}};
+        int asked = 0, silent = 0, wrong = 0, runs = 0, fought = 0, dropped = 0, gave = 0;
+        for (auto [me, id] : asked_) for (uint64_t s = 1; s <= 8; ++s) {
+            const int who = p(me), k = q(id);
+            const bool late = std::string(id) == "bessarabia" || std::string(id) == "karelia" || std::string(id) == "estonia" || id[0] == 'o';
+            auto run = [&](int player, int answer, int& papers) {       // how the first round of it ends: the stage, 100 more after a shot
+                Rough w = world(late ? d39 : d, s, late ? calendar::dayOf(1939, 9, 1) : 0, 100, player);
+                bool begun = false;
+                while (w.view.day < calendar::dayOf(1941, 6, 1)) {
+                    for (auto& c : w.states.choices()) if (c.kind == States::Choice::Answer && c.question == k) if (++papers, answer >= 0) w.states.order(k, c.kind, answer);
+                    if (answer >= 0) for (auto& c : w.states.choices()) wrong += c.kind == States::Choice::Answer && c.question == k;       // answered, and off his desk
+                    w.day();
+                    const auto& c = w.states.crisis(k);
+                    begun |= c.stage >= States::Talks && c.stage < States::Settled;
+                    if (c.stage == States::Fighting) return 100;
+                    if (begun && c.stage >= States::Settled) return int(c.stage);
+                }
+                return -1;
+            };
+            int none = 0, papers = 0, more = 0;
+            const int alone = run(-1, -1, none);
+            if (alone < 0) continue;
+            const int quiet = run(who, -1, papers), no = run(who, 1, more), yes = run(who, 0, more);
+            if (!papers) continue;                              // attacked at once, by one it would have fought anyway
+            ++runs, asked += papers, silent += quiet == alone, wrong += none;
+            fought += no == 100, dropped += no == int(States::Dropped), gave += yes != 100;
+            wrong += no == int(States::Settled);
+            if (no != 100 && no != int(States::Dropped)) printf("      %s, seed %d: refused, and stage %d (alone %d)\n", id, int(s), no, alone);
+            if (yes == 100) printf("      %s, seed %d: gave way, and there is war\n", id, int(s));
+        }
+        check(runs > 20 && silent * 10 >= runs * 9 && !wrong && fought > 3 && gave * 10 >= runs * 9, "a demand on the player's own country, worlds: " + std::to_string(runs) + "; silent, the same as without him " + std::to_string(silent) + "; refused, war " + std::to_string(fought) + ", the claim dropped " + std::to_string(dropped) + "; given way, no war " + std::to_string(gave), wrong);
+    }
+    {   // Who gives land away without a fight may be gone, and who follows is data (leaders.tsv): the day is told once, and never before the land is signed away.
+        int gave = 0, gone = 0, told = 0, wrong = 0;
+        const int ro = p("RO");
+        for (uint64_t s = 1; s <= 40; ++s) {
+            Rough w = world(d39, s, calendar::dayOf(1939, 9, 1), 100, ro);
+            bool both = false, fell = false;
+            while (w.view.day < calendar::dayOf(1941, 4, 1)) {
+                for (auto& c : w.states.choices()) if (c.kind == States::Choice::Answer) w.states.order(c.question, c.kind, false);
+                w.day();
+                const auto &a = w.states.crisis(q("bessarabia")), &b = w.states.crisis(q("transylvania"));
+                both |= a.stage == States::Settled && b.stage == States::Settled && !a.fought && !b.fought && w.view.day - std::max(a.moved, b.moved) > 15;
+                if (!w.states.succession(ro).empty()) ++told, fell = true;
+                wrong += fell != (w.states.successor(ro) != nullptr) || (fell && w.states.leader(ro).find("Antonescu") == std::string::npos);
+            }
+            gave += both, gone += fell;
+        }
+        check(gave > 5 && gone >= gave / 2 && gone <= gave && told == gone && !wrong, "Romania gives up Bessarabia and Transylvania without a fight, worlds: " + std::to_string(gave) + "; the king is gone in " + std::to_string(gone) + ", told " + std::to_string(told), wrong);
+    }
     if (quick) return printf("%s\n", failures ? "FAILED" : "all right, the marks over many worlds not looked at"), failures != 0;
     {   // The leaning dies when the world has gone another way: an agreement kept and no new claim, and Britain does not bind itself to Poland.
         int bound = 0, kept = 0;

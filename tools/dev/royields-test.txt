@@ -1,0 +1,23 @@
+# start: --front
+# Romania in the summer of 1940, out of a save that out/test_lands lead has made (docs/countries.md): Moscow's demand with its day on the player's desk, and the answer yes: what is lost, and who governs afterwards. WW2_SAVES: the folder with that save.
+wait 1
+click @menu:Load
+wait 0.5
+click @save:1
+expect loaded
+wait 1
+key 4
+wait 0.3
+key space
+until 7580:00 later Bessarabia
+wait 0.5
+click @papers
+wait 0.8
+shot rosummer-paper
+click @answer:2
+wait 0.2
+click @decide:yes
+wait 0.5
+until 7600:00 later
+wait 0.5
+shot rosummer-gone

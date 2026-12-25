@@ -634,6 +634,34 @@ std::vector<Memo> memos(const Campaign& c) {
             out.push_back(std::move(m));
             continue;
         }
+        if (a.kind == States::Choice::Answer) {                 // a demand on his own country, the terms of a conference about it, or troops that walk in: refuse, or give way
+            const auto& crisis = k.s.crisis(a.question);
+            const std::string him = k.the(a.with), what = low(q.title), office_ = office(k.d, k.me, k.c.speechDay(k.c.player, k.v.day));
+            const bool table = crisis.stage == States::Conference, marched = crisis.stage == States::Marched;
+            const states::Data::Text* t = text(k.d, k.me, "answer." + q.id);
+            Memo m;
+            std::vector<int> who = {a.with};
+            m.id = "order:" + q.id + ":answer:" + std::to_string(a.due), m.due = a.due * 24, m.standing = a.force ? 0 : 1, m.placed = placeOf(c, a.question, m.x, m.y);
+            m.title = t ? t->title : table ? "The terms of the conference: " + what : marched ? upper(him) + " marches in" : upper(him) + " demands " + what;
+            m.text = table ? (crisis.host >= 0 ? upper(k.the(crisis.host)) + " has called a conference, and its terms lie before us: " : std::string("The terms of the conference lie before us: ")) + what + "."
+                   : marched ? upper(him) + "'s troops have crossed our border." : upper(him) + " wants " + what + ", and an answer by " + on(crisis.due) + ".";
+            if (t) m.text += " " + t->text;
+            m.text += "\n" + k.missions(a.question, true, who) + "\n" + k.army(who);
+            m.text += "\nUnless you decide otherwise, " + office_ + (a.force ? marched ? " will give the order to resist" : " will refuse" : marched ? " will let them march" : " will give way") + " on " + on(a.due) + ".";
+            Desk::Signs no, yes;
+            if (marched) no.push_back({"at war with us", k.name(a.with), upper(him) + " is our enemy from that day on.", false});
+            else no.push_back({"may attack us", k.name(a.with), "If it means what it says, there is war when its day has come.", false});
+            int n = 0;
+            for (int p : k.s.wouldFight(a.with, k.me)) if (p != k.me && n++ < 3) no.push_back({"fights beside us", k.name(p), "Our embassies expect " + k.the(p) + " to go to war for us.", true});
+            if (!q.gives.empty()) yes.push_back({"we lose land", "", upper(what) + " is lost to us, with everybody who lives there" + (q.zones ? ", within " + k.days(q.zones) : std::string()) + ".", false});
+            yes.push_back({"peace", k.name(a.with), "Nobody shoots at us, for now.", true});
+            if (!q.gives.empty() && k.s.mayFall(k.me)) yes.push_back({"the government may fall", "", "Whoever gives land away without a fight may not govern for long.", false});
+            m.answers = {{marched ? "Resist" : table ? "Reject the terms" : "Refuse", marched ? "The army fights from tomorrow." : table ? "The talks go on, and the day that was set still counts." : "The talks go on until the day that was set. It may take by force what it does not get.", no},
+                         {marched ? "Let them march" : table ? "Accept the terms" : "Give way", marched ? "Our troops stay in their barracks." : q.gives.empty() ? "We sign what is asked of us." : "The land is handed over" + (q.zones ? " within " + k.days(q.zones) : std::string(" at once")) + ", without a shot.", yes}};
+            if (!Campaign::playerDecides) m.answers.clear();
+            out.push_back(std::move(m));
+            continue;
+        }
         if (a.kind == States::Choice::Case) {                   // a crisis of others begins that concerns him, and his government does not mean to go far
             const auto& crisis = k.s.crisis(a.question);
             const std::string him = k.the(a.with), victim = q.target >= 0 ? k.the(q.target) : "";
@@ -1010,7 +1038,7 @@ bool sign(Campaign& c, const std::string& id, int answer) {
         if (answer == 2) c.answer(a.row, states::Reply::No);
         return true;
     }
-    static const char* const kind[] = {"day", "offer", "back", "terms", "stand", "raise", "host", "sue", "case"};
+    static const char* const kind[] = {"day", "offer", "back", "terms", "stand", "raise", "host", "sue", "case", "answer"};
     for (auto& a : c.cabinets.states.choices()) if ("order:" + d.questions[size_t(a.question)].id + ":" + kind[a.kind] + ":" + std::to_string(a.due) == id) {
         if (a.kind == States::Choice::Case && answer > 0) {
             int n = 0;

@@ -64,7 +64,7 @@ struct Question {                                               // something one
 struct Promise { int by, to, against, size; int needs = -1; }; // against -1: anybody; needs: a condition
 // A condition: facts that must hold all together. A fact is read from words, and a word nobody knows is an error when the file is read.
 struct Fact {
-    enum Kind : uint8_t { Done, Chosen, Open, Tried, Settled, Held, Fought, Dropped, War, AtWar, Beaten, Losing, Lost, Broken, Word, Level, Short, Season, From, Bread, Trains, Petrol, Army, Wary, Stands, Said, Inside, Anew, Since, Siege, Exile } kind = Done;        // Inside ("within:ES"): two governments fight for it; Anew: another one governs it than the one it had, after such a war or by a treaty; Since: so many months after a letter was answered
+    enum Kind : uint8_t { Done, Chosen, Open, Tried, Settled, Held, Fought, Dropped, War, AtWar, Beaten, Losing, Lost, Broken, Word, Level, Short, Season, From, Bread, Trains, Petrol, Army, Wary, Stands, Said, Inside, Anew, Since, Siege, Exile } kind = Done;        // Inside ("within:ES"): two governments fight for it; Anew: another one governs it than the one it had, after such a war, by a treaty, or because its head of state is gone over what he gave away or lost (leaders.tsv); Since: so many months after a letter was answered
     bool no = false;                                            // it must not hold
     bool either = false;                                        // or the next one: "level:FR-3|level:GB-3"
     int16_t a = -1, b = -1;
@@ -191,7 +191,7 @@ struct Data {
     std::vector<Ending> endings;                                // the first that fits counts
     struct Ground { int power, about, size; bool wants; Facts needs; std::string text; };            // grounds.tsv: what lies between two countries from before
     std::vector<Ground> grounds;
-    struct Leader { int power, from, until; std::string who; };  // leaders.tsv: for his page, and for nothing that is reckoned
+    struct Leader { int power, from, until; std::string who; Facts needs = {}; int chance = 100, least = 0, most = 0; std::string told = {}; };  // leaders.tsv: for his page, and for nothing that is reckoned. needs: who comes only if that has come about in this world; power -1: in every country that has no such row
     std::vector<Leader> leaders;
     struct Begun { std::string fact; int day; };
     std::vector<Begun> done;                                    // what has happened already on the first day
@@ -373,13 +373,14 @@ public:
     // Steps of a crisis of his state that are his to decide, from some days before. Without an order the Chancellery does what `force` says.
     struct Choice {
         int question = -1;
-        enum Kind : uint8_t { Day, Offer, Back, Terms, Stand, Raise, Host, Sue, Case } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go; an enemy asks for terms: fight on, or accept; somebody else attacks, and his government has come to the point of war over it: declare it, or stay out; in a crisis of others his government would call men up (Choice::rung), or a conference; his own government would ask the enemy for terms: ask, or fight on; a crisis of others that concerns him has begun, and his government goes no further than Choice::rung: he can
+        enum Kind : uint8_t { Day, Offer, Back, Terms, Stand, Raise, Host, Sue, Case, Answer } kind = Day;    // the day he set has come: attack, or let it rest; a conference offers less than all: attack all the same, or sign; somebody demands that the troops go back: stay, or go; an enemy asks for terms: fight on, or accept; somebody else attacks, and his government has come to the point of war over it: declare it, or stay out; in a crisis of others his government would call men up (Choice::rung), or a conference; his own government would ask the enemy for terms: ask, or fight on; a crisis of others that concerns him has begun, and his government goes no further than Choice::rung: he can; a demand is made on him, or a conference lays its terms before him, or troops walk in and his government would let them: refuse, or give way
         int8_t with = -1;                                       // whom it is about: the target, the host, the one who demands it
         int32_t due = 0;
         bool force = false;
         uint8_t rung = 0;                                       // Raise: 3 a part of the reservists, 4 the whole army, as Crisis::did
     };
     std::vector<Choice> choices() const;
+    bool summoned(int question) const;                           // the player's own country has to answer a demand, and has not yet
     // Stand can be put off once, by three days: whoever was promised something remembers it. And while somebody else's war or march lasts he can order either without having been asked.
     void wait(int question);
     // Of his own accord. An act of his state that is possible today lies on his desk from now on and is done on its day; never a crime of the state. And in a crisis of
@@ -466,7 +467,7 @@ public:
         int8_t claimant = -1;                                   // who asks: of the question, or whoever attacks
         int8_t host = -1;                                       // who called the conference
         uint8_t pressed = 0, warned = 0, fought = 0, called = 0, order = 0;
-        uint8_t mine = 0;                                       // of the player where he is neither claimant nor target: 1 his government wants war and he has been asked, 2 he stands by it, 3 he stays out; +8 he has put it off
+        uint8_t mine = 0;                                       // of the player where he is neither claimant nor target: 1 his government wants war and he has been asked, 2 he stands by it, 3 he stays out; +8 he has put it off. Where he is the target: 4 he refuses, 5 he gives way, 0 his government answers
         int32_t mineDue = -1;
         uint8_t rise = 0, limit = 0;                            // of the player in a crisis of others: the rung his government wants to go to and has asked him for; and one more than the highest he allows, 0: any
         uint8_t brief = 0;                                      // the player has been told of this crisis of others, 2: and has answered
@@ -491,7 +492,12 @@ public:
     int dreads(int p, int next = 0, bool all = false) const;    // whom it fears most, -1; next 1: and after that one. all: also whoever lies beyond the sea and is not at war with it: for its page
     std::vector<std::pair<int, int>> fightsFor(int p) const;    // whom it would fight for, by what an outsider reckons, and against whom: each against the one he has most to fear from
     bool pact(int a, int b) const;                              // they have signed not to attack each other, and it holds
-    const std::string& leader(int p) const;
+    std::string leader(int p) const;
+    // Who governs because of what has happened, and not by the calendar: a head of state who gave land away without a fight, or lost a war, may be gone. A function of the world and its seed, nothing is saved.
+    // day: since when.
+    const Data::Leader* successor(int p, int* day = nullptr) const;
+    bool mayFall(int p) const;                                  // for land given away without a fight, as far as anybody can tell beforehand
+    std::string succession(int p) const;                        // told on the morning on which it happens; "" on every other
     // What can be done, how it would be answered, and doing it. The same rules for every government; `by` is the player's in what he does, and whoever has a mind to it else.
     static constexpr int kAnswer = 3, kLies = 10, kOnce = 90;   // days until an answer; that a proposal lies on the player's desk; and in which the same question has the same answer. Ours
     std::vector<Deal> deals(int by, int to) const;              // that would change anything today

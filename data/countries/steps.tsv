@@ -40,3 +40,9 @@ PL	1936-01-01	3	drill	drill
 PL	1939-09-01	1	orders	order*3
 PL	1939-09-01	2	orders	order*6
 PL	1939-09-01	3	papers	paper
+RO	1936-01-01	1	economy	economy
+RO	1936-01-01	2	papers	paper
+RO	1936-01-01	3	drill	drill
+RO	1939-09-01	1	papers	paper
+RO	1939-09-01	2	economy	economy
+RO	1939-09-01	3	orders	order

@@ -95,3 +95,34 @@ The seventh country, since 24 December 2026, in both starts. It has no economy f
 - **Read by a second person** (24 December 2026). What was wrong, and what to look for elsewhere: a massacre under the wrong name because the column asked for a state; great crimes that our own facts.tsv had and the country's record had not; motives that no source names; a row of record_needs.tsv whose words stood in no line; letters with a year in them (a loan, a run on the bank, ships that arrive) but no `from:`; one that knew what somebody would say in September. About ten letters still rest partly on memory and say so.
 
 Not there: decisions about the army under Soviet rule (Anders), the resistance at home, and questions by quarter (`questions.tsv`): the letters do that work.
+
+## 7b. Romania
+
+The eighth country, since 24 December 2026, in both starts, in `data/countries/RO/`; books by the rule.
+
+- **1936:** friends who live far away, three neighbours who want land back, and oil. Paths: a drawer full of treaties (as it was, to the war beside Germany), three neighbours of one neighbour (the Little Entente against everybody), the river is enough (Titulescu's settlement with Moscow), not a metre.
+- **1939:** neutral, paid by both sides, and in danger. What Moscow, Budapest and Sofia demand in 1940 are the ordinary crises of `data/states/questions.tsv`; the player answers them himself.
+- **Decisions of its own** (`acts.tsv`, `effects.tsv`, kind `own`): oil for gold, talks with Sofia, leave for the harvest, guns around Ploiești, French officers.
+- **The record** tells apart what the state did (the citizenship law, the statute of 1940, Dorohoi, Iași, Bessarabia, Transnistria, Odessa, Bogdanovka), what the Iron Guard and the National Christian Party did, and what the Soviet Union and Hungary did to its people. No letter, paper, path or act touches any of it; whoever marches beside Germany is told so on the paper that asks him. From June 1940 on it rests on the final report of the International Commission of 2004, which Yad Vashem serves chapter by chapter; two letters of the war in the east (Maniu at the Dniester, the General before Odessa) say in one plain sentence what the army does beside them, and ask nothing about it.
+
+Not there: a change of government. King Carol goes and Antonescu comes by the calendar of names only; the Iron Guard's rising of January 1941 is not an event of the war.
+
+## 8. The road to a further country
+
+How Poland was made, for whoever makes the next one (Romania, then Turkey, then Sweden). It takes no code.
+
+1. **Files** in `data/countries/<ID>/`: `words.tsv`, `opening.tsv`, `sources.tsv`, `letters.txt`, `paths.txt`, `papers.tsv`, `aims.tsv`, `record.tsv`. No `economy` folder: the books are made by the rule (`lands_*.tsv`).
+2. **Rows** in `choose.tsv` and `front.tsv` (this makes it one of the main countries, and takes it out of "Another country"; lengths are in the head of front.tsv), `steps.tsv`, `record_needs.tsv`.
+3. **Letters:** `every !war:XX, !beaten:XX` with `post 30-42`, `every war:XX` with `post 3-6`, `every exile:XX` with `post 24-40`. `again 10` to `14` on what can come twice. Some thirty for the years of peace, else `test_letters` finds more than 95 days without a paper.
+4. **Effects** that do something with books made by the rule are those Poland uses: `dial floor.*`, `invest.floor`, `steel.civil`, `mix.<design>` of `lands_arms.tsv`, `goods`, `gold`, `alarm`, `favour`, `will`, `drill`, `staff`, `raise`, `dig`, `troops`, `landmark`.
+5. **Record:** a source for every line, nothing from memory. What the state did, what parties and crowds did, and what others did to its people have a `by` each. What the country does only because of a war gets rows in `record_needs.tsv`. Lines on other states follow `data/nation/facts.tsv` and the record of that state.
+6. **Checks,** seconds each: `out/test_letters XX`, `out/test_letters saves`, `out/test_paths data/states XX 4`, `out/test_aims`, `out/test_lands`, `out/test_powers opens`. Scripts to copy: `tools/dev/pl-test.txt`, `pl36-test.txt`; for a lost war `plsave-test.txt`, then `out/test_lands lose`, then `pllost-test.txt`.
+
+
+## 9. A demand on one's own country, and who governs after it
+
+**The answer.** Whoever leads a country on which a demand is made has the paper `order:<question>:answer:<day>` on his desk: refuse, or give way (`States::Choice::Answer`, `States::summoned`, text in `src/campaign/chancellery.cpp`). It holds for every country and every demand, for the terms of a conference about it, and for troops that march in where his own government would let them: then he has until the next day. Silence is what his government would have done, on the day on which it would have done it; worlds without an answer are the same as before (`out/test_states data/states quick`). Whoever has refused does not give way later by himself; if the day comes and the other side means it, there is war.
+
+**The government.** `data/states/leaders.tsv`: a row with `needs` comes only for a reason, with a chance and so many days after the land was signed away. `*` is the row for every country that has none of its own. No size of the game hangs on it, and no such change is a gain. `anew:RO` is true from that day on, in every table: letters, `record_needs.tsv`, acts. The words of the state (`words.tsv`) follow it: a government that has not come has not come in the words either (`Campaign::speechDay`).
+
+**To see it** without playing for months: `out/test_lands lead SAVE OUT Romania 25 transylvania` lets a saved war go on, led by that country, until that question is asked of it. Then `WW2_SAVES=<folder of OUT>` and `tools/dev/rosummer-test.txt` (no) or `royields-test.txt` (yes).

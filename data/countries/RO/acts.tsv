@@ -1,0 +1,8 @@
+# Acts of this state beside those of data/states/acts.tsv, in the same columns. The papers are in papers.tsv under the same id, what the answers do in effects.tsv.
+# own: nobody comes to it by himself; only a player who leads Romania can take it up. Such things were proposed at the time or lay near; the sizes are ours.
+id	power	do	about	size	against	needs	like	month	aim	lead	desk	text	reason
+ro_oilfirst	RO	own		0		held:prague,!war:RO,!beaten:GB		1939-05	0	0	7	Romania sells its free oil for gold	The sales to Britain and France beside the treaty with Germany went on until June 1940 (OILIRON_S and memory). The size is ours
+ro_smallpeace	RO	own		0		!held:dobruja,!open:dobruja,!war:RO		1937-06	0	0	14	Romania talks with Bulgaria about the south of Dobruja	In history it did so only under German eyes, on 7 September 1940 (WP_CRAIOVAT)
+ro_leave	RO	own		0		held:prague,!war:RO,season:6-9		1940-06	0	0	5	Romania sends every second man home for the harvest	Ours
+ro_wellguard	RO	own		0		held:austria,!war:RO		1939-06	0	0	10	Romania puts guns around the oil of Ploiești	Ours
+ro_mission	RO	own		0		!beaten:FR,!war:RO,!war:FR-DE		1937-03	0	0	14	French officers train the Romanian army	The French mission of 1916 to 1918 under General Berthelot was the example: memory

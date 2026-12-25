@@ -59,7 +59,7 @@ for i in ids:
     if months:
         first = min(m for m in months if m >= '1936-01')
         gone = [f'{y}-{m:02}' for y in range(1936, 1942) for m in range(1, 13) if first <= f'{y}-{m:02}' and f'{y}-{m:02}' not in months]
-        if gone and i not in ('ES', 'CN', 'PL'): wrong('record.tsv: months without a line: ' + ' '.join(gone))          # the heads of these three say which months have none, and why
+        if gone and i not in ('ES', 'CN', 'PL', 'RO'): wrong('record.tsv: months without a line: ' + ' '.join(gone))          # the heads of these say which months have none, and why
     for r in table(f'{home}/front.tsv')[1]:
         if r['id'] == i:
             for k, most in {'who': 97, 'hardly': 61, 'face': 112, 'try': 112, 'now': 300, 'ask1': 75, 'ask2': 75, 'ask3': 75}.items():

@@ -103,6 +103,7 @@ A question comes from his own cabinet and has a quarter. A **letter** comes from
 
 **For the years of peace were added** (France, section 7), for every country:
 - before the first letter `post 17-28`: days between two letters, by the seed; without it 8 to 16.
+- `anew:RO`: another government than the old one: after a war within, by a treaty, or because its head is gone over land that he gave away or a war that he lost (`data/states/leaders.tsv`).
 - `exile:PL`: the country is lost and its government fights on from a friend's land. `every exile:PL` below the letters of its own war is for what is written to it there, with a `post` of its own. Letters of peace need `!beaten:PL` as well: whoever is beaten is at war with nobody.
 - `every CONDITIONS` may come again further down and holds for all that follow: `every !war:FR` above, `every war:FR` before the letters of its own war, with a `post` of its own for the time in which it fights.
 - `recall CONDITIONS = SENTENCE`, as often as one likes: a paragraph more while that holds. So a letter of 1938 remembers what one of 1936 was answered, whatever it was.

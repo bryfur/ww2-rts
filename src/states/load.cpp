@@ -289,8 +289,17 @@ bool grounds(Data& d, const Table& t, std::string& error) {
 bool leaders(Data& d, const Table& t, std::string& error) {
     auto fail = [&](size_t row, const std::string& what) { error = t.where(row) + what; return false; };
     for (size_t i = 0; i < t.rows.size(); ++i) {
-        Data::Leader l{d.power(t.at(i, "power")), 0, INT32_MAX, t.at(i, "who")};
-        if (l.power < 0 || (!t.at(i, "from").empty() && !calendar::read(t.at(i, "from").c_str(), l.from)) || (!t.at(i, "until").empty() && !calendar::read(t.at(i, "until").c_str(), l.until))) return fail(i, "power or dates");
+        Data::Leader l{t.at(i, "power") == "*" ? -1 : d.power(t.at(i, "power")), 0, INT32_MAX, t.at(i, "who")};
+        if ((l.power < 0 && t.at(i, "power") != "*") || (!t.at(i, "from").empty() && !calendar::read(t.at(i, "from").c_str(), l.from)) || (!t.at(i, "until").empty() && !calendar::read(t.at(i, "until").c_str(), l.until))) return fail(i, "power or dates");
+        if (!t.at(i, "needs").empty()) {
+            std::string why;
+            if (l.power >= 0 && !parse(d, t.at(i, "needs"), l.needs, why)) return fail(i, why);
+            const std::string chance = t.at(i, "chance"), days = t.at(i, "days");
+            if (!chance.empty()) l.chance = std::atoi(chance.c_str());
+            if (!days.empty() && std::sscanf(days.c_str(), "%d-%d", &l.least, &l.most) != 2) return fail(i, "days: 4-12");
+            if (l.chance < 1 || l.chance > 100 || l.least < 0 || l.most < l.least) return fail(i, "chance or days");
+            l.told = t.at(i, "told");
+        }
         d.leaders.push_back(l);
     }
     return true;

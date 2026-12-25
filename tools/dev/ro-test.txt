@@ -1,0 +1,25 @@
+# start: --front
+# Romania, September 1939: its first page, its government, its record, a letter.
+wait 1
+click @menu:New_war
+wait 0.6
+click @list:RO
+wait 0.5
+shot ro-choose
+click @choose:begin
+expect begins as Romania, 1939
+wait 1
+shot ro-first
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+letter ro_warsaw
+wait 0.8
+shot ro-letter
+click @decide:later
+wait 0.3
+click @hud:government
+wait 0.8
+shot ro-government
+try @paths:away

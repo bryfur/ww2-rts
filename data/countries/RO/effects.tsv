@@ -1,0 +1,7 @@
+# What the acts of acts.tsv do (docs/questions.md, section 1): act, its id, the answer, needs, effects, note. All sizes are ours.
+quarter	topic	choice	needs	effects	note
+act	ro_oilfirst	1		gold 34;goods petrol -10;goods fueloil -8;alarm DE 6;favour GB 7 sold it oil and not Berlin;favour FR 5 sold it oil and not Berlin;alarm GB -4	
+act	ro_smallpeace	1		alarm BG -16;favour BG 14 offered it the south of Dobruja by itself;will -6;favour TR 5 made its peace with Bulgaria;favour YU 3 made its peace with Bulgaria	
+act	ro_leave	1		goods grain 90 in 40d;will 3;drill -6;alarm HU -3;alarm BG -2	
+act	ro_wellguard	1		dial floor.guns 92% for 3;landmark bunker 26.02 44.94 Ploiești in 40d;favour DE 3 guards the oil;favour GB 3 guards the oil;drill -2;will 1	
+act	ro_mission	1		drill 14;staff 97;gold -6;alarm DE 4;alarm HU 2;favour FR 5 asked for its officers	

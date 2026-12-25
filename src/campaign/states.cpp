@@ -194,6 +194,7 @@ void Campaign::govern() {
     }
     const std::vector<states::Act> today = k.states.morning(v);
     if (k.states.dealt()) strays();
+    for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && !nations[n].fallen) if (const std::string t = k.states.succession(int(p)); !t.empty()) say(Event::Note, n, seat(n), n == player ? 3 : 1, t);       // leaders.tsv
     for (const states::Act& a : today) {
         acts.push_back(a);
         const uint8_t by = a.by >= 0 ? k.nation[size_t(a.by)] : uint8_t(0), about = a.about >= 0 ? k.nation[size_t(a.about)] : uint8_t(0);

@@ -113,6 +113,15 @@ int Campaign::speechDay(uint8_t n, int day) const {
         const bool others = s && (n == s->half[1] || s->won == 1);
         return others ? std::max(day, int(r.likeFrom)) : std::min(day, int(r.likeFrom) - 1);
     }
+    // And where a government comes only for a reason (leaders.tsv, needs): the words of its days if it is there, those of the days before it if it is not.
+    if (const int p = cabinets ? cabinets.power[n] : -1; p >= 0) {
+        const auto* now = cabinets.states.successor(p);
+        for (auto& l : cabinets.data->leaders) if (l.power == p && !l.needs.empty() && l.from > 0) {
+            int last = l.from - 1;                              // of the old one: a day or two may lie between them, in which half of the offices have changed hands
+            for (auto& o : cabinets.data->leaders) if (o.power == p && o.needs.empty() && o.until < l.from && o.until > l.from - 10) last = std::min(last, int(o.until));
+            day = &l == now ? std::max(day, l.from) : now && now->from >= l.from ? day : std::min(day, last);
+        }
+    }
     return day;
 }
 void Campaign::eras() const {

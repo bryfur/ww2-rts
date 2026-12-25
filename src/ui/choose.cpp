@@ -153,9 +153,14 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     const int half = (int(all.size()) - first + 1) / 2;
     const float high = std::min(27.0f, 274.0f / float(std::max(1, half))) * s;
     // Six stand 45 apart; the more there are, the closer and the smaller, so that the last of them ends above the words below the list.
-    const float step = std::min(45.0f, 274.0f / float(std::max(1, first))), large = std::min(25.0f, step * 0.66f), round = std::min(14.5f, step * 0.4f);
+    // From nine on they stand in two columns.
+    const int beside = first > 8 ? (first + 1) / 2 : first;
+    const float step = std::min(45.0f, 274.0f / float(std::max(1, beside))), large = std::min(first > 8 ? 20.0f : 25.0f, step * 0.66f), round = std::min(first > 8 ? 12.0f : 14.5f, step * 0.4f), broad = 176 * s;
     auto row = [&](size_t i) {
-        if (int(i) < first) return Rect{x - 14 * s, top_ + (262 + step * float(i)) * s, x + 60 * s + p.headWidth(all[i]->name, large * z), top_ + (262 + step * float(i + 1)) * s};
+        if (int(i) < first) {
+            const float x0 = x - 14 * s + float(int(i) / std::max(1, beside)) * broad, y0 = top_ + (262 + step * float(int(i) % std::max(1, beside))) * s;
+            return Rect{x0, y0, first > 8 ? x0 + broad - 8 * s : x + 60 * s + p.headWidth(all[i]->name, large * z), y0 + step * s};
+        }
         const int k = int(i) - first;
         const float x0 = x - 14 * s + float(k / half) * wide, y0 = top_ + 262 * s + float(k % half) * high;
         return Rect{x0, y0, x0 + wide - 6 * s, y0 + high};
@@ -180,13 +185,16 @@ void Ui::choosePage(Paint& p, app::Game& g) {
     }
     hots_.push_back({{0, 0, W, H}, [this, over_, first] { if (over_ >= 0) who_ = over_, wide_ = over_ >= first, sound::play(sound::Cue::Pencil); }, {}});
     menuShade(p, 0, 1);
-    if (wide_) p.t.shade(0, 0, x + 2 * wide + 150 * s, H, alpha(kNight, 0.62f), alpha(kNight, 0));      // two columns reach further over the map than one
+    if (wide_ || first > 8) p.t.shade(0, 0, x + 2 * wide + 150 * s, H, alpha(kNight, 0.62f), alpha(kNight, 0));      // two columns reach further over the map than one
 
     // Their emblems over their capitals.
     for (int pass = 0; pass < 2; ++pass) for (size_t i = 0; i < all.size(); ++i) if (listed(i) || int(i) == who_) for (auto& t : g.war->ground->cities) if (const bool sel = int(i) == who_; sel == (pass == 1) && t.capital && g.war->nations[t.country].name == all[i]->name) {
         const Pixel q = p.at({g.war->ground->mapX(t.cell), g.war->ground->mapY(t.cell)});
         if (!q.ok) continue;
         const float r = (sel ? 21 : int(i) == over_ ? 17 : wide_ ? 11.5f : 14.5f) * map, y = q.y - 9 * map - r, a = all[i]->later.empty() ? 1 : 0.55f;
+        bool under = false;                                     // beneath the list it would stand between two names
+        for (size_t k = 0; k < all.size(); ++k) if (listed(k)) if (const Rect o = row(k); q.x + r > o.x0 && q.x - r < o.x1 && q.y > o.y0 && y - r < o.y1) under = true;
+        if (under) continue;
         p.t.line(q.x, q.y, q.x, y + r, 1.6f * map, alpha(rgb(0x2b2520), a));
         if (sel) p.t.disc(q.x, y, r + 3.2f * map, kCream, 0);
         p.emblem(q.x, y, r, all[i]->name, a);
@@ -219,7 +227,7 @@ void Ui::choosePage(Paint& p, app::Game& g) {
         const bool sel = int(i) == who_, near = int(i) == over_, live = all[i]->later.empty();
         float& k = wayLit_["who:" + all[i]->id];
         k = moves_ ? k + std::clamp((sel ? 1.0f : near ? 0.5f : 0.0f) - k, -p.v.dt * 8, p.v.dt * 8) : sel ? 1.0f : near ? 0.5f : 0.0f;
-        if (sel) p.t.shade(r.x0, r.y0 + 2 * s, all[i]->more ? r.x1 : x + 270 * s, r.y1 - 2 * s, alpha(kTicket, 0.55f * k), alpha(kTicket, 0));
+        if (sel) p.t.shade(r.x0, r.y0 + 2 * s, all[i]->more || first > 8 ? r.x1 : x + 270 * s, r.y1 - 2 * s, alpha(kTicket, 0.55f * k), alpha(kTicket, 0));
         if (k > 0.01f) p.t.box(r.x0, r.y0 + 2 * s, r.x0 + 3.5f * s, r.y1 - 2 * s, alpha(kTicket, k));
         if (all[i]->more) {                                     // a line of the small list
             p.emblem(r.x0 + 25 * s, (r.y0 + r.y1) / 2, 9 * s, all[i]->name), p.head(r.x0 + 42 * s, (r.y0 + r.y1) / 2 + 6 * s, all[i]->name, 17 * z, mix(rgb(0xcfc4ad), kCream, k));
@@ -230,7 +238,7 @@ void Ui::choosePage(Paint& p, app::Game& g) {
             }, {}, "list:" + all[i]->id});
             continue;
         }
-        const float in = x + 7 * s * k;
+        const float in = r.x0 + 14 * s + 7 * s * k;
         p.emblem(in + 15 * s, (r.y0 + r.y1) / 2, round * s, all[i]->name, live ? 1 : 0.55f);
         p.head(in + 42 * s, (r.y0 + r.y1) / 2 + large * 0.36f * s, all[i]->name, large * z, alpha(mix(rgb(0xcfc4ad), kCream, k), live ? 1 : 0.6f));
         hots_.push_back({r, [this, &g, i] {

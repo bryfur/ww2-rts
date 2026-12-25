@@ -164,7 +164,7 @@ int States::promised(int by, int to, int against) const {
 // Whoever goes to war with France because Germany is at war with it stands beside Germany, whatever its word was worth a day before: Italy fought on in the summer of 1940 with "nobody else at war on our side", and guarded its border with Germany.
 bool States::joined(int p, int with, int against) const {
     for (size_t r = 0; r < data->acts.size(); ++r) if (const Row& a = data->acts[r]; a.power == p && a.what == Row::Join && done_[r] >= 0 && std::find(a.about.begin(), a.about.end(), against) != a.about.end())
-        for (auto& f : a.needs) if (f.kind == Fact::War && !f.no && (f.a == with || f.b == with)) return true;
+        for (auto& f : a.needs) if (f.kind == Fact::War && !f.no) for (int x : a.about) if ((f.a == with && f.b == x) || (f.b == with && f.a == x)) return true;       // at whose side: he fights one of those whom the row names. "war:IT-GB" in the row of 1941 makes no friend of Britain
     return false;
 }
 int States::pledged(int by, int to, int against) const {

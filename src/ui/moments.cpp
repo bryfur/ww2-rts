@@ -199,7 +199,11 @@ bool Ui::tellStory(app::Game& g, Story s) {
         const Nation& us = c.nations[me];
         auto own = [](int64_t n) { return thousands(n < 10000 ? n : (n + 50) / 100 * 100); };        // no staff knows its dead of a month to the last man
         // Of a war within the war only the other side's dead are known by themselves: "the war has cost us 76,900, and the enemy about 3,000", said the paper on the day Amsterdam fell, and meant Poland's too.
-        const bool late = loser != me && since >= 0 && us.warSince >= 0 && since > us.warSince + 20 * 24;
+        // Nor where others did nearly all of it: "it has cost us 830, and the enemy about 190,000", read Moscow of Poland in October 1939.
+        const int64_t mine = us.dead - account_.before.dead;
+        bool others = false;
+        for (size_t i = 1; i < c.nations.size() && i < 64; ++i) others |= int(i) != me && loser < books.size() && (books[loser].foes.has(int(i)) || c.enemies(uint8_t(i), loser)) && c.nations[i].dead > mine * 4;
+        const bool late = loser != me && ((since >= 0 && us.warSince >= 0 && since > us.warSince + 20 * 24) || (others && n.dead > mine * 20));
         if (late) s.facts.insert("late");
         if (!late && us.dead - account_.before.dead > 50) put("ourdead", own(us.dead - account_.before.dead));
         if (us.prisoners - account_.before.prisoners > 50) both("ourtaken", own(us.prisoners - account_.before.prisoners));

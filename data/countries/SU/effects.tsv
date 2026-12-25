@@ -114,7 +114,7 @@ act	bordersilence	1		alarm PL -3;alarm RO -3;favour PL 4 kept our troops back fr
 1938-Q1	Regiments led by captains	1	!war:SU			
 1938-Q1	Regiments led by captains	2		drill 25;pace SU -15 for 6		
 1938-Q1	Regiments led by captains	3		staff 95;drill 8		
-1939-Q3	What the troops do this autumn	1	!war:SU,!war:DE-PL			
+1939-Q3	What the troops do this autumn	1	!war:SU,!war:DE-PL,!beaten:PL			
 1939-Q3	What the troops do this autumn	2		drill 25;alarm PL 5;alarm DE 3;alarm RO 3		
 1939-Q3	What the troops do this autumn	3		drill -6;alarm PL -2		
 1940-Q1	Two lines to the border	1	!war:SU			

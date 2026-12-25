@@ -25,7 +25,7 @@ war.on_us	text	-	{Seen} of [its|their] divisions have been seen near the border.
 war.on_us	text	-	About {army} men stand in the field against us. We have {ourarmy}.
 war.on_us	text	-	{Friends} at war on our side.
 war.on_us	text	alone !pledged	Nobody else is at war on our side.
-war.on_us	brief	-	{Who} [is|are] at war with us as well.
+war.on_us	brief	-	{Who} [is|are] at war with us.
 war.on_us	means	-	{Pledged} promised to stand by us, but nobody has come in yet. Until then we are alone.
 war.on_us	means	alone border	We are alone. Decide where we hold: {ours} divisions stand near the border, {behind} further back.
 war.on_us	means	border	Decide where we hold: {ours} divisions stand near the border, {behind} further back.
@@ -42,7 +42,7 @@ war.by_us	text	-	{why}
 war.by_us	text	-	{Seen} of [its|their] divisions have been seen near the border.
 war.by_us	text	-	About {army} men stand in the field against us. We have {ourarmy}.
 war.by_us	text	-	{Friends} at war on our side.
-war.by_us	brief	-	We are at war with {whom} as well.
+war.by_us	brief	-	We are at war with {whom}.
 war.by_us	means	border	Decide where we attack: {ours} divisions stand near the border, {behind} further back.
 war.by_us	means	-	[It has|They have] no border with us. Decide whether troops go by sea, or whether we wait.
 war.by_us	go	border	See the border
@@ -53,7 +53,7 @@ war.with_us	text	-	[It is|They are] at war with {whom}.
 war.with_us	text	-	{why}
 war.with_us	text	-	[Its army counts|Their armies count] about {army} men.
 war.with_us	text	-	It is the {day} day of the war.
-war.with_us	brief	-	{Who} [is|are] at war with {whom} too.
+war.with_us	brief	-	{Who} [is|are] at war with {whom}.
 war.with_us	means	border	{Whom} has to divide its army now. See which divisions it takes from our front.
 war.with_us	means	-	[It has|They have] no border with {whom}. Until [its|their] troops come we hold by ourselves.
 war.with_us	go	border	See where they meet
@@ -68,7 +68,7 @@ war.on_friend	text	-	{why}
 war.on_friend	text	!several	{Whom} fights on our side. Its army counts about {army2} men.
 war.on_friend	text	several	{Whom} are on our side now. Together their armies count about {army2} men.
 war.on_friend	text	-	It is the {day} day of the war.
-war.on_friend	brief	-	{Who} [is|are] at war with {whom} too.
+war.on_friend	brief	-	{Who} [is|are] at war with {whom}.
 war.on_friend	means	foe	Our enemy has another front now. Decide whether to attack while it is busy there.
 war.on_friend	means	-	We are not at war with {who}. Decide whether we help {whom}.
 war.on_friend	go	border	See where they meet
@@ -81,7 +81,7 @@ war.others	text	undeclared !border	There was no declaration of war.
 war.others	text	attack !undeclared border	[Its|Their] troops crossed the border {when}.
 war.others	text	-	{why}
 war.others	text	-	{Who} [has|have] about {army} men in the field, {whom} about {army2}.
-war.others	brief	-	{Who} [is|are] at war with {whom} too.
+war.others	brief	-	{Who} [is|are] at war with {whom}.
 war.others	means	coming	The decision is made: our own declaration of war follows.
 war.others	means	spoils	The secret protocol with Berlin gives us the eastern half of Poland. You will have to decide whether the Red Army marches.
 war.others	means	vow	We have promised to stand by {whom}. You will have to decide whether we keep our word.
@@ -143,7 +143,7 @@ capital.theirs	text	-	{Takers} troops hold the {people} capital after {days} of 
 capital.theirs	text	-	{share} % of the country is still in {people} hands.
 capital.theirs	text	-	The war has cost us {ourdead} killed and wounded, and the enemy about {theirdead}.
 capital.theirs	text	late	The {people} army has lost about {theirdead} killed and wounded.
-capital.theirs	brief	-	{Town} has fallen too.
+capital.theirs	brief	-	{Town} has fallen.
 capital.theirs	means	-	We know of {left} divisions that still fight. Decide whether to follow them, or to turn elsewhere.
 capital.theirs	means	-	The war with {whose} goes on until its army lays down its arms.
 capital.theirs	go	-	See {Town}
@@ -161,14 +161,14 @@ capital.friend	head	-	{Town} has fallen
 capital.friend	text	-	{Takers} troops hold the capital of {whose}, which fights on our side.
 capital.friend	text	-	{share} % of the country is still in {people} hands, and {left} divisions stand in the field.
 capital.friend	text	-	The war has cost the {people} army {theirdead} killed and wounded.
-capital.friend	brief	-	{Town} has fallen too.
+capital.friend	brief	-	{Town} has fallen.
 capital.friend	means	-	If {whose} gives up, the enemy divisions there are free to come to us.
 capital.friend	go	-	See {Town}
 capital.others	picture	-	city empty smoke
 capital.others	head	-	{Town} has fallen
 capital.others	text	-	{Takers} troops hold the {people} capital after {days} of war.
 capital.others	text	-	{share} % of the country is still in {people} hands.
-capital.others	brief	-	{Town} has fallen too.
+capital.others	brief	-	{Town} has fallen.
 capital.others	means	-	We are not at war with {whose}.
 capital.others	go	-	See {Town}
 capital.free	picture	-	empty march

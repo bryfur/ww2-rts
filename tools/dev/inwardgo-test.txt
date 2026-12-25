@@ -1,0 +1,22 @@
+# start: --front
+# "Do we march into Belgium?" (src/campaign/inward.cpp): in a war saved three days after Germany fell upon Belgium the paper comes within the hour; To Breda as well is signed, and the armies march. WW2_SAVES must name a folder with that war in it.
+wait 1
+click @menu:Continue
+wait 1.5
+try @story:go
+try @read:away
+try @found:read
+try @ask:wait
+key 4
+go
+sit 20 8000:00
+expect chancellery: Do we march into Belgium\?
+meet @answer:4
+shot inwardgo1
+click @answer:4
+wait 0.3
+click @decide:yes
+expect found: 1st Army marches into Belgium, to hold from .*Breda.* to
+expect found: 7th Army marches into Belgium, to hold from
+wait 0.5
+shot inwardgo2

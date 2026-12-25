@@ -11,6 +11,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <array>
 #include <map>
 using namespace campaign;
 
@@ -74,7 +75,7 @@ int beside_(char** argv, const Ground& europe, const Ground& there, const map::G
     return failures;
 }
 // Both sides on their squares: a war begun on `start`, woken in its first hour; who stands where, how the front lies about Hankow, some days of it, and the save.
-int front(char** argv, const Ground& europe, const Ground& there, const map::Globe& globe, int days, const std::string& start) {
+int front(char** argv, const Ground& europe, const Ground& there, const map::Globe& globe, int days, const std::string& start, uint64_t seed) {
     const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
     map::World world;
     std::string error;
@@ -82,7 +83,7 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
     Campaign c;
     const Files files = findFiles(argv[0]);
     if (!world.open(data + "/europe.map", data + "/europe.vec", error) || !readStart(files, world, std::make_shared<Ground>(europe), c, error, notes, start)) return printf("FAIL  %s\n", error.c_str()), 1;
-    notes.clear();
+    notes.clear(), c.seed = seed;
     const auto laid = std::chrono::steady_clock::now();
     lay(c, there, globe, c.hour / 24, files.own + "/../world", notes);
     printf("      its squares and armies are made ready in %.0f ms\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - laid).count() * 1000);
@@ -130,6 +131,7 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
         }
     };
     picture();
+    { std::map<std::string, int> planes; for (auto& w : c.wings) if (c.ground->sheet(w.cell)) planes[c.nations[w.nation].name] += w.planes; for (auto& [n, k] : planes) printf("      %-20s %4d aircraft\n", n.c_str(), k); }
     size_t seen = c.events.size();
     if (slow) { for (int h = 0; h < days * 24; ++h) alone.step(), c.step(); for (Campaign* w : {&alone, &c}) { printf("%s\n", w == &c ? "awake" : "alone"); watch(true, 1000); for (int h = 0; h < 48; ++h) w->step(); watch(false); } return failures; }
     double took[2] = {};
@@ -141,6 +143,7 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
     printf("      an hour of it: %.1f ms, and %.1f ms with that chart asleep\n", took[1] / std::max(1, days * 24) * 1000, took[0] / std::max(1, days * 24) * 1000);
     int lines = 0;
     for (; seen < c.events.size(); ++seen) if (const Event& e = c.events[seen]; e.nation >= kFar && lines++ < 60) printf("      %s\n", e.text.c_str());
+    { std::map<std::string, std::array<int, 3>> air; for (auto& w : c.wings) if (c.ground->sheet(w.cell)) { auto& a = air[c.nations[w.nation].name]; a[0] += w.planes, a[1] += w.start, a[2] += w.sortie != Sortie::Rest; } for (auto& [n, a] : air) printf("      %-20s %4d of %4d aircraft, %d groups in the air today\n", n.c_str(), a[0], a[1], a[2]); }
     told(), picture();
     // Who thinks of an attack, and what weighs for and against it: tenths of points.
     for (int n = kFar; n < c.here(); ++n) for (int o = kFar; o < c.here(); ++o) if (c.enemies(uint8_t(n), uint8_t(o))) if (const auto q = c.offensive(uint8_t(n), uint8_t(o))) {
@@ -182,7 +185,7 @@ int real(int argc, char** argv, map::World&, const std::shared_ptr<Ground>& euro
         const std::string law = q < 0 ? "off the squares" : c.nations[c.law[size_t(q)]].name, owner = q < 0 ? "" : c.nations[c.owner[size_t(q)]].name;
         check(q >= 0 && c.ground->sheet(q) == 1 && law == k.law && owner == k.owner, (std::string(k.what) + ": of " + law + ", held by " + owner).c_str(), q);
     }
-    if (argc > 4 && std::string(argv[4]) == "front") return front(argv, *europe, *there, *asia.globe, days, argc > 5 ? argv[5] : "1939-09-01");
+    if (argc > 4 && std::string(argv[4]) == "front") return front(argv, *europe, *there, *asia.globe, days, argc > 5 ? argv[5] : "1939-09-01", seed);
     return days ? beside_(argv, *europe, *there, asia.globe.get(), days, days * 12, seed) : failures;
 }
 }  // namespace

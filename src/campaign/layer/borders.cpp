@@ -151,6 +151,17 @@ static void fronts(const Borders::Held& c, const Ground& g, std::vector<Borders:
                 if (it == starts.end() || used[size_t(it->second)]) break;
                 k = size_t(it->second);
             }
+            // On the further chart it ends at the coast: what runs on over water goes. (Europe's lines are as they were.)
+            const auto wet = [&](const std::pair<float, float>& q) {
+                const int x = int(std::lround(q.first)), y = int(std::lround(q.second));
+                return x < 0 || y < 0 || x >= g.w || y >= g.h || !g.land[size_t(y * g.w + x)];
+            };
+            if (g.sheets.size() > 1 && p.front().second > float(g.sheets[1].row - 1) && p.front() != p.back()) {
+                while (p.size() > 2 && wet(p.back()) && wet(p[p.size() - 2])) p.pop_back();
+                size_t from = 0;
+                while (p.size() - from > 2 && wet(p[from]) && wet(p[from + 1])) ++from;
+                p.erase(p.begin(), p.begin() + long(from));
+            }
             Borders::Line l;
             l.third = pass > 0;
             if (pass == 2) {                                    // which country's halves: those about its middle

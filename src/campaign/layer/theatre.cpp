@@ -34,6 +34,7 @@ uint32_t fade(uint32_t c, float a) { return (c & 0xffffff) | uint32_t(float(c >>
 constexpr uint32_t kOurs = 0xffa85a28u, kTheirs = 0xff2a28b4u;                      // 0xAABBGGRR: blue and red, as on staff maps
 constexpr float kWide = 1.42f;
 
+constexpr const char* kComing = "The armies of East Asia are taking their places";
 constexpr double kNear = 1.5e6;                                 // metres: from so near a war on the further chart is fought on its squares. Ours
 class Theatre : public Layer {
 public:
@@ -180,14 +181,16 @@ std::vector<map::World::Square> Theatre::held(const Campaign& c) {
     if (!c.farLand || r.sheets.size() < 2) return out;
     const Ground::Sheet& s = r.sheets[1];
     const int dx = int(std::lround((s.x0 - map::east(1) - map::kX0) / kCell)), dy = int(std::lround((s.y0 - map::kY0) / kCell));
-    for (int q = s.row * r.w; q < int(r.size()); ++q) if (r.land[size_t(q)]) if (const int k = r.pieceOf(q); k >= 0 && c.owner[size_t(q)] != c.farHolds[size_t(k)] && c.owner[size_t(q)] < c.farLand->realm.size())
-        out.push_back({uint16_t(r.x(q) + dx), uint16_t(r.y(q) - s.row + dy), c.farLand->realm[c.owner[size_t(q)]]});
+    for (int q = s.row * r.w; q < int(r.size()); ++q) if (r.land[size_t(q)]) if (const int k = r.pieceOf(q); k >= 0) {
+        const uint8_t his = c.command(c.owner[size_t(q)]) ? c.master(c.owner[size_t(q)]) : c.owner[size_t(q)];
+        if (his != c.farHolds[size_t(k)] && his < c.farLand->realm.size() && c.farLand->realm[his]) out.push_back({uint16_t(r.x(q) + dx), uint16_t(r.y(q) - s.row + dy), c.farLand->realm[his]});
+    }
     return out;
 }
 
 // Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
 void Theatre::chancellery(Game& g) {
-    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:") || id.starts_with("ally:") || id.starts_with("deal:") || id.starts_with("hold:") || id.starts_with("side:"); };        // chancellery.cpp
+    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:") || id.starts_with("ally:") || id.starts_with("deal:") || id.starts_with("hold:") || id.starts_with("side:") || id.starts_with("inward:"); };        // chancellery.cpp
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
         if (a.id.starts_with("begin:")) {                       // of his own accord: the page "What we could do"
@@ -212,6 +215,7 @@ void Theatre::chancellery(Game& g) {
     }
     for (auto& f : war_->overseas) if (f.nation == war_->player) mix(f.host), mix(f.wants), mix(f.until);
     if (const auto* s = war_->choice()) mix(s->since);
+    if (war_->inward.since) mix(war_->inward.since), mix(war_->inward.said);
     if (desk_ == stamp) return;
     desk_ = stamp;
     const std::string desk = ui::office(g, "government", "The government");
@@ -243,13 +247,14 @@ const battlefield::Far* Theatre::further(Game& g, bool wait) {
     if (far_.ground) return &far_;
     if (!farComing_.valid()) {
         if (!g.world || far_.globe) return nullptr;             // a globe without squares: it has been tried
-        farComing_ = std::async(std::launch::async, [folder = g.world->folder] {
+        farComing_ = std::async(std::launch::async, [folder = g.world->folder, seen = g.worlds[1]] {
             map::openCharts(2);
-            map::World w;                                       // of its own: the one that is drawn is another object every few days
+            map::World own;                                     // a second one is some hundred megabytes: only if there is none yet. Of the one that is drawn only what never changes is read, and which kilometres are land
+            map::World& w = seen ? *seen : own;
             std::string error;
-            w.chart = 1;
+            if (!seen) w.chart = 1;
             battlefield::Far f;
-            if (w.open(folder + "asia.map", folder + "asia.vec", error)) f.ground = readGround(w, error), f.globe = w.globe, f.sky = map::Weather::of(folder + "asia.sky", error);
+            if (seen || w.open(folder + "asia.map", folder + "asia.vec", error)) f.ground = readGround(w, error), f.globe = w.globe, f.sky = map::Weather::of(folder + "asia.sky", error);
             if (!f.ground) fprintf(stderr, "Asia's squares: %s\n", error.c_str());
             return f;
         });
@@ -266,7 +271,7 @@ void Theatre::rouse(const View& v, Game& g) {
     if (!g.wakes && g.worlds[1] && map::chartOf(v.camera.x) == 1 && v.camera.dist < kNear)
         for (size_t n = kFar; n < war_->nations.size() && !g.wakes; ++n) for (size_t o = kFar; o < war_->nations.size() && !g.wakes; ++o) g.wakes = war_->nations[n].foes.has(int(o));
     if (!g.wakes || none_ || (fights_ && fights_->busy())) return;
-    if (!std::exchange(comes_, true)) g.word = "The armies of East Asia are taking their places", g.report("Asia: its armies are on their way");
+    if (!std::exchange(comes_, true)) g.word = kComing, g.report("Asia: its armies are on their way");
     const battlefield::Far* far = further(g, g.patient);
     if (!far) {
         if (!farComing_.valid()) none_ = true, g.wakes = false, g.word = "The armies of East Asia cannot be shown: a part of the map is missing", g.report("Asia: no squares");
@@ -275,6 +280,7 @@ void Theatre::rouse(const View& v, Game& g) {
     std::vector<std::string> notes;
     if (battlefield::ready(*war_, findFiles("."), *far, notes)) war_->wake(), takenOn_ = seenHour_ = version_ = -1, borders_.forget(), g.report("Asia is awake: " + std::to_string(war_->units.size()) + " divisions");
     else none_ = true;
+    g.unsaid = kComing;
     if (war_->awake() && !war_->arrays) notes.push_back("Asia: nobody stands there");
     for (auto& n : notes) fprintf(stderr, "%s\n", n.c_str());
     g.wakes = false;

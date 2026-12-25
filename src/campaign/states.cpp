@@ -210,6 +210,7 @@ void Campaign::govern() {
             if (by != player || !a.due) { note(ours ? 2 : 1); break; }
             [[fallthrough]];
         case states::What::Told:                                // what he took up himself: he sees what came of it
+            if (by != player && a.row >= 0 && k.data->acts[size_t(a.row)].hushed) { say(Event::Note, by, -1, 0, a.text, true).other = about; break; }          // Rome read in November 1939 that the Red Army breaks up its tank corps
             if (const std::string more = by == player ? outcome(*this, a.row) : ""; more.empty()) note(2);
             else say(Event::Note, by, -1, 2, a.text + "." + more).other = about;
             break;

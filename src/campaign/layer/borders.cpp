@@ -157,9 +157,9 @@ static void fronts(const Borders::Held& c, const Ground& g, std::vector<Borders:
                 return x < 0 || y < 0 || x >= g.w || y >= g.h || !g.land[size_t(y * g.w + x)];
             };
             if (g.sheets.size() > 1 && p.front().second > float(g.sheets[1].row - 1) && p.front() != p.back()) {
-                while (p.size() > 2 && wet(p.back()) && wet(p[p.size() - 2])) p.pop_back();
+                while (p.size() > 2 && wet(p.back())) p.pop_back();
                 size_t from = 0;
-                while (p.size() - from > 2 && wet(p[from]) && wet(p[from + 1])) ++from;
+                while (p.size() - from > 2 && wet(p[from])) ++from;
                 p.erase(p.begin(), p.begin() + long(from));
             }
             Borders::Line l;

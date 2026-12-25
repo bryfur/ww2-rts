@@ -385,7 +385,7 @@ void Campaign::farWar() {
         if (!p.town && p.done >= 500 && p.done < 1000 && !town.empty()) p.town = true, say(Event::Note, p.by, -1, 1, name(p.by) + " takes " + town).other = h;
         if (p.done >= 1000) fell.push_back(k);
         else if (p.done <= -120 || (p.town && p.done < 300) || (!p.town && day - p.since > 200)) {      // beaten back
-            say(Event::Note, h, -1, 1, town.empty() || !p.town ? name(p.by) + "'s attack on " + (town.empty() ? P[k].name : town) + " is beaten off" : name(P[k].owner == h ? h : farHolds[k]) + " is back in " + town).other = p.by;
+            say(Event::Note, h, -1, 1, town.empty() || !p.town ? name(p.by) + "'s attack on " + (town.empty() ? P[k].name : town) + " is beaten off" : "The troops of " + name(P[k].owner == h ? h : farHolds[k]) + " are back in " + town).other = p.by;
             p.done = FarPush::kOver, p.since = day;
         } else if (p.town && day - p.since > 300) say(Event::Note, p.by, -1, 1, name(p.by) + " gives up " + town).other = h, p.done = FarPush::kOver, p.since = day;       // it cost more to hold than it was worth
     }

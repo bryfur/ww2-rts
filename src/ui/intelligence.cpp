@@ -69,7 +69,7 @@ Ui::Gap Ui::intelGap(const app::Game& g) const {
     std::map<int, Army> armies;
     std::vector<int> ours;
     for (auto& u : c.units) if (c.friends(me, u.nation) && u.inField()) if (std::none_of(ours.begin(), ours.end(), [&](int k) { return c.ground->apart(k, u.cell) < 12; })) ours.push_back(u.cell);
-    for (auto& k : all) if ((c.enemies(me, k.nation) || (!c.war(me) && !countries.empty() && k.nation == countries[0] && (c.war(k.nation) || c.called(k.nation) >= 0))) && !k.name.empty() && !k.brigade) {
+    for (auto& k : all) if (!c.nations[k.nation].fallen && (c.enemies(me, k.nation) || (!c.war(me) && !countries.empty() && k.nation == countries[0] && (c.war(k.nation) || c.called(k.nation) >= 0))) && !k.name.empty() && !k.brigade) {
         int h = k.hq;
         while (h >= 0 && c.hqs[size_t(h)].level < 2) h = c.hqs[size_t(h)].parent;
         if (h < 0 || c.hqs[size_t(h)].level != 2) continue;

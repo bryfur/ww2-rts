@@ -234,6 +234,8 @@ void Ui::hear(app::Game& g, const Event& e) {
     case Event::War: n.weight = 3, n.mark = e.other == me ? 2 : 0, kind = follows(c, e) ? -1 : e.other == me || (!ours && c.enemies(me, e.other)) ? WarDeclared : -1, told = kind < 0 && e.nation != me && (e.other == me || (!c.war(me) && idOf(c, me) != "DE" && !follows(c, e) && (c.seat(e.nation) >= 0 || c.seat(e.other) >= 0))); break;       // two from beyond the map: the diary has it. Wars among others go into the diary only, but whoever is at peace himself is told
     case Event::TownFalls: n.mark = ours ? 1 : foe ? 2 : 0, kind = ours ? TownTaken : foe ? TownLost : -1; great = heed(Matter::CapitalFalls) == Heed::Stops && std::any_of(c.ground->cities.begin(), c.ground->cities.end(), [&](auto& k) { return k.capital && k.cell == e.cell; }) && !(e.nation != c.law[size_t(e.cell)] && c.nations[c.law[size_t(e.cell)]].fallen); break;
     case Event::Lost: case Event::Interned:
+        // Where: "31st Infantry Division Calabria lays down its arms" said it in Rome, and nobody could guess that it was in the desert. A sector of works bears the name of its place.
+        if (e.nation == me && e.cell >= 0 && e.unit >= 0 && c.types[size_t(c.units[size_t(e.unit)].type)].kind != Type::Fortress) { const std::string at = english(c.place(e.cell)); t += (at.find(" of ") == std::string::npos ? " at " : " ") + at; }
         n.mark = ours ? 2 : foe ? 1 : 0, kind = e.nation == me ? FormationLost : foe ? EnemyLost : -1;
         if (e.nation != me && e.unit >= 0) if (const std::string who = people(whose); t.find(who) == std::string::npos) t = who + " " + t;       // their numbers are the same as ours
         break;

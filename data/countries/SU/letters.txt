@@ -848,7 +848,7 @@ writer Army Commander Timoshenko, Leningrad
 title Twelve days
 place 30.10 60.20 The Karelian Isthmus
 sign tents
-need war:SU-FI, !beaten:FI
+need war:SU-FI, !beaten:FI, lost:SU-1
 weight 86
 days 8
 text The plan had said twelve days. Our divisions went into the woods in columns, on roads, in the uniforms of autumn. The Finns wear white and come on skis. In front of the main line the tanks go ahead and are alone when they arrive.

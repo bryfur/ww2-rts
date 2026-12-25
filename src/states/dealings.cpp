@@ -14,13 +14,44 @@ std::string upper(std::string s) { if (!s.empty() && s[0] >= 'a' && s[0] <= 'z')
 std::string low(std::string t) { if (t.rfind("The ", 0) == 0 || t.rfind("Bases ", 0) == 0) t[0] = char(t[0] - 'A' + 'a'); return t; }
 }  // namespace
 
-const std::string& States::leader(int p) const {
+const Data::Leader* States::successor(int p, int* since_) const {
+    const Data::Leader* now = nullptr;
+    int from = -1;
+    const bool own = std::any_of(data->leaders.begin(), data->leaders.end(), [&](auto& l) { return l.power == p && !l.needs.empty(); });
+    for (size_t i = 0; i < data->leaders.size(); ++i) {
+        const auto& l = data->leaders[i];
+        if (l.power == p ? l.needs.empty() || !holds(l.needs) : l.power >= 0 || own) continue;
+        int given = -1;                                         // the day on which the last of that land was signed away
+        auto gave = [&](size_t q) { const Crisis& c = crises_[q]; if (data->questions[q].target == p && c.stage == Settled && !c.fought) given = std::max(given, c.moved); };
+        if (l.power < 0) for (size_t q = 0; q < crises_.size(); ++q) gave(q);
+        else for (auto& f : l.needs) if (f.kind == Fact::Held && !f.no) gave(size_t(f.a));
+        const bool beaten = std::any_of(l.needs.begin(), l.needs.end(), [](auto& f) { return f.kind == Fact::Beaten; });
+        if (l.power < 0 && given < 0) continue;
+        if (int(roll(p, 940, int(i)) % 100) >= l.chance) continue;
+        const int day = given >= 0 ? given + l.least + int(roll(p, 941, int(i)) % uint32_t(l.most - l.least + 1)) : beaten ? 0 : l.from;
+        if (last_.day >= day && day >= from) now = &l, from = day;
+    }
+    if (since_) *since_ = from;
+    return now;
+}
+bool States::mayFall(int p) const {
+    return !successor(p) && std::any_of(data->leaders.begin(), data->leaders.end(), [&](auto& l) { return (l.power < 0 || l.power == p) && l.most > 0; });
+}
+std::string States::succession(int p) const {
+    int day = -1;
+    const Data::Leader* l = successor(p, &day);
+    if (!l || day != last_.day) return "";
+    return l->told.empty() ? "The government of " + the(p) + " has fallen over the land that it gave away" : l->told;
+}
+std::string States::leader(int p) const {
     static const std::string none;
     const Data::Step* last = nullptr;                           // whom a path has brought there
     for (auto& s : data->steps) if (!s.leader.empty() && data->acts[size_t(s.row)].power == p && done_[size_t(s.row)] >= 0 && (!last || done_[size_t(s.row)] >= done_[size_t(last->row)])) last = &s;
     if (last) return last->leader;
-    for (auto& l : data->leaders) if (l.power == p && last_.day >= l.from && last_.day <= l.until) return l.who;
-    return none;
+    if (int day = -1; const Data::Leader* l = successor(p, &day)) return l->power >= 0 ? l->who : l->who + ", since " + calendar::words(day);
+    const Data::Leader* last_one = nullptr;                     // by the calendar; whoever has not been overthrown stays, also after the day on which he was
+    for (auto& l : data->leaders) if (l.power == p && l.needs.empty() && last_.day >= l.from) { if (last_.day <= l.until) return l.who; last_one = &l; }
+    return last_one ? last_one->who : none;
 }
 
 // One beyond the sea whose fleet, money and factories weigh more than those of the power he stands nearest to: he does not turn to it for help.

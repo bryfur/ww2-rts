@@ -3,8 +3,11 @@
 //   out/test_lands show Poland 1939-09-01 [DIR]     one of them month by month; DIR: its tables are written there, for out/economy --data DIR
 //   out/test_lands war 1939-09-01 24 [SEED]         a war that nobody plays, day by day: who has books, what they cost, how the others stand; a day that takes twenty seconds says where it is
 //   out/test_lands week Poland 1939-09-01 30        a war or a peace on the map, led by the player: so many days, an order abroad, saved and opened
+//   out/test_lands lead FILE OUT Romania 30         a saved war goes on, led from now on by another country, until somebody asks something of it in a crisis or so many days are over; written as a save of that country
 //   out/test_lands lose FILE OUT 1939-09-01 50      a saved war of the game goes on, the player's staffs left to themselves, until his army is beaten or so many days are over, and then so many more (a sixth argument); written as a save, to look at what comes then
+#include "battlefield.hpp"
 #include "campaign.hpp"
+#include "chancellery.hpp"
 #include "diplomacy.hpp"
 #include "map/world.hpp"
 #include "nation/compare.hpp"
@@ -42,6 +45,27 @@ int main(int argc, char** argv) {
     if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
     auto ground = readGround(world, error);
     if (!ground) return printf("FAIL  %s\n", error.c_str()), 1;
+    if (what == "lead") {
+        savefile::File f;
+        if (argc < 5 || !savefile::read(argv[2], f, error) || !f.find("theatre")) return printf("FAIL  %s\n", error.c_str()), 1;
+        auto war = battlefield::open(world, findFiles(argv[0]), *ground, f, nullptr, error);
+        if (!war) return printf("FAIL  %s\n", error.c_str()), 1;
+        Campaign& c = *war->campaign;
+        for (size_t i = 1; i < c.nations.size(); ++i) if (c.nations[i].name == argv[4]) c.player = uint8_t(i);
+        const int p = c.cabinets.power[c.player], until = c.hour + 24 * (argc > 5 ? std::atoi(argv[5]) : 30);
+        std::erase_if(c.lands, [&](auto& k) { return !k.rule && k.nation != c.player; });         // whoever led before keeps no books of his own any more
+        Campaign::playerDecides = true, c.cabinets.states.player = p;
+        size_t told = c.events.size();
+        const auto asked = [&] { for (auto& m : memos(c)) if (!m.answers.empty() && !m.id.starts_with("letter") && !m.id.starts_with("matter")) return m.id + ": " + m.title; return std::string(); };
+        std::string was = asked(), now = was;
+        while (c.hour < until && (now.empty() || now == was)) { c.step(); if (c.hour % 24 == 5) now = asked(); }
+        for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; e.nation == c.player && e.weight > 0) printf("%s  %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str());
+        printf("%s leads %s on %s: %s; %s governs\n", argv[4], c.nations[c.player].name.c_str(), dateOf(c.hour / 24).c_str(), now.empty() ? "nobody asks anything" : now.c_str(), c.cabinets.states.leader(p).c_str());
+        for (auto& q : f.parts) if (q.name == "theatre") q.bytes = c.save(); else if (q.name == "country") { const std::string n = argv[4]; q.bytes.assign(n.begin(), n.end()); } else if (q.name == "desk") { char t[80]; const int n = std::snprintf(t, sizeof t, "camera %.0f %.0f 1100000\nmorning 6\n", c.ground->mapX(c.seat(c.player)), c.ground->mapY(c.seat(c.player))); q.bytes.assign(t, t + n); } else if (q.name == "broken") q.bytes.clear(); else if (q.name == "clock") { const auto at = uint32_t((c.hour - 1) * 3600 + 60); for (int b = 0; b < 4; ++b) q.bytes[size_t(b)] = uint8_t(at >> 8 * b); }
+        f.head.minutes = int64_t(c.hour) * 60, f.head.written += 60, f.head.line = std::string(argv[4]) + ", " + dateOf(c.hour / 24);
+        if (!savefile::write(argv[3], f, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+        return 0;
+    }
     if (what == "lose") {
         savefile::File f;
         Campaign c;

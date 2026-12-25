@@ -24,8 +24,8 @@ SU			Joseph Stalin, secretary of the Party
 PL		1939-09-16	President Ignacy Mościcki, Marshal Edward Rydz-Śmigły and Foreign Minister Józef Beck				
 PL	1939-09-30		General Władysław Sikorski, abroad				
 CZ		1938-10-05	President Edvard Beneš				
-CZ	1938-10-06		General Jan Syrový, acting	held:sudetenland	90	3-10	President Beneš of Czechoslovakia resigns after the loss of its mountains
-CZ	1938-11-30		President Emil Hácha	held:sudetenland	90	50-70	Czechoslovakia has a new president, Emil Hácha
+CZ	1938-10-06		General Jan Syrový, acting	settled:sudetenland|held:sudetenland	90	3-10	President Beneš of Czechoslovakia resigns after the loss of its mountains
+CZ	1938-11-30		President Emil Hácha	settled:sudetenland|held:sudetenland	90	50-70	Czechoslovakia has a new president, Emil Hácha
 AT		1938-03-11	Kurt Schuschnigg, Chancellor				
 BE		1937-11-22	King Leopold III; Prime Minister Paul van Zeeland				
 BE	1937-11-23	1938-05-14	King Leopold III; Prime Minister Paul-Émile Janson				
@@ -48,8 +48,8 @@ FI	1940-12-19		President Risto Ryti
 EE			Konstantin Päts				
 LV			Kārlis Ulmanis				
 LT			President Antanas Smetona				
-RO		1940-09-05	King Carol II				
-RO	1940-09-06		General Ion Antonescu; King Michael	held:bessarabia,held:transylvania,!fought:bessarabia,!fought:transylvania	85	3-14	King Carol II gives up the throne of Romania after the loss of its land. General Ion Antonescu governs from now on, without a parliament, and with the Iron Guard
+RO		1940-09-04	King Carol II				
+RO	1940-09-06		General Ion Antonescu; King Michael	settled:bessarabia|held:bessarabia,settled:transylvania|held:transylvania,!fought:bessarabia,!fought:transylvania	85	3-14	King Carol II gives up the throne of Romania after the loss of its land. General Ion Antonescu governs from now on, without a parliament, and with the Iron Guard
 HU		1936-10-05	Regent Miklós Horthy; Prime Minister Gyula Gömbös				
 HU	1936-10-06	1938-05-13	Regent Miklós Horthy; Prime Minister Kálmán Darányi				
 HU	1938-05-14	1939-02-15	Regent Miklós Horthy; Prime Minister Béla Imrédy				

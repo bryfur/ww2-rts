@@ -118,3 +118,11 @@ How Poland was made, for whoever makes the next one (Romania, then Turkey, then 
 5. **Record:** a source for every line, nothing from memory. What the state did, what parties and crowds did, and what others did to its people have a `by` each. What the country does only because of a war gets rows in `record_needs.tsv`. Lines on other states follow `data/nation/facts.tsv` and the record of that state.
 6. **Checks,** seconds each: `out/test_letters XX`, `out/test_letters saves`, `out/test_paths data/states XX 4`, `out/test_aims`, `out/test_lands`, `out/test_powers opens`. Scripts to copy: `tools/dev/pl-test.txt`, `pl36-test.txt`; for a lost war `plsave-test.txt`, then `out/test_lands lose`, then `pllost-test.txt`.
 
+
+## 9. A demand on one's own country, and who governs after it
+
+**The answer.** Whoever leads a country on which a demand is made has the paper `order:<question>:answer:<day>` on his desk: refuse, or give way (`States::Choice::Answer`, `States::summoned`, text in `src/campaign/chancellery.cpp`). It holds for every country and every demand, for the terms of a conference about it, and for troops that march in where his own government would let them: then he has until the next day. Silence is what his government would have done, on the day on which it would have done it; worlds without an answer are the same as before (`out/test_states data/states quick`). Whoever has refused does not give way later by himself; if the day comes and the other side means it, there is war.
+
+**The government.** `data/states/leaders.tsv`: a row with `needs` comes only for a reason, with a chance and so many days after the land was signed away. `*` is the row for every country that has none of its own. No size of the game hangs on it, and no such change is a gain. `anew:RO` is true from that day on, in every table: letters, `record_needs.tsv`, acts. The words of the state (`words.tsv`) follow it: a government that has not come has not come in the words either (`Campaign::speechDay`).
+
+**To see it** without playing for months: `out/test_lands lead SAVE OUT Romania 25 transylvania` lets a saved war go on, led by that country, until that question is asked of it. Then `WW2_SAVES=<folder of OUT>` and `tools/dev/rosummer-test.txt` (no) or `royields-test.txt` (yes).

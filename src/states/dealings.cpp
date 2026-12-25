@@ -24,7 +24,7 @@ const Data::Leader* States::successor(int p, int* since_) const {
         int given = -1;                                         // the day on which the last of that land was signed away
         auto gave = [&](size_t q) { const Crisis& c = crises_[q]; if (data->questions[q].target == p && c.stage == Settled && !c.fought) given = std::max(given, c.moved); };
         if (l.power < 0) for (size_t q = 0; q < crises_.size(); ++q) gave(q);
-        else for (auto& f : l.needs) if (f.kind == Fact::Held && !f.no) gave(size_t(f.a));
+        else for (auto& f : l.needs) if ((f.kind == Fact::Held || f.kind == Fact::Settled) && !f.no) gave(size_t(f.a));
         const bool beaten = std::any_of(l.needs.begin(), l.needs.end(), [](auto& f) { return f.kind == Fact::Beaten; });
         if (l.power < 0 && given < 0) continue;
         if (int(roll(p, 940, int(i)) % 100) >= l.chance) continue;

@@ -419,6 +419,7 @@ void States::look(int q) {
             continue;
         }
         c.did[p] = does;
+        if (p == player && summoned(q)) continue;               // what we say to a demand on ourselves lies on his desk as well
         if (p == player && does >= Fights) continue;            // whether we fight lies on his desk this morning: nobody tells the world before he has signed
         if (!last_.side[p].foes.has(by) && (!last_.side[p].foes || does <= Covers)) act(what[does], p, by, q, -1, tell(p));       // who is at war has called up already
     }
@@ -1290,7 +1291,7 @@ States::Speech States::speech(int p, int q, const Sum& s, const Crisis& c, int s
     // Whoever lies beyond an ocean and has given no word there has no border to man and nobody to call up for it: "The United States may man its border" stood in the paper of 1 September 1939.
     const int firm = data->far(p) && (by < 0 || !data->far(by) || colony(q)) && s.word <= 0 && p != k.target && !last_.side[p].foes.has(by) ? std::min(s.firm(), kCover - 1) : s.firm();
     if (by < 0) return {" is not asked", {}};
-    const std::string him = us(by), ally = self.leans.empty() ? "" : the(self.leans[0]), victim = k.target >= 0 && k.target != p ? us(k.target) : "";
+    const std::string him = us(by), victim = k.target >= 0 && k.target != p ? us(k.target) : "";
     const bool fighting = last_.side[p].foes.has(by), mine = p == k.target;
     // "will fight", "will probably fight", "may fight": nobody abroad knows its temper.
     auto may = [&](const std::string& what) { return (sure == Report::Certain ? " will " : sure == Report::Likely ? " will probably " : " may ") + what; };
@@ -1305,8 +1306,11 @@ States::Speech States::speech(int p, int q, const Sum& s, const Crisis& c, int s
     std::string worry = "another war";
     for (auto& w : data->troubles) if (w.power == p && last_.day >= w.from && last_.day < w.until && holds(w.needs, last_)) { worry = w.text; break; }
     std::vector<std::pair<int, std::string>> l;                 // what drives it, or what holds it back; what is said already is no reason
-    if (firm >= (mine ? kFight : kCover)) l = {{s.stake, mine ? "it is defending its own land" : s.stake >= 250 ? "its own border is at stake" : "it does not want " + him + " to grow stronger"}, {s.word > 0 ? s.word + 10000 : 0, mine ? "it has the word of its friends" : victim.empty() ? "it gave its word" : "it gave " + victim + " its word"}, {fighting ? 0 : s.alarm, "it no longer trusts " + him}, {s.company, (self.leans.empty() ? "" : self.leans[0] == player ? (s.company >= 250 ? "we are fighting at its side" : "we stand beside it") : ally + (s.company >= 250 ? " is fighting at its side" : " stands beside it"))}, {fighting ? 0 : s.deed / 2, him == "us" ? "we have used force" : him + " has used force"}, {s.will / 2, "it is determined to fight"}};
-    else l = {{-s.company, s.company <= -250 ? "its friends are pressing it to give way" : ally + " will not move"}, {s.fear, "its generals think " + him + " too strong"}, {s.trouble, "it is held back by " + worry}, {250 - s.stake, "its own land is not at stake"}};
+    int friend_ = -1;                                           // whom it looks to: the first of them who still stands
+    for (int a : self.leans) if (a != by && !last_.side[a].beaten) { friend_ = a; break; }
+    const std::string ally = friend_ < 0 ? "" : the(friend_), alone = friend_ < 0 ? "nobody who could help is left" : ally + " will not move";
+    if (firm >= (mine ? kFight : kCover)) l = {{s.stake, mine ? "it is defending its own land" : s.stake >= 250 ? "its own border is at stake" : "it does not want " + him + " to grow stronger"}, {s.word > 0 ? s.word + 10000 : 0, mine ? "it has the word of its friends" : victim.empty() ? "it gave its word" : "it gave " + victim + " its word"}, {fighting ? 0 : s.alarm, "it no longer trusts " + him}, {s.company, (friend_ < 0 ? "" : friend_ == player ? (s.company >= 250 ? "we are fighting at its side" : "we stand beside it") : ally + (s.company >= 250 ? " is fighting at its side" : " stands beside it"))}, {fighting ? 0 : s.deed / 2, him == "us" ? "we have used force" : him + " has used force"}, {s.will / 2, "it is determined to fight"}};
+    else l = {{-s.company, s.company <= -250 ? "its friends are pressing it to give way" : alone}, {s.fear, "its generals think " + him + " too strong"}, {s.trouble, "it is held back by " + worry}, {250 - s.stake, "its own land is not at stake"}};
     std::stable_sort(l.begin(), l.end(), [](auto& a, auto& b) { return a.first > b.first; });
     if (l[0].first > 0) t.why.push_back(l[0].second);
     if (l[1].first > 60) t.why.push_back(l[1].second);

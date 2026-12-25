@@ -18,7 +18,6 @@ click @answer:2
 wait 0.2
 click @decide:yes
 wait 0.5
-key space
-until 7680:00 later settled
+until 7600:00 later
 wait 0.5
 shot rosummer-gone

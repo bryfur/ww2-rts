@@ -3,7 +3,7 @@
 //   out/test_lands show Poland 1939-09-01 [DIR]     one of them month by month; DIR: its tables are written there, for out/economy --data DIR
 //   out/test_lands war 1939-09-01 24 [SEED]         a war that nobody plays, day by day: who has books, what they cost, how the others stand; a day that takes twenty seconds says where it is
 //   out/test_lands week Poland 1939-09-01 30        a war or a peace on the map, led by the player: so many days, an order abroad, saved and opened
-//   out/test_lands lead FILE OUT Romania 30         a saved war goes on, led from now on by another country, until somebody asks something of it in a crisis or so many days are over; written as a save of that country
+//   out/test_lands lead FILE OUT Romania 30 [transylvania]     a saved war goes on, led from now on by another country, until somebody asks something of it in a crisis (or just of that one; what else comes is left without an answer) or so many days are over; written as a save of that country
 //   out/test_lands lose FILE OUT 1939-09-01 50      a saved war of the game goes on, the player's staffs left to themselves, until his army is beaten or so many days are over, and then so many more (a sixth argument); written as a save, to look at what comes then
 #include "battlefield.hpp"
 #include "campaign.hpp"
@@ -56,7 +56,7 @@ int main(int argc, char** argv) {
         std::erase_if(c.lands, [&](auto& k) { return !k.rule && k.nation != c.player; });         // whoever led before keeps no books of his own any more
         Campaign::playerDecides = true, c.cabinets.states.player = p;
         size_t told = c.events.size();
-        const auto asked = [&] { for (auto& m : memos(c)) if (!m.answers.empty() && !m.id.starts_with("letter") && !m.id.starts_with("matter")) return m.id + ": " + m.title; return std::string(); };
+        const auto asked = [&] { for (auto& m : memos(c)) if (!m.answers.empty() && !m.id.starts_with("letter") && !m.id.starts_with("matter") && (argc < 7 || m.id.find(argv[6]) != m.id.npos)) return m.id + ": " + m.title; return std::string(); };
         std::string was = asked(), now = was;
         while (c.hour < until && (now.empty() || now == was)) { c.step(); if (c.hour % 24 == 5) now = asked(); }
         for (; told < c.events.size(); ++told) if (const auto& e = c.events[told]; e.nation == c.player && e.weight > 0) printf("%s  %s\n", dateOf(e.hour / 24).c_str(), e.text.c_str());

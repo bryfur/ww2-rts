@@ -192,6 +192,9 @@ void Ui::choosePage(Paint& p, app::Game& g) {
         const Pixel q = p.at({g.war->ground->mapX(t.cell), g.war->ground->mapY(t.cell)});
         if (!q.ok) continue;
         const float r = (sel ? 21 : int(i) == over_ ? 17 : wide_ ? 11.5f : 14.5f) * map, y = q.y - 9 * map - r, a = all[i]->later.empty() ? 1 : 0.55f;
+        bool under = false;                                     // beneath the list it would stand between two names
+        for (size_t k = 0; k < all.size(); ++k) if (listed(k)) if (const Rect o = row(k); q.x + r > o.x0 && q.x - r < o.x1 && q.y > o.y0 && y - r < o.y1) under = true;
+        if (under) continue;
         p.t.line(q.x, q.y, q.x, y + r, 1.6f * map, alpha(rgb(0x2b2520), a));
         if (sel) p.t.disc(q.x, y, r + 3.2f * map, kCream, 0);
         p.emblem(q.x, y, r, all[i]->name, a);

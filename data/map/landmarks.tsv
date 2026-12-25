@@ -846,3 +846,116 @@ building	Walls of Jerusalem 109	Landmark_JerusalemWallA_1	35.227642	31.775508	27
 ground	Haram, court	square	35.235600	31.778000	99.0	0	460	270			read off the streets of the map
 ground	Mount of Olives	grove	35.242500	31.779000	80.0	0	700	260			read off the streets of the map
 ground	Damascus, before the mosque	square	36.305500	33.511500	90.0	0	60	40			read off the streets of the map
+building	St John's Cathedral, Warsaw	Landmark_StJohnWarsaw_1	21.013611	52.248889	308.8	0	33	63	42		place: Wikidata Q648754; set between the streets of the map
+building	Holy Cross Church, Warsaw	Landmark_HolyCrossWarsaw_1	21.016667	52.238611	108.8	0	31	74	54		place: Wikidata Q1440735; set between the streets of the map
+building	St Anne's, Warsaw	Landmark_StAnneWarsaw_1	21.014218	52.246189	278.8	0	24	62	28		place: Wikidata Q1798910; set between the streets of the map
+building	Church of the Saviour, Warsaw	Landmark_SaviourWarsaw_1	21.017900	52.220000	278.8	0	40	58	87		place: Wikidata none: general knowledge; set between the streets of the map
+building	St Florian's, Warsaw	Landmark_StFlorianWarsaw_1	21.032100	52.251200	308.8	0	31	63	75		place: Wikidata none: general knowledge; set between the streets of the map
+building	Saxon Palace	Landmark_SaxonPalace_1	21.011389	52.241111	108.8	0	158	48	22		place: Wikidata Q1393493; set between the streets of the map
+building	Grand Theatre, Warsaw	Landmark_GrandTheatreWarsaw_1	21.011000	52.243000	15.8	0	202	78	36		place: Wikidata Q376169; set between the streets of the map
+building	Sigismund's Column	Landmark_SigismundsColumn_1	21.013389	52.247250	15.8	12	10	10	23		place: Wikidata Q958585; set between the streets of the map
+building	Viceroy's Palace, Warsaw	Landmark_NamiestnikowskiPalace_1	21.015833	52.242778	288.8	0	72	72	22		place: Wikidata Q608932; set between the streets of the map
+building	Krasiński Palace	Landmark_KrasinskiPalace_1	21.003889	52.249167	105.8	0	80	26	25		place: Wikidata Q1760658; set between the streets of the map
+building	Wilanów Palace	Landmark_WilanowPalace_1	21.090278	52.165278	278.9	0	86	98	31		place: Wikidata Q47473; set between the streets of the map
+building	Łazienki Palace	Landmark_Lazienki_1	21.035820	52.215120	15.8	0	68	32	17		place: Wikidata Q345276; set between the streets of the map
+building	New main station, Warsaw	Landmark_MainStationWarsaw_1	21.006000	52.229300	18.8	0	180	64	21		place: Wikidata none: general knowledge; set between the streets of the map
+building	St Alexander's, Warsaw	Landmark_StAlexanderWarsaw_1	21.022700	52.229300	195.8	0	36	46	47		place: Wikidata none: general knowledge; set between the streets of the map
+building	Evangelical Church, Warsaw	Landmark_EvangelicalWarsaw_1	21.010800	52.239300	195.8	0	46	46	58		place: Wikidata none: general knowledge; set between the streets of the map
+building	Telephone building, Warsaw	Landmark_TelephoneWarsaw_1	21.004200	52.236200	108.8	0	26	22	51		place: Wikidata none: general knowledge; set between the streets of the map
+building	St Mary Magdalene, Praga	Landmark_MaryMagdalenePraga_1	21.034300	52.255400	285.8	0	27	40	38		place: Wikidata none: general knowledge; set between the streets of the map
+building	Polytechnic, Warsaw	Landmark_PolytechnicWarsaw_1	21.010556	52.220278	80.8	0	94	86	26		place: Wikidata Q1718656; set between the streets of the map
+building	National Museum, Warsaw	Landmark_MuseumWarsaw_1	21.024900	52.231700	18.8	0	151	71	17		place: Wikidata none: general knowledge; set between the streets of the map
+building	Citadel, southern gate	Landmark_CitadelGateWarsaw_1	21.000000	52.263200	340.8	0	48	13	13		place: Wikidata Q206212; set between the streets of the map
+ground	Piłsudski Square	square	21.012400	52.241400	90.0	0	150	120			read off the streets of the map
+ground	Saxon Garden	grove	21.008500	52.240800	0.0	0	380	270			read off the streets of the map
+ground	Castle Square	square	21.013500	52.247300	60.0	0	90	70			read off the streets of the map
+ground	Theatre Square	square	21.011300	52.243700	0.0	0	160	60			read off the streets of the map
+ground	Łazienki Park	grove	21.034000	52.214500	75.0	0	1100	640			read off the streets of the map
+ground	Krasiński Garden	grove	21.001500	52.248800	0.0	0	270	240			read off the streets of the map
+ground	Wilanów, garden	grove	21.092500	52.166000	80.0	0	420	230			read off the streets of the map
+ground	Citadel, slopes	lawn	21.001000	52.265000	30.0	0	620	460			read off the streets of the map
+building	Winter Palace	Landmark_WinterPalace_1	30.314491	59.940479	43.4	0	212	154	38		place: Wikidata Q182147; set between the streets of the map
+building	General Staff	Landmark_GeneralStaff_1	30.316794	59.938394	223.4	0	396	124	38		place: Wikidata Q2622043; set between the streets of the map
+building	Alexander Column	Landmark_AlexanderColumn_1	30.315833	59.939167	43.4	25	10	10	48		place: Wikidata Q907366; set between the streets of the map
+building	Admiralty	Landmark_Admiralty_1	30.307811	59.937962	45.0	0	408	170	73		place: Wikidata Q359185; set between the streets of the map
+building	St Isaac's Cathedral	Landmark_StIsaac_1	30.305950	59.934047	33.8	0	107	103	102		place: Wikidata Q215423; set between the streets of the map
+building	Kazan Cathedral, Leningrad	Landmark_KazanCathedral_1	30.324594	59.934228	175.0	0	121	106	72		place: Wikidata Q404571; set between the streets of the map
+building	Saviour on the Blood	Landmark_SaviourOnBlood_1	30.328611	59.940000	272.0	0	30	56	77		place: Wikidata Q215208; set between the streets of the map
+building	Peter and Paul Cathedral	Landmark_PeterPaulCathedral_1	30.316667	59.950278	290.8	0	30	66	123		place: Wikidata Q736587; set between the streets of the map
+building	Peter and Paul Fortress	Landmark_PeterPaulFortress_1	30.316667	59.950000	28.0	0	690	322	15		place: Wikidata Q38646; set between the streets of the map
+building	Smolny	Landmark_Smolny_1	30.395000	59.948611	293.8	0	184	122	81		place: Wikidata Q2330130; set between the streets of the map
+building	Old Exchange and rostral columns	Landmark_ExchangeLeningrad_1	30.304520	59.943556	113.8	0	113	126	32		place: Wikidata Q2367636; set between the streets of the map
+building	Mosque, Leningrad	Landmark_MosqueLeningrad_1	30.323900	59.955100	23.8	0	34	43	49		place: Wikidata none: general knowledge; set between the streets of the map
+building	Trinity Cathedral, Leningrad	Landmark_TrinityCathedral_1	30.306000	59.916500	278.8	0	72	82	80		place: Wikidata Q762242; set between the streets of the map
+building	Naval Cathedral	Landmark_NavalCathedral_1	30.300000	59.922300	286.8	0	46	46	51		place: Wikidata none: general knowledge; set between the streets of the map
+building	Kunstkamera	Landmark_Kunstkamera_1	30.304444	59.941667	45.0	0	98	22	46		place: Wikidata Q1277585; set between the streets of the map
+building	St Michael's Castle	Landmark_StMichaelsCastle_1	30.337639	59.940417	10.8	0	92	95	60		place: Wikidata Q2000542; set between the streets of the map
+building	Narva Gate	Landmark_NarvaGate_1	30.273823	59.900842	158.7	40	29	14	30		place: Wikidata Q867321; set between the streets of the map
+building	Pushkin Theatre, Leningrad	Landmark_Alexandrinsky_1	30.336314	59.931775	175.0	0	77	91	31		place: Wikidata Q1186567; set between the streets of the map
+building	Moscow station, Leningrad	Landmark_MoscowStation_1	30.362917	59.927792	199.0	0	112	192	38		place: Wikidata Q139318; set between the streets of the map
+building	Mariinsky Theatre	Landmark_Mariinsky_1	30.296111	59.925556	298.8	0	88	64	28		place: Wikidata Q207028; set between the streets of the map
+bridge	Palace Bridge	Landmark_PalaceBridge_1	30.308297	59.941064			420			5	the crossing on the map; arches: WikipediaQ148970
+bridge	Trinity Bridge	Landmark_TrinityBridge_1	30.327683	59.948642			565			9	the crossing on the map; arches: WikipediaQ2060757
+bridge	Lieutenant Schmidt Bridge	Landmark_SchmidtBridge_1	30.289505	59.935054			334			7	the crossing on the map; arches: WikipediaQ649396
+ground	Palace Square	square	30.316000	59.939000	43.0	0	290	150			read off the streets of the map
+ground	Admiralty Garden	grove	30.309000	59.936100	45.0	0	430	90			read off the streets of the map
+ground	Field of Mars	lawn	30.331800	59.943600	175.0	0	260	330			read off the streets of the map
+ground	Summer Garden	grove	30.335700	59.944800	100.0	0	480	200			read off the streets of the map
+ground	St Isaac's Square	square	30.308500	59.931800	105.0	0	200	110			read off the streets of the map
+ground	St Isaac's, garden	grove	30.303800	59.935500	45.0	0	140	130			read off the streets of the map
+ground	Fortress, ground	gravel	30.314500	59.950000	28.0	0	420	150			read off the streets of the map
+ground	Point of the island	square	30.306200	59.944000	90.0	0	150	60			read off the streets of the map
+ground	Kazan Square	lawn	30.324600	59.934800	175.0	0	80	40			read off the streets of the map
+ground	Michael Garden	grove	30.331500	59.940500	5.0	0	330	220			read off the streets of the map
+building	Cologne Cathedral	Landmark_CologneCathedral_1	6.958333	50.941389	259.0	0	90	148	157		place: Wikidata Q4176; set between the streets of the map
+building	Great St Martin	Landmark_GreatStMartin_1	6.961839	50.938492	259.0	0	46	72	75		place: Wikidata Q564520; set between the streets of the map
+building	Cologne main station	Landmark_CologneStation_1	6.960685	50.941742	332.0	0	253	112	40		place: Wikidata Q1954; set between the streets of the map
+building	Town hall, Cologne	Landmark_TownHallCologne_1	6.959300	50.938000	267.9	0	50	26	61		place: Wikidata Q323556; set between the streets of the map
+building	St Gereon	Landmark_StGereon_1	6.945800	50.943100	261.8	0	25	54	48		place: Wikidata none: general knowledge; set between the streets of the map
+building	St Maria im Kapitol	Landmark_StMariaKapitol_1	6.958611	50.934639	261.9	0	46	84	28		place: Wikidata Q598352; set between the streets of the map
+building	Holy Apostles, Cologne	Landmark_StApostelnCologne_1	6.937400	50.936600	261.8	0	42	78	67		place: Wikidata none: general knowledge; set between the streets of the map
+building	St Kunibert	Landmark_StKunibertCologne_1	6.962200	50.946800	267.9	0	32	70	60		place: Wikidata none: general knowledge; set between the streets of the map
+building	Fair tower, Deutz	Landmark_FairTowerCologne_1	6.976200	50.946500	274.9	0	212	100	80		place: Wikidata none: general knowledge; set between the streets of the map
+building	Hansa tower	Landmark_HansaTower_1	6.948000	50.946200	124.8	0	84	62	65		place: Wikidata none: general knowledge; set between the streets of the map
+bridge	Hohenzollern Bridge	Landmark_HohenzollernBridge_1	6.965772	50.941382			243	29		3	the crossing on the map; arches: WikipediaQ696762
+bridge	Suspension bridge, Deutz	Landmark_DeutzBridge_1	6.965666	50.936318			448			1	the crossing on the map; arches: WikipediaQ316976
+ground	Cathedral square	square	6.957200	50.941200	349.0	0	190	130			read off the streets of the map
+ground	Rhine gardens	lawn	6.963200	50.938500	78.0	0	330	34			read off the streets of the map
+ground	Fair grounds, Rhine park	grove	6.973500	50.947500	75.0	0	600	130			read off the streets of the map
+building	Royal Palace, Madrid	Landmark_RoyalPalaceMadrid_1	-3.714293	40.417542	345.6	0	146	232	52		place: Wikidata Q171517; set between the streets of the map
+building	Palace of Communications, Madrid	Landmark_CibelesPalace_1	-3.691500	40.418900	223.6	0	134	92	70		place: Wikidata Q1849031; set between the streets of the map
+building	Puerta de Alcalá	Landmark_PuertaDeAlcala_1	-3.688727	40.420024	261.6	40	53	13	22		place: Wikidata Q1140634; set between the streets of the map
+building	Prado	Landmark_Prado_1	-3.692222	40.413889	241.7	0	198	56	26		place: Wikidata Q160112; set between the streets of the map
+building	Telefónica	Landmark_Telefonica_1	-3.701903	40.420389	328.6	0	53	45	89		place: Wikidata Q2092717; set between the streets of the map
+building	Plaza Mayor, Madrid	Landmark_PlazaMayor_1	-3.707381	40.415456	351.6	0	154	118	41		place: Wikidata Q1123493; set between the streets of the map
+building	Atocha station	Landmark_AtochaStation_1	-3.690800	40.406800	193.6	0	80	160	28		place: Wikidata Q23093; set between the streets of the map
+building	San Francisco el Grande	Landmark_SanFrancisco_1	-3.714391	40.410478	103.6	0	57	62	60		place: Wikidata Q2473884; set between the streets of the map
+building	Las Ventas	Landmark_LasVentas_1	-3.663278	40.432083	288.6	0	112	118	31		place: Wikidata Q756621; set between the streets of the map
+building	Metropolis building	Landmark_Metropolis_1	-3.697467	40.418778	258.6	0	44	45	54		place: Wikidata Q465250; set between the streets of the map
+building	Casa de Correos	Landmark_CasaDeCorreos_1	-3.703500	40.416600	155.6	0	60	62	35		place: Wikidata none: general knowledge; set between the streets of the map
+building	Bank of Spain	Landmark_BankOfSpain_1	-3.694800	40.418400	78.6	0	113	83	25		place: Wikidata none: general knowledge; set between the streets of the map
+building	Teatro Real	Landmark_TeatroReal_1	-3.710370	40.418240	258.6	0	68	102	33		place: Wikidata Q211250; set between the streets of the map
+ground	Retiro	grove	-3.683000	40.415000	75.0	0	1250	850			read off the streets of the map
+ground	Plaza de Oriente	lawn	-3.712300	40.418300	80.0	0	190	110			read off the streets of the map
+ground	Campo del Moro	grove	-3.718600	40.418000	80.0	0	520	330			read off the streets of the map
+ground	Plaza de la Armería	square	-3.714300	40.416600	0.0	0	110	90			read off the streets of the map
+ground	Botanical garden, Madrid	grove	-3.691000	40.411200	72.0	0	300	170			read off the streets of the map
+ground	Plaza de Cibeles	square	-3.693100	40.419400	0.0	0	90	80			read off the streets of the map
+ground	Puerta del Sol	square	-3.703600	40.417000	0.0	0	130	50			read off the streets of the map
+ground	Paseo del Prado	grove	-3.693500	40.415500	62.0	0	700	40			read off the streets of the map
+building	Barcelona Cathedral	Landmark_BarcelonaCathedral_1	2.176389	41.383889	211.5	0	62	94	80		place: Wikidata Q17155; set between the streets of the map
+building	Santa Maria del Mar	Landmark_SantaMariaDelMar_1	2.181944	41.383611	292.5	0	36	86	39		place: Wikidata Q908802; set between the streets of the map
+building	Arc de Triomf, Barcelona	Landmark_ArcDeTriomf_1	2.180556	41.391111	207.5	40	30	14	30		place: Wikidata Q631075; set between the streets of the map
+building	Palau Nacional	Landmark_PalauNacional_1	2.153306	41.368333	142.5	0	183	134	66		place: Wikidata Q2341107; set between the streets of the map
+building	Columbus Monument, Barcelona	Landmark_ColumbusBarcelona_1	2.177761	41.375803	17.5	30	20	20	60		place: Wikidata Q2288815; set between the streets of the map
+building	Sagrada Família, as far as it stood	Landmark_SagradaFamilia_1	2.174635	41.403919	121.5	0	100	70	107		place: Wikidata Q48435; set between the streets of the map
+building	Casa Milà	Landmark_CasaMila_1	2.161667	41.395278	211.5	0	60	50	34		place: Wikidata Q207870; set between the streets of the map
+building	Cable tower Jaume I	Landmark_CableTowerBarcelona_1	2.180121	41.372083	37.5	25	17	17	107		place: Wikidata Q2736529; set between the streets of the map
+building	Montjuïc Castle	Landmark_Montjuic_1	2.166170	41.363420	17.5	0	242	142	24		place: Wikidata Q2500125; set between the streets of the map
+building	França station	Landmark_FrancaStation_1	2.186611	41.384319	233.0	0	94	208	23		place: Wikidata Q800449; set between the streets of the map
+ground	Ciutadella	grove	2.186800	41.388200	302.0	0	620	430			read off the streets of the map
+ground	Plaça de Catalunya	square	2.170100	41.387000	32.0	0	170	150			read off the streets of the map
+ground	Montjuïc	grove	2.160000	41.365500	10.0	0	1300	560			read off the streets of the map
+ground	Avenue below the Palau Nacional	gravel	2.151000	41.371500	55.0	0	480	70			read off the streets of the map
+ground	Cathedral's square, Barcelona	square	2.175500	41.384800	32.0	0	120	50			read off the streets of the map
+ground	Sagrada Família, building ground	gravel	2.174300	41.403600	32.0	0	110	110			read off the streets of the map

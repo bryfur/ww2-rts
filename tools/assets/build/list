@@ -74,3 +74,12 @@ homes_cities.py cairene both
 homes_cities.py levantine both
 homes_cities.py maghrebi both
 homes_cities.py baghdadi both
+warsaw.py all
+homes_cities.py warsaw both
+leningrad.py all
+homes_cities.py leningrad both
+cologne.py all
+homes_cities.py cologne both
+spain.py all
+homes_cities.py madrid both
+homes_cities.py barcelona both

@@ -425,7 +425,8 @@ public:
     Sum endures(int p, int against) const;
     int stays(int p) const;                                     // what speaks for going on from what is left, against giving up: tenths of points
     int worn(int p) const;
-    bool stands(int p, int with, int against) const { return with != against && (promised(p, with, against) >= 12 || promised(with, p, against) >= 12 || stake(p, data->on(with)) >= 250); }      // are they on one side against him?
+    bool joined(int p, int with, int against) const;            // by an act of its own that goes to war at his side: italyenters, "war:DE-FR"
+    bool stands(int p, int with, int against) const { return with != against && (joined(p, with, against) || joined(with, p, against) || promised(p, with, against) >= 12 || promised(with, p, against) >= 12 || stake(p, data->on(with)) >= 250); }      // are they on one side against him?
     int word(int p, int to, int against) const { return p == to ? 0 : std::max(promised(p, to, against), stake(p, data->on(to)) / 10); }        // how firmly it is bound to help him, points: what it has signed, or what he is worth to it
     // He can also begin one himself, whatever the Chancellery thinks. What has to be so still has to be so.
     bool claim(int question);

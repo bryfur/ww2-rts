@@ -27,8 +27,8 @@ war.on_us	text	-	{Friends} at war on our side.
 war.on_us	text	alone !pledged	Nobody else is at war on our side.
 war.on_us	brief	-	{Who} [is|are] at war with us.
 war.on_us	means	-	{Pledged} promised to stand by us, but nobody has come in yet. Until then we are alone.
-war.on_us	means	alone border	We are alone. Decide where we hold: {ours} divisions stand near the border, {behind} further back.
-war.on_us	means	border	Decide where we hold: {ours} divisions stand near the border, {behind} further back.
+war.on_us	means	alone border	We are alone. Decide where we hold: {ours} near the border, {behind} further back.
+war.on_us	means	border	Decide where we hold: {ours} near the border, {behind} further back.
 war.on_us	means	-	[It has|They have] no border with us. Decide who guards the coast and what can stay where it is.
 war.on_us	go	border	See the border
 war.on_us	go	-	See the map
@@ -43,7 +43,7 @@ war.by_us	text	-	{Seen} of [its|their] divisions have been seen near the border.
 war.by_us	text	-	About {army} men stand in the field against us. We have {ourarmy}.
 war.by_us	text	-	{Friends} at war on our side.
 war.by_us	brief	-	We are at war with {whom}.
-war.by_us	means	border	Decide where we attack: {ours} divisions stand near the border, {behind} further back.
+war.by_us	means	border	Decide where we attack: {ours} near the border, {behind} further back.
 war.by_us	means	-	[It has|They have] no border with us. Decide whether troops go by sea, or whether we wait.
 war.by_us	go	border	See the border
 war.by_us	go	-	See the map

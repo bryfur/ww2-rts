@@ -465,7 +465,10 @@ void Ui::poolSheet(Paint& p, app::Game& g) {
         const Hq& q = c.hqs[size_t(k.hq)];
         const Rect row{slip_.x0 + 8 * s, y, x1 - 6 * s, y + 22 * s};
         p.t.box(row.x0, row.y0, row.x1, row.y1, over(row) ? kWash : alpha(kBlue, 0.06f));
-        std::string t = bare(q.name) + ", " + c.place(q.cell);
+        // Where its divisions are, not its staff: "British Troops in Egypt, London" stood there.
+        const Base its = base(g, k.hq);
+        const int at_ = its.divisions ? c.ground->cellAt(its.at.x, its.at.y) : q.cell;
+        std::string t = bare(q.name) + (at_ >= 0 && c.ground->land[size_t(at_)] ? ", " + c.place(at_) : "");
         if (p.t.width(t, {13 * s, 0, 0, 0.012f, Text::Sign}) > r - x - 96 * s) t = bare(q.name);
         p.sign(x, y + 15.5f * s, t, 13), p.type(r - 62 * s, y + 15.5f * s, say("%d", k.own), 12.5f, kInk, Right), p.type(r - 4 * s, y + 15.5f * s, say("%d", k.foes), 12.5f, k.foes > k.own ? kRed : kInk, Right);
         if (over(row)) hint_ = say("Give %d to ", many) + q.name;

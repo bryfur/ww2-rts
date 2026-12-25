@@ -540,6 +540,7 @@ public:
     bool here(int step) const { const auto& s = data->steps[size_t(step)]; return s.start.empty() || data->start.starts_with(s.start); }       // of this start
     int doneOn(int row) const { return done_[size_t(row)]; }    // the day, -1
     void begun(int row) { if (row >= 0 && done_[size_t(row)] < 0) done_[size_t(row)] = last_.day; }        // it is so from today on, and nothing else follows: for tests
+    void marches(int q) { Crisis& c = crises_[size_t(q)]; c = {}, c.claimant = data->questions[size_t(q)].claimant, c.stage = Marched, c.moved = c.opened = last_.day, c.called = 1, c.warned = 2, c.due = last_.day + 20; }       // tests: its troops have gone in today, as strike() has it for a fight on a border
     bool stepped(int step) const;                               // it is done, by whatever hand
     int next(int path) const;                                   // the step that would come now, -1: none is left
     // Why it cannot be begun today: "" it can. barred: the path it is on is shut for good, or by another

@@ -154,6 +154,7 @@ void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>
         if (m == 12 && r.cells.size() > 1) out->rivers.push_back(std::move(r));
     }
     std::stable_sort(out->days.begin(), out->days.end(), [](auto& a, auto& b) { return a.day < b.day; });
+    readAffrays(folder, c, *out);
     c.arrays = std::move(out);
 }
 
@@ -164,7 +165,7 @@ void seat(Ground& g, const Campaign& c) {
     for (City& t : g.cities) if (g.sheet(t.cell)) t.country = c.commandOf(t.country);
 }
 
-void Campaign::command(bool there) {
+void Campaign::commands(bool there) {
     if (arrays) for (auto& k : arrays->commands) {
         Nation& n = nations[k.nation];
         if (!there) { if (!bound.empty()) bound[k.power].drop(k.nation); keeper_[k.nation] = 0; continue; }

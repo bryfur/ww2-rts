@@ -12,6 +12,7 @@ W = (WEAPON, WEAPON, 1)
 X, Y, Z = V(1, 0, 0), V(0, 1, 0), V(0, 0, 1)
 WOOD, WOOD_DARK, BLUED, PARK, LEATHER, BAKELITE = srgb('#6c4d37'), srgb('#523a2a'), srgb('#5c5f63'), srgb('#6a6c68'), srgb('#5b4030'), srgb('#4a3226')
 GUNS, HOLD, MEASURE = {}, {}, {}
+NEAR = False                                    # rounder, for the finest level of the men of near.py
 
 
 def gun(name, length, barrel, source, right=None, left=None):
@@ -27,13 +28,14 @@ def gun(name, length, barrel, source, right=None, left=None):
 def slab(m, q, rows, tint, chart='wood', kind='wood', n=6, power=2.6, caps=(True, True)):
     """A stock: rows of (x, top, bottom, half width)."""
     m.kind = kind
+    n = 9 if NEAR and q == 0 and n == 6 else n
     r = [ring(V(x, 0, (a + b) / 2), Z, Y, (a - b) / 2, w, n, power=power, start=math.pi / n) for x, a, b, w in rows]
     loft(m, r, C[chart], tint, W, caps, crease=60)
 
 
 def pipe(m, a, b, ra, rb, n, tint=BLUED, chart='steel', kind='steel', caps=(False, True)):
     m.kind = kind
-    tube(m, a, b, ra, rb, n, C[chart], tint, W, caps)
+    tube(m, a, b, ra, rb, 8 if NEAR and n == 5 else n, C[chart], tint, W, caps)
 
 
 def block(m, lo, hi, tint=BLUED, chart='steel', kind='steel', **more):

@@ -8,4 +8,4 @@ lfs=/home/bryan/devel/tools/git-lfs/git-lfs; [ -x $lfs ] || lfs=git-lfs
 if find assets/models -name '*.wm' -size -2 | grep -q .; then $lfs pull --include 'assets/models/**'; fi
 mapfile -t all < <(find assets/models -name '*.wm' | LC_ALL=C sort)
 if python3 -c 'import numpy, zstandard' 2>/dev/null; then exec python3 tools/assets/common/pack.py "$out" "${all[@]}"; fi
-exec tools/dev/run python3 tools/assets/common/pack.py "$out" "${all[@]}"
+exec tools/dev/run env WW2_WEB="$WW2_WEB" python3 tools/assets/common/pack.py "$out" "${all[@]}"

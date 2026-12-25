@@ -103,7 +103,7 @@ int main(int argc, char** argv) {
     std::vector<uint16_t> index(p.size(Pack::Indices) / 2);
     std::vector<Pack::Vertex> vertex(p.size(Pack::Vertices) / sizeof(Pack::Vertex));
     if (!p.shapes(vertex.data(), index.data())) fail("meshes cannot be read");
-    size_t triangles[4] = {};
+    size_t triangles[Pack::kFinest] = {};
     for (auto& m : p.models) {
         const std::string name = p.text(m.name);
         const uint32_t bones = m.skeleton == 0xffff ? m.parts : p.skeletons[m.skeleton].bones;
@@ -146,6 +146,6 @@ int main(int argc, char** argv) {
         else if (m.kind == Pack::Gun && ahead[0] < 0.2f) fail(name + " does not point forward");
         else if (m.kind == Pack::Gun && p.place(p.find(name), "muzzle", {0, 0.3f, 0, 0}, up, nullptr) && up[2] < at[2] - 0.001f) fail(name + ": its muzzle sinks when it should rise");
     }
-    printf("%zu models, %zu, %zu, %zu and %zu triangles by level, %zu movements, %u texture pages: %s\n", p.models.size(), triangles[0], triangles[1], triangles[2], triangles[3], p.clips.size(), p.pages, bad ? "BAD" : "good");
+    printf("%zu models, %zu, %zu, %zu, %zu and %zu triangles by level, %zu movements, %u texture pages: %s\n", p.models.size(), triangles[0], triangles[1], triangles[2], triangles[3], triangles[4], p.clips.size(), p.pages, bad ? "BAD" : "good");
     return bad > 0;
 }

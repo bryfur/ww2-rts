@@ -386,7 +386,7 @@ Answered States::weigh(const Deal& d, bool quiet) const {
         if (last_.near[me].has(him) || (dreads(me) >= 0 && last_.near[dreads(me)].has(him))) usual(100, "such a pact costs it little");
         else add(-60, "the two countries are far apart, and it sees no use in such a pact");
         if (alarm_[me][him] >= kWary) add(std::min<int>(300, alarm_[me][him]) * (trusts(me, him) <= -100 ? 30 : 80) / 100, it + " would feel safer");
-        if (const int o = dreads(me); o >= 0 && o != him && alarm_[me][o] >= 150) add(100, it + " has its hands full with " + us(o));
+        if (const int o = dreads(me); o >= 0 && o != him && alarm_[me][o] >= 150) add(100, it + (last_.side[me].foes.has(o) ? " has its hands full with " : " fears nobody more than ") + us(o));      // Moscow had its hands full with Germany in February 1940, and was at peace with it
         // Whoever has just torn up a treaty that bears its signature, has taken land from it, or has moved his troops up to its border by way of a neighbour, is not the one whose signature it asks for: for two years; and for half a
         // year if it is weak and has nobody's word, as Belgium turned to neutrality, and not to Paris, in the autumn of 1936. Ours.
         for (size_t q = 0; q < crises_.size(); ++q) if (const Crisis& c = crises_[q]; c.claimant == him && c.stage >= Marched && c.stage != Dropped && c.moved >= 0) {

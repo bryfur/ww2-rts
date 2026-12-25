@@ -1,6 +1,6 @@
 # Who writes to Bucharest from January 1936 to the war, in the war, and to those who got out; and what each letter brings and takes. The words: src/states/load_letters.cpp; how it works: docs/questions.md, section 6.
 # need: what has to be so. stands: what silence means, which is what the state did, or nearest to it.
-# Quarrels and demands are of the time, by the sources named (sources.tsv of this folder); the wording, the third course and all sizes are ours, and so is a detail that nobody has written down. memory: from the general histories, waits for a second reader.
+# Quarrels and demands are of the time, by the sources named (sources.tsv of this folder); the wording, the third course and all sizes are ours, and so is a detail that nobody has written down. memory: from the general histories, read by a second person on 24 December 2026, who found nothing against it and no page for it.
 # On no paper here: the Iron Guard and what was done to it, the citizenship of the Jews and every law and deed against them, the minorities' schools and posts, the camps, Iași, Odessa, what happened beyond the Dniester, and the people who fled from lost land. They are told in record.tsv, and nobody can order, stop, sell or buy them.
 
 every !war:RO, !beaten:RO
@@ -14,13 +14,13 @@ writer Nicolae Titulescu, Minister of Foreign Affairs
 title A draft from Montreux
 place 6.91 46.43 Montreux
 sign gold
-need !held:austria
+need from:1936-06-22, !from:1936-08-28, !held:austria
 weight 84
-text Titulescu travels with forty suitcases and one draft. In it Moscow promises to help us if we are attacked, and we promise to let its troops through if we call them. He says that one insures a house before it burns.
+text Titulescu sits at Montreux with Litvinov and has a draft. In it Moscow promises to help us if we are attacked, and we promise to let its troops through if we call them. He says that one insures a house before it burns.
 text The King says that some guests never leave. In Warsaw and in Berlin they would like to know who is right.
-source WP_TITULESCU: the talks with Litvinov, the dismissal of 28 August 1936; the draft and what it says: memory
+source WP_TITULESCU: the talks with Litvinov, the dismissal of 28 August 1936; that both put their initials to a protocol at Montreux on 21 July: a French study, seen as a search extract; what it says of the troops: memory
 answer Sign it
-costs Titulescu orders champagne for the whole hotel. At home somebody writes his name on a list.
+costs Titulescu orders champagne for the whole hotel. At home half of the newspapers call him a traitor.
 gives alarm SU -10;favour FR 7 signed with Moscow;favour CZ 7 signed with Moscow;alarm PL 6;alarm DE 6;will -3
 told Romania signs a pact of mutual help with the Soviet Union
 answer Put it into a drawer, and Titulescu on holiday
@@ -39,7 +39,7 @@ writer Georgi Kyoseivanov, Prime Minister
 title Wheat, and what one calls it
 place 27.26 44.12 Silistra
 sign bread
-need !held:dobruja, !open:dobruja
+need !from:1940-02-15, !held:dobruja, !open:dobruja
 weight 50
 again 13
 text The Bulgarian speaks of friendship for half an hour, and then for one sentence of the south of Dobruja. He does not demand it. He only mentions that he has a map of it in his office, and that his visitors ask.
@@ -65,7 +65,7 @@ writer Milan Stojadinović, Prime Minister
 title The third man at the table
 place 20.46 44.82 Belgrade
 sign crowd
-need !held:sudetenland
+need from:1937-04-01, !held:sudetenland
 weight 52
 again 14
 text Belgrade has signed something with Sofia and something with Rome, and has told us both times on the day after. Now Stojadinović proposes that the Little Entente should go on, as warmly as ever, and mean a little less.
@@ -115,10 +115,10 @@ writer Tevfik Rüştü Aras, Minister of Foreign Affairs
 title The door of the Black Sea
 place 28.98 41.01 Istanbul
 sign anchor
-need !war:TR, !held:bessarabia
-weight 47
+need from:1936-07-21, !from:1938-11-01, !war:TR, !held:bessarabia
+weight 58
 text Turkey may put guns at the Straits again. Whoever wants to come to Constanța by sea has to pass them, our friends as well as the others. Aras asks whether we would say in advance that this is how it ought to be.
-source memory: the convention of Montreux, 20 July 1936
+source WP_MONTREUX: the convention of 20 July 1936, by which Turkey may fortify the Straits
 answer Say so, and mean it
 stands
 costs It costs nothing today.
@@ -188,11 +188,11 @@ writer The Institute of Geology
 title The wells are getting tired
 place 25.75 45.05 Câmpina
 sign factory
-need !war:RO
+need from:1937-02-01, !war:RO
 weight 52
 again 13
 text In 1936 we took more oil out of the ground than ever before. The Institute thinks that this will still be true in twenty years. The companies pump where it comes easily, and pull out where it does not. Somebody would have to drill where there is nothing yet.
-source memory: the peak of 8.7 million tonnes in 1936, and less in each year after it. The Institute's letter is ours
+source EVZ_OIL: the peak of 8.7 million tonnes in 1936; less in each year after it: memory. The Institute's letter is ours
 answer Let the state drill
 costs Of five holes one gives water, two give salt, and one gives the engineer a cold.
 gives gold -16;goods petrol 26 in 420d;goods diesel 14 in 420d
@@ -239,19 +239,19 @@ writer A gentleman from the British Legation
 title An engineer who has never seen a derrick
 place 26.02 44.94 Ploiești
 sign factory
-need war:GB-DE, !beaten:GB, !war:RO
+need war:GB-DE, from:1939-11-20, !beaten:GB, !war:RO
 weight 78
 days 10
 text There have been new engineers with the British oil companies since autumn. They are young, sunburnt, and ask where the pipes are thickest. The gentleman from the Legation would like to put it openly: London would pay for the wells, all of them, if we blew them up on the day on which the Germans come.
 text Sixty million pounds, he says. He would need our help with the matches.
-source WP_OILCAMP; the plans of 1939 and 1940 to destroy the wells, and the sum: memory. The matches are ours
+source WP_OILCAMP: plans of 1940 to destroy the refineries and the wells, given up when France fell; the offer of a payment and its sum: memory. The matches are ours
 answer Agree, for that day and no other
 costs Under four refineries lies something now of which one does not speak at dinner. Everybody speaks of it at dinner.
 gives gold 24;alarm DE 9;favour GB 9 would burn its oil before Germany gets it;alarm GB -4
 told Romania and Britain talk about Ploiești
 answer Listen politely, and count the engineers
 stands
-costs There are thirty-one. Twenty-six leave before Easter.
+costs There are thirty-one. Most of them have left within the month.
 gives alarm GB 1
 told Romania watches the engineers of Ploiești
 answer Send them home, and let Berlin know
@@ -265,7 +265,7 @@ writer The harbour master of Giurgiu
 title Tulip bulbs
 place 25.97 43.88 Giurgiu
 sign ship
-need war:GB-DE, !beaten:FR, !war:RO
+need war:GB-DE, season:3-11, from:1940-03-10, !beaten:FR, !war:RO
 weight 74
 days 6
 text Four British barges want to go up the Danube. The papers say agricultural machinery and tulip bulbs. The harbour master has opened a crate. The bulbs are packed in dynamite, and some of the sailors salute when nobody looks.
@@ -291,11 +291,11 @@ writer Hermann Neubacher, Special Representative for Oil
 title Oil at yesterday's price
 place 26.10 44.44 Bucharest
 sign gold
-need beaten:PL, war:GB-DE, !war:RO
+need beaten:PL, war:GB-DE, from:1940-01-20, !war:RO
 weight 72
 days 10
-text Neubacher is a friendly Austrian and knows everybody. He has guns to offer, anti-tank guns and lorries, used only once. They come from Poland. For them he wants oil at last summer's price, for as long as the war lasts, and the war has doubled it.
-source memory: the agreement of 1940 on oil against arms, among them captured Polish ones, at the prices of before the war; Neubacher in Bucharest from the beginning of 1940
+text Neubacher is a friendly Austrian and knows everybody. He has guns against tanks to offer, and lorries. The German army took them from the Polish one in September. For them he wants oil at last summer's price, for as long as the war lasts, and the war has doubled it.
+source WP_NEUBACHER: his mission; the pact of 27 May 1940 on oil against arms: a radio archive, seen as a search extract; that Polish guns were among them, and the prices of before the war: memory
 answer Take the guns
 stands
 costs On some of them stands a name, scratched into the shield in Polish.
@@ -338,11 +338,11 @@ writer The Director of Škoda, Pilsen
 title A hundred and twenty-six tanks, on credit
 place 13.36 49.74 Pilsen
 sign factory
-need !held:prague
+need !from:1938-01-01, !held:prague
 weight 70
 text Pilsen would build us a hundred and twenty-six tanks, and guns to go with them, on credit. They are good tanks. They have a steering that works with compressed air, and one ought not to repair it with a hammer.
-text Škoda has had bad luck with us before: in 1933 its agent was locked up and a general shot himself.
-source WP_R2: 126 tanks ordered in August 1936; the affair of 1933: memory
+text There is an old affair between the works and us: in 1933 its agent was arrested, and a general took his own life.
+source WP_R2: the first contract of April 1936, the tanks of Pilsen, 382 small ones planned at Malaxa; 126 ordered in August 1936: memory; the affair of 1933: memory
 answer Order all of it
 stands
 costs The Minister of Finance signs, and looks out of the window for a while.
@@ -366,9 +366,9 @@ sign factory
 need !held:bessarabia
 weight 54
 again 17
-text Nicolae Malaxa builds locomotives, tubes and shells. He also plays cards at the palace, and loses. He asks for the order for all shells, for ten years, at a price that he has written on a separate sheet.
+text Nicolae Malaxa builds locomotives, tubes and shells. He also plays cards at the palace, and loses. He is said to pay every party there is. He asks for the order for all shells, for ten years, at a price that he has written on a separate sheet.
 text His works are the best in the country. That is the difficulty.
-source memory: Malaxa's works, his orders and his place among the friends of the King
+source WP_MALAXA: a friend of the King, whose orders came to him by preference; that he paid the Iron Guard as well is not in the letter; the cards are ours
 answer Give it to him, and send an auditor along
 stands
 costs The auditor is taken to lunch on the first day, and comes back a month later, stouter.
@@ -389,11 +389,11 @@ writer The Romanian Aeronautical Industry, Brașov
 title A nose from Poland, a tail from us
 place 25.59 45.65 Brașov
 sign plane
-need !held:bessarabia
+need from:1937-09-01, !held:bessarabia
 weight 50
 again 18
-text The engineers at Brașov have built fighters on a Polish licence for so long that they know it by heart. Now they have taken one apart, kept the tail, and drawn the rest themselves. It has a single wing, which lies low, and is fast. They would need two years and somebody who believes in it.
-source WP_R2 for the arms works; the IAR 80, built from the tail of the PZL P.24, first flown in April 1939: memory; lands_arms.tsv
+text The engineers at Brașov have built fighters on a Polish licence for so long that they know it by heart. Now they have taken one apart, kept the tail, and drawn the rest themselves. Its wing lies low, and it is fast. They would need two years and somebody who believes in it.
+source WP_IAR80: the tail of the PZL P.24, work from late 1937 on, first flown in April 1939; lands_arms.tsv
 answer Believe in it
 stands
 costs The first one looks like a comma and flies like a full stop. The second one flies.
@@ -416,7 +416,7 @@ place 22.20 47.30 Satu Mare
 sign bunker
 need held:austria, !held:transylvania
 weight 66
-text On the plain before Oradea there is a ditch with water, three hundred bunkers and a sign with the King's name. Between the bunkers there are gaps, and in the gaps there are landowners who know the King. The Inspector could close them within a year.
+text On the plain before Oradea there is a ditch with water, a row of bunkers and a sign with the King's name. Between the bunkers there are gaps, and in the gaps there are landowners who know the King. The Inspector could close them within a year.
 text Every bunker in the west is one that is missing in the east.
 source memory: the fortified line on the border with Hungary, called after Carol II, some 320 works by 1940. The landowners are ours
 answer Close the gaps in the west
@@ -435,7 +435,7 @@ told Romania fortifies the gate of Focșani
 
 letter ro_boots
 from RO
-writer General Florea Țenescu, Chief of the Great General Staff
+writer The Chief of the Great General Staff
 title Bring your own boots
 place 24.80 44.85 Pitești
 sign tents
@@ -443,7 +443,7 @@ need !held:bessarabia
 weight 56
 again 11
 text By law a recruit serves for two years. After one of them we send most of them home, because there is no money for the second. They come with their own shirt and often go in their own shoes. The General does not complain. He only asks what we think that the two million are whom we show in our tables.
-source armies_1936 (data/oob): two years by law, most men home after one for want of money; the General, chief of the staff from 1937: memory; the boots are ours
+source armies_1936 (data/oob): two years by law, most men home after one for want of money; the boots are ours
 answer Two years, with boots
 costs It is the price of eleven new squadrons.
 gives gold -13;drill 11;will 2
@@ -460,7 +460,7 @@ told Romania saves on its recruits
 
 letter ro_mountain
 from RO
-writer General Gheorghe Avramescu, Mountain Corps
+writer The Inspector of the Mountain Troops
 title Mules
 place 25.55 45.50 Predeal
 sign tents
@@ -468,7 +468,7 @@ need !held:transylvania
 weight 45
 again 15
 text Our best troops wear a beret and lead a mule. There are four brigades of them, and in the Carpathians there is work for eight. The General says that a mountaineer is born and not trained. Mules, on the other hand, can be bought.
-source OOB: the mountain brigades of 1939; Avramescu at their head: memory; the arithmetic is ours
+source OOB: the mountain brigades of 1939; the arithmetic is ours
 answer One brigade more
 costs The mules come from Italy, and understand only shouting.
 gives raise 25.59 45.65 Brașov = Mountain Brigade of Brașov = Romanian mountain brigade in 240d;gold -8;dial floor.guns 96% for 4
@@ -485,15 +485,15 @@ told Romania leaves its mountain troops as they are
 
 letter ro_delfinul
 from RO
-writer Rear Admiral Eugeniu Roșca, Navy
+writer The Commander of the Navy
 title The submarine
 place 28.65 44.17 Constanța
 sign anchor
-need !held:bessarabia
+need from:1936-07-01, !held:bessarabia
 weight 44
 again 16
 text The navy has a submarine. It was built at Fiume, took years, and was accepted in 1936 after everybody had stopped asking. The Admiral would like a second one, so that the first is not so alone. He would also build a harbour of concrete, and mines.
-source memory: the submarine Delfinul, built at Fiume and taken over in 1936; two more were laid down at Galați in 1938
+source WP_DELFINUL: ordered at Fiume in 1927, finished in 1931, accepted in 1936; memory: two more were laid down at Galați in 1938
 answer Two more, at Galați
 costs They will be ready when there is peace again, or war; the shipyard does not commit itself.
 gives dial floor.ships 140% for 8;gold -9;dial floor.guns 97% for 4
@@ -542,7 +542,7 @@ sign factory
 need held:austria, !war:RO
 weight 57
 again 14
-text Ploiești burns the gas that it cannot use, day and night. One sees it from ninety kilometres away. The Mayor has read what happened in Spain, and has counted the guns that could shoot at an aircraft from here. He has five fingers left over.
+text Ploiești burns the gas that it cannot use, day and night. One sees it from ninety kilometres away. The Mayor has read what bombs did to the towns of Spain, and has counted the guns that could shoot at an aircraft from here. There are not five.
 source memory: the flares of the refineries; the few heavy guns of 1938 are in lands_arms.tsv
 answer Build Vickers guns at Reșița, for Ploiești alone
 stands
@@ -553,29 +553,29 @@ answer Put out the flares
 costs It smells of rotten eggs as far as Buzău. The companies send a bill.
 gives gold -4;alarm GB 1;will 1
 told Ploiești puts out its lights
-answer Tell him not to read newspapers
+answer Not now
 costs He goes on counting.
 gives will -1
 told Romania tells Ploiești not to worry
 
 letter ro_maize
 from RO
-writer Mihail Manoilescu, President of the Chamber of Commerce
+writer Mihail Manoilescu, economist
 title The richest beggars of Europe
 place 26.97 45.15 Buzău
 sign bread
 need !held:transylvania
 weight 46
 again 10
-text We sell more grain than anybody on the Danube, and in half of the villages they eat maize every day of the year, and nothing else, until the skin peels off their hands. Manoilescu has written a book in which it says why. He suggests that the state should buy and store, and sell when the others are hungry.
+text We sell more grain than anybody on the Danube, and in half of the villages they eat maize every day of the year, and nothing else, until they fall ill of it: the skin peels off their hands, and some die. Manoilescu has written a book in which it says why. He suggests that the state should buy and store, and sell when the others are hungry.
 source memory: Manoilescu's theory of protection, and pellagra in the villages, of which every report of the time speaks
 answer Buy it, and store it
-costs Mice are not mentioned in the book.
+costs The store houses have to be built first.
 gives goods grain 160 in 100d;gold -9;will 3
 told Romania lays in grain
 answer Sell it, as always
 stands
-costs It goes down the river. The barges come back with mouth organs.
+costs It goes down the river, as every year.
 gives gold 9;goods grain -70
 told Romania sells its harvest
 answer Flour and milk for the villages in spring
@@ -589,7 +589,7 @@ writer Mitiță Constantinescu, Governor of the National Bank
 title A currency that likes to stay at home
 place 26.10 44.43 Bucharest
 sign gold
-need !war:RO
+need !from:1940-09-01, !war:RO
 weight 48
 again 12
 text The leu is worth something in Bucharest, less in Budapest, and in Zurich they ask whether it is a coin. The Governor could let it fall officially, as it has long done by itself. The exporters would sing. Whoever owes money abroad would not.
@@ -615,12 +615,12 @@ writer Virgil Tilea, our Minister in London
 title What exactly he said there
 place -0.15 51.50 London
 sign crowd
-need held:prague, !war:RO
+need held:prague, !since:prague-3, !war:RO
 weight 88
 days 4
 text Tilea went to the Foreign Office in the evening and said that Germany had given us an ultimatum. The Foreign Office has woken up half of Europe. Here nobody knows of an ultimatum. There is only Mr. Wohlthat with his briefcase.
 text London now asks seven governments what they would do if it were true. It would be a pity to interrupt.
-source memory: the Tilea affair of 17 March 1939; whether there was a threat, and who told him to speak of it, is not settled
+source WP_TILEA: Viorel Virgil Tilea at the Foreign Office on 17 March 1939, seen as a search extract; whether there was a threat, and who told him to speak of it, is not settled
 answer Deny it, a little unclearly
 stands
 costs It is denied in Bucharest, and believed in London. It leads to more than any truth of that month.
@@ -644,8 +644,8 @@ sign train
 need war:DE-PL, lost:PL-25, !war:RO
 weight 94
 days 3
-text At the bridge of Kuty stand lorries, buses, a government, and further back the rest of an army. The Ambassador asks whether the alliance of 1921 also holds for guests. There is also a train with gold, about which he speaks more quietly.
-text Berlin has sent word that a neutral country interns whoever comes in uniform, and ministers too.
+text The Polish front is falling back towards our border. The Ambassador asks whether the alliance of 1921 also holds for guests: if the worst came, a government and what is left of an army would stand at the bridge of Kuty one night. There would also be a train with gold, about which he speaks more quietly.
+text Berlin has sent word that a neutral country would have to intern whoever comes in uniform, and ministers too.
 source AMU_POLES; WP_ROWW2: the government interned on 17 September 1939, up to 100,000 people by the highest count; the gold through Constanța: NBP_GOLD
 answer Let them in, intern them, and lock the doors badly
 stands
@@ -743,14 +743,14 @@ need held:bessarabia, !war:RO
 weight 72
 days 8
 text The Commander writes that the main arm of the Danube is not where the map shows it, and that some islands of ours are therefore his. To make sure he has already landed on them. Two monitors lie behind a bend, with their covers off.
-source memory: the Soviet landings on islands of the Chilia arm in October 1940, and the shots in the delta in January 1941 (WP_NLS)
+source WP_NLS: Soviet troops on several islands of the delta in the autumn of 1940; in January 1941 shots near Galați, and between 26 and 100 dead
 answer Protest, and take the fishermen off
 stands
 costs There were fourteen. They now fish on the left side of the wrong arm.
 gives alarm SU -1;will -3
 told Soviet troops land on islands in the Danube
 answer Fire over their heads
-costs They fire back, not over ours.
+costs They fire back, and men are killed on both sides.
 gives alarm SU 6;will 4;drill 1
 told Shots are fired in the Danube delta
 answer Ask Berlin whether it has a map
@@ -768,10 +768,10 @@ need held:transylvania, !war:RO, !beaten:DE
 weight 90
 days 6
 text You have asked for a few officers, says the General, who can hardly be called a few. He has a division with him, and guns against aircraft for the oil. He will teach our troops everything that he knows. How long that takes he does not say.
-source WP_NLS; WP_ROWW2: German troops in Romania from 8 to 10 October 1940, some 15,000 at first, half a million by the spring; Hansen: memory
+source WP_NLS; WP_ROWW2: German troops in Romania from 8 to 10 October 1940, some 15,000 at first and many more later; Hansen: memory
 answer Bid them welcome
 stands
-costs They pay in cash. The waiters learn German within a week.
+costs They pay in cash, and nobody says for how long they stay.
 gives drill 14;alarm DE -10;alarm GB 9;alarm SU 7;favour DE 8 took in its mission;staff 95
 told A German military mission comes to Romania
 answer Around the oil, and nowhere else
@@ -831,7 +831,7 @@ costs It is black. The town looks accordingly.
 gives goods petrol 4 in 10d;goods diesel -2;will -1
 told Ploiești lies under artificial fog
 answer The front first
-costs The firemen are awarded a flag.
+costs The firemen stand there alone.
 gives drill 3;goods petrol -10
 told Romania leaves its oil to its firemen
 
@@ -841,13 +841,14 @@ writer Iuliu Maniu, leader of the National Peasants' Party
 title How far is far enough
 place 29.60 46.84 Tighina
 sign crowd
-need war:SU, !lost:RO-40
-weight 72
+need war:SU, war:DE-SU, !war:RO-DE, !lost:RO-40
+weight 84
 days 6
-text Maniu is allowed to write letters, because nobody prints them. He says: up to the Dniester it was our land. Beyond it lies somebody else's, and no soldier of ours has lost anything there. If we go on we shall have to explain it one day, to people who are winning.
-source memory: the memoranda of Maniu and Brătianu in the summer and autumn of 1941 against going on beyond the Dniester
+text Maniu's party is forbidden and nobody prints his letters, and he writes them all the same. He says: up to the Dniester it was our land. Beyond it lies somebody else's, and no soldier of ours has lost anything there. He asks as well that the persecution of the Jews should end.
+text On this side of the river our army and our gendarmes are murdering the Jews, by order. No answer on this paper is about that, and none stops it. The record tells it.
+source WP_MANIU: that he asked Antonescu for an end to the persecution of the Jews and to the deportations; memory: the memoranda of Maniu and Brătianu in the summer and autumn of 1941 against going on beyond the Dniester. The record: ICHR
 answer Stop at the Dniester, and dig
-costs Berlin asks what we call that. We call it winter quarters, in August.
+costs Berlin asks what we call that.
 gives alarm DE 14;favour GB 9 did not go beyond its border;dig 300 29.10 47.10 80 the Dniester in 20d;will 3
 told Romania halts its army on the Dniester
 answer Go on, for a while
@@ -887,19 +888,19 @@ writer General Nicolae Ciupercă
 title A town with three rings
 place 30.73 46.48 before Odessa
 sign tents
-need war:SU, !lost:RO-50
-weight 66
-again 8
+need war:SU, war:DE-SU, !war:RO-DE, !since:romaniajoins-6, !lost:RO-50
+weight 78
 days 6
-text The General has been told to take the town by Sunday. It has three rings of trenches, a harbour through which bread and shells come, and people who do not want him there. He would like to wait for heavy guns. He writes this, he says, as somebody who will be dismissed for it.
-source memory: Ciupercă, who commanded before Odessa in August 1941, wanted to attack at fewer places and was replaced in September. What was done to the people of the town after it fell stands in the record
+text The General has been told to take the town by Sunday. It has three rings of trenches, a harbour through which bread and shells come, and people who do not want him there. He would like to wait for heavy guns, and attack in fewer places.
+text What this army does behind its front to the Jews of the land it has crossed stands in the record. The General does not write about it.
+source WP_CIUPERCA: he commanded the Fourth Army before Odessa in August 1941 and left it over a quarrel with Antonescu on how to attack. What was done to the people of the town after it fell stands in the record
 answer Wait for the guns
-costs He is dismissed all the same, but later.
+costs Berlin and the headquarters ask him every evening why it is so quiet.
 gives drill 6;alarm DE 5;staff 98
 told Romania's army waits for heavy guns
 answer Attack on the whole front
 stands
-costs Eighteen divisions, one after the other. The list of names comes by the post.
+costs One division after the other goes in. The lists of the dead come by every post.
 gives drill -4;alarm DE -4;will -5
 told Romania's army attacks on the whole front
 
@@ -909,11 +910,11 @@ writer The Great General Staff
 title Two allies who aim at each other
 place 22.90 46.55 Turda
 sign bunker
-need war:SU, held:transylvania
+need war:SU, war:DE-SU, !war:RO-DE, held:transylvania
 weight 68
 again 6
 days 8
-text Our army stands deep in somebody else's country beside the Germans. So does Hungary's, a little further north; Berlin sees to it that there is always somebody between the two. At home the best divisions of both stand opposite each other in Transylvania, and wait for the war to be over.
+text Our army stands deep in somebody else's country beside the Germans. So does Hungary's, a little further north; Berlin sees to it that there is always somebody between the two. At home the best divisions of both stand opposite each other in Transylvania, and wait.
 source memory: Romanian and Hungarian units in the east were kept apart by the German command, and both kept troops at home against each other
 answer Leave the best at home
 stands
@@ -943,7 +944,7 @@ gives goods petrol 6 in 12d;drill 5;alarm DE 3;will 2
 told Romania's trains carry coats to the army
 answer Buy sheep in the villages
 stands
-costs One pays with a receipt. In the evening one hears them all along the front.
+costs One pays with a receipt, and it is not enough for everybody.
 gives gold -5;drill 2
 told Romania buys sheepskins for its army
 answer They have been cold before
@@ -953,7 +954,7 @@ told Romania's army goes without coats
 
 letter ro_their_guns
 from DE
-writer General Friedrich Paulus, High Command of the Army
+writer The German army mission
 title Guns against promises
 place 26.10 44.44 Bucharest
 sign gold
@@ -964,7 +965,7 @@ days 8
 text Our divisions have four guns that hit a tank, and the new Soviet tanks do not mind them. The Germans have better ones. They lend them to whoever sends more divisions than he wanted to, and ask for them back when they have become useful.
 source memory: the lack of guns against tanks in the Romanian divisions, and the German promises of 1941 and 1942
 answer Guns first, divisions afterwards
-costs He writes to his superiors that we have become difficult.
+costs The mission writes home that we have become difficult.
 gives dial floor.guns 116% for 4;alarm DE 5;drill 2
 told Romania wants guns before it sends more divisions
 answer Oil for guns, piece by piece
@@ -973,7 +974,7 @@ costs It is an honest business. There are not many left.
 gives goods petrol -14;goods steel 10 in 40d;drill 4
 told Romania trades oil for guns
 answer Divisions, for a handshake
-costs He has a firm handshake.
+costs Nobody can say afterwards what we got for them.
 gives alarm DE -9;favour DE 6 sent more than it was asked for;will -5;drill -2
 told Romania promises Germany more divisions
 

@@ -97,6 +97,7 @@ struct Row {                                                    // an act a powe
     int month = 0;                                              // the likeliest, months of the calendar
     int aim = 0;
     bool told = false;                                          // a crime of the state ("deed"): it happens and is told. Nobody is asked, no player can order, hasten or prevent it
+    bool hushed = false;                                        // of these: an order that only its own country hears of
     bool army = false;                                          // from decisions.tsv: what a government resolves about its own army
     int desk = 0;                                               // days a player who leads this state is asked, if it needs no lead
     bool middleBooks = false;                                   // that answer turns a dial: without an economy it is not offered

@@ -47,7 +47,9 @@ Ui::Gap Ui::intelGap(const app::Game& g) const {
     const uint8_t me = g.nation;
     if (me >= c.known.size() || c.known[me].size() != c.units.size()) return best;
     const auto all = c.sightings(me);
-    const auto countries = intelCountries(g);
+    auto countries = intelCountries(g);
+    // Not of him who is bound to us: what Italy most needed to know in September 1939 was where the German 1st Army lay.
+    if (const int us = c.cabinets && !c.war(me) ? c.cabinets.power[me] : -1; us >= 0) std::erase_if(countries, [&](uint8_t n) { const int him = c.cabinets.power[n]; return him >= 0 && (c.cabinets.states.pledged(us, him, -1) >= 12 || c.cabinets.states.pledged(him, us, -1) >= 12); });
     auto act = [&](uint8_t n, int cell) {                       // what can be done today, the likeliest first
         if (c.enemies(me, n)) {
             // Where the most must be that nobody has seen, as near to us as our aircraft fly.

@@ -10,7 +10,7 @@
 // east, north (metres): where it stands, counted from where the camera looks; count then stands or marches one behind the other, gap metres apart, files=2 in so many files side metres apart,
 // and stray=0.3: each so far out of line. A column in a street: 'GermanTruck/yaw=90/east=0/north=2/count=6/gap=9'. Of yaw, 0 is east and 90 north.
 // road=1: along the road nearest to where the camera looks instead (2: any street or track), `ahead` metres along it and `across` to its left, the column following its bends; its heading is printed, for the camera.
-// mix=4: every man another of the first so many variants (GermanRifle, GermanRifle.1 ...).
+// mix=4: every man another of the first so many variants (GermanRifle, GermanRifle.1 ...), and each in one of the variants of the movement, at a moment of his own.
 // circle=R: it drives round a circle of that radius at `drive`, on the ground and on its springs; tow=NAME: with that behind it.
 #include "game.hpp"
 #include "render/models.hpp"
@@ -153,7 +153,19 @@ public:
                 if (p.models[o.model].skeleton == 0xffff) o.pose = render::Models::rides(i.steer, i.nose, i.lean, 0);
                 if (i.clip >= 0) {
                     const auto& c = p.clips[size_t(i.clip)];
-                    o.pose = v.models.step(i.clip, i.phase + float(k) * 0.37f * float(i.count > 1) + (i.drive > 0 || c.loop ? float(std::fmod(v.time, 600)) / std::max(0.2f, c.seconds) : 0));
+                    int clip = i.clip;
+                    float phase = i.phase + float(k) * 0.37f * float(i.count > 1);
+                    if (i.mix > 1) {
+                        uint32_t h = uint32_t(k + 1) * 0x9e3779b1u;
+                        h ^= h >> 15, h *= 0x2c1b3c6du, h ^= h >> 13;
+                        phase = float(h & 0xffff) / 65536;
+                        int n = 1;
+                        const auto variant = [&](int q) { return p.clip(p.models[o.model].skeleton, std::string(p.text(c.name)) + "." + std::to_string(q)); };
+                        while (n < 8 && variant(n) >= 0) ++n;
+                        if (const int q = int(h >> 16) % n; q) clip = variant(q);
+                    }
+                    const auto& does = p.clips[size_t(clip)];
+                    o.pose = v.models.step(clip, phase + (i.drive > 0 || does.loop ? float(std::fmod(v.time, 600)) / std::max(0.2f, does.seconds) : 0));
                 }
                 if (!i.lost.empty()) o.lost = p.under(i.model, p.part(i.model, i.lost));
                 if (i.clip >= 0 && i.fade > 0) o.pose2 = v.models.step(int(p.skeletons[p.models[size_t(i.model)].skeleton].clip), 0), o.recoil = uint8_t(i.fade * 255);        // half way to its first movement

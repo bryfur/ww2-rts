@@ -168,11 +168,18 @@ RO	1940-09	1940-09	Hungarian troops		held:transylvania
 RO	1940-09	1941-05	Antonescu		held:bessarabia,held:transylvania	
 RO	1940-09	1940-09	treaty of 7 September		held:dobruja	
 RO	1940-10	1941-02	The Iron Guard		held:bessarabia,held:transylvania	
-RO	1940-10	1941-02	Romania		held:bessarabia,held:transylvania	
+RO	1940-10	1941-05	Romania		held:bessarabia,held:transylvania	
+RO	1939-03	1939-03	Carpathian		held:prague	
 RO	1940-11	1941-06	Soviet Union		held:bessarabia	
 RO	1941-06	1941-06	On the eve		war:DE-SU,war:RO-SU	
 RO	1941-06	1941-06	Iași		war:RO-SU	
 RO	1941-07	1941-10	Romania		war:RO-SU	
-RO	1941-11	1941-12	Romania		held:bessarabia,held:transylvania	
-RO	1941-12	1941-12	Romania and Germany		war:RO-SU	
-RO	1939-03	1939-03	Carpathian		held:prague	
+RO	1941-07	1941-10	Einsatzgruppe		war:RO-SU	
+RO	1941-11	1942-10	the Bug		war:RO-SU	what was done beyond the Dniester
+RO	1941-11	1942-10	Transnistria		war:RO-SU	
+RO	1941-11	1942-10	Odessa		war:RO-SU	
+RO	1941-11	1942-10	three days before		war:RO-SU	
+RO	1941-11	1942-10	old kingdom		war:RO-SU	
+RO	1941-11	1941-11	At home		held:bessarabia,held:transylvania	
+RO	1941-12	1941-12	Struma		held:bessarabia,held:transylvania	
+RO	1942-02	1942-02	Struma		war:RO-SU	

@@ -1,6 +1,6 @@
 from	until	key	text
 # How this state speaks. A key holds from the first day to the last, both included; an empty until: to the end. Where two rows share a day a change of office lies on it.
-# The days of the governments are history's: WP_CAROL, WP_CALINESCU, WP_NLS. The minor offices and the chiefs of the staffs are from memory of the usual handbooks and wait for a second reader; where no name was sure there is none.
+# The days of the governments are history's: WP_CAROL, WP_CALINESCU, WP_NLS. The ministers of foreign affairs: the list on the page of the ministry (WP_MFA_RO). The minor offices are from memory of the usual handbooks; where no name was sure there is none.
 1936-01-01		state	Romania
 1936-01-01		state.sentence	Romania
 1936-01-01		state.short	Romania
@@ -62,4 +62,12 @@ from	until	key	text
 1940-09-05		head.government	General Ion Antonescu
 1936-01-01	1936-08-28	minister.foreign	Nicolae Titulescu
 1936-08-29	1937-12-28	minister.foreign	Victor Antonescu
-1938-12-21	1940-06-01	minister.foreign	Grigore Gafencu
+1937-12-29	1938-02-10	minister.foreign	Istrate Micescu
+1938-02-11	1938-03-29	minister.foreign	Gheorghe Tătărescu
+1938-03-30	1939-01-31	minister.foreign	Nicolae Petrescu-Comnen
+1939-02-01	1940-06-01	minister.foreign	Grigore Gafencu
+1940-06-01	1940-06-28	minister.foreign	Ion Gigurtu
+1940-06-28	1940-07-04	minister.foreign	Constantin Argetoianu
+1940-07-04	1940-09-14	minister.foreign	Mihail Manoilescu
+1940-09-14	1941-01-17	minister.foreign	Mihail Sturdza
+1941-01-18		minister.foreign	General Ion Antonescu

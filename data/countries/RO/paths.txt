@@ -36,7 +36,7 @@ text Two foreign ministers draw a line with a pencil. Ours sees the map, and fai
 step ro_drift6
 act romaniajoins
 title Beside Germany
-text The land that was taken, and what lies behind it. The army goes with it. What it does there stands in the record.
+text The land that was taken, and what lies behind it. The army goes with it, and murders the Jews on its way. The record tells it.
 
 path ro_entente
 start 1936
@@ -95,9 +95,9 @@ title The river is enough
 weight 0
 aim Moscow signs that the Dniester is the border, and we sign that it may help others across our land.
 text One man in Bucharest has said for years that one makes peace with the neighbour one is afraid of, and not with the one across the sea. In July 1936 Titulescu had a draft with Litvinov's initials on it. In August he was no longer Minister.
-text Whoever walks this path makes a bargain with a state that at this moment shoots its own people by the hundred thousand. Its record says so.
+text Whoever walks this path makes a bargain with a state that starves, deports and shoots its own people, in 1937 and 1938 by the hundred thousand. Its record says so.
 wanted Nicolae Titulescu, dismissed on 28 August 1936. In history his king was afraid of guests who do not leave.
-source WP_TITULESCU; the draft: memory
+source WP_TITULESCU; the draft of 21 July 1936: a French study, seen as a search extract
 won There is a border that both sides have signed. Nobody here knows how long. Nobody here had one before.
 fails pactberlin = Moscow has come to an understanding with Berlin. We were a part of what they understood each other about.
 fails beaten:RO = The country is lost. Whoever got out fights on.

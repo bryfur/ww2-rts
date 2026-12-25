@@ -63,6 +63,22 @@ void main() {
     if (vUv.z < -1e5) b = vec4(kind == TREE ? vec3(0.05, 0.08, 0.03) : vec3(0.20, 0.19, 0.16), 1.0), s = vec4(0.85, 0.0, 0.9, kind < 2u ? 1.0 : 0.0);      // no textures yet: plain
     vec3 n = normalize(vNormal);
     vec3 v = -normalize(vPos);
+    vec3 px = dFdx(vPos), py = dFdy(vPos);
+    // A man (Pack::Model::fine): folds, seams and buckles lie in the surface map as the way they face, x in r, y in a, and the opacity of the colours, which he has no
+    // need of, says how rough the stuff is and so what: below 0.45 steel, to 0.6 skin, leather 0.68, paint 0.76, canvas 0.84, from 0.9 wool, which alone differs from man to man.
+    float skin = 0.0, wool = 0.0;
+    bool man = kind < 2u && vTone.a > 1.5;
+    if (man) {
+        float way = dx.x * dy.y - dx.y * dy.x < 0.0 ? -1.0 : 1.0;
+        vec3 t = (px * dy.y - py * dx.y) * way, u = (py * dx.x - px * dy.x) * way;
+        t -= n * dot(n, t), u -= n * dot(n, u);
+        vec2 f = (vUv.z < -1e5 ? vec2(0.0) : vec2(s.r, s.a) * 2.0 - 1.0);
+        n = normalize((t * f.x + u * f.y) * inversesqrt(max(max(dot(t, t), dot(u, u)), 1e-20)) + n * sqrt(max(0.05, 1.0 - dot(f, f))));
+        float r = b.a;
+        skin = smoothstep(0.47, 0.51, r) * smoothstep(0.64, 0.60, r), wool = smoothstep(0.86, 0.90, r);
+        r = mix(r, 0.80, skin);                             // dusty skin does not shine
+        s = vec4(r, 0.85 * smoothstep(0.47, 0.42, r), 1.0, wool);
+    }
 #ifdef BROKEN
     // The higher the easier it goes: tiles and straw before walls, and nothing below the sills.
     float up = vPos.z - uintBitsToFloat(vWhat.w), harm = float(vWhat.x >> 16 & 0xfu) / 15.0;
@@ -104,7 +120,7 @@ void main() {
     gl_SampleMask[0] = seen;
 #endif
     float mask = kind == HOUSE ? vTone.a : s.a;
-    vec3 c = b.rgb * (kind < 2u ? mix(vec3(1.0), vTone.rgb, mask) : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex
+    vec3 c = b.rgb * (kind < 2u && !man ? mix(vec3(1.0), vTone.rgb, mask) : man ? vTone.rgb * 1.5 : vTone.rgb);         // men share one picture: cloth takes its colour from the vertex
     c = mix(c, dyed(c, unpackUnorm4x8(vWhat.z)), mask);
     // The game's picture is brighter than the light they are painted in. Men and things are lifted out of the ground a little as they
     // grow small, or they would be dark specks from 250 m on; near by they have the colours of their cloth and paint.
@@ -133,7 +149,12 @@ void main() {
     // The same light as shaders/things.frag, and what a surface throws back of it.
     float reached = cloudShade(vPos) * sunlight(vPos, n, frame.shadeTexel, frame.shade * (kind == TREE ? 0.65 : 0.85));
     float nl = dot(n, frame.sun), lit = max(kind == TREE ? nl * 0.66 + 0.34 : nl * 0.8 + 0.2, 0.0) * reached * mix(1.0, corner, 0.45);
-    vec3 col = c * (1.0 - metal) * (frame.sunlit * lit + frame.skylit * (0.55 + 0.45 * n.z) * corner);
+    vec3 bright = vec3(lit);
+    if (man) {                                              // light goes a little way into skin and comes out red; wool lies in its own shade, and its hair shines against the light
+        vec3 deep = skin * vec3(0.24, 0.18, 0.15) + (1.0 - skin) * 0.10;
+        bright = max((nl + deep) / (1.0 + deep), vec3(0.0)) * reached;
+    }
+    vec3 col = c * (1.0 - metal) * (frame.sunlit * bright + frame.skylit * (0.55 + 0.45 * n.z) * corner);
     // vWhat.w of a ship: Instance::pose2, the lights thrown on her in the dark; 0 by day, and then nothing is done here.
     if (kind == SHIP && vWhat.w != 0u) for (int i = 0; i < 2; ++i) {
         vec4 t = thrown(i == 0 ? vWhat.w & 0xffffu : vWhat.w >> 16);
@@ -147,11 +168,13 @@ void main() {
     col += frame.sunlit * reached * l * f * min(a2 / (d * d) * g, 4.0);
     vec3 mirror = reflect(-v, n);
     vec3 above = mix(frame.skylit * 1.1, mix(frame.horizon, frame.zenith, 0.5 * max(mirror.z, 0.0)), 0.7 - 0.7 * rough) * mix(0.35, 1.0, smoothstep(-0.3, 0.3, mirror.z));
+    if (man) above *= 1.0 - 0.6 * smoothstep(0.50, 0.75, rough);         // cloth, skin and worn leather give hardly anything of the sky back
     if (kind != TREE) col += above * (f0 + (max(vec3(1.0 - rough), f0) - f0) * pow(max(1.0 - nv, 0.0), 5.0)) * corner * 0.8;
 #ifdef CUT
     if (kind == TREE) col += c * vec3(0.34, 0.36, 0.14) * pow(max(dot(-v, frame.sun), 0.0), 3.0) * lit;     // sun through leaves
 #endif
     // Whoever fights here stands out a little from what he stands on: the sky's light along his upper edge.
-    if (kind < HOUSE) col += (frame.skylit * 0.62 + frame.sunlit * 0.10 * reached) * square(1.0 - nv) * smoothstep(-0.25, 0.55, n.z) * mix(0.55, 1.35, small_);
+    if (kind < HOUSE) col += (frame.skylit * 0.62 + frame.sunlit * 0.10 * reached) * square(1.0 - nv) * smoothstep(-0.25, 0.55, n.z) * mix(man ? 0.12 : 0.55, 1.35, small_);
+    if (man) col += c * wool * (frame.skylit * 0.2 + frame.sunlit * (0.08 + 0.35 * max(-dot(v, frame.sun), 0.0)) * reached) * pow(1.0 - nv, 3.0);
     outColour = vec4(haze(col, vPos, kind >= HOUSE ? 1.0 : 0.45), 1.0);
 }

@@ -6,13 +6,14 @@ cd "$(dirname "$(readlink -f "$0")")/../.."
 [ -z "$(git status --porcelain | grep -v '^??')" ] || { echo "commit first: a release is of a commit"; exit 1; }
 export WW2_BUILD_HOST=fpga
 . ~/.config/ww2-web/where
-M=$(cat tools/dev/map); W=/home/bryan/ww2-web; P=$(readlink -f out/assets/models.pack)
-JOBS=${JOBS:-10} tools/dev/build-web 2>&1 | grep -v warning | tail -1
+M=$(cat tools/dev/map); W=/home/bryan/ww2-web; P=$(readlink -f "$([ -f out/assets/web.pack ] && echo out/assets/web.pack || echo out/assets/models.pack)")         # web.pack: WW2_WEB=1 tools/assets/pack out/assets/web.pack
+# The build has to say so itself: on 24 December 2026 it failed twice behind a "| tail -1", and the program of an hour before went out with new files of models.
+L=$(mktemp); JOBS=${JOBS:-10} tools/dev/build-web > "$L" 2>&1 && grep -q '^built' "$L" || { grep -E "error|FAILED|undefined" "$L" | head -8 | cut -c1-240; echo "the browser build fails: nothing published ($L)"; exit 1; }
 was=$(ssh fpga "sed -n 's/^redir . .\([^/]*\).*/\1/p' $W/current.caddy")
 ssh fpga "cd $PWD && [ -d ~/ww2-data/$M/less ] && python3 tools/webgpu/host ~/ww2-data/$M --models $P" || { echo "no release made (small tables missing? tools/webgpu/less)"; exit 1; }
 now=$(ssh fpga "sed -n 's/^redir . .\([^/]*\).*/\1/p' $W/current.caddy")
 T=$(mktemp -d); printf 'wait 2\nshot title\n' > "$T/s"
-if timeout 90 uv run -q --with playwright tools/webgpu/browse.py --url "$WW2_WEB_HOME/$now/" --patience 60 --script "$T/s" --out "$T" > "$T/log" 2>&1; then
+if timeout 90 uv run -q --with playwright tools/webgpu/browse.py --url "$WW2_WEB_HOME/$now/" --patience 60 --script "$T/s" --out "$T" > "$T/log" 2>&1 && ! grep -E "damaged|cannot be read" "$T/log"; then
   ssh fpga "docker restart ww2-web > /dev/null; cd $W && for d in *-map*; do [ \$d = $now ] || [ \$d = '$was' ] || rm -r --one-file-system ./\$d; done; ls -d *-map*"
   echo "published $now, before it $was; the title page: $T/title.png"
 else ssh fpga "printf 'redir / /$was/ 302\n' > $W/current.caddy"; tail -5 "$T/log"; echo "$now does not start: $was stays"; exit 1; fi

@@ -34,3 +34,9 @@ IT	1939-09-01	3	economy	economy
 ES	1939-09-01	1	papers	paper:esneutral
 ES	1939-09-01	2	orders	order
 ES	1939-09-01	3	supplies	economy
+PL	1936-01-01	1	economy	economy
+PL	1936-01-01	2	papers	paper
+PL	1936-01-01	3	drill	drill
+PL	1939-09-01	1	orders	order*3
+PL	1939-09-01	2	orders	order*6
+PL	1939-09-01	3	papers	paper

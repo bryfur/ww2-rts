@@ -191,6 +191,7 @@ public:
     bool hashes = false;                                        // print the war's hash at every full hour: tools/webgpu/same-page
     std::vector<std::string> log;
     void report(const std::string& line);
+    std::string unsaid;                                         // such a sentence that does not hold any more: the interface takes it down if it is still up
     std::string word;                                           // of another layer to the player, a sentence: the interface shows it once and empties it
     struct Target { std::string name; float x, y; };
     std::vector<Target> targets, links;                         // links: those of other layers, which the interface hands on with its own

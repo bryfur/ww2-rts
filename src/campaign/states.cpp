@@ -64,6 +64,7 @@ states::View Campaign::view() const {
         s.day30 = int32_t((soon[n] + listed(n, 30)) * 10 / kDivision);
         for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::bit(q);
         s.beaten = a.fallen || !whole[n];                       // or there is no such country any more: Austria in 1939
+        if (const peace::Exile* e = a.fallen && affairs ? exileOf(n) : nullptr) s.away = e->lawful;
         s.land = int16_t(own[n] ? std::max(lost[n] * 1000 / own[n], taken[n] ? taken[n] * 1000 / whole[n] : 0) : whole[n] ? taken[n] * 1000 / whole[n] : 0);
         // What is gone of all who were ever under arms.
         const int64_t gone = int64_t(a.dead) + a.prisoners + a.interned + a.scattered;
@@ -210,6 +211,7 @@ void Campaign::govern() {
             if (by != player || !a.due) { note(ours ? 2 : 1); break; }
             [[fallthrough]];
         case states::What::Told:                                // what he took up himself: he sees what came of it
+            if (by != player && a.row >= 0 && k.data->acts[size_t(a.row)].hushed) { say(Event::Note, by, -1, 0, a.text, true).other = about; break; }          // Rome read in November 1939 that the Red Army breaks up its tank corps
             if (const std::string more = by == player ? outcome(*this, a.row) : ""; more.empty()) note(2);
             else say(Event::Note, by, -1, 2, a.text + "." + more).other = about;
             break;

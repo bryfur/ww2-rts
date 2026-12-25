@@ -215,22 +215,22 @@ def on_strap(p):
 def stand(weight=0.3, turn=0.0):
     """At ease with the weight on one leg."""
     p = Pose()
-    plant(p, 0, 0.07, 0.125, yaw=16), plant(p, 1, -0.05, -0.115, yaw=-18)
-    p.hips = V(-0.005, -0.055 * weight, 0.955)
-    p.hipr = rot(turn, 2, 2.5 * weight)
-    p.spine = V(0, 2, -4.0 * weight)
+    plant(p, 0, 0.075, 0.125, yaw=20), plant(p, 1, -0.045, -0.105, yaw=-14)
+    p.hips = V(-0.010, -0.078 * weight, 0.955 - 0.006 * abs(weight))
+    p.hipr = rot(turn, 1, 5.5 * weight)         # the hip over the leg that carries stands higher, the shoulders lean the other way
+    p.spine = V(0, 3, -8.0 * weight)
     p.knee = [V(1, 0.25, 0), V(1, -0.25, 0)]
     return p
 
 
 @move('Stand', 7.0)
 def _(t):                                       # rifle before the body
-    p = stand(0.3 + 0.25 * S(t))
+    p = stand(0.75 + 0.20 * S(t))
     p.spine += V(4 * S(t), 0.8 * S(2 * t), 0)
-    p.head = V(22 * S(t) + 8 * S(2 * t), 3, 0)
-    c, _r = chest_point(p, V(0.215, -0.085, 1.075))
-    hold(p, c, 52, 28, 10)
-    p.elbow = [V(-0.5, 0.8, -0.8), V(-1, -0.6, -0.4)]
+    p.head = V(22 * S(t) + 8 * S(2 * t), 5, -2)
+    c, _r = chest_point(p, V(0.185, -0.105, 1.060))
+    hold(p, c, 55, 30, 12)
+    p.elbow = [V(-0.7, 0.45, -1), V(-1, -0.35, -0.7)]
     return p
 
 
@@ -324,6 +324,26 @@ for i, p in enumerate(a):
     c, r = chest_point(p, V(0.225, -0.10, 1.08))
     hold(p, c + V(0, 0, 0.008 * K(2 * t)), 62 + 2 * S(t), 30, 12)
     p.elbow = [V(-0.4, 0.8, -0.8), V(-1, -0.6, -0.3)]
+add('Advance', a, 1.05, 1.55)
+a = advancing(lean=14, crouch=0.03, sway=0.022)
+for i, p in enumerate(a):                       # looks to the left, the muzzle low before him
+    t = i / N
+    p.head = V(24 + 10 * S(t), 5, -2)
+    c, r = chest_point(p, V(0.215, -0.135, 1.07))
+    hold(p, c + V(0, 0, 0.010 * K(2 * t)), 18 + 3 * S(t), -14, 4)
+    p.elbow = [V(-0.5, 0.5, -1), V(-1, -0.4, -0.5)]
+add('Advance', a, 1.05, 1.55)
+a = advancing(lean=20, crouch=0.06, sway=0.014, yaws=7)
+for i, p in enumerate(a):                       # the rifle carried in the right hand at the balance, the left arm out for the furrows
+    t = i / N
+    p.head = V(-14 + 8 * S(t), 6, 0)
+    swing(p, 1, 6 + 8 * K(t - 0.02), 14, 12)
+    w, _f, th = p.hand[1]
+    p.weaponr, p.weapon_on = about(3 * S(t), 2 - 5 * K(t)), -1
+    o = V(0.17, 0, 0.0)
+    p.hold[1] = (o, V(1, 0, 0), V(0, 1, 0))
+    p.weapon = w + V(0, CURL, -GRIP) - p.weaponr @ o
+arms(a, (0,), 20, 8, 34)
 add('Advance', a, 1.05, 1.55)
 
 
@@ -1731,3 +1751,34 @@ import life                                     # noqa: E402
 import work                                     # noqa: E402
 import crews                                    # noqa: E402
 import village                                  # noqa: E402
+
+
+# ---- The cheek on the stock ----
+EYE = V(0.098, -0.030, 1.655)                   # the right eye
+def cheek(p):
+    """Who aims looks along the barrel: the rifle a little higher and nearer the neck, the head bent over it until the eye stands behind the sight."""
+    r, at = solve(p)
+    w = r[WEAPON]
+    e = w.T @ (at[HEAD] + r[HEAD] @ (EYE - JOINT[HEAD]) - at[WEAPON])
+    much = float(smooth(0.95, 0.975, (w.T @ r[HEAD])[0, 0]) * smooth(0.27, 0.21, np.linalg.norm(e - V(-0.12, 0, 0.07))))
+    if much < 0.02 or p.weapon_on >= 0:
+        return
+    neck = w.T @ (at[HEAD] - at[WEAPON])
+    go = (neck - V(-0.212, 0.080, -0.010)) * V(0.7, 1, 1)
+    go *= min(1.0, 0.095 / (np.linalg.norm(go) + 1e-9)) * much
+    p.weapon = p.weapon + w @ go
+    p.shrug[1] = p.shrug[1] + V(0.018, 0.010, 0.030) * much
+    r, at = solve(p)
+    to = at[WEAPON] + w @ V(-0.080, 0.004, 0.083) - at[HEAD]
+    first = w @ rot(0, 4, 14)
+    a, b_ = unit(first @ (EYE - JOINT[HEAD])), unit(to)
+    c = np.cross(a, b_)
+    want = fromvec(unit(c) * math.atan2(np.linalg.norm(c), a @ b_)) @ first if np.linalg.norm(c) > 1e-6 else first
+    p.headr = slerp(r[HEAD], want, much)
+
+
+for name in ('Prone', 'Kneel', 'FireProne', 'FireKneel', 'FireStand'):
+    for m in MOVES[name]:
+        for p in {id(p): p for p in m.poses}.values():
+            cheek(p)
+        m.solved = None

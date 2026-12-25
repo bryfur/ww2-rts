@@ -669,6 +669,7 @@ void Ui::update(app::View& v, app::Game& g) {
     g.typing = (works_.open && works_.drawing && works_.naming) || (lab_.open && draft_.open && draft_.naming) || (seaPage_ && yards_.naming);
     if (std::exchange(g.keepSettings, false)) writeSettings(g);
     if (!g.word.empty()) call(g, std::exchange(g.word, ""), "", {}), sound::play(sound::Cue::Typewriter);
+    if (const std::string over = std::exchange(g.unsaid, ""); !over.empty()) { if (wire_ == over) wire_.clear(), wireSays_.clear(); else if (const size_t at = wireSays_.find(over + "."); at != std::string::npos) wireSays_.erase(at, over.size() + 1); }
     time_ = v.time, lookX_ = v.camera.x, lookY_ = v.camera.y, lookDist_ = v.camera.dist;
     if (!g.paused) clockRan_ += v.dt;
     const bool was = aloft_;

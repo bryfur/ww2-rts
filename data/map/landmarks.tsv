@@ -959,3 +959,120 @@ ground	Montjuïc	grove	2.160000	41.365500	10.0	0	1300	560			read off the streets
 ground	Avenue below the Palau Nacional	gravel	2.151000	41.371500	55.0	0	480	70			read off the streets of the map
 ground	Cathedral's square, Barcelona	square	2.175500	41.384800	32.0	0	120	50			read off the streets of the map
 ground	Sagrada Família, building ground	gravel	2.174300	41.403600	32.0	0	110	110			read off the streets of the map
+building	St Mary's, Danzig	Landmark_MarienkircheDanzig_1	18.653497	54.349842	253.9	0	67	118	81		place: Wikidata Q933903; set between the streets of the map
+building	Main town hall, Danzig	Landmark_RathausDanzig_1	18.652850	54.348550	163.9	0	46	34	82		place: Wikidata none: general knowledge; set between the streets of the map
+building	Crane Gate, Danzig	Landmark_Krantor_1	18.657500	54.350556	78.9	0	24	15	33		place: Wikidata Q253930; set between the streets of the map
+building	Königsberg Castle	Landmark_KoenigsbergCastle_1	20.509558	54.710342	0.4	0	131	88	88		place: Wikidata Q571409; set between the streets of the map
+building	Königsberg Cathedral	Landmark_KoenigsbergCathedral_1	20.511667	54.706389	275.4	0	32	89	58		place: Wikidata Q225459; set between the streets of the map
+building	St Mary's, Kraków	Landmark_StMaryKrakow_1	19.939167	50.061667	250.0	0	30	80	81		place: Wikidata Q1143171; set between the streets of the map
+building	Cloth Hall, Kraków	Landmark_ClothHallKrakow_1	19.937384	50.061678	250.0	0	102	40	22		place: Wikidata Q1072350; set between the streets of the map
+building	St George's Cathedral, Lwów	Landmark_StGeorgeLwow_1	24.013056	49.838611	253.1	0	30	48	56		place: Wikidata Q1774485; set between the streets of the map
+building	Opera, Lwów	Landmark_OperaLwow_1	24.026178	49.843989	18.1	0	47	96	42		place: Wikidata Q1246092; set between the streets of the map
+building	Station, Lwów	Landmark_StationLwow_1	23.994517	49.839803	118.1	0	172	169	30		place: Wikidata Q801139; set between the streets of the map
+building	Cathedral, Wilno	Landmark_CathedralWilno_1	25.287878	54.685889	279.3	0	34	125	57		place: Wikidata Q1281237; set between the streets of the map
+building	Castle tower, Wilno	Landmark_GediminasTower_1	25.290685	54.686759	4.3	0	15	15	21		place: Wikidata Q1497616; set between the streets of the map
+building	St Peter's, Riga	Landmark_StPeterRiga_1	24.109444	56.947500	253.4	0	37	85	123		place: Wikidata Q727809; set between the streets of the map
+building	Riga Cathedral	Landmark_CathedralRiga_1	24.104444	56.949167	253.4	0	45	88	90		place: Wikidata Q1133059; set between the streets of the map
+building	St Olaf's, Tallinn	Landmark_StOlafTallinn_1	24.747778	59.441389	269.0	0	29	84	124		place: Wikidata Q834511; set between the streets of the map
+building	Alexander Nevsky Cathedral, Tallinn	Landmark_NevskyTallinn_1	24.739444	59.435833	269.0	0	29	39	43		place: Wikidata Q568214; set between the streets of the map
+building	Helsinki Cathedral	Landmark_HelsinkiCathedral_1	24.952124	60.170388	9.2	0	92	120	62		place: Wikidata Q738015; set between the streets of the map
+building	Helsinki station	Landmark_HelsinkiStation_1	24.941449	60.171048	19.2	0	200	200	49		place: Wikidata Q1044613; set between the streets of the map
+building	Royal Palace, Stockholm	Landmark_StockholmPalace_1	18.071667	59.326667	103.4	0	212	114	28		place: Wikidata Q750444; set between the streets of the map
+building	City Hall, Stockholm	Landmark_StockholmCityHall_1	18.054722	59.327500	18.4	0	117	69	106		place: Wikidata Q648483; set between the streets of the map
+building	Riddarholm Church	Landmark_Riddarholm_1	18.064722	59.324722	258.4	0	28	67	87		place: Wikidata Q657118; set between the streets of the map
+building	Royal Palace, Oslo	Landmark_PalaceOslo_1	10.727500	59.917222	57.1	0	102	39	27		place: Wikidata Q863932; set between the streets of the map
+building	Akershus	Landmark_Akershus_1	10.736248	59.906606	332.1	0	124	104	42		place: Wikidata Q644464; set between the streets of the map
+building	Nidaros Cathedral, Trondheim	Landmark_Nidaros_1	10.396900	63.426900	251.6	0	52	105	98		place: Wikidata Q215023; set between the streets of the map
+building	Christiansborg, Copenhagen	Landmark_Christiansborg_1	12.578889	55.675833	138.9	0	112	92	106		place: Wikidata Q940733; set between the streets of the map
+building	City Hall, Copenhagen	Landmark_TownHallCopenhagen_1	12.570278	55.675278	203.9	0	68	110	106		place: Wikidata Q2010247; set between the streets of the map
+building	Frederik's Church, Copenhagen	Landmark_FrederiksChurch_1	12.589444	55.685000	58.9	0	42	68	80		place: Wikidata Q1321231; set between the streets of the map
+building	Palace on the Dam, Amsterdam	Landmark_PalaceAmsterdam_1	4.891361	52.373167	83.1	0	82	66	54		place: Wikidata Q1056152; set between the streets of the map
+building	Westerkerk, Amsterdam	Landmark_Westerkerk_1	4.883900	52.374500	253.1	0	31	65	87		place: Wikidata Q1130722; set between the streets of the map
+building	Amsterdam Centraal	Landmark_AmsterdamCentraal_1	4.900160	52.378950	323.1	0	308	103	54		place: Wikidata Q50719; set between the streets of the map
+building	Rijksmuseum, Amsterdam	Landmark_Rijksmuseum_1	4.885278	52.360000	128.1	0	137	112	60		place: Wikidata Q190804; set between the streets of the map
+building	St Lawrence, Rotterdam	Landmark_LaurensRotterdam_1	4.485000	51.921389	262.8	0	50	110	66		place: Wikidata Q922407; set between the streets of the map
+building	White House, Rotterdam	Landmark_WhiteHouseRotterdam_1	4.491650	51.918830	347.8	0	22	22	46		place: Wikidata none: general knowledge; set between the streets of the map
+building	Dom, Utrecht	Landmark_DomUtrecht_1	5.122000	52.090780	263.3	0	50	136	112		place: Wikidata Q936545; set between the streets of the map
+building	Palace of Justice, Brussels	Landmark_PalaceOfJusticeBrussels_1	4.351667	50.836667	102.8	0	163	163	104		place: Wikidata Q850537; set between the streets of the map
+building	Town Hall, Brussels	Landmark_TownHallBrussels_1	4.351667	50.846389	132.8	0	62	68	96		place: Wikidata Q1255327; set between the streets of the map
+building	St Gudula, Brussels	Landmark_StGudula_1	4.360278	50.847778	237.8	0	52	113	69		place: Wikidata Q269654; set between the streets of the map
+building	Royal Palace, Brussels	Landmark_PalaceBrussels_1	4.362222	50.841667	197.8	0	132	52	36		place: Wikidata Q635307; set between the streets of the map
+building	Arcade of the Cinquantenaire, Brussels	Landmark_Cinquantenaire_1	4.392778	50.840556	237.9	0	182	24	45		place: Wikidata Q1101790; set between the streets of the map
+building	Cathedral, Antwerp	Landmark_CathedralAntwerp_1	4.400250	51.220268	242.8	0	68	120	123		place: Wikidata Q5901; set between the streets of the map
+building	Antwerp Central	Landmark_StationAntwerp_1	4.421400	51.216300	162.8	0	68	206	75		place: Wikidata Q800398; set between the streets of the map
+building	Cloth Hall, Ypres	Landmark_ClothHallYpres_1	2.885800	50.851200	356.7	0	135	43	72		place: Wikidata Q1923610; set between the streets of the map
+building	St Michael's, Hamburg	Landmark_StMichaelHamburg_1	9.978889	53.548333	262.0	0	53	74	132		place: Wikidata Q674472; set between the streets of the map
+building	St Nicholas, Hamburg	Landmark_StNikolaiHamburg_1	9.990556	53.547500	277.0	0	50	100	148		place: Wikidata Q425622; set between the streets of the map
+building	City Hall, Hamburg	Landmark_TownHallHamburg_1	9.992770	53.550220	207.0	0	113	72	112		place: Wikidata Q3987; set between the streets of the map
+building	Chilehaus, Hamburg	Landmark_Chilehaus_1	10.001600	53.548200	357.0	0	140	68	38		place: Wikidata Q542783; set between the streets of the map
+building	Frauenkirche, Munich	Landmark_FrauenkircheMunich_1	11.573616	48.138579	278.6	0	42	110	99		place: Wikidata Q167193; set between the streets of the map
+building	Theatine Church, Munich	Landmark_Theatiner_1	11.576389	48.141944	88.6	0	50	76	71		place: Wikidata Q259799; set between the streets of the map
+building	New Town Hall, Munich	Landmark_TownHallMunich_1	11.575833	48.137778	3.6	0	100	92	85		place: Wikidata Q152979; set between the streets of the map
+building	Frauenkirche, Dresden	Landmark_FrauenkircheDresden_1	13.741667	51.051944	355.1	0	45	52	91		place: Wikidata Q157229; set between the streets of the map
+building	Zwinger, Dresden	Landmark_Zwinger_1	13.733889	51.053056	300.1	0	208	128	33		place: Wikidata Q155107; set between the streets of the map
+building	Opera, Dresden	Landmark_Semperoper_1	13.735278	51.054444	55.1	0	70	83	47		place: Wikidata Q127097; set between the streets of the map
+building	Court Church, Dresden	Landmark_HofkircheDresden_1	13.737350	51.053490	130.1	0	41	87	86		place: Wikidata Q666935; set between the streets of the map
+building	Monument to the Battle of the Nations, Leipzig	Landmark_Voelkerschlacht_1	12.413056	51.312222	204.1	0	124	124	91		place: Wikidata Q699448; set between the streets of the map
+building	Leipzig station	Landmark_StationLeipzig_1	12.382000	51.346200	339.0	0	300	213	35		place: Wikidata Q703916; set between the streets of the map
+building	Breslau Cathedral	Landmark_DomBreslau_1	17.046581	51.114174	257.7	0	41	99	98		place: Wikidata Q910211; set between the streets of the map
+building	Town Hall, Breslau	Landmark_TownHallBreslau_1	17.031817	51.109611	357.7	0	82	33	66		place: Wikidata Q910225; set between the streets of the map
+building	Centennial Hall, Breslau	Landmark_CentennialHall_1	17.077200	51.106900	267.7	0	128	128	42		place: Wikidata Q1211598, place read from general knowledge; set between the streets of the map
+building	Cathedral, Frankfurt	Landmark_DomFrankfurt_1	8.685000	50.110556	256.3	0	68	86	95		place: Wikidata Q57341; set between the streets of the map
+building	Frankfurt station	Landmark_StationFrankfurt_1	8.662000	50.107000	101.3	0	210	211	27		place: Wikidata Q165368; set between the streets of the map
+building	Castle, Nuremberg	Landmark_CastleNuremberg_1	11.075900	49.457900	358.2	0	176	60	41		place: Wikidata Q707396; set between the streets of the map
+building	St Lawrence, Nuremberg	Landmark_StLorenz_1	11.078702	49.451000	268.2	0	35	92	80		place: Wikidata Q707357; set between the streets of the map
+building	Ulm Minster	Landmark_UlmMinster_1	9.992500	48.398611	267.4	0	51	128	162		place: Wikidata Q44562; set between the streets of the map
+building	Strasbourg Cathedral	Landmark_StrasbourgCathedral_1	7.751056	48.581890	230.7	0	60	114	142		place: Wikidata Q745460; set between the streets of the map
+building	Freiburg Minster	Landmark_FreiburgMinster_1	7.852222	47.995556	280.8	0	36	132	116		place: Wikidata Q250212; set between the streets of the map
+building	Reims Cathedral	Landmark_ReimsCathedral_1	4.034167	49.253889	287.8	0	62	152	84		place: Wikidata Q206823; set between the streets of the map
+building	Amiens Cathedral	Landmark_AmiensCathedral_1	2.302100	49.894570	236.4	0	72	148	112		place: Wikidata Q106934; set between the streets of the map
+building	Chartres Cathedral	Landmark_ChartresCathedral_1	1.487778	48.447778	301.0	0	66	133	113		place: Wikidata Q180274; set between the streets of the map
+building	Rouen Cathedral	Landmark_RouenCathedral_1	1.095000	49.440200	245.5	0	57	140	151		place: Wikidata Q476516; set between the streets of the map
+building	Metz Cathedral	Landmark_MetzCathedral_1	6.175556	49.120278	319.4	0	48	126	88		place: Wikidata Q671066; set between the streets of the map
+building	Notre-Dame de la Garde, Marseille	Landmark_NotreDameGarde_1	5.371232	43.283950	249.5	0	44	72	70		place: Wikidata Q975925; set between the streets of the map
+building	Cathedral of the Major, Marseille	Landmark_MajorMarseille_1	5.364925	43.299804	339.5	0	52	120	70		place: Wikidata Q1419757; set between the streets of the map
+building	Notre-Dame de Fourvière, Lyon	Landmark_Fourviere_1	4.822556	45.762292	258.8	0	46	84	48		place: Wikidata Q1516; set between the streets of the map
+building	Palace of the Popes, Avignon	Landmark_PalaisDesPapes_1	4.807500	43.950800	249.0	0	120	100	48		place: Wikidata Q143463; set between the streets of the map
+building	Milan Cathedral	Landmark_DuomoMilan_1	9.191600	45.464100	247.1	0	94	160	108		place: Wikidata Q18068; set between the streets of the map
+building	Galleria, Milan	Landmark_GalleriaMilan_1	9.190000	45.465639	7.1	0	106	202	47		place: Wikidata Q51112; set between the streets of the map
+building	Milan station	Landmark_StationMilan_1	9.204500	45.487200	317.1	0	207	340	53		place: Wikidata Q801193; set between the streets of the map
+building	Sforza Castle, Milan	Landmark_Sforzesco_1	9.179693	45.471005	42.1	0	200	200	71		place: Wikidata Q23354; set between the streets of the map
+building	Mole Antonelliana, Turin	Landmark_MoleAntonelliana_1	7.693240	45.068980	321.0	0	48	48	168		place: Wikidata Q201902; set between the streets of the map
+building	St Mark's, Venice	Landmark_SanMarco_1	12.339722	45.434444	274.4	0	56	77	41		place: Wikidata Q172988; set between the streets of the map
+building	Doge's Palace, Venice	Landmark_DogesPalace_1	12.340417	45.433667	4.4	0	73	89	27		place: Wikidata Q189883; set between the streets of the map
+building	Campanile, Venice	Landmark_CampanileVenice_1	12.339028	45.434028	4.4	0	14	14	99		place: Wikidata Q754194; set between the streets of the map
+building	Santa Maria della Salute, Venice	Landmark_Salute_1	12.334730	45.430570	154.4	0	44	72	58		place: Wikidata Q52531; set between the streets of the map
+building	Florence Cathedral	Landmark_DuomoFlorence_1	11.256600	43.773150	248.7	0	86	255	114		place: Wikidata Q191739; set between the streets of the map
+building	Palazzo Vecchio, Florence	Landmark_PalazzoVecchio_1	11.256111	43.769444	248.7	0	36	120	94		place: Wikidata Q271928; set between the streets of the map
+building	Santa Croce, Florence	Landmark_SantaCroce_1	11.262740	43.768450	253.7	0	74	118	78		place: Wikidata Q51177; set between the streets of the map
+building	Cathedral and tower, Pisa	Landmark_PisaDuomo_1	10.395400	43.723200	253.1	0	70	272	56		place: Wikidata Q39054; set between the streets of the map
+building	Castel Nuovo, Naples	Landmark_CastelNuovo_1	14.253807	40.838376	266.0	0	78	78	42		place: Wikidata Q781219; set between the streets of the map
+building	Castel Sant'Elmo, Naples	Landmark_CastelSantElmo_1	14.239329	40.843620	86.0	0	139	132	21		place: Wikidata Q1048627; set between the streets of the map
+building	Royal Palace, Naples	Landmark_PalaceNaples_1	14.249283	40.836136	251.0	0	171	112	28		place: Wikidata Q426339; set between the streets of the map
+building	Monte Cassino	Landmark_MonteCassino_1	13.813889	41.490000	320.7	0	201	69	46		place: Wikidata Q154372; set between the streets of the map
+building	Tower of Belém, Lisbon	Landmark_BelemTower_1	-9.215833	38.691389	340.2	0	21	43	34		place: Wikidata Q215003; set between the streets of the map
+building	Monastery of the Hieronymites, Lisbon	Landmark_Jeronimos_1	-9.205601	38.697846	340.2	0	301	136	54		place: Wikidata Q272781; set between the streets of the map
+building	Praça do Comércio, Lisbon	Landmark_PracaDoComercio_1	-9.136389	38.707500	340.2	0	222	194	40		place: Wikidata Q999002; set between the streets of the map
+building	Castle of St George, Lisbon	Landmark_SaoJorge_1	-9.133330	38.713890	320.2	0	102	86	20		place: Wikidata Q636780; set between the streets of the map
+building	Alexander Nevsky Cathedral, Sofia	Landmark_NevskySofia_1	23.332969	42.695839	277.4	0	50	74	53		place: Wikidata Q43282; set between the streets of the map
+building	National Assembly, Belgrade	Landmark_AssemblyBelgrade_1	20.465900	44.811700	315.3	0	102	69	50		place: Wikidata none: general knowledge; set between the streets of the map
+building	Kalemegdan, Belgrade	Landmark_Kalemegdan_1	20.450300	44.823600	20.3	0	280	172	24		place: Wikidata Q1409017; set between the streets of the map
+building	Athenaeum, Bucharest	Landmark_AthenaeumBucharest_1	26.097300	44.441300	334.4	0	47	71	41		place: Wikidata Q755457; set between the streets of the map
+building	Royal Palace, Bucharest	Landmark_PalaceBucharest_1	26.095870	44.439330	99.4	0	110	82	26		place: Wikidata Q3361220; set between the streets of the map
+building	Zagreb Cathedral	Landmark_CathedralZagreb_1	15.979722	45.814444	272.0	0	49	80	105		place: Wikidata Q312220; set between the streets of the map
+building	St Sophia, Kiev	Landmark_SophiaKiev_1	30.514444	50.452778	283.1	0	120	201	80		place: Wikidata Q830054; set between the streets of the map
+building	Monastery of the Caves, Kiev	Landmark_LavraKiev_1	30.557000	50.434600	278.2	0	169	129	103		place: Wikidata Q242711; set between the streets of the map
+building	St Andrew's, Kiev	Landmark_StAndrewKiev_1	30.517900	50.449000	278.1	0	28	40	40		place: Wikidata none: general knowledge; set between the streets of the map
+building	St Volodymyr's, Kiev	Landmark_StVolodymyrKiev_1	30.508717	50.444942	308.1	0	30	54	49		place: Wikidata Q1417441; set between the streets of the map
+building	Derzhprom, Kharkov	Landmark_Derzhprom_1	36.227083	50.006667	62.5	0	150	120	63		place: Wikidata Q1975624; plain mass; set between the streets of the map
+building	Assumption Cathedral, Smolensk	Landmark_CathedralSmolensk_1	32.056700	54.788600	284.8	0	42	52	74		place: Wikidata none: general knowledge; set between the streets of the map
+building	Opera, Odessa	Landmark_OperaOdessa_1	30.741300	46.485500	348.0	0	62	90	40		place: Wikidata Q195513; set between the streets of the map
+building	Mont-Saint-Michel	Landmark_MontSaintMichel_1	-1.511385	48.636051	343.7	0	267	244	150		place: Wikidata Q651388; set between the streets of the map
+building	Edinburgh Castle	Landmark_EdinburghCastle_1	-3.200730	55.948700	341.1	0	279	130	36		place: Wikidata Q212065; set between the streets of the map
+building	York Minster	Landmark_YorkMinster_1	-1.081944	53.961944	273.1	0	72	160	74		place: Wikidata Q252575; set between the streets of the map
+building	Canterbury Cathedral	Landmark_CanterburyCathedral_1	1.083001	51.279811	260.2	0	50	160	78		place: Wikidata Q29265; set between the streets of the map
+building	Lincoln Cathedral	Landmark_LincolnCathedral_1	-0.536111	53.234444	253.7	0	70	149	83		place: Wikidata Q390169; set between the streets of the map
+building	Coventry Cathedral	Landmark_CoventryCathedral_1	-1.507222	52.408333	268.0	0	37	99	90		place: Wikidata Q1138070; set between the streets of the map
+building	Liverpool Cathedral	Landmark_LiverpoolCathedral_1	-2.973050	53.397510	146.7	0	60	124	56		place: Wikidata Q1866506; as far as it was built; set between the streets of the map
+building	Royal Liver Building, Liverpool	Landmark_LiverBuilding_1	-2.995800	53.405800	271.7	0	94	56	96		place: Wikidata Q1469988; set between the streets of the map
+building	Dover Castle	Landmark_DoverCastle_1	1.323503	51.128268	165.4	0	241	241	33		place: Wikidata Q950970; set between the streets of the map

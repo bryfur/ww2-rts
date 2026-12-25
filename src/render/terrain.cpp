@@ -333,10 +333,10 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     // The mesh as coarse as the eye allows. The card works on pixels by fours, so those along the edges of a triangle are paid for twice; where the squares are eight pixels wide that is half of all.
     // The light comes from the heights' texture, whatever the mesh: what a coarser one changes is where on the screen a point lies, by kAstray at the worst place of a tile.
     const float aside = std::hypot(std::max(std::fabs(x0), std::fabs(x1)), std::max(std::fabs(y0), std::fabs(y1))), below = std::max(float(camZ_) - t.hi * ex, 1.0f);
-    const float room = kAstray[level < kThings] * std::max(dist, 1.0f) * frame.pixel * std::hypot(aside, below) / aside / ex;
+    const float room = kAstray[level > kThings ? 0 : level == kThings ? 1 : 2] * std::max(dist, 1.0f) * frame.pixel * std::hypot(aside, below) / aside / ex;
     int k = 0;
     while (k + 1 < kCoarse && t.off[k] < room && size / kGrid * (2 << k) <= 520) ++k;
-    d.roofs[3] |= uint32_t(k) << 4 | uint32_t(size / kGrid * (1 << k) > 65) << 3;           // and whether noise with knots of 200 m is lost on it
+    d.roofs[3] |= uint32_t(k) << 4;
     drawn_.push_back(d);
 }
 

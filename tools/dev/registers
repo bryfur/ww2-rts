@@ -1,0 +1,15 @@
+#!/bin/bash
+# What the driver of this machine's graphics card makes of the ground's shaders: registers, how many groups of pixels it is at once at (more is better: the others work while one waits for its
+# textures), instructions. Some seconds, nothing is drawn. registers [SHADER...]: terrain_mid asia ...; all eight without.
+# On the small Radeon: 64 registers give 4 groups, 84 three, 128 two, and a picture of ground took half as long again with two as with three. Where they are worst and what fills them there:
+#   ACO_DEBUG=liveinfo RADV_DEBUG=shaders,nocache out/tool/registers out/tool/terrain.vert.spv out/tool/terrain_mid.frag.spv
+set -e
+cd "$(dirname "$(readlink -f "$0")")/../.."
+T=out/tool; mkdir -p $T
+if [ ! -x $T/registers ] || [ tools/dev/registers.cpp -nt $T/registers ]; then
+  tools/dev/run bash -c "cp \$(which glslangValidator) $T/glslang; g++ -O1 -std=c++20 -static-libstdc++ -static-libgcc -I/home/bryan/ww2-data/build/_deps/vulkanheaders-src/include tools/dev/registers.cpp -o $T/registers -ldl"
+fi
+[ $# -gt 0 ] || set -- terrain terrain_close terrain_mid terrain_far asia asia_close asia_mid asia_far
+spv() { $T/glslang -V --quiet --target-env vulkan1.3 -Ishaders -o $T/$1.spv shaders/$1; }
+spv terrain.vert; for s in "$@"; do spv $s.frag; done
+$T/registers $T/terrain.vert.spv $(printf "$T/%s.frag.spv " "$@")

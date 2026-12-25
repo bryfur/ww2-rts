@@ -97,13 +97,13 @@ vec3 mistOver(vec3 colour, vec3 pos, float d, float share) {
     vec3 lit = frame.skylit * 1.05 + frame.sunlit * (0.26 + 0.35 * pow(max(dot(pos / d, frame.sun), 0.0), 4.0));
     return mix(lit, colour, max(through, 0.08));
 }
-vec3 haze(vec3 colour, vec3 pos, float share) {
-    float d = length(pos);
+vec3 haze(vec3 colour, vec3 pos, float d, float share) {           // d: how far that is
     if (frame.mist > 0.0) colour = mistOver(colour, pos, d, share);
     float f = 1.0 - exp(-d / frame.fog);
-    return mix(colour, skyColour(normalize(vec3(pos.xy, max(pos.z, 0.0) + d * 0.02))) * 0.9, f);
+    return mix(colour, skyColour(normalize(vec3(pos.xy / d, max(pos.z / d, 0.0) + 0.02))) * 0.9, f);
 }
-vec3 haze(vec3 colour, vec3 pos) { return haze(colour, pos, 1.0); }
+vec3 haze(vec3 colour, vec3 pos, float share) { return haze(colour, pos, length(pos), share); }
+vec3 haze(vec3 colour, vec3 pos) { return haze(colour, pos, length(pos), 1.0); }
 // 0 when the trees are bare, 1 in full leaf; and how far they have turned in autumn. Central Europe; ours.
 // frame.sheet.w: how far to the south of Asia the camera is, where the woods never lose their leaves.
 float leaves(float m) { return max(m < 7.0 ? smoothstep(4.3, 5.3, m) : 1.0 - smoothstep(10.6, 11.5, m), frame.sheet.w); }

@@ -102,7 +102,7 @@ public:
 private:
     static constexpr int kSide = 65;    // vertices along a tile, as shaders/terrain.vert has them
     static constexpr int kCoarse = 4;   // meshes of a tile: all its corners, every second, fourth, eighth
-    static constexpr float kAstray[2] = {1.5f, 4.0f};          // pixels: how far a coarser mesh may be from the land at its worst place, where houses stand on it and beyond
+    static constexpr float kAstray[3] = {0.6f, 1.5f, 4.0f};     // pixels: how far a coarser mesh may be from the land at its worst place: near by, where men stand on it; where houses do; and beyond
     struct Slot {
         uint64_t key = ~0ull;
         uint64_t used = 0;
@@ -124,7 +124,7 @@ private:
         int32_t world[2];
         uint32_t layer, parent;
         float parentOffset[2]; float fade; uint32_t level;
-        uint32_t roofs[4];              // of a city with houses of its own: tile and slate, sRGB, the share of tile in the first's highest byte; its walls; 1 if there is one, from the second bit on which cut of the shader is enough for it; 8: noise of 200 m is lost on its mesh; from 16 on how coarse that is
+        uint32_t roofs[4];              // of a city with houses of its own: tile and slate, sRGB, the share of tile in the first's highest byte; its walls; 1 if there is one, from the second bit on which cut of the shader is enough for it; from the fifth on how coarse its mesh is
     };
     struct ThingDraw { int slot; float x, y, size, fade, dist, z0, z1, reach; };
     void visit(int level, uint32_t x, uint32_t y, int parent);

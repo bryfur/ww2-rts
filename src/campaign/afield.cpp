@@ -6,6 +6,7 @@
 #include "calendar.hpp"
 #include "map/ball.hpp"
 #include "map/world.hpp"
+#include "navy/net.hpp"
 #include "states/table.hpp"
 #include <algorithm>
 #include <cmath>
@@ -169,6 +170,13 @@ void readAfield(const std::string& folder, const map::World& world, int day, con
         std::sort(kept[k].beside.begin(), kept[k].beside.end()), kept[k].beside.erase(std::unique(kept[k].beside.begin(), kept[k].beside.end()), kept[k].beside.end()), std::erase(kept[k].beside, int16_t(k));
     }
     out->pieces = std::move(kept);
+    // In whose land the harbours of the oceans lie: the nearest land within some ninety kilometres.
+    if (navy::Net net; net.read(folder + "/../navy", why)) for (auto& q : net.points) if (q.kind == navy::Net::Harbour) {
+        const int cx = int(std::floor((q.lon + 180) / 360 * kWide)), cy = int((q.lat + 90) / 180 * kHigh);
+        int best = -1, far = 1 << 30;
+        for (int y = -10; y <= 10; ++y) for (int x = -10; x <= 10; ++x) if (cy + y >= 0 && cy + y < kHigh && x * x + y * y < far) if (const uint16_t a = areaAt(cx + x, cy + y); a && a < pieceOf.size() && pieceOf[a] >= 0) far = x * x + y * y, best = number[size_t(pieceOf[a])];
+        if (best >= 0) out->quays[q.name] = int16_t(best);
+    }
     out->realm.assign(kNations, 0);
     for (size_t r = 1; r < g.realms.size(); ++r) if (g.realms[r].holder[e] == r) if (const uint8_t n = country(uint16_t(r)); n && !out->realm[n]) out->realm[n] = uint16_t(r);
     c.farLand = std::move(out);
@@ -274,7 +282,8 @@ void Campaign::farWar() {
         if (const int p = cabinets.power[n]; p >= 0) for (size_t q = 0; q < cabinets.nation.size(); ++q) if (const uint8_t o = cabinets.nation[q]; o && o != n && !foe(n, o) && !his(n, o) && !nations[o].fallen && s.view().near[p].has(int(q)) && s.alarm(p, int(q)) >= kFears)
             watch = std::max(watch, std::min<int64_t>(scaled(f.whole, kWatch), int64_t(s.view().side[q].day30) * kMen / 10 / 3));
         f.free = std::max<int64_t>(0, f.whole - holds * w->worth / 100 - watch);
-        if (const Beyond* b = beyondOf(n)) f.tons = b->tons; else for (auto& q : sea.ships) if (q.nation == n && !q.gone()) f.tons += q.tons / 6;       // of a fleet at home a part is out there. Ours
+        if (const Beyond* b = beyondOf(n)) { for (auto& q : sea.ships) if (q.nation == n && !q.gone() && q.state != navy::State::Building) f.tons += q.tons; if (!sea.book || sea.book->afar.ships.empty()) f.tons = b->tons; }
+        else { int64_t out = 0; for (auto& q : sea.ships) if (q.nation == n && !q.gone()) { f.tons += q.tons / 6; if (q.squadron >= 0 && sea.squadrons[size_t(q.squadron)].station >= 0) out += q.tons; } f.tons = std::max(f.tons, out); }       // of a fleet at home a part is out there. Ours
         force[n] = f;
     }
     // Who stands together there: a friend's army helps where it can march to. Pieces that hang together, for each side; and who holds land in each lot of them.
@@ -304,6 +313,8 @@ void Campaign::farWar() {
         const auto [at, fresh] = harbours.try_emplace(n);
         if (fresh) { int home = -1; for (size_t i = 0; i < P.size(); ++i) if (P[i].owner == n && farHolds[i] == n && P[i].coast) { if (P[i].hub) at->second.push_back(i); if (home < 0 || P[i].people > P[size_t(home)].people) home = int(i); } if (home >= 0) at->second.push_back(size_t(home)); }
         const auto f = force.find(n);
+        // By where they are, once ships out there have names and places.
+        if (f != force.end() && sea.book && !sea.book->afar.ships.empty() && f->second.tons) return std::min(f->second.tons, int64_t(sea.tonsNear(n, map::ball::at(double(P[k].lon), double(P[k].lat)), kRange)));
         return f == force.end() ? int64_t(0) : std::any_of(at->second.begin(), at->second.end(), [&](size_t i) { return near(i, k, kRange); }) ? f->second.tons : f->second.tons / 3;
     };
     auto rules = [&](uint8_t n, size_t k) { int64_t mine = 0, others = 0; for (auto& [o, f] : force) if (his(n, o)) mine += ships(o, k); else if (foe(n, o)) others += ships(o, k); return mine >= kFleet && mine * 2 > others * 3; };        // whether the sea there is his

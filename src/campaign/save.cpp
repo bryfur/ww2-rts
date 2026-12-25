@@ -694,7 +694,7 @@ template <class A> void Campaign::visit(A& a) {
         if (version != 1 || !sea) a.ok = false;
         else sea.visitOcean(a);
     }
-    if constexpr (A::reading) if (a.ok && sea) sea.clocks();
+    if constexpr (A::reading) if (a.ok && sea) sea.enlist(), sea.clocks();        // a war from before the navies beyond the chart were counted gets them as they stood on its first day
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn

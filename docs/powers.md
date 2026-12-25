@@ -102,7 +102,7 @@ Diplomacy lists them under "Beyond Europe": the great ones, and whoever is at wa
 
 ## What is still wrong
 
-- Fleets beyond the chart do not fight; they only count for landings. A landing on Japan is therefore never tried.
+- Fleets beyond the chart fight since docs/oceans.md: where ships are decides who rules a coast (`Navy::tonsNear`), a landing whose cover is beaten is given up. A landing on Japan is still never tried.
 - Nobody retreats before a siege, burns a town or opens a dyke in this; the record tells what was done.
 - Chinese against Chinese (the southern Anhwei incident of 1941) is told by the record alone.
 - Ships of Australia and New Zealand fight for Britain whatever their countries do.

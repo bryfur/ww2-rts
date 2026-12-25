@@ -1,0 +1,100 @@
+# What a ship of each class can do, for the navies beyond Europe: the lists data/world/ships_*.tsv and the submarines of data/world/submarine_flotillas_*.tsv. Columns and units as in data/navy/classes.tsv.
+# From memory of the usual handbooks (Conway; Jentschura, Jung and Mickel; Friedman), as in 1939 to 1941: guns, speed and size are sure to a few per cent, belts and decks are the greatest thickness, ranges are those of the books and seldom reached; flak and asw are ours, by the rule of classes.tsv.
+# Rows stand behind those of the other two tables: a saved war knows a class by its number, so new rows go to the end here as well.
+nation	class	length	beam	draught	knots	cruise	range	belt	deck	main	second	flak	tubes	mines	asw	men
+Japan	Kongō	222	31	9.7	30	18	9800	203	120	8x356/35450	14x152	28	0	0	0	1360
+Japan	Fusō	212	33	9.7	24	16	11800	305	130	12x356/35450	14x152	24	0	0	0	1396
+Japan	Ise	215	34	9.2	25	16	7870	305	150	12x356/35450	16x140	28	0	0	0	1376
+Japan	Nagato	225	35	9.5	25	16	8650	305	125	8x410/38300	18x140	28	0	0	0	1368
+Japan	Yamato	263	37	10.4	27	16	7200	410	230	9x460/42000	12x155	48	0	0	0	2500
+Japan	Hōshō	168	18	6.2	25	12	8680	0	0			10	0	0	0	550
+Japan	Akagi	260	31	8.7	31	16	8200	152	79	6x200		50	0	0	0	1630
+Japan	Kaga	248	33	9.5	28	16	10000	152	38	10x200		54	0	0	0	1708
+Japan	Ryūjō	180	21	7.1	29	14	10000	46	0			34	0	0	0	924
+Japan	Sōryū	228	21	7.6	34	18	7680	46	25			50	0	0	0	1100
+Japan	Hiryū	227	22	7.8	34	18	7670	90	25			52	0	0	0	1103
+Japan	Shōkaku	258	26	8.8	34	18	9700	215	100			66	0	0	0	1660
+Japan	Zuihō	206	18	6.6	28	18	7800	0	0			28	0	0	0	785
+Japan	Furutaka	185	17	5.6	33	14	7900	76	36	6x203/29000	4x120	14	8	0	0	639
+Japan	Aoba	185	16	5.7	33	14	8223	76	36	6x203/29000	4x120	14	8	0	0	632
+Japan	Myōkō	204	21	6.3	33	14	7500	102	35	10x203/29000	8x127	28	16	0	0	850
+Japan	Takao	204	19	6.3	34	14	8500	127	70	10x203/29000	4x120	22	16	0	0	773
+Japan	Mogami	201	21	5.9	35	14	8000	100	60	10x203/29000	8x127	28	12	0	0	850
+Japan	Tone	202	19	6.2	35	18	8000	145	65	8x203/29000	8x127	28	12	0	0	874
+Japan	Tenryū	143	12	4.0	33	14	5000	63	22	4x140	1x80	4	6	40	0	327
+Japan	Kuma	162	14	4.8	36	14	5300	63	29	7x140	2x80	8	8	80	1	450
+Japan	Nagara	162	14	4.8	36	14	5000	63	29	7x140	2x80	8	8	80	1	450
+Japan	Sendai	162	14	4.9	35	14	5000	64	29	7x140	2x80	8	8	80	1	450
+Japan	Yūbari	139	12	3.6	35	14	5000	58	25	6x140	1x80	5	4	30	0	328
+Japan	Katori	134	16	5.8	18	12	9900	0	50	4x140	2x127	10	4	0	1	590
+Japan	Izumo	132	21	7.4	20	10	7000	178	67	4x203/18000	8x152	6	0	0	0	672
+Japan	Asama	135	20	7.4	20	10	8000	178	51	4x203/18000	8x152	6	0	0	0	726
+Japan	Yakumo	132	20	7.2	20	10	7000	178	63	4x203/18000	8x152	6	0	0	0	650
+Japan	Azuma	138	18	7.2	20	10	7000	178	63	4x203/18000	8x152	6	0	0	0	670
+Japan	Kamoi	151	20	8.4	15	12	10000	0	0	2x140		6	0	0	0	300
+Japan	Notoro	139	18	8.1	12	10	8000	0	0	2x120		6	0	0	0	155
+Japan	Chitose	193	19	7.2	29	16	8000	0	0	4x127		18	0	0	0	700
+Japan	Mizuho	193	19	7.1	22	16	8000	0	0	6x127		22	0	0	0	690
+Japan	Momi	85	7.9	2.4	34	14	3000	0	0	3x120		2	4	20	2	110
+Japan	Minekaze	103	8.9	2.8	36	14	3600	0	0	4x120		2	6	20	2	148
+Japan	Wakatake	85	7.9	2.5	34	14	3000	0	0	3x120		2	4	20	2	110
+Japan	Kamikaze	103	9.1	2.9	36	14	3600	0	0	4x120		2	6	20	2	150
+Japan	Mutsuki	103	9.2	3.0	36	14	4000	0	0	4x120		2	6	20	2	150
+Japan	Fubuki	118	10.4	3.2	35	14	5000	0	0	6x127		4	9	18	2	219
+Japan	Fubuki (Ayanami)	118	10.4	3.2	35	14	5000	0	0	6x127		4	9	18	2	219
+Japan	Akatsuki	113	10.4	3.3	35	14	5000	0	0	6x127		4	9	18	2	219
+Japan	Hatsuharu	110	10	3.3	34	18	4000	0	0	5x127		4	6	18	2	200
+Japan	Shiratsuyu	108	9.9	3.5	34	18	4000	0	0	5x127		4	8	16	2	180
+Japan	Asashio	118	10.4	3.7	35	18	5700	0	0	6x127		4	8	16	2	200
+Japan	Kagerō	119	10.8	3.8	35	18	5000	0	0	6x127		5	8	18	2	240
+Japan	Yūgumo	119	10.8	3.8	35	18	5000	0	0	6x127		5	8	18	2	240
+Japan	Chidori	82	7.4	2.5	28	14	3000	0	0	3x127		3	2	0	3	120
+Japan	Ōtori	89	8.2	2.8	30	14	4000	0	0	3x120		3	3	0	3	129
+Japan	Junsen	114	9.2	5.3	20	10	16000	0	0	2x140		1	6/17	0	0	93
+Japan	Kaidai	105	8.2	4.6	22	10	14000	0	0	1x120		1	6/14	0	0	70
+Japan	Ro boats	74	6.1	3.8	17	10	7000	0	0	1x80		1	6/10	0	0	45
+United States	Arkansas	171	32	9.1	20	10	14000	280	76	12x305/22000	16x127	24	0	0	0	1594
+United States	New York	175	32	9.0	21	10	15400	305	95	10x356/23000	16x127	24	0	0	0	1530
+United States	Nevada	178	33	8.7	20	10	15700	343	127	10x356/31400	12x127	28	0	0	0	1398
+United States	Pennsylvania	185	32	9.2	21	10	19900	343	165	12x356/31400	12x127	28	0	0	0	1358
+United States	New Mexico	190	32	10.4	21	10	20000	343	140	12x356/33000	12x127	28	0	0	0	1443
+United States	Tennessee	190	32	9.2	21	10	20500	343	127	12x356/32700	12x127	28	0	0	0	1407
+United States	Colorado	190	32	9.3	21	10	21100	343	127	8x406/32000	12x127	28	0	0	0	1407
+United States	North Carolina	222	33	9.7	28	15	17450	305	140	9x406/33700	20x127	76	0	0	0	1880
+United States	Lexington	271	32	9.9	33	15	10500	178	51	8x203	12x127	44	0	0	0	2327
+United States	Ranger	234	24	7.0	29	15	10000	51	25	8x127		34	0	0	0	1788
+United States	Yorktown	247	25	7.9	32	15	12500	102	38	8x127		40	0	0	0	2217
+United States	Wasp	226	25	6.1	29	15	12500	16	32	8x127		40	0	0	0	1800
+United States	Pensacola	178	20	5.9	32	15	10000	64	25	10x203/29100	4x127	16	0	0	0	653
+United States	Northampton	183	20	5.0	32	15	10000	95	51	9x203/29100	8x127	26	0	0	0	617
+United States	Portland	186	20	6.4	32	15	10000	127	64	9x203/29100	8x127	26	0	0	0	807
+United States	New Orleans	179	19	6.9	32	15	10000	127	57	9x203/29100	8x127	26	0	0	0	708
+United States	Wichita	185	19	7.2	33	15	10000	160	57	9x203/29100	8x127	28	0	0	0	929
+United States	Omaha	169	17	4.3	34	15	6500	76	38	10x152/21000	6x76	12	6	0	1	458
+United States	Brooklyn	185	19	6.9	32	15	10000	127	51	15x152/23900	8x127	26	0	0	0	868
+United States	St. Louis	185	19	6.9	32	15	10000	127	51	15x152/23900	8x127	30	0	0	0	888
+United States	Atlanta	165	16	6.3	32	15	8500	95	32	16x127		56	8	0	3	673
+United States	Sampson	96	9.1	2.9	29	15	2500	0	0	4x102		2	12	0	2	99
+United States	Caldwell	96	9.5	3.4	30	15	2500	0	0	4x102		2	12	0	2	100
+United States	Wickes	96	9.4	2.8	34	15	3800	0	0	4x102		2	12	40	2	114
+United States	Clemson	96	9.4	2.8	34	15	4900	0	0	4x102		2	12	40	2	122
+United States	Farragut	104	10.4	3.2	36	12	5980	0	0	5x127		9	8	0	3	160
+United States	Porter	116	11.3	3.2	35	12	6500	0	0	8x127		6	8	0	3	194
+United States	Mahan	104	10.8	3.2	36	12	6940	0	0	5x127		9	12	0	3	158
+United States	Gridley	104	10.9	3.0	38	12	6500	0	0	4x127		9	16	0	3	158
+United States	Somers	116	11	3.4	37	15	7500	0	0	8x127		6	12	0	3	235
+United States	Fanning	104	10.8	3.2	36	12	6940	0	0	4x127		9	12	0	3	158
+United States	Benham	104	10.8	3.2	38	12	5700	0	0	4x127		9	16	0	3	184
+United States	Sims	106	11	3.5	35	12	6000	0	0	5x127		10	8	0	3	192
+United States	Benson	106	11	3.6	37	12	6500	0	0	5x127		11	10	0	3	208
+United States	Livermore	106	11	3.6	37	12	6500	0	0	5x127		11	10	0	3	208
+United States	S class	67	6.3	4.9	14	10	5000	0	0	1x102		0	4/12	0	0	42
+United States	Fleet submarines	94	8	4.8	20	10	11000	0	0	1x76		1	8/22	0	0	59
+Argentina	Rivadavia	181	30	8.5	22	11	11000	305	76	12x305	12x152	16	0	0	0	1130
+Argentina	Veinticinco de Mayo	171	18	4.7	32	14	8030	70	25	6x190	12x100	40	6	0	0	780
+Argentina	La Argentina	165	17	5.0	30	12	10000	76	51	9x152	4x102	20	6	0	0	800
+Brazil	Minas Geraes	166	25	7.6	21	10	10000	229	50	12x305	14x120	10	0	0	0	1113
+Brazil	Bahia	122	12	4.7	27	10	3500	0	19	10x120		6	4	0	0	320
+Chile	Almirante Latorre	201	28	8.5	22	10	4400	230	100	10x356	14x152	16	0	0	0	1175
+Peru	Almirante Grau	115	12	4.3	23	10	3700	0	38	2x152		4	2	0	0	315
+Thailand	Thonburi	77	13.4	4.2	15	12	5800	63	38	4x203	4x75	8	0	0	0	155

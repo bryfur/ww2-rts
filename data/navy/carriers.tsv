@@ -1,0 +1,23 @@
+# Aircraft on carriers: how many each class works with, in the years 1939 to 1941, and which part of them are fighters. From memory of the usual handbooks; the sums stand beside those of air_units.tsv.
+nation	class	planes	fighters	source	confidence
+Japan	Hōshō	14	40	memory	medium
+Japan	Akagi	64	30	memory	medium
+Japan	Kaga	70	28	memory	medium
+Japan	Ryūjō	36	50	memory	medium
+Japan	Sōryū	55	33	memory	medium
+Japan	Hiryū	55	33	memory	medium
+Japan	Shōkaku	70	28	memory	medium
+Japan	Zuihō	27	60	memory	medium
+United States	Lexington	76	24	memory	medium
+United States	Ranger	72	30	memory	medium
+United States	Yorktown	76	24	memory	medium
+United States	Wasp	68	30	memory	medium
+United Kingdom	Courageous	48	30	memory	medium
+United Kingdom	Glorious	48	30	memory	medium
+United Kingdom	Furious	36	30	memory	medium
+United Kingdom	Ark Royal	58	40	memory	medium
+United Kingdom	Eagle	20	20	memory	medium
+United Kingdom	Hermes	14	0	memory	medium
+United Kingdom	Argus	15	0	memory	medium
+United Kingdom	Illustrious	36	40	memory	medium
+France	Béarn	30	30	memory	medium

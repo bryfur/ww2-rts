@@ -119,7 +119,55 @@ template <class F> void Campaign::ashore(F f) {
         v.weighed = true;
         for (int n : at_war_) for (int o : at_war_) if (enemies(uint8_t(n), uint8_t(o)) && spares(uint8_t(n), uint8_t(o))) v.shy[size_t(n)].add(o);
     }
+    afarAtSea(v);
     f(v);
+}
+// Beyond the chart: who is at war there, whose the harbours are, what governments have resolved, where armies go ashore. By the account of the wars afield; once a day.
+void Campaign::afarAtSea(navy::Shore& v) {
+    if (!farLand || asleep || !cabinets || farHolds.size() != farLand->pieces.size() || !sea.book || !sea.book->net) return;
+    for (int n = kFar; n < kNations; ++n) if (nations[size_t(n)].foes || nations[size_t(n)].friends) v.foes[size_t(n)] = nations[size_t(n)].foes, v.friends[size_t(n)] = nations[size_t(n)].friends, v.fallen[size_t(n)] = nations[size_t(n)].fallen;
+    if (afarDay_ != hour / 24 || afar_.holds.size() != sea.book->ports.size()) {
+        afarDay_ = hour / 24, afar_ = {};
+        const auto& book = *sea.book;
+        std::vector<int16_t> quay(farLand->pieces.size(), -1);  // a harbour of each piece, the greatest
+        for (size_t p = 0; p < book.ports.size(); ++p) {
+            uint8_t who = 0;
+            if (const auto at = book.ports[p].station ? farLand->quays.find(book.ports[p].name) : farLand->quays.end(); at != farLand->quays.end()) {
+                const auto& piece = farLand->pieces[size_t(at->second)];
+                const uint8_t now = farHolds[size_t(at->second)];
+                if (now != piece.first) who = now;              // as on the first day: whose fleet used it then
+                if (int16_t& q = quay[size_t(at->second)]; q < 0 || book.ports[p].size > book.ports[size_t(q)].size) q = int16_t(p);
+            }
+            afar_.holds.push_back(who);
+        }
+        for (size_t p = 0; p < cabinets.nation.size(); ++p) if (const uint8_t n = cabinets.nation[p]) for (auto& w : cabinets.states.prepares(int(p))) for (int q : cabinets.data->acts[size_t(w.row)].about) if (const auto& on = cabinets.data->questions[size_t(q)]; on.form == states::Question::Attack && on.target >= 0) if (const uint8_t him = cabinets.nation[size_t(on.target)]) afar_.dues.push_back({n, him, w.due * 24 + 6});
+        for (auto& p : farPushes) if (!p.over()) {
+            const campaign::Piece& k = farLand->pieces[size_t(p.piece)];
+            if (std::any_of(k.beside.begin(), k.beside.end(), [&](int16_t o) { const uint8_t h = farHolds[size_t(o)]; return h == p.by || (h && friends(p.by, h)); })) continue;       // by land
+            const int point = quay[size_t(p.piece)] >= 0 ? book.ports[size_t(quay[size_t(p.piece)])].point : book.net.nearest(map::ball::at(double(k.lon), double(k.lat)), true);
+            afar_.lifts.push_back({p.by, farHolds[size_t(p.piece)], int16_t(point)});
+        }
+        afar_.alarm = [this](uint8_t a, uint8_t b) { const int p = cabinets.power[a], q = cabinets.power[b]; return p >= 0 && q >= 0 ? cabinets.states.alarm(p, q) : 0; };
+    }
+    v.afar = &afar_;
+}
+// What the hour brought out there: oil that is gone, landings whose cover was beaten.
+void Campaign::oceans() {
+    if (!farLand) return;
+    constexpr int kTank = 22000;                                // tons a day that a country burns whose fleet is of such a size: Japan's eight million a year
+    if (hour % 24 == 12) for (size_t n = 1; n < sea.ocean.burnt.size(); ++n) if (int32_t& b = sea.ocean.burnt[n]; b >= kTank) farTold(uint8_t(n), "oil", -b / kTank, 0), b %= kTank;
+    for (auto& w : std::exchange(sea.ocean.failed, {})) for (auto& p : farPushes) if (p.by == w.by && !p.over()) {
+        bool there = false;
+        for (auto& l : afar_.lifts) there |= l.by == w.by && l.point == w.point;
+        const auto at = std::find_if(farLand->quays.begin(), farLand->quays.end(), [&](auto& q) { return q.first == sea.book->net.points[size_t(w.point)].name; });
+        if (!there || at == farLand->quays.end() || at->second != p.piece) continue;
+        const campaign::Piece& k = farLand->pieces[size_t(p.piece)];
+        int men = 0;
+        for (auto& h : farHosts) if (h.nation == w.by) men = std::min(h.men / 20, 6000), h.men -= men, h.lost += men, h.owed += men;
+        say(Event::Sea, w.by, -1, 2, nations[w.by].name + "'s landing at " + (k.town.empty() ? k.name : k.town) + " is given up: the ships that covered it are beaten, and " + std::to_string(men / 100 * 100) + " men are lost with the transports").other = farHolds[size_t(p.piece)];
+        p.done = FarPush::kOver, p.since = hour / 24;
+        break;
+    }
 }
 
 void Campaign::withShore(const std::function<void(navy::Shore&)>& f) const { const_cast<Campaign*>(this)->ashore([&](navy::Shore& v) { f(v); }); }       // it fills in what is worked out from the ground, once
@@ -222,6 +270,7 @@ void Campaign::broadside() {                                    // the hour that
     }
     sea.news.clear();
     for (auto& g : std::exchange(sea.guests, {})) visited(g.squadron, g.port);
+    oceans();
     shipping();
     // Once a day an economy hears how much of what is to come by sea does come.
     auto trade = [&](Country& k) {

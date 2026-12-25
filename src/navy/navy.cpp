@@ -58,6 +58,7 @@ double Navy::worth(const Ship& s) const {
 }
 double Navy::strength(const Squadron& q) const { double all = 0; for (int i : q.ships) all += worth(ships[size_t(i)]); return all; }
 std::string Navy::place(Point p) const {
+    if (!elsewhere_.empty()) return elsewhere_;
     int best = -1;
     double far = 1e18;
     for (size_t i = 0; i < book->ports.size(); ++i) if (!book->ports[i].station) if (const double d = apart(book->ports[i].at, p) * (book->ports[i].size < 3 ? 1.3 : 1); d < far) far = d, best = int(i);
@@ -548,7 +549,7 @@ void Navy::begin(const Shore& s) {
         if (a.squadron < 0 || squadrons[size_t(a.squadron)].port >= 0) moor(int(i), a.home);
     }
     for (auto& q : squadrons) if (q.sea() && !q.path.empty()) if (q.task.port < 0) q.task.until = 0;
-    look(s), muster();
+    enlist(), look(s), muster();
 }
 
 int Navy::add(Ship s) { both([&](Navy& n) { n.ships.push_back(s); }); return int(ships.size()) - 1; }
@@ -597,7 +598,7 @@ void Navy::join(const Shore& s) {
 void Navy::plan(const Shore& s) {
     if (!*this) return;
     here_ = kFar;
-    for (auto& a : ships) here_ = std::max(here_, a.nation + 1);
+    for (auto& a : ships) if (a.nation >= here_ && (a.squadron < 0 ? a.home >= 0 && !book->ports[size_t(a.home)].station : squadrons[size_t(a.squadron)].station < 0)) here_ = a.nation + 1;       // whoever has ships on this chart
     if (!anew_) {                                               // what decide() goes back to; kept only while a warship of ours can meet somebody
         was_.reset();
         if (s.player && s.war(s.player) && std::any_of(squadrons.begin(), squadrons.end(), [&](const Squadron& q) { return q.nation == s.player && q.sea() && q.kind != Kind::Submarine && !q.ships.empty(); })) was_ = light();
@@ -628,7 +629,7 @@ void Navy::plan(const Shore& s) {
                 } else if (q.task.order == Order::Move && q.task.port >= 0 && book->ports[size_t(q.task.port)].station) {
                     q.station = q.home = q.task.port;
                     for (int i : q.ships) ships[size_t(i)].home = int16_t(q.station);
-                    tell(1800, book->ports[size_t(q.station)].at, q.nation, 0, 1, q.name + " has arrived at " + book->ports[size_t(q.station)].name, int(k), -1, true), q.task = {};
+                    tell(1800, book->ports[size_t(q.station)].at, q.nation, 0, q.nation < kFar, q.name + " has arrived at " + book->ports[size_t(q.station)].name, int(k), -1, true), q.task = {};
                 }
             } else if (q.back < 0 && q.task.order == Order::Move && q.task.port >= 0 && q.task.port != q.station) if (const Course c = onward(int(k), q.task.port, s)) cross(int(k), c), q.task.at = c.gate;
         }
@@ -644,6 +645,7 @@ void Navy::plan(const Shore& s) {
     bombard(s);
     raids(s);
     trade(s);
+    oceans(s);
     std::stable_sort(salvoes.begin(), salvoes.end(), [](const Salvo& a, const Salvo& b) { return a.second < b.second; });
     std::stable_sort(blows.begin(), blows.end(), [](const Blow& a, const Blow& b) { return a.second < b.second; });
     std::stable_sort(coming.begin(), coming.end(), [](const News& a, const News& b) { return a.second < b.second; });

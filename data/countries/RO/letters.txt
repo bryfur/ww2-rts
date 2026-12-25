@@ -785,7 +785,7 @@ told Romania does not let a German mission in
 
 # ==== In its own war
 every war:RO
-post 9-18
+post 7-13
 
 letter ro_first_line
 from RO
@@ -795,7 +795,7 @@ place 26.90 46.55 Bacău
 sign bunker
 need war:RO
 weight 80
-again 8
+again 5
 days 3
 text Our country is round, and has no middle that lies far from an enemy. The staff can hold every border thinly. Or it can hold the mountains and the gate of Focșani, and give up what lies in front of them, for a time, as it says.
 source ours; the gate of Focșani and the line on it: memory
@@ -816,8 +816,8 @@ title One can read by it at midnight
 place 26.02 44.94 Ploiești
 sign factory
 need war:RO
-weight 66
-again 3
+weight 63
+again 4
 days 4
 text Last night they came with eleven aircraft and hit one tank. It has been burning since then, and shows the way to the next. The commander wants the fighters of the front here, or the front's guns. He would also accept fog.
 source memory: the Soviet raids on Ploiești and Constanța in the summer of 1941; the fog is ours
@@ -888,8 +888,8 @@ title A town with three rings
 place 30.73 46.48 before Odessa
 sign tents
 need war:SU, !lost:RO-50
-weight 58
-again 5
+weight 66
+again 8
 days 6
 text The General has been told to take the town by Sunday. It has three rings of trenches, a harbour through which bread and shells come, and people who do not want him there. He would like to wait for heavy guns. He writes this, he says, as somebody who will be dismissed for it.
 source memory: Ciupercă, who commanded before Odessa in August 1941, wanted to attack at fewer places and was replaced in September. What was done to the people of the town after it fell stands in the record
@@ -933,7 +933,7 @@ place 27.60 47.17 Iași
 sign train
 need war:RO
 weight 50
-again 4
+again 3
 days 8
 text There are sheepskin caps for everybody. They are the only thing of which there is enough. Coats, gloves, axle grease and hay are lying in Bucharest, neatly stacked, with a label on them, and the trains are carrying oil.
 source ours; that the armies of the south were badly supplied and depended on a few railways: memory

@@ -1,5 +1,5 @@
 key	title	where	licence	confidence
-# Where the facts of this folder come from. Keys not found here (IPN_TANNENBERG, IPN_KATYN, USHMM_1940, AVALON_PACT, DZIEJE, WERTH_MASS, OOB, ours) are in data/nation/sources.tsv and data/countries/SU/sources.tsv. All pages were opened on 24 December 2026; of some of them only what a search showed.
+# Where the facts of this folder come from. Keys not found here (IPN_TANNENBERG, IPN_KATYN, USHMM_1940, AVALON_PACT, DZIEJE, WERTH_MASS, OOB, ours) are in data/nation/sources.tsv and data/countries/SU/sources.tsv. The confidence says of which pages only what a search showed has been seen; all others were opened on 24 December 2026.
 # Encyclopaedia pages give facts, not words: nothing here is copied from them.
 WP_BECK	Józef Beck: how the officers shared power after May 1935, the Third Europe, Teschen, the demands of 1938 and 1939	en.wikipedia.org/wiki/Józef_Beck	facts only	high
 WP_APRIL	April Constitution of Poland	en.wikipedia.org/wiki/April_Constitution_of_Poland	facts only	high
@@ -42,24 +42,18 @@ WP_WIELUN	Bombing of Wieluń	en.wikipedia.org/wiki/Bombing_of_Wieluń	facts only
 WP_BYDGOSZCZ	Bloody Sunday (1939)	en.wikipedia.org/wiki/Bloody_Sunday_(1939)	facts only	medium
 WP_KOCK	Battle of Kock (1939)	en.wikipedia.org/wiki/Battle_of_Kock_(1939)	facts only	high
 WP_SLAWOJ	Felicjan Sławoj Składkowski	en.wikipedia.org/wiki/Felicjan_Sławoj_Składkowski	facts only	high
-WP_PIERACKI	Assassination of Bronisław Pieracki; the verdicts of 13 January 1936	en.wikipedia.org/wiki/Assassination_of_Bronisław_Pieracki	facts only	medium, seen as a search extract
-JTA_PRZYTYK	Jewish Telegraphic Agency, June 1936: 11 Jews jailed in Przytyk disorders, Poles get short terms	jta.org/archive/11-jews-jailed-in-przytyk-disorders-poles-get-short-terms	facts only	medium, seen as a search extract
-UMCS_SLAUGHTER	The law of 17 April 1936 on slaughter (Polish), with JTA 1936 and 1937 on the bill of Janina Prystor	dlibra.umcs.lublin.pl/Content/51903	facts only	medium, seen as a search extract
-OBP_MINSK	The Minsk-Mazovyetsk pogrom: Open Book Publishers, chapter 3 (Brym): hundreds of houses and shops, 25 badly wounded	books.openbookpublishers.com/10.11647/obp.0342/ch3.xhtml	facts only	medium, seen as a search extract
+WP_PIERACKI	Assassination of Bronisław Pieracki; the verdicts of 13 January 1936	en.wikipedia.org/wiki/Assassination_of_Bronisław_Pieracki	facts only	medium
+JTA_PRZYTYK	Jewish Telegraphic Agency, June 1936: 11 Jews jailed in Przytyk disorders, Poles get short terms	jta.org/archive/11-jews-jailed-in-przytyk-disorders-poles-get-short-terms	facts only	medium
+OBP_MINSK	The Minsk-Mazovyetsk pogrom: Open Book Publishers, chapter 3 (Brym): hundreds of houses and shops, 25 badly wounded	books.openbookpublishers.com/10.11647/obp.0342/ch3.xhtml	facts only	medium
 JTA_MINSK	Jewish Telegraphic Agency, 7 June 1936: Tension abates in Polish town after night of terror	jta.org/archive/tension-abates-in-polish-town-after-night-of-terror	facts only	medium
-ZIH_BRZESC	A paper of the counter-intelligence on the pogrom at Brześć on 13 May 1937 (Polish), abstract	ceeol.com/search/article-detail?id=61508	facts only	medium, seen as a search extract
-PP_BRZESC	New Zealand papers of 27 May 1937, Papers Past: about thirty hurt	paperspast.natlib.govt.nz/newspapers/EP19370527.2.59	facts only	medium, seen as a search extract
-WP_MADAGASCAR	Madagascar Plan: the Polish commission of 1937	en.wikipedia.org/wiki/Madagascar_Plan	facts only	medium, seen as a search extract
-JTA_MADAGASCAR	Jewish Telegraphic Agency 1937: Polish expedition leaves for Madagascar	jta.org/archive/polish-expedition-leaves-for-madagascar-to-survey-possibilities	facts only	medium, seen as a search extract
-JTA_CZEST	Jewish Telegraphic Agency, June 1937: Czestochowa put under curfew, 300 seized for disorders	jta.org/archive/czestochowa-put-under-curfew-300-seized-for-disorders	facts only	medium, seen as a search extract
-RCIN_CZEST	M. Trębacz: The pogrom at Częstochowa, 19 to 21 June 1937 (Polish)	rcin.org.pl/ihpan/Content/133845	facts only	medium, title and dates only
+ZIH_BRZESC	A paper of the counter-intelligence on the pogrom at Brześć on 13 May 1937 (Polish), abstract	ceeol.com/search/article-detail?id=61508	facts only	medium, the abstract alone
+WP_MADAGASCAR	Madagascar Plan: the Polish commission of 1937	en.wikipedia.org/wiki/Madagascar_Plan	facts only	medium
+JTA_MADAGASCAR	Jewish Telegraphic Agency 1937: Polish expedition leaves for Madagascar	jta.org/archive/polish-expedition-leaves-for-madagascar-to-survey-possibilities	facts only	medium
+JTA_CZEST	Jewish Telegraphic Agency, June 1937: Czestochowa put under curfew, 300 seized for disorders	jta.org/archive/czestochowa-put-under-curfew-300-seized-for-disorders	facts only	medium
+RCIN_CZEST	M. Trębacz: The pogrom at Częstochowa, 19 to 21 June 1937 (Polish), with the figures of the police and why they are too low	rcin.org.pl/ihpan/Content/133845	facts only	high
 WP_HRYNKI	Hrynky: the winter of 1937 to 1938	en.wikipedia.org/wiki/Hrynky,_Ternopil_Oblast	facts only	medium
-VPBA_1938	The Volyn Orthodox Eparchy in 1938: chronicle of opposition to a revision campaign (Ukrainian)	vb.vpba.edu.ua	facts only	medium, seen as a search extract
 JTA_BAR	Jewish Telegraphic Agency, 14 June 1938: Poland prohibits admissions to bar for 7 years	jta.org/archive/poland-prohibits-admissions-to-bar-for-7-years	facts only	high
-IV_HANDED	International Viewpoint: Stalin Handed Hundreds of Communists Over to Hitler	internationalviewpoint.org/Stalin-Handed-Hundreds-of-Communists-Over-to-Hitler	facts only	medium
-YIVO_ZBASZYN	YIVO Encyclopedia of Jews in Eastern Europe: Zbąszyń	encyclopedia.yivo.org/article.aspx/Zbaszyn	facts only	high, seen as a search extract
-CEEOL_LODGES	R. Kraczkowski: The decree of 22 November 1938 on the dissolution of the Masonic societies (Polish)	repozytorium.uni.wroc.pl/Content/96319	facts only	medium, seen as a search extract
-PP_DECREES	New Zealand papers of 25 November 1938, Papers Past: Polish decrees	paperspast.natlib.govt.nz/newspapers/NEM19381125.2.81.3	facts only	medium, seen as a search extract
+YIVO_ZBASZYN	YIVO Encyclopedia of Jews in Eastern Europe: Zbąszyń	encyclopedia.yivo.org/article.aspx/Zbaszyn	facts only	medium, seen as a search extract
 JTA_LWOW38	Jewish Telegraphic Agency, 6 December 1938: Polish Jewish student dies of stab wounds	jta.org/archive/polish-jewish-student-dies-of-stab-wounds	facts only	high
 EEHB_SICH	East European Historical Bulletin: the shooting of men of the Carpathian Sich on 22 March 1939, from Polish reports (Ukrainian)	eehb.dspu.edu.ua/article/view/317476	facts only	high
 JTA_LWOW39	Jewish Telegraphic Agency, 29 May 1939 and after: Jewish student slain in Lwow college attacks; 18 Lwow student groups banned	jta.org/archive/jewish-student-slain-by-endeks-in-lwow-college-attacks	facts only	high
@@ -73,33 +67,32 @@ MSU_KATYN	Seventeen Moments in Soviet History: Order for the Katyn Massacre, Ber
 IPN_JEWS	Institute of National Remembrance: The attitude of the USSR towards Polish citizens of Jewish nationality	eng.ipn.gov.pl/en/digital-resources/articles/7187	facts only	high
 USHMM_JEWREF	USHMM, Holocaust Encyclopedia: German Invasion of Poland: Jewish Refugees, 1939	encyclopedia.ushmm.org/content/en/article/german-invasion-of-poland-jewish-refugees-1939	facts only	high
 WP_ROTHESAY	Officer Concentration Station Rothesay	en.wikipedia.org/wiki/Officer_Concentration_Station_Rothesay	facts only	medium
-JC_CAMPS	The Jewish Chronicle: Life inside the concentration camps of Scotland	thejc.com/life-inside-the-concentration-camps-of-scotland-1.57427	facts only	medium, seen as a search extract
 WP_GULAG	Wikipedia: Gulag	en.wikipedia.org	CC BY-SA text, facts only	medium
 WP_TRIAL59	Wikipedia: Trial of the 59 (Ukrainian)	uk.wikipedia.org	CC BY-SA text, facts only	medium
 IPN_AMNESTY	Institute of National Remembrance: How did the amnesty of Polish citizens from August 1941 occur?	przystanekhistoria.ipn.gov.pl, 101608	facts only	high
 WP_SIKORSKI	Wikipedia: Sikorski-Mayski agreement	en.wikipedia.org	CC BY-SA text, facts only	medium
 YV_ANDERS	Yad Vashem and POLIN: Jews in General Anders' army	kolekcje.polin.pl/en/jews-polish-armed-forces-anders-army-during-world-war-ii	facts only	medium, seen as a search extract
 FRUS_POL43	Foreign Relations of the United States 1943, vol. III, document 238, on the Soviet note of 1 December 1941 about the citizenship of people from eastern Poland	history.state.gov/historicaldocuments/frus1943v03/d238	public domain (US government)	high
-WP_1936PL	1936 in Poland: ten dead and more than forty wounded on 23 March	en.wikipedia.org/wiki/1936_in_Poland	facts only	medium, seen as a search extract
-JTA_BOYCOTT	Jewish Telegraphic Agency, June 1936: Anti-Jewish papers in Warsaw hail Premier's pro-boycott speech	jta.org/archive/anti-jewish-papers-in-warsaw-hail-premiers-pro-boycott-speech	facts only	medium, seen as a search extract
-EJ_SLAWOJ	Encyclopaedia Judaica: Sławoj Składkowski, Felicjan	encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/slawoj-skladkowski-felicjandeg	facts only	medium, seen as a search extract
-JTA_COLONIES	Jewish Telegraphic Agency, August 1936: Poland seeks colonies for surplus Jewish population	jta.org/archive/poland-seeks-colonies-for-surplus-jewish-population	facts only	medium, seen as a search extract
-JTA_COUNCIL	Jewish Telegraphic Agency, 16 October 1936: Jewish Economic Council protests Polish emigration proposal	jta.org/archive/jewish-economic-council-protests-polish-emigration-proposal	facts only	medium, seen as a search extract
+WP_1936PL	1936 in Poland: ten dead and more than forty wounded on 23 March	en.wikipedia.org/wiki/1936_in_Poland	facts only	medium
+JTA_BOYCOTT	Jewish Telegraphic Agency, June 1936: Anti-Jewish papers in Warsaw hail Premier's pro-boycott speech	jta.org/archive/anti-jewish-papers-in-warsaw-hail-premiers-pro-boycott-speech	facts only	medium
+EJ_SLAWOJ	Encyclopaedia Judaica: Sławoj Składkowski, Felicjan	encyclopedia.com/religion/encyclopedias-almanacs-transcripts-and-maps/slawoj-skladkowski-felicjandeg	facts only	medium
+JTA_COLONIES	Jewish Telegraphic Agency, August 1936: Poland seeks colonies for surplus Jewish population	jta.org/archive/poland-seeks-colonies-for-surplus-jewish-population	facts only	medium
+JTA_COUNCIL	Jewish Telegraphic Agency, 16 October 1936: Jewish Economic Council protests Polish emigration proposal	jta.org/archive/jewish-economic-council-protests-polish-emigration-proposal	facts only	medium
 APH_BLOCKADE	Acta Poloniae Historica: on the blockade of the University of Warsaw, 23 to 25 November 1936	apcz.umk.pl/APH/article/download/39348	facts only	medium, seen as a search extract
 JTA_117	Jewish Telegraphic Agency, 22 December 1938: 117 Polish deputies demand mass emigration	jta.org/archive/117-polish-deputies-demand-mass-emigration-on-foreign-funds-economic-war-on-jews-urged	facts only	high
 JTA_JAN39	Jewish Telegraphic Agency, 25 January 1939: Poland working on Jewish emigration plans	jta.org/archive/poland-working-on-jewish-emigration-plans-preparing-curbs-on-jews	facts only	high
-PP_FEB39	Wairarapa Times-Age, 14 February 1939, Papers Past: forty arrested	paperspast.natlib.govt.nz/newspapers/WAITA19390214.2.65	facts only	medium, seen as a search extract
-PP_AUG39	Evening Post, 18 August 1939, Papers Past: Arrest by Poles	paperspast.natlib.govt.nz/newspapers/EP19390818.2.79.6	facts only	medium, seen as a search extract
-IPN_KRAKAU	Institute of National Remembrance: The victims of Sonderaktion Krakau	eng.ipn.gov.pl/en/digital-resources/articles/7414	facts only	medium, seen as a search extract
-WP_KRAKAU	Sonderaktion Krakau	en.wikipedia.org/wiki/Sonderaktion_Krakau	facts only	medium, seen as a search extract
+PP_FEB39	Wairarapa Times-Age, 14 February 1939, Papers Past: forty arrested	paperspast.natlib.govt.nz/newspapers/WAITA19390214.2.65	facts only	medium, seen as a search extract; the archive shuts out programs
+PP_AUG39	Evening Post, 18 August 1939, Papers Past: Arrest by Poles	paperspast.natlib.govt.nz/newspapers/EP19390818.2.79.6	facts only	medium, seen as a search extract; the archive shuts out programs
+IPN_KRAKAU	Institute of National Remembrance: The victims of Sonderaktion Krakau	eng.ipn.gov.pl/en/digital-resources/articles/7414	facts only	medium
+WP_KRAKAU	Sonderaktion Krakau	en.wikipedia.org/wiki/Sonderaktion_Krakau	facts only	medium
 WP_AUSCHWITZ	Auschwitz concentration camp: the first transport, the first murders with Zyklon B	en.wikipedia.org/wiki/Auschwitz_concentration_camp	facts only	high
 WP_PALMIRY	Palmiry massacre	en.wikipedia.org/wiki/Palmiry_massacre	facts only	high
 WP_AB	German AB-Aktion in Poland	en.wikipedia.org/wiki/German_AB-Aktion_in_Poland	facts only	high
 WP_WGHETTO	Warsaw Ghetto	en.wikipedia.org/wiki/Warsaw_Ghetto	facts only	high
-WP_LWOWPROF	Massacre of Lwów professors	en.wikipedia.org/wiki/Massacre_of_Lwów_professors	facts only	medium, seen as a search extract
-PH_LWOWPROF	Polish History: The murder of Lwów professors	polishhistory.pl/the-murder-of-lwow-professors	facts only	medium, seen as a search extract
+WP_LWOWPROF	Massacre of Lwów professors	en.wikipedia.org/wiki/Massacre_of_Lwów_professors	facts only	medium
+PH_LWOWPROF	Polish History: The murder of Lwów professors	polishhistory.pl/the-murder-of-lwow-professors	facts only	medium
 AUSCHWITZ_KOLBE	Auschwitz Memorial: The sacrifice and death of Father Maximilian Kolbe	auschwitz.org/en/education/e-learning/podcast/the-sacrifice-and-death-of-father-maximilian-kolbe	facts only	medium, seen as a search extract
-IPN_KOLBE	Institute of National Remembrance: Friar, editor, martyr	eng.ipn.gov.pl/en/digital-resources/articles/7422	facts only	medium, seen as a search extract
+IPN_KOLBE	Institute of National Remembrance: Friar, editor, martyr	eng.ipn.gov.pl/en/digital-resources/articles/7422	facts only	medium
 NBP_1936	Narodowy Bank Polski, Materials and Studies 328 and Bankoteka 19: the losses of April 1936, Koc and Kwiatkowski	static.nbp.pl/publikacje/materialy-i-studia/328_en.pdf	facts only	medium, seen as a search extract
 FRUS_1936	Foreign Relations of the United States 1936, vol. II, document 331: the decree of 26 April 1936	history.state.gov/historicaldocuments/frus1936v02/d331	facts only	medium, seen as a search extract
 WP_POLES_SPAIN	Polish arms sales to Republican Spain	en.wikipedia.org/wiki/Polish_arms_sales_to_Republican_Spain	facts only	medium, seen as a search extract
@@ -114,4 +107,34 @@ WP_CARPATHIAN	Polish Independent Carpathian Rifle Brigade, and Stanisław Kopań
 WP_LUZ	Evacuation of the Polish Army from Saint-Jean-de-Luz	en.wikipedia.org/wiki/Evacuation_of_the_Polish_Army_from_Saint-Jean-de-Luz	facts only	medium, seen as a search extract
 WP_ICORPS	I Corps (Polish Armed Forces in the West)	en.wikipedia.org/wiki/1st_Polish_Corps_(Polish_Armed_Forces_in_the_West)	facts only	medium, seen as a search extract
 FRUS_1941	Foreign Relations of the United States 1941, vol. I, document 254: the resignations of July 1941	history.state.gov/historicaldocuments/frus1941v01/d254	facts only	medium, seen as a search extract
+WP_BEREZA_PL	Miejsce Odosobnienia w Berezie Kartuskiej: who was held, the list of the dead by day, the counts of others	pl.wikipedia.org/wiki/Miejsce_Odosobnienia_w_Berezie_Kartuskiej	facts only	high
+LAW_SLAUGHTER	The law of 17 April 1936 on slaughter (Polish), Dziennik Ustaw 1936, no. 29, item 237	eli.gov.pl, DU/1936/237	public document	high
+LAW_CITIZEN	The law of 31 March 1938 on the loss of citizenship (Polish), Dziennik Ustaw 1938, no. 22, item 191	eli.gov.pl, DU/1938/191	public document	high
+LAW_LODGES	The decrees of 22 November 1938 on the protection of interests of the state and on the Masonic societies (Polish), Dziennik Ustaw 1938, no. 91, items 623 and 624	eli.gov.pl, DU/1938/623 and 624	public document	high
+WP_BRZESC_PL	Pogrom w Brześciu nad Bugiem	pl.wikipedia.org/wiki/Pogrom_w_Brześciu	facts only	high
+WP_DOBOSZ	Adam Doboszyński: the raid on Myślenice, 22 and 23 June 1936	en.wikipedia.org/wiki/Adam_Doboszyński	facts only	medium
+JTA_MYSLENICE	Jewish Telegraphic Agency, June and July 1936: Cracow Endek party banned for Myslenice raid	jta.org/archive/cracow-endek-party-banned-for-myslenice-raid	facts only	high
+TURONEK	J. Turonek: The Belarusian book in the Second Republic, 1921 to 1939 (Polish, 2000), p. 47	files.knihi.com/Knihi/Biblijahrafija/Turonak.Ksiazka_Bialoruska.pdf	facts only	high
+BEL_SCHOOLS	On the Belarusian schools in Poland between the wars (Polish)	core.ac.uk/download/196553009.pdf	facts only	medium, seen as a search extract
+WP_RYTAS	Lithuanian Education Society Rytas	en.wikipedia.org/wiki/Lithuanian_Education_Society_Rytas	facts only	high
+WP_OZN_PL	Obóz Zjednoczenia Narodowego: what its programme said of the Jews	pl.wikipedia.org/wiki/Obóz_Zjednoczenia_Narodowego	facts only	high
+WP_CERKWIE_PL	Akcja rewindykacji cerkwi prawosławnych w II Rzeczypospolitej: who gave the orders in 1938, the report of the governor of Lublin of 16 July, Volhynia	pl.wikipedia.org/wiki/Akcja_rewindykacji_cerkwi_prawosławnych_w_II_Rzeczypospolitej	facts only	high
+JTA_LWOW18	Jewish Telegraphic Agency, June 1939: 18 Lwow student groups banned in slaying of Jewish youth; and the minister's letter to the senate	jta.org/archive/18-lwow-student-groups-banned-in-slaying-of-jewish-youth	facts only	high
+WP_GRODNO39	Battle of Grodno (1939)	en.wikipedia.org/wiki/Battle_of_Grodno_(1939)	facts only	medium
+WP_PIASNICA	Massacres in Piaśnica	en.wikipedia.org/wiki/Massacres_in_Piaśnica	facts only	medium
+WP_WAWER	Wawer massacre	en.wikipedia.org/wiki/Wawer_massacre	facts only	high
+JHI_EASTER	Jewish Historical Institute: The Easter pogrom, 1940, after T. Szarota and K. Person	jhi.pl/en/articles/the-easter-pogrom-1940,354	facts only	high
+WP_EASTER	Easter Pogrom	en.wikipedia.org/wiki/Easter_Pogrom	facts only	medium
+ZUZIAK	J. Zuziak: The prisoners of Sikorski, interned at Cerizay, Rothesay and Tighnabruaich (Polish)	czasopisma.uni.lodz.pl/historica, article 6299	facts only	high
+AISH_CAMPS	Aish: Internment camps in Scotland	aish.com/concentration-camps-in-scotland	facts only	low, seen as a search extract; no second account of the shot was found
+CWGC_JAK	Commonwealth War Graves Commission: Bombardier Edward Jakubowski, Polish Army, died on 29 October 1940	cwgc.org, casualty 7501116	facts only	high, seen as a search extract
+WP_LVIV41	Lviv pogroms (1941)	en.wikipedia.org/wiki/Lviv_pogroms_(1941)	facts only	medium
+USHMM_VILNA	USHMM, Holocaust Encyclopedia: Vilna	encyclopedia.ushmm.org/content/en/article/vilna	facts only	high
+WP_PONARY	Ponary massacre, and Ypatingasis būrys	en.wikipedia.org/wiki/Ponary_massacre	facts only	medium
+WP_STANISLAWOW	Stanisławów Ghetto	en.wikipedia.org/wiki/Stanisławów_Ghetto	facts only	medium
+YV_ROWNE	Yad Vashem, Untold Stories: Równe, Sosenki Forest	collections.yadvashem.org/en/untold-stories/killing-site/14627815	facts only	high
+WP_ROVNO	Rovno Ghetto	en.wikipedia.org/wiki/Rovno_Ghetto	facts only	medium
+WP_SLONIM	Słonim Ghetto	en.wikipedia.org/wiki/Slonim_Ghetto	facts only	medium
+YV_BLIT	Yad Vashem: letter of L. Blit at Buzuluk to General Anders on the hatred of Jews in the army, 15 October 1941	collections.yadvashem.org/en/documents/3696846	facts only	medium, seen as a search extract
+AVALON_PACT	Avalon Project, Yale: Treaty of Nonaggression and Secret Additional Protocol, 23 August 1939	avalon.law.yale.edu/20th_century/nonagres.asp and addsepro.asp	facts only	high
 memory	The general histories, from memory: waits for a second reader	-	facts only	low

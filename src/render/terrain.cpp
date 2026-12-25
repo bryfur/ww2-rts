@@ -52,6 +52,19 @@ void Terrain::init(Gpu& gpu, World& world, Format colour, Format depth, int samp
     }
     block_[kBlocks * kBlocks] = uint32_t(idx.size());
     indexCount_ = uint32_t(idx.size());
+    // And coarser: every second, fourth and eighth corner of the same mesh, for land as smooth as that (Slot::off).
+    wholes_[0] = {0, indexCount_};
+    for (int k = 1; k < kCoarse; ++k) {
+        std::vector<uint32_t> at{0};
+        for (int i = 0; i <= kGrid; i += 1 << k) at.push_back(uint32_t(i + 1));
+        at.push_back(uint32_t(W - 1));
+        wholes_[k].first = uint32_t(idx.size());
+        for (size_t y = 0; y + 1 < at.size(); ++y) for (size_t x = 0; x + 1 < at.size(); ++x) {
+            const uint32_t a = at[y] * uint32_t(W) + at[x], e = at[y] * uint32_t(W) + at[x + 1], n = at[y + 1] * uint32_t(W) + at[x], z = at[y + 1] * uint32_t(W) + at[x + 1];
+            for (uint32_t i : {a, e, n, e, z, n}) idx.push_back(i);
+        }
+        wholes_[k].count = uint32_t(idx.size()) - wholes_[k].first;
+    }
     std::vector<uint32_t> pieces;
     for (int k = 0; k < 4; ++k) {
         pieceFirst_[k] = uint32_t(pieces.size());
@@ -317,6 +330,15 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     if (level > 7) if (const auto* c = world_->cityLook(world_->left + (x + 0.5) * size, kY0 + (y + 0.5) * size, size / 2); c && c->slate) d.roofs[0] = c->tile | c->share << 24, d.roofs[1] = c->slate, d.roofs[2] = c->wall, d.roofs[3] = 1;
     const float least = dist * frame.pixel;                         // the narrowest pixel in it, metres
     d.roofs[3] |= uint32_t(least > 20.1f ? 2 : least > 2.82f ? 1 : 0) << 1;
+    // The mesh as coarse as the eye allows. The card works on pixels by fours, so those along the edges of a triangle are paid for twice; where the squares are eight pixels wide that is half of all.
+    // The light comes from the heights' texture, whatever the mesh: what a coarser one changes is where on the screen a point lies, by kAstray at the worst place of a tile.
+    const float aside = std::hypot(std::max(std::fabs(x0), std::fabs(x1)), std::max(std::fabs(y0), std::fabs(y1))), below = std::max(float(camZ_) - t.hi * ex, 1.0f);
+    const float room = kAstray[level > kThings ? 0 : level == kThings ? 1 : 2] * std::max(dist, 1.0f) * frame.pixel * std::hypot(aside, below) / aside / ex;
+    int k = 0;
+    while (k + 1 < kCoarse && t.off[k] < room && size / kGrid * (2 << k) <= 520) ++k;
+    // Land less steep than the sun stands high throws no shadow: it need not be drawn into the sun's map, where it would fill the whole sheet.
+    const float low = frame.sun.z / std::max(std::hypot(frame.sun.x, frame.sun.y), 1e-3f);
+    d.roofs[3] |= uint32_t(k) << 4 | uint32_t(std::max(t.steep, parent < 0 ? 0.0f : slots_[size_t(parent)].steep) * ex > 0.95f * low) << 8;
     drawn_.push_back(d);
 }
 
@@ -358,6 +380,25 @@ void Terrain::fill(int s, Gone& g) {
     t.made = g.made, t.sea = g.tile->sea, t.lo = g.tile->lo, t.hi = g.tile->hi;
     for (int y = 0; y < kSide; ++y) for (int x = 0; x < kSide; ++x)
         t.ground[y * kSide + x] = g.tile->height[(y * 4 + 1) * kHeightN + x * 4 + 1] * kHeightScale + kHeightBase;
+    // How far the land leaves a mesh of every second, fourth or eighth corner.
+    for (int k = 1; k < kCoarse; ++k) {
+        const int n = 1 << k;
+        float most = 0;
+        for (int y = 0; y < kGrid; y += n) for (int x = 0; x < kGrid; x += n) {
+            const float *c = t.ground + y * kSide + x, a = c[0], e = c[n], w = c[n * kSide], z = c[n * kSide + n];
+            for (int j = 0; j <= n; ++j) for (int i = 0; i <= n; ++i) {
+                const float p = float(i) / float(n), q = float(j) / float(n);
+                most = std::max(most, std::fabs(c[j * kSide + i] - (i + j <= n ? a + (e - a) * p + (w - a) * q : z + (w - z) * (1 - p) + (e - z) * (1 - q))));
+            }
+        }
+        t.off[k - 1] = most;
+    }
+    t.steep = 0;
+    for (int y = 0; y < kGrid; ++y) for (int x = 0; x < kGrid; ++x) {
+        const float *c = t.ground + y * kSide + x, a = c[0], e = c[1], w = c[kSide], z = c[kSide + 1];
+        t.steep = std::max({t.steep, std::hypot(e - a, w - a), std::hypot(z - w, z - e)});
+    }
+    t.steep *= float(kGrid / tileSize(int(g.key >> 48 & 255)));
     auto copy = [&](const Image& im, const void* p, size_t bytes, uint32_t side) { gpu_->write(im, {.layer = uint32_t(s), .width = side, .height = side}, p, bytes); };
     copy(heights_, g.tile->height, sizeof g.tile->height, kHeightN);
     copy(covers_, g.tile->cover, sizeof g.tile->cover, kCoverN);
@@ -653,7 +694,7 @@ void Terrain::drawThings(const Pipeline& p, Textures land, float farthest) {
         light[0][i] = w + x, light[1][i] = w - x, light[2][i] = w + y, light[3][i] = w - y;
     }
     const float slope = std::sqrt(frame.sun.x * frame.sun.x + frame.sun.y * frame.sun.y) / std::max(frame.sun.z, 0.05f);
-    models_->things({things_, this->land(), planes_, farthest, frame.reach13, p.handle == thingShadow_.handle, light, 15 + 20 * std::min(slope, 9.0f)}, plots_);
+    models_->things({things_, this->land(), planes_, farthest, frame.reach13, p.handle == thingShadow_.handle, light, 15 + 20 * std::min(slope, 9.0f), frame.sheet[3] > 0.8f || (frame.season > 5.1f && frame.season < 10.8f)}, plots_);
 }
 
 // Which squares of the mesh near the camera have holes, and in how many pieces each of them is drawn; and the sheets for the shaders.
@@ -730,7 +771,7 @@ void Terrain::dig(const Camera& cam) {
 
 void Terrain::drawGround(bool sun, Textures land, int finerThan, int part) {
     const Ground& g = grounds_[chart_ ? 1 : 0];
-    const auto cutOf = [](const Drawn& d) { return d.roofs[3] >> 1; };
+    const auto cutOf = [](const Drawn& d) { return d.roofs[3] >> 1 & 3u; };
     uint32_t n = 0;                                                     // tiles are sorted, finest first
     const auto whole = uint32_t(drawn_.size()) - rim_;
     if (const auto& runs = part == 2 ? outer_ : inner_; part && !runs.empty()) {
@@ -757,13 +798,15 @@ void Terrain::drawGround(bool sun, Textures land, int finerThan, int part) {
     const Buffer& countries = sheets_[chart_].countries;
     const auto use = [&](const Pipeline& q) { if (round) gpu_->use(q, {&s.buffer, &countries}, {land, round}); else gpu_->use(q, {&s.buffer, &countries}, {land}); };
     gpu_->indices(index_);
-    if (close > cuts) use(g.near), gpu_->drawIndexed(indexCount_, close - cuts, 0, 0, s.first + cuts);
-    if (const uint32_t from = std::max(close, cuts); n > from) {
-        if (sun) use(groundShadow_), gpu_->drawIndexed(indexCount_, n - from, 0, 0, s.first + from);
-        else for (uint32_t k = 0, at = from; k < 3; ++k) {                  // the tiles behind the cut ones, by the shader that is enough for them; near ones first in each
+    // The tiles behind the cut ones, by the shader that is enough for them, and in each by the coarseness of the mesh; near ones first.
+    for (uint32_t k = 0, at = cuts; k < 4; ++k) {
+        const uint32_t from = k ? close : 0, to = k ? n : close, start = at;
+        for (uint32_t c = 0; c < uint32_t(kCoarse); ++c) {
             const uint32_t first = at;
-            for (uint32_t i = from; i < n; ++i) if (cutOf(drawn_[i]) == k) s.map[at++] = drawn_[i];
-            if (at > first) use(g.ground[k]), gpu_->drawIndexed(indexCount_, at - first, 0, 0, s.first + first);
+            for (uint32_t i = std::max(from, cuts); i < to; ++i) if ((!sun || drawn_[i].roofs[3] >> 8) && (!k || (sun ? k == 1 : cutOf(drawn_[i]) == k - 1)) && (drawn_[i].roofs[3] >> 4 & 3u) == c) s.map[at++] = drawn_[i];
+            if (at == first) continue;
+            if (first == start) use(sun ? groundShadow_ : k ? g.ground[k - 1] : g.near);
+            gpu_->drawIndexed(wholes_[c].count, at - first, wholes_[c].first, 0, s.first + first);
         }
     }
     if (!cuts) return;

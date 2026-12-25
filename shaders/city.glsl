@@ -47,7 +47,7 @@ vec3 roofs(ivec2 w, vec2 f, float foot, float n1, float n2, float n0, int style)
 }
 
 // A suburb or a village from where its houses are no longer drawn: rows of roofs, 34 m from row to row, with gardens and yards between; two fifths of the ground are roofs and streets.
-vec3 suburb(ivec2 w, vec2 f, float foot, float n1, float n2, float n3, int style, vec3 between) {
+vec3 suburb(ivec2 w, vec2 f, float foot, float n1, float n2, float n3, int style, out float garden) {       // garden: how much of it is that, to be added by the caller
     // Quarters some 500 m across with wandering edges, each with its rows its own way: a tenth of what fieldAt() costs, and this lies under every pixel of a town.
     vec2 p = vec2(w & 511) + f + 260.0 * (vec2(n1, n2) - 0.5);
     float a = 3.1416 * unit(hash((w >> 9) + ivec2(floor(p / 512.0)), 53u)), row, r;
@@ -58,14 +58,15 @@ vec3 suburb(ivec2 w, vec2 f, float foot, float n1, float n2, float n3, int style
     vec3 grey = vec3(0.37, 0.365, 0.355), red = vec3(0.47, 0.335, 0.275);
     float fine = 1.0 - smoothstep(6.0, 16.0, foot), there = ends(abs(q.x - (row + 0.5) * 34.0), 7.0, foot) * step(r, 0.74) * (1.0 - ends(abs(lane - 75.0), 5.0, foot));
     vec3 roof = srgb(mix(mix(grey, red, tiles), fract(r * 9.7) < tiles ? red : grey, fine) * (1.0 + 0.36 * fine * (fract(r * 31.3) - 0.5)));
-    between = mix(between, srgb(vec3(0.42, 0.41, 0.33)), 0.45);              // yards and lanes that are neither grass nor gravel
-    return mix(between, roof, mix(0.42, there, fine)) * (0.92 + 0.16 * mix(n2, n3, 0.5));
+    float built = mix(0.42, there, fine), light = 0.92 + 0.16 * mix(n2, n3, 0.5);
+    garden = 0.55 * (1.0 - built) * light;
+    return (0.45 * (1.0 - built) * srgb(vec3(0.42, 0.41, 0.33)) + built * roof) * light;                // and yards and lanes that are neither grass nor gravel
 }
 
 // The same town by its true streets: houses in a row along each, yards with their wings behind, another row across the yard. d: metres to the edge of the nearest street;
 // to: the way to it, east and north; known: how much of that is known here, for further than eight cells from a street nobody has measured; dense: 1 in the paved inside, 0 among gardens.
 // Where the houses themselves stand it is not drawn: it is what they look like from further off, and until they have come.
-vec3 blocks(ivec2 w, vec2 f, float foot, float d, vec2 to, float dense, float n1, float n2, int style, vec3 garden, vec3 paving, uvec4 own) {
+vec3 blocks(ivec2 w, vec2 f, float foot, float d, vec2 to, float dense, float n1, float n2, int style, uvec4 own, out float garden, out float paving) {        // garden, paving: how much of it is that, to be added by the caller
     const int SOUTH_ = 3, NORTH_ = 4, FRENCH_ = 1, POLISH_ = 2, RUSSIAN_ = 7;
     float turn = floor(atan(to.y, to.x) * (16.0 / 6.2831853) + 0.5), a = turn * (6.2831853 / 16.0);
     vec2 p = vec2(w & 255) + f, along = vec2(-sin(a), cos(a));                     // a lot is some 15 m of street front
@@ -74,15 +75,11 @@ vec3 blocks(ivec2 w, vec2 f, float foot, float d, vec2 to, float dense, float n1
     float r = unit(lot), r1 = unit(lot * 69069u + 7u), r2 = unit(lot * 31u + 11u);
     float tiles = style == SOUTH_ ? 0.92 : style == FRENCH_ ? mix(0.55, 0.16, dense) : style == POLISH_ || style == RUSSIAN_ ? mix(0.30, 0.16, dense) : style == NORTH_ ? 0.38 : mix(0.80, 0.58, dense);
     tiles = clamp(tiles + 0.4 * (n1 - 0.5), 0.0, 1.0);
-    float share = tiles;
-    vec3 slate = mix(vec3(0.34, 0.34, 0.345), vec3(0.52, 0.51, 0.49), r1), red = mix(vec3(0.46, 0.31, 0.24), vec3(0.60, 0.44, 0.335), r1), most = mix(vec3(0.430, 0.422, 0.412), vec3(0.535, 0.395, 0.310), tiles), wall_ = vec3(0.70, 0.65, 0.56);
-    if ((own.w & 1u) != 0u) {                                               // measured on the models themselves
-        vec4 o = unpackUnorm4x8(own.x);
-        vec3 plain_ = unpackUnorm4x8(own.y).rgb;
-        wall_ = unpackUnorm4x8(own.z).rgb, share = o.a, most = 0.80 * mix(plain_, o.rgb, share) + 0.20 * wall_;
-        slate = plain_ * (0.90 + 0.20 * r1), red = o.rgb * (0.90 + 0.20 * r1);
-    }
-    vec3 roof = r < share ? red : slate;
+    // Of a city with houses of its own the colours are measured on the models themselves.
+    bool mine = (own.w & 1u) != 0u;
+    float share = mine ? float(own.x >> 24) * (1.0 / 255.0) : tiles;
+    #define WALL (mine ? unpackUnorm4x8(own.z).rgb : vec3(0.70, 0.65, 0.56))
+    #define MOST (mine ? 0.80 * mix(unpackUnorm4x8(own.y).rgb, unpackUnorm4x8(own.x).rgb, share) + 0.20 * unpackUnorm4x8(own.z).rgb : mix(vec3(0.430, 0.422, 0.412), vec3(0.535, 0.395, 0.310), tiles))
     float fine = 1.0 - smoothstep(5.0, 11.0, foot), front = mix(4.0, 2.4, dense), deep = mix(10.0, 13.0, dense);
     float row = ends(abs(d - front - deep * 0.5), deep * 0.5, foot) * mix(step(r2, 0.80) * ends(abs(one - 0.5) * 19.0, 6.5, foot), 1.0, dense);
     float back = front + deep + 12.0, in_ = d < back ? d - back : mod(d - back, 24.0), rear = ends(abs(in_ - 5.5), 5.5, foot) * step(r2, 0.80) * dense;            // and so on, row behind row, into the middle of a great block
@@ -91,13 +88,14 @@ vec3 blocks(ivec2 w, vec2 f, float foot, float d, vec2 to, float dense, float n1
     // One side of a roof lies in the sun; behind the house, away from it, there is shade.
     vec2 day_ = normalize(frame.sun.xy + vec2(1e-4));
     float facing = dot(to, day_), side = row > 0.5 ? (d < front + deep * 0.5 ? 1.0 : -1.0) : in_ < 5.5 ? 1.0 : -1.0;
-    vec3 c = roof * (1.0 + 0.24 * side * facing);
+    vec3 c = mine ? unpackUnorm4x8(r < share ? own.x : own.y).rgb * (0.90 + 0.20 * r1) : r < share ? mix(vec3(0.46, 0.31, 0.24), vec3(0.60, 0.44, 0.335), r1) : mix(vec3(0.34, 0.34, 0.345), vec3(0.52, 0.51, 0.49), r1);
+    c *= 1.0 + 0.24 * side * facing;
     float walls = (1.0 - smoothstep(1.0, 4.0, foot)) * ends(abs(d - front - 0.4), 0.7, foot) * row;
-    c = mix(c, wall_, 0.5 * walls);
+    c = mix(c, WALL, 0.5 * walls);
     vec3 yard = srgb(vec3(0.40, 0.38, 0.345)) * (0.70 + 0.3 * n2);
-    vec3 open_ = mix(garden * (0.86 - 0.22 * step(d, front + deep + 5.0) * step(front + deep, d) * (0.5 + 0.5 * facing)), yard, dense);
-    float walk = 1.0 - smoothstep(front - 0.5 * foot, front + 0.5 * foot, d);         // the pavement before the houses, in their shade if the sun stands behind them
-    open_ = mix(open_, paving * mix(1.0, 0.68, clamp(0.5 - 0.9 * facing, 0.0, 1.0)), walk);
-    vec3 mean = mix(garden, mix(srgb(most), yard, 0.25), mix(0.56, 0.93, dense));
-    return mix(mean * (0.90 + 0.2 * n2), mix(open_, srgb(c), built), fine);
+    float walk = 1.0 - smoothstep(front - 0.5 * foot, front + 0.5 * foot, d), open_ = fine * (1.0 - built);         // the pavement before the houses, in their shade if the sun stands behind them
+    float mean = (1.0 - fine) * (0.90 + 0.2 * n2), full = mix(0.56, 0.93, dense);
+    garden = open_ * (1.0 - walk) * (1.0 - dense) * (0.86 - 0.22 * step(d, front + deep + 5.0) * step(front + deep, d) * (0.5 + 0.5 * facing)) + mean * (1.0 - full);
+    paving = open_ * walk * mix(1.0, 0.68, clamp(0.5 - 0.9 * facing, 0.0, 1.0));
+    return fine * built * srgb(c) + (open_ * (1.0 - walk) * dense + mean * full * 0.25) * yard + mean * full * 0.75 * srgb(MOST);
 }

@@ -847,6 +847,8 @@ struct Arrays {
     std::vector<Day> days;
     std::vector<Temper> tempers;
     std::vector<Way> ways;
+    struct River { std::string name; int16_t draught[12] = {}, tons = 0; std::vector<int32_t> cells; };       // for ships: data/world/china_rivers.tsv. draught: by month, decimetres, 0: shut; cells: squares of land along it, one after the other
+    std::vector<River> rivers;
 };
 
 // Governments that decide, src/states, and how their powers lie on this map. Without `data` there are none: then the timeline and `answers` do.

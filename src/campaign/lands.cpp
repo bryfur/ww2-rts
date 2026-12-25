@@ -5,6 +5,7 @@
 #include "map/world.hpp"
 #include <algorithm>
 #include <cmath>
+#include <fstream>
 #include <map>
 #include <sstream>
 
@@ -45,6 +46,19 @@ bool Campaign::shelve(Country& k, uint8_t n, std::shared_ptr<const nation::Shelf
     std::snprintf(text, sizeof text, "%04d-%02d-%02d", d.year, d.month, d.day);
     if (!nation::load(countries + "/../nation", *files, why, text, shelf.get())) return false;
     nation::hasLand(countries, nations[n].name, &k.id);
+    // The record of a country that has one, for the account at the end: what the state did itself, and beside it what others did there. record.tsv has month, by, text, source.
+    if (std::ifstream in(countries + "/" + k.id + "/record.tsv"); in) {
+        files->data->record = countries + "/" + k.id;
+        for (std::string line; std::getline(in, line);) {
+            std::vector<std::string> f(1);
+            for (char c : line) if (c == '\t') f.emplace_back(); else f.back() += c;
+            int first = 0;
+            if (line.empty() || line[0] == '#' || f.size() < 3 || !calendar::read((f[0] + "-01").c_str(), first)) continue;
+            nation::Fact x{calendar::monthOf(first), f[2], f.size() > 3 ? f[3] : "", ""};
+            x.by = f[1], x.own = f[1].find(nations[n].name) != std::string::npos;
+            files->data->facts.push_back(std::move(x));
+        }
+    }
     k.nation = n, k.rule = std::move(shelf), k.ruled = day, k.raises = false, k.planHours = 0;         // its staffs are what they are: nobody counts its officers
     k.kinds.assign(types.size(), {});
     for (size_t i = 0; i < kinds.size() && i < k.kinds.size(); ++i) if (kinds[i] >= 0 && types[i].nation == n) k.kinds[i].push_back(int16_t(kinds[i]));

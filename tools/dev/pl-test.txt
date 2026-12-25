@@ -1,0 +1,25 @@
+# start: --front
+# Poland as the seventh country, September 1939: its first page, its government, its record, a letter. The war to its end and the account of it: poland-test.
+wait 1
+click @menu:New_war
+wait 0.6
+click @list:PL
+wait 0.5
+shot pl-choose
+click @choose:begin
+expect begins as Poland, 1939
+wait 1
+shot pl-first
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+letter pl_buses
+wait 0.8
+shot pl-letter
+click @decide:later
+wait 0.3
+click @hud:government
+wait 0.8
+shot pl-government
+try @paths:away

@@ -3,11 +3,13 @@
 //   out/test_lands show Poland 1939-09-01 [DIR]     one of them month by month; DIR: its tables are written there, for out/economy --data DIR
 //   out/test_lands war 1939-09-01 24 [SEED]         a war that nobody plays, day by day: who has books, what they cost, how the others stand; a day that takes twenty seconds says where it is
 //   out/test_lands week Poland 1939-09-01 30        a war or a peace on the map, led by the player: so many days, an order abroad, saved and opened
+//   out/test_lands lose FILE OUT 1939-09-01 50      a saved war of the game goes on, the player's staffs left to themselves, until his army is beaten or so many days are over, and then so many more (a sixth argument); written as a save, to look at what comes then
 #include "campaign.hpp"
 #include "diplomacy.hpp"
 #include "map/world.hpp"
 #include "nation/compare.hpp"
 #include "nation/lands.hpp"
+#include "savefile.hpp"
 #include "war.hpp"
 #include <chrono>
 #include <algorithm>
@@ -40,6 +42,23 @@ int main(int argc, char** argv) {
     if (!world.open(data + "/europe.map", data + "/europe.vec", error)) return printf("FAIL  %s\n", error.c_str()), 1;
     auto ground = readGround(world, error);
     if (!ground) return printf("FAIL  %s\n", error.c_str()), 1;
+    if (what == "lose") {
+        savefile::File f;
+        Campaign c;
+        std::vector<std::string> notes;
+        if (argc < 5 || !savefile::read(argv[2], f, error) || !f.find("theatre") || !readStart(findFiles(argv[0]), world, ground, c, error, notes, argv[4]) || !c.load(f.find("theatre")->bytes)) return printf("FAIL  %s %s\n", error.c_str(), c.unfit.c_str()), 1;
+        const int until = c.hour + 24 * (argc > 5 ? std::atoi(argv[5]) : 50);
+        while (c.hour < until && !c.nations[c.player].fallen) c.step();
+        for (int h = 0; h < 30; ++h) if (c.exileOf(c.player)) break; else c.step();         // the government goes on the next morning
+        int lies = -1;                                          // and so many days more, with what is written to whoever got out
+        for (int h = 0; h < 24 * (argc > 6 ? std::atoi(argv[6]) : 0); ++h) if (c.step(); c.cabinets.states.before().matter != lies) if ((lies = c.cabinets.states.before().matter) >= 0) printf("%s  %s\n", dateOf(c.hour / 24).c_str(), c.cabinets.data->matters[size_t(lies)].topic.c_str());
+        const auto* e = c.exileOf(c.player);
+        printf("%s: %s on %s, %s; %d men and %d thousand tons follow it\n", c.nations[c.player].name.c_str(), c.nations[c.player].fallen ? "lost" : "still fights", dateOf(c.hour / 24).c_str(), e ? "a government abroad" : "no government abroad", e ? e->men : 0, e ? e->ships : 0);
+        for (auto& p : f.parts) if (p.name == "theatre") p.bytes = c.save(); else if (p.name == "clock") { const auto at = uint32_t((c.hour - 1) * 3600 + 60); for (int b = 0; b < 4; ++b) p.bytes[size_t(b)] = uint8_t(at >> 8 * b); }
+        f.head.minutes = int64_t(c.hour) * 60, f.head.written += 60;
+        if (!savefile::write(argv[3], f, error)) return printf("FAIL  %s\n", error.c_str()), 1;
+        return 0;
+    }
     if (what == "war") {
         Campaign c;
         std::vector<std::string> notes;

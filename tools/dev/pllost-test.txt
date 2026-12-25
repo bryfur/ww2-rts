@@ -1,0 +1,28 @@
+# start: --front
+# Poland after its last army has laid down its arms, out of a save that out/test_lands lose has made: the account of a lost war, and the letters to a government abroad. WW2_SAVES: the folder with that save.
+wait 1
+click @menu:Load
+wait 0.5
+click @save:1
+expect loaded
+wait 1
+key 4
+key space
+until 30:00 later
+wait 1
+expect the account
+shot pl-account
+click @over:on
+wait 0.5
+refuse the long account
+click @papers
+wait 0.8
+shot pl-record
+key Escape
+wait 0.3
+try @menu:Resume
+wait 0.3
+letter pl_airmen
+wait 0.6
+shot pl-airmen
+click @decide:later

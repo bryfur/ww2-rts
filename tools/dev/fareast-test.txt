@@ -1,0 +1,25 @@
+# start: --front --size 1600x900
+# The commands of Europe's powers on Asia's chart (docs/asia.md): Hong Kong, the Soviet Far East, Indochina, with the clock standing. Needs asia.map in the data folder.
+wait 1.5
+click @menu:New_war
+wait 0.5
+click @choose:GB
+wait 0.3
+click @choose:begin
+wait 3
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+look 114.0:22.6 500000
+wait 6
+shot fareast1
+click 114.17:22.34
+wait 1
+shot fareast2
+look 132:45 1400000
+wait 4
+shot fareast3
+look 106:19 1200000
+wait 4
+shot fareast4

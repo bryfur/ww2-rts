@@ -211,7 +211,7 @@ std::vector<Campaign::Stretch> Campaign::stretches(uint8_t n, Nations with, uint
         s.settled = (all <= 0 || dug / all >= kDug) && s.stormed < kStirs;
         s.lasts = int16_t(std::clamp((kWorn - spent / std::max(1.0, full)) / kWear, 0.0, 30.0));
         double best = -1e9;                                     // the first great thing beyond, as its armies would choose it: command.cpp, options()
-        for (auto& t : g.cities) if (t.people >= 30 && enemies(n, owner[size_t(t.cell)]) && !beyond(n, t.cell) && his[size_t(t.cell)]) if (const double v = std::min(70.0, 10 + double(t.people) / 12) + (t.capital ? 25 : 0) - 1.6 * g.apart(p.cell, t.cell); v > best) best = v, s.goal = t.cell;
+        for (auto& t : g.cities) if (t.people >= 30 && enemies(n, owner[size_t(t.cell)]) && !beyond(n, t.cell) && his[size_t(t.cell)]) if (const double v = std::min(70.0, 10 + double(t.people) / 12) + (t.capital ? 25 : 0) + prize(n, t.cell) / 4.0 - 1.6 * g.apart(p.cell, t.cell); v > best) best = v, s.goal = t.cell;
         if (s.sand) {                                           // there it is the next harbour down the coast
             best = 1e9;
             for (auto& q : g.harbours) if (enemies(n, owner[size_t(q.cell)]) && his[size_t(q.cell)]) if (const double v = g.apart(p.cell, q.cell); v >= kWide && v < best) best = v, s.goal = q.cell;
@@ -251,6 +251,7 @@ Campaign::Push Campaign::offensive(uint8_t n, uint8_t only, Nations with, int as
         std::tie(q.bare, p.strips) = cost(n, s.place, double(s.meets) / kMass);           // what it would lay bare elsewhere: supreme.cpp
         q.around = round.foe == s.foe && round.neutrals && round.around > s.odds;
         p.u = st.offensive(q);
+        if (s.goal >= 0) p.u.want += prize(n, s.goal);
         if (const int k = strikes(n); k != 100 && ground->sheet(s.place)) p.u.want += k ? p.u.all() > 0 ? p.u.all() * (std::min(k, 200) - 100) / 100 : 0 : -5000;       // what the capital has said of attacks there
         if (!best || p.u.all() > best.u.all()) best = p;
     }
@@ -268,6 +269,7 @@ std::string Campaign::because(const Push& p, bool attacks) const {
     if (attacks) {
         add(p.u.chance, brings + times(odds) + meets);
         add(p.p.own + 1, "it wants its land back"), add(p.p.claim, "it claims land of " + foe), add(p.p.asked, "it has been asked to");
+        if (const int v = p.s.goal >= 0 ? prize(p.nation, p.s.goal) : 0; v >= 100) add(v, "the way by which arms come in from abroad runs by " + place(p.s.goal));
         if (p.help) add(p.p.relief, "it wants to relieve " + the(nations[p.help].name));
         add(p.p.window, "much of " + foe + (foe.ends_with("s") ? "'" : "'s") + " army is tied down elsewhere");
         add(-p.p.time, "waiting would only make " + foe + " stronger");

@@ -13,6 +13,7 @@
 #include "models_shade_frag.h"
 #include "models_contact_vert.h"
 #include "models_things_vert.h"
+#include "models_crown_vert.h"
 #include "models_contact_frag.h"
 
 namespace render {
@@ -120,10 +121,14 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     p.vert = d.vert = models_things_vert;
     thing_[0][1] = gpu.pipeline(p), thing_[1][1] = gpu.pipeline(d);
     p.frag = models_frag, d.frag = {};
+    PipelineInfo c = d;
+    c.vert = models_crown_vert, crown_ = gpu.pipeline(c);
+    static constexpr uint16_t kHexagon[12] = {0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5};
+    hexagon_ = table(kHexagon, sizeof kHexagon);
     thing_[0][0] = gpu.pipeline(p), thing_[1][0] = gpu.pipeline(d);
     count_.resize(pack_.models.size() * 8), pixels_.resize(count_.size());
-    hay_.clear();
-    for (auto& m : pack_.models) { const std::string_view n = pack_.names.data() + m.name; hay_.push_back(n.starts_with("Stook_") || n.starts_with("Haycock_") || n.starts_with("Hayrack_")); }
+    hay_.clear(), mills_.clear();
+    for (auto& m : pack_.models) { const std::string_view n = pack_.names.data() + m.name; hay_.push_back(n.starts_with("Stook_") || n.starts_with("Haycock_") || n.starts_with("Hayrack_")), mills_.push_back(std::any_of(pack_.parts.begin() + m.part, pack_.parts.begin() + m.part + m.parts, [](const Pack::Part& q) { return q.moves != Pack::Fixed; })); }
     skip_ = skip, missing_ = 0, stop_ = false;
     last_ = 0;
     for (uint32_t i = 0; i < std::clamp(std::thread::hardware_concurrency() / 2, 1u, 4u); ++i) loaders_.emplace_back([this, i] { fetch(i == 0); });
@@ -258,9 +263,9 @@ void Models::shutdown() {
     wake_.notify_all();
     for (auto& t : loaders_) t.join();
     loaders_.clear(), come_.clear();
-    for (auto* b : {&vertices_, &indices_, &shapes_, &levels_, &parts_, &poses_}) gpu_->destroy(*b);
+    for (auto* b : {&vertices_, &indices_, &shapes_, &levels_, &parts_, &poses_, &hexagon_}) gpu_->destroy(*b);
     for (auto* i : {&base_, &surface_, &smallBase_, &smallSurface_}) gpu_->destroy(*i);
-    for (auto* p : {&broken_, &solid_, &cut_, &solidShadow_, &cutShadow_, &contact_, &thing_[0][0], &thing_[0][1], &thing_[1][0], &thing_[1][1]}) gpu_->destroy(*p);
+    for (auto* p : {&broken_, &solid_, &cut_, &solidShadow_, &cutShadow_, &contact_, &thing_[0][0], &thing_[0][1], &thing_[1][0], &thing_[1][1], &crown_}) gpu_->destroy(*p);
     gpu_->destroy(set_);
     gpu_ = nullptr;
     list_.clear(), key_.clear(), count_.clear(), batches_.clear(), pack_.close();
@@ -428,9 +433,12 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
     if (runs_.empty() || !here()) return;
     gpu_->indices(indices_, true);
     struct { uint32_t level, sun; float x, y, size, fade, fit; uint32_t model; float reach; } push{0, v.sun, 0, 0, 0, 0, 1, 0, 0};
+    // Far off a wood's shadow is one of plain shapes: models_crown.vert.
+    const auto plain = [&](const Run& r) { const Pack::Model& m = pack_.models[r.model]; return v.sun && v.leaves && m.kind == Pack::Tree && r.level + 1u == m.levels && pack_.levels[m.level + r.level].vertices > 12; };
     for (int holes = 0; holes < 2; ++holes) {
         bool bound = false;
         for (const Run& r : runs_) {
+            if (plain(r)) continue;
             int32_t vertex;
             uint32_t index;
             const uint32_t which = pack_.models[r.model].level + level(pack_.models[r.model], r.level, v.sun ? 0 : r.pixels, vertex, index);
@@ -440,11 +448,20 @@ void Models::things(const ThingView& v, std::span<const ThingTile> tiles) {
             if (!v.sun) textures_.see(l.page, r.pixels);
             if (!bound) use(thing_[v.sun][holes], v.things, v.sun ? Textures{} : v.land), bound = true;
             const ThingTile& t = tiles[r.tile];
-            push.x = t.x, push.y = t.y, push.size = t.size, push.fade = t.fade, push.level = which, push.sun = v.sun ? 1u : r.level * 2, push.model = r.model, push.fit = r.fit, push.reach = t.reach;       // how coarse it is, for the leaves of a crown
+            push.x = t.x, push.y = t.y, push.size = t.size, push.fade = t.fade, push.level = which, push.sun = (v.sun ? 1u : r.level * 2) | uint32_t(mills_[r.model]) << 8, push.model = r.model, push.fit = r.fit, push.reach = t.reach;       // how coarse it is, for the leaves of a crown; and whether something on it turns
             gpu_->constants(push);
             gpu_->drawIndexed(count, r.count, index + (holes ? l.solid : 0), vertex, t.first + r.first);
             stats.mapTriangles += int(count / 3 * r.count), ++stats.mapDraws;
         }
+    }
+    bool bound = false;
+    for (const Run& r : runs_) if (plain(r)) {
+        if (!bound) use(crown_, v.things, Textures{}), gpu_->indices(hexagon_, true), bound = true;
+        const ThingTile& t = tiles[r.tile];
+        push.x = t.x, push.y = t.y, push.size = t.size, push.fade = t.fade, push.model = r.model, push.fit = r.fit, push.reach = t.reach;
+        gpu_->constants(push);
+        gpu_->drawIndexed(12, r.count, 0, 0, t.first + r.first);
+        stats.mapTriangles += int(4 * r.count), ++stats.mapDraws;
     }
 }
 }  // namespace render

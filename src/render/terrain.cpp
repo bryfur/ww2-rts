@@ -336,7 +336,9 @@ void Terrain::visit(int level, uint32_t x, uint32_t y, int parent) {
     const float room = kAstray[level > kThings ? 0 : level == kThings ? 1 : 2] * std::max(dist, 1.0f) * frame.pixel * std::hypot(aside, below) / aside / ex;
     int k = 0;
     while (k + 1 < kCoarse && t.off[k] < room && size / kGrid * (2 << k) <= 520) ++k;
-    d.roofs[3] |= uint32_t(k) << 4;
+    // Land less steep than the sun stands high throws no shadow: it need not be drawn into the sun's map, where it would fill the whole sheet.
+    const float low = frame.sun.z / std::max(std::hypot(frame.sun.x, frame.sun.y), 1e-3f);
+    d.roofs[3] |= uint32_t(k) << 4 | uint32_t(std::max(t.steep, parent < 0 ? 0.0f : slots_[size_t(parent)].steep) * ex > 0.95f * low) << 8;
     drawn_.push_back(d);
 }
 
@@ -391,6 +393,12 @@ void Terrain::fill(int s, Gone& g) {
         }
         t.off[k - 1] = most;
     }
+    t.steep = 0;
+    for (int y = 0; y < kGrid; ++y) for (int x = 0; x < kGrid; ++x) {
+        const float *c = t.ground + y * kSide + x, a = c[0], e = c[1], w = c[kSide], z = c[kSide + 1];
+        t.steep = std::max({t.steep, std::hypot(e - a, w - a), std::hypot(z - w, z - e)});
+    }
+    t.steep *= float(kGrid / tileSize(int(g.key >> 48 & 255)));
     auto copy = [&](const Image& im, const void* p, size_t bytes, uint32_t side) { gpu_->write(im, {.layer = uint32_t(s), .width = side, .height = side}, p, bytes); };
     copy(heights_, g.tile->height, sizeof g.tile->height, kHeightN);
     copy(covers_, g.tile->cover, sizeof g.tile->cover, kCoverN);
@@ -686,7 +694,7 @@ void Terrain::drawThings(const Pipeline& p, Textures land, float farthest) {
         light[0][i] = w + x, light[1][i] = w - x, light[2][i] = w + y, light[3][i] = w - y;
     }
     const float slope = std::sqrt(frame.sun.x * frame.sun.x + frame.sun.y * frame.sun.y) / std::max(frame.sun.z, 0.05f);
-    models_->things({things_, this->land(), planes_, farthest, frame.reach13, p.handle == thingShadow_.handle, light, 15 + 20 * std::min(slope, 9.0f)}, plots_);
+    models_->things({things_, this->land(), planes_, farthest, frame.reach13, p.handle == thingShadow_.handle, light, 15 + 20 * std::min(slope, 9.0f), frame.sheet[3] > 0.8f || (frame.season > 5.1f && frame.season < 10.8f)}, plots_);
 }
 
 // Which squares of the mesh near the camera have holes, and in how many pieces each of them is drawn; and the sheets for the shaders.
@@ -795,7 +803,7 @@ void Terrain::drawGround(bool sun, Textures land, int finerThan, int part) {
         const uint32_t from = k ? close : 0, to = k ? n : close, start = at;
         for (uint32_t c = 0; c < uint32_t(kCoarse); ++c) {
             const uint32_t first = at;
-            for (uint32_t i = std::max(from, cuts); i < to; ++i) if ((!k || (sun ? k == 1 : cutOf(drawn_[i]) == k - 1)) && (drawn_[i].roofs[3] >> 4) == c) s.map[at++] = drawn_[i];
+            for (uint32_t i = std::max(from, cuts); i < to; ++i) if ((!sun || drawn_[i].roofs[3] >> 8) && (!k || (sun ? k == 1 : cutOf(drawn_[i]) == k - 1)) && (drawn_[i].roofs[3] >> 4 & 3u) == c) s.map[at++] = drawn_[i];
             if (at == first) continue;
             if (first == start) use(sun ? groundShadow_ : k ? g.ground[k - 1] : g.near);
             gpu_->drawIndexed(wholes_[c].count, at - first, wholes_[c].first, 0, s.first + first);

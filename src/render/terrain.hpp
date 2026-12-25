@@ -116,6 +116,7 @@ private:
         std::vector<map::Thing> kept, shown;        // as the map has them, and as the buffer does, if anything may wear them
         render::Planted planted;        // those of them drawn as models from Blender
         float ground[kSide * kSide];    // the heights of its mesh, for the CPU
+        float steep = 0;                // metres a metre, where its mesh is steepest
         float off[kCoarse - 1] = {};    // metres, at most, between the land and its mesh of every second, fourth, eighth corner
     };
     struct Gone { uint32_t made; uint64_t key; std::unique_ptr<map::Tile> tile; render::Planted planted; };
@@ -124,7 +125,7 @@ private:
         int32_t world[2];
         uint32_t layer, parent;
         float parentOffset[2]; float fade; uint32_t level;
-        uint32_t roofs[4];              // of a city with houses of its own: tile and slate, sRGB, the share of tile in the first's highest byte; its walls; 1 if there is one, from the second bit on which cut of the shader is enough for it; from the fifth on how coarse its mesh is
+        uint32_t roofs[4];              // of a city with houses of its own: tile and slate, sRGB, the share of tile in the first's highest byte; its walls; 1 if there is one, from the second bit on which cut of the shader is enough for it; from the fifth how coarse its mesh is; the ninth: it throws shadows
     };
     struct ThingDraw { int slot; float x, y, size, fade, dist, z0, z1, reach; };
     void visit(int level, uint32_t x, uint32_t y, int parent);

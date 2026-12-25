@@ -89,7 +89,13 @@ void main() {
         p = mix(p2, p1, w), n = mix(n2, n1, w);
         if (to.y != 0.0) p = turn(p, vec3(0, 1, 0), to.y), n = turn(n, vec3(0, 1, 0), to.y);
         vTone = vec4(srgb(vTone.rgb), 1.0);                 // the colour of their cloth, as it looks
-    } else {
+    }
+#ifdef THINGS
+    else if ((sun & 256u) != 0u)                            // houses and trees stand still, but for the mills: millions of corners are spared the way up the chain of parts
+#else
+    else
+#endif
+    {
         vec2 aim = unpackSnorm2x16(i.aim) * 3.14159265;
         vec4 state = unpackUnorm4x8(i.state);               // recoil, stow, burnt
         int k = int(one);
@@ -133,16 +139,16 @@ void main() {
     mat3 r = mat3(cross(left, up), left, up);
     if (m.kind == TREE) {                                   // twigs in the wind
         p.xy += vTone.a * 0.10 * vec2(sin(frame.time * 1.3 + at.x * 0.05 + p.z), cos(frame.time * 1.1 + at.y * 0.05 + p.x));
-        vTone.a = 1.0 + float(sun >> 1);                    // how coarse its shape is
+        vTone.a = 1.0 + float(sun >> 1 & 7u);                    // how coarse its shape is
     }
     vPos = at + r * p * i.scale;
     // What throws the shadow is a coarser shape, whose surface may lie a little above the finer one: it steps back from the sun.
-    if (sun == 1u) vPos -= frame.sun * i.scale * (m.kind == TREE ? 1.1 : clamp(0.012 * max(ext.x, ext.y), 0.0, 0.10));
+    if ((sun & 1u) != 0u) vPos -= frame.sun * i.scale * (m.kind == TREE ? 1.1 : clamp(0.012 * max(ext.x, ext.y), 0.0, 0.10));
     vNormal = r * n;
     vUv = vec3(l.corner + l.size * unpackUnorm2x16(v.uv), l.page == ~0u ? -1e6 : l.page >= 0x80000000u ? -0.75 - float(l.page & 0xffffu) : float(l.page) + 0.25);       // below 0: they have not come yet, and it is the small picture of that page; and a quarter, for on its way across the triangle
                                                         // 12 may become 11.99999, and WebGPU cuts where Vulkan rounds
     if (m.kind == 2u || m.kind == 3u) vTone.a = p.z;        // for the dirt, how high on the thing
     vWhat = uvec4(m.kind | (i.state >> 16 & 0xffu) << 8 | (i.state >> 24 & 0xfu) << 16, i.tint, i.paint, m.kind == SHIP ? i.pose2 : floatBitsToUint(at.z));       // of a ship the lights thrown on her
-    gl_Position = (sun == 1u ? frame.sunView : frame.viewProj) * vec4(vPos, 1.0);
+    gl_Position = ((sun & 1u) != 0u ? frame.sunView : frame.viewProj) * vec4(vPos, 1.0);
     if (m.bones == 0u && (i.lost >> min(one, 31u) & 1u) != 0u) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);        // a part that is gone
 }

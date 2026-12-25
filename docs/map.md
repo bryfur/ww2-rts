@@ -137,6 +137,7 @@ The lines between two such names are not known to the map: each name simply stan
   read at the end, colours are macros where several branches share them. The compiler joins what is worked out twice into one value that lives long: ask `HAS()`, not `TOWN > 0.0`, where everything passes.
 - **The mesh is as coarse as the eye allows** (`Slot::off`, `Terrain::kAstray`): the card shades by fours, so the pixels along the edges of triangles are paid for twice, and with squares of 64 to a tile, 6 to 11 pixels wide, that was half of all. A tile takes every
   second, fourth or eighth corner as long as no place on it moves by more than half a pixel near by, 1.5 where only houses stand on it, 4 beyond. Its light comes from the heights' texture, whatever the mesh.
+- **The sun's map** (`Terrain::shadows`) gets only land that can throw a shadow, tiles steeper somewhere than the sun stands high, and of the trees far off plain hexagons as wide as their crowns (`models_crown.vert`), unless they are bare.
   What only shows from higher up stands there under `#ifndef CLOSE` or `BEYOND(metres)`, and must be nothing at all below three metres, or one sees a seam.
 - **Towns from afar**: `blocks()` in city.glsl draws roofs, yards and rows on the ground along the true streets, from the distance to the nearest street, wherever houses are not drawn or have not come yet. Houses of a town stand out to 5 km at least
   (`Terrain::kHouses`), others as far as `reach13`. The houses cost next to nothing there; the ground is what costs.

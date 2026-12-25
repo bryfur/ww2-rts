@@ -849,6 +849,8 @@ struct Arrays {
     std::vector<Way> ways;
     struct River { std::string name; int16_t draught[12] = {}, tons = 0; std::vector<int32_t> cells; };       // for ships: data/world/china_rivers.tsv. draught: by month, decimetres, 0: shut; cells: squares of land along it, one after the other
     std::vector<River> rivers;
+    struct Border { std::string id, name; int16_t question = 0, reach = 0, room = 1; int32_t cell = -1; };       // where two may fight without a war: data/world/borderfights.tsv
+    std::vector<Border> borders;
 };
 
 // Governments that decide, src/states, and how their powers lie on this map. Without `data` there are none: then the timeline and `answers` do.
@@ -1815,6 +1817,8 @@ public:
     std::vector<uint8_t> farHolds;                              // [piece]: who holds it. This and the next two are saved
     std::vector<FarHost> farHosts;
     std::vector<FarPush> farPushes;
+    struct Affray { std::string question; uint8_t by = 0, of = 0; int32_t since = 0, lost[2] = {}; };      // a fight on a border without a war: affray.cpp
+    std::vector<Affray> affray;                                 // saved with these
     std::vector<FarWord> farWords;                              // saved with them; only of whoever has said something
     void farTold(uint8_t by, const std::string& what, int much, int until);       // "strikes", "called", "halt", "oil"; the later word counts
     int strikes(uint8_t by) const { const FarWord& w = farWord(by); return hour / 24 < w.halts ? 0 : hour / 24 < w.strikesTo ? w.strikes : 100; }       // per cent of the attacks its staffs would make
@@ -1956,9 +1960,10 @@ private:
     // campaign.cpp
     int nearestRoom(int cell, uint8_t nation, const std::vector<int>& crowd) const;       // the square next to that one on its own or a friend's land where fewer than three divisions stand, -1
     void musters();                                             // orbat.cpp, once a week: men called up fill the depots, and divisions that a later table has come out of them
-    void command(bool there);                                   // they are countries of this war, or are none any more
+    void commands(bool there);                                   // they are countries of this war, or are none any more
     int prize(uint8_t nation, int cell) const;                  // orbat.cpp: what it is worth to it to hold that place beside the place itself, tenths of points. Only on the further chart
     bool open(const Arrays::Way& w) const;                      // nobody who fights that country stands on it
+    void affrays();                                             // affray.cpp
     void takeField(), spread(int piece = -1, uint8_t from = 0), gather(), given();                       // orbat.cpp: the armies of `arrays` on their squares; the account's land on the squares, and back
     void fitTo(const std::shared_ptr<const Ground>& on);        // every list by the square, the town and the zone as long as that ground has them; between two hours, and rebuild() after it
     void rebuild();
@@ -2311,6 +2316,7 @@ int settle(const map::Globe& globe, int day, Ground& g, const Campaign& c);
 // Asia's squares, and the armies of its tables (folder: data/world; empty: none), for a war that has begun (readStart()), to lie ready until somebody needs them: Campaign::wake(). `lost` as in beside(). How many squares of its land are nobody's.
 int lay(Campaign& c, const Ground& other, const map::Globe& globe, int day, const std::string& folder, std::vector<std::string>& notes, int* lost = nullptr);
 void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>& notes);
+void readAffrays(const std::string& folder, Campaign& c, Arrays& out);
 void seat(Ground& g, const Campaign& c);                        // orbat.cpp: the squares of the further chart by the numbers of the commands there
 std::shared_ptr<Ground> beside(const Ground& europe, const Ground& other, int* lost = nullptr);
 std::shared_ptr<Ground> readGround(map::World& world, std::string& error, bool afresh = false, bool north = false);       // afresh: not from europe.squares; north: without the land south of 34 N, as it was before south.map: for saves of that time

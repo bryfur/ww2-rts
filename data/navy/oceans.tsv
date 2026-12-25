@@ -1,0 +1,244 @@
+# The seas of the whole earth as a net: harbours, narrows and points at which a course turns, with the ways between them. src/navy/net.hpp reads it, docs/oceans.md tells what for.
+# Every way is the shortest line over the ball between two rows (out/test_oceans holds each against the globe's shores, and the sums against tables of distances). links: names of other rows, separated by |; written once, it holds both ways.
+# kind: harbour (ships lie there: a station of ports.tsv of the same name, or a new one), narrow (owners can close it), turn, gate (the edge of Europe's chart, where ships go over to it or come from it).
+# power: whose fleet used it in 1939, as in powers.tsv; whose it is later the war says. size: 1 an anchorage or a small port, 2 a port, 3 a naval base, 4 a dockyard that mends great ships, 5 the chief one of a country.
+# hours: locks, pilots and convoys through a canal. draught: metres, the deepest ship. lon, lat: off the harbour, where the open water begins. New rows go to the end: a saved war knows harbours by their number.
+# Places: ours from any atlas, checked by program; what the harbours were: data/world/bases.tsv and memory.
+kind	name	lon	lat	size	power	links	owners	hours	draught
+gate	Atlantic, 55 N	-24	55	0		Atlantic, 50 N			
+gate	Atlantic, 50 N	-24	50	0		Atlantic, 47 N			
+gate	Atlantic, 47 N	-24	47	0		Atlantic, 45 N			
+gate	Atlantic, 45 N	-24	45	0		Atlantic, 36 N			
+gate	Atlantic, 36 N	-24	36	0		Off the Canaries			
+gate	Off the Canaries	-12.5	30.5	0					
+narrow	Suez Canal	32.55	29.85	0		Gulf of Suez	United Kingdom	16	10.4
+turn	Gulf of Suez	33.9	27.7	0		Red Sea			
+turn	Red Sea	38.3	20.0	0		Bab el Mandeb|Massawa			
+narrow	Bab el Mandeb	43.3	12.55	0		Aden			
+turn	Cape Guardafui	51.6	12.2	0		Aden			
+turn	Ras Hafun	51.8	10.2	0		Cape Guardafui			
+turn	Off Cape Race	-52.8	46.0	0		Atlantic, 55 N|Atlantic, 50 N|Atlantic, 47 N|Atlantic, 45 N|Halifax|St. John's			
+turn	Nantucket Shoals	-69.5	40.5	0		Atlantic, 50 N|Atlantic, 47 N|Atlantic, 45 N|Atlantic, 36 N|New York|Halifax|Bermuda			
+harbour	Halifax	-63.4	44.5	3	United Kingdom				
+harbour	St. John's	-52.5	47.5	2	United Kingdom				
+harbour	New York	-73.8	40.4	5	United States	Norfolk|Bermuda|Off Cape Sao Roque|Off Barbados			
+harbour	Norfolk	-75.6	36.9	5	United States	Bermuda|Off Cape Hatteras|Atlantic, 36 N|Atlantic, 45 N|Off Cape Sao Roque|Off Barbados			
+turn	Off Cape Hatteras	-75.0	35.0	0		New York|Bermuda|Straits of Florida|Windward Passage|Mona Passage			
+harbour	Bermuda	-64.7	32.2	3	United Kingdom	Halifax|Atlantic, 45 N|Atlantic, 36 N|Off the Canaries|Windward Passage|Mona Passage|San Juan			
+turn	Straits of Florida	-79.7	26.5	0		Florida Keys			
+turn	Florida Keys	-81.0	24.2	0		Galveston|Yucatan Channel			
+harbour	Galveston	-94.5	29.1	2	United States	Yucatan Channel			
+turn	Yucatan Channel	-85.6	21.7	0		Cristobal|Jamaica Channel			
+turn	Windward Passage	-74.1	20.2	0		Jamaica Channel|Guantanamo			
+turn	Jamaica Channel	-75.5	18.3	0		Cristobal|Guantanamo			
+harbour	Guantanamo	-75.15	19.8	3	United States				
+turn	Mona Passage	-67.9	18.3	0		San Juan|Cristobal|Curacao			
+harbour	San Juan	-66.1	18.65	2	United States				
+harbour	Curacao	-69.0	12.0	2	Netherlands	Cristobal|Trinidad			
+harbour	Trinidad	-61.9	10.9	2	United Kingdom	Off Barbados|Windward Islands			
+turn	Off Barbados	-58.5	13.2	0		Off Cape Sao Roque|Off the Canaries|Dakar|Atlantic, 45 N|Atlantic, 36 N			
+turn	Windward Islands	-61.3	14.4	0		San Juan|Off Barbados|Martinique			
+harbour	Martinique	-61.15	14.55	2	France	Windward Islands			
+harbour	Cristobal	-79.9	9.45	3	United States	Panama Canal			
+narrow	Panama Canal	-79.7	9.1	0		Balboa	United States	14	11.9
+harbour	Balboa	-79.5	8.7	3	United States	Off Cape Mala			
+turn	Off Cape Mala	-80.2	7.1	0		Callao|Off Baja California|San Pedro|San Diego|San Francisco|Pearl Harbor|Papeete|Auckland|Wellington|Off the Galapagos			
+turn	Off the Galapagos	-92.0	1.8	0		Sydney|Suva|Papeete			
+turn	Off Baja California	-111.0	22.2	0		San Diego			
+harbour	Dakar	-17.6	14.6	3	France	Off the Canaries|Off Cape Palmas|Off Cape Sao Roque|Cape Verde Islands			
+turn	Cape Verde Islands	-25.6	16.6	0		Atlantic, 36 N|Off the Canaries|Off Cape Sao Roque|Off the Cape of Good Hope			
+harbour	Freetown	-13.4	8.4	3	United Kingdom	Dakar|Off Cape Palmas|Off Cape Sao Roque|Off the Cape of Good Hope			
+turn	Off Cape Palmas	-8.5	3.8	0		Freetown|Off the Cape of Good Hope|Takoradi			
+harbour	Takoradi	-1.7	4.8	2	United Kingdom	Lagos			
+harbour	Lagos	3.4	6.2	2	United Kingdom				
+turn	Off Cape Sao Roque	-34.6	-5.0	0		Pernambuco			
+harbour	Pernambuco	-34.6	-8.1	2	Brazil	Rio de Janeiro|Off the Cape of Good Hope			
+harbour	Rio de Janeiro	-42.6	-23.4	3	Brazil	Off the Plate|Off the Cape of Good Hope			
+turn	Off the Plate	-54.0	-35.6	0		Buenos Aires|Puerto Belgrano|Port Stanley|Off the Cape of Good Hope			
+harbour	Buenos Aires	-56.6	-35.1	3	Argentina	Port Stanley			
+harbour	Puerto Belgrano	-61.2	-39.2	3	Argentina	Port Stanley			
+harbour	Port Stanley	-57.4	-51.7	2	United Kingdom	Cape Horn|Off the Cape of Good Hope			
+turn	Cape Horn	-67.2	-56.6	0		Off Chile			
+turn	Off Chile	-76.5	-50.0	0		Talcahuano|Wellington			
+harbour	Talcahuano	-73.4	-36.5	3	Chile	Callao|Papeete			
+harbour	Callao	-77.4	-12.1	3	Peru				
+harbour	Simonstown	18.35	-34.4	4	United Kingdom	Off the Cape of Good Hope			
+turn	Off the Cape of Good Hope	18.0	-35.0	0		Off Cape Agulhas			
+turn	Off Cape Agulhas	20.2	-35.6	0		Durban|Off Madagascar|Fremantle|Off Cape Leeuwin			
+harbour	Durban	31.2	-29.9	2	United Kingdom	Mozambique Channel|Off Madagascar|Port Louis			
+turn	Mozambique Channel	41.9	-17.0	0		Off the Comoros			
+turn	Off the Comoros	43.0	-10.8	0		Kilindini|Diego Suarez|Ras Hafun|Colombo|Bombay|Cape Guardafui			
+harbour	Diego Suarez	49.5	-11.9	3	France	Colombo|Port Louis|Ras Hafun			
+turn	Off Madagascar	48.5	-26.8	0		Port Louis|Colombo|Sunda Strait|Sabang			
+harbour	Port Louis	57.4	-20.1	2	United Kingdom	Colombo|Addu Atoll|Fremantle			
+harbour	Kilindini	39.8	-4.2	2	United Kingdom	Ras Hafun|Colombo|Addu Atoll			
+harbour	Aden	45.0	12.7	3	United Kingdom	Off Masira|Bombay			
+harbour	Massawa	39.7	15.8	3	Italy	Bab el Mandeb			
+turn	Off Masira	59.2	20.0	0		Cape Guardafui|Gulf of Oman			
+turn	Gulf of Oman	58.8	24.8	0		Strait of Hormuz|Karachi|Bombay			
+narrow	Strait of Hormuz	56.6	26.45	0		Bahrein			
+harbour	Bahrein	50.75	26.6	2	United Kingdom	Abadan			
+harbour	Abadan	48.8	29.6	2	United Kingdom				
+harbour	Karachi	66.8	24.6	2	United Kingdom	Bombay			
+harbour	Bombay	72.6	18.8	4	United Kingdom	Cape Guardafui|Colombo|Addu Atoll			
+harbour	Colombo	79.75	6.9	3	United Kingdom	Cape Guardafui|Off Dondra Head|Addu Atoll			
+turn	Off Dondra Head	80.7	5.7	0		Trincomalee|Sabang|Sunda Strait|Fremantle|Rangoon|Addu Atoll			
+harbour	Trincomalee	81.4	8.6	4	United Kingdom	Madras|Calcutta|Rangoon|Port Blair|Sabang			
+harbour	Madras	80.5	13.1	2	United Kingdom	Calcutta|Rangoon			
+harbour	Calcutta	88.2	20.9	2	United Kingdom	Rangoon|Port Blair			
+harbour	Rangoon	95.9	15.6	2	United Kingdom	Port Blair|Off Mergui			
+harbour	Port Blair	92.9	11.6	1	United Kingdom	Sabang|Penang			
+turn	Off Mergui	96.4	9.0	0		Penang			
+harbour	Addu Atoll	73.2	-0.8	1	United Kingdom	Sabang|Sunda Strait|Fremantle			
+harbour	Sabang	95.2	6.1	2	Netherlands	Penang|Strait of Malacca			
+harbour	Penang	100.1	5.6	2	United Kingdom	Strait of Malacca			
+narrow	Strait of Malacca	101.0	2.8	0		Singapore		4	
+harbour	Singapore	104.4	1.3	4	United Kingdom	Anambas|Gaspar Strait			
+turn	Anambas	105.3	4.0	0		Saigon|Gulf of Siam|Camranh Bay|Off Borneo|Dangerous Ground			
+turn	Dangerous Ground	111.0	11.0	0		Hong Kong|Manila			
+turn	Off Borneo	110.0	3.5	0		Miri			
+harbour	Miri	113.8	4.7	2	United Kingdom	Balabac Strait|Dangerous Ground			
+turn	Gulf of Siam	104.0	8.0	0		Sattahip|Saigon			
+harbour	Sattahip	100.7	12.4	2	Thailand				
+harbour	Saigon	107.3	10.0	3	France	Camranh Bay			
+harbour	Camranh Bay	109.5	11.8	2	France	Off Hue|Samah|Hong Kong|Manila			
+turn	Off Hue	109.3	15.8	0		Samah|Gulf of Tonkin			
+turn	Gulf of Tonkin	108.0	18.0	0		Haiphong|Samah			
+harbour	Haiphong	107.2	20.4	2	France				
+harbour	Samah	109.4	18.0	1	China	Off Hainan|Hong Kong			
+turn	Off Hainan	111.6	19.8	0		Kwangchowwan|Hong Kong			
+harbour	Kwangchowwan	110.9	21.0	1	France				
+harbour	Hong Kong	114.4	22.0	4	United Kingdom	Canton|Manila|Swatow|Takao|Luzon Strait|Bashi Channel|Anambas			
+harbour	Canton	113.75	22.0	2	China	Off Hainan			
+harbour	Swatow	117.0	23.1	1	China	Amoy|Mako|Takao			
+harbour	Amoy	118.4	24.2	2	China	Mako|Foochow			
+harbour	Foochow	119.9	26.0	2	China	Keelung|Off the Yangtze			
+harbour	Mako	119.4	23.5	3	Japan	Takao|Foochow|Hong Kong			
+harbour	Takao	120.1	22.5	2	Japan	Bashi Channel|Luzon Strait|Manila			
+harbour	Keelung	121.8	25.4	2	Japan	Off the Yangtze|Okinawa|Bashi Channel|Off Shikoku|Off Kagoshima|Foochow			
+turn	Bashi Channel	121.5	21.4	0		Okinawa|Luzon Strait|Bungo Channel|Off Tokyo Bay|Guam|Saipan|Camranh Bay|Anambas|Dangerous Ground			
+turn	Luzon Strait	119.9	19.0	0		Manila|Dangerous Ground			
+turn	Off the Yangtze	122.8	31.0	0		Shanghai|Tsingtao|Off Shantung|Sasebo|Okinawa|Off Kagoshima			
+harbour	Shanghai	122.1	31.2	3	China				
+turn	Off Shantung	123.0	37.2	0		Weihaiwei|Tsingtao|Jinsen|Sasebo|Port Arthur			
+harbour	Tsingtao	120.6	35.9	2	China	Sasebo			
+harbour	Weihaiwei	122.3	37.7	1	United Kingdom	Port Arthur|Taku			
+harbour	Port Arthur	121.3	38.65	3	Japan	Taku			
+harbour	Taku	118.2	38.8	1	China				
+harbour	Jinsen	126.0	37.0	2	Japan				
+harbour	Chinkai	128.8	34.7	2	Japan	Sasebo|Tsushima Strait			
+harbour	Sasebo	129.4	33.0	5	Japan	Off Kagoshima|Tsushima Strait			
+narrow	Tsushima Strait	130.2	34.4	0		Maizuru|Vladivostok|Shimonoseki	Japan		
+harbour	Shimonoseki	130.8	34.05	2	Japan	Kure			
+harbour	Maizuru	135.5	35.8	4	Japan	Vladivostok|Tsugaru Strait			
+turn	Off Kagoshima	130.3	30.7	0		Okinawa|Bungo Channel			
+turn	Bungo Channel	132.2	32.3	0		Kure|Okinawa|Off Shikoku|Saipan|Truk|Palau|Guam			
+harbour	Kure	132.35	33.4	5	Japan	Kobe			
+turn	Off Shikoku	134.6	33.0	0		Kobe|Off Tokyo Bay|Saipan|Truk|Palau			
+harbour	Kobe	135.0	33.9	4	Japan				
+harbour	Yokosuka	139.7	34.9	5	Japan	Off Tokyo Bay			
+turn	Off Tokyo Bay	140.2	34.5	0		Ogasawara|Saipan|Truk|Wake|Midway|Pearl Harbor|San Francisco|Off Miyako|Marcus			
+turn	Off Miyako	142.4	39.6	0		Ominato|Juan de Fuca|Dutch Harbor|Hitokappu Bay|San Francisco			
+harbour	Ominato	141.6	41.45	2	Japan	Tsugaru Strait|Hitokappu Bay			
+narrow	Tsugaru Strait	140.2	41.3	0		Vladivostok|La Perouse Strait|Ominato	Japan		
+narrow	La Perouse Strait	142.0	45.8	0		Vladivostok|Sea of Okhotsk			
+turn	Sea of Okhotsk	146.0	46.6	0		Paramushiro			
+harbour	Hitokappu Bay	147.9	44.7	1	Japan	Paramushiro|Dutch Harbor|Midway|Pearl Harbor			
+harbour	Paramushiro	156.5	50.4	1	Japan	Petropavlovsk			
+harbour	Petropavlovsk	158.9	52.8	2	Soviet Union	Dutch Harbor			
+harbour	Vladivostok	132.0	42.9	4	Soviet Union				
+harbour	Okinawa	127.6	26.0	1	Japan	Palau|Guam			
+harbour	Ogasawara	142.3	27.0	1	Japan	Saipan|Guam|Truk			
+harbour	Marcus	154.1	24.4	1	Japan	Wake|Truk			
+harbour	Saipan	145.6	15.2	2	Japan	Guam|Truk|Palau|Wake			
+harbour	Guam	144.5	13.4	1	United States	Truk|Palau|Wake|San Bernardino Strait|Pearl Harbor|Yap			
+harbour	Yap	138.2	9.4	1	Japan	Palau|Truk			
+harbour	Palau	134.6	7.3	2	Japan	Truk|Surigao Strait|Davao|Molucca Sea|Hollandia			
+harbour	Truk	152.0	7.1	3	Japan	Kwajalein|Rabaul|Ponape			
+harbour	Ponape	158.4	7.1	1	Japan	Kwajalein|Jaluit			
+harbour	Kwajalein	167.5	8.6	2	Japan	Jaluit|Wake|Pearl Harbor			
+harbour	Jaluit	169.8	5.8	1	Japan	Tarawa|Pearl Harbor			
+harbour	Tarawa	172.8	1.3	1	United Kingdom	Suva|Canton Island|Tulagi			
+harbour	Wake	166.6	19.1	1	United States	Midway|Pearl Harbor			
+harbour	Midway	-177.4	28.1	1	United States	Pearl Harbor			
+harbour	Pearl Harbor	-158.0	21.2	5	United States	San Francisco|San Pedro|San Diego|Juan de Fuca|Dutch Harbor|Johnston Island			
+harbour	Johnston Island	-169.6	16.6	1	United States	Kwajalein|Canton Island			
+harbour	Canton Island	-171.8	-2.7	1	United Kingdom	Pearl Harbor|Suva|Pago Pago			
+harbour	Pago Pago	-170.6	-14.5	2	United States	Suva|Papeete|Auckland|Pearl Harbor			
+harbour	Suva	178.4	-18.4	2	United Kingdom	Auckland|Noumea			
+harbour	Papeete	-149.6	-17.4	2	France	Wellington|San Francisco			
+harbour	Noumea	166.2	-22.6	2	France	Sydney|Brisbane|Auckland|Efate			
+harbour	Efate	168.1	-17.8	1	United Kingdom	Suva|Espiritu Santo			
+harbour	Espiritu Santo	167.4	-15.8	1	United Kingdom	Noumea|Tulagi			
+harbour	Tulagi	160.2	-9.3	1	United Kingdom	Coral Sea|The Slot			
+turn	The Slot	157.6	-8.0	0		Rabaul			
+harbour	Rabaul	152.4	-4.3	2	Australia	Off Bougainville			
+turn	Off Bougainville	154.0	-7.4	0		Coral Sea|The Slot			
+turn	Coral Sea	154.2	-12.6	0		Port Moresby|Townsville|Brisbane			
+harbour	Port Moresby	147.0	-9.7	1	Australia	Torres Strait			
+narrow	Torres Strait	142.2	-10.6	0		Arafura Sea		6	10
+turn	Arafura Sea	135.0	-9.8	0		Darwin|Banda Sea|Amboina			
+harbour	Townsville	147.4	-18.9	2	Australia	Brisbane			
+harbour	Brisbane	153.6	-26.9	2	Australia	Sydney			
+harbour	Sydney	151.5	-33.9	5	Australia	Auckland|Wellington|Off Cape Howe|San Francisco			
+turn	Off Cape Howe	150.3	-37.8	0		Melbourne|Off Tasmania|Wellington			
+harbour	Melbourne	144.6	-38.7	3	Australia	Off Cape Leeuwin			
+turn	Off Tasmania	146.5	-44.5	0		Off Cape Leeuwin|Wellington			
+turn	Off Cape Leeuwin	114.5	-34.8	0		Fremantle			
+harbour	Fremantle	115.5	-32.0	3	Australia	Sunda Strait|North West Cape			
+turn	North West Cape	113.6	-21.5	0		Lombok Strait|Sunda Strait|Tjilatjap|Off Timor			
+harbour	Tjilatjap	109.0	-7.9	2	Netherlands	Sunda Strait|Lombok Strait|Off Dondra Head			
+turn	Off Timor	123.5	-11.8	0		Darwin|Lombok Strait|Banda Sea			
+harbour	Darwin	130.6	-12.1	2	Australia	Banda Sea			
+harbour	Auckland	175.2	-36.2	3	New Zealand	San Francisco|Pearl Harbor			
+harbour	Wellington	174.8	-41.6	2	New Zealand	Off the East Cape			
+turn	Off the East Cape	179.2	-37.4	0		Auckland|Papeete			
+narrow	Sunda Strait	105.2	-6.4	0		Batavia		2	
+harbour	Batavia	106.9	-5.9	3	Netherlands	Gaspar Strait|Karimun Islands			
+turn	Gaspar Strait	107.2	-2.6	0		Karimun Islands|Karimata Strait			
+turn	Karimata Strait	108.5	-1.8	0		Off Borneo|Singapore			
+turn	Karimun Islands	110.5	-5.3	0		Soerabaja|Off Bandjermasin			
+harbour	Soerabaja	113.0	-6.6	4	Netherlands	Lombok Strait North|Off Bandjermasin			
+turn	Off Bandjermasin	115.5	-5.0	0		Lombok Strait North|Makassar			
+turn	Lombok Strait North	115.9	-7.6	0		Lombok Strait|Makassar|Flores Sea			
+narrow	Lombok Strait	115.75	-8.9	0				2	
+harbour	Makassar	119.1	-5.2	2	Netherlands	Makassar Strait|Flores Sea			
+turn	Flores Sea	120.6	-6.9	0		Banda Sea			
+turn	Makassar Strait	118.0	-2.0	0		Balikpapan|Off Tarakan|Off Bandjermasin			
+harbour	Balikpapan	117.1	-1.4	2	Netherlands				
+turn	Off Tarakan	119.3	2.5	0		Tarakan|Celebes Sea|Sibutu Passage			
+harbour	Tarakan	118.0	3.3	1	Netherlands				
+turn	Sibutu Passage	119.6	5.0	0		Sulu Sea|Celebes Sea			
+turn	Sulu Sea	120.8	8.4	0		Balabac Strait|Mindoro Strait|Iloilo|Surigao Strait South|Davao South|Celebes Sea			
+turn	Balabac Strait	117.0	7.6	0		Dangerous Ground			
+harbour	Iloilo	121.8	10.0	1	United States	Mindoro Strait			
+turn	Mindoro Strait	120.4	12.6	0		Manila			
+harbour	Manila	120.4	14.2	3	United States	Dangerous Ground|Verde Island Passage			
+turn	Verde Island Passage	120.9	13.55	0		Mindoro Strait|Sibuyan Sea			
+turn	Sibuyan Sea	122.6	12.75	0		San Bernardino Strait			
+narrow	San Bernardino Strait	124.4	12.65	0				2	
+turn	Surigao Strait South	124.9	9.4	0		Surigao Strait			
+turn	Surigao Strait	125.5	10.4	0		Leyte Gulf			
+turn	Leyte Gulf	126.2	10.9	0		Guam|San Bernardino Strait|Off Mindanao			
+turn	Off Mindanao	126.8	7.0	0		Palau|Davao South|Molucca Sea|Leyte Gulf			
+turn	Davao South	125.8	5.3	0		Davao|Celebes Sea|Molucca Sea			
+harbour	Davao	125.7	6.7	1	United States				
+turn	Celebes Sea	123.0	3.5	0		Menado			
+harbour	Menado	124.7	1.7	1	Netherlands	Molucca Sea			
+turn	Molucca Sea	126.4	1.2	0		Off Buru			
+turn	Off Buru	125.8	-2.5	0		Banda Sea|Amboina South			
+turn	Amboina South	127.6	-4.3	0		Amboina|Banda Sea			
+harbour	Amboina	128.1	-3.9	2	Netherlands				
+turn	Banda Sea	127.0	-6.5	0					
+harbour	Hollandia	140.8	-2.4	1	Netherlands	Rabaul|Truk			
+harbour	Juan de Fuca	-124.9	48.5	2	United States	San Francisco|Dutch Harbor|Seattle			
+harbour	Seattle	-122.8	48.2	5	United States				
+harbour	Esquimalt	-123.6	48.25	3	United Kingdom	Juan de Fuca|Seattle			
+harbour	San Francisco	-122.8	37.7	5	United States	San Pedro|Dutch Harbor			
+harbour	San Pedro	-118.3	33.5	4	United States	San Diego			
+harbour	San Diego	-117.4	32.6	4	United States				
+harbour	Dutch Harbor	-166.2	54.1	1	United States	Attu			
+harbour	Attu	173.4	52.7	1	United States	Petropavlovsk|Paramushiro			
+turn	Atlantic Ocean	-35	25	0		Atlantic, 36 N|Off the Canaries|Bermuda|Cape Verde Islands|Off Barbados			
+gate	Port Said	32.4	31.4	0		Suez Canal			
+narrow	Basilan Strait	122.0	6.8	0		Sulu Sea|Davao South|Celebes Sea|Iloilo			

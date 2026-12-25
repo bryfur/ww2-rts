@@ -839,8 +839,8 @@ struct FarWord { uint8_t by = 0; int16_t strikes = 100, called = 100, oil = 0; i
 constexpr int kFleet = 200000;                                  // tons of warships that one needs, and half as much again as the enemy, to land on a coast beyond Europe's chart, and to feed an army there. Ours
 // How the armies of a further chart stood on some days, and how they fight: data/world/{armies,tempers}.tsv, orbat.cpp. Never changes.
 struct Arrays {
-    struct Day { int32_t day = 0; std::vector<Hq> hqs; std::vector<Unit> units; };
-    struct Temper { uint8_t nation = 0; int8_t skill = 0, planHours = 24; int16_t boldness = 200, replace = 0, experience = 500, lives = 0; };      // lives: per cent of what it needs that it finds where it stands
+    struct Day { int32_t day = 0; std::vector<Hq> hqs; std::vector<Unit> units; std::vector<AirHq> airHqs; std::vector<Wing> wings; };
+    struct Temper { uint8_t nation = 0; int8_t skill = 0, planHours = 24; int16_t boldness = 200, replace = 0, experience = 500, lives = 0, air = 70; };      // lives: per cent of what it needs that it finds where it stands
     struct Way { std::string id, name; uint8_t to = 0; int32_t opened = 0; std::vector<int32_t> cells; };      // by which a country gets arms from abroad, square by square on that chart: data/world/china_ways.tsv
     struct Command { uint8_t power = 0, nation = 0; std::string name; };        // of one of Europe's powers there: a country of its own, bound to it. data/world/commands.tsv
     std::vector<Command> commands;

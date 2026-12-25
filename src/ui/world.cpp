@@ -59,6 +59,7 @@ public:
         g.links.clear();
         if (!open(v, g)) { card_ = 0; return; }
         Paint p(v);
+        if (card_ && landUnder(v, cardX_, cardY_) != card_) card_ = 0;           // the map has moved on under its needle: it speaks of a land that is not there any more
         if (card_) card(p, g);
         else if (g.pointX >= 0) if (const uint16_t a = landUnder(v, g.pointX, g.pointY)) tag(p, a, g.pointX, g.pointY);
     }

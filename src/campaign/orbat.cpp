@@ -20,7 +20,7 @@ void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>
     std::string why;
     Table t, u;
     if (t.read(folder + "/tempers.tsv", why)) for (size_t i = 0; i < t.rows.size(); ++i) for (auto& b : *c.afar) if (b.id == t.at(i, "power") && b.nation)
-        out->tempers.push_back({b.nation, int8_t(t.number(i, "skill")), int8_t(t.number(i, "plan_hours")), int16_t(t.number(i, "boldness")), int16_t(t.number(i, "replace")), int16_t(t.number(i, "experience")), int16_t(t.number(i, "lives"))});
+        out->tempers.push_back({b.nation, int8_t(t.number(i, "skill")), int8_t(t.number(i, "plan_hours")), int16_t(t.number(i, "boldness")), int16_t(t.number(i, "replace")), int16_t(t.number(i, "experience")), int16_t(t.number(i, "lives")), int16_t(t.number(i, "air"))});
     std::map<std::string, uint8_t> nation;
     for (size_t n = c.nations.size(); n-- > 1;) if (!c.nations[n].name.empty()) nation[c.nations[n].name] = uint8_t(n);
     // Behind the powers of powers.tsv, whose numbers run on without a gap, there is room for these.
@@ -28,6 +28,8 @@ void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>
     for (auto& b : *c.afar) next = std::max<uint8_t>(next, uint8_t(b.nation + 1));
     if (t.read(folder + "/commands.tsv", why)) for (size_t i = 0; i < t.rows.size(); ++i) if (const auto n = nation.find(t.at(i, "power")); n != nation.end() && n->second < kFar && next < kHolders)
         out->commands.push_back({n->second, next, t.at(i, "name")}), n->second = next++;
+    std::map<uint8_t, std::string> nations_;
+    for (auto& b : *c.afar) if (b.nation) nations_[b.nation] = b.id;
     std::map<std::string, int> type;
     for (size_t k = c.types.size(); k-- > 0;) type[c.types[k].id] = int(k);
     if (!t.read(folder + "/armies.tsv", why)) { notes.push_back("Asia's armies: " + why); return; }
@@ -81,6 +83,35 @@ void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>
             if (v.men > 0) d.units.push_back(std::move(v));
         }
         if (lost) notes.push_back("Asia's armies, " + t.at(i, "units") + ": " + std::to_string(lost) + " divisions are of a kind no table has");
+        // Aircraft: a row is a group or a brigade; what flies from ships is not here yet.
+        if (Table f; !t.at(i, "air").empty() && f.read(folder + "/" + t.at(i, "air"), why)) {
+            std::map<std::string, int> commands;
+            auto whose = [&](size_t k) { const auto n = nation.find(f.at(k, "nation")); return n == nation.end() || n->second < kFar ? uint8_t(0) : n->second; };
+            auto spot = [&](size_t k) { if (f.at(k, "lon").empty() || f.at(k, "lat").empty()) return -1; double x, y; map::project(1, std::atof(f.at(k, "lon").c_str()), std::atof(f.at(k, "lat").c_str()), x, y); return g.cellAt(x, y); };
+            for (size_t k = 0; k < f.rows.size(); ++k) if (f.at(k, "level") == "command" && whose(k)) if (const int q = spot(k); q >= 0 && g.sheet(q)) {
+                AirHq h;
+                h.id = f.at(k, "id"), h.name = f.at(k, "name"), h.commander = f.at(k, "commander"), h.nation = whose(k);
+                commands[h.id] = int(d.airHqs.size()), d.airHqs.push_back(std::move(h));
+            }
+            auto above = [&](size_t k) { const auto p = commands.find(f.at(k, "parent")); return int16_t(p == commands.end() ? -1 : p->second); };
+            for (size_t k = 0; k < f.rows.size(); ++k) if (const auto p = commands.find(f.at(k, "id")); p != commands.end()) d.airHqs[size_t(p->second)].parent = above(k);
+            for (size_t k = 0; k < f.rows.size(); ++k) if (f.at(k, "level") == "unit" && whose(k)) {
+                static const std::pair<const char*, Role> known[] = {{"fighter", Role::Fighter}, {"heavy fighter", Role::Fighter}, {"night fighter", Role::Fighter}, {"mixed", Role::Fighter}, {"bomber", Role::Bomber}, {"light bomber", Role::Bomber},
+                    {"heavy bomber", Role::Bomber}, {"long-range bomber", Role::Bomber}, {"torpedo bomber", Role::Bomber}, {"dive bomber", Role::Dive}, {"ground attack", Role::Dive}, {"reconnaissance", Role::Recon}, {"observation", Role::Recon}, {"transport", Role::Transport}};
+                const auto what = std::find_if(std::begin(known), std::end(known), [&](auto& q) { return f.at(k, "role") == q.first; });
+                const int q = spot(k);
+                if (what == std::end(known) || q < 0 || !g.sheet(q) || !g.land[size_t(q)]) continue;
+                Wing w;
+                w.nation = whose(k), w.role = what->second, w.cell = q, w.name = f.at(k, "name"), w.plane = f.at(k, "aircraft"), w.air = above(k);
+                const int fit = f.at(k, "serviceable").empty() ? -1 : f.number(k, "serviceable"), all = f.number(k, "strength");
+                w.planes = w.start = int16_t(std::min(999, all > 0 ? all : std::max(0, fit * 115 / 100))), w.ready = int16_t(fit >= 0 ? std::min<int>(fit, w.planes) : w.planes * 85 / 100);
+                w.quality = 70;
+                for (auto& m : out->tempers) if (m.nation == w.nation) w.quality = m.air;
+                w.reach = w.role == Role::Bomber ? 800 : w.role == Role::Transport ? 600 : w.role == Role::Recon ? 500 : 350;       // kilometres. Ours; it is a wide country, and Japan's machines were built for it
+                if (nations_[w.nation] == "JP") w.reach = int16_t(w.reach * 3 / 2);
+                if (w.planes > 0) d.wings.push_back(std::move(w));
+            }
+        }
         out->days.push_back(std::move(d));
     }
     if (const auto to = nation.find("China"); to != nation.end() && t.read(folder + "/china_ways.tsv", why)) for (size_t i = 0; i < t.rows.size(); ++i) {
@@ -186,6 +217,15 @@ void Campaign::takeField() {
         if (h.parent >= 0) h.parent = int16_t(h.parent + base);
         h.until = h.hold = std::max(midnight(), hour);
         hqs.push_back(std::move(h));
+    }
+    const int first = int(airHqs.size());
+    for (AirHq h : d->airHqs) { if (h.parent >= 0) h.parent = int16_t(h.parent + first); airHqs.push_back(std::move(h)); }
+    for (Wing w : d->wings) {
+        if (nations[w.nation].name.empty() || nations[w.nation].fallen) continue;
+        if (!passes(w.nation, owner[size_t(w.cell)])) { w.cell = nearestRoom(w.cell, w.nation, crowd); if (w.cell < 0) continue; }
+        if (w.air >= 0) w.air = int16_t(w.air + first);
+        if (command(w.nation)) for (auto& o : wings) if (o.nation == keeper(w.nation) && o.role == w.role) { w.quality = o.quality, w.reach = o.reach; break; }
+        wings.push_back(std::move(w));
     }
     for (Unit u : d->units) {
         if (nations[u.nation].name.empty() || nations[u.nation].fallen) continue;

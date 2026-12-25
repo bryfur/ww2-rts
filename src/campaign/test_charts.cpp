@@ -11,6 +11,7 @@
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
+#include <array>
 #include <map>
 using namespace campaign;
 
@@ -130,6 +131,7 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
         }
     };
     picture();
+    { std::map<std::string, int> planes; for (auto& w : c.wings) if (c.ground->sheet(w.cell)) planes[c.nations[w.nation].name] += w.planes; for (auto& [n, k] : planes) printf("      %-20s %4d aircraft\n", n.c_str(), k); }
     size_t seen = c.events.size();
     if (slow) { for (int h = 0; h < days * 24; ++h) alone.step(), c.step(); for (Campaign* w : {&alone, &c}) { printf("%s\n", w == &c ? "awake" : "alone"); watch(true, 1000); for (int h = 0; h < 48; ++h) w->step(); watch(false); } return failures; }
     double took[2] = {};
@@ -141,6 +143,7 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
     printf("      an hour of it: %.1f ms, and %.1f ms with that chart asleep\n", took[1] / std::max(1, days * 24) * 1000, took[0] / std::max(1, days * 24) * 1000);
     int lines = 0;
     for (; seen < c.events.size(); ++seen) if (const Event& e = c.events[seen]; e.nation >= kFar && lines++ < 60) printf("      %s\n", e.text.c_str());
+    { std::map<std::string, std::array<int, 3>> air; for (auto& w : c.wings) if (c.ground->sheet(w.cell)) { auto& a = air[c.nations[w.nation].name]; a[0] += w.planes, a[1] += w.start, a[2] += w.sortie != Sortie::Rest; } for (auto& [n, a] : air) printf("      %-20s %4d of %4d aircraft, %d groups in the air today\n", n.c_str(), a[0], a[1], a[2]); }
     told(), picture();
     // Who thinks of an attack, and what weighs for and against it: tenths of points.
     for (int n = kFar; n < c.here(); ++n) for (int o = kFar; o < c.here(); ++o) if (c.enemies(uint8_t(n), uint8_t(o))) if (const auto q = c.offensive(uint8_t(n), uint8_t(o))) {

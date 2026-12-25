@@ -5,6 +5,7 @@
 // files or clocks, stored state is integers, and the same start and seed always give the same war. ground.cpp and
 // load.cpp prepare a start from the map and the text files; layer/ draws it.
 #pragma once
+#include "paged.hpp"
 #include "bits.hpp"
 #include "calendar.hpp"
 #include "arsenal/arsenal.hpp"
@@ -1399,6 +1400,16 @@ public:
     bool calmDivision(const Unit& u) const { return truce(u.nation) && u.district >= 0; }                 // one of those an armistice leaves it
     std::vector<uint8_t> zoneOf(uint8_t land, int part, uint8_t rival) const;                             // [square]: what is held by foreign troops when an armistice says `part`, as in peace::Article::Stay
     void allow(uint8_t land, uint8_t guest, bool yes);          // marching through, and standing there. If the land then resists, declare() it: everybody is where he is
+    // inward.cpp: somebody next door is attacked by our enemy, and the player says how far his armies go to meet him. data/campaign/inward.tsv; saved as part 33, only once it has been asked.
+    struct Course { uint8_t nation = 0, host = 0, with = 0; int share = 0, answer = 0; std::string word, river, text, question; std::vector<std::pair<double, double>> line; };        // word "-": the paper itself; line: on the map
+    struct Inward {
+        uint8_t host = 0; int8_t said = -1; int32_t since = 0, until = 0; int16_t divisions = 0;           // said: which course, -1 not yet
+        struct Way { int16_t course = 0, divisions = 0, first = 0, last = 0, foe = 0; std::vector<int32_t> hqs; };     // course: row of the table; first, last: days until they are there; foe: km from there to the enemy we know of, 0: we know of none
+        std::vector<Way> ways;
+    } inward;
+    std::shared_ptr<const std::vector<Course>> courses;
+    bool goesIn(int which);                                     // the player's answer
+    int silently() const;                                       // which of its ways the staff takes without one
     bool passes(uint8_t guest, uint8_t land) const { return friends(guest, land) || nations[land].opens.has(guest); }
     // ---- The weather: sky.cpp. What is asked here changes nothing.
     std::shared_ptr<const Season> season;                       // null: summer for ever, as before there was a weather
@@ -2125,6 +2136,8 @@ private:
     int carry(uint8_t nation, bool broken, bool all, std::vector<Counsel::Named>* named = nullptr);       // divisions that went; named: who, and where to
     void dispatch();                                            // of those he has said yes to, as many as the trains take today
     void counsels(bool broken);
+    void inwards();                                             // inward.cpp, once an hour
+    std::vector<Directive> shares(const Course&, const std::vector<int32_t>& hqs) const;
     // Whether the general staff may take it from where it is: not whoever goes by the player's word, given to itself, its corps or its army. asked: he is asked about it, or has said yes at that
     // hour (since): then those too to whom he has said nothing, or told to wait before that.
     bool mayTake(const Unit& u, bool asked, int32_t since) const;
@@ -2238,9 +2251,8 @@ private:
     std::vector<int16_t> slot_;                                 // [cell]: index into piles_, or -1
     std::vector<std::vector<int>> piles_;
     std::vector<int> used_;                                     // cells with a pile
-    std::vector<std::vector<uint8_t>> threat_;                  // [nation][cell]: enemy divisions there or next to it
+    std::vector<Paged<uint8_t>> threat_;                  // [nation][cell]: enemy divisions there or next to it
     struct Span { int32_t lo = 1 << 30, hi = 0; void add(int32_t c, int32_t round) { lo = std::min(lo, c - round), hi = std::max(hi, c + round + 1); } };
-    std::vector<Span> felt_;                                    // [nation]: outside of it `threat_` is nothing
     // What all staffs ask about the whole land, kept while owners stay the same and mended row by row when they change: seams.cpp. Follows from `owner` and `law`.
     struct Seams {
         const Ground* of = nullptr;
@@ -2251,8 +2263,8 @@ private:
     };
     mutable Seams seams_;
     const Seams& seams() const;
-    std::vector<std::vector<int16_t>> fear_;                    // [nation][cell]: strength it believes stands there
-    std::vector<std::vector<uint8_t>> dread_;                   // [nation][cell]: next to a square it fears
+    std::vector<Paged<int16_t>> fear_;                    // [nation][cell]: strength it believes stands there
+    std::vector<Paged<uint8_t>> dread_;                   // [nation][cell]: next to a square it fears
     std::vector<std::vector<std::pair<int, int>>> seen_;        // [nation]: cell and strength of each fresh report
     std::vector<std::pair<int, int>> edge_;                     // squares along the borders of the start, and the square beyond
     std::vector<int> at_war_;                                   // countries at war

@@ -594,6 +594,21 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         if (w.nation && w.victim) c.answers.push_back(w);
         else notes.push_back("answers.tsv: no country " + h.text(r, "nation") + " or " + h.text(r, "victim"));
     }
+    // How far the player's armies go to meet an enemy who falls upon a neighbour: inward.cpp.
+    Table far_;
+    if (!open(far_, own("inward", "inward.tsv"))) return false;
+    auto courses = std::make_shared<std::vector<Campaign::Course>>();
+    for (auto& r : far_.rows) {
+        Campaign::Course k;
+        k.nation = nation(far_.text(r, "power")), k.host = nation(far_.text(r, "host")), k.with = nation(far_.text(r, "needs"));
+        if (!k.nation || !k.host || (!far_.text(r, "needs").empty() && !k.with)) continue;       // a start without that country
+        k.word = far_.text(r, "course"), k.text = far_.text(r, "text"), k.river = far_.text(r, "river"), k.question = far_.text(r, "question"), k.share = int(far_.number(r, "share", 0)), k.answer = int(far_.number(r, "answer", 0));
+        std::istringstream places(far_.text(r, "line"));
+        for (std::string one; std::getline(places, one, ';');) if (double lon, lat, x, y; std::sscanf(one.c_str(), "%lf %lf", &lon, &lat) == 2) map::project(lon, lat, x, y), k.line.push_back({x, y});
+        if (k.share && k.line.size() < 2) return error = "inward.tsv: " + k.word + ": no line", false;
+        courses->push_back(std::move(k));
+    }
+    c.courses = std::move(courses);
     // The weather the armies feel: sky.cpp.
     if (!std::getenv("WW2_NO_WEATHER")) {
         auto season = std::make_shared<Season>();

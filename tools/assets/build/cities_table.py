@@ -336,7 +336,9 @@ VIENNA = [
 VIENNA_BRIDGES = [('Reichsbrücke', 'Reichsbruecke_1', 16.407531, 48.227058, 862, 1, 'Q684821; the one of 1937')]
 VIENNA_GROUNDS = [
  ('Heldenplatz', 'square', 16.3640, 48.2064, 37, 0, 190, 150), ('Maria-Theresien-Platz', 'lawn', 16.3608, 48.2045, 45, 0, 170, 90), ('Volksgarten', 'grove', 16.3614, 48.2083, 75, 0, 230, 130), ('Rathauspark', 'grove', 16.3594, 48.2106, 75, 0, 300, 120), ('Burggarten', 'grove', 16.3662, 48.2042, 45, 0, 200, 110), ('Stephansplatz', 'square', 16.3727, 48.2086, 27, 0, 120, 90),
- ('Schönbrunn, parterre', 'lawn', 16.3110, 48.1822, -23, 0, 190, 330), ('Schönbrunn, gardens west', 'grove', 16.3076, 48.1836, -23, 0, 330, 330), ('Schönbrunn, gardens east', 'grove', 16.3146, 48.1809, -23, 0, 330, 330), ('Belvedere garden', 'lawn', 16.3802, 48.1942, 80, 0, 480, 110), ('Karlsplatz', 'grove', 16.3713, 48.1997, 15, 0, 170, 110), ('Sigmund-Freud-Platz', 'lawn', 16.3603, 48.2148, 30, 0, 130, 80),
+ ('Schönbrunn, parterre', 'lawn', 16.3113, 48.1828, -23, 0, 200, 470), ('Schönbrunn, by the palace', 'lawn', 16.3134, 48.1848, -23, 0, 620, 150),
+ ('Heldenplatz, to the Ring', 'lawn', 16.362733, 48.205488, -51, 0, 330, 110),
+ ('Schönbrunn, gardens west', 'grove', 16.3076, 48.1836, -23, 0, 330, 330), ('Schönbrunn, gardens east', 'grove', 16.3146, 48.1809, -23, 0, 330, 330), ('Belvedere garden', 'lawn', 16.3802, 48.1942, 80, 0, 480, 110), ('Karlsplatz', 'grove', 16.3713, 48.1997, 15, 0, 170, 110), ('Sigmund-Freud-Platz', 'lawn', 16.3603, 48.2148, 30, 0, 130, 80),
 ]
 PRAGUE = [
  ('St Vitus Cathedral', 'StVitus_1', 14.400556, 50.090833, 258, 0, 64, 126, 97, 'Q5949'),
@@ -359,6 +361,7 @@ PRAGUE = [
 ]
 PRAGUE_BRIDGES = [('Charles Bridge', 'CharlesBridge_1', 14.411385, 50.086484, 316, 10, 'Q204871')]
 PRAGUE_GROUNDS = [
+ ('Wenceslas Square', 'square', 14.426655, 50.081877, -52.7, 0, 640, 56),
  ('Old Town Square', 'square', 14.4215, 50.0876, 8, 0, 110, 90), ('Castle, courts', 'square', 14.4000, 50.0905, 12, 0, 330, 110), ('Hradčanské náměstí', 'square', 14.3967, 50.0895, 15, 0, 150, 70), ('Petřín hill', 'grove', 14.3965, 50.0830, 85, 0, 620, 420), ('Letná', 'grove', 14.4150, 50.0955, -5, 0, 900, 180), ('Castle, south gardens', 'grove', 14.4010, 50.0898, 12, 0, 380, 44), ('Stag Moat', 'grove', 14.4000, 50.0924, 18, 0, 560, 80), ('Park before Wilson station', 'grove', 14.4340, 50.0837, 59, 0, 330, 80),
 ]
 BUDAPEST = [
@@ -563,9 +566,40 @@ CAIRO_BRIDGES = []
 CAIRO_GROUNDS = [
  ('Giza, plateau', 'gravel', 31.1318, 29.9762, -45, 0, 1250, 760), ('Giza, before the Sphinx', 'gravel', 31.1385, 29.9755, 90, 0, 420, 260), ('Citadel, ground', 'gravel', 31.2614, 30.0294, 0, 0, 380, 220), ('Ezbekiya Garden', 'grove', 31.2468, 30.0520, 10, 0, 250, 230), ('Square below the Citadel', 'square', 31.2570, 30.0307, 45, 0, 160, 110), ('Abdeen Square', 'square', 31.2466, 30.0416, 90, 0, 220, 120), ('Museum, garden', 'grove', 31.2333, 30.0469, 0, 0, 130, 60),
 ]
-CITIES = [PARIS, LONDON, BERLIN, MOSCOW, ROME]
-BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES, MOSCOW_BRIDGES, ROME_BRIDGES]
-GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS, MOSCOW_GROUNDS, ROME_GROUNDS]
+OLDCITY = [(35.2277, 31.7765), (35.2261, 31.7790), (35.2263, 31.7793), (35.2305, 31.7816), (35.2337, 31.7830), (35.2372, 31.7827), (35.2369, 31.7808), (35.2371, 31.7759), (35.2339, 31.7747), (35.2318, 31.7733), (35.2295, 31.7729), (35.2281, 31.7723), (35.2276, 31.7748)]        # the walls of Jerusalem, clockwise from the Jaffa Gate: its gates from Wikidata, the corners from general knowledge
+OLDGATES = {'Jaffa Gate': (35.227694, 31.776528), "Herod's Gate": (35.23375, 31.783), "Lions' Gate": (35.236944, 31.780833), 'Zion Gate': (35.229517, 31.772864), 'Dung Gate': (35.233889, 31.774722), 'New Gate': (35.226278, 31.779306)}
+def oldcity():
+    out = []; c = OLDCITY[0]; o = project(*c); flat = lambda w: (project(*w)[0] - o[0], project(*w)[1] - o[1]); q = [flat(w) for w in OLDCITY]; left = {n: flat(w) for n, w in OLDGATES.items()}
+    for a, b in zip(q, q[1:] + q[:1]):
+        L = math.dist(a, b); n = max(1, round(L / 32.5)); t = math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) + 180
+        for k in range(n):
+            f = (k + .5) / n; p = a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f
+            if math.dist(p, flat((35.2305, 31.781639))) < 24 or math.dist(p, flat((35.227778, 31.776111))) < 42: continue       # there stand the Damascus Gate and the citadel
+            g = [n for n, w in left.items() if math.dist(p, w) < 19]
+            for n_ in g: del left[n_]
+            out.append((g[0] if g else f'Walls of Jerusalem {len(out) + 1}', 'JerusalemGate_1' if g else 'JerusalemWall' + 'AAB'[len(out) % 3] + '_1', *at(c, *p), f'{t:.1f}m', 0, 33, 8, 14, 'between the gates, Q2918723'))
+    return out
+EAST = [
+ ('Dome of the Rock', 'DomeOfTheRock_1', 35.235278, 31.778056, 351, 0, 156, 132, 38, 'Q172077'),
+ ('Al-Aqsa Mosque', 'AlAqsa_1', 35.235833, 31.776111, 351, 0, 64, 82, 34, 'Q12192963'),
+ ('Church of the Holy Sepulchre', 'HolySepulchre_1', 35.22975, 31.778444, 178, 0, 60, 51, 34, 'Q187702'),
+ ('Damascus Gate', 'DamascusGate_1', 35.2305, 31.781639, 330, 0, 35, 14, 16, 'Q947597'),
+ ('Tower of David', 'TowerOfDavid_1', 35.227778, 31.776111, 180, 0, 59, 67, 34, 'Q1177765'),
+ ('YMCA, Jerusalem', 'YmcaJerusalem_1', 35.221342, 31.774175, 85, 0, 89, 24, 46, 'Q6185163'),
+ ('King David Hotel', 'KingDavidHotel_1', 35.222222, 31.774444, 265, 0, 113, 31, 21, 'Q1375672'),
+ ('Umayyad Mosque', 'UmayyadMosque_1', 36.306667, 33.511389, 178, 0, 158, 103, 77, 'Q183562'),
+ ('Al-Kadhimiya Mosque', 'Kadhimain_1', 44.33796, 33.37997, 200, 0, 124, 133, 35, 'Q154116'),
+ ('Citadel of Qaitbay', 'Qaitbay_1', 29.8852, 31.213, 190, 0, 148, 126, 21, 'Q1938065'),
+ ('Red Castle of Tripoli', 'RedCastle_1', 13.1804, 32.8961, 150, 0, 123, 128, 22, 'Q11283904'),
+ ('Al-Zaytuna Mosque', 'Zitouna_1', 10.171111, 36.797222, 330, 0, 70, 100, 45, 'Q1291779'),
+] + oldcity()
+EAST_BRIDGES = []
+EAST_GROUNDS = [
+ ('Haram, court', 'square', 35.2356, 31.7780, 99, 0, 460, 270), ('Mount of Olives', 'grove', 35.2425, 31.7790, 80, 0, 700, 260), ('Damascus, before the mosque', 'square', 36.3055, 33.5115, 90, 0, 60, 40),
+]
+CITIES = [PARIS, LONDON, BERLIN, MOSCOW, ROME, VIENNA, PRAGUE, BUDAPEST]
+BRIDGES = [PARIS_BRIDGES, LONDON_BRIDGES, BERLIN_BRIDGES, MOSCOW_BRIDGES, ROME_BRIDGES, VIENNA_BRIDGES, PRAGUE_BRIDGES, BUDAPEST_BRIDGES]
+GROUNDS = [PARIS_GROUNDS, LONDON_GROUNDS, BERLIN_GROUNDS, MOSCOW_GROUNDS, ROME_GROUNDS, VIENNA_GROUNDS, PRAGUE_GROUNDS, BUDAPEST_GROUNDS]
 def days(a, b):                                                         # first day it stands there and first day it does not, '' for always; counted from 1 January 1936
     import datetime; f = lambda t, e: (datetime.date.fromisoformat(t) - datetime.date(1936, 1, 1)).days if t else e; return f(a, -1000000), f(b, 1000000)
 def rows():

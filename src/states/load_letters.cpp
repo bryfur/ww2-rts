@@ -105,8 +105,11 @@ bool lettersRead(const std::string& folder, Data& d, std::string& error) {
                 while (*end == ' ') ++end;
                 m->place = end;
                 if (m->place.empty() || (m->lon == 0 && m->lat == 0)) return bad("where is that: degrees east, degrees north, the name");
-            } else if (x.word == "sign") m->sign = x.rest;      // what is drawn there: train, pit, bread, tents, ship (sinking), anchor, factory, bunker, plane, gold, crowd, mast (src/ui/letters.cpp)
-            else return bad("a letter has no '" + x.word + "'");
+            } else if (x.word == "sign") {                      // what is drawn there (src/ui/letters.cpp; the ship is a sinking one)
+                static const char* const drawn[] = {"train", "pit", "bread", "tents", "ship", "anchor", "factory", "bunker", "plane", "gold", "crowd", "mast"};
+                if (std::none_of(std::begin(drawn), std::end(drawn), [&](const char* d) { return x.rest == d; })) return bad("nobody can draw the sign '" + x.rest + "'");
+                m->sign = x.rest;
+            } else return bad("a letter has no '" + x.word + "'");
         }
     }
     for (auto& m : d.matters) if (m.letter) {

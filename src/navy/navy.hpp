@@ -408,7 +408,7 @@ struct Ocean {                                                  // what of the s
     std::vector<Quarrel> wars;                                  // since when who is at war with whom out there
     std::array<int32_t, kNations> burnt{};                      // tons of oil since the campaign last took them out of the tanks
     struct Failed { uint8_t by = 0; int16_t point = -1; };
-    std::vector<Failed> failed;                                 // landings whose cover was beaten, until the campaign has heard of it. As burnt, not saved: it hears of it within the hour
+    std::vector<Failed> failed;                                 // landings whose cover was beaten, until the campaign has heard of it. Not saved: it hears of it within the hour
     int32_t ids = 0;
     bool open = false;                                          // the first look at who is at war has been taken
     explicit operator bool() const { return !crossings.empty() || !forces.empty() || ids > 0 || !decks.empty(); }
@@ -444,7 +444,7 @@ public:
     struct Abroad { map::ball::Dir at, ahead; int from = -1, to = -1, left = 0, arrives = -1; const std::vector<int16_t>* by = nullptr; const Force* force = nullptr; };       // from, to: points of the net; left: miles; arrives: the hour; by: its way, null while it lies in harbour or on its post; force: with which it sails
     bool abroad(int squadron, Abroad& out, double second = 0) const;           // where a squadron beyond the chart is
     std::string placeAbroad(map::ball::Dir at) const;           // "300 miles south-east of Colombo"
-    template <class A> void visitOcean(A& a);
+    template <class A> void visitOcean(A& a, int version);
     void enlist();                                              // the navies beyond the chart, if they are not there yet: enroll.cpp
     const Force* force(int squadron) const;
     map::ball::Dir whereabouts(const Force& f, double second, map::ball::Dir* ahead = nullptr) const;
@@ -738,10 +738,11 @@ template <class A> void Navy::visitFleets(A& a) {
 }
 
 // The part of a saved war that is about the seas beyond the chart. Points of the net by name: the table may have more rows one day.
-template <class A> void Navy::visitOcean(A& a) {
+template <class A> void Navy::visitOcean(A& a, int version) {      // 1: crossings alone
     auto all = [&](auto&... v) { (a.number(v), ...); };
     auto point = [&](int16_t& p) { std::string at = p >= 0 ? book->net.points[size_t(p)].name : ""; a.text(at); if constexpr (A::reading) p = int16_t(at.empty() ? -1 : book->net.find(at)); };
     a.list(ocean.crossings, [&](Crossing& c) { all(c.squadron, c.sailed, c.made), a.list(c.by, point); });
+    if (version < 2) return;
     a.list(ocean.forces, [&](Force& f) {
         all(f.phase, f.what, f.nation, f.id, f.since, f.until, f.stays, f.base, f.mark, f.fought, f.merchants, f.seen), point(f.place), point(f.lands), a.list(f.by, point), a.list(f.squadrons, [&](int32_t& k) { a.number(k); });
     });
@@ -749,6 +750,9 @@ template <class A> void Navy::visitOcean(A& a) {
     a.list(ocean.lanes, [&](LaneState& l) { all(l.open, l.sunk, l.tons); });
     a.list(ocean.wars, [&](Ocean::Quarrel& q) { all(q.a, q.b, q.hour); });
     all(ocean.ids, ocean.open);
+    std::vector<std::pair<uint8_t, int32_t>> burnt;
+    if constexpr (!A::reading) for (size_t n = 0; n < ocean.burnt.size(); ++n) if (ocean.burnt[n]) burnt.push_back({uint8_t(n), ocean.burnt[n]});
+    a.list(burnt, [&](std::pair<uint8_t, int32_t>& b) { all(b.first, b.second); if constexpr (A::reading) if (b.first < kNations) ocean.burnt[b.first] = b.second; });
 }
 
 struct Files { std::string navy, oob, units; };

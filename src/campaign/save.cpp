@@ -689,10 +689,10 @@ template <class A> void Campaign::visit(A& a) {
     bool oceans = sea && sea.ocean;
     if constexpr (A::reading) oceans = a.ok && a.p != a.end && *a.p == 34, sea.ocean = {};
     if (oceans) {
-        uint8_t mark = 34, version = 1;
+        uint8_t mark = 34, version = 2;
         all(mark, version);
-        if (version != 1 || !sea) a.ok = false;
-        else sea.visitOcean(a);
+        if (version < 1 || version > 2 || !sea) a.ok = false;
+        else sea.visitOcean(a, version);
     }
     if constexpr (A::reading) if (a.ok && sea) sea.enlist(), sea.clocks();        // a war from before the navies beyond the chart were counted gets them as they stood on its first day
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.

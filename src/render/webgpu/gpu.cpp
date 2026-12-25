@@ -209,7 +209,7 @@ void Gpu::init(SDL_Window* window, uint32_t width, uint32_t height, bool validat
         ge[k].buffer = of(i.ring).buffer, ge[k].size = k ? kConstants : kFrameBlock;
     }
     for (uint32_t k = 1; k < 6; ++k) {
-        le[k].sampler.type = k == 4 ? wgpu::SamplerBindingType::Comparison : wgpu::SamplerBindingType::Filtering;
+        le[k].sampler.type = k == 4 ? wgpu::SamplerBindingType::Comparison : k == 1 ? wgpu::SamplerBindingType::NonFiltering : wgpu::SamplerBindingType::Filtering;           // NEAREST gathers from pictures of whole numbers
         wgpu::SamplerDescriptor s;
         s.addressModeU = s.addressModeV = k == 3 || k == 5 ? wgpu::AddressMode::Repeat : wgpu::AddressMode::ClampToEdge;
         s.magFilter = s.minFilter = k == 1 ? wgpu::FilterMode::Nearest : wgpu::FilterMode::Linear;

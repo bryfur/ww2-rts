@@ -1,7 +1,7 @@
 // Two charts in one rectangle of squares (Ground::sheets, docs/asia.md, row A): numbers, places, neighbours, distances; and that a war in Europe goes the same way, square for square and man for man, whether another
 // chart lies behind it or not. The other chart here is a copy of Europe's own land, held by a country that does nothing: so no map of Asia is needed. Some seconds a day of war.
 //   test_charts [DAYS] [SEED]          that; without a map of Asia
-//   test_charts DAYS SEED DIR front [START]     the armies of both sides on their squares: who stands where, some days of it, the save
+//   test_charts DAYS SEED DIR front [START [QUESTION]]     the armies of both sides on their squares: who stands where, some days of it, the save
 //   test_charts DAYS SEED DIR slow     where the time of an hour goes with the other chart awake: looks.hpp
 //   test_charts [DAYS] [SEED] DIR      the same with Asia's own land out of DIR/asia.map, .areas, .vec, .squares: whose it is, where known towns lie, and Europe's war beside it
 #include "campaign.hpp"
@@ -75,7 +75,7 @@ int beside_(char** argv, const Ground& europe, const Ground& there, const map::G
     return failures;
 }
 // Both sides on their squares: a war begun on `start`, woken in its first hour; who stands where, how the front lies about Hankow, some days of it, and the save.
-int front(char** argv, const Ground& europe, const Ground& there, const map::Globe& globe, int days, const std::string& start, uint64_t seed) {
+int front(char** argv, const Ground& europe, const Ground& there, const map::Globe& globe, int days, const std::string& start, uint64_t seed, const std::string& marches) {
     const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
     map::World world;
     std::string error;
@@ -110,6 +110,7 @@ int front(char** argv, const Ground& europe, const Ground& there, const map::Glo
     };
     check(c.units.size() > before + 300 && c.hqs.size() > staffs + 100, "divisions and brigades that take the field", double(c.units.size() - before));
     told();
+    if (const int q = marches.empty() || !c.cabinets ? -1 : c.cabinets.data->question(marches); q >= 0) c.cabinets.states.marches(q);       // this question, so that one sees troops fight over it
     std::map<std::string, uint8_t> id;
     for (size_t n = 1; n < c.nations.size(); ++n) id[c.nations[n].name] = uint8_t(n);
     double x, y;
@@ -185,7 +186,7 @@ int real(int argc, char** argv, map::World&, const std::shared_ptr<Ground>& euro
         const std::string law = q < 0 ? "off the squares" : c.nations[c.law[size_t(q)]].name, owner = q < 0 ? "" : c.nations[c.owner[size_t(q)]].name;
         check(q >= 0 && c.ground->sheet(q) == 1 && law == k.law && owner == k.owner, (std::string(k.what) + ": of " + law + ", held by " + owner).c_str(), q);
     }
-    if (argc > 4 && std::string(argv[4]) == "front") return front(argv, *europe, *there, *asia.globe, days, argc > 5 ? argv[5] : "1939-09-01", seed);
+    if (argc > 4 && std::string(argv[4]) == "front") return front(argv, *europe, *there, *asia.globe, days, argc > 5 ? argv[5] : "1939-09-01", seed, argc > 6 && !slow ? argv[6] : "");
     return days ? beside_(argv, *europe, *there, asia.globe.get(), days, days * 12, seed) : failures;
 }
 }  // namespace

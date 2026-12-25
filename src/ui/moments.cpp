@@ -154,7 +154,11 @@ bool Ui::tellStory(app::Game& g, Story s) {
         const uint8_t a = s.key == "war.with_us" || s.key == "war.on_friend" || s.key == "war.others" || s.key == "war.turns" ? who : me, b = s.key == "war.by_us" ? uint8_t(std::max(0, s.whom)) : a == me ? who : whom;
         std::vector<int> seam;
         const Ground& q = *c.ground;
-        for (int cell : q.landCells) if (c.owner[size_t(cell)] == b) for (int d = 0; d < 8; ++d) if (const int n = q.step(cell, d); n >= 0 && c.owner[size_t(n)] == a) { seam.push_back(cell); break; }
+        // Its own land, and that of a friend on which its troops stand: Italy's stood in Albania, and Greece had "no border with us".
+        std::vector<uint8_t> camp(c.nations.size());
+        for (auto& u : c.units) if (u.nation == a && u.inField() && u.cell >= 0 && c.friends(a, c.owner[size_t(u.cell)])) camp[c.owner[size_t(u.cell)]] = 1;
+        auto of = [&](int cell, uint8_t n) { const uint8_t o = c.owner[size_t(cell)]; return o == n || (n == a && o < camp.size() && camp[o]); };
+        for (int cell : q.landCells) if (of(cell, b)) for (int d = 0; d < 8; ++d) if (const int n = q.step(cell, d); n >= 0 && of(n, a)) { seam.push_back(cell); break; }
         if (!seam.empty()) {
             s.facts.insert("border");
             double x = 0, y = 0;
@@ -165,7 +169,7 @@ bool Ui::tellStory(app::Game& g, Story s) {
             if (a == me) {
                 int near = 0, behind = 0;
                 for (auto& u : c.units) if (u.nation == me && !u.gone_() && u.cell >= 0 && c.types[size_t(u.type)].men >= 9000) std::any_of(seam.begin(), seam.end(), [&](int e) { return q.apart(e, u.cell) <= 8; }) ? ++near : ++behind;
-                if (near) both("ours", number(near));
+                if (near) both("ours", number(near) + (near == 1 ? " division stands" : " divisions stand"));
                 if (near) both("behind", number(behind));
                 int seen = 0;
                 for (auto& u : c.sightings(me)) if (!u.brigade && std::find(s.who.begin(), s.who.end(), int(u.nation)) != s.who.end() && u.cell >= 0 && std::any_of(seam.begin(), seam.end(), [&](int e) { return q.apart(e, u.cell) <= 12; })) ++seen;

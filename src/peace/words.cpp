@@ -116,7 +116,7 @@ std::string Table::never(int p) const {
     std::string t;
     for (auto& k : view.pieces) {
         if (k.owner == p && !view.armistice) { if (const int v = -own(p, k); v < worst && !k.seat && data->lands[size_t(k.land)].of != p) worst = v, t = "to lose " + data->lands[size_t(k.land)].say; }
-        else for (auto& q : view.parties) if (q.side == me->side && q.power != p && me->fears[q.power] >= 150 && !(me->word.has(q.power)) && k.owner >= 0 && side(k.owner) != me->side && k.owner != p) for (auto& w : view.wants) if (w.by == q.power && w.land == k.land) if (const int v = value(p, {Article::Give, k.owner, q.power, k.land}); v < worst) worst = v, t = who(q.power) + " in " + data->lands[size_t(k.land)].say;
+        else if (!view.armistice) for (auto& q : view.parties) if (q.side == me->side && q.power != p && me->fears[q.power] >= 150 && !(me->word.has(q.power)) && k.owner >= 0 && side(k.owner) != me->side && k.owner != p) for (auto& w : view.wants) if (w.by == q.power && w.land == k.land) if (const int v = value(p, {Article::Give, k.owner, q.power, k.land}); v < worst) worst = v, t = who(q.power) + " in " + data->lands[size_t(k.land)].say;
     }
     if (me->firm < 700 && me->odds < 60) for (auto& q : view.parties) if (q.side != me->side) for (const Article& a : {Article{Article::Rule, int8_t(p), q.power, -1, 3}, Article{Article::Rule, int8_t(p), -1, -1, 1}, Article{Article::Fleet, int8_t(p), q.power, -1, 2}}) if (const int v = value(p, a); v < worst - 20) worst = v, t = a.kind == Article::Fleet ? "to hand over its fleet" : a.size == 1 ? "a new government" : "a government chosen by " + who(q.power);
     if (t.empty()) return "";

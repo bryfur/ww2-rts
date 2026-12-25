@@ -38,7 +38,7 @@ void price(Question::Answer& a, const Economy& same, const Economy& then, int fr
         const Line& l = kEchoed[i];
         const double x = read(same, i, from), y = read(then, i, from), part = (y - x) / std::max(std::fabs(x), 1e-9);
         const int64_t d = round((y - x) * l.scale);
-        if (i == aim && (part < l.least || d < 3)) return;
+        if (i == aim && (part < l.least || d < 3 || (d < 10 && part < .10))) return;        // "seven more anti-aircraft guns a month" came every month of a winter, and nobody would have seen them
         if (!d || (l.scale == 1 && std::llabs(d) < 2)) continue;
         if (std::fabs(part) < l.least) {
             if (std::fabs(part) / l.least > std::max(0.05, faint[d < 0])) faint[d < 0] = std::fabs(part) / l.least, small[d < 0] = std::string_view(l.series) == "comfort" ? "standard of living " + number(std::llabs(d)) + (std::llabs(d) == 1 ? " point" : " points") : number(std::llabs(d)) + " " + l.what;

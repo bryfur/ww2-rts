@@ -62,7 +62,7 @@ public:
     void draw(Textures land, bool sun = false);         // land: Terrain::land(); not bound in the sun's pass
     // The houses and trees of the map: tiles of Things on the graphics card, as Planting::sort left them.
     struct ThingTile { uint32_t first; const Planted* plan; float x, y, size, fade, z0, z1, reach; };      // its first Thing in the buffer; corner and heights from the eye; how far off its houses are drawn
-    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest, plants; bool sun; const float (*light)[4]; float shadow; };        // light: the four sides of the shadow map; shadow: how long that of a tree is
+    struct ThingView { const Buffer& things; Textures land; const float (*planes)[4]; float farthest, plants; bool sun; const float (*light)[4]; float shadow; bool leaves; };        // leaves: the trees have them; light: the four sides of the shadow map; shadow: how long that of a tree is
     void things(const ThingView& v, std::span<const ThingTile> tiles);
     // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
     static constexpr float kReach[3] = {150, 500, 2000}, kHouse[3] = {110, 350, 1200};
@@ -105,6 +105,7 @@ private:
     static constexpr uint32_t kRoom = 22;
     uint32_t room_ = 0;
     std::vector<bool> hay_;                             // of each model: a stook or hay, which ends at 700 m
+    std::vector<uint8_t> mills_;                    // of each model: 1 if a part of it moves
     double last_ = 0;                                   // when the last picture was
     std::vector<Page> come_;
     std::vector<std::thread> loaders_;
@@ -116,6 +117,8 @@ private:
     Image base_, surface_, smallBase_, smallSurface_;
     Textures set_;                                      // the two above
     Pipeline broken_, solid_, cut_, solidShadow_, cutShadow_, contact_;
+    Buffer hexagon_;
+    Pipeline crown_;                                    // the shadow of a tree far off
     Pipeline thing_[2][2];                              // [sun][with holes]
     struct Run { uint32_t tile, model, level, first, count; float fit, pixels; };
     std::vector<Run> runs_;

@@ -5,10 +5,11 @@ const ivec2 AROUND[9] = ivec2[9](ivec2(0, 0), ivec2(1, 0), ivec2(-1, 0), ivec2(0
 struct Field {
     uint id; float edge; vec2 at; uint id_;                     // number, metres to its edge, position across and along it; number of its block
     vec4 to; vec2 lie;                                          // metres to its four sides: across below, above, along below, above; which way across is
-    uint other; vec2 mid, mid_; float best, next;               // the next block; the place seen from the middle of either; how far each is, as blocks are measured
+    uint other; vec2 mid, mid_;                                 // the next block; the place seen from the middle of either
 };
 
 float blockwise(vec2 r) { return max(abs(r.x), abs(r.y)) * 0.6 + length(r) * 0.4; }
+float between(Field q) { return q.other == 0u ? 1e9 : blockwise(q.mid_) - blockwise(q.mid); }        // how much further the middle of the next block is than that of its own
 // The strip of block `id` that lies `r` metres from its middle.
 Field stripAt(uint id, vec2 r, int layout_) {
     Field q;
@@ -24,10 +25,12 @@ Field stripAt(uint id, vec2 r, int layout_) {
     q.to = vec4(x * wide, (1.0 - x) * wide, y * len, (1.0 - y) * len);
     q.id = hash(ivec2(int(sx) + int(id & 0xfffu) * 64, int(sy)), id), q.id_ = id, q.at = rel;
     q.edge = min(min(q.to.x, q.to.y), min(q.to.z, q.to.w));
-    q.other = 0u, q.mid = r, q.mid_ = vec2(0), q.best = 0.0, q.next = 0.0;
+    q.other = 0u, q.mid = r, q.mid_ = vec2(0);
     return q;
 }
-Field fieldAt(ivec2 w, vec2 f, int layout_) {
+// The two blocks nearest to a place, and it seen from the middle of either: all one has to remember of a field to work it out again.
+struct Blocks { uint id, other; vec2 mid, mid_; };
+Blocks blocksAt(ivec2 w, vec2 f, int layout_) {
     int C = int(FIELDS[layout_][0]);
     ivec2 c = ivec2(floor(vec2(w) / float(C))), over = w - c * C;       // floorDiv without a division of whole numbers
     c += ivec2(greaterThanEqual(over, ivec2(C))) - ivec2(lessThan(over, ivec2(0)));
@@ -42,22 +45,27 @@ Field fieldAt(ivec2 w, vec2 f, int layout_) {
         float d = blockwise(r);
         if (d < best) { next = best, other = id, mid_ = mid; best = d, id = h, mid = r; } else if (d < next) next = d, other = h, mid_ = r;
     }
-    Field q = stripAt(id, mid, layout_);
-    q.edge = min(q.edge, (next - best) * 0.5), q.other = other, q.mid = mid, q.mid_ = mid_, q.best = best, q.next = next;
+    return Blocks(id, other, mid, mid_);
+}
+Field fieldOf(Blocks b, int layout_) {
+    Field q = stripAt(b.id, b.mid, layout_);
+    q.other = b.other, q.mid_ = b.mid_;
+    q.edge = min(q.edge, between(q) * 0.5);
     return q;
 }
+Field fieldAt(ivec2 w, vec2 f, int layout_) { return fieldOf(blocksAt(w, f, layout_), layout_); }
 // Metres one can go this way (east, north) before the field ends.
 float wayOut(Field q, vec2 go) {
     vec2 d = vec2(dot(q.lie, go), dot(vec2(-q.lie.y, q.lie.x), go));
     float s = min((d.x > 0.0 ? q.to.y : q.to.x) / max(abs(d.x), 1e-3), (d.y > 0.0 ? q.to.w : q.to.z) / max(abs(d.y), 1e-3));
-    float nears = blockwise(q.mid + go) - q.best + q.next - blockwise(q.mid_ + go);
-    return nears > 1e-3 ? min(s, (q.next - q.best) / nears) : s;
+    float left = between(q), nears = blockwise(q.mid + go) - blockwise(q.mid_ + go) + left;
+    return nears > 1e-3 && q.other != 0u ? min(s, left / nears) : s;
 }
 // The place so many metres that way, in the same field: quicker than to ask anew.
 Field slid(Field q, vec2 by) {
     vec2 d = vec2(dot(q.lie, by), dot(vec2(-q.lie.y, q.lie.x), by));
-    q.at += d, q.to += vec4(d.x, -d.x, d.y, -d.y), q.mid += by, q.mid_ += by, q.best = blockwise(q.mid), q.next = blockwise(q.mid_);
-    q.edge = min(min(min(q.to.x, q.to.y), min(q.to.z, q.to.w)), (q.next - q.best) * 0.5);
+    q.at += d, q.to += vec4(d.x, -d.x, d.y, -d.y), q.mid += by, q.mid_ += by;
+    q.edge = min(min(min(q.to.x, q.to.y), min(q.to.z, q.to.w)), between(q) * 0.5);
     return q;
 }
 // The same where another field may lie: in this block or in the next.
@@ -66,8 +74,8 @@ Field beyond(Field q, vec2 by, int layout_) {
     float d = blockwise(r), d_ = blockwise(r_);
     bool same = d <= d_ || q.other == 0u;
     Field n = stripAt(same ? q.id_ : q.other, same ? r : r_, layout_);
-    n.other = same ? q.other : q.id_, n.mid_ = same ? r_ : r, n.best = min(d, d_), n.next = same ? d_ : d;
-    n.edge = min(n.edge, (n.next - n.best) * 0.5);
+    n.other = same ? q.other : q.id_, n.mid_ = same ? r_ : r;
+    n.edge = min(n.edge, between(n) * 0.5);
     return n;
 }
 

@@ -160,12 +160,12 @@ void Ui::warBegin(app::Game& g) {
 
 // Whether an event is news for the player's country: what it does and suffers, and what its enemies do to it; of all others only what a newspaper has.
 static bool concerns(const Campaign& c, uint8_t me, const Event& e) {
+    // Whoever is at war with London is at war with Canberra: Italy had one line for each dominion.
+    if (e.what == Event::War && (e.nation != me || e.text.ends_with(" as well")) && e.other != me && e.other) if (const uint8_t lead = c.leader(e.other); lead && lead != e.nation && c.enemies(lead, e.nation)) return false;
     if (e.nation == me || e.other == me) return true;
     const bool foe = c.enemies(me, e.nation), third = e.other && !c.enemies(me, e.other);          // an enemy of ours, busy with somebody else
     // Of the wars that the governors of China's provinces declare on Manchukuo, one after the other, no paper in Europe has a line.
     if (e.what == Event::War && c.cabinets && e.nation && e.other && c.cabinets.power[e.nation] < 0 && c.cabinets.power[e.other] < 0) return foe || c.friends(me, e.nation);
-    // Whoever is at war with London is at war with Canberra: Italy had one line for each dominion.
-    if (e.what == Event::War && e.nation != me && e.other != me && e.other) if (const uint8_t lead = c.leader(e.other); lead && lead != e.nation && c.enemies(lead, e.nation)) return false;
     switch (e.what) {
     case Event::War: case Event::Fallen: case Event::Demand: case Event::Treaty: case Event::Exile: case Event::Freed: case Event::Broken: return true;
     case Event::TownFalls: return e.weight >= 2 || (e.other && c.enemies(me, e.other));
@@ -204,7 +204,7 @@ static std::string menFirst(const Campaign& c, const Event& e, std::string t) {
 // The places in it as a reader of English knows them, but a ship named after a town keeps her name: Köln, Nürnberg.
 static std::string harbours(const Campaign& c, const std::string& t) {
     size_t at = 0;
-    if (c.sea) for (auto& s : c.sea.ships) if (s.name.size() > at && t.size() > s.name.size()) if (const size_t k = t.find(s.name + " "); k != std::string::npos && k < 60 && (k == 0 || t[k - 1] == ' ')) at = std::max(at, k + s.name.size());
+    if (c.sea) for (auto& s : c.sea.ships) if (s.name.size() > at && t.size() > s.name.size()) if (const size_t k = t.find(s.name + " "); k != std::string::npos && k < 60 && (k == 0 || t[k - 1] == ' ') && !(k >= 4 && (!t.compare(k - 4, 4, " of ") || !t.compare(k - 4, 4, " at ") || !t.compare(k - 4, 4, "off ")))) at = std::max(at, k + s.name.size());
     return t.substr(0, at) + english(t.substr(at));
 }
 
@@ -303,9 +303,11 @@ void Ui::hear(app::Game& g, const Event& e) {
         const size_t dot = t.find(". "), first = t.find(": ");
         if (const size_t cut = std::min(dot, first); cut != std::string::npos) {
             why = capital(t.substr(cut + 2)), t.resize(cut);
+            // "Italy: Italy attacks Greece from Albania" is its own sentence, and was "Italy goes to war" with the deed behind it.
+            if (t == whose && (starts(why, whose + " attacks ") || starts(why, whose + " invades "))) { t = why.back() == '.' ? why.substr(0, why.size() - 1) : why, why.clear(); }
             if (t == whose) t += " goes to war";                    // "Szechwan: fight Japan beside Chiang": a name alone says nothing
             if (const size_t colon = why.find(": "); cut == dot && colon != std::string::npos) why = capital(why.substr(colon + 2));
-            if (why.back() != '.') why += '.';
+            if (!why.empty() && why.back() != '.') why += '.';
         }
         reason = why;
         const int by = c.cabinets ? c.cabinets.power[e.nation] : -1, us = c.cabinets ? c.cabinets.power[me] : -1;

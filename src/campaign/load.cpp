@@ -756,7 +756,10 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         auto files = std::make_shared<nation::Files>();
         Table link;
         if (!whose) return false;
-        if (!nation::load(folder, *files, why, at.id) || !link.read(links)) return torn("the books of " + c.nations[whose].name, why.empty() ? "cannot read " + links : why);
+        // Books are kept for the days that have a folder of their own, and for those the tables of September 1939 still fit. For any other start, May 1940, there are none, and that is no torn file.
+        const bool loaded = nation::load(folder, *files, why, at.id);
+        if (!loaded && at.id != "1939-09-01" && !std::filesystem::is_directory(folder + "/" + at.id)) return notes.push_back("no books of " + c.nations[whose].name + " for " + at.id + ": " + why), why.clear(), false;
+        if (!loaded || !link.read(links)) return torn("the books of " + c.nations[whose].name, why.empty() ? "cannot read " + links : why);
         const auto& d = *files->data;
         k.planHours = c.nations[whose].planHours;
         k.nation = whose, k.kinds.resize(c.types.size()), k.regions.resize(d.regions.size());
@@ -788,7 +791,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             Country k;
             k.id = e.text(r, "id"), k.raises = false;
             const std::string folder = f.own + "/../countries/" + k.id;
-            if (!books(k, n, folder + "/economy", folder + "/links.tsv")) return false;
+            if (!books(k, n, folder + "/economy", folder + "/links.tsv")) { if (!error.empty()) return false; continue; }
             c.lands.push_back(std::move(k));
         }
         // Everybody else has them by one rule: lands.cpp. The player's are there on the first morning; Spain of 1936 has none, for it is soon two.

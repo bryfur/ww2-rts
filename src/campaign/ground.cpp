@@ -56,11 +56,27 @@ void parallel(int n, const std::function<void(int)>& work) {
         pool.emplace_back([&] { for (int i; (i = next++) < n;) work(i); });
     for (auto& t : pool) t.join();
 }
+// A table with a head line; what begins with # is a remark.
+std::vector<std::map<std::string, std::string>> rows(const char* file) {
+    std::ifstream f(file);
+    std::vector<std::map<std::string, std::string>> out;
+    std::vector<std::string> head;
+    for (std::string l; std::getline(f, l);) {
+        if (l.empty() || l[0] == '#') continue;
+        std::vector<std::string> c(1);
+        for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
+        if (head.empty()) { head = c; continue; }
+        out.emplace_back();
+        for (size_t i = 0; i < head.size() && i < c.size(); ++i) out.back()[head[i]] = c[i];
+    }
+    return out;
+}
 // What only the tiles know: `land`, `wood`, `river` and `great`. Some five thousand of them have to be read for it.
 void survey(map::World& world, Ground& g, int bx, int by) {
     // Cover and relief from tiles with cells of 1 km (level 5); rivers from distances to them in cells of 500 m (level 6),
     // which show rivers of Natural Earth's ranks 1 to 8, and of 2 km (level 4), ranks 1 to 6: the great ones.
     const int fine = 16384, coarse = 4096;
+    auto near = [](double cells) { return int((cells + map::kLineInside) * 255 / (map::kLineReach + map::kLineInside)); };      // as Tile::lines counts
     std::vector<uint8_t> wide(size_t(fine) * size_t(g.h) * 16, 255), large(size_t(coarse) * size_t(coarse), 255);     // `wide`: rows with land only
     parallel(64 * 64, [&](int i) {
         int tx = i % 64, ty = i / 64;
@@ -109,6 +125,31 @@ void survey(map::World& world, Ground& g, int bx, int by) {
         }
     });
 
+    // Rivers that armies fought over and Natural Earth is too coarse for: into the same cells, so that they count like the others.
+    for (auto& r : rows("data/map/rivers_fought_lines.tsv")) {
+        std::istringstream points(r["points"]);
+        const bool great = std::atoi(r["great"].c_str()) > 0;
+        double px = 0, py = 0;
+        int n = 0;
+        auto stroke = [&](std::vector<uint8_t>& cells, int side, int high, int from, double metres, double reach, double x, double y) {          // the cells whose middle lies within `reach` of the piece
+            const double x0 = (px - world.left) / metres, y0 = (py - map::kY0) / metres - from, x1 = (x - world.left) / metres, y1 = (y - map::kY0) / metres - from, dx = x1 - x0, dy = y1 - y0, l2 = dx * dx + dy * dy + 1e-9;
+            for (int j = std::max(0, int(std::min(y0, y1) - 1.5)); j <= std::min(high - 1, int(std::max(y0, y1) + 1.5)); ++j) for (int i = std::max(0, int(std::min(x0, x1) - 1.5)); i <= std::min(side - 1, int(std::max(x0, x1) + 1.5)); ++i) {
+                const double u = i + 0.5 - x0, v = j + 0.5 - y0, k = std::clamp((u * dx + v * dy) / l2, 0.0, 1.0);
+                if (std::hypot(u - k * dx, v - k * dy) <= reach) cells[size_t(j) * size_t(side) + size_t(i)] = 0;
+            }
+        };
+        for (std::string one; std::getline(points, one, ';');) {
+            double lon = 0, lat = 0, x, y;
+            if (std::sscanf(one.c_str(), "%lf %lf", &lon, &lat) != 2 || map::whose(lon, lat) != world.chart) { n = 0; continue; }
+            map::project(world.chart, lon, lat, x, y);
+            if (n++) {
+                stroke(wide, fine, g.h * 16, by * 16, 500, 0.94, x, y);
+                if (great) stroke(large, coarse, coarse, 0, 2000, 0.82, x, y);
+            }
+            px = x, py = y;
+        }
+    }
+
     // A river lies between two squares when the straight line between their centres meets it.
     for (int c = 0; c < int(g.size()); ++c) {
         if (!g.land[size_t(c)]) continue;
@@ -119,8 +160,8 @@ void survey(map::World& world, Ground& g, int bx, int by) {
             for (int i = 0; i <= 32; ++i) {
                 double px = (g.x(c) + 0.5 + kDx[d] * i / 32.0) * 16 + bx * 16, py = (g.y(c) + 0.5 + kDy[d] * i / 32.0) * 16;
                 int ix = std::clamp(int(px), 0, fine - 1), iy = std::clamp(int(py), 0, g.h * 16 - 1);
-                s |= wide[size_t(iy) * size_t(fine) + size_t(ix)] <= 30;            // within a cell or so
-                l |= large[size_t((iy + by * 16) / 4) * size_t(coarse) + size_t(ix / 4)] <= 26;
+                s |= wide[size_t(iy) * size_t(fine) + size_t(ix)] <= near(0.94);    // within a cell or so
+                l |= large[size_t((iy + by * 16) / 4) * size_t(coarse) + size_t(ix / 4)] <= near(0.82);
             }
             if (s) g.river[size_t(c)] |= uint8_t(1 << d), g.river[size_t(o)] |= uint8_t(1 << (d ^ 4));
             if (s && l) g.great[size_t(c)] |= uint8_t(1 << d), g.great[size_t(o)] |= uint8_t(1 << (d ^ 4));
@@ -129,9 +170,9 @@ void survey(map::World& world, Ground& g, int bx, int by) {
 }
 
 // The same out of europe.squares, a little file beside the map that `out/squares` makes after every change of it. It says which map it is
-// of, and one of another map is not looked at. kSurvey goes up whenever survey() or `home` comes to say something else: "squares --check"
+// of, and one of another map is not looked at. kSurvey goes up whenever survey(), data/map/rivers_fought_lines.tsv or `home` comes to say something else: "squares --check"
 // tells. Then the war is the same with the file and without.
-constexpr uint32_t kSurvey = 2;
+constexpr uint32_t kSurvey = 4;
 struct SquaresHead { char magic[8]; uint32_t version, w, h, packed; uint64_t map, dry; };
 uint64_t dry(const Ground& g) {                                 // where any country is, whichever: that is all survey() asks of `home`
     uint64_t s = 0;
@@ -253,20 +294,6 @@ static void desert(const map::World& world, Ground& g) {
     bool any = false;
     for (int c : g.landCells) if (world.inSouth(g.mapX(c), g.mapY(c))) in[size_t(c)] = 1, any = true;
     if (!any) return;
-    auto rows = [](const char* file) {
-        std::ifstream f(file);
-        std::vector<std::map<std::string, std::string>> out;
-        std::vector<std::string> head;
-        for (std::string l; std::getline(f, l);) {
-            if (l.empty() || l[0] == '#') continue;
-            std::vector<std::string> c(1);
-            for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
-            if (head.empty()) { head = c; continue; }
-            out.emplace_back();
-            for (size_t i = 0; i < head.size() && i < c.size(); ++i) out.back()[head[i]] = c[i];
-        }
-        return out;
-    };
     auto at = [&](const std::string& lon, const std::string& lat) { double x, y; map::project(std::atof(lon.c_str()), std::atof(lat.c_str()), x, y); return g.cellAt(x, y); };
     auto shore = [&](int c) {                                   // the land by it, for a point just off the coast
         if (c < 0 || g.land[size_t(c)]) return c;

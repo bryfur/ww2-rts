@@ -1453,6 +1453,8 @@ public:
     int fair(int cell, bool high) const;                        // per cent of today's daylight in which aircraft fly there; high: those that bomb from above
     int lit(int cell) const;                                    // quarters of an hour of daylight there today
     bool dark(int cell) const;                                  // now
+    static float across(bool great, bool builders, float dug);  // combat.cpp: what is left of an attack over water
+    float stepHours(const Unit& u, int from, int d) const { return cost(u, from, d); }        // to the next square that way; negative: no way
     bool frozenOver(const Unit& u, int cell, bool great) const { return skies_ && skies_->at(cell).ice >= 10 && bears(cell, types[size_t(u.type)].armoured ? season->tank : types[size_t(u.type)].motorised ? season->lorry : season->column, great); }        // the river beside that square carries it
     int64_t wants(const Unit& u) const;                         // supply.cpp: tonnes a day that go to it
     std::vector<uint8_t> carried(std::vector<int32_t>* load = nullptr) const;       // [unit]: per cent of what its supply is that the roads behind it bring, with all others who want the same; load: [square] tonnes a day asked of it
@@ -2137,7 +2139,7 @@ private:
     struct Piece { int hq = -1; std::vector<int> units; int cell = -1; float strength = 0; };       // a corps, or one division that has none
     std::vector<Piece> loosePieces(uint8_t nation, bool all) const;         // all: of the player's too, whom he has told nothing
     struct Survey {
-        struct Place { int32_t cell = -1; double add = 0; bool wet = false; double near = 1; };         // add: for a neutral he has to come through first; wet: behind a great river; near: how much of him is known within reach of it, against the place where most is
+        struct Place { int32_t cell = -1; double add = 0; double wet = 0; double near = 1; };         // add: for a neutral he has to come through first; wet: 0 to 1, behind a great river, and those beside it; near: how much of him is known within reach of it, against the place where most is
         std::vector<Place> line;
         std::vector<float> stand;                               // [square]
     };

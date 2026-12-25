@@ -55,8 +55,12 @@ float Campaign::cost(const Unit& u, int from, int d) const {
     if (hostile && !earth.empty()) h += float(made(to, o)) * 0.025f * (1 - 0.5f * float(knows(u, to)) / 1000);         // quiet.cpp: wire, mines and barriers, manned or not; half of it for whoever has scouted the ways through
     const bool great = g.great[size_t(from)] >> d & 1;
     if ((great || (g.river[size_t(from)] >> d & 1)) && frozenOver(u, from, great)) h += 0.5f;                       // over the ice, in single file
-    else if (great) h += hostile ? 9.0f : 1.5f;                                         // a bridge to build, or one to queue at
-    else if (g.river[size_t(from)] >> d & 1) h += hostile ? (wheels ? 2.5f : 1.5f) : 0.5f;
+    else if (great || (g.river[size_t(from)] >> d & 1)) {
+        // A bridge to build, or one to queue at. Whoever is known to be there has blown the old one; where nobody is it often stands, or a ford is found: half of the time then. Ours
+        bool there = hostile && !fear_[u.nation].empty() && fear_[u.nation][size_t(to)] > 0;
+        if (hostile && !there && !fear_[u.nation].empty()) for (int e = 0; e < 8 && !there; ++e) if (const int q = g.step(to, e); q >= 0) there = fear_[u.nation][size_t(q)] > 0;
+        h += !hostile ? (great ? 1.5f : 0.5f) : (great ? 9.0f : wheels ? 2.5f : 1.5f) * (there ? 1.0f : 0.5f);
+    }
     return h;
 }
 

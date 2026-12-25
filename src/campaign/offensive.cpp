@@ -10,7 +10,7 @@
 namespace campaign {
 namespace {
 // Ours. The first five are those of resolve.cpp, for the same questions.
-constexpr double kMass = 0.8, kComes = 0.3, kHere = 3, kWorks = 3, kWater = 2.5;
+constexpr double kMass = 0.8, kComes = 0.3, kHere = 3, kWorks = 3, kWater = 1.7;
 constexpr double kManned = 100, kEmptyWorks = 0.35;            // strength points round about with which works count whole; and what they are worth with nobody in them
 constexpr int kWide = 5;                                        // squares to either side of the place
 constexpr double kBound = 0.1;                                  // of what he has before somebody else, a day's journey away, is there in time
@@ -410,6 +410,9 @@ void Campaign::offensives() {
             int32_t when = -1;
             for (auto& r : resolves) if (r.foe == foe && r.nation != n && friends(n, r.nation) && !r.onlyWith) { going.add(r.nation); if (r.begun < 0) when = std::max(when, r.hour); }
             if (player && n != player && friends(n, player) && enemies(player, foe) && attacking(player, foe)) going.add(player);
+            // Its armies are at it already, by their plan and not by a resolve: no second offensive is prepared with the same divisions. In May 1940 the staff called the panzers back from half way to the sea, on
+            // the sixth day, to where they were to stand for an attack on Belgium in June.
+            if (n != player && attacking(n, foe)) continue;
             Push p = offensive(n, foe, going);
             if (!p || p.s.foe != foe) continue;
             if (n == player) { if (!attacking(n, foe)) suggest(p); continue; }

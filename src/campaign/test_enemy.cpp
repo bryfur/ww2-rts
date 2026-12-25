@@ -1,14 +1,17 @@
 // An enemy worth fighting: five short wars on one front each, held against history or common sense. What a staff does when its front breaks, whether the odds see what stands there, and what
 // comes of it. Needs the map with the south: WW2_DATA. Some seconds to a minute each; docs/enemy.md says what the marks are and what came out.
-//   test_enemy [a|b|c|d|e|h|p|s]... [--seed S] [--days D] [--log] [--trace] [--why]
+//   test_enemy [a|b|c|d|e|f|h|m|p|s]... [--seed S] [--days D] [--log] [--trace] [--why] [--cut] [--dry]
 //     a  the west in September 1939, and a French player sends everything he has at Cologne
 //     b  the west from 10 May 1940, everybody led by his staff
 //     c  the desert, 9 December 1940: a small quick force against a large one in camps
 //     d  Germany stands on the defence in Poland in October 1939, and Poland attacks with twice its strength
 //     e  Italy against Yugoslavia, and nobody else
+//     f  Finland from 30 November 1939, and nobody else
 //     p  September 1939 as it was: what must not be lost over the others
 //     h  what his armies ask a player in a month, who signs the first course of their staffs each time
+//     m  the rivers of the squares about Warsaw, Sedan, on the Bzura and the Vuoksi, and what they cost
 //     s  ten attacks, each in a war of its own: the odds on the slip and the outcome
+//   --cut: every division that was without a way home for a day, how it stood then, and what became of it; --dry: as if there were no rivers, as it was from 21 to 24 December 2026
 #include "campaign.hpp"
 #include "map/world.hpp"
 #include <algorithm>
@@ -24,7 +27,7 @@
 using namespace campaign;
 
 namespace {
-struct Args { uint64_t seed = 1; int days = 0; bool log = false, trace = false, why = false; } args;
+struct Args { uint64_t seed = 1; int days = 0; bool log = false, trace = false, why = false, cut = false, dry = false; } args;
 map::World world;
 std::shared_ptr<Ground> base;
 Files files;
@@ -64,6 +67,43 @@ void war(Campaign& c, uint8_t by, uint8_t on, bool enters) {
     c.timeline.push_back(t);
 }
 
+// Who is cut off, and what becomes of him: an episode begins with the first hour without a way home and counts when it has lasted a day.
+struct Cuts {
+    struct One { int unit = 0, nation = 0, from = 0, end = -1, land = 0, gap = 0, men = 0, heart = 0, went = 0, cell = 0; bool own = false, lost = false; std::string how; };
+    std::vector<One> all;
+    std::vector<int> open;                                      // [unit]: of all, -1
+    int began = -1;
+    void hour(const Campaign& c) {
+        const Ground& g = *c.ground;
+        if (began < 0) began = c.hour;
+        open.resize(c.units.size(), -1);
+        for (size_t i = 0; i < c.units.size(); ++i) {
+            const Unit& u = c.units[i];
+            if (int& k = open[i]; k >= 0) {
+                One& o = all[size_t(k)];
+                if (u.gone_()) o.end = c.hour, o.lost = true, o.how = u.state == State::Captured ? "gave up" : u.state == State::Interned ? "interned" : u.state == State::Destroyed ? "destroyed" : "gone", o.went = g.apart(o.cell, u.endCell >= 0 ? u.endCell : u.cell), k = -1;
+                else if (u.cut == 0 && u.inField()) o.end = c.hour, o.how = "free", o.went = g.apart(o.cell, u.cell), k = -1;
+                else if (u.state == State::OnShip) o.end = c.hour, o.how = "by sea", k = -1;
+            } else if (u.cut >= 24 && field(c, u) && u.start >= 5000) {
+                One o;
+                o.unit = int(i), o.nation = u.nation, o.from = c.hour, o.men = u.men, o.heart = u.cohesion, o.cell = u.cell, o.own = c.law[size_t(u.cell)] == u.nation;
+                const auto land = c.landOf(u.nation, {u.cell});
+                o.gap = 99;
+                for (int q : g.landCells) if (land[size_t(q)]) ++o.land; else if (c.friends(u.nation, c.owner[size_t(q)])) o.gap = std::min(o.gap, g.apart(q, u.cell));
+                k = int(all.size()), all.push_back(o);
+            }
+        }
+    }
+    void tell(const Campaign& c) const {
+        for (int n = 1; n < kNations; ++n) {
+            int many = 0, free_ = 0, sea = 0, lost = 0, men = 0, still = 0;
+            for (auto& o : all) if (o.nation == n) ++many, free_ += o.how == "free", sea += o.how == "by sea", lost += o.lost, men += o.lost ? o.men : 0, still += o.end < 0;
+            if (many) printf("   cut off for a day, %s: %d times a division; free again %d, by sea %d, lost %d (%d men), still shut in %d\n", c.nations[size_t(n)].name.c_str(), many, free_, sea, lost, men, still);
+        }
+        if (args.cut) for (auto& o : all) printf("      day %5.1f %-34s %-22s land %5d, own side %2d squares off, %s soil, %5d men, heart %4d: %s after %.1f days, %d squares on\n", (o.from - began) / 24.0, c.units[size_t(o.unit)].name.substr(0, 34).c_str(), c.place(o.cell).substr(0, 22).c_str(), o.land, o.gap, o.own ? "own    " : "foreign", o.men, o.heart, o.end < 0 ? "shut in" : o.how.c_str(), ((o.end < 0 ? c.hour : o.end) - o.from) / 24.0, o.went);
+    }
+};
+
 // What is counted in every one of them: how far the attackers have come, what it cost both, and what the defenders did about it.
 struct Duel {
     Campaign& c;
@@ -78,6 +118,7 @@ struct Duel {
     double near0 = 0, near4 = -1, near8 = -1;                   // the defenders' strength within 60 km of the spearhead against the attackers' there, per cent: on the day the front broke, four and eight days later
     std::set<int> struck, rode, cut, left, lostUnits;
     std::vector<int32_t> hits;
+    Cuts cuts;
     Duel(Campaign& w, Nations a, Nations b) : c(w), in(a), out(b), was(w.owner), began(w.hour), hits(w.units.size(), -1) {
         const Ground& g = *c.ground;
         for (int q : g.landCells) if (in.has(was[size_t(q)])) for (int d = 0; d < 8; ++d) if (const int k = g.step(q, d); k >= 0 && g.land[size_t(k)] && !in.has(was[size_t(k)])) { front.push_back(q); break; }
@@ -101,7 +142,7 @@ struct Duel {
         return 100 * b / a;
     }
     void hour() {
-        c.step();
+        c.step(), cuts.hour(c);
         for (size_t i = 0; i < c.units.size(); ++i) {
             const Unit& u = c.units[i];
             if (hits.size() <= i) hits.resize(i + 1, -1);
@@ -145,6 +186,7 @@ struct Duel {
     }
     void run(int days, int every) { line(); for (int d = 1; d <= days; ++d) { day(); if (d % every == 0 || d == days) line(); } }
     void answers() const {
+        cuts.tell(c);
         printf("   broken on day %d; the defenders for each 100 of the attackers within 60 km of the point: %.0f that day, %.0f four days later, %.0f after eight; %zu divisions came by rail, %zu struck back, %d times; %zu of the attackers' were cut off for a day; of the defenders' %zu, and %zu were lost\n",
                broke, near0, near4, near8, rode.size(), struck.size(), blows, cut.size(), left.size(), lostUnits.size());
     }
@@ -212,8 +254,9 @@ void west40() {
         if (args.trace) {                                       // the quick ones and their staffs
             auto spot = [&](int q) { if (q < 0) return std::string("-"); double lon, lat; map::unproject(c.ground->mapX(q), c.ground->mapY(q), lon, lat); char t[24]; snprintf(t, sizeof t, "%.2f:%.2f", lon, lat); return std::string(t); };
             for (auto& q : c.hqs) if (q.nation == de && q.level <= 2 && q.stance == Stance::Attack && !q.legs.empty() && q.cell >= 0) printf("      day %2d HQ %-26s at %-11s plan %d to %-11s leg %d of %zu (%s) score %d best %s\n", k, q.name.c_str(), spot(q.cell).c_str(), int(q.plan), spot(q.objective).c_str(), int(q.leg), q.legs.size(), size_t(q.leg) < q.legs.size() ? q.legs[size_t(q.leg)].name.c_str() : "-", int(q.score), q.options.empty() ? "" : q.options[0].name.c_str());
-            for (auto& u : c.units) if (u.nation == de && !u.gone_() && c.types[size_t(u.type)].kind == Type::Panzer) printf("      day %2d U  %-20s at %-11s -> %-11s men %5d tanks %3d heart %4d of %4d fuel %4d shells %4d tired %3d cut %3d %s%s (%s)\n", k, u.name.c_str(), spot(u.cell).c_str(), spot(u.target).c_str(), u.men, u.tanks, u.cohesion, 1000 - u.spent / 2, u.fuel, u.ammo, u.fatigue, u.cut, u.assault >= 0 ? "attacks " : "", words(u.reason), u.hq >= 0 ? c.hqs[size_t(u.hq)].name.c_str() : "");
+            for (auto& u : c.units) if (u.nation == de && !u.gone_() && c.types[size_t(u.type)].kind == Type::Panzer) printf("      day %2d U  %-20s at %-11s -> %-11s men %5d tanks %3d heart %4d of %4d fuel %4d shells %4d tired %3d cut %3d mission %d told off %d h %s%s (%s)\n", k, u.name.c_str(), spot(u.cell).c_str(), spot(u.target).c_str(), u.men, u.tanks, u.cohesion, 1000 - u.spent / 2, u.fuel, u.ammo, u.fatigue, u.cut, int(u.mission), std::max(0, u.detached - c.hour), u.assault >= 0 ? "attacks " : "", words(u.reason), u.hq >= 0 ? c.hqs[size_t(u.hq)].name.c_str() : "");
         }
+        if (args.why) for (auto& d : c.deployments) if (d.nation == de) { printf("      day %d DEPLOY against", k); for (int n = 1; n < kNations; ++n) if (d.against.has(n)) printf(" %s", c.nations[size_t(n)].name.c_str()); printf(", hour %d of %d:", d.hour, c.hour); for (size_t x = 0; x < d.hqs.size(); ++x) printf(" %s to %s;", c.hqs[size_t(d.hqs[x])].name.c_str(), c.place(d.place[x]).c_str()); puts(""); }
         if (k % 5 == 0) w.line();
         if (c.nations[fr].fallen) { printf("   France lays down its arms on day %d\n", k); break; }
     }
@@ -345,6 +388,32 @@ void balkans() {
     mark("e", "Italian dead and wounded", "20 to 100,000", 20000, 100000, w.dead(w.in));
     mark("e", "Yugoslav dead and wounded", "15 to 100,000", 15000, 100000, w.dead(w.out));
 }
+// ---- f: Finland ------------------------------------------------------------------------------------------------------------------
+void winter() {
+    Campaign c = begin("1939-11-30", "Finland");
+    const uint8_t fi = id(c, "Finland"), su = id(c, "Soviet Union");
+    c.player = 0;
+    war(c, su, fi, true);
+    c.begin();
+    for (auto& q : c.hqs) if (q.level <= 2) { if (q.nation == su) q.stance = Stance::Attack; else if (q.nation == fi) q.stance = Stance::Hold; }
+    Duel w(c, Nations{su}, Nations{fi});
+    const int viipuri = at(*c.ground, 28.75, 60.71);
+    int fell = 999;
+    printf("--- f: Finland from 30 November 1939\n");
+    const int days = args.days ? args.days : 105;
+    w.line();
+    for (int k = 1; k <= days && !c.nations[fi].fallen; ++k) { w.day(); if (fell > 900 && c.owner[size_t(viipuri)] == su) fell = k; if (k % 15 == 0) w.line(); }
+    w.answers();
+    int land = 0, men = 0;
+    for (int q : c.ground->landCells) land += c.law[size_t(q)] == fi && c.owner[size_t(q)] == su;
+    for (auto& u : c.units) if (u.nation == fi && !u.gone_()) men += u.men;
+    printf("   Viipuri fell on day %d; %d squares of Finland taken; %d Finns under arms\n", fell, land, men);
+    mark("f", "Finland holds, days", "peace on day 104, unbeaten", days, 999, c.nations[fi].fallen ? (c.hour - w.began) / 24 : 999);
+    mark("f", "Finnish dead and wounded", "70,000 (40 to 90,000)", 40000, 90000, w.dead(w.out));
+    mark("f", "Finns caught", "under 1,000 (under 10,000)", 0, 10000, w.caught(w.out));
+    mark("f", "Soviet dead, wounded and sick", "390,000 (200 to 450,000)", 200000, 450000, w.dead(w.in));
+}
+
 // ---- h: what his armies ask in a month -------------------------------------------------------------------------------------
 // He signs the first course of its staff whenever an army asks him, for one that only holds if its chances are better than even: how often does each come, and with what?
 void asks() {
@@ -391,10 +460,11 @@ void september() {
     const uint8_t de = id(c, "Germany"), pl = id(c, "Poland"), fr = id(c, "France");
     const int warsaw = at(*c.ground, 21.01, 52.23);
     int before = -1, taken = -1, end = -1, other = -1;
+    Cuts cuts;
     printf("--- p: September 1939, everybody led by his staff\n");
     const int days = args.days ? args.days : 38;
     for (int k = 1; k <= days && end < 0; ++k) {
-        for (int h = 0; h < 24; ++h) c.step();
+        for (int h = 0; h < 24; ++h) c.step(), cuts.hour(c);
         if (before < 0) for (auto& u : c.units) if (u.nation == de && u.inField() && c.ground->apart(u.cell, warsaw) <= 1) before = k;
         if (taken < 0 && c.owner[size_t(warsaw)] != pl) taken = k;
         if (c.nations[pl].fallen) end = k;
@@ -422,6 +492,7 @@ void september() {
         }
         if (k % 7 == 0) printf("   day %2d  Germans dead and wounded %6d, Poles %6d, taken %6d\n", k, c.nations[de].dead, c.nations[pl].dead, c.nations[pl].prisoners), fflush(stdout);
     }
+    cuts.tell(c);
     mark("p", "saved on day 9 and read: the same war for, hours", "24, for as long as it is held", 24, 24, other);
     mark("p", "first Germans before Warsaw, day", "8 (7 to 12)", 7, 12, before);
     mark("p", "Warsaw taken, day", "28 (20 to 34)", 20, 34, taken < 0 ? 99 : taken);
@@ -429,6 +500,45 @@ void september() {
     mark("p", "German dead and wounded", "45,000 (30 to 65,000)", 30000, 65000, c.nations[de].dead);
     mark("p", "Polish dead and wounded", "200,000 (150 to 260,000)", 150000, 260000, c.nations[pl].dead);
     mark("p", "French dead and wounded, all of it", "2,000 (under 10,000)", 0, 10000, c.nations[fr].dead);
+}
+
+// ---- m: the rivers about some places in letters, by the squares: = and # a great one between two of them, - and | another; what it costs to come over
+void rivers() {
+    const Ground& g = *base;
+    struct Spot { const char* name; double lon, lat; } spots[] = {{"Warsaw", 21.01, 52.23}, {"Sedan", 4.94, 49.70}, {"Lowicz (Bzura)", 19.95, 52.1}, {"Taipale (Vuoksi)", 30.3, 60.75}};
+    for (auto& s : spots) {
+        const int c = at(g, s.lon, s.lat);
+        printf("%s\n", s.name);
+        for (int y = g.y(c) + 5; y >= g.y(c) - 5; --y) {
+            std::string l = "   ", b = "   ";
+            for (int x = g.x(c) - 8; x <= g.x(c) + 8; ++x) {
+                const int q = y * g.w + x;
+                l += !g.land[size_t(q)] ? "~~" : q == c ? "@@" : g.city[size_t(q)] >= 0 ? "oo" : ". ";
+                l += g.great[size_t(q)] & 1 ? "#" : g.river[size_t(q)] & 1 ? "|" : " ";          // to the east
+                int down = -1; for (int d = 0; d < 8; ++d) if (g.step(q, d) == q - g.w) down = d;
+                b += down >= 0 && g.great[size_t(q)] >> down & 1 ? "== " : down >= 0 && g.river[size_t(q)] >> down & 1 ? "-- " : "   ";
+            }
+            printf("%s\n%s\n", l.c_str(), b.c_str());
+        }
+    }
+    // Hours over each kind of edge out of the town's square: for a division on foot and one on wheels, against an enemy known on the other bank, on another's land where nobody is known, and at home. And what is left of an attack.
+    for (auto [start, name, lon, lat, days] : {std::tuple{"1939-09-01", "Warsaw", 21.01, 52.23, 9}, {"1940-05-10", "Sedan", 4.94, 49.70, 4}, {"1939-11-30", "Taipale", 30.3, 60.75, 0}, {"1939-11-30", "Taipale", 30.3, 60.75, 46}}) {
+        Campaign c = begin(start, "");
+        c.player = 0;
+        if (std::string(start) == "1939-11-30") war(c, id(c, "Soviet Union"), id(c, "Finland"), true), c.begin();
+        for (int h = 0; h < days * 24 + 1; ++h) c.step();
+        const int q = at(g, lon, lat);
+        printf("%s, %s:\n", name, dateOf(c.hour / 24).c_str());
+        for (const bool wheels : {false, true}) {
+            const Unit* u = nullptr;
+            for (auto& v : c.units) if (!u && v.nation == id(c, std::string(start) == "1939-11-30" ? "Soviet Union" : "Germany") && field(c, v) && c.types[size_t(v.type)].motorised == wheels && v.start >= 8000) u = &v;
+            if (!u) continue;
+            for (int d = 0; d < 8; ++d) if (const int to = g.step(q, d); to >= 0 && ((g.great[size_t(q)] | g.river[size_t(q)]) >> d & 1)) {
+                const bool great = g.great[size_t(q)] >> d & 1;
+                printf("   %-34s %s river, %s: %5.1f h to the next square; an attack keeps %.2f where nobody has dug, %.2f where he has%s\n", u->name.substr(0, 34).c_str(), great ? "great" : "small", c.enemies(u->nation, c.owner[size_t(to)]) ? "his bank" : "no enemy's", double(c.stepHours(*u, q, d)), double(Campaign::across(great, false, 0)), double(Campaign::across(great, false, 1000)), c.frozenOver(*u, q, great) ? "; frozen over: no obstacle" : "");
+            }
+        }
+    }
 }
 
 // ---- slips: what the pointer says of an attack, and what comes of it ------------------------------------------------------
@@ -501,17 +611,18 @@ int main(int argc, char** argv) {
         const std::string a = argv[i];
         if (a == "--seed" && i + 1 < argc) args.seed = std::strtoull(argv[++i], nullptr, 10);
         else if (a == "--days" && i + 1 < argc) args.days = std::atoi(argv[++i]);
-        else if (a == "--log") args.log = true; else if (a == "--trace") args.trace = true; else if (a == "--why") args.why = true;
+        else if (a == "--log") args.log = true; else if (a == "--trace") args.trace = true; else if (a == "--why") args.why = true; else if (a == "--cut") args.cut = true; else if (a == "--dry") args.dry = true;
         else which += a;
     }
     if (which.empty()) which = "c";
     if (!data || !world.open(std::string(data) + "/europe.map", std::string(data) + "/europe.vec", error)) return printf("no map: nothing tested\n"), 0;
     base = readGround(world, error);
     if (!base) return printf("FAIL  %s\n", error.c_str()), 1;
+    if (args.dry) std::fill(base->river.begin(), base->river.end(), uint8_t(0)), std::fill(base->great.begin(), base->great.end(), uint8_t(0));
     files = findFiles(argv[0]);
     for (char k : which) {
         const auto t = std::chrono::steady_clock::now();
-        if (k == 'a') west39(); else if (k == 'b') west40(); else if (k == 'c') desert(); else if (k == 'd') poland(); else if (k == 'e') balkans(); else if (k == 's') slips(); else if (k == 'p') september(); else if (k == 'h') asks();
+        if (k == 'a') west39(); else if (k == 'b') west40(); else if (k == 'c') desert(); else if (k == 'd') poland(); else if (k == 'e') balkans(); else if (k == 'f') winter(); else if (k == 'm') rivers(); else if (k == 's') slips(); else if (k == 'p') september(); else if (k == 'h') asks();
         printf("   %.0f s\n", std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count()), fflush(stdout);
     }
     printf("%d off the mark\n", off);

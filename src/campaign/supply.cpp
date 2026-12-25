@@ -1,5 +1,6 @@
 // Supply: from the cities along whole railways to the railheads, and by road from there. Pockets live on what is in them.
 #include "campaign.hpp"
+#include "calendar.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -238,6 +239,12 @@ void Campaign::supplies() {
 
     std::vector<uint8_t> lives_(kNations);
     if (arrays) for (auto& m : arrays->tempers) lives_[m.nation] = uint8_t(m.lives);
+    // Rivers with water enough this month for launches and barges are railways to whoever holds both banks: Hankow's army lived by the Yangtze. Boats for less than so many tons feed no division.
+    constexpr int kDraught = 7, kBarge = 60;                    // decimetres; tons. Ours
+    std::vector<std::pair<int32_t, int32_t>> boats;             // from square to square, both ways, in order
+    if (arrays) for (auto& r : arrays->rivers) if (r.tons >= kBarge && r.draught[calendar::dateOf(hour / 24).month - 1] >= kDraught)
+        for (size_t k = 1; k < r.cells.size(); ++k) if (friends(owner[size_t(r.cells[k - 1])], owner[size_t(r.cells[k])])) boats.push_back({r.cells[k - 1], r.cells[k]}), boats.push_back({r.cells[k], r.cells[k - 1]});
+    std::sort(boats.begin(), boats.end());
     // Areas: land of one side that hangs together.
     for (int c0 : g.landCells) {
         uint8_t o = owner[size_t(c0)];
@@ -304,6 +311,7 @@ void Campaign::supplies() {
         for (int i : open) if (const auto& q = g.harbours[size_t(i)]; haul[size_t(q.cell)] < 0 && q.tons >= kQuays) haul[size_t(q.cell)] = 0, rail.push_back(q.cell);
         for (size_t i = 0; i < rail.size(); ++i) {
             int c = rail[i];
+            for (auto b = std::lower_bound(boats.begin(), boats.end(), std::pair{int32_t(c), int32_t(-1)}); b != boats.end() && b->first == c; ++b) if (const auto q = size_t(b->second); area[q] == id && haul[q] < 0 && !(!threat_[owner[q]].empty() && threat_[owner[q]][q])) haul[q] = 0, rail.push_back(b->second);
             for (int d = 0; d < 8; ++d) if (g.rail[size_t(c)] >> d & 1) {
                 int q = g.step(c, d);
                 if (q < 0 || area[size_t(q)] != id || haul[size_t(q)] >= 0) continue;

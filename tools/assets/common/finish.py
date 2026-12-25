@@ -153,10 +153,11 @@ def wider(g): return g | np.roll(g, 1, 0) | np.roll(g, -1, 0) | np.roll(g, 1, 1)
 
 def check(m, raws):
     """The conventions of docs/assets.md. Whatever breaks them is printed; the file is written all the same, the build fails."""
-    name, kind, limit = m['name'], m['kind'], parts.LIMITS[m['kind']]
+    name, kind, limit = m['name'], m['kind'], parts.LIMITS[m['kind'] if len(raws) < 5 else 'near ' + m['kind']]
     lo, hi = np.array(m['lo']), np.array(m['hi'])
     if name.startswith('Prop_'): return                         # what a man holds: drawn in his pose, one triangle from afar
-    if kind in ('vehicle', 'gun', 'man', 'horse') and not (-0.6 if kind == 'gun' else -0.12) < lo[2] < 0.12: bad(f'{name}: stands {lo[2]:+.2f} m from the ground')
+    foot = m['footprint'][2] if kind in ('man', 'horse') else lo[2]         # theirs is a box for all, larger than each of them
+    if kind in ('vehicle', 'gun', 'man', 'horse') and not (-0.6 if kind == 'gun' else -0.12) < foot < 0.12: bad(f'{name}: stands {foot:+.2f} m from the ground')
     if kind in ('vehicle', 'aircraft') and not m.get('aside') and abs(lo[1] + hi[1]) > 0.35: bad(f'{name}: not in the middle, sides at {lo[1]:.2f} and {hi[1]:.2f}')
     if kind in ('vehicle', 'gun', 'aircraft', 'ship') and not m.get('net'):
         from . import backs                                     # what lies open must face the eye: the bake is black on the backs of faces
@@ -183,13 +184,14 @@ def folder(family):
     os.makedirs(d, exist_ok=True)
     return d
 
-def texture(arrays, i, base, surf, cut=False):
-    """Compress a base and a surface map into the file. Rows from the top, as the graphics card wants them."""
+def texture(arrays, i, base, surf, cut=False, fine=False):
+    """Compress a base and a surface map into the file. Rows from the top, as the graphics card wants them. fine: a page of men/near.py, whose base has a use for its opacity
+    and whose surface is two numbers."""
     b8, s8 = [(np.clip(x, 0, 1) * 255 + 0.5).astype(np.uint8)[::-1] for x in (base, surf)]
-    if not cut: b8[..., 3] = 255
+    if not cut and not fine: b8[..., 3] = 255
     if b8[..., :3].std() < 1 or (cut and (b8[..., 3] > 127).mean() < 0.01): bad('a texture with nothing on it')
     bm, sm = bc7.mips(b8, True, cut), bc7.mips(s8, False)
-    for k, (b, s) in enumerate(zip(bm, sm)): arrays[f't{i}_base_{k}'], arrays[f't{i}_surf_{k}'] = bc7.compress(b), bc7.compress(s)
+    for k, (b, s) in enumerate(zip(bm, sm)): arrays[f't{i}_base_{k}'], arrays[f't{i}_surf_{k}'] = bc7.compress(b), (bc7.compress_pairs if fine else bc7.compress)(s)
     return {'width': b8.shape[1], 'height': b8.shape[0], 'mips': len(bm), 'cut': cut}
 
 def remember(outputs):
@@ -302,7 +304,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
                 out.append((meshes[key], index(o), w))
             return out
         lod = {0: items(near, of)}
-        for i in (1, 2, 3):
+        for i in (1, 2, 3, 4):
             if i in lv: lod[i] = items(lv[i], lambda o: parts.part_index(P, of, o))
         details = [(bake.applied(o), 0, scene.world(o)) for o in extra]
         for k, (me, _, _) in enumerate(details):                # two pieces at the very same height would fight for the ray: each lies a hair above the last
@@ -434,6 +436,9 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
             raws.append({key: np.concatenate([r[key] for r in rows]) for key in ('p', 'n', 'uv', 'c', 'b', 'cut')})
         lo, hi = raws[0]['p'].min(0), raws[0]['p'].max(0)
         for r in raws[1:]: lo, hi = np.minimum(lo, r['p'].min(0)), np.maximum(hi, r['p'].max(0))
+        if len(raws) == 5:                                      # men and horses from near by: one box for all, so that what they share is the same to the last bit
+            wide = (np.array([-1.0, -0.9, -0.15]), np.array([1.4, 0.9, 2.1])) if q == 'man' else (np.array([-2.5, -1.0, -0.15]), np.array([2.0, 1.0, 2.5]))
+            lo, hi = np.minimum(lo, wide[0]), np.maximum(hi, wide[1])
         ext = np.maximum(hi - lo, 1e-3)
         m = {'name': coll.name, 'kind': q, 'lo': [float(v) for v in lo], 'hi': [float(v) for v in hi], 'skeleton': arm.name if arm else '',
              'weight': int(coll.get('weight', 10)), 'thin': bool(coll.get('thin')), 'aside': bool(coll.get('aside')), 'net': bool(coll.get('net')), 'depth': float(coll.get('depth', 0)), 'size': float(coll.get('size', 1)), 'footprint': [float(v) for v in raws[0]['p'].min(0)] + [float(v) for v in raws[0]['p'].max(0)], 'levels': [],
@@ -470,7 +475,7 @@ def finish(models, family, name=None, size=1024, far=None, kind='vehicle', atlas
     print('%d problems' % len(problems) if problems else 'good', '%.0f s' % (time.time() - t0))
     return path
 
-def finish_sheet(name, family, base, surface, cut=False):
+def finish_sheet(name, family, base, surface, cut=False, fine=False):
     """A texture shared by many models: two pictures, (rgb + opacity) and (roughness, metal, shadow, mask), 2048 wide, 2048 or 4096 high."""
     def load(f):
         img = bpy.data.images.load(os.path.abspath(f)); img.colorspace_settings.name = 'Non-Color'
@@ -480,7 +485,7 @@ def finish_sheet(name, family, base, surface, cut=False):
         return px.reshape(h, w, 4)
     b, s = load(base), load(surface)
     header, arrays = {'version': VERSION, 'name': name, 'family': family, 'atlas': name, 'textures': [], 'models': [], 'skeletons': [], 'shared': True}, {}
-    for i in range(b.shape[0] // 2048): header['textures'].append(texture(arrays, i, b[i * 2048:(i + 1) * 2048], s[i * 2048:(i + 1) * 2048], cut))
+    for i in range(b.shape[0] // 2048): header['textures'].append(texture(arrays, i, b[i * 2048:(i + 1) * 2048], s[i * 2048:(i + 1) * 2048], cut, fine))
     path = os.path.join(folder(family), 'atlas_' + name + '.wm')
     arrays['header'] = np.frombuffer(json.dumps(header).encode(), np.uint8)
     with open(path + '.new', 'wb') as f: np.savez(f, **arrays)

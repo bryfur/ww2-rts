@@ -130,6 +130,29 @@ void readArrays(const std::string& folder, Campaign& c, std::vector<std::string>
         }
         if (!w.cells.empty()) out->ways.push_back(std::move(w));
     }
+    if (t.read(folder + "/china_rivers.tsv", why)) for (size_t i = 0; i < t.rows.size(); ++i) {
+        Arrays::River r;
+        r.name = t.at(i, "name"), r.tons = int16_t(std::min(30000, t.number(i, "ship_t")));
+        int m = 0;
+        for (auto& d : states::split(t.at(i, "draught_dm"), ' ')) if (m < 12) r.draught[m++] = int16_t(std::atoi(d.c_str()));
+        double x0 = 0, y0 = 0;
+        bool first = true;
+        for (auto& p : states::split(t.at(i, "points"), ';')) {
+            char* end = nullptr;
+            const double lon = std::strtod(p.c_str(), &end), lat = std::strtod(end, nullptr);
+            double x, y;
+            map::project(1, lon, lat, x, y);
+            for (int k = first ? 48 : 1; k <= 48; ++k) {
+                const int c = g.cellAt(first ? x : x0 + (x - x0) * k / 48, first ? y : y0 + (y - y0) * k / 48);
+                if (c < 0) continue;
+                int bank = g.land[size_t(c)] ? c : -1;          // a lake or a broad river has its landing places on the shore
+                for (int d = 0; d < 8 && bank < 0; ++d) if (const int q = g.step(c, d); q >= 0 && g.land[size_t(q)]) bank = q;
+                if (bank >= 0 && (r.cells.empty() || r.cells.back() != bank)) r.cells.push_back(bank);
+            }
+            x0 = x, y0 = y, first = false;
+        }
+        if (m == 12 && r.cells.size() > 1) out->rivers.push_back(std::move(r));
+    }
     std::stable_sort(out->days.begin(), out->days.end(), [](auto& a, auto& b) { return a.day < b.day; });
     c.arrays = std::move(out);
 }
@@ -185,7 +208,7 @@ void Campaign::gather() {
     std::vector<int> all(farHolds.size());
     for (size_t c = size_t(g.sheets[1].row) * size_t(g.w); c < g.size(); ++c) if (g.land[c]) if (const int k = g.pieceOf(int(c)); k >= 0 && owner[c]) {
         ++all[size_t(k)];
-        const uint8_t his = command(owner[c]) ? master(owner[c]) : owner[c];
+        const uint8_t his = isCommand(owner[c]) ? master(owner[c]) : owner[c];
         for (auto& [who, n] : held[size_t(k)]) if (who == his || !n) { who = his, ++n; break; }
     }
     for (size_t k = 0; k < held.size(); ++k) for (auto& [who, n] : held[k]) if (n && who != farHolds[k] && n * 5 > all[k] * 3) farHolds[k] = who;
@@ -224,7 +247,7 @@ void Campaign::takeField() {
         if (nations[w.nation].name.empty() || nations[w.nation].fallen) continue;
         if (!passes(w.nation, owner[size_t(w.cell)])) { w.cell = nearestRoom(w.cell, w.nation, crowd); if (w.cell < 0) continue; }
         if (w.air >= 0) w.air = int16_t(w.air + first);
-        if (command(w.nation)) for (auto& o : wings) if (o.nation == keeper(w.nation) && o.role == w.role) { w.quality = o.quality, w.reach = o.reach; break; }
+        if (isCommand(w.nation)) for (auto& o : wings) if (o.nation == keeper(w.nation) && o.role == w.role) { w.quality = o.quality, w.reach = o.reach; break; }
         wings.push_back(std::move(w));
     }
     for (Unit u : d->units) {

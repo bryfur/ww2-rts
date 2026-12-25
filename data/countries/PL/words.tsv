@@ -1,7 +1,7 @@
 from	until	key	text
 # How this state speaks. A key holds from the first day to the last, both included; an empty until: to the end. Where two rows share a day a change happened on it, and the later row counts. {n}: the number. Keys as in the other countries' words.tsv.
 # The days of the governments are history's: Składkowski's of 15 May 1936 (WP_SLAWOJ), the one in Paris of 30 September 1939 under Raczkiewicz and Sikorski (WP_EXILE_PL). An office goes abroad only if the country is lost (docs/questions.md, section 4).
-# Ministries and commands: from memory of the usual handbooks, and waiting for a second reader, as are the days of the heads of the staffs. No title of praise is used for anybody.
+# Ministries and commands: from memory of the usual handbooks; the days of the heads of the staffs and of the ministers abroad: encyclopaedia pages, read on 24 December 2026 (WP_STAFF, WP_KLIMECKI, WP_KOC, WP_STRASBURGER, WP_RACZYNSKI, WP_UJEJSKI). Where only a month is known the first of it stands here. No title of praise is used for anybody.
 1936-01-01		state	Poland
 1936-01-01		state.sentence	Poland
 1936-01-01		state.short	Poland
@@ -58,13 +58,19 @@ from	until	key	text
 1939-09-30		head.government	Władysław Sikorski
 1936-01-01	1939-09-30	minister.foreign	Józef Beck
 1939-09-30	1941-08-22	minister.foreign	August Zaleski
+1941-08-22		minister.foreign	Edward Raczyński
 1936-01-01	1939-09-30	minister.war	Tadeusz Kasprzycki
 1939-09-30		minister.war	Władysław Sikorski
 1936-01-01	1939-09-30	minister.treasury	Eugeniusz Kwiatkowski
+1939-09-30	1939-12-01	minister.treasury	Adam Koc
+1939-12-01		minister.treasury	Henryk Strasburger
 1936-01-01	1936-11-10	chief.general	General Edward Rydz-Śmigły
 1936-11-10	1939-11-07	chief.general	Marshal Edward Śmigły-Rydz
 1939-11-07		chief.general	General Władysław Sikorski
-1936-01-01		chief.staff	General Wacław Stachiewicz
+1936-01-01	1939-11-07	chief.staff	General Wacław Stachiewicz
+1939-11-07	1940-06-05	chief.staff	Colonel Aleksander Kędzior
+1940-06-05		chief.staff	Colonel Tadeusz Klimecki
 1936-01-01		chief.navy	Rear Admiral Jerzy Świrski
 1936-01-01	1939-03-18	chief.air	General Ludomił Rayski
-1939-03-19		chief.air	General Józef Zając
+1939-03-19	1940-07-01	chief.air	General Józef Zając
+1940-07-01		chief.air	General Stanisław Ujejski

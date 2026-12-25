@@ -66,6 +66,7 @@ public:
     void things(const ThingView& v, std::span<const ThingTile> tiles);
     // Levels of detail change at these distances for something life-sized on a screen 1080 lines high, times `fine`.
     static constexpr float kReach[3] = {150, 500, 2000}, kHouse[3] = {110, 350, 1200};
+    static constexpr float kClose = 45;                 // nearer than this men have a level more: Pack::Model::fine()
     float fine = 1;
     struct Stats { int things = 0, triangles = 0, draws = 0, mapTriangles = 0, mapDraws = 0, pieces = 0, pages = 0, starved = 0; } stats;
 
@@ -119,7 +120,7 @@ private:
     struct Run { uint32_t tile, model, level, first, count; float fit, pixels; };
     std::vector<Run> runs_;
     std::vector<Instance> list_;
-    std::vector<uint32_t> key_, count_;                 // model * 8 + broken * 4 + level of each; how many of each key
+    std::vector<uint32_t> key_, count_;                 // model * 16 + broken * 8 + level of each; how many of each key
     std::vector<Batch> batches_;
     Buffer instances_;                                  // of this frame
     void use(const Pipeline& p, const Buffer& instances, Textures land) const;

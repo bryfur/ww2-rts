@@ -118,6 +118,7 @@ bool States::holds(const Fact& f, const View& v) const {
     case Fact::Inside: for (size_t i = 0; i < data->rifts.size(); ++i) if (!data->rifts[i].over && (data->rifts[i].of == f.a || data->rifted(i) == f.a)) return true; return false;
     case Fact::Anew: return replaced_[f.a] >= 0 || std::any_of(data->done.begin(), data->done.end(), [&](auto& b) { return b.fact == "anew:" + data->powers[size_t(f.a)].id; });
     case Fact::Siege: return side().siege;
+    case Fact::Exile: return side().beaten && side().away;
     case Fact::Bread: return side().bread < f.b;                // of whoever keeps no books nobody knows it: a hundred
     case Fact::Trains: return side().trains < f.b;
     case Fact::Petrol: return side().petrol < f.b;
@@ -934,7 +935,7 @@ void States::matters() {
     const int today = last_.day;
     if (matter_ >= 0) { if (today >= matterDue_) { settle(matter_, data->matters[size_t(matter_)].star); return; } else if (!holds(data->matters[size_t(matter_)].needs, last_)) matter_ = matterDue_ = -1; return; }
     for (size_t r = 0; r < asked_.size(); ++r) if (asked_[r] >= 0 && !signed_for_[r] && data->acts[r].power == player) lastAsked_ = std::max(lastAsked_, today);        // something else lies there; what he has signed or begun himself only waits for its day
-    if (last_.side[player].beaten) return;
+    if (last_.side[player].beaten && !last_.side[player].away) return;          // to a government abroad people go on writing
     // A war that is resolved this morning begins before the next dawn, and nobody writes about it today: Paris would be lost in a fortnight, said the Air Marshal, and not a shot had been fired.
     for (auto& a : out_) if (a.what == What::War && a.day == today) return;
     // While a demand of his own comes to a head nobody else's business comes, but whoever writes about that demand does.
@@ -951,7 +952,7 @@ void States::matters() {
     // Whoever is courted has letters between the questions of his own cabinet: one paper at a time, the next after eight to sixteen days or as its file says, in a great week after two, and of the letters the one that presses most.
     int letter = -1, presses = 0;
     static const Data::Post first{2, 4};                        // whoever has just sat down has his first paper within the week
-    const auto& post = early && lastAsked_ == begins_ && whole(player) < 0 ? first : whole(player) >= 0 ? data->risen[whole(player)] : early ? open : last_.side[player].foes ? data->fights[player] : data->post[player];
+    const auto& post = early && lastAsked_ == begins_ && whole(player) < 0 ? first : whole(player) >= 0 ? data->risen[whole(player)] : last_.side[player].beaten ? data->abroad[player] : early ? open : last_.side[player].foes ? data->fights[player] : data->post[player];
     if (since >= kHurry) for (size_t i = 0; i < data->matters.size(); ++i) if (const auto& m = data->matters[i]; m.letter && his(m) && !closed(int(i)) && (m.by < 0 || m.by == player || !last_.side[m.by].beaten) && (!claims || std::any_of(m.needs.begin(), m.needs.end(), [&](const Fact& f) { return f.kind == Fact::Open && !f.no && crises_[size_t(f.a)].claimant == player; })) && holds(m.needs, last_) && askable(int(i))) {
         int w = m.weight + int(roll(player, m.dice, lastAsked_) % 10);
         for (auto& [when, points] : m.more) if (holds(when, last_)) w += points;

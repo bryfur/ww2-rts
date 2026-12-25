@@ -160,6 +160,7 @@ struct Data {
     Names names;
     std::vector<Target> targets;
     std::string folder;                         // where its files lie
+    std::string record;                         // of books made by the rule: the country's folder with its record and its sources; empty: they lie beside `folder`
     int64_t hoard[kMats] = {};                  // months of use it lays by before it orders less: 6, or the rows hoard_* of start.tsv
     bool buys = false;                          // it goes on buying abroad when there is war: whoever rules the sea, and whoever stays out
     std::shared_ptr<const Data> war;            // of a start in peace: the same with the figures that hold once war has come

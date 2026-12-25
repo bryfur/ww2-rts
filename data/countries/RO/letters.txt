@@ -641,7 +641,7 @@ writer The Polish Ambassador
 title For the case that somebody comes by night
 place 25.56 48.30 Cernăuți
 sign train
-need war:DE-PL, !war:RO, !beaten:PL
+need war:DE-PL, lost:PL-25, !war:RO
 weight 94
 days 3
 text At the bridge of Kuty stand lorries, buses, a government, and further back the rest of an army. The Ambassador asks whether the alliance of 1921 also holds for guests. There is also a train with gold, about which he speaks more quietly.

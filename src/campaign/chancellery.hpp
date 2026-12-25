@@ -27,7 +27,7 @@ Dispatch dispatch(const Campaign& c, uint8_t ally, int many);
 std::vector<Memo> memos(const Campaign& c);                     // all that lie open today. Reckons a quarter of a year ahead: once a day is enough
 // What he could begin himself today, without having been asked: acts of his state that are possible, and going further than his government in somebody else's
 // crisis. Finished words, prices as his staffs know them. What he has begun lies on the desk as a Memo until its day, and can be called off there.
-struct Could { std::string id, title, text, price; int days = 0; bool open = true; std::string why; bool point = false; std::vector<Memo::Sign> signs = {}; };        // point: he has to point at a place first; its square goes behind the id, "place:4:12345"
+struct Could { std::string id, title, text, price; int days = 0; bool open = true; std::string why; bool point = false; std::vector<Memo::Sign> signs = {}; std::string word = {}; };        // word: of the answer that does it, "Have it counted"; point: he has to point at a place first; its square goes behind the id, "place:4:12345"
 std::vector<Could> could(const Campaign& c);
 std::string outcome(const Campaign& c, int row);                // what an act he took up himself does, for the diary: ""
 bool undertake(Campaign& c, const std::string& id, std::string* why = nullptr);         // false: not any more, and why

@@ -234,7 +234,7 @@ std::string told(const Data& d, const Fact& f) {
     return (f.by.empty() || d.names.german ? "" : f.by + ". ") + f.text + (f.confidence.empty() || f.confidence == "high" ? "" : " (The figures are uncertain.)") + cited(d, f);
 }
 std::string cited(const Data& d, const Fact& f) {
-    const std::string s = d.names.german ? f.source : titles(f.source, d.folder + "/..", d.folder + "/../../../nation");
+    const std::string s = d.names.german ? f.source : d.record.empty() ? titles(f.source, d.folder + "/..", d.folder + "/../../../nation") : titles(f.source, d.record, d.record + "/../../nation");
     return s.empty() ? s : " [" + s + "]";
 }
 

@@ -9,7 +9,7 @@ W, D = 15.8, 12.8
 class Front:
     """w x h metres of a street front. items: (cell, u of its middle, z, w, h); bands: (strip, z, high, out); balconies: (u0, u1, z, deep); base: up to where the wall is `below`."""
     def __init__(s, w, h, wall='lime', tint=(1, 1, 1), base=0.0, below='rust', dye=.16):
-        s.w, s.h, s.wall, s.tint, s.base, s.below, s.dye, s.items, s.bands, s.balconies, s.piers, s.top = w, h, wall, tint, base, below, dye, [], [], [], [], (.9, .7)
+        s.w, s.h, s.wall, s.tint, s.base, s.below, s.dye, s.items, s.bands, s.balconies, s.piers, s.bays, s.top = w, h, wall, tint, base, below, dye, [], [], [], [], [], (.9, .7)
     def row(s, z, cells, n, w=None, h=None, page=None, u0=None, u1=None, skip=()):
         """n of them side by side; cells: a name or several in turn."""
         a, b = (-s.w / 2 + .25 if u0 is None else u0), (s.w / 2 - .25 if u1 is None else u1); names = [cells] if isinstance(cells, str) else cells
@@ -21,6 +21,7 @@ class Front:
     def band(s, strip, z, high, out=.12): s.bands.append((strip, z, high, out)); return s
     def balcony(s, z, u0=None, u1=None, deep=.75): s.balconies.append((-s.w / 2 + .1 if u0 is None else u0, s.w / 2 - .1 if u1 is None else u1, z, deep)); return s
     def pier(s, u, z0, z1, w=.6, out=.12): s.piers.append((u, z0, z1, w, out)); return s
+    def bay(s, cell, u, z, w, h, deep=.8, wood=(.30, .19, .11)): s.bays.append((cell, u, z, w, h, deep, wood)); return s                  # a box that stands out over the street
     # ---- the picture of it from afar
     def picture(s, page, ppm=16, over=2):
         """Colour, roughness and opacity of the whole front, painted at ppm * over and brought down."""
@@ -38,11 +39,12 @@ class Front:
         def shadow(z0, z1, u0, u1, k): i, j = (y > z0) & (y < z1), (x > u0) & (x < u1); c[np.ix_(i, j)] *= 1 - k * np.clip((y[i] - z0) / (z1 - z0), 0, 1)[:, None, None]
         for u, z0, z1, w, out in s.piers: j = (x > u - w / 2) & (x < u + w / 2); i = (y > z0) & (y < z1); c[np.ix_(i, j)] *= 1.08; j = (x > u + w / 2) & (x < u + w / 2 + out); c[np.ix_(i, j)] *= .7
         for k, u, z, w, h in s.items: a, rr, o = page().painted(k); w, h = w or page().size[k][0], h or page().size[k][1]; lay(a, o, u, z, w, h, rr)
+        for k, u, z, w, h, d, wood in s.bays: a, rr, o = page().painted(k); shadow(z - d * 1.7, z, u - w / 2, u + w / 2 + d * .6, .6); lay(a, o, u, z, w, h, rr)
         for name, z, h, out in s.bands: q, t = strip(name, np.linspace(0, .999, max(2, round(h * p)))); lay(q, np.ones(q.shape[:2]), 0, z, s.w, h); shadow(z - out * 2.2, z, -99, 99, .5)
         for u0, u1, z, d in s.balconies:
             shadow(z - 1.5, z - .15, u0, u1, .55); i = (y > z - .2) & (y < z); j = (x > u0) & (x < u1); c[np.ix_(i, j)] = np.array(stone.PALE) * .9; _, k, t = page().strip['railing']; a, rr, o = next(f(k, stone.W) for nn, _, _, f in page().strips if nn == 'railing'); q = round((u1 - u0) * stone.PPM); lay(a[:, :q], o[:, :q] * .85, (u0 + u1) / 2, z, u1 - u0, 1.0)
-        z, d = s.h - s.top[0] * .75, s.top[1]
-        if 'cornice' in page().strip: q, t = strip('cornice', np.linspace(0, .999, max(2, round(s.top[0] * p)))); shadow(z - d * 1.6, z, -99, 99, .55); lay(q, np.ones(q.shape[:2]), 0, z, s.w, s.top[0])
+        z, d = (s.h - s.top[0] * .75, s.top[1]) if s.top else (0, 0)
+        if s.top and 'cornice' in page().strip: q, t = strip('cornice', np.linspace(0, .999, max(2, round(s.top[0] * p)))); shadow(z - d * 1.6, z, -99, 99, .55); lay(q, np.ones(q.shape[:2]), 0, z, s.w, s.top[0])
         f = lambda a: a.reshape(n // over, over, m // over, over, -1).mean((1, 3)); return np.clip(f(c), 0, 1), f(r)[..., 0], np.ones((n // over, m // over))
     # ---- built
     def build(s, m, p, q, far, corn=True):
@@ -61,7 +63,9 @@ class Front:
         for u0, u1, z, d in s.balconies:
             m.poly([F(u0, d, z), F(u1, d, z), F(u1, 0, z + .02), F(u0, 0, z + .02)], 'smooth', .9); m.poly([F(u0, 0, z - .22), F(u1, 0, z - .22), F(u1, d, z - .16), F(u0, d, z - .16)], 'smooth', .5); m.band(F(u0, d, z), F(u1, d, z), 1.0, 'railing')
             if m.l == 0: m.poly([F(u0, d, z - .16), F(u1, d, z - .16), F(u1, d, z), F(u0, d, z)], 'smooth', 1.0); m.band(F(u0, 0, z), F(u0, d, z), 1.0, 'railing'); m.band(F(u1, d, z), F(u1, 0, z), 1.0, 'railing'); n = max(2, round((u1 - u0) / 1.55)); [m.box(-.14, 0, -.45, .14, d * .8, 0, 'smooth', .9, turn=math.atan2(al[1], al[0]) + math.pi, at=F(u0 + (u1 - u0) * i / n, 0, z - .16), top=False) for i in range(n + 1)]
-        if corn: cornice(m, [p, q], s.h - s.top[0] * .75, *s.top, closed=False, tint=T, top='zinc' if 'zinc' in m.page_.strip else 'smooth')
+        for c, u, z, w, h, d, wood in s.bays:
+            x0, x1 = u - w / 2, u + w / 2; m.cell(F(x0, d, z), a3, (0, 0, 1), w * k, h, c, 1.0, d_ * .5); [m.poly([F(x, 0, z), F(x, d, z), F(x, d, z + h), F(x, 0, z + h)][::e], 'smooth', wood, d_ * .5) for x, e in ((x1, -1), (x0, 1))]; m.poly([F(x0, 0, z), F(x1, 0, z), F(x1, d, z), F(x0, d, z)][::-1], 'smooth', dim_(wood, .5)); m.poly([F(x0 - .08, d + .1, z + h), F(x1 + .08, d + .1, z + h), F(x1 + .08, 0, z + h + .16), F(x0 - .08, 0, z + h + .16)], 'smooth', dim_(wood, 1.15))
+        if corn and s.top: cornice(m, [p, q], s.h - s.top[0] * .75, *s.top, closed=False, tint=T, top='zinc' if 'zinc' in m.page_.strip else 'smooth')
 class Home(Stone):
     pass
 def quad(m, x0, y0, x1, y1, z0, z1, mat, tint=1.0, a=0.0): m.poly([(x0, y0, z0), (x1, y1, z0), (x1, y1, z1), (x0, y0, z1)], mat, tint, a)

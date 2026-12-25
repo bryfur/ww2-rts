@@ -56,7 +56,7 @@ bool parse(const Data& d, const std::string& text, Facts& out, std::string& erro
         auto bad = [&] { error = "nobody knows the fact '" + w + "'"; return false; };
         static const std::map<std::string, Fact::Kind> crises = {{"open", Fact::Open}, {"tried", Fact::Tried}, {"settled", Fact::Settled}, {"held", Fact::Held}, {"fought", Fact::Fought}, {"dropped", Fact::Dropped}};
         static const std::map<std::string, Fact::Kind> sides = {{"war", Fact::AtWar}, {"beaten", Fact::Beaten}, {"losing", Fact::Losing}, {"lost", Fact::Lost}, {"broken", Fact::Broken}, {"word", Fact::Word}, {"level", Fact::Level}, {"short", Fact::Short},
-            {"bread", Fact::Bread}, {"trains", Fact::Trains}, {"petrol", Fact::Petrol}, {"army", Fact::Army}, {"wary", Fact::Wary}, {"stands", Fact::Stands}, {"within", Fact::Inside}, {"anew", Fact::Anew}, {"siege", Fact::Siege}};
+            {"bread", Fact::Bread}, {"trains", Fact::Trains}, {"petrol", Fact::Petrol}, {"army", Fact::Army}, {"wary", Fact::Wary}, {"stands", Fact::Stands}, {"within", Fact::Inside}, {"anew", Fact::Anew}, {"siege", Fact::Siege}, {"exile", Fact::Exile}};
         if (word.empty()) {
             if (const int r = d.row(of); r >= 0) f.kind = Fact::Done, f.a = int16_t(r);
             else if (const int o = d.offer(of); o >= 0) f.kind = Fact::Chosen, f.a = int16_t(o);
@@ -515,7 +515,7 @@ bool read(const std::string& folder, const std::string& start, Data& d, std::str
         if (!armies.read(folder + "/../oob/decisions.tsv", error)) return false;
         for (size_t i = 0; i < armies.rows.size(); ++i) if (const int p = d.power(armies.at(i, "power")); p >= 0) {
             Row r;
-            r.id = armies.at(i, "id"), r.text = armies.at(i, "what"), r.power = p, r.aim = armies.at(i, "power") == "DE" ? -900 : 35, r.desk = armies.at(i, "power") == "DE" ? 0 : 10, r.army = true;
+            r.id = armies.at(i, "id"), r.text = armies.at(i, "what"), r.power = p, r.aim = armies.at(i, "power") == "DE" ? -900 : 35, r.desk = armies.at(i, "power") == "DE" ? 0 : 10, r.army = true, r.hushed = armies.at(i, "heard") == "own";
             if (d.row(r.id) >= 0 || !month(armies.at(i, "month"), r.month)) { error = armies.where(i) + "month, or an id that is there twice"; return false; }
             d.acts.push_back(r);
             if (start >= "1939") if (const int day = calendar::dayOf(calendar::dateOfMonth(r.month)); r.month <= calendar::monthOf(calendar::dayOf(1939, 9, 1))) d.done.push_back({r.id, day});

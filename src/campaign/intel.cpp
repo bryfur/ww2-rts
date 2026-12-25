@@ -44,6 +44,7 @@ void Campaign::peacetime(uint8_t by, uint8_t of) {
 void Campaign::look() {
     const Ground& g = *ground;
     static thread_local std::vector<uint8_t> watch;
+    struct Span { int32_t lo = 1 << 30, hi = 0; void add(int32_t c, int32_t round) { lo = std::min(lo, c - round), hi = std::max(hi, c + round + 1); } };
     static thread_local Span seen;                              // outside of it there is nothing in it
     std::vector<int> who = at_war_;                             // the player's country looks over its borders in peace too
     if (player && !war(player)) who.push_back(player);
@@ -110,18 +111,13 @@ void Campaign::believe() {
         auto& f = fear_[size_t(n)];
         auto& s = seen_[size_t(n)];
         auto& near = dread_[size_t(n)];
-        if (f.size() != ground->size()) f.assign(ground->size(), 0), near.assign(ground->size(), 0);
-        else for (auto& p : s) {
-            f[size_t(p.first)] = 0;
-            for (int d = 0; d < 8; ++d) if (int c = ground->step(p.first, d); c >= 0) near[size_t(c)] = 0;
-        }
-        // After loading, seen_ is empty but so is fear_: both are made anew.
+        f.assign(ground->size()), near.assign(ground->size());
         s.clear();
         const auto& mine = known[size_t(n)];
         for (size_t i = 0; i < mine.size(); ++i) if (mine[i].fresh() && mine[i].power > 0 && enemies(uint8_t(n), units[i].nation)) {
             s.push_back({mine[i].cell, mine[i].power});
-            f[size_t(mine[i].cell)] = int16_t(std::min(32000, f[size_t(mine[i].cell)] + mine[i].power));
-            for (int d = 0; d < 8; ++d) if (int c = ground->step(mine[i].cell, d); c >= 0) near[size_t(c)] = 1;
+            f.at(size_t(mine[i].cell)) = int16_t(std::min(32000, f[size_t(mine[i].cell)] + mine[i].power));
+            for (int d = 0; d < 8; ++d) if (int c = ground->step(mine[i].cell, d); c >= 0) near.at(size_t(c)) = 1;
         }
     }
 }

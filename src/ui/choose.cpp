@@ -32,7 +32,7 @@ static const std::vector<Who>& whos() {
         std::map<std::string, std::string> name;
         auto cells = [](const std::string& l) { std::vector<std::string> c; for (size_t at = 0;;) { const size_t e = l.find('\t', at); c.push_back(l.substr(at, e - at)); if (e == std::string::npos) return c; at = e + 1; } };
         for (std::string l; std::getline(words, l);) if (const auto c = cells(l); l[0] != '#' && c.size() > 1) name[c[0]] = c[1];
-        for (std::string l; std::getline(front, l);) if (const auto c = cells(l); l[0] != '#' && c.size() > 4 && c[0] != "id" && name.count(c[0])) v.push_back({c[0], name[c[0]], c[1], c[2], "", "", true, std::atoi(c[3].c_str()), c[4]});
+        for (std::string l; std::getline(front, l);) if (const auto c = cells(l); l[0] != '#' && c.size() > 4 && c[0] != "id" && name.count(c[0]) && std::none_of(v.begin(), v.end(), [&](auto& w) { return !w.more && w.id == c[0] && w.start == c[1]; })) v.push_back({c[0], name[c[0]], c[1], c[2], "", "", true, std::atoi(c[3].c_str()), c[4]});
         if (v.empty()) for (const char* start : kIds) v.push_back({"DE", "Germany", start, "", "data/countries/choose.tsv is missing.", ""});           // never a page on which nothing can be begun
         return v;
     }();

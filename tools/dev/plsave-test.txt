@@ -1,0 +1,19 @@
+# start: --front
+# Poland, saved on the first morning: what out/test_lands lose takes for pllost-test.
+wait 1
+click @menu:New_war
+wait 0.6
+click @list:PL
+wait 0.4
+click @choose:begin
+wait 1
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+through 8:00
+key Escape
+wait 0.4
+click @menu:Save
+expect saved war
+wait 0.3

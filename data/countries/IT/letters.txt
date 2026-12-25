@@ -695,7 +695,7 @@ writer The Chief of Protocol
 title Six days in May
 place 14.27 40.84 Naples
 sign anchor
-need held:austria, axis, season:3-5, !beaten:DE
+need held:austria, axis, season:3-5, !beaten:DE, !war:DE
 weight 66
 days 9
 text Hitler comes for six days, with five hundred people, all of whom wear uniform. In the bay of Naples ninety submarines are to dive at the same moment and to come up again at the same moment. The Navy has asked for calm weather.
@@ -1263,7 +1263,7 @@ writer The Medical Inspector of the Army
 title Feet
 place 19.82 41.33 Tirana
 sign tents
-need war:IT-GR|war:IT, season:11-12|season:1-2
+need war:IT-GR|war:IT-YU, season:11-12|season:1-2
 weight 78
 text The Inspector writes one page. In the mountains more men come to him with frozen feet than with wounds. They have the boots of summer, with cloth round the leg. When it thaws the soles come apart, and he has cut one open and enclosed a piece.
 text It is pressed paper. He names the firm. He asks for forty thousand pairs of boots by the end of the month, and for wool, and has nothing to add.
@@ -1288,7 +1288,7 @@ writer The German General at the High Command
 title An offer with a condition
 place 13.36 38.12 Palermo
 sign tents
-need war:IT-GB, !beaten:DE, !war:DE-IT, axis
+need war:IT-GB, !beaten:DE, !war:DE-IT, axis, since:italyenters-4
 weight 74
 text Berlin offers a division for Africa, with tanks, and aircraft for Sicily. The General brings the offer with a draft of how the orders would run. Our commander would command. The German one would ask him, if there is time.
 text In the summer we thanked them and said no. Our own staff has gone through the draft with a pencil, and has arrived at the question of who would be left to be asked.
@@ -1343,7 +1343,7 @@ sign mast
 need war:IT-GB
 weight 66
 text Every evening the wireless of the Vatican reads out the names of prisoners, slowly, and always twice. Our families listen to it, although they are not supposed to listen to anything foreign. So do families in Leeds and Melbourne.
-text The Office asks for the lists of those whom we hold. It has the lists of ours from Egypt, and there are very many. The Ministry has not told anybody how many.
+text The Office asks for the lists of those whom we hold. It has the lists of ours whom the enemy holds. The Ministry has not told anybody how long they are.
 source PP_VATRADIO: the Vatican's office for prisoners, from 1939 on, and the names read out. The listeners in Leeds are ours
 answer Give it all names, and say how many are missing
 costs In Bari and Udine people stand in the street under one window and count along. Now everybody knows how many there are. Few are angry with the Vatican.

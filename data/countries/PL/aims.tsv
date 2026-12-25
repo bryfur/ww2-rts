@@ -1,0 +1,5 @@
+# Aims the player may set himself: docs/aims.md, src/campaign/aims.cpp; the columns and the rules for the words are in the head of data/countries/FR/aims.tsv. Each is measured by the war and gives nothing.
+# The war of September cannot be won by these armies alone. What can be asked of them is time, and that is what these aims count.
+id	from	until	offer	win	lose	by	keep	title	text	won	missed	source
+fifteenth	1939-09-01	1939-09-10			no hold:Warszawa	1939-09-17	keep	Hold Warsaw until 17 September	In May France promised to attack with its main forces from the fifteenth day of its mobilisation. That is 17 September. Until then Warsaw must be ours.	On {day} Warsaw was still ours.	Warsaw was lost on {day}, before France had promised to come.	WP_WARSAW39; ours (what counts)
+autumn	1939-09-01	1939-09-20			fallen:Poland	1939-10-05	keep	Be in the field on 5 October	In history the last of our troops fought at Kock until the evening of 5 October and laid down their arms the next morning. Let an army under our flag still stand on that day.	On {day} an army under our flag still stood.	Our last troops laid down their arms on {day}.	WP_KOCK; ours (what counts)

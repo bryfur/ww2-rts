@@ -1,0 +1,39 @@
+# Rivers that armies fought over, or stood behind, and that the map's coarse rivers (Natural Earth) do not have: tools/map/rivers_fought.py gets their lines out of OpenStreetMap
+# into rivers_fought_lines.tsv, and the campaign's survey of the squares reads those (src/campaign/ground.cpp).
+# osm: what OpenStreetMap calls them, a pattern for the whole name. west south east north: only so far. great: 1 as wide as nobody wades and engineers need a day, 0 a line to hold all the same. The choice is ours.
+name	great	osm	west	south	east	north
+Bzura	0	Bzura	19.0	51.9	20.5	52.5
+Meuse from Verdun to Sedan	0	(La )?Meuse	4.9	49.1	5.6	49.72
+Meuse from Sedan down	1	(La |De )?(Meuse|Maas|Meuse.*Maas|Maas.*Meuse|Bergsche Maas|Grensmaas)	4.4	49.6	6.4	52.0
+Aisne	0	L'Aisne|Aisne	2.7	48.9	5.1	49.7
+Oise	0	L'Oise|Oise|Oise canalisée	2.0	48.9	4.2	50.1
+Somme	0	(La )?Somme( [Cc]analisée)?|Canal (maritime )?de la Somme	1.5	49.7	3.5	50.3
+Sambre	0	(La )?Sambre|Sambre canalisée	3.6	50.0	5.0	50.6
+Narew	1	Narew	20.6	52.3	24.0	53.4
+Biebrza	0	Biebrza	22.3	53.1	23.7	53.9
+Bug	1	Bug|Західний Буг|Заходні Буг|Bug.*Буг.*	20.9	49.8	24.8	52.9
+San	0	San|Сян	21.7	49.0	23.0	50.9
+Wieprz	0	Wieprz	21.7	50.4	23.7	51.7
+Dyle	0	(La |De )?(Dyle|Dijle|Dyle.*Dijle|Dijle.*Dyle)	4.3	50.5	4.9	51.2
+Vuoksi	1	Vuoksi|Вуокса|Vuoksi.*|Бурная	28.6	60.4	30.8	61.4
+Sesia	0	Sesia|Fiume Sesia	8.0	45.0	8.7	45.9
+Garigliano	0	Garigliano|Fiume Garigliano|Gari|Fiume Gari|Liri|Fiume Liri	13.3	41.2	14.0	41.8
+Rapido	0	Rapido|Fiume Rapido	13.7	41.3	14.0	41.7
+Sangro	0	Sangro|Fiume Sangro	13.8	41.7	14.7	42.4
+Volturno	0	Volturno|Fiume Volturno	13.9	40.9	14.7	41.7
+Orne	0	(L')?Orne	-0.7	48.5	0.3	49.35
+Vire	0	(La )?Vire	-1.3	48.7	-0.8	49.4
+Our and Sauer	0	Our|Sauer|Sûre|Sauer.*|Sûre.*	5.9	49.6	6.6	50.4
+Rur	0	Rur|Roer	5.9	50.4	6.6	51.3
+Mius	0	Миус|Міус	37.8	47.1	39.2	48.4
+Luga	0	Луга	28.0	58.3	30.7	59.8
+Volkhov	1	Волхов	31.0	58.4	32.6	60.3
+Hsin-chiang	0	新墙河|新墙河.*|沙港河|游港河	112.9	28.9	114.0	29.5
+Milo	0	汨罗江|汨水|汨罗江.*	112.8	28.5	114.2	29.1
+Lao-tao	0	捞刀河|捞刀河.*	112.8	28.1	113.8	28.6
+Liuyang	0	浏阳河|浏阳河.*	112.8	27.9	114.2	28.5
+Khalkhin Gol	0	Халх гол|Халхын гол|哈拉哈河.*|Khalkh Gol|Халхин-Гол|Khalkhin Gol	117.5	46.8	120.3	48.2
+Salween	1	怒江|Salween River|သံလွင်မြစ်|Thanlwin.*	96.5	16.0	99.8	28.5
+Shweli	0	Shweli.*|ရွှေလီမြစ်|瑞丽江|龙川江|Nam Mao.*	95.8	23.0	99.0	25.6
+Chindwin	1	Chindwin.*|ချင်းတွင်းမြစ်	94.0	21.2	96.8	26.6
+Sittang	1	Sittaung.*|Sittang.*|စစ်တောင်းမြစ်	96.2	17.0	97.0	20.6

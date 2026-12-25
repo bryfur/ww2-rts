@@ -1,3 +1,9 @@
+men.py --near German,Polish,Soviet
+men.py --near French,British,Italian
+men.py --near Central,Spanish,CivilMen,CivilWomen
+men.py --near GermanRear,PolishRear,SovietRear,FrenchRear
+men.py --near BritishRear,ItalianRear,CentralRear,SpanishRear
+men.py --near Horses
 men.py --part soldiers
 men.py --part five
 men.py --part people

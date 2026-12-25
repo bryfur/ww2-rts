@@ -20,6 +20,13 @@ states::View Campaign::view() const {
     const std::vector<int64_t> soon = this->soon(30);
     int whole[kNations] = {}, taken[kNations] = {};
     { const Seams& m = seams(); for (int n = 1; n < kHolders; ++n) for (int o = 0; o < kHolders; ++o) if (const int32_t k = m.count[size_t(n) * kHolders + size_t(o)]) whole[size_t(n)] += k, taken[size_t(n)] += enemies(uint8_t(n), uint8_t(o)) ? k : 0; }
+    int own[kNations] = {}, lost[kNations] = {};       // own, lost: without colonies, and without what no land of data/map/areas.tsv names (area 0: 50,629 of France's 63,354 squares, Algeria and the Sahara). "The enemy holds 2 % of the country", with Germans before Paris and on the Seine: Algeria's desert was counted
+    std::vector<uint8_t> colony(256);
+    if (affairs.data && !ground->area.empty()) for (size_t a = 0; a < affairs.land.size() && a < 256; ++a) colony[a] = affairs.land[a] >= 0 && affairs.data->lands[size_t(affairs.land[a])].of >= 0;
+    for (int c : ground->landCells) if (const uint8_t n = law[size_t(c)]) {
+        const bool gone = enemies(n, owner[size_t(c)]);
+        if (ground->area.empty() || (ground->area[size_t(c)] && !colony[ground->area[size_t(c)]])) ++own[n], lost[n] += gone;
+    }
     for (auto& q : covers) if (const int p = k.power[q.nation]; p >= 0) v.border[p] = int16_t(std::min(q.size, 30000));
     for (size_t p = 0; p < k.nation.size(); ++p) {
         const uint8_t n = k.nation[p];
@@ -57,7 +64,8 @@ states::View Campaign::view() const {
         s.day30 = int32_t((soon[n] + listed(n, 30)) * 10 / kDivision);
         for (size_t q = 0; q < k.nation.size(); ++q) if (const uint8_t o = k.nation[q]; o && enemies(n, o) && !a.fallen && !nations[o].fallen) s.foes |= states::bit(q);
         s.beaten = a.fallen || !whole[n];                       // or there is no such country any more: Austria in 1939
-        s.land = int16_t(whole[n] ? taken[n] * 1000 / whole[n] : 0);
+        if (const peace::Exile* e = a.fallen && affairs ? exileOf(n) : nullptr) s.away = e->lawful;
+        s.land = int16_t(own[n] ? std::max(lost[n] * 1000 / own[n], taken[n] ? taken[n] * 1000 / whole[n] : 0) : whole[n] ? taken[n] * 1000 / whole[n] : 0);
         // What is gone of all who were ever under arms.
         const int64_t gone = int64_t(a.dead) + a.prisoners + a.interned + a.scattered;
         s.lost = a.foes ? int16_t(std::clamp<int64_t>(gone * 1000 / std::max<int64_t>(1, a.start), 0, 1000)) : int16_t(0);
@@ -203,6 +211,7 @@ void Campaign::govern() {
             if (by != player || !a.due) { note(ours ? 2 : 1); break; }
             [[fallthrough]];
         case states::What::Told:                                // what he took up himself: he sees what came of it
+            if (by != player && a.row >= 0 && k.data->acts[size_t(a.row)].hushed) { say(Event::Note, by, -1, 0, a.text, true).other = about; break; }          // Rome read in November 1939 that the Red Army breaks up its tank corps
             if (const std::string more = by == player ? outcome(*this, a.row) : ""; more.empty()) note(2);
             else say(Event::Note, by, -1, 2, a.text + "." + more).other = about;
             break;

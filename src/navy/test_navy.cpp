@@ -18,7 +18,9 @@ using namespace navy;
 static int failed = 0;
 static void check(bool ok, const char* what, double n = 0) { printf("%s %-80s %g\n", ok ? "ok   " : "OFF  ", what, n), failed += !ok; }
 
-int main() {
+// test_navy overseas: the last third alone, a British player's ships on far stations, with convoys and before harbours, and the ships of 1936. The whole takes more than two minutes.
+int main(int argc, char** argv) {
+    const bool whole = argc < 2 || std::string(argv[1]) != "overseas";
     const std::string data = std::getenv("WW2_DATA") ? std::getenv("WW2_DATA") : ".";
     std::string error;
     map::World world;
@@ -41,6 +43,7 @@ int main() {
         for (size_t i = 0; i + 1 < w.size(); ++i) l += apart(w[i], w[i + 1]);
         return l / 1852;
     };
+    if (whole) {
     // Ways.
     std::vector<int> used;
     double m = miles("Kiel", "Wilhelmshaven", 45, 120, &used);
@@ -214,6 +217,7 @@ int main() {
     check(spread < 14000, "they keep together: metres between two at most", spread);
     check(leap < 5, "and do not leap at the full hour: metres", leap);
     check(coast > 40 && watched * 10 > coast * 6, "hours of convoys off the east coast of England with escorts in sight, per cent", double(watched) * 100 / double(std::max<size_t>(1, coast)));
+    }
     // A British player: his fleet does not run off to one harbour, he can call ships home from overseas, send some with a convoy, and watch a harbour.
     campaign::Campaign uk;
     notes.clear();
@@ -232,6 +236,8 @@ int main() {
         int crowd = 0, all_ = 0;
         for (auto& q : uk.sea.squadrons) if (q.nation == uk.player && !q.ships.empty() && q.kind == Kind::Destroyer && q.station < 0) ++all_, crowd += q.home >= 0 && uk.sea.book->ports[size_t(q.home)].name == "Glasgow";
         check(crowd * 3 < all_, "destroyer squadrons gone to Glasgow, of forty", crowd);
+        const Nations us = uk.nations[uk.player].friends | Nations{uk.player};
+        if (whole) {
         // A division over the Channel: asked, ordered, saved on the way, landed and sent on by rail; and a second one called back.
         auto unit = [&](const char* id) { for (int i = 0; i < int(uk.units.size()); ++i) if (uk.units[size_t(i)].id == id) return i; return -1; };
         const int first_ = unit("gbr_d1"), second_ = unit("gbr_d2");
@@ -396,7 +402,6 @@ int main() {
             for (; h < 24 * 90 && count() < 3; ++h) f.step();
             check(there == 3, "and all come over in the end: hours", h);
         }
-        const Nations us = uk.nations[uk.player].friends | Nations{uk.player};
         // The enemy's escorts are not offered it, and cannot be sent with it.
         {
             int found = 0, wrong = 0;
@@ -446,6 +451,7 @@ int main() {
             int lines = 0, bad = 0, air = 0;
             for (auto& e : day.events) if (e.text.find("since yesterday") != std::string::npos) ++lines, bad += e.cell >= 0 || e.text.find("submarines") != std::string::npos, air += e.text.find("Sunk at sea by our aircraft") == 0;
             check(lines == 2 && air == 1 && !bad, "the morning's report: lines, no place on the map, aircraft by themselves", lines);
+        }
         }
         // Overseas: a second order begins a new journey, from where they are.
         {

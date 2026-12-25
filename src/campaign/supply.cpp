@@ -1,5 +1,6 @@
 // Supply: from the cities along whole railways to the railheads, and by road from there. Pockets live on what is in them.
 #include "campaign.hpp"
+#include "calendar.hpp"
 #include <algorithm>
 #include <cmath>
 
@@ -129,6 +130,8 @@ bool Campaign::besieged(const Unit& u) const {
     int closed = 0;
     for (int d = 0; d < 8; ++d) {
         bool foe = false;
+        // A great river closes a side when the other bank is his: nobody brings a garrison out over a bridge that ends there.
+        if (const int c = ground->step(u.cell, d); c >= 0 && ground->great[size_t(u.cell)] >> d & 1 && enemies(u.nation, owner[size_t(c)]) && !frozenOver(u, u.cell, true)) foe = true;
         for (int c = ground->step(u.cell, d), k = 0; c >= 0 && k < 2 && !foe; c = ground->step(c, d), ++k) {
             foe = !ground->land[size_t(c)];                     // the sea closes a side as well
             for (int j : at(c)) foe |= enemies(u.nation, units[size_t(j)].nation);
@@ -238,6 +241,12 @@ void Campaign::supplies() {
 
     std::vector<uint8_t> lives_(kNations);
     if (arrays) for (auto& m : arrays->tempers) lives_[m.nation] = uint8_t(m.lives);
+    // Rivers with water enough this month for launches and barges are railways to whoever holds both banks: Hankow's army lived by the Yangtze. Boats for less than so many tons feed no division.
+    constexpr int kDraught = 7, kBarge = 60;                    // decimetres; tons. Ours
+    std::vector<std::pair<int32_t, int32_t>> boats;             // from square to square, both ways, in order
+    if (arrays) for (auto& r : arrays->rivers) if (r.tons >= kBarge && r.draught[calendar::dateOf(hour / 24).month - 1] >= kDraught)
+        for (size_t k = 1; k < r.cells.size(); ++k) if (friends(owner[size_t(r.cells[k - 1])], owner[size_t(r.cells[k])])) boats.push_back({r.cells[k - 1], r.cells[k]}), boats.push_back({r.cells[k], r.cells[k - 1]});
+    std::sort(boats.begin(), boats.end());
     // Areas: land of one side that hangs together.
     for (int c0 : g.landCells) {
         uint8_t o = owner[size_t(c0)];
@@ -245,17 +254,19 @@ void Campaign::supplies() {
         const int id = int(main.size());
         queue.clear(), queue.push_back(c0), area[size_t(c0)] = id;
         int sources = 0;
+        bool beside = false;                                    // an enemy's land
         for (size_t i = 0; i < queue.size(); ++i) {
             int c = queue[i];
             if (int k = g.city[size_t(c)]; k >= 0) {
                 const City& q = g.cities[size_t(k)];
                 if (country(q) == owner[size_t(c)] && q.people >= 40) ++sources;
             }
-            for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q >= 0 && !area[size_t(q)] && g.land[size_t(q)] && owner[size_t(q)] && friends(o, owner[size_t(q)])) area[size_t(q)] = id, queue.push_back(q);
+            for (int d = 0; d < 8; ++d) if (int q = g.step(c, d); q >= 0 && !area[size_t(q)] && g.land[size_t(q)] && owner[size_t(q)] && friends(o, owner[size_t(q)])) area[size_t(q)] = id, queue.push_back(q); else if (q >= 0 && !beside) beside = enemies(o, owner[size_t(q)]);
         }
+        // A land with a town that no enemy lies beside, Northern Ireland, is shut in by nobody: a division in Belfast had laid down its arms.
         // A ring around one city is a siege; a country is something with land and several towns. 450 squares is 29,000 square km.
         // In a country at war with itself every piece of it lives by itself for a while, on its own harvest, its workshops and its coast: a town and the land about it will do.
-        main.push_back((queue.size() >= 450 && sources >= 3) || (!splits.empty() && sources >= 1 && queue.size() >= 20 && splitOf(o))), eaters.push_back(0), byShip.push_back(-1), quay.push_back(0);
+        main.push_back((queue.size() >= 450 && sources >= 3) || (!splits.empty() && sources >= 1 && queue.size() >= 20 && splitOf(o)) || (!beside && sources >= 1)), eaters.push_back(0), byShip.push_back(-1), quay.push_back(0);
         // On Asia's chart an army at home lives in its towns and villages, with a railway or without one; and who has the sea feeds his by it, up the great rivers too. docs/asia.md, row F, has the rest to do
         std::vector<int> stores_;
         if (g.sheet(c0)) {
@@ -304,6 +315,7 @@ void Campaign::supplies() {
         for (int i : open) if (const auto& q = g.harbours[size_t(i)]; haul[size_t(q.cell)] < 0 && q.tons >= kQuays) haul[size_t(q.cell)] = 0, rail.push_back(q.cell);
         for (size_t i = 0; i < rail.size(); ++i) {
             int c = rail[i];
+            for (auto b = std::lower_bound(boats.begin(), boats.end(), std::pair{int32_t(c), int32_t(-1)}); b != boats.end() && b->first == c; ++b) if (const auto q = size_t(b->second); area[q] == id && haul[q] < 0 && !(!threat_[owner[q]].empty() && threat_[owner[q]][q])) haul[q] = 0, rail.push_back(b->second);
             for (int d = 0; d < 8; ++d) if (g.rail[size_t(c)] >> d & 1) {
                 int q = g.step(c, d);
                 if (q < 0 || area[size_t(q)] != id || haul[size_t(q)] >= 0) continue;
@@ -419,7 +431,7 @@ void Campaign::supplies() {
             if (const int k = a ? larder(u, a) : -1; k >= 0) feed(u, 60), eaten[size_t(k)] += 6;
             else if (g.south() && g.desert[size_t(u.cell)]) feed(u, carted(u, 0));
         }
-        u.siege = int16_t(u.cut && besieged(u) ? std::min(9999, u.siege + 6) : u.cut ? std::max(0, u.siege - 6) : 0);
+        u.siege = int16_t(u.cut && besieged(u) ? std::min(9999, u.siege + 6) : u.cut ? u.siege : 0);              // a post of the ring that is changed for a night does not begin the siege anew
         // Bread, oats and cattle from the land; in a pocket that is eaten bare in some days.
         // A post of some companies lives by its oasis, however far from everybody it is.
         const bool post = g.south() && u.men < 3500 && g.road[size_t(u.cell)] <= 80 && g.oasis(u.cell);

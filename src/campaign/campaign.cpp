@@ -49,6 +49,7 @@ void Campaign::begin() {
 
 void Campaign::fitTo(const std::shared_ptr<const Ground>& on) {
     const size_t was = ground->size(), n = on->size(), towns = ground->cities.size();
+    if (on == europe) command(false);
     ground = on;
     for (auto [v, none] : {std::pair{&owner, uint8_t(0)}, {&law, uint8_t(0)}, {&track, uint8_t(100)}}) v->resize(n, none);
     trains.resize(n), flow.resize(n), haul.resize(n);
@@ -66,7 +67,8 @@ void Campaign::fitTo(const std::shared_ptr<const Ground>& on) {
 
 void Campaign::wake() {
     if (!atlas || awake()) return;
-    fitTo(atlas), spread(), raiseWorks(), weather();
+    fitTo(atlas), spread(), given(), raiseWorks(), weather();
+    command(true);
     if (arrays) takeField();
     rebuild();
     if (arrays && reports) for (int by = 1; by < kFar; ++by) if (pictures(uint8_t(by))) for (int n = kFar; n < here(); ++n) if (!nations[size_t(n)].name.empty() && !friends(uint8_t(by), uint8_t(n))) peacetime(uint8_t(by), uint8_t(n));       // what attachés had written home of them
@@ -118,10 +120,8 @@ void Campaign::rebuild() {
     std::fill(std::begin(against_), std::end(against_), Nations{});
     for (int i : at_war_) if (side_[size_t(i)] >= 0) against_[side_[size_t(i)]] |= nations[size_t(i)].foes;
     threat_.resize(kNations), fear_.resize(kNations), dread_.resize(kNations), seen_.resize(kNations);
-    felt_.resize(kNations);
     for (size_t i = 0; i < size_t(here_); ++i) if (nations[i].foes) {
-        if (Span& s = felt_[i]; threat_[i].size() != n) threat_[i].assign(n, 0); else if (s.lo < s.hi) std::fill(threat_[i].begin() + std::max(0, s.lo), threat_[i].begin() + std::min(int32_t(n), s.hi), uint8_t(0));
-        felt_[i] = {};
+        threat_[i].assign(n);
     } else threat_[i].clear(), fear_[i].clear(), dread_[i].clear(), seen_[i].clear();       // at peace again: nobody is feared any more
     for (size_t i = 0; i < units.size(); ++i) {
         Unit& u = units[i];
@@ -133,8 +133,8 @@ void Campaign::rebuild() {
         }
         piles_[size_t(s)].push_back(int(i));
         for (int o : at_war_) if (nations[u.nation].foes.has(o)) {
-            ++threat_[size_t(o)][size_t(u.cell)], felt_[size_t(o)].add(u.cell, ground->w + 1);
-            for (int d = 0; d < 8; ++d) if (int c = ground->step(u.cell, d); c >= 0) ++threat_[size_t(o)][size_t(c)];
+            ++threat_[size_t(o)].at(size_t(u.cell));
+            for (int d = 0; d < 8; ++d) if (int c = ground->step(u.cell, d); c >= 0) ++threat_[size_t(o)].at(size_t(c));
         }
     }
     // An army whose country is being overrun loses heart, and men who slip away home: up to 45 per cent. Invented.
@@ -163,9 +163,8 @@ void Campaign::put(int i, int cell) {
     auto mark = [&](int c, int by) {
         for (int o : at_war_) if (nations[u.nation].foes.has(o)) {
             auto& t = threat_[size_t(o)];
-            felt_[size_t(o)].add(c, ground->w + 1);
-            t[size_t(c)] = uint8_t(t[size_t(c)] + by);
-            for (int d = 0; d < 8; ++d) if (int q = ground->step(c, d); q >= 0) t[size_t(q)] = uint8_t(t[size_t(q)] + by);
+            t.at(size_t(c)) = uint8_t(t[size_t(c)] + by);
+            for (int d = 0; d < 8; ++d) if (int q = ground->step(c, d); q >= 0) t.at(size_t(q)) = uint8_t(t[size_t(q)] + by);
         }
     };
     if (slot_[size_t(u.cell)] >= 0) {
@@ -212,6 +211,7 @@ void Campaign::step() {
     else believe();
     if (hour % 24 == 4) allot();
     allies();
+    if (player && playerDecides && courses) inwards();
     begins();
     respond();
     command();

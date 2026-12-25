@@ -594,6 +594,21 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         if (w.nation && w.victim) c.answers.push_back(w);
         else notes.push_back("answers.tsv: no country " + h.text(r, "nation") + " or " + h.text(r, "victim"));
     }
+    // How far the player's armies go to meet an enemy who falls upon a neighbour: inward.cpp.
+    Table far_;
+    if (!open(far_, own("inward", "inward.tsv"))) return false;
+    auto courses = std::make_shared<std::vector<Campaign::Course>>();
+    for (auto& r : far_.rows) {
+        Campaign::Course k;
+        k.nation = nation(far_.text(r, "power")), k.host = nation(far_.text(r, "host")), k.with = nation(far_.text(r, "needs"));
+        if (!k.nation || !k.host || (!far_.text(r, "needs").empty() && !k.with)) continue;       // a start without that country
+        k.word = far_.text(r, "course"), k.text = far_.text(r, "text"), k.river = far_.text(r, "river"), k.question = far_.text(r, "question"), k.share = int(far_.number(r, "share", 0)), k.answer = int(far_.number(r, "answer", 0));
+        std::istringstream places(far_.text(r, "line"));
+        for (std::string one; std::getline(places, one, ';');) if (double lon, lat, x, y; std::sscanf(one.c_str(), "%lf %lf", &lon, &lat) == 2) map::project(lon, lat, x, y), k.line.push_back({x, y});
+        if (k.share && k.line.size() < 2) return error = "inward.tsv: " + k.word + ": no line", false;
+        courses->push_back(std::move(k));
+    }
+    c.courses = std::move(courses);
     // The weather the armies feel: sky.cpp.
     if (!std::getenv("WW2_NO_WEATHER")) {
         auto season = std::make_shared<Season>();
@@ -741,7 +756,10 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         auto files = std::make_shared<nation::Files>();
         Table link;
         if (!whose) return false;
-        if (!nation::load(folder, *files, why, at.id) || !link.read(links)) return torn("the books of " + c.nations[whose].name, why.empty() ? "cannot read " + links : why);
+        // Books are kept for the days that have a folder of their own, and for those the tables of September 1939 still fit. For any other start, May 1940, there are none, and that is no torn file.
+        const bool loaded = nation::load(folder, *files, why, at.id);
+        if (!loaded && at.id != "1939-09-01" && !std::filesystem::is_directory(folder + "/" + at.id)) return notes.push_back("no books of " + c.nations[whose].name + " for " + at.id + ": " + why), why.clear(), false;
+        if (!loaded || !link.read(links)) return torn("the books of " + c.nations[whose].name, why.empty() ? "cannot read " + links : why);
         const auto& d = *files->data;
         k.planHours = c.nations[whose].planHours;
         k.nation = whose, k.kinds.resize(c.types.size()), k.regions.resize(d.regions.size());
@@ -773,7 +791,7 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
             Country k;
             k.id = e.text(r, "id"), k.raises = false;
             const std::string folder = f.own + "/../countries/" + k.id;
-            if (!books(k, n, folder + "/economy", folder + "/links.tsv")) return false;
+            if (!books(k, n, folder + "/economy", folder + "/links.tsv")) { if (!error.empty()) return false; continue; }
             c.lands.push_back(std::move(k));
         }
         // Everybody else has them by one rule: lands.cpp. The player's are there on the first morning; Spain of 1936 has none, for it is soon two.

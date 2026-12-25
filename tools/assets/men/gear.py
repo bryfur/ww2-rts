@@ -207,7 +207,7 @@ def adrian(m, q, tint, plate=None):
     comb(m, q, tint, -0.105, 0.085, 1.715, 1.803, 0.020)
     if plate is not None and q == 0:            # the badge in front, without its drawing
         m.kind = 'helmet'
-        box(m, V(-0.004, -0.022, -0.024), V(0.004, 0.022, 0.024), C['plain'], plate, ON, r=rot(pitch=-18), t=V(0.128, 0, 1.728), taper=(1, 0.7), skip='bd')
+        box(m, V(-0.004, -0.017, -0.019), V(0.003, 0.017, 0.019), C['plain'], plate, ON, r=rot(pitch=-22), t=V(0.1225, 0, 1.732), taper=(1, 0.7), skip='bd')
 
 
 def ssh36(m, q, tint):
@@ -844,7 +844,7 @@ def coat_roll(m, q, tint, side=1):
     """The skatka: a greatcoat rolled into a ring, from one shoulder (1: the left) to the other hip."""
     m.kind = 'gear'
     pts = []
-    for k in {0: range(10), 1: (0, 3, 5, 8), 2: (0, 4, 7), 3: ()}[q]:
+    for k in {0: range(10), 1: (0, 1, 3, 5, 7, 9), 2: (0, 4, 7), 3: ()}[q]:
         a = TAU * k / 10
         up, x = math.cos(a), math.sin(a)        # a slanting ring round the trunk
         z = 1.245 + 0.275 * up
@@ -854,7 +854,7 @@ def coat_roll(m, q, tint, side=1):
         return
     pts.append(pts[0])
     since = len(m.b0)
-    path(m, pts, [0.050] * len(pts), (7, 4, 3)[q], C['canvas'] if q <= 1 else C['plain'], tint * (1 if q <= 1 else 0.88), B, (False, False), up=V(0.01, side * -0.75, 0.66))
+    path(m, pts, [0.050] * len(pts), (7, 5, 3)[q], C['canvas'] if q <= 1 else C['plain'], tint * (1 if q <= 1 else 0.88), B, (False, False), up=V(0.01, side * -0.75, 0.66))
     by_cloth(m, since)
 
 

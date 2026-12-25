@@ -18,7 +18,7 @@ namespace {
 // All ours.
 constexpr int kLoads = 4;                                       // divisions a day that begin to load, as in assemble.cpp
 constexpr int kWide = 5;                                        // squares to either side of a place, as in resolve.cpp
-constexpr double kWater = 2.5;                                  // and so many times as much behind a great river, as there. Works count with the men in them (shield()) and not by themselves: this staff knows how few it has, the enemy's counts them higher
+constexpr double kWater = 1.7;                                  // what Campaign::across() leaves of an attack, the other way round: 1.5 to 2; and so many times as much behind a great river, as there. Works count with the men in them (shield()) and not by themselves: this staff knows how few it has, the enemy's counts them higher
 constexpr double kNeutral = 0.1;                                // of a neutral's army, for each place on the border with it: the enemy has to come through it first. resolve.cpp counts 0.6 of it against 6 times what stands at the place
 constexpr int kReach = 30;                                      // squares, 240 km: from there he is at the border in a week
 constexpr double kFar = 0.4;                                    // a place he has nobody near counts that much: at 1 half of France stood on the Jura before Switzerland, at 0.25 one division by the sea
@@ -207,9 +207,13 @@ Campaign::Survey Campaign::survey(uint8_t n) const {
         bool leads_ = false;
         for (int y = -kRail; y <= kRail && !leads_; ++y) for (int x = -kRail; x <= kRail && !leads_; ++x) if (const int qx = g.x(c) + x, qy = g.y(c) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) if (const auto q = size_t(qy * g.w + qx); owner[q] == n) leads_ = g.rail[q] && track[q] >= 100;
         if (add > 1e17 || !leads_) continue;
-        line.push_back({c, add, !dry, double(expected(n, c, kReach))});
+        line.push_back({c, add, dry ? 0.0 : 1.0, double(expected(n, c, kReach))});
     }
     if (line.empty()) return out;
+    // What the water before a place is worth goes by its neighbours too: where the river ends, the last dry square between two wet ones was the thinnest of all for ever, and half the army went there in turn.
+    std::vector<double> wet;
+    for (auto& l : line) { double k = 0, w = 0; for (auto& o : line) if (g.apart(o.cell, l.cell) <= kWide) ++k, w += o.wet; wet.push_back(w / k); }
+    for (size_t k = 0; k < line.size(); ++k) line[k].wet = wet[k];
     double all_ = 1;
     for (auto& l : line) all_ = std::max(all_, l.near);
     for (auto& l : line) l.near = kFar + (1 - kFar) * l.near / all_;
@@ -221,7 +225,7 @@ double Campaign::holds(const Survey& v, const Survey::Place& p, int from, double
     double s = 0;
     for (int y = -kWide; y <= kWide; ++y) for (int x = -kWide; x <= kWide; ++x) if (const int qx = g.x(p.cell) + x, qy = g.y(p.cell) + y; qx >= 0 && qy >= 0 && qx < g.w && qy < g.h) s += double(v.stand[size_t(qy * g.w + qx)]);
     if (from >= 0 && g.apart(from, p.cell) <= kWide) s = std::max(0.0, s - less);
-    return (s * (p.wet ? kWater : 1) + p.add) / p.near;
+    return (s * (1 + (kWater - 1) * p.wet) + p.add) / p.near;
 }
 // The thin stretches of a country's border, the thinnest first, none within 80 km of another: for whoever has somebody to send there, an ally above all.
 std::vector<Campaign::Thin> Campaign::thin(uint8_t n) const {
@@ -260,7 +264,7 @@ Campaign::Move Campaign::cover(uint8_t n, bool every, const std::vector<int32_t>
                 for (size_t k = 0; k < line.size(); ++k) if (of[k] == t->id && open(line[k].cell)) if (const double h = holds(v, line[k]); h < least) least = h, to = line[k].cell;
                 // A border from which no enemy comes today: where a railway leads; and before those one has a claim on, by the way to their capital.
                 const int him = t->line.task == command::Task::Prepare ? seat(t->foe) : -1;
-                if (to < 0) for (int32_t c : t->cells) if (owner[size_t(c)] == n && open(c) && !hostileNear(c, n) && station(c, kRail)) if (const double h = holds(v, {c, 0, false, 1}) + (him >= 0 ? g.metres(c, him) / 1000 : 0); h < least) least = h, to = c;
+                if (to < 0) for (int32_t c : t->cells) if (owner[size_t(c)] == n && open(c) && !hostileNear(c, n) && station(c, kRail)) if (const double h = holds(v, {c, 0, 0, 1}) + (him >= 0 ? g.metres(c, him) / 1000 : 0); h < least) least = h, to = c;
                 if (to < 0) break;
                 const int32_t there = station(to, kStep);
                 const Piece* best = nullptr;

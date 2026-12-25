@@ -1,0 +1,204 @@
+# The long aims of Poland: docs/paths.md and the head of data/countries/DE/paths.txt. Sources: keys of sources.tsv of this folder; memory: from the general histories, not looked up.
+# weight 0 for all but history's: a Poland led by the computer stays on it, so a world in which nobody leads Poland is the one it was before these paths were here.
+
+path pl_between
+picture guns-pl
+title Between the two
+history
+weight 70
+aim With neither of the great neighbours against the other, and an ally in the west for the day it goes wrong.
+text Marshal Piłsudski left his heirs one rule: sign with both, belong to neither, and know which stool will break first. It gives a poor country some years. What it does with them nobody can say beforehand.
+text The camp at Bereza stays, and what the state does to those who are no Poles or no friends of the government goes on. The Report runs on.
+wanted Józef Beck, and the Marshal before him.
+source WP_BECK; WP_DECLARATION34
+won When it came to it there was an ally, and he declared war on the third day.
+fails beaten:PL = The country is lost. Whoever got out fights on.
+step pl_between1
+when held:rhineland
+title The Rhine is far away
+text Berlin marches. Warsaw tells Paris that it stands by the alliance, and tells Berlin that it was surprised.
+step pl_between2
+act teschen
+title Teschen
+text The land beyond the Olza, in the week in which Prague cannot refuse. In London people begin to say a word about it that sticks.
+step pl_between3
+when open:danzig
+title No, about Danzig
+text Berlin has asked as a friend. Now it asks before the whole world.
+step pl_between4
+when guarantee
+title A word from London
+text Between two puffs of a cigarette, somebody said, Beck accepted the word of the British Empire. He had no better offer.
+step pl_between5
+when war:FR-DE,war:GB-DE
+title Not alone
+text They have declared war. Whether they fight it is another question.
+
+path pl_west
+start 1936
+picture march-pl
+title An ally who marches
+against pl_berlin
+weight 0
+aim If Germany attacks one of us, it has a war on both sides on the same day.
+text An alliance on paper has a hole in it, and the hole is called later. To close it Warsaw has to do what it has never liked: tell Paris what it does, make it up with Prague, and ask London before it needs London.
+text It costs the friendly tone in Berlin, and the coal of Teschen.
+wanted General Sikorski, who has been without a post for years; Ignacy Paderewski, and the opposition that met with them at Morges in 1936.
+source WP_MORGES
+won Whoever attacks us is attacked himself, by the tenth day.
+fails held:teschen = We have taken Teschen in the week of Munich. In Prague and Paris nobody signs with us any more.
+fails beaten:PL = The country is lost. Whoever got out fights on.
+step pl_west1
+title Officers in Paris
+days 40
+need !war:PL
+text Three colonels go to Paris with maps on which our own weak places are drawn. It is the first time that anybody there has seen them.
+takes alarm DE 3
+gives favour FR 9 showed it its own war plan;staff 97
+told Polish officers bring their war plan to Paris
+step pl_west2
+title Leave Teschen where it is
+days 30
+need !settled:sudetenland, !held:sudetenland
+text A small land with much coal and a Polish majority on some of its hills. One can want it and still not take it. The newspapers of the government learn that on a Tuesday.
+takes will -2
+gives rest teschen;drop teschen;alarm CZ -9;favour CZ 10 gave up Teschen when it could have asked for it;favour FR 7 made it up with Prague;alarm GB -2
+told Poland lets its claim to Teschen rest
+step pl_west3
+title Prague
+days 60
+need !held:sudetenland, !settled:sudetenland
+text Thirty-five divisions, the works of Pilsen, and a border that is as open to Germany as ours. Two weak neighbours have never forgiven each other that each of them is right.
+ask pact CZ
+enough -40
+lost Prague thanks us, and would rather wait and see
+soft
+takes alarm DE 6
+gives favour FR 6 has a treaty with Prague;stake on:CZ 12
+told Poland and Czechoslovakia sign that each will not be used against the other
+step pl_west4
+title Ask London before one needs it
+days 50
+need held:austria|held:sudetenland = Germany has crossed a border
+text London gives no word for nothing. It gives one to somebody who does not frighten it, has soldiers, and lies on the other side of Germany.
+ask word GB
+soft
+lost London listens, and calls it very interesting
+takes gold -4;alarm DE 5
+gives favour GB 6 keeps it informed
+told Britain gives Poland its word
+step pl_west5
+title The tenth day
+days 45
+need word:FR-PL
+text Not the bulk of the forces, and not the fifteenth day. Eight divisions, with their names, their railway stations and their hour. Gamelin signs slowly.
+takes dial floor.guns 90% for 4;gold -10
+gives firm FR 8;pledge FR 34 DE;staff 95
+told France names the divisions that will march for Poland
+
+path pl_seas
+start 1936
+picture bucharest
+title Between two seas
+weight 0
+against pl_berlin
+aim Nine states between the Baltic and the Black Sea that let nobody through.
+text Alone each of them is a morning's work for one of the great ones. Together they have a hundred and fifty divisions, the oil of Ploiești, two seas, and seventeen quarrels among themselves. It has been tried. It has always failed at the seventeen quarrels.
+wanted Piłsudski in 1920; Beck, who called it the third Europe.
+source WP_BECK
+won From Tallinn to Constanța one border guard greets the other. Nobody comes through without being asked.
+fails pactberlin = Berlin and Moscow have come to an understanding over our heads. Between two millstones there is no third Europe.
+fails beaten:PL = The country is lost. Whoever got out fights on.
+step pl_seas1
+title The road to Kaunas
+days 50
+need !held:lithuania
+text There has been war between the two for eighteen years, and nobody has shot. We say nothing about Wilno and they need not either. A train would be a beginning.
+ask pact LT
+enough -60
+soft
+lost Kaunas says that its capital is called Vilnius
+takes will -1
+gives alarm LT -8;alarm LV -3;favour LV 5 made its peace with Lithuania
+told A train goes from Wilno to Kaunas, for the first time in eighteen years
+step pl_seas2
+title Bucharest, and not only against Moscow
+days 60
+text The alliance of 1921 names one enemy. The staffs strike out the name, and nobody writes a new one in its place. There is oil in it for us, and shells for them.
+ask word RO
+soft
+lost King Carol would like to think about it until spring
+takes gold -6;alarm DE 4;alarm SU 3
+gives favour RO 8 sells it shells on credit;goods petrol 10 in 40d
+told Poland and Romania make their old alliance hold on every side
+step pl_seas3
+title Two who do not speak to each other
+days 75
+text Budapest wants Transylvania, and Bucharest has it. We put both at one table in Kraków, with a good dinner, and take the maps out of the room.
+odds 45
+odds +15 held:prague = Both have seen Prague
+odds +15 pl_seas2 = Bucharest believes us
+soft
+lost Somebody has brought a map after all
+takes staff 104
+gives favour HU 9 brought it to one table with Romania;favour RO 6 brought it to one table with Hungary;alarm HU -5;alarm RO -4
+told Hungary and Romania talk with each other in Kraków
+step pl_seas4
+title The small ones on the coast
+days 60
+text Riga and Tallinn have a million soldiers between them, if one counts everybody who can hold a rifle. What they fear is that we would come to protect them.
+ask pact LV
+enough -40
+soft
+lost Riga is neutral, and would like to stay it
+gives alarm EE -5;alarm LV -5;alarm SU 4
+told Poland and Latvia sign a treaty
+step pl_seas5
+title One staff, in a hotel in Lwów
+days 90
+need pl_seas2, pl_seas3 = Romania trusts us, and Hungary and Romania talk
+text Four languages, one map, and an agreement on which railway carries whose shells. It is not an alliance. It is the thing that alliances usually lack.
+takes gold -14;dial floor.guns 92% for 4
+gives pace RO 15 for 8;pace HU 10 for 8;pledge RO 20 DE;staff 94;will 3
+told Officers of four countries share a staff in Lwów
+
+path pl_berlin
+start 1936
+picture airfield-pl
+title With Berlin
+weight 0
+aim Danzig for a quiet border, and Germany's army against the other neighbour.
+text There is one man in Warsaw who says it aloud: Germany is the stronger, France will not come, and whoever must go with a wolf had better go in front. The police take his book out of the shops.
+text This path asks one to believe what Berlin signs. Whoever walks it lets into the house a state that murders and robs people for their descent, three million of them citizens of this one. The Report tells what it does, there and wherever it comes.
+wanted Władysław Studnicki, whose book was confiscated in the summer of 1939. Hardly anybody else would sign it.
+source WP_STUDNICKI; that the whole edition was confiscated: a Polish study, core.ac.uk/download/223069507.pdf, seen as a search extract
+won There is a treaty for twenty-five years. Nobody who has signed with Berlin has had one last for five.
+fails held:prague = Berlin has marched into Prague, half a year after it signed that it wanted nothing more. Nobody here believes the next signature.
+fails open:danzig = Berlin no longer asks. It demands.
+fails war:DE-PL = Germany is at war with us.
+step pl_berlin1
+title A treaty instead of a declaration
+days 45
+need !war:PL
+text A declaration not to use force has ten years on it, and two are gone. We offer more: no staff talks in Paris, and a German consul in every town that wants one.
+takes alarm FR 8;alarm GB 5;alarm CZ 5
+gives alarm DE -8;favour DE 7 holds no staff talks with France;guard DE -4
+told Poland tells Berlin that its staff does not talk with Paris
+step pl_berlin2
+title Danzig goes home
+days 60
+need held:austria = Berlin asks for more than before
+text The city votes for them anyway, as far as it may still vote. We keep the harbour of Gdynia, a pier and a promise. In the Sejm nobody speaks for a long time.
+takes will -10;alarm FR 8;alarm GB 6;alarm LT 3
+gives favour DE 14 gave it Danzig without a quarrel;alarm DE -8;stake on:PL -8
+told Poland does not object when Danzig joins the Reich
+step pl_berlin3
+title The other neighbour
+days 75
+text Ribbentrop speaks of Kiev, and says it like somebody who gives away what is not his. Our staff looks at the map of 1920 and at the list of its lorries.
+ask word DE
+soft
+lost Berlin has thought about it, and has something better
+takes alarm SU 14;alarm GB 8;alarm FR 8;renounce FR
+gives works SU 450;pace PL 15 for 8
+told Poland signs with Germany against the Soviet Union

@@ -100,7 +100,14 @@ std::string Campaign::rankOf(int m) const {
     const auto it = roll->ladder.find({k.nation, g});
     return it == roll->ladder.end() ? "" : it->second.rank;
 }
-std::string Campaign::titled(int m) const { if (m < 0) return ""; const std::string r = rankOf(m); return (r.empty() ? "" : r + " ") + roll->men[size_t(m)].name; }
+// Whose rank no source gives is a general all the same, if he leads a division or more: "Georges Blanchard, commander of the 1st Army" stood beside "général d'armée Charles Huntziger". Not the Red Army's, which had none before May 1940.
+std::string Campaign::titled(int m) const {
+    if (m < 0) return "";
+    const Officer& o = officers[size_t(m)];
+    std::string r = rankOf(m);
+    if (r.empty() && (o.hq >= 0 || (o.unit >= 0 && types[size_t(units[size_t(o.unit)].type)].men >= 9000))) if (const std::string& n = nations[roll->men[size_t(m)].nation].name; n != "Soviet Union") r = n == "France" ? "général" : "General";
+    return (r.empty() ? "" : r + " ") + roll->men[size_t(m)].name;
+}
 std::string Campaign::postOf(int m) const {
     if (m < 0) return "";
     const Officer& o = officers[size_t(m)];

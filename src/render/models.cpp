@@ -18,7 +18,7 @@
 
 namespace render {
 namespace {
-struct Shape { float lo[3], ext[3]; uint32_t kind, part, bones, pose; float shade[6]; uint32_t joints, spine, head; };        // matches Shape in shaders/models.glsl; bones 0: made of parts
+struct Shape { float lo[3], ext[3]; uint32_t kind, part, bones, pose; float shade[6]; uint32_t joints, spine, head, fine; };        // matches Shape in shaders/models.glsl; bones 0: made of parts
 const float kPixel1080 = 2 * std::tan(float(Camera::kFov) / 2) / 1080;
 }  // namespace
 
@@ -65,7 +65,7 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     std::vector<Shape> shapes;
     for (auto& m : pack_.models) {
         const auto& b = pack_.shades[shapes.size()];
-        Shape s{{m.lo[0], m.lo[1], m.lo[2]}, {m.ext[0], m.ext[1], m.ext[2]}, m.kind, m.part, 0, 0, {b.box[0], b.box[1], b.much, b.box[2], b.box[3], 0}, 0, 0, 0};
+        Shape s{{m.lo[0], m.lo[1], m.lo[2]}, {m.ext[0], m.ext[1], m.ext[2]}, m.kind, m.part, 0, 0, {b.box[0], b.box[1], b.much, b.box[2], b.box[3], 0}, 0, 0, 0, m.fine()};
         if (m.kind == Pack::Gun) {                                      // on the road its trails lie between the wheels: half as wide as those stand apart
             const Pack::Part* wheel = nullptr;
             for (uint32_t k = 0; k < m.parts; ++k) if (const auto& q = pack_.parts[m.part + k]; q.moves == Pack::Wheel) {
@@ -126,7 +126,7 @@ bool Models::init(Gpu& gpu, const std::string& file, Textures land, Format colou
     static constexpr uint16_t kHexagon[12] = {0, 1, 2, 0, 2, 3, 0, 3, 4, 0, 4, 5};
     hexagon_ = table(kHexagon, sizeof kHexagon);
     thing_[0][0] = gpu.pipeline(p), thing_[1][0] = gpu.pipeline(d);
-    count_.resize(pack_.models.size() * 8), pixels_.resize(count_.size());
+    count_.resize(pack_.models.size() * 16), pixels_.resize(count_.size());
     hay_.clear(), mills_.clear();
     for (auto& m : pack_.models) { const std::string_view n = pack_.names.data() + m.name; hay_.push_back(n.starts_with("Stook_") || n.starts_with("Haycock_") || n.starts_with("Hayrack_")), mills_.push_back(std::any_of(pack_.parts.begin() + m.part, pack_.parts.begin() + m.part + m.parts, [](const Pack::Part& q) { return q.moves != Pack::Fixed; })); }
     skip_ = skip, missing_ = 0, stop_ = false;
@@ -309,7 +309,7 @@ void Models::mark(const Instance& i, float dist) { add(i, dist * kReach[0] / kHo
 void Models::add(const Instance& i, float dist, bool broken) {
     const Pack::Model& m = pack_.models[i.model];
     const float d = dist * far_ / std::max(i.scale, 0.05f);
-    const uint32_t level = std::min(uint32_t(d > kReach[0]) + uint32_t(d > kReach[1]) + uint32_t(d > kReach[2]), m.levels - 1u), key = i.model * 8 + (broken ? 4 : 0) + level;
+    const uint32_t level = std::min(uint32_t(m.fine() && d > kClose) + uint32_t(d > kReach[0]) + uint32_t(d > kReach[1]) + uint32_t(d > kReach[2]), m.levels - 1u), key = i.model * 16 + (broken ? 8 : 0) + level;
     list_.push_back(i), key_.push_back(key), ++count_[key], pixels_[key] += covers(m, i.scale, dist);
 }
 void Models::end() {
@@ -321,8 +321,8 @@ void Models::end() {
     for (size_t k = 0; k < count_.size(); ++k) {
         at[k] = n;
         if (count_[k]) {
-            batches_.push_back({uint32_t(k / 8), uint32_t(k % 4), s.first + n, count_[k], (k & 4) != 0, pixels_[k]});
-            stats.triangles += int(pack_.levels[pack_.models[k / 8].level + k % 4].indices / 3 * count_[k]);
+            batches_.push_back({uint32_t(k / 16), uint32_t(k % 8), s.first + n, count_[k], (k & 8) != 0, pixels_[k]});
+            stats.triangles += int(pack_.levels[pack_.models[k / 16].level + k % 8].indices / 3 * count_[k]);
         }
         n += count_[k];
     }
@@ -351,7 +351,7 @@ void Models::draw(Textures land, bool sun) {
         gpu_->constants(push);
         for (const Batch& b : batches_) {
             const auto kind = pack_.models[b.model].kind;
-            if (b.level < 2 && kind != Pack::Aircraft && kind != Pack::House && kind != Pack::Tree && kind != Pack::Ship) gpu_->draw(6, b.count, 0, b.first);
+            if (b.level < (pack_.models[b.model].fine() ? 3u : 2u) && kind != Pack::Aircraft && kind != Pack::House && kind != Pack::Tree && kind != Pack::Ship) gpu_->draw(6, b.count, 0, b.first);
         }
     }
     for (int holes = 0; holes < 2; ++holes) {

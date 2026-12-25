@@ -1,0 +1,5 @@
+# start: WW2_LED=1 WW2_PAGE=war.on_friend+ --country France
+# The front page of a night in which one falls upon three. The paper that follows from it, "Do we march into Belgium?" (src/campaign/inward.cpp), comes only in a war that has got so far.
+meet @story:on
+wait 0.8
+shot inward1

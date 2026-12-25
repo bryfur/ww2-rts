@@ -1,0 +1,14 @@
+# When somebody next door is attacked by our enemy and calls us: how far our armies go to meet him (src/campaign/inward.cpp). For the player alone; a country nobody plays keeps to what docs/enemy.md found.
+# The first row of a pair, course "-", has the title and the text of the paper; the others are its answers, in this order. The first answer is to stay.
+# line     where they stand then: longitude latitude, from left to right as one looks at the enemy, ";" between two places. Every army that goes gets its piece of it
+# share    of a hundred divisions that lie along that border with nobody before them, so many go
+# river    who is covered by which water there, and who by none
+# needs    a country that has to be in the war on our side as well
+# question the topic of the quarter's question whose answer the staff carries out if he says nothing (data/countries/<ID>/questions.tsv), and in "answer" which answer it is, from 1; without one it is the starred one
+# The text has {n} for our divisions there. Days and distances are put in by the program on that morning. source: what the lines are taken from. The wording is ours.
+power	host	course	share	needs	line	river	text	question	answer	source
+France	Belgium	-	0				Do we march into Belgium?|Belgium has been attacked and calls us; its barriers are open. {n} of our divisions lie along that border with nobody before them. Whoever goes has to be there, and dug in, before the enemy, and is missing if the blow falls elsewhere.	Belgium: how far		WP_DYLE
+France	Belgium	Stay on the frontier	0				Bunkers and ditches, and no river worth the name from the Meuse to the sea. Belgium fights alone.			WP_DYLE
+France	Belgium	To the Escaut	50		3.72 51.05; 3.60 50.85; 3.39 50.61; 3.53 50.36	The Escaut covers us from Ghent by Tournai to the frontier.	Near and safe. Brussels and Antwerp are given up.		1	WP_DYLE
+France	Belgium	To the Dyle	75		4.40 51.22; 4.48 51.03; 4.70 50.88; 4.61 50.72; 4.70 50.57; 4.87 50.47; 4.91 50.26; 4.82 50.14	The Dyle covers us from Mechelen to Wavre, the Meuse from Namur to Givet. Between the two, at Gembloux, lie 35 km of open fields.	Brussels and Antwerp lie behind us, and the Belgians can fall back on us.		2	WP_DYLE
+France	Belgium	To Breda as well	100	Netherlands	4.78 51.59; 4.95 51.32; 4.40 51.22; 4.70 50.88; 4.61 50.72; 4.70 50.57; 4.87 50.47; 4.91 50.26; 4.82 50.14	From Antwerp to Breda there are canals and no river.	As on the Dyle, and the Dutch are not alone. Nothing is left behind for a blow elsewhere.		3	WP_DYLE

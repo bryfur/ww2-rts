@@ -190,7 +190,7 @@ std::vector<map::World::Square> Theatre::held(const Campaign& c) {
 
 // Answers first; then, once a day, whatever lies open. What was answered or came to nothing is taken away.
 void Theatre::chancellery(Game& g) {
-    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:") || id.starts_with("ally:") || id.starts_with("deal:") || id.starts_with("hold:") || id.starts_with("side:"); };        // chancellery.cpp
+    auto his = [](const std::string& id) { return id.starts_with("act:") || id.starts_with("order:") || id.starts_with("matter:") || id.starts_with("ally:") || id.starts_with("deal:") || id.starts_with("hold:") || id.starts_with("side:") || id.starts_with("inward:"); };        // chancellery.cpp
     for (size_t k = 0; k < g.answers.size();) {
         const app::PaperAnswer a = g.answers[k];
         if (a.id.starts_with("begin:")) {                       // of his own accord: the page "What we could do"
@@ -215,6 +215,7 @@ void Theatre::chancellery(Game& g) {
     }
     for (auto& f : war_->overseas) if (f.nation == war_->player) mix(f.host), mix(f.wants), mix(f.until);
     if (const auto* s = war_->choice()) mix(s->since);
+    if (war_->inward.since) mix(war_->inward.since), mix(war_->inward.said);
     if (desk_ == stamp) return;
     desk_ = stamp;
     const std::string desk = ui::office(g, "government", "The government");

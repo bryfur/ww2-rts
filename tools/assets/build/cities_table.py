@@ -691,7 +691,7 @@ EUROPE = [                                                              # one to
  ('Monte Cassino', 'MonteCassino_1', 13.813889, 41.49, 215, 0, 201, 69, 46, 'Q154372'),
  ('Tower of Belém, Lisbon', 'BelemTower_1', -9.215833, 38.691389, 180, 0, 21, 43, 34, 'Q215003'),
  ('Monastery of the Hieronymites, Lisbon', 'Jeronimos_1', -9.205601, 38.697846, 180, 0, 301, 136, 54, 'Q272781'),
- ('Praça do Comércio, Lisbon', 'PracaDoComercio_1', -9.136389, 38.7075, 180, 0, 222, 194, 40, 'Q999002'),
+ ('Praça do Comércio, Lisbon', 'PracaDoComercio_1', -9.136389, 38.70775, 180, 0, 222, 194, 40, 'Q999002; 28 m inland of it, for the bank of the map'),
  ('Castle of St George, Lisbon', 'SaoJorge_1', -9.13333, 38.71389, 200, 0, 102, 86, 20, 'Q636780'),
  ('Alexander Nevsky Cathedral, Sofia', 'NevskySofia_1', 23.332969, 42.695839, 265, 0, 50, 74, 53, 'Q43282'),
  ('National Assembly, Belgrade', 'AssemblyBelgrade_1', 20.4659, 44.8117, 225, 0, 102, 69, 50, 'none: general knowledge'),

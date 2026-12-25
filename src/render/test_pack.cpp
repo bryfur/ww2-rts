@@ -94,6 +94,8 @@ int main(int argc, char** argv) {
             for (auto l : {Pack::Vertices, Pack::Indices, Pack::Poses}) for (uint32_t k = 0; k < (l == Pack::Poses ? 1 : q.chunks.size()); ++k) b.resize(q.size(l)), good &= b.empty() || q.read(l, k, b.data());
             b.resize(q.pageBytes());
             for (uint32_t k = 0; k < q.pages; ++k) good &= q.read(Pack::Base, k, b.data()) && q.read(Pack::Surface, k, b.data());
+            b.resize(q.size(Pack::Tiny));
+            good &= b.empty() || q.read(Pack::Tiny, 0, b.data());
             return !good;
         };
         if (!broken(all.size() / 2, ~size_t(0))) fail("half a file was taken for a whole one");
@@ -115,7 +117,8 @@ int main(int argc, char** argv) {
             for (uint32_t k = 0; k < q.vertices; ++k) if (vertex[size_t(q.vertex) + k].bone[0] >= bones || vertex[size_t(q.vertex) + k].bone[1] >= bones) { fail(name + ": a part or bone that is not there"); break; }
         }
         const float w = std::max(m.foot[3] - m.foot[0], m.foot[4] - m.foot[1]), h = m.foot[5] - m.foot[2];
-        if (!(w > 0.05f && w < (m.kind == Pack::Ship || m.kind == Pack::Big ? 300 : 120) && h > (m.kind == Pack::Big ? -0.01f : 0.004f) && h < 160)) fail(name + " is " + std::to_string(w) + " m long and " + std::to_string(h) + " m high");
+        const bool mark = name.rfind("Landmark_", 0) == 0;       // the Eiffel Tower is 312 m high, the airport of Tempelhof 1,080 m long
+        if (!(w > 0.05f && w < (mark ? 1100 : m.kind == Pack::Ship || m.kind == Pack::Big ? 300 : 120) && h > (m.kind == Pack::Big ? -0.01f : 0.004f) && h < (mark ? 320 : 160))) fail(name + " is " + std::to_string(w) + " m long and " + std::to_string(h) + " m high");
         float at[3], ahead[3], up[3];
         bool fires = false;                                     // limbers and nets are of the same class
         for (uint32_t k = 0; k < m.parts; ++k) fires |= p.parts[m.part + k].moves == Pack::Elevates || p.parts[m.part + k].moves == Pack::Barrel;

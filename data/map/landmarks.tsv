@@ -1052,7 +1052,7 @@ building	Royal Palace, Naples	Landmark_PalaceNaples_1	14.249283	40.836136	251.0	
 building	Monte Cassino	Landmark_MonteCassino_1	13.813889	41.490000	320.7	0	201	69	46		place: Wikidata Q154372; set between the streets of the map
 building	Tower of Belém, Lisbon	Landmark_BelemTower_1	-9.215833	38.691389	340.2	0	21	43	34		place: Wikidata Q215003; set between the streets of the map
 building	Monastery of the Hieronymites, Lisbon	Landmark_Jeronimos_1	-9.205601	38.697846	340.2	0	301	136	54		place: Wikidata Q272781; set between the streets of the map
-building	Praça do Comércio, Lisbon	Landmark_PracaDoComercio_1	-9.136389	38.707500	340.2	0	222	194	40		place: Wikidata Q999002; set between the streets of the map
+building	Praça do Comércio, Lisbon	Landmark_PracaDoComercio_1	-9.136389	38.707750	340.2	0	222	194	40		place: Wikidata Q999002; 28 m inland of it, for the bank of the map; set between the streets of the map
 building	Castle of St George, Lisbon	Landmark_SaoJorge_1	-9.133330	38.713890	320.2	0	102	86	20		place: Wikidata Q636780; set between the streets of the map
 building	Alexander Nevsky Cathedral, Sofia	Landmark_NevskySofia_1	23.332969	42.695839	277.4	0	50	74	53		place: Wikidata Q43282; set between the streets of the map
 building	National Assembly, Belgrade	Landmark_AssemblyBelgrade_1	20.465900	44.811700	315.3	0	102	69	50		place: Wikidata none: general knowledge; set between the streets of the map

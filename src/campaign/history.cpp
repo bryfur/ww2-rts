@@ -45,7 +45,7 @@ void Campaign::bind() {
         Nations foes;
         for (size_t o = 1; o < size_t(here()); ++o) if (power.foes.has(o) && !all.has(o) && !land.friends.has(o)) {
             // One without land there comes by leave of an ally who has some, and is at war with the same: Germany, once Italy fights.
-            const Nations& on = command(uint8_t(k)) ? east : there;
+            const Nations& on = isCommand(uint8_t(k)) ? east : there;
             bool near = on.has(o);
             for (size_t a = 1; a < size_t(here()) && !near; ++a) near = nations[o].friends.has(a) && on.has(a) && power.foes.has(a);
             if (near) foes |= wards(uint8_t(o));
@@ -57,7 +57,7 @@ void Campaign::bind() {
             for (size_t q : {k, o}) if (known[q].size() != units.size()) known[q].assign(units.size(), {});
             land.foes.add(o), nations[o].foes.add(k), nations[o].friends.drop(k), land.friends.drop(o);
             stocked(uint8_t(k));
-            if (command(uint8_t(k))) continue;                  // its power's own troops, and its staff leads them
+            if (isCommand(uint8_t(k))) continue;                  // its power's own troops, and its staff leads them
             // Its own army has no part in it: it leaves the frontier to the power's troops and guards the capital and what lies round it.
             const int home_ = seat(uint8_t(k));
             for (Unit& u : units) if (u.nation == k && u.inField()) u.held = true;        // no staff of the war has a say in it

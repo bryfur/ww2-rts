@@ -1002,7 +1002,7 @@ public:
     void wake();                                                // between two hours
     std::shared_ptr<const Arrays> arrays;                       // who takes the field there then; null: nobody. Never changes
     uint8_t commandOf(uint8_t power) const { if (arrays) for (auto& k : arrays->commands) if (k.power == power) return k.nation; return power; }       // who stands for it on the further chart: itself, or its command
-    bool command(uint8_t n) const { if (arrays) for (auto& k : arrays->commands) if (k.nation == n) return true; return false; }
+    bool isCommand(uint8_t n) const { if (arrays) for (auto& k : arrays->commands) if (k.nation == n) return true; return false; }
     std::vector<Type> types;                                    // never changes either
     std::vector<Passage> passages;                              // nor these two: what is still to come
     std::vector<Change> changes;                                // what became of formations, in order of date

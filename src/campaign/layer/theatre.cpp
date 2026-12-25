@@ -182,7 +182,7 @@ std::vector<map::World::Square> Theatre::held(const Campaign& c) {
     const Ground::Sheet& s = r.sheets[1];
     const int dx = int(std::lround((s.x0 - map::east(1) - map::kX0) / kCell)), dy = int(std::lround((s.y0 - map::kY0) / kCell));
     for (int q = s.row * r.w; q < int(r.size()); ++q) if (r.land[size_t(q)]) if (const int k = r.pieceOf(q); k >= 0) {
-        const uint8_t his = c.command(c.owner[size_t(q)]) ? c.master(c.owner[size_t(q)]) : c.owner[size_t(q)];
+        const uint8_t his = c.isCommand(c.owner[size_t(q)]) ? c.master(c.owner[size_t(q)]) : c.owner[size_t(q)];
         if (his != c.farHolds[size_t(k)] && his < c.farLand->realm.size() && c.farLand->realm[his]) out.push_back({uint16_t(r.x(q) + dx), uint16_t(r.y(q) - s.row + dy), c.farLand->realm[his]});
     }
     return out;

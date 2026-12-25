@@ -780,7 +780,8 @@ void States::carry(int r) {
         auto l = joinsAgainst(a);
         if (l.empty()) l = a.about;                             // an answer that goes to war there and then, whatever the others do
         const std::string text = l.size() == a.about.size() ? a.text : does(a.power, " declares war on ") + us(l[0]);          // "on France and Britain", and only one of them still fights
-        for (int x : l) war(a.power, x, -1, x == l[0] ? text : who + " is now at war with " + us(x) + " as well");
+        for (int x : l) war(a.power, x, -1, x == l[0] || l.size() == a.about.size() ? text :        // one sentence that names them all, and one line in the diary
+            who + " is now at war with " + us(x) + " as well");
         // Whoever stands in that war already beside one of them goes by its word (pledged): what others think of its word (promised) is for wars that are still to come.
         for (int p = 0; p < int(data->powers.size()); ++p) if (p != a.power && std::any_of(l.begin(), l.end(), [&](int x) { return p != x && (last_.side[p].foes & last_.side[x].foes & ~bit(a.power)) && pledged(p, x, -1) >= 12; })) war(a.power, p, -1, who + " is now at war with " + us(p) + " as well");
         break;

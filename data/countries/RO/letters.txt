@@ -739,7 +739,7 @@ writer The Soviet Commander at Izmail
 title The river has moved
 place 29.45 45.30 the Danube delta
 sign anchor
-need held:bessarabia, !war:RO
+need held:bessarabia, since:bessarabia-3, !war:RO
 weight 72
 days 8
 text The Commander writes that the main arm of the Danube is not where the map shows it, and that some islands of ours are therefore his. To make sure he has already landed on them. Two monitors lie behind a bend, with their covers off.
@@ -764,7 +764,7 @@ writer General Erik Hansen, military mission
 title Instructors, with their lorries
 place 26.02 44.94 Ploiești
 sign tents
-need held:transylvania, !war:RO, !beaten:DE
+need anew:RO, held:transylvania, !war:RO, !beaten:DE
 weight 90
 days 6
 text You have asked for a few officers, says the General, who can hardly be called a few. He has a division with him, and guns against aircraft for the oil. He will teach our troops everything that he knows. How long that takes he does not say.

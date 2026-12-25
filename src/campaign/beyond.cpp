@@ -205,8 +205,9 @@ int lay(Campaign& c, const Ground& other, const map::Globe& globe, int day, cons
         g->pieces.assign(g->size() - first, -1);
         for (size_t q = first; q < g->size(); ++q) if (const uint16_t a = g->earth16[q]; a && a < of.size()) g->pieces[q - first] = of[a];
     }
-    c.europe = c.ground, c.atlas = std::move(g);
+    c.europe = c.ground, c.atlas = g;
     if (!folder.empty()) readArrays(folder, c, notes);
+    seat(*g, c);
     return none;
 }
 }  // namespace campaign

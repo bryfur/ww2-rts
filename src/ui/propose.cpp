@@ -12,6 +12,7 @@ namespace ui {
 using namespace campaign;
 constexpr float kWide = 304, kEdge = 12;
 int breadAhead(const app::Game& g, const campaign::Country& k, int& year);          // economy.cpp
+static std::string low(std::string s) { if (s.size() > 1 && !(s[1] >= 'A' && s[1] <= 'Z')) s[0] = char(std::tolower(static_cast<unsigned char>(s[0]))); return s; }
 static std::string bare(const std::string& s) { return s.substr(0, s.find(" (")); }
 
 bool Ui::pageLies() const { return works_.open || lab_.open || intel_.open || pathsOpen_ || couldOpen_ || ordersOpen_ || seaPage_ || airPage_ || tonight_ || person_.open || abroad_.ally; }
@@ -110,7 +111,7 @@ Ui::Bid Ui::proposalOf(app::Game& g, const std::string& key) {
         q.who = name + " has no commander", q.text = "Its chief of staff leads. He asks where a commander would decide." + [&] { const auto who = c.candidates(h, 1); return who.empty() ? std::string() : " The General Staff proposes " + c.titled(who[0]) + "."; }(), q.word = "Look at it", q.id = "men:" + std::to_string(h);
         q.go = [this, &g, h] { postOpen(g, h); };
     } else if (key == "could") {
-        for (auto& x : could_) if (!couldSeen_.count(x.id) && !x.id.starts_with("send:") && !x.id.starts_with("drill") && x.text.find("It is sending no more for now") == std::string::npos && !(torn && (x.id.starts_with("place:") || x.id.starts_with("attack:")))) { q.who = "The cabinet proposes", q.text = x.title + ".", q.id = x.id; break; }
+        for (auto& x : could_) if (!couldSeen_.count(x.id) && !x.id.starts_with("send:") && !x.id.starts_with("drill") && x.text.find("It is sending no more for now") == std::string::npos && !(torn && (x.id.starts_with("place:") || x.id.starts_with("attack:")))) { q.who = "The cabinet proposes", q.text = x.title + (x.word.empty() ? "" : ": " + low(x.word)) + ".", q.id = x.id; break; }
         if (!q.id.empty()) q.go = [this, id = q.id] { couldOpen_ = true, couldDay_ = -1, couldAt_ = couldTop_ = couldRead_ = 0, couldSaid_.clear(), couldWant_ = id; };
     }
     return q;

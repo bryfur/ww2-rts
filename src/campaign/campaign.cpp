@@ -49,6 +49,7 @@ void Campaign::begin() {
 
 void Campaign::fitTo(const std::shared_ptr<const Ground>& on) {
     const size_t was = ground->size(), n = on->size(), towns = ground->cities.size();
+    if (on == europe) command(false);
     ground = on;
     for (auto [v, none] : {std::pair{&owner, uint8_t(0)}, {&law, uint8_t(0)}, {&track, uint8_t(100)}}) v->resize(n, none);
     trains.resize(n), flow.resize(n), haul.resize(n);
@@ -66,7 +67,8 @@ void Campaign::fitTo(const std::shared_ptr<const Ground>& on) {
 
 void Campaign::wake() {
     if (!atlas || awake()) return;
-    fitTo(atlas), spread(), raiseWorks(), weather();
+    fitTo(atlas), spread(), given(), raiseWorks(), weather();
+    command(true);
     if (arrays) takeField();
     rebuild();
     if (arrays && reports) for (int by = 1; by < kFar; ++by) if (pictures(uint8_t(by))) for (int n = kFar; n < here(); ++n) if (!nations[size_t(n)].name.empty() && !friends(uint8_t(by), uint8_t(n))) peacetime(uint8_t(by), uint8_t(n));       // what attachés had written home of them

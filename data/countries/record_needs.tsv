@@ -122,14 +122,21 @@ ES	1940-06	1940-11	Companys		beaten:FR
 ES	1940-06	1940-11	Zugazagoitia		beaten:FR	
 ES	1941-07	1941-10	war against the Soviet Union		war:DE-SU	
 ES	1941-07	1941-10	on the Volkhov		war:DE-SU	
-PL	1939-09	1941-12	Germany		war:DE-PL	
-PL	1939-09	1941-12	Germany		beaten:PL	
+PL	1939-09	1941-05	Germany		war:DE-PL	
+PL	1939-09	1941-05	Germany		beaten:PL	
+PL	1941-06	1941-12	Auschwitz		war:DE-PL	
+PL	1941-06	1941-12	Auschwitz		beaten:PL	
+PL	1941-06	1941-12	Chelmno		war:DE-PL	
+PL	1941-06	1941-12	Chelmno		beaten:PL	
+PL	1941-06	1941-12	in the occupied east		beaten:PL,war:DE-SU	Germany and those who murdered under its rule, where the Red Army had been
 PL	1939-09	1941-05	Soviet Union		fought:polandeast	
 PL	1941-06	1941-12	Soviet Union		fought:polandeast,war:DE-SU	
 PL	1939-09	1941-05	Soviet Union		held:polandeast	
 PL	1941-06	1941-12	Soviet Union		held:polandeast,war:DE-SU	
-PL	1939-09	1939-09	arrested Germans		war:DE-PL	
-PL	1939-09	1939-09	arrested Germans		beaten:PL	
+PL	1939-09	1939-09	Germans of the country arrested		war:DE-PL	
+PL	1939-09	1939-09	Germans of the country arrested		beaten:PL	
+PL	1939-09	1939-09	several thousand Ukrainians		war:DE-PL	
+PL	1939-09	1939-09	several thousand Ukrainians		beaten:PL	
 PL	1939-09	1939-09	Bydgoszcz		war:DE-PL	
 PL	1939-09	1939-09	Bydgoszcz		beaten:PL	
 PL	1939-09	1939-09	Ukrainian nationalists		war:DE-PL	
@@ -138,10 +145,10 @@ PL	1939-09	1939-09	Troops and police shoot		war:DE-PL
 PL	1939-09	1939-09	Troops and police shoot		beaten:PL	
 PL	1939-09	1939-09	leave Bereza		fought:polandeast	
 PL	1939-09	1939-09	leave Bereza		held:polandeast	
-PL	1940-08	1940-10	Polish government in exile		beaten:PL	
+PL	1940-08	1940-10	The government of Poland in exile		beaten:PL	
 PL	1941-09	1941-09	General Anders		beaten:PL,war:DE-SU	
-PL	1938-10	1938-10	Teschen		held:sudetenland	
-PL	1938-09	1938-09	Olza		held:sudetenland	
+PL	1938-10	1938-10	Teschen	teschen	held:teschen	
+PL	1938-09	1938-09	Olza	teschen	held:teschen	
 PL	1939-03	1939-04	Carpathian		held:prague	
 JP	1936-02	1936-02	Officers of the Tokyo garrison	officersrise	officersrise	told with the act
 JP	1937-07	1941-12	in China		war:JP-CN	what came of the war in China; the rest is told in every world

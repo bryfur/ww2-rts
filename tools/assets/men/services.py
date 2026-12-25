@@ -47,7 +47,7 @@ LOOKS.update(PolishRailwayman=wear((P_RAIL, (bag,)), (dict(OVERALL, hat=round_ca
 # ---- Nurses ----  light frock, white apron and kerchief
 nurse = lambda frock, face=0, more=(): civil.woman(civil.has(g.coif, WHITE), frock, frock, '#cfccc2', hem=0.42, low='long_skirt', flare=0.040, stockings='#c0bbb0', shoes='#3a3632', face=face, more=more)
 for land, frock in (('Polish', '#989fa6'), ('German', '#93959b'), ('French', '#b9bab8'), ('Soviet', '#b5b4ac'), ('British', '#8c93a0')):
-    LOOKS[land + 'Nurse'] = [lambda q, d=nurse(frock, i): civil.person(q, d) for i in ((0, 2) if land in ('Polish', 'German') else (1,))]
+    LOOKS[land + 'Nurse'] = [civil.one(nurse(frock, i)) for i in ((0, 2) if land in ('Polish', 'German') else (1,))]
     SIZE[land + 'Nurse'] = 0.93
 
 # ---- Sailors ----  blue in the cool, white in summer; a jacket over it on watch

@@ -685,6 +685,16 @@ template <class A> void Campaign::visit(A& a) {
         a.list(inward.ways, [&](Inward::Way& w) { all(w.course, w.divisions, w.first, w.last, w.foe), a.list(w.hqs, [&](int32_t& h) { a.number(h); if (h < 0 || size_t(h) >= hqs.size()) a.ok = false; }); if (!courses || w.course < 0 || size_t(w.course) >= courses->size()) a.ok = false; });
         if (!inward.host || inward.host >= kNations) a.ok = false;
     }
+    // The seas beyond the chart, src/navy/ocean.cpp: only if anybody is under way there. It begins with a 34.
+    bool oceans = sea && sea.ocean;
+    if constexpr (A::reading) oceans = a.ok && a.p != a.end && *a.p == 34, sea.ocean = {};
+    if (oceans) {
+        uint8_t mark = 34, version = 1;
+        all(mark, version);
+        if (version != 1 || !sea) a.ok = false;
+        else sea.visitOcean(a);
+    }
+    if constexpr (A::reading) if (a.ok && sea) sea.clocks();
     // Last of all, and only in a war where the player's armies wait for him: every other war has the bytes, and the hash, it had before this was there.
     bool his = waits;
     if constexpr (A::reading) { his = a.ok && a.p != a.end; if (his && *a.p != 1) a.ok = false; }         // a part nobody here knows, or one out of its turn
@@ -840,7 +850,8 @@ bool Campaign::load(const std::vector<uint8_t>& b) {
     for (auto& s : c.seen_) s.clear();
     for (auto& t : c.threat_) t.clear();
     *this = std::move(c);
-    forts_.clear(), raiseWorks(), rights(), skies_.reset(), monthsSet_ = false, weather(), rebuild(), believe(), outfit();
+    if (awake()) command(true);
+    forts_.clear(), raiseWorks(), rights(), given(), skies_.reset(), monthsSet_ = false, weather(), rebuild(), believe(), outfit();
     if (cabinets) cabinets.states.renew(view());
     eras();
     if (reports) rims();

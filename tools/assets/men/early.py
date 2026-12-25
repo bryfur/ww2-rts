@@ -18,7 +18,7 @@ from dress import tone, look, GERMAN, POLISH, BLACK_BOOT, P_BOOT, belt_kit, thre
 
 LOOKS = {}
 M18 = ('m18', tone('#5a5f54'))
-OLD = dict(GERMAN, collar=(tone('#6d6f5a'), 'patches'), hat=M18, tin=tone('#5d6250'))
+OLD = dict(GERMAN, collar=(tone('#676d61'), 'patches'), hat=M18, tin=tone('#5d6250'))
 LOOKS.update(
     GermanEarlyRifle=[look(OLD, 'Kar98k', a.G_FIGHT, None, 0, 0), look(OLD, 'Kar98k', a.G_MARCH, None, 1, 1), look(GERMAN, 'Kar98k', belt_kit + (mess,), M18, 2, 2), look(GERMAN, 'Kar98k', a.G_MARCH2, None, 0, 3)],
     GermanEarlyLmg=[look(OLD, 'MG34', a.G_GUNNER, None, 1, 1)],

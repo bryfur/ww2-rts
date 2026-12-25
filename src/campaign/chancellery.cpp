@@ -171,7 +171,7 @@ struct Desk {
         case E::Urge: {
             const auto& a = d.acts[size_t(e.a)];
             if (a.power != me || (!a.lead && !a.desk && !a.own && a.what == states::Row::Mark)) t += (e.value > 0 ? " It makes this more likely: " : " It makes this less likely: ") + low(a.text) + ".";       // nobody's to decide
-            else t += (e.value > 0 ? " Our government wants this more: " : " Our government wants this less: ") + (a.what == states::Row::Claim ? low(d.questions[size_t(a.about[0])].title) : a.text) + ".";
+            else t += std::string(" Our government will come back ") + (e.value > 0 ? "sooner" : "later, if at all,") + " with this: " + (a.what == states::Row::Claim ? low(d.questions[size_t(a.about[0])].title) : a.text) + ".";
             break;
         }
         case E::Favour: t += " " + (e.a < 0 ? "Everybody" : upper(the(e.a))) + " will remember that we have " + e.key + ". It counts whenever we ask it for something."; break;
@@ -920,6 +920,7 @@ std::vector<Could> could(const Campaign& c) {
         Could x;
         x.id = "do:" + a.id, x.title = m.title, x.text = m.text, x.days = days;
         x.price = a.what == states::Row::Choose ? "There is more than one way. The paper sets them out." : m.answers.empty() ? "" : m.answers[0].price;
+        if (a.what != states::Row::Choose && !m.answers.empty()) x.word = m.answers[0].word;
         if (a.what != states::Row::Choose && !m.answers.empty()) x.signs = m.answers[0].signs;           // what it brings and costs, in numbers
         out.push_back(std::move(x));
     }

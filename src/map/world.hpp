@@ -117,6 +117,7 @@ std::vector<Pillbox> pillboxes(const Fort& f);
 
 // How people build, by region (data/map/regions.tsv). `stems` are the names under which its models go, best first: a
 // cottage of this region is Cottage_<stem>_1, _2, ...; the next stem is taken where the first has none.
+constexpr size_t kMostRegions = 96;            // of them all: those of regions.tsv, and one for each kind of city with houses of its own
 struct Region {
     std::string name;
     std::vector<std::string> stems;

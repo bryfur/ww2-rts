@@ -2,14 +2,13 @@
 tex.py
 leaves.py
 trees.py
-tropics.py page
-tropics.py
 farm_pl.py
 yard.py
 farm_east.py
 farm_west.py
 farm_rest.py
 farm_asia.py
+farm_orient.py
 towns.py
 sacred.py
 public.py
@@ -53,6 +52,8 @@ berlin.py 1
 berlin.py 2
 homes_berlin.py page
 homes_berlin.py
+tropics.py page
+tropics.py
 quays.py
 moscow.py all
 homes_moscow.py both
@@ -64,3 +65,22 @@ prague.py all
 homes_prague.py both
 budapest.py all
 homes_budapest.py both
+levant.py all
+orient.py all
+homes_cities.py athens both
+homes_cities.py istanbul both
+homes_cities.py cairo both
+homes_cities.py cairene both
+homes_cities.py levantine both
+homes_cities.py maghrebi both
+homes_cities.py baghdadi both
+warsaw.py all
+homes_cities.py warsaw both
+leningrad.py all
+homes_cities.py leningrad both
+cologne.py all
+homes_cities.py cologne both
+spain.py all
+homes_cities.py madrid both
+homes_cities.py barcelona both
+europe.py all

@@ -34,9 +34,9 @@ private:
     enum Where { Wood, Field, Small_, kWheres };
     std::vector<uint32_t> weight_;                              // by model
     uint32_t pick(const std::vector<uint32_t>& of, uint32_t chance) const;
-    std::vector<uint32_t> houses_[map::kThingKinds][64];        // by region
-    std::vector<uint32_t> plants_[map::kThingKinds][kWheres][64];       // by region too
-    std::vector<uint32_t> ruins_[64];                           // of bunkers, by region
+    std::vector<uint32_t> houses_[map::kThingKinds][map::kMostRegions];        // by region
+    std::vector<uint32_t> plants_[map::kThingKinds][kWheres][map::kMostRegions];       // by region too
+    std::vector<uint32_t> ruins_[map::kMostRegions];                           // of bunkers, by region
     std::vector<int> fixtures_;                                 // the same of World::fixtureModels
     std::vector<int> marks_;                                    // the model of each of the world's landmarks, -1: none
     std::vector<float> fit_;                                    // of plants, by model

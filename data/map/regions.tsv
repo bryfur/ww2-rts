@@ -35,6 +35,12 @@ Netherlands	Dutch,LowGerman,French	Netherlands	3.2	50.7	7.3	53.7	-1000
 Britain and Ireland	British,Belgian	United Kingdom,Ireland,Isle of Man,Jersey,Guernsey	-11.0	49.0	2.0	61.0	-1000
 Scandinavia and Finland	Nordic,Russian	Sweden,Norway,Finland,Iceland	-25.0	54.0	33.0	72.0	-1000
 Italy	Italian,Mediterranean,French	Italy	6.0	35.0	19.0	47.5	-1000
+the Maghreb and Tripolitania	Maghreb,Mediterranean,French	*	-17.0	15.0	15.5	35.7	-1000
+the coast of Algeria and Tunisia	Maghreb,Mediterranean,French	*	-2.3	35.7	11.4	37.4	-1000
+Egypt and Cyrenaica	Nile,Mediterranean,French	*	15.5	15.0	34.15	33.1	-1000
+Palestine, Transjordan and Lebanon	Levant,Nile,Mediterranean,French	*	34.15	29.2	39.0	34.4	-1000
+Syria	Levant,Nile,Mediterranean,French	*	35.0	34.4	42.4	36.9	-1000
+Mesopotamia and Arabia	Nile,Mediterranean,French	*	34.15	12.0	60.0	36.9	-1000
 Spain and Portugal	Spanish,Mediterranean,French	Spain,Portugal	-19.0	27.0	5.0	44.0	-1000
 Mediterranean	Mediterranean,French	*	-180	-90	180	46.6	-1000
 elsewhere	German	*	-180	-90	180	90	-1000

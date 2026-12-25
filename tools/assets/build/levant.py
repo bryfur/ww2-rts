@@ -75,12 +75,12 @@ def pontoon(l, L=466):                                                  # the fl
 def pyramid(a, h, tint=SN, cased=0.0, small=0, seed=1):
     """Courses of worn stone, some rows gone from its top; cased: the share at the top that keeps its smooth coat."""
     def f(l):
-        m = Stone(l); n = (34, 20, 9, 3)[l]; r = np.random.default_rng(seed); q = lambda s, z: [(-s, -s, z), (s, -s, z), (s, s, z), (-s, s, z)]; A = a / 2; H = h; top = .018
+        m = Stone(l); n = (max(24, round(h / 1.6)), max(14, round(h / 3.4)), 1 + bool(cased), 1 + bool(cased))[l]; r = np.random.default_rng(seed); q = lambda s, z: [(-s, -s, z), (s, -s, z), (s, s, z), (-s, s, z)]; A = a / 2; H = h; top = .018
         for i in range(n):
-            t0, t1 = i / n, (i + 1) / n; s0, s1 = A * (1 - t0 * (1 - top)), A * (1 - t1 * (1 - top)); z0, z1 = -4 if not i else H * t0, H * t1; c = t0 >= 1 - cased and cased
-            if c and i and t0 - 1 / n < 1 - cased: s0 += 1.6; m.poly(q(s0, z0)[::-1], 'smooth', dim_(tint, .5))
-            step = .55 if not c and l < 3 else 1.0; k = s1 + (s0 - s1) * (1 - step) * 0; sm = s0 - (s0 - s1) * step if l < 3 and not c else s1
-            P, Q = q(s0, z0), q(sm, z1); tone = dim_(tint, 1.12 if c else .92 + .14 * r.random()); [m.poly([P[j], P[(j + 1) % 4], Q[(j + 1) % 4], Q[j]], 'smooth' if c else 'rust', tone) for j in range(4)]
+            t0, t1 = (i / n, (i + 1) / n) if l < 2 else ([0, 1 - cased, 1] if cased else [0, 1])[i:i + 2]; s0, s1 = A * (1 - t0 * (1 - top)), A * (1 - t1 * (1 - top)); z0, z1 = -4 if not i else H * t0, H * t1; c = t0 >= 1 - cased and cased
+            if c and i and (l > 1 or t0 - 1 / n < 1 - cased): s0 += 1.6; m.poly(q(s0, z0)[::-1], 'smooth', dim_(tint, .5))
+            step = .30 if not c and l < 2 else 1.0; k = s1 + (s0 - s1) * (1 - step) * 0; sm = s0 - (s0 - s1) * step if l < 2 and not c else s1
+            P, Q = q(s0, z0), q(sm, z1); tone = dim_(tint, 1.12 if c else .92 + .14 * r.random()); [m.poly([P[j], P[(j + 1) % 4], Q[(j + 1) % 4], Q[j]], 'smooth' if c else 'rust', tone, plain=l > 1) for j in range(4)]
             if sm > s1 + .01: P, Q = q(sm, z1), q(s1, z1); [m.poly([P[j], P[(j + 1) % 4], Q[(j + 1) % 4], Q[j]], 'gravel', dim_(tint, 1.1), n=(0, 0, 1)) for j in range(4)]
         lid(m, [(p[0], p[1]) for p in q(A * top, 0)], H, 'smooth', tint)
         if small: [m.box(-A - 40 - 14 * 0 + 0, y - 9, -2, -A - 22, y + 9, 5, 'rust', tint) for y in (-60, -20, 20)]

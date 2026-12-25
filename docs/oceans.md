@@ -19,4 +19,8 @@ course turns, with ways between them that are measured over the ball. Whoever is
 - Whoever is called elsewhere in the middle of an ocean goes on or turns back, whichever is shorter, from where he is.
 - Saved as part 34 of a war, by the names of the points, only if somebody is under way. An older war gets clocks that fit when it is opened (`clocks()`).
 
-Liverpool to Rangoon is 7,990 sea miles through Suez, 33 days at ten knots, and 11,630 round the Cape, 48 days; San Francisco to Manila 6,220; Kobe to Truk 1,880.
+Liverpool to Rangoon is 7,994 sea miles through Suez, 33 days at ten knots, and 11,632 round the Cape, 48 days.
+
+**Held against a table.** 28 distances of *Distances Between Ports*, Pub. 151, 11th edition (U.S. National Geospatial-Intelligence Agency, 2001; a work of the American government, in the public domain there) stand in `out/test_oceans`; all agree
+within five per cent and forty miles, most within two per cent (San Francisco to Manila 6,230 against 6,221, Yokohama to Singapore 2,875 against 2,889, Rangoon to Port Said 4,681 against 4,696). Farthest off: Colombo to Rangoon (1,182 against 1,268)
+and Hong Kong to Manila (588 against 631), for ours end where open water begins and the table's at the quays; Yokohama to Hong Kong (1,673 against 1,585) and Kobe to Vladivostok (856 against 805), where the net goes round by a point too many.

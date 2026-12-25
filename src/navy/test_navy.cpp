@@ -236,6 +236,7 @@ int main(int argc, char** argv) {
         int crowd = 0, all_ = 0;
         for (auto& q : uk.sea.squadrons) if (q.nation == uk.player && !q.ships.empty() && q.kind == Kind::Destroyer && q.station < 0) ++all_, crowd += q.home >= 0 && uk.sea.book->ports[size_t(q.home)].name == "Glasgow";
         check(crowd * 3 < all_, "destroyer squadrons gone to Glasgow, of forty", crowd);
+        const Nations us = uk.nations[uk.player].friends | Nations{uk.player};
         if (whole) {
         // A division over the Channel: asked, ordered, saved on the way, landed and sent on by rail; and a second one called back.
         auto unit = [&](const char* id) { for (int i = 0; i < int(uk.units.size()); ++i) if (uk.units[size_t(i)].id == id) return i; return -1; };
@@ -401,7 +402,6 @@ int main(int argc, char** argv) {
             for (; h < 24 * 90 && count() < 3; ++h) f.step();
             check(there == 3, "and all come over in the end: hours", h);
         }
-        const Nations us = uk.nations[uk.player].friends | Nations{uk.player};
         // The enemy's escorts are not offered it, and cannot be sent with it.
         {
             int found = 0, wrong = 0;

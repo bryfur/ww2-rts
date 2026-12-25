@@ -9,8 +9,7 @@
 
 namespace campaign {
 namespace {
-constexpr int kMany = 5;                                        // divisions and brigades of a side that find room there. Ours, as all that follows
-constexpr double kDaily = 0.012;                                // of its men that a side loses in a day against one as strong: at Lake Khasan the Soviet side lost some four thousand of twenty in eleven days
+constexpr double kDaily = 0.012;                                // ours: of its men that a side loses in a day against one as strong, whatever the place
 }
 
 void readAffrays(const std::string& folder, Campaign& c, Arrays& out) {
@@ -21,7 +20,7 @@ void readAffrays(const std::string& folder, Campaign& c, Arrays& out) {
     for (size_t i = 0; i < t.rows.size(); ++i) for (size_t k = 0; k < q.size(); ++k) if (q[k].id == t.at(i, "question")) {
         double x, y;
         map::project(1, std::atof(t.at(i, "lon").c_str()), std::atof(t.at(i, "lat").c_str()), x, y);
-        if (const int cell = c.atlas->cellAt(x, y); cell >= 0) out.borders.push_back({t.at(i, "question"), t.at(i, "name"), int16_t(k), int16_t(t.number(i, "reach")), cell});
+        if (const int cell = c.atlas->cellAt(x, y); cell >= 0) out.borders.push_back({t.at(i, "question"), t.at(i, "name"), int16_t(k), int16_t(t.number(i, "reach")), int16_t(std::max(1, t.number(i, "room"))), cell});
     }
 }
 
@@ -50,7 +49,7 @@ void Campaign::affrays() {
             const bool ours = u.nation == by || friends(u.nation, by), his = u.nation == commandOf(of) || friends(u.nation, commandOf(of)) || (command(u.nation) && cabinets.power[master(u.nation)] >= 0 && cabinets.power[master(u.nation)] != k.claimant && cabinets.states.vouched(cabinets.power[master(u.nation)], b.question, k.claimant));
             if (ours != his) near[his].push_back({m, int(i)});
         }
-        for (auto& l : near) { std::sort(l.begin(), l.end()); if (l.size() > size_t(kMany)) l.resize(size_t(kMany)); }
+        for (auto& l : near) { std::sort(l.begin(), l.end()); if (l.size() > size_t(b.room)) l.resize(size_t(b.room)); }
         if (near[0].empty() || near[1].empty()) continue;
         if (at_ == affray.end()) {
             affray.push_back({b.id, by, of, hour / 24, {0, 0}}), at_ = affray.end() - 1;

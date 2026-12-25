@@ -849,7 +849,7 @@ struct Arrays {
     std::vector<Way> ways;
     struct River { std::string name; int16_t draught[12] = {}, tons = 0; std::vector<int32_t> cells; };       // for ships: data/world/china_rivers.tsv. draught: by month, decimetres, 0: shut; cells: squares of land along it, one after the other
     std::vector<River> rivers;
-    struct Border { std::string id, name; int16_t question = 0, reach = 0; int32_t cell = -1; };       // where two may fight without a war: data/world/borderfights.tsv
+    struct Border { std::string id, name; int16_t question = 0, reach = 0, room = 1; int32_t cell = -1; };       // where two may fight without a war: data/world/borderfights.tsv
     std::vector<Border> borders;
 };
 

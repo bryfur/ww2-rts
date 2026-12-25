@@ -80,7 +80,7 @@ void Ui::seaRowsPage(Paint& p, app::Game& g, Rect sheet) {
         p.gauge({bx, cy - 4 * s, bx + 36 * s, cy + 4 * s}, float(w.ready) / float(std::max(1, w.all)), w.ready * 2 < w.all ? kRed : kWell);
         hots_.push_back({r, [this, &g, key = w.key, name = w.name] {
             if (key < 0) { harbour_ = harbour_ == name ? "" : name; if (g.squadron >= 0) chooseSea(g, -1); return; }
-            if (g.squadron == key && g.formations.empty()) { const auto at = g.war->sea.lead(key, 0); if (g.war->sea.squadrons[size_t(key)].station < 0) g.lookAt(at.x, at.y, 60e3); }       // again: to where it is
+            if (g.squadron == key && g.formations.empty()) { const auto at = g.war->sea.lead(key, 0); navy::Navy::Abroad a; if (g.war->sea.squadrons[size_t(key)].station < 0) g.lookAt(at.x, at.y, 60e3); else if (g.war->sea.abroad(key, a)) { double x_, y_; map::ball::toChart(0, a.at, x_, y_), g.lookAt(x_, y_, 5e6); } }       // again: to where it is
             else chooseSea(g, key);
         }, [this](int d) { seaTop_ -= d; }, (w.key < 0 ? "harbour:" : "squadron:") + w.name});
     }

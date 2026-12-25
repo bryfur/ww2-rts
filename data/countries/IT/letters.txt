@@ -567,7 +567,7 @@ writer The Chief of Protocol
 title Six days in May
 place 14.27 40.84 Naples
 sign anchor
-need held:austria, axis, season:3-5, !beaten:DE
+need held:austria, axis, season:3-5, !beaten:DE, !war:DE
 weight 66
 days 9
 text Hitler comes for six days, with five hundred people, all of whom wear uniform. In the bay of Naples ninety submarines are to dive at the same moment and to come up again at the same moment. The Navy has asked for calm weather.

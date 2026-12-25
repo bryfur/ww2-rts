@@ -451,3 +451,92 @@ ground	Spanish Steps, ground	square	12.482766	41.905604	20.0	0	70	46			read off 
 ground	Capitol, slope	grove	12.482854	41.892768	30.0	0	110	60			read off the streets of the map
 ground	Vatican gardens	grove	12.450564	41.902944	355.0	0	260	420			read off the streets of the map
 ground	Piazza dei Cinquecento	square	12.500697	41.902768	44.0	0	180	110			read off the streets of the map
+building	St Stephen's Cathedral, Vienna	Landmark_Stephansdom_1	16.373256	48.208427	240.3	0	74	108	136		place: Wikidata Q5943; set between the streets of the map
+building	Hofburg, new castle	Landmark_NeueBurg_1	16.365993	48.204990	225.0	0	194	80	31		place: Wikidata Q46242; set between the streets of the map
+building	Hofburg	Landmark_Hofburg_1	16.365643	48.207498	307.6	0	182	120	54		place: Wikidata Q46242; set between the streets of the map
+building	Parliament, Vienna	Landmark_ParliamentVienna_1	16.358700	48.208050	72.2	0	142	124	26		place: Wikidata Q702121; set between the streets of the map
+building	City hall, Vienna	Landmark_CityHallVienna_1	16.357400	48.210800	72.2	0	154	132	102		place: Wikidata Q686468; set between the streets of the map
+building	Burgtheater	Landmark_Burgtheater_1	16.361389	48.210278	252.2	0	138	96	35		place: Wikidata Q308720; set between the streets of the map
+building	Vienna State Opera	Landmark_OperaVienna_1	16.369167	48.203333	338.3	0	106	90	39		place: Wikidata Q209937; set between the streets of the map
+building	Karlskirche	Landmark_Karlskirche_1	16.371900	48.198300	197.3	0	68	62	72		place: Wikidata none: general knowledge; set between the streets of the map
+building	Upper Belvedere	Landmark_Belvedere_1	16.380900	48.191500	347.3	0	136	28	30		place: Wikidata Q211818, there the middle of the garden; set between the streets of the map
+building	Votive Church	Landmark_Votivkirche_1	16.359100	48.215450	27.2	0	56	88	99		place: Wikidata Q254476; set between the streets of the map
+building	Giant wheel, Prater	Landmark_Riesenrad_1	16.395919	48.216831	87.3	40	67	22	67		place: Wikidata Q697578; set between the streets of the map
+building	Museum of the History of Art	Landmark_MuseumVienna_1	16.361600	48.203881	219.2	0	171	80	65		place: Wikidata Q95569; set between the streets of the map
+building	Museum of Natural History	Landmark_MuseumVienna_1	16.359931	48.205131	39.2	0	171	80	65		place: Wikidata Q688704; set between the streets of the map
+building	University of Vienna	Landmark_UniversityVienna_1	16.359722	48.213056	72.2	0	163	140	30		place: Wikidata Q165980; set between the streets of the map
+building	Karl-Marx-Hof	Landmark_KarlMarxHof_1	16.363719	48.249450	107.2	0	302	18	39		place: Wikidata Q513211; set between the streets of the map
+building	Westbahnhof, Vienna	Landmark_WestbahnhofVienna_1	16.337778	48.196667	92.2	0	76	148	36		place: Wikidata Q698145; the old station of 1858; set between the streets of the map
+building	Schönbrunn Palace	Landmark_Schoenbrunn_1	16.312900	48.185630	150.2	0	186	186	24		place: Wikidata Q131330; set between the streets of the map
+building	Gloriette	Landmark_Gloriette_1	16.308700	48.178200	150.2	30	99	20	25		place: Wikidata none: general knowledge; set between the streets of the map
+building	Peterskirche, Vienna	Landmark_Peterskirche_1	16.370000	48.209444	67.3	0	29	40	52		place: Wikidata Q693884; the way it looks is a guess; set between the streets of the map
+bridge	Reichsbrücke	Landmark_Reichsbruecke_1	16.407531	48.227058			862			1	the crossing on the map; arches: WikipediaQ684821; the one of 1937
+ground	Heldenplatz	square	16.364000	48.206400	37.0	0	190	150			read off the streets of the map
+ground	Maria-Theresien-Platz	lawn	16.360800	48.204500	45.0	0	170	90			read off the streets of the map
+ground	Volksgarten	grove	16.361400	48.208300	75.0	0	230	130			read off the streets of the map
+ground	Rathauspark	grove	16.359400	48.210600	75.0	0	300	120			read off the streets of the map
+ground	Burggarten	grove	16.366200	48.204200	45.0	0	200	110			read off the streets of the map
+ground	Stephansplatz	square	16.372700	48.208600	27.0	0	120	90			read off the streets of the map
+ground	Schönbrunn, parterre	lawn	16.311300	48.182800	337.0	0	200	470			read off the streets of the map
+ground	Schönbrunn, by the palace	lawn	16.313400	48.184800	337.0	0	620	150			read off the streets of the map
+ground	Heldenplatz, to the Ring	lawn	16.362733	48.205488	309.0	0	330	110			read off the streets of the map
+ground	Schönbrunn, gardens west	grove	16.307600	48.183600	337.0	0	330	330			read off the streets of the map
+ground	Schönbrunn, gardens east	grove	16.314600	48.180900	337.0	0	330	330			read off the streets of the map
+ground	Belvedere garden	lawn	16.380200	48.194200	80.0	0	480	110			read off the streets of the map
+ground	Karlsplatz	grove	16.371300	48.199700	15.0	0	170	110			read off the streets of the map
+ground	Sigmund-Freud-Platz	lawn	16.360300	48.214800	30.0	0	130	80			read off the streets of the map
+building	St Vitus Cathedral	Landmark_StVitus_1	14.400556	50.090833	277.7	0	64	126	97		place: Wikidata Q5949; set between the streets of the map
+building	Prague Castle	Landmark_PragueCastle_1	14.400859	50.090783	7.7	0	382	118	41		place: Wikidata Q193369; set between the streets of the map
+building	Church of Our Lady before Týn	Landmark_TynChurch_1	14.422700	50.087710	273.7	0	32	54	80		place: Wikidata Q1453427; set between the streets of the map
+building	Old Town Hall, Prague	Landmark_TownHallPrague_1	14.420607	50.087108	93.7	0	64	60	69		place: Wikidata Q2332231; with the wing that burnt in May 1945; set between the streets of the map
+building	Powder Tower, Prague	Landmark_PowderTower_1	14.427778	50.087222	255.7	0	13	13	65		place: Wikidata Q1488700; set between the streets of the map
+building	Old Town bridge tower	Landmark_BridgeTowerOld_1	14.414973	50.085996	345.0	0	12	12	48		place: Wikidata none: the end of the bridge on the map; set between the streets of the map
+building	Lesser Town bridge towers	Landmark_BridgeTowerLesser_1	14.408588	50.086889	255.0	0	26	11	47		place: Wikidata none: the end of the bridge on the map; set between the streets of the map
+building	National Theatre, Prague	Landmark_NationalTheatrePrague_1	14.413611	50.081111	165.7	0	46	122	40		place: Wikidata Q732697; set between the streets of the map
+building	National Museum, Prague	Landmark_NationalMuseumPrague_1	14.430417	50.079843	213.5	0	108	92	70		place: Wikidata Q188112; set between the streets of the map
+building	St Nicholas, Lesser Town	Landmark_StNicholasLesser_1	14.403611	50.087778	267.7	0	38	72	79		place: Wikidata Q2420392; set between the streets of the map
+building	St Nicholas, Old Town	Landmark_StNicholasOld_1	14.419700	50.087900	3.7	0	42	29	47		place: Wikidata none: general knowledge; set between the streets of the map
+building	Wilson station, Prague	Landmark_WilsonStation_1	14.435833	50.083056	238.9	0	232	104	44		place: Wikidata Q751174; set between the streets of the map
+building	Petřín tower	Landmark_PetrinTower_1	14.395050	50.083544	85.7	20	18	18	59		place: Wikidata Q12256; set between the streets of the map
+building	St Peter and St Paul, Vyšehrad	Landmark_Vysehrad_1	14.417644	50.064427	265.7	25	30	54	58		place: Wikidata Q616334; set between the streets of the map
+building	Strahov Monastery	Landmark_Strahov_1	14.389282	50.085963	275.7	0	113	88	50		place: Wikidata Q969482; set between the streets of the map
+building	Municipal House	Landmark_MunicipalHouse_1	14.428240	50.087620	300.7	0	75	78	50		place: Wikidata Q2334312; set between the streets of the map
+building	Rudolfinum	Landmark_Rudolfinum_1	14.415600	50.090000	15.7	0	87	75	25		place: Wikidata Q1130137; set between the streets of the map
+bridge	Charles Bridge	Landmark_CharlesBridge_1	14.411385	50.086484			316			10	the crossing on the map; arches: WikipediaQ204871
+ground	Wenceslas Square	square	14.426655	50.081877	307.3	0	640	56			read off the streets of the map
+ground	Old Town Square	square	14.421500	50.087600	8.0	0	110	90			read off the streets of the map
+ground	Castle, courts	square	14.400000	50.090500	12.0	0	330	110			read off the streets of the map
+ground	Hradčanské náměstí	square	14.396700	50.089500	15.0	0	150	70			read off the streets of the map
+ground	Petřín hill	grove	14.396500	50.083000	85.0	0	620	420			read off the streets of the map
+ground	Letná	grove	14.415000	50.095500	355.0	0	900	180			read off the streets of the map
+ground	Castle, south gardens	grove	14.401000	50.089800	12.0	0	380	44			read off the streets of the map
+ground	Stag Moat	grove	14.400000	50.092400	18.0	0	560	80			read off the streets of the map
+ground	Park before Wilson station	grove	14.434000	50.083700	59.0	0	330	80			read off the streets of the map
+building	Hungarian Parliament	Landmark_ParliamentBudapest_1	19.045556	47.506944	268.0	0	268	100	96		place: Wikidata Q11819; set between the streets of the map
+building	Buda Castle	Landmark_BudaCastle_1	19.039722	47.496111	116.0	0	306	100	61		place: Wikidata Q46313; set between the streets of the map
+building	Matthias Church	Landmark_MatthiasChurch_1	19.034167	47.501944	299.3	0	34	60	78		place: Wikidata Q493133; set between the streets of the map
+building	Fisherman's Bastion	Landmark_FishermansBastion_1	19.034900	47.502300	119.3	0	121	42	26		place: Wikidata Q493117; set between the streets of the map
+building	St Stephen's, Budapest	Landmark_StStephenBudapest_1	19.053889	47.500833	277.3	0	57	106	96		place: Wikidata Q338665; set between the streets of the map
+building	Heroes' Square	Landmark_HeroesSquare_1	19.078291	47.515145	313.0	0	108	54	36		place: Wikidata Q299973; set between the streets of the map
+building	Museum of Fine Arts, Budapest	Landmark_HeroesMuseum_1	19.076480	47.515514	43.0	0	113	90	26		place: Wikidata none: beside Heroes' Square; set between the streets of the map
+building	Hall of Arts, Budapest	Landmark_HeroesMuseum_1	19.078951	47.513879	223.0	0	113	90	26		place: Wikidata none: beside Heroes' Square; set between the streets of the map
+building	East station, Budapest	Landmark_KeletiStation_1	19.083611	47.500556	277.3	0	90	212	43		place: Wikidata Q841167; set between the streets of the map
+building	West station, Budapest	Landmark_NyugatiStation_1	19.056881	47.510460	309.6	0	74	150	32		place: Wikidata Q522868; set between the streets of the map
+building	Great Synagogue, Budapest	Landmark_SynagogueBudapest_1	19.060700	47.495900	249.3	0	29	78	41		place: Wikidata Q754397; the way it looks is a guess; set between the streets of the map
+building	Great Market Hall	Landmark_MarketHallBudapest_1	19.058800	47.486690	217.6	0	62	156	41		place: Wikidata Q195344; set between the streets of the map
+building	Citadella	Landmark_Citadella_1	19.046390	47.486940	325.0	0	222	54	14		place: Wikidata Q206170; set between the streets of the map
+building	Hungarian State Opera	Landmark_OperaBudapest_1	19.058330	47.502780	43.0	0	47	103	29		place: Wikidata Q36833; set between the streets of the map
+bridge	Széchenyi Chain Bridge	Landmark_ChainBridge_1	19.043711	47.498984			355			1	the crossing on the map; arches: WikipediaQ465534
+bridge	Elisabeth Bridge	Landmark_ElisabethBridge_1	19.049040	47.490851			231			1	the crossing on the map; arches: Wikipedia; the one of 1903
+bridge	Franz Joseph Bridge	Landmark_LibertyBridge_1	19.054949	47.485793			291			3	the crossing on the map; arches: Wikipedia; since 1946 Liberty Bridge
+bridge	Margaret Bridge, west	Landmark_MargaretBridgeWest_1	19.042173	47.514754			255			3	the crossing on the map; arches: WikipediaQ916120
+bridge	Margaret Bridge, east	Landmark_MargaretBridgeEast_1	19.045259	47.514135			201			3	the crossing on the map; arches: WikipediaQ916120
+ground	Kossuth Square	square	19.047000	47.507100	88.0	0	260	90			read off the streets of the map
+ground	Heroes' Square, ground	square	19.077600	47.514900	43.0	0	190	150			read off the streets of the map
+ground	City Park	grove	19.083000	47.517500	43.0	0	700	800			read off the streets of the map
+ground	Gellért Hill	grove	19.045500	47.488000	305.0	0	620	420			read off the streets of the map
+ground	Castle, gardens to the river	grove	19.041300	47.497000	298.0	0	420	70			read off the streets of the map
+ground	Castle, west slope	grove	19.037200	47.495800	298.0	0	420	80			read off the streets of the map
+ground	Trinity Square	square	19.034100	47.502200	30.0	0	90	60			read off the streets of the map
+ground	Szabadság tér	lawn	19.050200	47.504000	88.0	0	210	130			read off the streets of the map
+ground	Margaret Island	grove	19.047500	47.525000	62.0	0	1900	330			read off the streets of the map

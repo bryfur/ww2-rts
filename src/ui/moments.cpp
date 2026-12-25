@@ -611,6 +611,13 @@ void Ui::storyTry(app::Game& g) {
     if (!friend_) friend_ = other;
     Story s;
     s.key = keys.front(), keys.erase(keys.begin());
+    if (s.key.ends_with("+")) {                                 // "war.on_friend+": one who falls upon three in one night, told one after the other, as it comes
+        s.key.pop_back();
+        for (size_t i = 1; i < c.nations.size() && i < 64; ++i) if (c.nations[i].name == "Germany") foe = int(i);
+        for (const char* name : {"Luxembourg", "Belgium", "Netherlands"}) for (size_t i = 1; i < c.nations.size() && i < 64; ++i) if (c.nations[i].name == name) { Story one = s; one.who = {foe}, one.whom = int(i), one.shows = foe, one.facts = {"attack", "undeclared"}; tellStory(g, std::move(one)); }
+        hush(g);
+        return;
+    }
     const std::string what = s.key.substr(s.key.find('.') + 1);
     const int him = what == "ours" || what == "us" ? me : what == "friend" ? friend_ : what == "others" || what == "free" ? other : foe;
     int seat = -1;

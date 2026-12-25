@@ -64,7 +64,11 @@ int war() {
         if (!sea.abroad(k, a)) continue;
         if (a.on) { wrong += a.left > left, left = a.left; if (n % 48 == 0) printf("      hour %d: %s, %d miles to go\n", n, sea.placeAbroad(a.at).c_str(), a.left); }
         if (!saved && a.on && a.left < 4000) {
-            saved = true, same = other.load(c.save()) && other.hash() == c.hash();
+            // With a paper on a neighbour's land in it as well (part 33 before our 34), as such a war may have.
+            c.inward.host = c.player, c.inward.since = 1;
+            const auto bytes = c.save();
+            saved = true, same = other.load(bytes) && other.hash() == c.hash() && other.inward.since == 1 && other.sea.ocean.crossings.size() == c.sea.ocean.crossings.size() && !other.sea.ocean.crossings.empty();
+            c.inward = {}, other.inward = {};
             for (int h = 0; h < 5 && same; ++h) c.step(), other.step(), ++n;
             same = same && other.hash() == c.hash();
             Task b = out;
@@ -115,12 +119,9 @@ int main(int argc, char** argv) {
         }
     } else puts("no globe: the shores are not looked at");
     for (auto& p : net.points) if (p.links.empty() || !net.way(net.find("Atlantic, 50 N"), net.find(p.name))) printf("nobody gets to %s\n", p.name.c_str()), ++bad;
-    // Sea miles from harbour to harbour, as the tables of distances for mariners have them (from memory, to some two in a hundred; those run up the rivers to the quays).
-    const struct { const char *a, *b; int miles; } table[] = {{"San Francisco", "Pearl Harbor", 2090}, {"San Francisco", "Yokosuka", 4540}, {"San Francisco", "Manila", 6220}, {"Pearl Harbor", "Manila", 4770}, {"Pearl Harbor", "Yokosuka", 3390}, {"Pearl Harbor", "Truk", 3080},
-        {"Kobe", "Truk", 1880}, {"Yokosuka", "Truk", 1850}, {"Kobe", "Shanghai", 790}, {"Hong Kong", "Manila", 630}, {"Hong Kong", "Singapore", 1440}, {"Singapore", "Colombo", 1570}, {"Singapore", "Batavia", 525}, {"Singapore", "Rangoon", 1110}, {"Singapore", "Saigon", 595}, {"Colombo", "Aden", 2100},
-        {"Colombo", "Rangoon", 1250}, {"Colombo", "Fremantle", 3120}, {"Aden", "Suez Canal", 1310}, {"Aden", "Bombay", 1650}, {"Simonstown", "Durban", 800}, {"Simonstown", "Freetown", 3150}, {"Simonstown", "Fremantle", 4730}, {"Durban", "Colombo", 3620}, {"Durban", "Bombay", 3850}, {"New York", "Cristobal", 1970},
-        {"New York", "Simonstown", 6790}, {"New York", "Rio de Janeiro", 4750}, {"Balboa", "San Francisco", 3245}, {"Balboa", "Pearl Harbor", 4690}, {"Balboa", "Sydney", 7670}, {"Balboa", "Auckland", 6510}, {"Sydney", "Auckland", 1280}, {"Sydney", "Pearl Harbor", 4420},
-        {"Sydney", "Rabaul", 1840}, {"Halifax", "Bermuda", 750}, {"Buenos Aires", "Port Stanley", 1030}, {"Yokosuka", "Hong Kong", 1590}, {"Yokosuka", "Singapore", 2900}, {"Juan de Fuca", "Yokosuka", 4150}, {"Batavia", "Soerabaja", 390}, {"Darwin", "Soerabaja", 1200}, {"Manila", "Davao", 830}};
+    // Sea miles from harbour to harbour: Distances Between Ports, Pub. 151, 11th edition (U.S. National Geospatial-Intelligence Agency, 2001; a work of the American government). Its ways end at the quays, ours where open water begins:
+    // of Saigon the 45 miles of river are taken off. Pearl Harbor stands for Honolulu, Yokosuka for Yokohama, Simonstown for Cape Town.
+    const struct { const char *a, *b; int miles; } table[] = {{"San Francisco", "Pearl Harbor", 2091}, {"San Francisco", "Yokosuka", 4536}, {"San Francisco", "Manila", 6221}, {"Pearl Harbor", "Manila", 4767}, {"Pearl Harbor", "Yokosuka", 3395}, {"Yokosuka", "Truk", 1832}, {"Kobe", "Shanghai", 789}, {"Hong Kong", "Manila", 631}, {"Hong Kong", "Singapore", 1454}, {"Singapore", "Colombo", 1581}, {"Singapore", "Rangoon", 1109}, {"Singapore", "Saigon", 604}, {"Colombo", "Aden", 2094}, {"Colombo", "Rangoon", 1268}, {"Colombo", "Fremantle", 3122}, {"New York", "Simonstown", 6786}, {"New York", "Rio de Janeiro", 4770}, {"Balboa", "San Francisco", 3245}, {"Balboa", "Sydney", 7674}, {"Sydney", "Auckland", 1280}, {"Sydney", "Pearl Harbor", 4420}, {"Yokosuka", "Singapore", 2889}, {"Yokosuka", "Hong Kong", 1585}, {"Vladivostok", "Kobe", 805}, {"Durban", "Colombo", 3704}, {"Aden", "Port Said", 1400}, {"Rangoon", "Port Said", 4696}, {"Manila", "Davao", 831}};
     for (auto& t : table) {
         const auto w = net.way(net.find(t.a), net.find(t.b));
         const bool ok = w && std::abs(w.miles - t.miles) <= 40 + t.miles * 5 / 100;

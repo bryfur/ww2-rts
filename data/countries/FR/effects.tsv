@@ -64,6 +64,10 @@ act	fastarmy	1		dial floor.guns 130% for 6;dial steel.guns 130% for 6;dial floor
 1938Q1	Young lieutenants	1	!war:FR			
 1938Q1	Young lieutenants	2		drill 25;dial steel.civil 98% for 4		
 1938Q1	Young lieutenants	3		drill 10;staff 97		
+# What is answered here is also what the staff does on the morning on which Belgium is attacked, if he then says nothing: src/campaign/inward.cpp. The small effects are of the winter: less to rehearse, or more
+1939Q4	Belgium: how far	1	war:FR-DE,!war:BE,!beaten:BE	drill 4;alarm GB 2		
+1939Q4	Belgium: how far	2				
+1939Q4	Belgium: how far	3		staff 103;drill -4;alarm NL -3		
 1939Q4	Motorcycles or pigeons	1	war:FR|from:1939-10-01			
 1939Q4	Motorcycles or pigeons	2		staff 78		
 1939Q4	Motorcycles or pigeons	3		staff 92		

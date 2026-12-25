@@ -17,6 +17,6 @@ course turns, with ways between them that are measured over the ball. Whoever is
 - What leaves the chart sails to a gate, over real water, and goes on from there; what comes in appears at the gate it has sailed to. It is the station's usual gate unless another way is shorter by a seventh, or that one is shut.
 - The canal is shut to whoever is at war with the country that holds it. A steamer goes round Africa when the enemy rules the sea on the way to the canal, a squadron does not mind.
 - Whoever is called elsewhere in the middle of an ocean goes on or turns back, whichever is shorter, from where he is.
-- Saved as part 33 of a war, by the names of the points, only if somebody is under way. An older war gets clocks that fit when it is opened (`clocks()`).
+- Saved as part 34 of a war, by the names of the points, only if somebody is under way. An older war gets clocks that fit when it is opened (`clocks()`).
 
 Liverpool to Rangoon is 7,990 sea miles through Suez, 33 days at ten knots, and 11,630 round the Cape, 48 days; San Francisco to Manila 6,220; Kobe to Truk 1,880.

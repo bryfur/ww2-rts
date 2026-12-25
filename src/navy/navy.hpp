@@ -365,7 +365,7 @@ struct Crossing {                                               // a squadron un
     int32_t squadron = -1, sailed = 0, made = 0;                // the hour it set out on this way; the miles of it that lay behind it then, for whoever turned in the middle of the sea
     std::vector<int16_t> by;
 };
-struct Ocean {                                                  // what of the seas beyond the chart is saved: part 33 of a war, only if there is anything
+struct Ocean {                                                  // what of the seas beyond the chart is saved: part 34 of a war, only if there is anything
     std::vector<Crossing> crossings;
     explicit operator bool() const { return !crossings.empty(); }
 };

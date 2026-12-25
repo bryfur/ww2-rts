@@ -841,11 +841,11 @@ writer Iuliu Maniu, leader of the National Peasants' Party
 title How far is far enough
 place 29.60 46.84 Tighina
 sign crowd
-need war:SU, !lost:RO-40
-weight 72
+need war:SU, war:DE-SU, !war:RO-DE, !lost:RO-40
+weight 84
 days 6
 text Maniu's party is forbidden and nobody prints his letters, and he writes them all the same. He says: up to the Dniester it was our land. Beyond it lies somebody else's, and no soldier of ours has lost anything there. He asks as well that the persecution of the Jews should end.
-text For on this side of the river our army and our gendarmes are murdering the Jews, by order. No answer on this paper is about that, and none stops it. The record tells it.
+text On this side of the river our army and our gendarmes are murdering the Jews, by order. No answer on this paper is about that, and none stops it. The record tells it.
 source WP_MANIU: that he asked Antonescu for an end to the persecution of the Jews and to the deportations; memory: the memoranda of Maniu and Brătianu in the summer and autumn of 1941 against going on beyond the Dniester. The record: ICHR
 answer Stop at the Dniester, and dig
 costs Berlin asks what we call that.
@@ -888,7 +888,7 @@ writer General Nicolae Ciupercă
 title A town with three rings
 place 30.73 46.48 before Odessa
 sign tents
-need war:SU, since:romaniajoins-1, !since:romaniajoins-6, !lost:RO-50
+need war:SU, war:DE-SU, !war:RO-DE, !since:romaniajoins-6, !lost:RO-50
 weight 78
 days 6
 text The General has been told to take the town by Sunday. It has three rings of trenches, a harbour through which bread and shells come, and people who do not want him there. He would like to wait for heavy guns, and attack in fewer places.
@@ -910,7 +910,7 @@ writer The Great General Staff
 title Two allies who aim at each other
 place 22.90 46.55 Turda
 sign bunker
-need war:SU, held:transylvania
+need war:SU, war:DE-SU, !war:RO-DE, held:transylvania
 weight 68
 again 6
 days 8

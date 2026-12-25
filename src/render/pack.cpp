@@ -94,7 +94,7 @@ bool Pack::open(const std::string& file, std::string& error) {
     bool good = !names.empty() && !names.back() && mips && mips < 12 && side >> (mips - 1) >= 4;
     auto named = [&](uint32_t n) { good &= n < names.size(); };
     for (auto& s : models) {
-        named(s.name), good &= s.levels >= 1 && s.levels <= 4 && uint64_t(s.level) + s.levels <= levels.size() && s.parts && uint64_t(s.part) + s.parts <= parts.size() && uint64_t(s.place) + s.places <= places.size() && (s.skeleton == 0xffff || s.skeleton < skeletons.size());
+        named(s.name), good &= s.levels >= 1 && s.levels <= kFinest && uint64_t(s.level) + s.levels <= levels.size() && s.parts && uint64_t(s.part) + s.parts <= parts.size() && uint64_t(s.place) + s.places <= places.size() && (s.skeleton == 0xffff || s.skeleton < skeletons.size());
         if (!good) break;
         for (uint32_t k = 0; k < s.parts; ++k) good &= parts[s.part + k].parent < int(k);              // parents come first, so there is no circle
     }

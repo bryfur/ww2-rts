@@ -18,6 +18,8 @@ The finished models are in git too, under `assets/models/<family>/` (Git LFS, 2 
     tools/assets/keep                                        # finished models that are new or changed go there; then commit them
     tools/assets/pack                                        # out/assets/models.pack out of those; a tree beside the main one holds only pointers and gets the 2 GB here
 
+For the browser a smaller file: `WW2_WEB=1 tools/assets/pack out/assets/web.pack`, with the pages of men from near by at half size; `tools/dev/release-web` takes it if it is there.
+
 The music lies beside them in the same way, `assets/music/`, 22 MB: `tools/sound/score/keep` puts finished pieces there ([sound.md](sound.md)).
 
 A fresh clone from GitHub needs git-lfs (`git lfs install` once), or it has pointers of 130 bytes instead of models. A model that is changed
@@ -41,7 +43,7 @@ projects their small far texture from the near model, checks everything, writes 
 ## Conventions
 
 - Metres; x forward, y left, z up; origin on the ground under the middle. No scale left on objects. Houses: x along the street, front door towards -y, foundations down to -1.5 m.
-- A collection per model, named as in `enum Model` (src/units/models.hpp) where there is one; levels in child collections `Pz4_0` to `Pz4_3`. Most triangles by level: `LIMITS` in tools/assets/common/parts.py.
+- A collection per model, named as in `enum Model` (src/units/models.hpp) where there is one; levels in child collections `Pz4_0` to `Pz4_3`. Most triangles by level: `LIMITS` in tools/assets/common/parts.py. Men seen from near by have a fifth, below.
 - Moving parts are objects of their own, parented to what carries them, origin at the pivot. The name says what it does (Blender's `.001` is ignored; the property `part` overrides the name). Anything else belongs to the part it hangs on.
 
   | Name | Moves | Properties |
@@ -72,7 +74,39 @@ projects their small far texture from the near model, checks everything, writes 
 - Men and horses: an armature of up to 32 bones, vertex groups by bone name, two bones a vertex; every action becomes a movement of that name, with properties `metres`, `seconds`, `loop` and, where he fires, `kick` (the share of the movement at which the shot falls); one-shot movements also `from` and `to`, the movements they begin and end in.
   A bone's `group` (`legs`, `chest`, `head`) says what it turns with; without it the name decides.
 - Models that share one texture made by hand (trim sheets, leaves): `finish(..., atlas='build')`, UV map `uv`, colours `col`, and once `atlas('build', family, base, surface)`.
-- No swastikas, runes or other insignia of the regime. Nothing downloaded: every model and texture is ours.
+- No swastikas, runes or other insignia of the regime. Every model and texture is ours, with one exception, the body under the men's clothes:
+
+  | What | From | Licence |
+  |---|---|---|
+  | `tools/assets/men/base/body.npz`: the base mesh hm08 of a human body, 352 shapes to mould it by (age, build, features) and which bone holds which part. No picture of it, no line of its program | MakeHuman, github.com/makehumancommunity/makehuman, `makehuman/data/3dobjs/base.obj`, `data/targets/**`, `data/rigs/default*`, fetched on 24 December 2026 at commit `a8bc2d54ff0a`; `tools/assets/men/base/take.py` makes the file out of a checkout | CC0 1.0 Universal. `LICENSE.md` there, part C: "The base mesh and proxies / Targets and modifiers [...] have been released under CC0 1.0 Universal"; the text in `LICENSE.ASSETS.md`; each target file says at its head "This asset was explicitly released as CC0 in september 2020"; the rig and its weights carry `"license": "CC0"`. Part D: no claim on what is made with it. The program itself is AGPL and is not used |
+
+## Men from near by
+
+    tools/assets/blender tools/assets/men/men.py --near German       # out/assets/men/near_german.wm and the page of textures its men share, atlas_men_german.wm
+    tools/assets/blender tools/assets/men/try_near.py out/near/x German GermanRifle,GermanLmg.1 0 Run@0.4     # some men side by side: page, names, level, movement and moment
+    tools/assets/blender tools/assets/men/tailor.py -- jacket        # sews a garment again, one to four minutes, into tools/assets/men/sewn
+    tools/assets/blender tools/assets/men/stud.py                    # moulds the horses again
+
+Such a man has five levels instead of four, 10,000, 2,800, 730, 160 and 40 triangles; the finest is for less than 45 m (`Models::kClose`, times `fine`). That there are five
+(`Pack::Model::fine()`) also says how his textures are read: the surface map holds which way folds and seams face, x in red, y in opacity (BC7 mode 5), and the opacity
+of the colours what stuff it is: below 0.45 steel, to 0.6 skin, 0.68 leather, 0.76 paint, 0.84 canvas, from 0.9 wool, which alone takes the colour that differs from man to man (`page.py`, `shaders/models_light.glsl`).
+
+| File in `tools/assets/men` | What it does |
+|---|---|
+| `anatomy.py` | the body, moulded from the base mesh and brought onto our skeleton, hands closed about something |
+| `tailor.py` | cuts a garment from the suit round that body, lets it fall while he bends elbows and knees half way, carries it back into the pose everything is built in |
+| `faces.py` | twelve heads after nobody, three skins |
+| `page.py` | one picture of 2048 x 2048 an army: painting in metres and millimetres |
+| `near.py` | garments on the page, bodies, boots, collars: the shapes of a man |
+| `cuts.py` | how a garment is cut: seams, pockets, buttons, wear; one function for each `upper` and `skirt` of `dress.py` |
+| `wardrobe.py` | dresses the men of `dress.py` and `civil.py` anew: while a man is built, the functions of `body.py` and `gear.py` are changed for finer ones |
+| `armies.py`, `folk.py` | which men share a page, and what each army or people has for itself |
+| `stud.py` | horses and mules: one skin with muscles over the animal of `horse.py` |
+
+Who wears what still stands in `dress.py`, `corps.py`, `civil.py` and the rest: a new man there is dressed for a near look by himself, if his name begins as one of `armies.NATIONS`.
+The painted pages are kept in `out/near` until something they are painted from changes; `Wardrobe.PAINT` goes up when a painter in `wardrobe.py` or `armies.py` does.
+
+A model in a file `near_*` takes the place of one of the same name in the older files when they are packed, and its movements those of all men.
 
 ## What of it is on the graphics card
 

@@ -30,14 +30,14 @@ tone = lambda h: srgb(h) / 0.80                 # the picture's cloth is 0.8 lig
 SKINS = [tone('#c79a7c'), tone('#b98a69'), tone('#d0a88c'), tone('#a87c5e'), tone('#63483a')]          # the last two: men of North and of West and East Africa
 
 
-def settle(m):
+def settle(m, deep=0.014):
     """Sets the head a little deeper between the shoulders, and what the hands hold where its bone rests."""
     p = np.concatenate(m.p)
     bone = np.array(m.b0)
     for k in (WEAPON, PROP, STRAP, STRAP + 1, STRAP + 2, BILEG, BILEG + 1):
         p[bone == k] += JOINT[WEAPON] if STRAP <= k < BILEG else JOINT[k]
     on = np.array(m.b0) == HEAD
-    p[on, 2] -= 0.014 * np.array(m.w)[on]
+    p[on, 2] -= deep * np.array(m.w)[on]
     m.p = [p]
     return m
 
@@ -155,9 +155,9 @@ def gas_bag(angle=100, z=0.985):
 
 # ---- Germany ----
 BLACK_BOOT = tone('#2b2622')
-GERMAN = dict(hat=('stahlhelm', tone('#4b5044')), coat=tone('#6d6f5a'), upper='german_upper', skirt='german_skirt', collar=(tone('#33473a'), 'collar'), straps=(tone('#33473a'), 'straps'), legs=tone('#74736c'),
+GERMAN = dict(hat=('stahlhelm', tone('#4b5044')), coat=tone('#676d61'), upper='german_upper', skirt='german_skirt', collar=(tone('#33473a'), 'collar'), straps=(tone('#33473a'), 'straps'), legs=tone('#74736c'),
               boots=('tall', BLACK_BOOT, None), belt=(BLACK_BOOT, '#8e8f88'), leather=BLACK_BOOT, canvas=tone('#77755a'), tin=tone('#5d6250'), felt=tone('#5b4634'))
-G_CAP = ('side_cap', tone('#6d6f5a'))
+G_CAP = ('side_cap', tone('#676d61'))
 G_OFFICER = dict(GERMAN, coat=tone('#70735f'), legs=tone('#777870'), flare=0.030, hat=('peaked_cap', tone('#70735f'), tone('#33473a'), tone('#1d1b1a')))
 G_TANK = dict(GERMAN, hat=('beret', tone('#2d2c2c')), coat=tone('#343333'), upper='tank_upper', skirt=None, collar=(tone('#343333'), 'cloth'), straps=(tone('#343333'), 'straps'), legs=tone('#343333'), boots=('low', BLACK_BOOT, None))
 G_COAT = dict(GERMAN, coat=tone('#676a58'), upper='coat_upper', skirt='coat_skirt', cut=dict(hem=0.36, z0=0.34, flare=0.045, thick=0.012), sleeve=1.12)
@@ -245,7 +245,9 @@ I_GUNNER = (tools, pistol_l, neck_strap, bread, i_mask)
 
 
 def look(d, weapon=None, gear=(), hat=None, skin=0, build=None):
-    return lambda q: soldier(q, d, weapon, hat, gear, skin, skin if build is None else build)
+    f = lambda q: soldier(q, d, weapon, hat, gear, skin, skin if build is None else build)
+    f.how = dict(d=d, weapon=weapon, gear=gear, hat=hat, skin=skin, build=skin if build is None else build)         # for near.py, which dresses the same man anew
+    return f
 
 
 def armed(name, d, rifle, lmg, sets, gunner, bare_sets=None, hats=None):

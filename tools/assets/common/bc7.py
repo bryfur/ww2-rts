@@ -1,4 +1,4 @@
-# Block compression BC7 in numpy, mode 6 only: one colour line through RGBA per 4 x 4 block, 16 steps on it. Good enough for painted
+# Block compression BC7 in numpy. compress(): mode 6 only, one colour line through RGBA per 4 x 4 block, 16 steps on it. Good enough for painted
 # steel, cloth and plaster, and an eighth of the memory. Also the mip levels.
 import numpy as np
 
@@ -65,6 +65,56 @@ def compress(img):
     h, w = img.shape[:2]
     b = img.reshape(h // 4, 4, w // 4, 4, 4).transpose(0, 2, 1, 3, 4).reshape(-1, 16, 4).astype(np.float32)
     return np.concatenate([_blocks(b[i:i + 32768]) for i in range(0, len(b), 32768)]).reshape(h // 4, w // 4, 16)
+
+def _pairs(px):
+    """Mode 5 for blocks of two numbers that have nothing to do with each other: (n, 16, 2) floats 0..255, the first for red, green and blue, the second for
+    opacity, each with four steps of its own. Returns (n, 16) bytes and the squared errors."""
+    w = np.array([0, 21, 43, 64], np.float32) / 64
+    steps, bits, err = [], [], 0
+    for k, most in ((0, 127), (1, 255)):
+        v = px[..., k]
+        a, b = v.min(1), v.max(1)
+        best = None
+        for shrink in (0.0, 0.06, 0.12):
+            e0, e1 = [np.round((x) / 255 * most) for x in (a + (b - a) * shrink, b - (b - a) * shrink)]
+            r0, r1 = [np.floor(e * 2 + np.floor(e / 64)) if most == 127 else e for e in (e0, e1)]
+            i = np.abs(v[..., None] - (r0[:, None] + (r1 - r0)[:, None] * w)[:, None]).argmin(2)
+            d = ((r0[:, None] + (r1 - r0)[:, None] * w[i] - v) ** 2).sum(1)
+            if best is None: best = [e0, e1, i, d]
+            else:
+                t = d < best[3]
+                best = [np.where(t.reshape((-1,) + (1,) * (n.ndim - 1)), n, o) for n, o in zip((e0, e1, i, d), best)]
+        e0, e1, i, d = best
+        f = i[:, 0] >= 2                                        # the first step has one bit only
+        e0, e1, i = np.where(f, e1, e0), np.where(f, e0, e1), np.where(f[:, None], 3 - i, i)
+        steps.append(i.astype(np.uint64)), bits.append((e0.astype(np.uint64), e1.astype(np.uint64)))
+        err = err + d * (3 if k == 0 else 1)
+    out = np.zeros((len(px), 128), np.uint8)
+    out[:, 5] = 1                                               # mode 5, the opacity stays where it is
+    at = 8
+    def put(v, n):
+        nonlocal at
+        for k in range(n): out[:, at + k] = (v >> np.uint64(k)) & np.uint64(1)
+        at += n
+    for _ in range(3): put(bits[0][0], 7), put(bits[0][1], 7)
+    put(bits[1][0], 8), put(bits[1][1], 8)
+    for i in steps:
+        put(i[:, 0], 1)
+        for k in range(1, 16): put(i[:, k], 2)
+    return np.packbits(out, axis=1, bitorder='little'), err
+
+def compress_pairs(img):
+    """As compress(), for a picture whose red, green and blue are one number and opacity another: mode 5 or 6, whichever is nearer for a block."""
+    h, w = img.shape[:2]
+    b = img.reshape(h // 4, 4, w // 4, 4, 4).transpose(0, 2, 1, 3, 4).reshape(-1, 16, 4).astype(np.float32)
+    out = []
+    for i in range(0, len(b), 32768):
+        q = b[i:i + 32768]
+        one = _blocks(q)
+        near = decode(one.reshape(1, -1, 16)).reshape(4, -1, 4, 4).transpose(1, 0, 2, 3).reshape(-1, 16, 4)
+        two, err = _pairs(q[..., [0, 3]])
+        out.append(np.where((((near - q) ** 2).sum((1, 2)) < err)[:, None], one, two))
+    return np.concatenate(out).reshape(h // 4, w // 4, 16)
 
 def to_linear(c): return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
 def to_srgb(c): c = np.clip(c, 0, 1); return np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)

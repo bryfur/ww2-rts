@@ -288,6 +288,39 @@ int main(int argc, char** argv) {
             check(runs > 30 && same == runs && later == runs && out == runs, std::string("a player for ") + me + " in 1939: war on its government's day if he is silent, three days later if he waits (" + std::to_string(later) + "), none if he stays out (" + std::to_string(out) + "; the other fights all the same in " + std::to_string(alone) + "): worlds of " + std::to_string(runs), same);
         }
     }
+    {   // A demand on the player's own country: silence is what his government would say, a refusal is never an agreement, and whoever gives way has no war over it.
+        const std::pair<const char*, const char*> asked_[] = {{"CZ", "sudetenland"}, {"PL", "danzig"}, {"AT", "austria"}, {"RO", "bessarabia"}, {"FI", "karelia"}, {"EE", "estonia"}, {"DK", "on:DK"}};
+        int asked = 0, silent = 0, wrong = 0, runs = 0, fought = 0, dropped = 0, gave = 0;
+        for (auto [me, id] : asked_) for (uint64_t s = 1; s <= 25; ++s) {
+            const int who = p(me), k = q(id);
+            const bool late = std::string(id) == "bessarabia" || std::string(id) == "karelia" || std::string(id) == "estonia" || id[0] == 'o';
+            auto run = [&](int player, int answer, int& papers) {       // how the first round of it ends: the stage, 100 more after a shot
+                Rough w = world(late ? d39 : d, s, late ? calendar::dayOf(1939, 9, 1) : 0, 100, player);
+                bool begun = false;
+                while (w.view.day < calendar::dayOf(1941, 6, 1)) {
+                    for (auto& c : w.states.choices()) if (c.kind == States::Choice::Answer && c.question == k) if (++papers, answer >= 0) w.states.order(k, c.kind, answer);
+                    if (answer >= 0) for (auto& c : w.states.choices()) wrong += c.kind == States::Choice::Answer && c.question == k;       // answered, and off his desk
+                    w.day();
+                    const auto& c = w.states.crisis(k);
+                    begun |= c.stage >= States::Talks && c.stage < States::Settled;
+                    if (c.stage == States::Fighting) return 100;
+                    if (begun && c.stage >= States::Settled) return int(c.stage);
+                }
+                return -1;
+            };
+            int none = 0, papers = 0, more = 0;
+            const int alone = run(-1, -1, none);
+            if (alone < 0) continue;
+            const int quiet = run(who, -1, papers), no = run(who, 1, more), yes = run(who, 0, more);
+            if (!papers) continue;                              // attacked at once, by one it would have fought anyway
+            ++runs, asked += papers, silent += quiet == alone, wrong += none;
+            fought += no == 100, dropped += no == int(States::Dropped), gave += yes != 100;
+            wrong += no == int(States::Settled);
+            if (no != 100 && no != int(States::Dropped)) printf("      %s, seed %d: refused, and stage %d (alone %d)\n", id, int(s), no, alone);
+            if (yes == 100) printf("      %s, seed %d: gave way, and there is war\n", id, int(s));
+        }
+        check(runs > 60 && silent * 10 >= runs * 9 && !wrong && fought > 10 && gave * 10 >= runs * 9, "a demand on the player's own country, worlds: " + std::to_string(runs) + "; silent, the same as without him " + std::to_string(silent) + "; refused, war " + std::to_string(fought) + ", the claim dropped " + std::to_string(dropped) + "; given way, no war " + std::to_string(gave), wrong);
+    }
     {   // The steps before war in a crisis of others are his too: calling men up, and the conference. Silent, much the same Europe comes of it; refused, it does not happen.
         for (const char* me : {"FR", "GB"}) {
             const int who = p(me);

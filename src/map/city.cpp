@@ -42,7 +42,7 @@ void World::readCores(const std::string& all, std::vector<Core>& to) {
         // Whose houses, if not those of the region around: a region of its own that lies nowhere.
         if (const std::string stem = c.size() > 10 ? c[10] : ""; !stem.empty()) {
             auto r = std::find_if(regions.begin(), regions.end(), [&](auto& a) { return !a.stems.empty() && a.stems[0] == stem; });
-            if (r == regions.end() && regions.size() < 64) {
+            if (r == regions.end() && regions.size() < kMostRegions) {
                 Region a;
                 a.name = stem + " cities", a.stems = {stem}, a.west = 1, a.east = -1;
                 r = regions.insert(regions.end(), std::move(a));
@@ -83,8 +83,8 @@ void World::openCityHouses(const std::string& path) {
     for (std::string l; std::getline(f, l);) {
         std::vector<std::string> c(1);
         for (char k : l) if (k == '\t') c.emplace_back(); else c.back() += k;
-        if (l.empty() || l[0] == '#' || c.size() < 5 || c[0] == "city" || regions.size() >= 64) continue;
-        CityLook o{0, 0, std::strtof(c[3].c_str(), nullptr), int(regions.size())};
+        if (l.empty() || l[0] == '#' || c.size() < 5 || c[0] == "city") continue;
+        CityLook o{0, 0, std::strtof(c[3].c_str(), nullptr), 0};
         project(chart, std::atof(c[1].c_str()), std::atof(c[2].c_str()), o.x, o.y);
         auto colour = [&](size_t i) { const auto v = i < c.size() ? uint32_t(std::strtoul(c[i].c_str(), nullptr, 16)) : 0u; return v >> 16 | (v & 0xff00) | (v & 0xff) << 16; };
         if (c.size() > 7 && !c[7].empty()) o.share = uint32_t(std::clamp(std::atoi(c[5].c_str()) * 255 / 100, 0, 255)), o.tile = colour(6), o.slate = colour(7), o.wall = colour(8);
@@ -92,7 +92,10 @@ void World::openCityHouses(const std::string& path) {
         a.name = c[0], a.west = 1, a.east = -1;                 // it lies nowhere: only whoever asks for the city finds it
         std::istringstream list(c[4]);
         for (std::string s; std::getline(list, s, ',');) a.stems.push_back(s);
-        regions.push_back(std::move(a)), cityLooks.push_back(o);
+        const auto same = std::find_if(regions.begin(), regions.end(), [&](auto& r) { return r.west > r.east && r.stems == a.stems; });      // two towns with the same houses are one region
+        o.region = int(same - regions.begin());
+        if (same == regions.end()) { if (regions.size() >= kMostRegions) continue; regions.push_back(std::move(a)); }
+        cityLooks.push_back(o);
     }
 }
 

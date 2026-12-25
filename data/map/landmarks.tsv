@@ -540,3 +540,309 @@ ground	Castle, west slope	grove	19.037200	47.495800	298.0	0	420	80			read off th
 ground	Trinity Square	square	19.034100	47.502200	30.0	0	90	60			read off the streets of the map
 ground	Szabadság tér	lawn	19.050200	47.504000	88.0	0	210	130			read off the streets of the map
 ground	Margaret Island	grove	19.047500	47.525000	62.0	0	1900	330			read off the streets of the map
+building	Acropolis	Landmark_Acropolis_1	23.726464	37.971725	2.5	0	272	116	19		place: Wikidata Q10288, the Parthenon; set between the streets of the map
+building	Temple of Hephaestus	Landmark_Hephaisteion_1	23.721392	37.975617	2.5	25	35	17	11		place: Wikidata Q756824; set between the streets of the map
+building	Temple of Olympian Zeus	Landmark_Olympieion_1	23.733078	37.969372	2.5	0	112	44	19		place: Wikidata Q1123019; set between the streets of the map
+building	Odeon of Herodes Atticus	Landmark_OdeonHerodes_1	23.724485	37.970758	342.5	0	93	51	28		place: Wikidata Q1328165; set between the streets of the map
+building	Panathenaic Stadium	Landmark_PanathenaicStadium_1	23.741380	37.968167	234.5	0	92	236	19		place: Wikidata Q208811; set between the streets of the map
+building	Academy of Athens	Landmark_AcademyAthens_1	23.734167	37.980000	307.2	0	70	50	23		place: Wikidata Q414403; set between the streets of the map
+building	Old Royal Palace, Athens	Landmark_RoyalPalaceAthens_1	23.736944	37.975278	280.5	0	84	84	27		place: Wikidata Q7084890; set between the streets of the map
+building	Zappeion	Landmark_Zappeion_1	23.736389	37.971389	354.5	0	98	75	17		place: Wikidata Q147478; set between the streets of the map
+building	Metropolitan Cathedral of Athens	Landmark_MetropolisAthens_1	23.730000	37.975278	277.5	0	28	42	37		place: Wikidata Q981372; set between the streets of the map
+building	St George's on Lycabettus	Landmark_Lycabettus_1	23.743100	37.981900	292.5	15	28	18	9		place: Wikidata none: general knowledge; set between the streets of the map
+building	Hadrian's Arch, Athens	Landmark_HadriansArch_1	23.732000	37.970167	247.5	25	15	5	18		place: Wikidata Q1567576; set between the streets of the map
+ground	National Garden	grove	23.738200	37.973500	95.0	0	420	330			read off the streets of the map
+ground	Constitution Square	square	23.734900	37.975400	95.0	0	110	110			read off the streets of the map
+ground	Acropolis, slopes	lawn	23.726400	37.971600	9.0	0	420	270			read off the streets of the map
+ground	Philopappos	grove	23.721200	37.968000	60.0	0	700	420			read off the streets of the map
+ground	Lycabettus	grove	23.744000	37.982500	35.0	0	620	420			read off the streets of the map
+ground	Agora	gravel	23.722700	37.975200	9.0	0	300	230			read off the streets of the map
+ground	Olympieion, ground	lawn	23.733200	37.969300	9.0	0	230	150			read off the streets of the map
+ground	Zappeion, garden	grove	23.737200	37.970700	9.0	0	330	90			read off the streets of the map
+building	Hagia Sophia	Landmark_HagiaSophia_1	28.980000	41.008333	243.3	0	92	92	60		place: Wikidata Q12506; set between the streets of the map
+building	Sultan Ahmed Mosque	Landmark_SultanAhmed_1	28.976632	41.005579	223.3	0	74	124	64		place: Wikidata Q80541; set between the streets of the map
+building	Süleymaniye Mosque	Landmark_Suleymaniye_1	28.963718	41.016295	221.3	0	70	115	74		place: Wikidata Q178643; set between the streets of the map
+building	New Mosque, Istanbul	Landmark_YeniMosque_1	28.972006	41.016989	228.3	0	48	77	52		place: Wikidata Q911720; set between the streets of the map
+building	Fatih Mosque	Landmark_FatihMosque_1	28.949565	41.019891	221.2	0	64	104	58		place: Wikidata Q756189; set between the streets of the map
+building	Beyazıt Mosque	Landmark_BeyazitMosque_1	28.965184	41.010325	221.3	0	73	75	48		place: Wikidata none: general knowledge; set between the streets of the map
+building	Şehzade Mosque	Landmark_SehzadeMosque_1	28.957052	41.013927	221.3	0	50	78	55		place: Wikidata Q644677; set between the streets of the map
+building	Dolmabahçe Mosque	Landmark_BosporusMosque_1	28.995289	41.036728	218.3	0	29	27	40		place: Wikidata Q2086068; set between the streets of the map
+building	Ortaköy Mosque	Landmark_BosporusMosque_1	29.026809	41.047331	218.3	0	29	27	40		place: Wikidata Q176380; set between the streets of the map
+building	Galata Tower	Landmark_GalataTower_1	28.974153	41.025632	6.3	14	19	19	63		place: Wikidata Q91274; set between the streets of the map
+building	Beyazıt Tower	Landmark_BeyazitTower_1	28.964000	41.012800	6.3	30	14	14	85		place: Wikidata none: general knowledge; set between the streets of the map
+building	Dolmabahçe Palace	Landmark_Dolmabahce_1	29.001667	41.039444	41.3	0	412	60	33		place: Wikidata Q274141; set between the streets of the map
+building	Maiden's Tower	Landmark_MaidensTower_1	29.004167	41.021111	296.3	0	32	22	24		place: Wikidata Q848397; set between the streets of the map
+building	Topkapı Palace	Landmark_Topkapi_1	28.984000	41.013000	341.3	0	182	238	42		place: Wikidata Q170495; set between the streets of the map
+building	Aqueduct of Valens	Landmark_ValensAqueduct_1	28.955480	41.016030	331.2	0	600	6	22		place: Wikidata Q952924; set between the streets of the map
+building	Yedikule	Landmark_Yedikule_1	28.922800	40.993200	284.2	0	130	126	22		place: Wikidata none: general knowledge; set between the streets of the map
+building	Haydarpaşa station	Landmark_Haydarpasa_1	29.018602	40.996138	311.3	0	82	80	45		place: Wikidata Q800973; set between the streets of the map
+building	Rumeli Hisarı	Landmark_RumeliHisari_1	29.056111	41.084722	86.3	0	160	146	30		place: Wikidata Q90801; set between the streets of the map
+building	Grand Bazaar	Landmark_GrandBazaar_1	28.967933	41.010581	356.3	0	220	150	10		place: Wikidata Q505954; set between the streets of the map
+building	Obelisk of Theodosius	Landmark_ObeliskTheodosius_1	28.975389	41.006056	56.3	20	6	6	26		place: Wikidata Q763854; set between the streets of the map
+building	Land walls of Theodosius 1	Landmark_LandWallA_1	28.921381	40.989544	262.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 2	Landmark_LandWallC_1	28.921544	40.990031	262.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 3	Landmark_LandWallB_1	28.921706	40.990519	262.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 4	Landmark_LandWallB_1	28.921869	40.991006	262.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 5	Landmark_LandWallA_1	28.922031	40.991494	262.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 6	Landmark_LandWallA_1	28.922194	40.991981	262.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 7	Landmark_LandWallA_1	28.922421	40.994414	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 8	Landmark_LandWallB_1	28.922350	40.994900	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 9	Landmark_LandWallB_1	28.922279	40.995386	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 10	Landmark_LandWallC_1	28.922207	40.995871	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 11	Landmark_LandWallA_1	28.922136	40.996357	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 12	Landmark_LandWallC_1	28.922064	40.996843	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 13	Landmark_LandWallB_1	28.921993	40.997329	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 14	Landmark_LandWallB_1	28.921921	40.997814	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 15	Landmark_LandWallA_1	28.921850	40.998300	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 16	Landmark_LandWallA_1	28.921779	40.998786	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 17	Landmark_LandWallA_1	28.921707	40.999271	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 18	Landmark_LandWallB_1	28.921636	40.999757	282.6	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 19	Landmark_LandWallB_1	28.921600	41.000238	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 20	Landmark_LandWallC_1	28.921600	41.000713	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 21	Landmark_LandWallA_1	28.921600	41.001188	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 22	Landmark_LandWallC_1	28.921600	41.001663	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 23	Landmark_LandWallB_1	28.921600	41.002138	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 24	Landmark_LandWallB_1	28.921600	41.002613	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 25	Landmark_LandWallA_1	28.921600	41.003088	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 26	Landmark_LandWallA_1	28.921600	41.003563	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 27	Landmark_LandWallA_1	28.921600	41.004038	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 28	Landmark_LandWallB_1	28.921600	41.004513	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 29	Landmark_LandWallB_1	28.921600	41.004988	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 30	Landmark_LandWallC_1	28.921600	41.005463	276.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 31	Landmark_LandWallA_1	28.921650	41.005933	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 32	Landmark_LandWallC_1	28.921750	41.006400	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 33	Landmark_LandWallB_1	28.921850	41.006867	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 34	Landmark_LandWallB_1	28.921950	41.007333	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 35	Landmark_LandWallA_1	28.922050	41.007800	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 36	Landmark_LandWallA_1	28.922150	41.008267	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 37	Landmark_LandWallA_1	28.922250	41.008733	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 38	Landmark_LandWallB_1	28.922350	41.009200	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 39	Landmark_LandWallB_1	28.922450	41.009667	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 40	Landmark_LandWallC_1	28.922550	41.010133	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 41	Landmark_LandWallA_1	28.922650	41.010600	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 42	Landmark_LandWallC_1	28.922750	41.011067	267.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 43	Landmark_LandWallB_1	28.922862	41.011541	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 44	Landmark_LandWallB_1	28.922987	41.012022	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 45	Landmark_LandWallA_1	28.923112	41.012503	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 46	Landmark_LandWallA_1	28.923237	41.012984	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 47	Landmark_LandWallA_1	28.923362	41.013466	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 48	Landmark_LandWallB_1	28.923487	41.013947	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 49	Landmark_LandWallB_1	28.923612	41.014428	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 50	Landmark_LandWallC_1	28.923737	41.014909	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 51	Landmark_LandWallA_1	28.923862	41.015391	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 52	Landmark_LandWallC_1	28.923987	41.015872	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 53	Landmark_LandWallB_1	28.924112	41.016353	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 54	Landmark_LandWallB_1	28.924237	41.016834	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 55	Landmark_LandWallA_1	28.924362	41.017316	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 56	Landmark_LandWallA_1	28.924487	41.017797	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 57	Landmark_LandWallA_1	28.924612	41.018278	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 58	Landmark_LandWallB_1	28.924737	41.018759	265.0	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 59	Landmark_LandWallB_1	28.925017	41.019188	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 60	Landmark_LandWallC_1	28.925450	41.019563	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 61	Landmark_LandWallA_1	28.925883	41.019938	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 62	Landmark_LandWallC_1	28.926317	41.020313	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 63	Landmark_LandWallB_1	28.926750	41.020688	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 64	Landmark_LandWallB_1	28.927183	41.021063	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 65	Landmark_LandWallA_1	28.927617	41.021438	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 66	Landmark_LandWallA_1	28.928050	41.021813	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 67	Landmark_LandWallA_1	28.928483	41.022188	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 68	Landmark_LandWallB_1	28.928917	41.022563	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 69	Landmark_LandWallB_1	28.929350	41.022938	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 70	Landmark_LandWallC_1	28.929783	41.023313	235.1	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 71	Landmark_LandWallA_1	28.930244	41.023666	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 72	Landmark_LandWallC_1	28.930731	41.023997	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 73	Landmark_LandWallB_1	28.931219	41.024328	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 74	Landmark_LandWallB_1	28.931706	41.024659	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 75	Landmark_LandWallA_1	28.932194	41.024991	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 76	Landmark_LandWallA_1	28.932681	41.025322	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 77	Landmark_LandWallA_1	28.933169	41.025653	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 78	Landmark_LandWallB_1	28.933656	41.025984	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 79	Landmark_LandWallB_1	28.934144	41.026316	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 80	Landmark_LandWallC_1	28.934631	41.026647	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 81	Landmark_LandWallA_1	28.935119	41.026978	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 82	Landmark_LandWallC_1	28.935606	41.027309	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 83	Landmark_LandWallB_1	28.936094	41.027641	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 84	Landmark_LandWallB_1	28.936581	41.027972	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 85	Landmark_LandWallA_1	28.937069	41.028303	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 86	Landmark_LandWallA_1	28.937556	41.028634	228.2	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 87	Landmark_LandWallA_1	28.937909	41.029023	255.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 88	Landmark_LandWallB_1	28.938127	41.029468	255.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 89	Landmark_LandWallB_1	28.938345	41.029914	255.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 90	Landmark_LandWallC_1	28.938564	41.030359	255.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 91	Landmark_LandWallA_1	28.938782	41.030805	255.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 92	Landmark_LandWallC_1	28.939000	41.031250	255.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 93	Landmark_LandWallB_1	28.939218	41.031695	255.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 94	Landmark_LandWallB_1	28.939436	41.032141	255.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 95	Landmark_LandWallA_1	28.939655	41.032586	255.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 96	Landmark_LandWallA_1	28.939873	41.033032	255.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 97	Landmark_LandWallA_1	28.940091	41.033477	255.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 98	Landmark_LandWallB_1	28.940358	41.033913	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 99	Landmark_LandWallB_1	28.940675	41.034338	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 100	Landmark_LandWallC_1	28.940992	41.034763	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 101	Landmark_LandWallA_1	28.941308	41.035188	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 102	Landmark_LandWallC_1	28.941625	41.035613	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 103	Landmark_LandWallB_1	28.941942	41.036038	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 104	Landmark_LandWallB_1	28.942258	41.036463	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 105	Landmark_LandWallA_1	28.942575	41.036888	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 106	Landmark_LandWallA_1	28.942892	41.037313	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 107	Landmark_LandWallA_1	28.943208	41.037738	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 108	Landmark_LandWallB_1	28.943525	41.038163	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+building	Land walls of Theodosius 109	Landmark_LandWallB_1	28.943842	41.038588	246.8	0	56	50	19		place: Wikidata between the gates; set between the streets of the map
+bridge	Galata Bridge	Landmark_GalataBridge_1	28.973191	41.020047			471			18	the crossing on the map; arches: WikipediaQ81523; the floating one of 1912
+ground	Hippodrome	lawn	28.975700	41.006000	62.0	0	330	70			read off the streets of the map
+ground	Before Hagia Sophia	square	28.978500	41.007100	60.0	0	170	100			read off the streets of the map
+ground	Gülhane, gardens of the palace	grove	28.980800	41.013500	75.0	0	620	170			read off the streets of the map
+ground	Seraglio Point	grove	28.986200	41.015000	110.0	0	460	160			read off the streets of the map
+ground	Beyazıt Square	square	28.964500	41.010800	10.0	0	160	110			read off the streets of the map
+ground	Süleymaniye, court	square	28.964200	41.015900	45.0	0	210	140			read off the streets of the map
+ground	Court of Fatih	square	28.949900	41.019400	45.0	0	220	200			read off the streets of the map
+ground	Dolmabahçe, garden	grove	29.000000	41.040200	45.0	0	420	60			read off the streets of the map
+building	Great Pyramid of Giza	Landmark_PyramidKhufu_1	31.134220	29.979150	6.7	60	230	230	139		place: Wikidata Q37200; set between the streets of the map
+building	Pyramid of Khafre	Landmark_PyramidKhafre_1	31.130972	29.976000	6.7	60	215	215	136		place: Wikidata Q208358; set between the streets of the map
+building	Pyramid of Menkaure	Landmark_PyramidMenkaure_1	31.128333	29.972500	6.7	50	104	104	62		place: Wikidata Q238623; set between the streets of the map
+building	Pyramids of the queens, Khufu	Landmark_PyramidsQueens_1	31.136050	29.978600	96.7	20	160	48	27		place: Wikidata beside Q37200; set between the streets of the map
+building	Pyramids of the queens, Menkaure	Landmark_PyramidsQueens_1	31.128300	29.971650	6.7	20	160	48	27		place: Wikidata beside Q238623; set between the streets of the map
+building	Great Sphinx of Giza	Landmark_Sphinx_1	31.137680	29.975270	96.7	30	44	140	16		place: Wikidata Q130958; set between the streets of the map
+building	Cairo Citadel	Landmark_CitadelCairo_1	31.261400	30.029400	6.8	0	446	316	16		place: Wikidata Q1988240; set between the streets of the map
+building	Mosque of Muhammad Ali	Landmark_MuhammadAli_1	31.259599	30.028721	230.8	0	50	77	82		place: Wikidata Q652046; set between the streets of the map
+building	Sultan Hasan	Landmark_SultanHasan_1	31.256700	30.031900	230.8	0	65	143	81		place: Wikidata Q1430119; set between the streets of the map
+building	Al-Rifa'i Mosque	Landmark_RifaiMosque_1	31.256737	30.032838	230.8	0	73	97	64		place: Wikidata Q311441; set between the streets of the map
+building	Al-Azhar Mosque	Landmark_AlAzhar_1	31.262696	30.045726	230.8	0	85	113	50		place: Wikidata Q312342; set between the streets of the map
+building	Al-Hakim Mosque	Landmark_AlHakim_1	31.263889	30.054444	230.8	0	123	124	44		place: Wikidata Q775838; set between the streets of the map
+building	Mosque of Ibn Tulun	Landmark_IbnTulun_1	31.249528	30.028750	230.8	0	162	182	40		place: Wikidata Q915413; set between the streets of the map
+building	Egyptian Museum	Landmark_EgyptianMuseum_1	31.233333	30.047778	11.8	0	126	90	27		place: Wikidata Q201219; set between the streets of the map
+building	Bab Zuweila	Landmark_BabZuweila_1	31.257800	30.042800	6.8	10	28	24	52		place: Wikidata Q2041270; set between the streets of the map
+building	Abdeen Palace	Landmark_AbdeenPalace_1	31.248300	30.041700	281.8	0	142	102	20		place: Wikidata Q307747; set between the streets of the map
+building	Cairo station	Landmark_CairoStation_1	31.247222	30.063611	16.8	0	112	188	39		place: Wikidata Q633754; set between the streets of the map
+building	Qasr el-Nil Bridge	Landmark_QasrElNilBridge_1	31.229667	30.043742	356.8	0	404	29	14		place: Wikidata Q1973889; not on the map, so it stands there like a building; set between the streets of the map
+ground	Giza, plateau	gravel	31.131800	29.976200	315.0	0	1250	760			read off the streets of the map
+ground	Giza, before the Sphinx	gravel	31.138500	29.975500	90.0	0	420	260			read off the streets of the map
+ground	Citadel, ground	gravel	31.261400	30.029400	0.0	0	380	220			read off the streets of the map
+ground	Ezbekiya Garden	grove	31.246800	30.052000	10.0	0	250	230			read off the streets of the map
+ground	Square below the Citadel	square	31.257000	30.030700	45.0	0	160	110			read off the streets of the map
+ground	Abdeen Square	square	31.246600	30.041600	90.0	0	220	120			read off the streets of the map
+ground	Museum, garden	grove	31.233300	30.046900	0.0	0	130	60			read off the streets of the map
+building	Dome of the Rock	Landmark_DomeOfTheRock_1	35.235278	31.778056	198.5	0	156	132	38		place: Wikidata Q172077; set between the streets of the map
+building	Al-Aqsa Mosque	Landmark_AlAqsa_1	35.235833	31.776111	198.5	0	64	82	34		place: Wikidata Q12192963; set between the streets of the map
+building	Church of the Holy Sepulchre	Landmark_HolySepulchre_1	35.229750	31.778444	11.5	0	60	51	34		place: Wikidata Q187702; set between the streets of the map
+building	Damascus Gate	Landmark_DamascusGate_1	35.230500	31.781639	219.5	0	35	14	16		place: Wikidata Q947597; set between the streets of the map
+building	Tower of David	Landmark_TowerOfDavid_1	35.227778	31.776111	9.5	0	59	67	34		place: Wikidata Q1177765; set between the streets of the map
+building	YMCA, Jerusalem	Landmark_YmcaJerusalem_1	35.221342	31.774175	104.4	0	89	24	46		place: Wikidata Q6185163; set between the streets of the map
+building	King David Hotel	Landmark_KingDavidHotel_1	35.222222	31.774444	284.4	0	113	31	21		place: Wikidata Q1375672; set between the streets of the map
+building	Umayyad Mosque	Landmark_UmayyadMosque_1	36.306667	33.511389	12.4	0	158	103	77		place: Wikidata Q183562; set between the streets of the map
+building	Al-Kadhimiya Mosque	Landmark_Kadhimain_1	44.337960	33.379970	355.4	0	124	133	35		place: Wikidata Q154116; set between the streets of the map
+building	Citadel of Qaitbay	Landmark_Qaitbay_1	29.885200	31.213000	356.1	0	148	126	21		place: Wikidata Q1938065; set between the streets of the map
+building	Red Castle of Tripoli	Landmark_RedCastle_1	13.180400	32.896100	25.7	0	123	128	22		place: Wikidata Q11283904; set between the streets of the map
+building	Al-Zaytuna Mosque	Landmark_Zitouna_1	10.171111	36.797222	203.5	0	70	100	45		place: Wikidata Q1291779; set between the streets of the map
+building	Jaffa Gate	Landmark_JerusalemGate_1	35.227620	31.776625	309.2	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 2	Landmark_JerusalemWallA_1	35.227460	31.776875	309.2	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 3	Landmark_JerusalemWallB_1	35.227300	31.777125	309.2	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 4	Landmark_JerusalemWallA_1	35.227140	31.777375	309.2	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 5	Landmark_JerusalemWallA_1	35.226980	31.777625	309.2	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 6	Landmark_JerusalemWallB_1	35.226820	31.777875	309.2	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 7	Landmark_JerusalemWallA_1	35.226660	31.778125	309.2	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 8	Landmark_JerusalemWallA_1	35.226500	31.778375	309.2	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 9	Landmark_JerusalemWallB_1	35.226340	31.778625	309.2	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 10	Landmark_JerusalemWallA_1	35.226180	31.778875	309.2	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	New Gate	Landmark_JerusalemGate_1	35.226200	31.779150	249.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 12	Landmark_JerusalemWallB_1	35.226440	31.779377	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 13	Landmark_JerusalemWallA_1	35.226720	31.779530	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 14	Landmark_JerusalemWallA_1	35.227000	31.779683	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 15	Landmark_JerusalemWallB_1	35.227280	31.779837	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 16	Landmark_JerusalemWallA_1	35.227560	31.779990	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 17	Landmark_JerusalemWallA_1	35.227840	31.780143	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 18	Landmark_JerusalemWallB_1	35.228120	31.780297	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 19	Landmark_JerusalemWallA_1	35.228400	31.780450	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 20	Landmark_JerusalemWallA_1	35.228680	31.780603	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 21	Landmark_JerusalemWallB_1	35.228960	31.780757	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 22	Landmark_JerusalemWallA_1	35.229240	31.780910	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 23	Landmark_JerusalemWallA_1	35.229520	31.781063	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 24	Landmark_JerusalemWallB_1	35.229800	31.781217	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 25	Landmark_JerusalemWallA_1	35.230080	31.781370	222.7	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 26	Landmark_JerusalemWallA_1	35.230936	31.781791	217.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 27	Landmark_JerusalemWallB_1	35.231227	31.781918	217.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 28	Landmark_JerusalemWallA_1	35.231518	31.782045	217.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 29	Landmark_JerusalemWallA_1	35.231809	31.782173	217.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 30	Landmark_JerusalemWallB_1	35.232100	31.782300	217.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 31	Landmark_JerusalemWallA_1	35.232391	31.782427	217.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 32	Landmark_JerusalemWallA_1	35.232682	31.782555	217.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 33	Landmark_JerusalemWallB_1	35.232973	31.782682	217.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 34	Landmark_JerusalemWallA_1	35.233264	31.782809	217.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 35	Landmark_JerusalemWallA_1	35.233555	31.782936	217.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Herod's Gate	Landmark_JerusalemGate_1	35.233875	31.782985	185.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 37	Landmark_JerusalemWallA_1	35.234225	31.782955	185.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 38	Landmark_JerusalemWallA_1	35.234575	31.782925	185.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 39	Landmark_JerusalemWallB_1	35.234925	31.782895	185.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 40	Landmark_JerusalemWallA_1	35.235275	31.782865	185.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 41	Landmark_JerusalemWallA_1	35.235625	31.782835	185.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 42	Landmark_JerusalemWallB_1	35.235975	31.782805	185.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 43	Landmark_JerusalemWallA_1	35.236325	31.782775	185.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 44	Landmark_JerusalemWallA_1	35.236675	31.782745	185.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 45	Landmark_JerusalemWallB_1	35.237025	31.782715	185.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 46	Landmark_JerusalemWallA_1	35.237175	31.782542	91.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 47	Landmark_JerusalemWallA_1	35.237125	31.782225	91.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 48	Landmark_JerusalemWallB_1	35.237075	31.781908	91.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 49	Landmark_JerusalemWallA_1	35.237025	31.781592	91.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 50	Landmark_JerusalemWallA_1	35.236975	31.781275	91.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Lions' Gate	Landmark_JerusalemGate_1	35.236925	31.780958	91.6	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 52	Landmark_JerusalemWallA_1	35.236906	31.780647	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 53	Landmark_JerusalemWallA_1	35.236919	31.780341	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 54	Landmark_JerusalemWallB_1	35.236931	31.780034	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 55	Landmark_JerusalemWallA_1	35.236944	31.779728	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 56	Landmark_JerusalemWallA_1	35.236956	31.779422	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 57	Landmark_JerusalemWallB_1	35.236969	31.779116	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 58	Landmark_JerusalemWallA_1	35.236981	31.778809	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 59	Landmark_JerusalemWallA_1	35.236994	31.778503	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 60	Landmark_JerusalemWallB_1	35.237006	31.778197	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 61	Landmark_JerusalemWallA_1	35.237019	31.777891	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 62	Landmark_JerusalemWallA_1	35.237031	31.777584	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 63	Landmark_JerusalemWallB_1	35.237044	31.777278	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 64	Landmark_JerusalemWallA_1	35.237056	31.776972	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 65	Landmark_JerusalemWallA_1	35.237069	31.776666	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 66	Landmark_JerusalemWallB_1	35.237081	31.776359	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 67	Landmark_JerusalemWallA_1	35.237094	31.776053	101.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 68	Landmark_JerusalemWallA_1	35.236940	31.775840	34.1	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 69	Landmark_JerusalemWallB_1	35.236620	31.775720	34.1	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 70	Landmark_JerusalemWallA_1	35.236300	31.775600	34.1	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 71	Landmark_JerusalemWallA_1	35.235980	31.775480	34.1	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 72	Landmark_JerusalemWallB_1	35.235660	31.775360	34.1	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 73	Landmark_JerusalemWallA_1	35.235340	31.775240	34.1	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 74	Landmark_JerusalemWallA_1	35.235020	31.775120	34.1	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 75	Landmark_JerusalemWallB_1	35.234700	31.775000	34.1	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 76	Landmark_JerusalemWallA_1	35.234380	31.774880	34.1	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Dung Gate	Landmark_JerusalemGate_1	35.234060	31.774760	34.1	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 78	Landmark_JerusalemWallB_1	35.233769	31.774613	47.8	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 79	Landmark_JerusalemWallA_1	35.233506	31.774438	47.8	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 80	Landmark_JerusalemWallA_1	35.233244	31.774263	47.8	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 81	Landmark_JerusalemWallB_1	35.232981	31.774088	47.8	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 82	Landmark_JerusalemWallA_1	35.232719	31.773913	47.8	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 83	Landmark_JerusalemWallA_1	35.232456	31.773738	47.8	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 84	Landmark_JerusalemWallB_1	35.232194	31.773563	47.8	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 85	Landmark_JerusalemWallA_1	35.231931	31.773388	47.8	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 86	Landmark_JerusalemWallA_1	35.231636	31.773271	22.3	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 87	Landmark_JerusalemWallB_1	35.231307	31.773214	22.3	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 88	Landmark_JerusalemWallA_1	35.230979	31.773157	22.3	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 89	Landmark_JerusalemWallA_1	35.230650	31.773100	22.3	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 90	Landmark_JerusalemWallB_1	35.230321	31.773043	22.3	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 91	Landmark_JerusalemWallA_1	35.229993	31.772986	22.3	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Zion Gate	Landmark_JerusalemGate_1	35.229664	31.772929	22.3	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 93	Landmark_JerusalemWallB_1	35.229360	31.772840	36.9	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 94	Landmark_JerusalemWallA_1	35.229080	31.772720	36.9	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 95	Landmark_JerusalemWallA_1	35.228800	31.772600	36.9	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 96	Landmark_JerusalemWallB_1	35.228520	31.772480	36.9	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 97	Landmark_JerusalemWallA_1	35.228240	31.772360	36.9	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 98	Landmark_JerusalemWallA_1	35.228072	31.772439	289.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 99	Landmark_JerusalemWallB_1	35.228017	31.772717	289.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 100	Landmark_JerusalemWallA_1	35.227961	31.772994	289.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 101	Landmark_JerusalemWallA_1	35.227906	31.773272	289.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 102	Landmark_JerusalemWallB_1	35.227850	31.773550	289.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 103	Landmark_JerusalemWallA_1	35.227794	31.773828	289.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 104	Landmark_JerusalemWallA_1	35.227739	31.774106	289.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 105	Landmark_JerusalemWallB_1	35.227683	31.774383	289.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 106	Landmark_JerusalemWallA_1	35.227628	31.774661	289.4	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 107	Landmark_JerusalemWallA_1	35.227608	31.774942	276.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 108	Landmark_JerusalemWallB_1	35.227625	31.775225	276.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+building	Walls of Jerusalem 109	Landmark_JerusalemWallA_1	35.227642	31.775508	276.5	0	33	8	14		place: Wikidata between the gates, Q2918723; set between the streets of the map
+ground	Haram, court	square	35.235600	31.778000	99.0	0	460	270			read off the streets of the map
+ground	Mount of Olives	grove	35.242500	31.779000	80.0	0	700	260			read off the streets of the map
+ground	Damascus, before the mosque	square	36.305500	33.511500	90.0	0	60	40			read off the streets of the map

@@ -29,14 +29,14 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::vector
     fit_.assign(pack.models.size(), 1.0f), weight_.clear();
     for (auto& m : pack.models) weight_.push_back(m.weight);
     size_t found = 0;
-    for (size_t r = 0; r < world.regions.size() && r < 64; ++r) for (int k = 0; k < map::kThingKinds; ++k) {
+    for (size_t r = 0; r < world.regions.size() && r < map::kMostRegions; ++r) for (int k = 0; k < map::kThingKinds; ++k) {
         const map::KindInfo& info = map::kindInfo(map::ThingKind(k));
         if (info.plant || k == map::Monument || k == map::Fixture) continue;
         for (auto& s : world.regions[r].stems) if (houses_[k][r].empty()) add(pack, std::string(info.name) + "_" + s, houses_[k][r]);
         if (k >= map::Lot && k <= map::Villa && houses_[k][r].empty()) add(pack, std::string(info.name) + "_Polish", houses_[k][r]);      // until each region has its own
         found += houses_[k][r].size();
     }
-    for (size_t r = 0; r < world.regions.size() && r < 64; ++r) { ruins_[r].clear(); for (auto& s : world.regions[r].stems) if (ruins_[r].empty()) add(pack, "Bunker_" + s + "_Ruin", ruins_[r]); }
+    for (size_t r = 0; r < world.regions.size() && r < map::kMostRegions; ++r) { ruins_[r].clear(); for (auto& s : world.regions[r].stems) if (ruins_[r].empty()) add(pack, "Bunker_" + s + "_Ruin", ruins_[r]); }
     // Until the pack has broken bunkers another shell of concrete stands for them, at half its size.
     if (const int m = pack.find("ControlTower_Ruin_1"); m >= 0) for (auto& r : ruins_) if (r.empty()) r = {uint32_t(m)}, fit_[size_t(m)] = 0.5f;
     marks_.clear();
@@ -66,10 +66,10 @@ bool Planting::init(const Pack& pack, const map::World& world, const std::vector
             auto& of = plants_[k][where == "wood" ? Wood : where == "field" ? Field : Small_];
             if (built.empty()) { for (auto& r : of) r.insert(r.end(), all.begin(), all.end()); continue; }
             built = "," + built + ",";                          // only where people build so, and there nothing else; not without the models
-            for (size_t r = 0; r < world.regions.size() && r < 64; ++r) if (!all.empty() && !world.regions[r].stems.empty() && built.find("," + world.regions[r].stems[0] + ",") != std::string::npos) of[r] = all;
+            for (size_t r = 0; r < world.regions.size() && r < map::kMostRegions; ++r) if (!all.empty() && !world.regions[r].stems.empty() && built.find("," + world.regions[r].stems[0] + ",") != std::string::npos) of[r] = all;
         }
     }
-    for (int k = 0; k < map::kThingKinds; ++k) for (auto w : {Wood, Small_, Field}) for (int r = 0; r < 64; ++r) if (plants_[k][w][r].empty()) plants_[k][w][r] = plants_[k][w == Field ? Wood : Field][r];
+    for (int k = 0; k < map::kThingKinds; ++k) for (auto w : {Wood, Small_, Field}) for (int r = 0; r < int(map::kMostRegions); ++r) if (plants_[k][w][r].empty()) plants_[k][w][r] = plants_[k][w == Field ? Wood : Field][r];
     return found > 0;
 }
 

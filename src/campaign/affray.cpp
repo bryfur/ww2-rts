@@ -46,7 +46,7 @@ void Campaign::affrays() {
         for (size_t i = 0; i < units.size(); ++i) if (const Unit& u = units[i]; u.inField() && u.state == State::Ready && u.men > 500 && u.train == Rail::None) {
             const double m = ground->metres(u.cell, b.cell);
             if (m > b.reach * 1000.0) continue;
-            const bool ours = u.nation == by || friends(u.nation, by), his = u.nation == commandOf(of) || friends(u.nation, commandOf(of)) || (command(u.nation) && cabinets.power[master(u.nation)] >= 0 && cabinets.power[master(u.nation)] != k.claimant && cabinets.states.vouched(cabinets.power[master(u.nation)], b.question, k.claimant));
+            const bool ours = u.nation == by || friends(u.nation, by), his = u.nation == commandOf(of) || friends(u.nation, commandOf(of)) || (isCommand(u.nation) && cabinets.power[master(u.nation)] >= 0 && cabinets.power[master(u.nation)] != k.claimant && cabinets.states.vouched(cabinets.power[master(u.nation)], b.question, k.claimant));
             if (ours != his) near[his].push_back({m, int(i)});
         }
         for (auto& l : near) { std::sort(l.begin(), l.end()); if (l.size() > size_t(b.room)) l.resize(size_t(b.room)); }

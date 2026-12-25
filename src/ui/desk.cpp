@@ -392,7 +392,7 @@ app::Paper Ui::attackPaper(app::Game& g, const std::vector<int>& turns) const {
     if (!help.empty()) q.text += "\n" + capital(help) + (help.find(" and ") == std::string::npos ? " has" : " have") + " promised to defend " + victim + ".";
     for (auto& o : c.timeline) if (!o.done && o.what == Turn::Enter && o.nation != g.nation && is(o.against) && !c.enemies(g.nation, o.nation)) q.text += "\n" + capital(the(c.nations[o.nation].name)) + " has agreed to join the attack.";
     std::string joins;
-    for (int i : turns) for (auto& a : c.answers) if (a.war && a.victim == c.timeline[size_t(i)].against && (!a.by || a.by == g.nation) && a.nation != g.nation && !is(a.nation) && !c.enemies(a.nation, g.nation) && !c.friends(a.nation, g.nation) && help.find(c.nations[a.nation].name) == std::string::npos && joins.find(c.nations[a.nation].name) == std::string::npos)
+    for (int i : turns) for (auto& a : c.answers) if (a.war && a.victim == c.timeline[size_t(i)].against && (!a.by || a.by == g.nation) && a.nation != g.nation && !c.nations[a.nation].fallen && !is(a.nation) && !c.enemies(a.nation, g.nation) && !c.friends(a.nation, g.nation) && help.find(c.nations[a.nation].name) == std::string::npos && joins.find(c.nations[a.nation].name) == std::string::npos)
         joins += (joins.empty() ? "" : ", ") + the(c.nations[a.nation].name);
     if (!joins.empty()) q.text += "\nIt would also mean war with " + joins + ".";
     q.answers = {{"Give the order", ""}, {c.hour <= c.start ? "Call it off" : "Not now", ""}};

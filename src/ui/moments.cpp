@@ -154,7 +154,11 @@ bool Ui::tellStory(app::Game& g, Story s) {
         const uint8_t a = s.key == "war.with_us" || s.key == "war.on_friend" || s.key == "war.others" || s.key == "war.turns" ? who : me, b = s.key == "war.by_us" ? uint8_t(std::max(0, s.whom)) : a == me ? who : whom;
         std::vector<int> seam;
         const Ground& q = *c.ground;
-        for (int cell : q.landCells) if (c.owner[size_t(cell)] == b) for (int d = 0; d < 8; ++d) if (const int n = q.step(cell, d); n >= 0 && c.owner[size_t(n)] == a) { seam.push_back(cell); break; }
+        // Its own land, and that of a friend on which its troops stand: Italy's stood in Albania, and Greece had "no border with us".
+        std::vector<uint8_t> camp(c.nations.size());
+        for (auto& u : c.units) if (u.nation == a && u.inField() && u.cell >= 0 && c.friends(a, c.owner[size_t(u.cell)])) camp[c.owner[size_t(u.cell)]] = 1;
+        auto of = [&](int cell, uint8_t n) { const uint8_t o = c.owner[size_t(cell)]; return o == n || (n == a && o < camp.size() && camp[o]); };
+        for (int cell : q.landCells) if (of(cell, b)) for (int d = 0; d < 8; ++d) if (const int n = q.step(cell, d); n >= 0 && of(n, a)) { seam.push_back(cell); break; }
         if (!seam.empty()) {
             s.facts.insert("border");
             double x = 0, y = 0;

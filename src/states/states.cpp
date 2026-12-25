@@ -160,6 +160,12 @@ int States::promised(int by, int to, int against) const {
     if (by != to && slow_[by] >= 0 && last_.day - slow_[by] < kLetDown) return pledged(by, to, against) * 3 / 4;
     return pledged(by, to, against);
 }
+// Whoever goes to war with France because Germany is at war with it stands beside Germany, whatever its word was worth a day before: Italy fought on in the summer of 1940 with "nobody else at war on our side", and guarded its border with Germany.
+bool States::joined(int p, int with, int against) const {
+    for (size_t r = 0; r < data->acts.size(); ++r) if (const Row& a = data->acts[r]; a.power == p && a.what == Row::Join && done_[r] >= 0 && std::find(a.about.begin(), a.about.end(), against) != a.about.end())
+        for (auto& f : a.needs) if (f.kind == Fact::War && !f.no && (f.a == with || f.b == with)) return true;
+    return false;
+}
 int States::pledged(int by, int to, int against) const {
     int most = wordAgainst_[by][to] < 0 || against < 0 || wordAgainst_[by][to] == against ? word_[by][to] : 0;
     if (released_[by].has(to)) return most;

@@ -127,6 +127,7 @@ told Moscow lets it be known that it has no claim today on Romania's land
 step ro_moscow3
 title A road for others
 days 60
+need held:austria = Germany has crossed a border
 need !held:sudetenland, !settled:sudetenland
 text Eleven days a Soviet division would need to Slovakia on our railway, says the General Staff, and adds what it would cost to see that it goes on. We tell Prague, and nobody else.
 takes alarm DE 8;alarm PL 7;alarm HU 5;will -4
@@ -161,6 +162,7 @@ told Romania and Bulgaria sign that neither will use force against the other
 step ro_stand2
 title Concrete, east and west
 days 150
+need held:rhineland = Whoever wants to has seen that one can march
 text In the west there is a line that bears the King's name and has holes in it. In the east there is a river. The engineers get every truck that is not carrying oil.
 takes gold -18;dial floor.guns 90% for 3;alarm HU 4
 gives works HU 480;works SU 380;will 3
@@ -168,6 +170,7 @@ told Romania fortifies its borders in the west and along the Dniester
 step ro_stand3
 title Ankara keeps the key
 days 60
+need held:austria|held:prague = Germany has crossed a border
 text Whoever wants to help us from the sea has to pass the Straits, and whoever holds them has learnt to say neither yes nor no. We ask all the same.
 ask pact TR
 enough -60
@@ -180,6 +183,7 @@ step ro_stand4
 title Ready before the letter comes
 days 30
 need ro_stand2 = There is something to stand behind
+need held:prague|war:GB-DE = The map of 1919 no longer holds
 text The army is called up before anybody has asked for anything. It is dear, it frightens the neighbours, and it is the only answer that can be read in a telegram of one line.
 takes gold -16;goods grain -40;alarm HU 5;alarm SU 4;alarm BG 3
 gives call 2 in 2d;drill 8;staff 94;will 14

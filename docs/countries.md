@@ -95,6 +95,17 @@ The seventh country, since 24 December 2026, in both starts. It has no economy f
 
 Not there: decisions about the army under Soviet rule (Anders), the resistance at home, and questions by quarter (`questions.tsv`): the letters do that work.
 
+## 7b. Romania
+
+The eighth country, since 24 December 2026, in both starts, in `data/countries/RO/`; books by the rule.
+
+- **1936:** friends who live far away, three neighbours who want land back, and oil. Paths: a drawer full of treaties (as it was, to the war beside Germany), three neighbours of one neighbour (the Little Entente against everybody), the river is enough (Titulescu's settlement with Moscow), not a metre.
+- **1939:** neutral, paid by both sides, and in danger. What Moscow, Budapest and Sofia demand in 1940 are the ordinary crises of `data/states/questions.tsv`; the player answers them himself.
+- **Decisions of its own** (`acts.tsv`, `effects.tsv`, kind `own`): oil for gold, talks with Sofia, leave for the harvest, guns around Ploiești, French officers.
+- **The record** tells apart what the state did (the citizenship law, the statute of 1940, Dorohoi, Iași, Bessarabia, Transnistria, Odessa, Bogdanovka), what the Iron Guard and the National Christian Party did, and what the Soviet Union and Hungary did to its people. No letter, paper, path or act touches any of it; whoever marches beside Germany is told so on the paper that asks him.
+
+Not there: a change of government. King Carol goes and Antonescu comes by the calendar of names only; the Iron Guard's rising of January 1941 is not an event of the war.
+
 ## 8. The road to a further country
 
 How Poland was made, for whoever makes the next one (Romania, then Turkey, then Sweden). It takes no code.

@@ -1,0 +1,26 @@
+# start: --front
+# Romania from 1936: first page, paths, a letter, the record of its first months.
+wait 1
+click @menu:New_war
+wait 0.6
+click @menu:Before_the_war
+wait 0.6
+click @list:RO
+wait 0.5
+shot ro36-choose
+click @choose:begin
+expect begins as Romania, 1936
+wait 1
+shot ro36-first
+try @read:away
+wait 0.3
+try @tonight:away
+wait 0.3
+click @hud:government
+wait 0.8
+shot ro36-government
+try @paths:away
+letter ro_skoda
+wait 0.8
+shot ro36-letter
+click @decide:later

@@ -162,7 +162,7 @@ writer The German Economic Delegation
 title Paid in mouth organs
 place 26.02 44.94 Ploiești
 sign ship
-need !beaten:DE, !war:DE
+need !beaten:DE
 weight 62
 again 10
 text Germany buys our oil and our wheat at a price that nobody else would pay. It pays with money that is good only in Germany. For it we have got machines, aspirin, and more mouth organs than there are children.
@@ -213,7 +213,7 @@ writer Helmuth Wohlthat, Four-Year Plan
 title Ten years, and a friendly smile
 place 26.10 44.44 Bucharest
 sign gold
-need held:prague, !war:DE
+need held:prague
 weight 90
 days 6
 text Wohlthat does not threaten. He is a quiet man with a briefcase, and German divisions have been standing in Prague for a week. He would like a treaty for ten years: our oil, our timber, our wheat; and for it machines, railways, and guns from the works of Škoda, which are now his to sell.
@@ -739,7 +739,7 @@ writer The Soviet Commander at Izmail
 title The river has moved
 place 29.45 45.30 the Danube delta
 sign anchor
-need held:bessarabia, !war:SU, !war:RO
+need held:bessarabia, !war:RO
 weight 72
 days 8
 text The Commander writes that the main arm of the Danube is not where the map shows it, and that some islands of ours are therefore his. To make sure he has already landed on them. Two monitors lie behind a bend, with their covers off.
@@ -910,7 +910,7 @@ title Two allies who aim at each other
 place 22.90 46.55 Turda
 sign bunker
 need war:SU, held:transylvania
-weight 56
+weight 68
 again 6
 days 8
 text Our army stands deep in somebody else's country beside the Germans. So does Hungary's, a little further north; Berlin sees to it that there is always somebody between the two. At home the best divisions of both stand opposite each other in Transylvania, and wait for the war to be over.
@@ -957,8 +957,8 @@ writer General Friedrich Paulus, High Command of the Army
 title Guns against promises
 place 26.10 44.44 Bucharest
 sign gold
-need war:SU, !war:DE, !beaten:DE
-weight 58
+need war:SU, !war:RO-DE, !beaten:DE
+weight 67
 again 6
 days 8
 text Our divisions have four guns that hit a tank, and the new Soviet tanks do not mind them. The Germans have better ones. They lend them to whoever sends more divisions than he wanted to, and ask for them back when they have become useful.

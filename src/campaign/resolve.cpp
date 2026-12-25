@@ -13,7 +13,7 @@ constexpr double kMass = 0.8;                                   // of its whole 
 constexpr double kComes = 0.3;                                  // of what the enemy has elsewhere is there before it is through, without the trenches and works it comes out of
 constexpr double kHere = 3;                                        // what stands at the place itself counts so many times: there it is decided, before the others come
 constexpr double kWorks = 3;                                    // strength points that a line of works is worth by itself, for each per cent of what it could be: the garrison of a fortress and its guns
-constexpr double kWater = 2.5;                                  // and so many times again behind a great river
+constexpr double kWater = 1.7;                                  // what Campaign::across() leaves of an attack, the other way round: 1.5 to 2; and so many times again behind a great river
 constexpr double kBeside = 0.6;                                 // of the army of a neutral it goes through
 constexpr int kWide = 5;                                        // squares to either side of the place, 40 km
 constexpr double kStops = 0.6, kGoesOn = 1;                      // of what stands there: an attack on nobody but those it goes against stops below the one and goes on above the other

@@ -837,6 +837,7 @@ int Campaign::breakout(const Unit& u) const {
 constexpr int kHungry = 60, kReach = 160;                       // Unit::supply: ten hours of bread; Campaign::haul: kilometres of road behind it. Ours
 constexpr int kAbout = 3;                                       // squares: who can come to help within a day
 constexpr float kAlone = 1.2f;                                  // times their strength known about them: then those ahead wait. Ours
+constexpr float kGuess = 200;                                   // Unit::dug a staff reckons with on the other bank of a river, for across(). Ours
 constexpr int kPatience = 12;                                   // hours beside the enemy, for others under the same order of the player's. Ours
 
 // Is somebody still on the road whom the player sent against the same place?
@@ -929,7 +930,7 @@ void Campaign::drill(int i) {
                 if (friends(u.nation, o.nation) && (o.state == State::Ready || (companies && o.state == State::Away)) && o.cohesion > (storm ? 700 : 600) && (o.mission == Mission::Attack || j == i) && types[size_t(o.type)].kind != Type::Fortress) {
                     float p = power(o, true) * room(o, c);
                     if (houses && o.tanks) p -= std::min(p * 0.5f, float(o.tanks) * 0.045f * (0.5f + float(o.experience) / 1000) * craft(o.nation, research::Tank) * 0.9f);
-                    with += !((g.great[size_t(c)] | g.river[size_t(c)]) >> e & 1) || frozenOver(o, c, g.great[size_t(c)] >> e & 1) ? p : g.great[size_t(c)] >> e & 1 ? 0.5f * p : 0.75f * p;
+                    with += !((g.great[size_t(c)] | g.river[size_t(c)]) >> e & 1) || frozenOver(o, c, g.great[size_t(c)] >> e & 1) ? p : p * across(g.great[size_t(c)] >> e & 1, false, kGuess);
                 }
             }
             float odds = with / std::max(1.0f, worth(u.nation, c));
@@ -942,12 +943,12 @@ void Campaign::drill(int i) {
             if (!attacking) need *= wary(u.hq) * (u.hq >= 0 && hqs[size_t(u.hq)].plan == Hq::Line ? 2.6f : 1.8f);
             if (u.cut) need *= 0.6f;
             if (stronghold(c)) {
-                // A town with a garrison and stores is starved before it is stormed: the besieger wants nearly three times the usual odds for the first week,
-                // and a tenth less than usual once his troops have stood round it for twelve days, as they had round Warsaw when it was stormed, or its stores are gone.
+                // A town with a garrison and stores is starved before it is stormed: the besieger wants nearly three times the usual odds for the first days,
+                // and a tenth less than usual once his troops have stood round it for ten days, as they had round Warsaw when it was stormed (15 to 25 September 1939), or its stores are gone.
                 int shut = 0;
                 bool empty = true;
                 for (int j : at(c)) if (enemies(u.nation, units[size_t(j)].nation)) shut = std::max<int>(shut, units[size_t(j)].siege), empty &= std::min(units[size_t(j)].supply, units[size_t(j)].ammo) < 150;
-                need *= empty ? 0.9f : 2.8f - 1.9f * std::clamp(float(shut - 150) / 140, 0.0f, 1.0f);
+                need *= empty ? 0.9f : 2.8f - 1.9f * std::clamp(float(shut - 100) / 140, 0.0f, 1.0f);
             }
             if (c == u.assault) need *= 0.7f;                   // do not break off what is going well
             // On the way to where he sent it, and there itself, at any odds.

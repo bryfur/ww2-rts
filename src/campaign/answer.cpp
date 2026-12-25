@@ -22,6 +22,7 @@ constexpr float kWorthIt = 8;                                   // strength of a
 constexpr float kPrize = 0.8f;                                  // times the usual odds when twice as much is shut in as holds the neck
 constexpr int kGoal = 6;                                        // squares about the place an attack makes for: whoever is there will be before it when it comes
 constexpr float kCatch = 40;                                    // strength of an army of four divisions: for that the point of an attack turns round
+constexpr int kTurns = 6;                                       // squares, 48 km, a day's drive back: for nobody who is farther behind than that does it turn at all. In May 1940 two corps drove back 100 km to the Belgians at Liège, twice
 constexpr int kStrikes = 30, kStays = 48;                       // hours before its own staff has it again, after the order is there. That takes the whole way from the top, for it goes over the heads of several armies
 constexpr int kNearest = 4, kFarthest = 10;                     // squares behind the army: a line nearer than that he is at tomorrow, one farther gives away what need not be given
 constexpr int kSees = 25, kPocket = 1500;                       // onwards(): squares about a group in which it looks for its next goal, five days for it; and 96,000 square km: more land than that is a country and no pocket
@@ -101,7 +102,7 @@ bool Campaign::goesOn(const Unit& u, int cell, float shut) const {
     const Ground& g = *ground;
     if (u.mission != Mission::Attack || u.target < 0 || u.told || !types[size_t(u.type)].motorised || g.apart(cell, u.target) <= g.apart(u.cell, u.target)) return false;
     const int a = ends(u.hq);
-    return a >= 0 && hqs[size_t(a)].stance == Stance::Attack && shut <= std::max(kCatch, expected(u.nation, u.target, kGoal));
+    return a >= 0 && hqs[size_t(a)].stance == Stance::Attack && (g.apart(u.cell, cell) > kTurns || shut <= std::max(kCatch, expected(u.nation, u.target, kGoal)));
 }
 
 void Campaign::respond() {

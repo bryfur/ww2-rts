@@ -6,6 +6,10 @@
 #include <cmath>
 
 namespace campaign {
+namespace {
+float fires(const Unit& u) { return 0.6f + 0.4f * std::min(1.0f, float(u.ammo) / 300); }          // ours; below 300 power() falls as well
+constexpr float kLoose = 0.35f, kBank = 400;                    // across(): the part that is always there; Unit::dug with which a bank is held: two days' work. Ours
+}
 
 
 float Campaign::power(const Unit& u, bool attacking) const {
@@ -46,6 +50,13 @@ bool Campaign::treeless(int cell) const { return ground->south() && ground->dese
 // There a tank is stopped by a gun that goes through it and by nothing else. How much more those tanks are worth who meet too few: up to twice, one gun for four of them is enough.
 float Campaign::naked(float tanks, float guns) const { return tanks < 20 ? 0 : std::clamp(1 - 4 * guns / tanks, 0.0f, 1.0f); }
 
+// What is left of an attack that comes over water. All of that costs a great river half and any other a quarter, a third and an eighth with bridge builders, where somebody has dug in on the other bank; where
+// he has only just come, or his trenches are lost, the crossings are not all watched, and bridges are built: little more than a third of it.
+float Campaign::across(bool great, bool builders, float dug) {
+    const float most = great ? builders ? 0.35f : 0.5f : builders ? 0.12f : 0.25f;
+    return 1 - most * (kLoose + (1 - kLoose) * std::clamp(dug / kBank, 0.0f, 1.0f));
+}
+
 void Campaign::fight() {
     const Ground& g = *ground;
     std::vector<std::pair<int, int>> attacks;                   // square attacked, by whom
@@ -83,6 +94,8 @@ void Campaign::fight() {
         // The attack. Three divisions fill 8 km; more add little. Coming from several sides helps.
         float stops = 0;                                        // what they have that stops a tank
         for (int j : defenders) stops += aid(j).antiTank + float(types[size_t(units[size_t(j)].type)].antiTank) * float(units[size_t(j)].men) / float(std::max(1, units[size_t(j)].start)) + 0.4f * float(units[size_t(j)].guns);
+        float bank = 0;                                         // how long they have been digging behind the water that lies before them
+        for (int j : defenders) bank += float(units[size_t(j)].dug) / float(defenders.size());
         std::vector<float> each;
         int sides = 0;
         float armour = 0, all = 0, heavy = 0, sappers = 0;
@@ -103,8 +116,7 @@ void Campaign::fight() {
             const Aid& help = aid(attacks[k].second);
             heavy += help.heavy, sappers += help.engineers;
             const bool great = g.great[size_t(u.cell)] >> d & 1, over = (great || (g.river[size_t(u.cell)] >> d & 1)) && !frozenOver(u, u.cell, great);
-            if (over && great) p *= help.engineers > 0.3f ? 0.65f : 0.5f;                                           // boats and bridges
-            else if (over) p *= help.engineers > 0.3f ? 0.88f : 0.75f;
+            if (over) p *= across(great, help.engineers > 0.3f, bank);                                              // boats and bridges
             if (over) p *= std::min(1.5f, craft(u.nation, research::Bridge));
             each.push_back(p), sides |= 1 << d;
         }
@@ -159,7 +171,11 @@ void Campaign::fight() {
         // Men. At Mokra a brigade of 7,000 behind a railway lost 500 in a day to a panzer division, and cost it about as many.
         // What the defence costs the attacker is what it has to shoot with, and how near the ground lets him come unseen by it. How deep it sits is in its own losses and in how long it holds, not once more in his.
         const float fire = kFire * defence / std::max(1.0f, shield_) * (land == Land::Mountain ? 1.8f : land == Land::Plain ? 1.0f : 1.3f);
-        const float hurtD = 3.0f * (1.25f - 0.75f * ready) * attack / std::max(1.0f, shield_) * tempo, hurtA = 1.5f * (0.4f + 1.6f * ready) * std::min(fire, attack * 3) * tempo * (skies_ ? 0.5f + 0.5f * std::max(1.0f, bare_) : 1.0f);         // half of what fire costs goes by the time spent coming on
+        // Most wounds are made by shells: whoever has none left still holds and still pushes, with half his strength (power()), but he kills fewer than that.
+        float shellsA = 0, shellsD = 0;
+        for (size_t k = a; k < b; ++k) shellsA += fires(units[size_t(attacks[k].second)]) / float(b - a);
+        for (int j : defenders) shellsD += fires(units[size_t(j)]) / float(defenders.size());
+        const float hurtD = 3.0f * shellsA * (1.25f - 0.75f * ready) * attack / std::max(1.0f, shield_) * tempo, hurtA = 1.5f * shellsD * (0.4f + 1.6f * ready) * std::min(fire, attack * 3) * tempo * (skies_ ? 0.5f + 0.5f * std::max(1.0f, bare_) : 1.0f);         // half of what fire costs goes by the time spent coming on
         for (size_t k = 0; k < defenders.size(); ++k) {
             Unit& u = units[size_t(defenders[k])];
             float share = stand[k] / std::max(0.01f, [&] { float s = 0; for (float v : stand) s += v; return s; }());

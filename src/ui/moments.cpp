@@ -169,7 +169,7 @@ bool Ui::tellStory(app::Game& g, Story s) {
             if (a == me) {
                 int near = 0, behind = 0;
                 for (auto& u : c.units) if (u.nation == me && !u.gone_() && u.cell >= 0 && c.types[size_t(u.type)].men >= 9000) std::any_of(seam.begin(), seam.end(), [&](int e) { return q.apart(e, u.cell) <= 8; }) ? ++near : ++behind;
-                if (near) both("ours", number(near));
+                if (near) both("ours", number(near) + (near == 1 ? " division stands" : " divisions stand"));
                 if (near) both("behind", number(behind));
                 int seen = 0;
                 for (auto& u : c.sightings(me)) if (!u.brigade && std::find(s.who.begin(), s.who.end(), int(u.nation)) != s.who.end() && u.cell >= 0 && std::any_of(seam.begin(), seam.end(), [&](int e) { return q.apart(e, u.cell) <= 12; })) ++seen;

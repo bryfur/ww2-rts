@@ -43,8 +43,8 @@ weight 0
 aim If Germany attacks one of us, it has a war on both sides on the same day.
 text An alliance on paper has a hole in it, and the hole is called later. To close it Warsaw has to do what it has never liked: tell Paris what it does, make it up with Prague, and ask London before it needs London.
 text It costs the friendly tone in Berlin, and the coal of Teschen.
-wanted General Sikorski, who lives in Paris without a post; Ignacy Paderewski, and the opposition that met with them at Morges in 1936.
-source memory
+wanted General Sikorski, who has been without a post for years; Ignacy Paderewski, and the opposition that met with them at Morges in 1936.
+source WP_MORGES
 won Whoever attacks us is attacked himself, by the tenth day.
 fails held:teschen = We have taken Teschen in the week of Munich. In Prague and Paris nobody signs with us any more.
 fails beaten:PL = The country is lost. Whoever got out fights on.
@@ -171,7 +171,7 @@ aim Danzig for a quiet border, and Germany's army against the other neighbour.
 text There is one man in Warsaw who says it aloud: Germany is the stronger, France will not come, and whoever must go with a wolf had better go in front. The police take his book out of the shops.
 text This path asks one to believe what Berlin signs. Whoever walks it lets into the house a state that murders and robs people for their descent, three million of them citizens of this one. The Report tells what it does, there and wherever it comes.
 wanted Władysław Studnicki, whose book was confiscated in the summer of 1939. Hardly anybody else would sign it.
-source WP_STUDNICKI; that the book was taken from the shops: memory
+source WP_STUDNICKI; that the whole edition was confiscated: a Polish study, core.ac.uk/download/223069507.pdf, seen as a search extract
 won There is a treaty for twenty-five years. Nobody who has signed with Berlin has had one last for five.
 fails held:prague = Berlin has marched into Prague, half a year after it signed that it wanted nothing more. Nobody here believes the next signature.
 fails open:danzig = Berlin no longer asks. It demands.
@@ -188,7 +188,7 @@ step pl_berlin2
 title Danzig goes home
 days 60
 need held:austria = Berlin asks for more than before
-text The city votes for them anyway. We keep the harbour of Gdynia, a pier and a promise. In the Sejm nobody speaks for a long time.
+text The city votes for them anyway, as far as it may still vote. We keep the harbour of Gdynia, a pier and a promise. In the Sejm nobody speaks for a long time.
 takes will -10;alarm FR 8;alarm GB 6;alarm LT 3
 gives favour DE 14 gave it Danzig without a quarrel;alarm DE -8;stake on:PL -8
 told Poland does not object when Danzig joins the Reich

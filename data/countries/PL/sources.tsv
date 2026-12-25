@@ -94,19 +94,19 @@ PH_LWOWPROF	Polish History: The murder of Lwów professors	polishhistory.pl/the-
 AUSCHWITZ_KOLBE	Auschwitz Memorial: The sacrifice and death of Father Maximilian Kolbe	auschwitz.org/en/education/e-learning/podcast/the-sacrifice-and-death-of-father-maximilian-kolbe	facts only	medium, seen as a search extract
 IPN_KOLBE	Institute of National Remembrance: Friar, editor, martyr	eng.ipn.gov.pl/en/digital-resources/articles/7422	facts only	medium
 NBP_1936	Narodowy Bank Polski, Materials and Studies 328 and Bankoteka 19: the losses of April 1936, Koc and Kwiatkowski	static.nbp.pl/publikacje/materialy-i-studia/328_en.pdf	facts only	medium, seen as a search extract
-FRUS_1936	Foreign Relations of the United States 1936, vol. II, document 331: the decree of 26 April 1936	history.state.gov/historicaldocuments/frus1936v02/d331	facts only	medium, seen as a search extract
-WP_POLES_SPAIN	Polish arms sales to Republican Spain	en.wikipedia.org/wiki/Polish_arms_sales_to_Republican_Spain	facts only	medium, seen as a search extract
-WP_LASKOWSKI	Heliodor Laskowski's Artillery Battery No. 31	en.wikipedia.org/wiki/Heliodor_Laskowski's_Artillery_Battery_No._31	facts only	medium, seen as a search extract
-WP_ON	National Defense (Poland)	en.wikipedia.org/wiki/National_Defense_(Poland)	facts only	medium, seen as a search extract
+FRUS_1936	Foreign Relations of the United States 1936, vol. II, document 331: the decree of 26 April 1936	history.state.gov/historicaldocuments/frus1936v02/d331	facts only	medium
+WP_POLES_SPAIN	Polish arms sales to Republican Spain	en.wikipedia.org/wiki/Polish_arms_sales_to_Republican_Spain	facts only	medium
+WP_LASKOWSKI	Heliodor Laskowski's Artillery Battery No. 31	en.wikipedia.org/wiki/Heliodor_Laskowski's_Artillery_Battery_No._31	facts only	medium
+WP_ON	National Defense (Poland)	en.wikipedia.org/wiki/National_Defense_(Poland)	facts only	medium
 WP_BOFORS_PL	Defence24 on the 414 guns of 40 mm made in Poland; a forum that quotes a book on who ordered them	defence24.pl/508602; bocn.co.uk/threads/99444	facts only	low, seen as a search extract
 PP_MOSCOW39	New Zealand papers of 13 and 14 February 1939, Papers Past: the trade agreement of Poland and the Soviet Union	paperspast.natlib.govt.nz/newspapers/WC19390214.2.59	facts only	medium, seen as a search extract
-HC_CREDITS	House of Commons, 25 July 1939: Poland, credits	api.parliament.uk/historic-hansard/commons/1939/jul/25/poland-credits	facts only	medium, seen as a search extract
-WP_PODHALE	Polish Independent Highland Brigade	en.wikipedia.org/wiki/Polish_Independent_Highland_Brigade	facts only	medium, seen as a search extract
-GOLD_DAKAR	British Poles: What happened to the 80 tonnes of Polish gold evacuated in 1939; Forbes Poland on the same	britishpoles.uk	facts only	medium, seen as a search extract
-WP_CARPATHIAN	Polish Independent Carpathian Rifle Brigade, and Stanisław Kopański	en.wikipedia.org/wiki/Polish_Independent_Carpathian_Rifle_Brigade	facts only	medium, seen as a search extract
-WP_LUZ	Evacuation of the Polish Army from Saint-Jean-de-Luz	en.wikipedia.org/wiki/Evacuation_of_the_Polish_Army_from_Saint-Jean-de-Luz	facts only	medium, seen as a search extract
-WP_ICORPS	I Corps (Polish Armed Forces in the West)	en.wikipedia.org/wiki/1st_Polish_Corps_(Polish_Armed_Forces_in_the_West)	facts only	medium, seen as a search extract
-FRUS_1941	Foreign Relations of the United States 1941, vol. I, document 254: the resignations of July 1941	history.state.gov/historicaldocuments/frus1941v01/d254	facts only	medium, seen as a search extract
+HC_CREDITS	House of Commons, 25 July 1939: Poland, credits	api.parliament.uk/historic-hansard/commons/1939/jul/25/poland-credits	facts only	medium
+WP_PODHALE	Polish Independent Highland Brigade	en.wikipedia.org/wiki/Polish_Independent_Highland_Brigade	facts only	medium
+GOLD_DAKAR	British Poles: What happened to the 80 tonnes of Polish gold evacuated in 1939; Forbes Poland on the same	britishpoles.uk	facts only	medium
+WP_CARPATHIAN	Polish Independent Carpathian Rifle Brigade, and Stanisław Kopański	en.wikipedia.org/wiki/Polish_Independent_Carpathian_Rifle_Brigade	facts only	medium
+WP_LUZ	Evacuation of the Polish Army from Saint-Jean-de-Luz	en.wikipedia.org/wiki/Evacuation_of_the_Polish_Army_from_Saint-Jean-de-Luz	facts only	medium
+WP_ICORPS	I Corps (Polish Armed Forces in the West)	en.wikipedia.org/wiki/1st_Polish_Corps_(Polish_Armed_Forces_in_the_West)	facts only	medium
+FRUS_1941	Foreign Relations of the United States 1941, vol. I, document 254: the resignations of July 1941	history.state.gov/historicaldocuments/frus1941v01/d254	facts only	medium
 WP_BEREZA_PL	Miejsce Odosobnienia w Berezie Kartuskiej: who was held, the list of the dead by day, the counts of others	pl.wikipedia.org/wiki/Miejsce_Odosobnienia_w_Berezie_Kartuskiej	facts only	high
 LAW_SLAUGHTER	The law of 17 April 1936 on slaughter (Polish), Dziennik Ustaw 1936, no. 29, item 237	eli.gov.pl, DU/1936/237	public document	high
 LAW_CITIZEN	The law of 31 March 1938 on the loss of citizenship (Polish), Dziennik Ustaw 1938, no. 22, item 191	eli.gov.pl, DU/1938/191	public document	high
@@ -137,4 +137,20 @@ WP_ROVNO	Rovno Ghetto	en.wikipedia.org/wiki/Rovno_Ghetto	facts only	medium
 WP_SLONIM	Słonim Ghetto	en.wikipedia.org/wiki/Slonim_Ghetto	facts only	medium
 YV_BLIT	Yad Vashem: letter of L. Blit at Buzuluk to General Anders on the hatred of Jews in the army, 15 October 1941	collections.yadvashem.org/en/documents/3696846	facts only	medium, seen as a search extract
 AVALON_PACT	Avalon Project, Yale: Treaty of Nonaggression and Secret Additional Protocol, 23 August 1939	avalon.law.yale.edu/20th_century/nonagres.asp and addsepro.asp	facts only	high
-memory	The general histories, from memory: waits for a second reader	-	facts only	low
+IPN_RAMBOUILLET	Institute of National Remembrance: The Polish-French credit agreement of 1936 (Polish)	przystanekhistoria.pl/pa2/teksty/103012	facts only	high
+WP_CENSUS31	Polish census of 1931	en.wikipedia.org/wiki/Polish_census_of_1931	facts only	high
+WP_MORGES	Front Morges	en.wikipedia.org/wiki/Front_Morges	facts only	medium
+WP_UNRUG	Józef Unrug	en.wikipedia.org/wiki/Józef_Unrug	facts only	medium
+WP_COALLINE	Polish Coal Trunk-Line	en.wikipedia.org/wiki/Polish_Coal_Trunk-Line	facts only	high
+WP_GROM	Grom-class destroyer	en.wikipedia.org/wiki/Grom-class_destroyer	facts only	high
+WP_FIAT621	Polski Fiat 621	pl.wikipedia.org/wiki/Polski_Fiat_621	facts only	high
+WP_JAKLICZ	Józef Jaklicz	pl.wikipedia.org/wiki/Józef_Jaklicz	facts only	high
+WP_STARZYNSKI	Stefan Starzyński	en.wikipedia.org/wiki/Stefan_Starzyński	facts only	medium
+WP_PAF_GB	Polish Air Forces in France and Great Britain	en.wikipedia.org/wiki/Polish_Air_Forces_in_France_and_Great_Britain	facts only	medium
+WP_STAFF	Polish General Staff: the list of its heads, at home and abroad	en.wikipedia.org/wiki/Polish_General_Staff	facts only	medium, seen as a search extract
+WP_KLIMECKI	Tadeusz Klimecki	pl.wikipedia.org/wiki/Tadeusz_Klimecki	facts only	high
+WP_KOC	Adam Koc	en.wikipedia.org/wiki/Adam_Koc	facts only	high
+WP_STRASBURGER	Henryk Leon Strasburger	en.wikipedia.org/wiki/Henryk_Leon_Strasburger	facts only	medium
+WP_RACZYNSKI	Edward Bernard Raczyński	en.wikipedia.org/wiki/Edward_Bernard_Raczyński	facts only	high
+WP_UJEJSKI	Stanisław Ujejski	en.wikipedia.org/wiki/Stanisław_Ujejski	facts only	high
+memory	The general histories, from memory: the second reader found nothing against it, and no page for it	-	facts only	low

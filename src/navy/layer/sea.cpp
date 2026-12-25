@@ -25,6 +25,15 @@ std::string placed(const Navy& n, Point at) {
 }
 }  // namespace
 
+// Where a harbour beyond the chart really lies, on the table of the maps: the click on the globe that means it.
+static Point placeOf(const Navy& n, const Port& p) {
+    if (!p.station || p.point < 0) return p.at;
+    double x, y;
+    map::ball::toChart(0, n.book->net.points[size_t(p.point)].at, x, y);
+    return {int32_t(x), int32_t(y)};
+}
+static double farFrom(const Navy& n, const Port& p, Point at) { return p.point < 0 ? apart(p.at, at) : map::ball::metres(n.book->net.points[size_t(p.point)].at, map::ball::fromChart(at.x, at.y)); }
+
 SeaPaper seaPaper(const Game& g, int k) {
     SeaPaper p;
     if (!g.war || !g.war->sea || k < 0 || size_t(k) >= g.war->sea.squadrons.size()) return p;
@@ -65,6 +74,10 @@ SeaPaper seaPaper(const Game& g, int k) {
     case Order::Move: case Order::Escape: p.doing = "On the way to " + name(t.port) + ", " + here; break;
     case Order::Raid: p.doing = q.station >= 0 ? "Raiding trade in the Atlantic" : "Lying in wait for ships " + placed(n, t.at); break;
     default: break;
+    }
+    if (Navy::Abroad a; n.abroad(k, a, 0) && (a.by || a.force)) {      // over the oceans: where it is, and when it is there
+        const std::string to = campaign::english(n.book->net.points[size_t(a.to)].name), now = campaign::english(n.placeAbroad(a.at));
+        p.doing = a.by ? (a.force ? std::string(navy::words(a.force->what)) + ": bound for " : "Bound for ") + to + ", now " + now + "; " + std::to_string(a.left) + " miles to go, there on " + clock(a.arrives, 0) : std::string(navy::words(a.force->what)) + ", off " + to + ", until " + clock(a.arrives, 0);
     }
     p.doing += ".";
     p.why = big(navy::words(Why(q.why)));
@@ -123,11 +136,12 @@ std::vector<SeaOrder> seaOrders(const Game& g, int k, double x, double y) {
         }
     }
     if (hostile && range >= 7000 && q.kind != Kind::Submarine) offer(Order::Support, "Shell the shore " + placed(n, at), -1, 0, at);
-    // Stations beyond the map lie where their ships leave it, or for a squadron out there anywhere.
-    for (size_t i = 0; i < n.book->ports.size(); ++i) if (const auto& p = n.book->ports[i]; p.station && int(i) != q.station && (q.station >= 0 ? out.empty() || apart(p.at, at) < 250000 : apart(p.at, at) < 250000)) {
-        const bool ours = p.power && (p.power == g.nation || c.friends(g.nation, p.power));
-        if (p.name == "Atlantic Ocean") offer(Order::Move, "Go out into the Atlantic to hunt raiders", int(i), 0, at);
-        else if (ours) offer(Order::Move, "Go to the station of " + p.name, int(i), 0, at);
+    // Harbours beyond the chart: the nearest to where he points on the globe.
+    if (q.station >= 0 ? out.empty() : !sea || out.empty()) {
+        int best = -1;
+        double least = 400000;
+        for (size_t i = 0; i < n.book->ports.size(); ++i) if (const auto& p = n.book->ports[i]; p.station && int(i) != q.station && (p.name == "Atlantic Ocean" || (p.power && (p.power == g.nation || c.friends(g.nation, p.power))))) if (const double d = farFrom(n, p, at); d < least) least = d, best = int(i);
+        if (best >= 0) offer(Order::Move, n.book->ports[size_t(best)].name == "Atlantic Ocean" ? "Go out into the Atlantic to hunt raiders" : "Go to the station of " + campaign::english(n.book->ports[size_t(best)].name), best, 0, at);
     }
     if (std::string name; q.station < 0 && q.kind != Kind::Submarine) if (const int32_t whom = n.convoyNear(at, 15000, c.nations[g.nation].friends | Nations{g.nation}, &name)) offer(Order::Escort, "Escort " + name, -1, 0, at, whom);
     if (q.station < 0 && (sea || out.empty())) {
@@ -220,7 +234,7 @@ std::vector<SeaChoice> seaChoices(const Game& g, int k) {
     }
     for (auto& p : n.book->ports) if (p.station && (p.name == "Atlantic Ocean" || (p.power && (p.power == g.nation || c.friends(g.nation, p.power))))) {
         if (q.station >= 0 && &p == &n.book->ports[size_t(q.station)]) continue;
-        if (std::none_of(far.begin(), far.end(), [&](auto& o) { return o.second.x == p.at.x && o.second.y == p.at.y; })) place(p.at.x < 0 ? "Stations across the ocean" : "Stations beyond Suez", p.at);
+        if (p.size >= 3) { const Point there = placeOf(n, p); far.push_back({farFrom(n, p, here), {"Go to " + campaign::english(p.name), double(there.x), double(there.y), false}}); }
     }
     if (q.station >= 0) for (auto& p : n.book->ports) if (!p.station && p.size >= 4 && p.power == g.nation) place("Return to " + p.name, p.at);
     std::stable_sort(far.begin(), far.end(), [](auto& a, auto& b) { return a.first < b.first; });

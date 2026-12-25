@@ -110,7 +110,7 @@ states::View Campaign::view() const {
         for (auto& r : affairs.data->regimes) if (!seen.has(r.power) && k.states.holds(r.needs)) { seen |= states::bit(r.power); if (!r.asks && k.states.replaced(r.power) < 0) v.silent |= states::bit(r.power); }
         for (auto& u : affairs.data->unions) if (k.states.holds(u.needs)) v.one[u.a] = u.b, v.one[u.b] = u.a;
         int64_t tons[kNations] = {};
-        for (auto& s : sea.ships) if (!s.gone()) tons[s.nation] += s.tons;
+        for (auto& s : sea.ships) if (!s.gone() && s.nation < kFar) tons[s.nation] += s.tons;
         for (size_t p = 0; p < k.nation.size(); ++p) if (const uint8_t n = k.nation[p]; n && tons[n] >= 200000) v.overseas |= states::bit(p);
     }
     // Where the enemy is in the country: what of it he cannot reach within a week or two, and who has come to help.

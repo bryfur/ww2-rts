@@ -59,26 +59,28 @@ Navy::Course Navy::onward(int k, int to, const Shore& s) const {
     const Squadron& q = squadrons[size_t(k)];
     int draught = 0;
     for (int i : q.ships) if (const Ship& a = ships[size_t(i)]; a.fit()) draught = std::max(draught, book->classes[size_t(a.type)].draught);
-    if (Abroad a; q.back >= 0 && abroad(k, a) && a.on) {
+    if (Abroad a; abroad(k, a) && a.by) {
         // On which leg it is, and how far along it.
         int m = 0;
-        for (size_t i = 0; i + 1 < a.on->by.size(); ++i) m += book->net.link(a.on->by[i], a.on->by[i + 1])->miles;
+        for (size_t i = 0; i + 1 < (*a.by).size(); ++i) m += book->net.link((*a.by)[i], (*a.by)[i + 1])->miles;
         m = std::max(0, m - a.left);
-        for (size_t i = 0; i + 1 < a.on->by.size(); ++i) {
-            const int16_t x = a.on->by[i], y = a.on->by[i + 1];
+        for (size_t i = 0; i + 1 < (*a.by).size(); ++i) {
+            const int16_t x = (*a.by)[i], y = (*a.by)[i + 1];
             const int l = book->net.link(x, y)->miles;
-            if (m > l && i + 2 < a.on->by.size()) { m -= l; continue; }
+            if (m > l && i + 2 < (*a.by).size()) { m -= l; continue; }
             m = std::min(m, l);
             Net::Way go, turn;
             go.by = {x, y}, turn.by = {y, x}, go.miles = turn.miles = l;
             return best({{go, m}, {turn, l - m}}, to, &s, q.nation, draught, false);
         }
     }
+    if (const Force* f = force(k)) { Net::Way w; w.by = {f->place}; return best({{w, 0}}, to, &s, q.nation, draught, false); }        // on its post
     return course(q.station, to, &s, q.nation, draught, false);
 }
 void Navy::cross(int k, const Course& c) {
     Squadron& q = squadrons[size_t(k)];
     std::erase_if(ocean.crossings, [&](auto& o) { return o.squadron == k; });
+    for (Force& f : ocean.forces) std::erase(f.squadrons, k);   // it sails by itself from here
     const int fast = std::max(8, knots(q, false));
     q.back = hour + std::max(1, (c.way.miles - c.made + fast - 1) / fast + c.way.hours);
     ocean.crossings.push_back({k, hour, c.made, c.way.by});
@@ -109,13 +111,21 @@ bool Navy::abroad(int k, Abroad& out, double second) const {
     const Port& p = book->ports[size_t(q.station)];
     if (p.point < 0) return false;
     out = {}, out.from = out.to = p.point, out.at = out.ahead = book->net.points[size_t(p.point)].at;
+    if (const Force* f = force(k)) {
+        out.force = f, out.at = whereabouts(*f, second, &out.ahead), out.arrives = f->until;
+        if (f->phase == Force::There || f->by.empty()) return out.from = out.to = f->place, true;
+        double all = 0;
+        for (size_t i = 0; i + 1 < f->by.size(); ++i) all += book->net.link(f->by[i], f->by[i + 1])->miles;
+        out.from = f->by.front(), out.to = f->by.back(), out.by = &f->by, out.left = int(std::lround(all * (1 - std::clamp((hour - f->since + second / 3600) / std::max(1, f->until - f->since), 0.0, 1.0))));
+        return true;
+    }
     if (q.back < 0) return true;
     for (auto& c : ocean.crossings) if (c.squadron == k && !c.by.empty()) {
         Net::Way w;
         w.by = c.by;
         for (size_t i = 0; i + 1 < c.by.size(); ++i) w.miles += book->net.link(c.by[i], c.by[i + 1])->miles;
         const double share = std::clamp((hour - c.sailed + second / 3600) / std::max(1, q.back - c.sailed), 0.0, 1.0), made = c.made + (w.miles - c.made) * share;
-        out.on = &c, out.from = c.by.front(), out.to = c.by.back(), out.arrives = q.back, out.left = int(std::lround(w.miles - made));
+        out.by = &c.by, out.from = c.by.front(), out.to = c.by.back(), out.arrives = q.back, out.left = int(std::lround(w.miles - made));
         out.at = book->net.along(w, made, &out.ahead);
         break;
     }
@@ -140,6 +150,16 @@ std::string Navy::placeAbroad(Dir at) const {
 void Navy::clocks() {
     if (!book || !book->net) return;
     std::erase_if(ocean.crossings, [&](auto& c) { return !soundCrossing(c); });       // a way that the table does not have any more
+    std::erase_if(ocean.forces, [&](Force& f) {
+        auto port = [&](int p, bool must) { return (p >= 0 || !must) && p < int(book->ports.size()) && (p < 0 || book->ports[size_t(p)].station); };
+        bool ok = f.phase < Force::kPhases && f.what < Charge::kCharges && f.nation > 0 && f.nation < kNations && f.place >= 0 && port(f.base, true) && port(f.mark, false) && f.until >= f.since;
+        for (int32_t k : f.squadrons) ok &= k >= 0 && size_t(k) < squadrons.size() && squadrons[size_t(k)].nation == f.nation && squadrons[size_t(k)].station >= 0;
+        for (int16_t p : f.by) ok &= p >= 0;
+        for (size_t i = 0; ok && i + 1 < f.by.size(); ++i) ok &= book->net.link(f.by[i], f.by[i + 1]) != nullptr;
+        return !ok;
+    });
+    std::erase_if(ocean.decks, [&](auto& d) { return d.ship < 0 || size_t(d.ship) >= ships.size() || d.planes < 0; });
+    std::erase_if(ocean.wars, [](auto& w) { return w.a >= kNations || w.b >= kNations; });
     for (size_t k = 0; k < squadrons.size(); ++k) if (Squadron& q = squadrons[k]; q.station >= 0 && q.back >= 0 && !q.ships.empty() && std::none_of(ocean.crossings.begin(), ocean.crossings.end(), [&](auto& c) { return c.squadron == int(k); })) {
         const bool move = q.task.order == Order::Move && q.task.port >= 0;
         Course c;
@@ -148,6 +168,16 @@ void Navy::clocks() {
         if (c) ocean.crossings.push_back({int32_t(k), std::min(hour, q.back - c.way.takes(std::max(8, knots(q, false)))), 0, c.way.by});
     }
 }
+double Navy::tonsNear(uint8_t nation, Dir at, double metres) const {
+    double near = 0, far = 0;
+    for (size_t k = 0; k < squadrons.size(); ++k) if (const Squadron& q = squadrons[k]; q.nation == nation && q.station >= 0) for (int i : q.ships) if (ships[size_t(i)].fit()) {
+        Abroad a;
+        (abroad(int(k), a) && map::ball::metres(a.at, at) < metres ? near : far) += ships[size_t(i)].tons;
+    }
+    for (auto& s : ships) if (s.nation == nation && s.squadron < 0 && !s.gone() && s.state != State::Building) far += s.tons;      // laid up, or in a yard
+    return near + far / 3;
+}
+
 bool Navy::soundCrossing(const Crossing& c) const {
     bool ok = c.squadron >= 0 && size_t(c.squadron) < squadrons.size() && c.made >= 0 && !c.by.empty() && squadrons[size_t(c.squadron)].station >= 0;
     for (int16_t p : c.by) ok &= p >= 0 && size_t(p) < book->net.points.size();

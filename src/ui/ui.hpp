@@ -739,7 +739,7 @@ private:
     void figures(Paint&, Rect, const std::vector<Figure>&, std::function<void()> click, const std::string& name, const std::string& hint);         // the answer of a page, in two or three numbers
     void photoItem(Paint&, app::Game&, float room, const std::string& what, int kind = -1);          // at the foot of the left paper, if there is that much room, pixels
     void drawFleetItems(Paint&, Rect), linkRow(Paint&, Rect, const std::string& text, std::function<void()> click, const std::string& name);
-    void fleetSlip(Paint&, app::Game&), drawFleets(Paint&, app::Game&);
+    void fleetSlip(Paint&, app::Game&), drawFleets(Paint&, app::Game&), drawOceans(Paint&, app::Game&);
     void drawWaters(Paint&, const navy::Waters&, uint32_t ink, float strength, bool pencil, const std::string& name);
     void seaBooksSheet(Paint&, app::Game&);                     // the page: what comes by sea, sunk and built, warships lost
     struct SeaWatch { int hour = -1, from = -1; bool open = false, asks = false, ran = false, over = false, dirty = false; double ended = -1; std::string said; app::SeaFight shows; } fight_;        // a fight of ours at sea: the slip while it goes on; ran: the clock did, before it was asked

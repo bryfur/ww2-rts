@@ -25,6 +25,8 @@ news. So a picture never decides anything, and an order takes effect in the next
 | `fleets.cpp` | Squadrons under one admiral with one order: a task, a stretch of sea, a risk; what each of them does within it; what is worth doing; a fight decided anew |
 | `trade.cpp` | Merchant ships, convoys and escorts, blockade, submarines and mines and aircraft against trade |
 | `load.cpp`, `save.cpp` | A start out of the data; the saved part, with a mark of its own (`WW2NAVY` and a digit) |
+| `net.*`, `ocean.cpp`, `enroll.cpp`, `admirals.cpp`, `ocean_fight.cpp` | The seas beyond the chart, and the navies there: docs/oceans.md |
+| `tactics.hpp` | A fight minute by minute, for fight.cpp and for fights beyond the chart |
 | `layer/` | The picture: `fleet.cpp` fills `Game::vessels`, `hulls.*` draws ships and shore guns, `sea.*` is what the interface asks |
 
 Programs: `out/navy` plays whole wars and prints losses beside `data/oob/sea_losses.tsv` (`--runs`, `--days`, `--seed`, `--log`, `--squadron NAME` or `all`); `out/lanes` makes `lanes.tsv` anew when

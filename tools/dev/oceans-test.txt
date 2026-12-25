@@ -1,0 +1,45 @@
+# The oceans with the page Navy open, as Britain in September 1939: harbours with the squadrons of every navy, the great ways of trade; a squadron at Colombo taken in hand on the globe, sent to Singapore, and seen on its way two days later.
+# start: --front --size 1600x900
+wait 1
+click @menu:New_war
+wait 0.3
+click @choose:GB
+click @choose:begin
+wait 3
+try @read:away
+wait 0.3
+try @tonight:away
+click @waters
+wait 0.8
+look 115:28 9000000
+wait 3
+shot oceans1
+look -170:20 14000000
+wait 3
+shot oceans2
+look -45:32 9000000
+wait 3
+shot oceans3
+look 88:8 6000000
+wait 3
+# Those that lie at Colombo: first their fleet, then a squadron.
+click 616 446
+wait 0.4
+click 616 446
+wait 0.4
+shot oceans4
+# Singapore, on the globe.
+click 1182 606 3
+wait 0.4
+shot oceans5
+key Return
+wait 0.4
+expect squadron .*: Go to the station of Singapore
+key 4
+key space
+until 60:00 later
+key space
+wait 0.5
+try @decide:later
+try @read:away
+shot oceans6

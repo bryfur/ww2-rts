@@ -1,0 +1,14 @@
+# How the navies fight beyond Europe's chart, from a day on: src/navy/admirals.cpp. Per cent of the usual; 100 is a sound navy of 1939. Sizes ours, from what the books say of each; no row names a battle that was still to come.
+# daring: how much an admiral risks for what he can sink. oilers: how far a fleet goes with tankers beside it, of its own range. airmen: carrier crews and shore crews over the sea. night: gunnery and torpedoes in the dark. boats: submarines, their crews and torpedoes together. guards: escorts against submarines.
+nation	from	daring	oilers	airmen	night	boats	guards	source	confidence	note
+*	1930-01-01	90	100	70	100	80	80	ours	low	whoever has no row
+Japan	1930-01-01	130	150	120	125	80	45	memory	medium	Carrier pilots with years of training, torpedoes of 61 cm, night fighting drilled as nowhere else; submarines taught to look for warships; hardly anybody thought of convoys. Tankers sailed with the fleet by 1941, and ships were refuelled under way only for great designs
+Japan	1939-06-01	140	160	135	130	80	45	memory	medium	After two years of war over China
+United States	1930-01-01	95	170	95	75	45	75	memory	medium	Refuelled at sea as a matter of course; torpedoes that did not go off until 1943, which nobody knew in peace
+United Kingdom	1930-01-01	110	110	85	120	95	115	memory	medium	Fuelled in harbours that lay everywhere; carriers with old aircraft and crews used to night
+Netherlands	1930-01-01	110	100	90	100	110	90	memory	low	Submarines that lived in those waters
+France	1930-01-01	85	100	75	95	85	80	memory	low	
+Australia	1930-01-01	105	110	85	110	80	100	memory	low	
+Soviet Union	1930-01-01	70	90	70	80	70	60	memory	low	
+Thailand	1930-01-01	70	80	50	70	60	50	memory	low	
+China	1930-01-01	70	80	60	70	50	50	memory	low	

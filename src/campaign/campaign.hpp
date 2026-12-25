@@ -829,6 +829,7 @@ struct Afield {
     std::vector<Piece> pieces;
     std::vector<Way> ways;
     std::vector<uint16_t> realm;                                // [country]: which of map::Globe::realms it is; 0: none
+    std::map<std::string, int16_t> quays;                       // the piece a harbour of the oceans (data/navy/oceans.tsv) lies in
 };
 struct FarHost { uint8_t nation = 0; int32_t men = 0, calls = 0, lost = 0, owed = 0, band = 0, raid = -10000, took = -10000; };      // an army in such a war; calls: trained men at home who are on their way to it; lost: since it began; owed: places that are to be filled again; band: its men when its partisans last struck; raid: until which day they strike; took: day of its last gain
 struct FarPush { int16_t piece = 0; uint8_t by = 0; bool town = false; int32_t since = 0, done = 0; static constexpr int kOver = -10000; bool over() const { return done == kOver; } };      // an attack on a piece: whether its town has fallen; from which day; thousandths. over: beaten back on that day, and remembered for a while
@@ -2241,6 +2242,9 @@ private:
     int32_t landings_ = 0;                                      // the last id
     // sea.cpp
     template <class F> void ashore(F f);
+    void afarAtSea(navy::Shore& v), oceans();                    // sea.cpp: what the navies beyond the chart must know; what came of their hour
+    navy::Shore::Afar afar_;                                    // worked out once a day, or when it is empty; not saved
+    int afarDay_ = -1;
     void withShore(const std::function<void(navy::Shore&)>& f) const;           // the same for other files
     void sail(bool first = false);
     void broadside();

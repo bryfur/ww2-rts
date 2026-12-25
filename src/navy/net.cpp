@@ -43,6 +43,8 @@ bool Net::read(const std::string& folder, std::string& error) {
             l.by = by, l.miles = int(std::lround(miles + seaMiles(at, points[size_t(l.to)].at)));
         }
     }
+    straight_.resize(points.size() * points.size());
+    for (size_t i = 0; i < points.size(); ++i) for (size_t k = 0; k < points.size(); ++k) straight_[i * points.size() + k] = float(seaMiles(points[i].at, points[k].at));
     return true;
 }
 

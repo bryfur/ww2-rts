@@ -1,0 +1,34 @@
+# What sails beyond Europe's chart: the great ways of trade, for those who guard them, hunt on them and live on them. ships_month: loaded ships that arrive in a month, about 1938. for: whose trade it is. flags: under which they sail, the commonest first.
+# Sizes ours, worked out from tonnes a year that the books give (memory) and ships of some 6,000 tonnes of cargo; tankers 10,000.
+id	name	from	to	for	flags	ships_month	cargo	source	confidence	note
+jp_oil_us	Oil from California	San Pedro	Yokosuka	Japan	Japan|Norway	32	oil	memory,ours	medium	Four fifths of Japan's five million tonnes a year came from America
+jp_oil_indies	Oil of the Indies	Balikpapan	Kure	Japan	Japan|Netherlands	8	oil	memory,ours	medium	
+jp_ore_malaya	Ore of Malaya and the Philippines	Singapore	Sasebo	Japan	Japan	28	iron ore, tin, rubber	memory,ours	medium	Two million tonnes of ore a year from Malaya, 0.6 from the Philippines
+jp_rice	Rice of Indochina and Siam	Saigon	Kobe	Japan	Japan|France	14	rice, coal	memory,ours	low	
+jp_formosa	Sugar and rice of Formosa	Keelung	Kobe	Japan	Japan	36	sugar, rice	memory,ours	medium	
+jp_china	Coal and ore of North China	Taku	Shimonoseki	Japan	Japan	60	coal, ore, salt	memory,ours	low	
+jp_korea	Rice and ore of Korea	Jinsen	Shimonoseki	Japan	Japan	70	rice, ore	memory,ours	low	
+jp_islands	Phosphate and copra of the islands	Palau	Kobe	Japan	Japan	6	phosphate	memory,ours	low	Also what feeds the garrisons
+jp_scrap	Scrap and cotton through Panama	Balboa	Yokosuka	Japan	Japan|Greece|Norway	22	scrap iron, cotton	memory,ours	medium	
+gb_india	India and Burma by Suez	Rangoon	Suez Canal	United Kingdom	United Kingdom	60	rice, jute, tea, ore	memory,ours	medium	
+gb_malaya	Tin and rubber of Malaya	Singapore	Suez Canal	United Kingdom	United Kingdom|Netherlands	50	tin, rubber	memory,ours	medium	
+gb_australia	Australia by Suez	Fremantle	Aden	United Kingdom	United Kingdom	45	wheat, wool, meat	memory,ours	medium	
+gb_newzealand	New Zealand by Panama	Wellington	Balboa	United Kingdom	United Kingdom	14	meat, butter	memory,ours	medium	
+gb_cape	The Cape	Simonstown	Freetown	United Kingdom	United Kingdom	50	all that does not go by Suez	memory,ours	medium	
+gb_plate	Meat and grain of the Plate	Buenos Aires	Atlantic, 36 N	United Kingdom	United Kingdom|Greece|Norway	95	meat, grain	memory,ours	medium	
+gb_halifax	Halifax to the Channel	Halifax	Atlantic, 50 N	United Kingdom	United Kingdom|Norway	160	grain, timber, metals	memory,ours	medium	
+gb_oil_gulf	Oil of the Persian Gulf	Abadan	Suez Canal	United Kingdom	United Kingdom	55	oil	memory,ours	medium	
+gb_oil_trinidad	Oil of Venezuela and Trinidad	Curacao	Atlantic, 45 N	United Kingdom	United Kingdom|Norway|Netherlands	70	oil	memory,ours	medium	
+us_oil_coast	Oil along America's coast	Galveston	New York	United States	United States	190	oil	memory,ours	medium	Before the pipelines nearly all that the East burnt
+us_brazil	Coffee and ore of Brazil	Rio de Janeiro	New York	United States	United States|Brazil	45	coffee, ore	memory,ours	medium	
+us_rubber	Rubber and tin of the Straits	Singapore	San Francisco	United States	United Kingdom|Netherlands|Japan	24	rubber, tin	memory,ours	medium	
+us_hawaii	Hawaii	Pearl Harbor	San Francisco	United States	United States	30	sugar; all that the islands eat	memory,ours	medium	
+us_philippines	The Philippines	Manila	San Francisco	United States	United States	18	sugar, hemp, copra	memory,ours	medium	
+nl_indies	The Indies by Suez	Batavia	Suez Canal	Netherlands	Netherlands	40	oil, rubber, sugar	memory,ours	medium	
+nl_islands	Between the islands	Soerabaja	Balikpapan	Netherlands	Netherlands	60	oil, rice	memory,ours	low	
+fr_indochina	Indochina by Suez	Saigon	Suez Canal	France	France	16	rice, rubber	memory,ours	medium	
+fr_africa	West Africa	Dakar	Atlantic, 36 N	France	France	40	groundnuts, timber	memory,ours	medium	
+cn_hongkong	Hong Kong and Canton	Singapore	Hong Kong	China	United Kingdom	30	petrol, arms, machines	memory,ours	medium	Until October 1938 the best door that China had
+cn_haiphong	Haiphong	Singapore	Haiphong	China	France|United Kingdom	12	arms, lorries, petrol	memory,ours	medium	
+cn_burma	Rangoon	Colombo	Rangoon	China	United Kingdom|United States	6	arms, lorries, petrol	memory,ours	medium	By rail to Lashio, and by the road from there
+su_vladivostok	Vladivostok	San Francisco	Vladivostok	Soviet Union	Soviet Union	8	machines, grain	memory,ours	low	

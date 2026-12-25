@@ -35,8 +35,12 @@ public:
     Way way(int from, int to, const std::vector<int16_t>& shut = {}, int draught = 0) const;
     // Where one is that has made so many of its miles; ahead: a place a little farther on, for the course.
     map::ball::Dir along(const Way& w, double miles, map::ball::Dir* ahead = nullptr) const;
+    float straight(int a, int b) const { return straight_[size_t(a) * points.size() + size_t(b)]; }       // miles over the ball, whatever lies between
     const Link* link(int from, int to) const;                   // null: they are not neighbours
     explicit operator bool() const { return !points.empty(); }
+
+private:
+    std::vector<float> straight_;
 };
 
 inline double seaMiles(map::ball::Dir a, map::ball::Dir b) { return map::ball::metres(a, b) / 1852; }

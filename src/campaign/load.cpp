@@ -859,6 +859,12 @@ bool readStart(const Files& f, map::World& world, std::shared_ptr<Ground> g, Cam
         if (dry != "no sea on the map") return torn("its navies", dry);
         notes.push_back("no navies: " + dry), c.sea = {};       // a map from before there were any
     }
+    if (c.sea && c.farLand) {
+        std::map<std::string, uint8_t> number;
+        for (size_t n = c.nations.size(); n-- > 1;) if (!c.nations[n].name.empty()) number[c.nations[n].name] = uint8_t(n);
+        navy::enroll({f.own + "/../navy", f.oob, f.own + "/../units"}, c.start / 24, [&](const std::string& who) { const auto n = number.find(who); return n == number.end() ? uint8_t(0) : n->second; }, c.sea, notes);
+        if (auto book = std::make_shared<navy::Book>(*c.sea.book); true) { for (size_t n = size_t(kFar); n < c.nations.size() && n < book->nations.size(); ++n) book->nations[n] = c.nations[n].name; c.sea.book = std::move(book); }
+    }
     // How well everybody finds out about everybody: data/intelligence. Without it all services are alike, and nobody has agents.
     if (const std::string folder = f.own + "/../intelligence"; std::filesystem::exists(folder + "/services.tsv")) {
         auto d = std::make_shared<Intelligence>();

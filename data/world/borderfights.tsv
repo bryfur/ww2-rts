@@ -1,4 +1,6 @@
 # Where troops of two countries fight over a piece of a border while there is no war between them (Campaign::affrays, src/campaign/affray.cpp): as long as the question of that name stands at "marched in", those of both sides who are near shoot at one another. question: questions.tsv, its claimant against its target.
+# How it goes weighs a little with the governments, and that is ours: whoever has gone in and loses more men than the others gives way by up to a fifth of the time sooner, and trusts himself up to a fifth less (States::prevails).
+# In Europe no question has this stage: whoever is marched in upon there either yields or is at war.
 # lon, lat: the place. reach: kilometres from it within which a division is drawn in, ours. room: divisions and brigades of a side that fight there at a time; at Lake Khasan one of Japan's did, on the Khalkhin Gol two and what belonged to them. Which sides lost how much is reckoned, not told: only the place is history's.
 question	lon	lat	reach	room	name	reason	source
 khasan	130.60	42.44	180	1	Lake Khasan	The hills of Changkufeng and Shachaofeng, held by turns from 29 July to 11 August 1938	enwiki: Battle of Lake Khasan

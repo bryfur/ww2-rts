@@ -32,7 +32,7 @@ void Campaign::affrays() {
         const auto& k = cabinets.states.crisis(b.question);
         const auto& q = d.questions[size_t(b.question)];
         const uint8_t by = k.claimant >= 0 ? cabinets.nation[size_t(k.claimant)] : uint8_t(0), of = q.target >= 0 ? cabinets.nation[size_t(q.target)] : uint8_t(0);
-        const bool on = k.stage == states::States::Marched && by && of && !enemies(by, of);
+        const bool on = k.stage == states::States::Marched && cabinets.states.skirmish(b.question) && by && of && !enemies(by, of);
         auto at_ = std::find_if(affray.begin(), affray.end(), [&](auto& a) { return a.question == b.id; });
         if (!on) {
             if (at_ != affray.end()) {

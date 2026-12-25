@@ -181,6 +181,7 @@ void Campaign::govern() {
     if (affairs) tables(), abroad(), holds(), guardLands(), helpers(), keep(), weariness(), reckoning();
     std::erase_if(acts, [&](const states::Act& a) { return a.day < hour / 24 - 7; });
     states::View v = view();
+    for (auto& a : affray) if (const int q = d.question(a.question); q >= 0 && a.lost[0] + a.lost[1] > 1000) v.bled[q] = int(std::clamp<int64_t>(int64_t(a.lost[0] - a.lost[1]) * 100 / std::max(1, std::max(a.lost[0], a.lost[1])), -100, 100));
     for (int n : at_war_) if (const int p = k.power[size_t(n)]; p >= 0) if (const Prospect q = prospect(uint8_t(n)); q.foe) {
         states::Outlook& o = v.outlook[p];
         o.busy = q.on || std::any_of(resolves.begin(), resolves.end(), [&](const Resolve& r) { return r.nation == n && r.foe == q.foe; });

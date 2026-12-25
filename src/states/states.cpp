@@ -437,6 +437,8 @@ bool States::prevails(int q) const {
     const int by = crises_[size_t(q)].claimant, t = data->questions[size_t(q)].target;
     int64_t theirs = last_.side[t].beaten ? 0 : seen(by, t);
     for (int p = 0; p < int(data->powers.size()); ++p) if (p != by && p != t && !last_.side[p].beaten && (stake(p, q) >= 200 || vouched(p, q, by))) theirs += seen(by, p) / 2;
+    // What the fighting there has shown weighs a little: a fifth more or less at most. Ours
+    if (const auto b = last_.bled.find(q); b != last_.bled.end()) theirs += theirs * std::clamp(b->second, -100, 100) / 500;
     return int64_t(seen(by, by)) * std::min(20, data->questions[size_t(q)].want) / 100 > theirs;         // nobody throws in more of his army than the thing is worth to him; a fifth at most
 }
 void States::strike(int q, int deed) {                          // force, with or without a fight. Where nobody resists the others see a march, not a war
@@ -529,7 +531,10 @@ void States::go(int q) {
     case Marched:
         if (skirmish(q) && c.called) {
             look();
-            if (today < c.due) return;
+            // Whoever loses men for nothing gives way sooner: by a fifth of the days that were left at most. Ours
+            const auto b = last_.bled.find(q);
+            const int sooner = b == last_.bled.end() ? 0 : (c.due - c.moved) * std::clamp(b->second, 0, 100) / 500;
+            if (today < c.due - sooner) return;
             if (prevails(q)) { taken(q), home(); return; }
             act(What::CallOff, by, t, q, -1, does(by, by == player ? " are beaten back: " : " is beaten back: ") + low(k.title)), home();
             c.stage = Dropped, c.moved = today, c.from = today + 270 + int(roll(by, 13, q * 4096 + (c.opened & 4095)) % 200);

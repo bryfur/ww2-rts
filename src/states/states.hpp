@@ -11,6 +11,7 @@
 #pragma once
 #include "bits.hpp"
 #include "calendar.hpp"
+#include <map>
 #include <algorithm>
 #include <array>
 #include <cstdint>
@@ -299,6 +300,7 @@ struct View {
     // whose ships and lands over the sea would go on fighting beside another. Not saved.
     bool ruled = false;
     Bits whole[kPowers] = {}, silent, overseas;
+    std::map<int, int> bled;                                    // by question, of a fight on a border: by how many per cent the claimant has lost more men than the others, or fewer. Not saved: made anew every day
     int8_t one[kPowers];                                        // with whom it has declared itself one state, -1
     View() { std::fill(std::begin(one), std::end(one), int8_t(-1)); }
 };
@@ -541,6 +543,7 @@ public:
     bool here(int step) const { const auto& s = data->steps[size_t(step)]; return s.start.empty() || data->start.starts_with(s.start); }       // of this start
     int doneOn(int row) const { return done_[size_t(row)]; }    // the day, -1
     void begun(int row) { if (row >= 0 && done_[size_t(row)] < 0) done_[size_t(row)] = last_.day; }        // it is so from today on, and nothing else follows: for tests
+    bool skirmish(int question) const { const int by = crises_[size_t(question)].claimant; return by >= 0 && data->far(by) && (data->questions[size_t(question)].limited == 1 || colony(question)); }        // troops have gone in where two are not at war, and may shoot at one another for weeks: Campaign::affrays
     void marches(int q) { Crisis& c = crises_[size_t(q)]; c = {}, c.claimant = data->questions[size_t(q)].claimant, c.stage = Marched, c.moved = c.opened = last_.day, c.called = 1, c.warned = 2, c.due = last_.day + 20; }       // tests: its troops have gone in today, as strike() has it for a fight on a border
     bool stepped(int step) const;                               // it is done, by whatever hand
     int next(int path) const;                                   // the step that would come now, -1: none is left
@@ -616,7 +619,6 @@ private:
     // Fights far from the chart that make no war between two states: a border fight (`limited` 1) that a power beyond it begins, and what such a power wants of a colony whose master sits in Europe.
     // On its day it is decided by what stands there: the claimant has a fifth of his army for it, the other all of his, and half of those to whom it matters as much as a buffer does. Ours
     bool colony(int question) const { const auto& k = data->questions[size_t(question)]; const int by = crises_[size_t(question)].claimant; return by >= 0 && k.target >= 0 && data->far(by) && !data->far(k.target) && k.form != Question::Attack; }
-    bool skirmish(int question) const { const int by = crises_[size_t(question)].claimant; return by >= 0 && data->far(by) && (data->questions[size_t(question)].limited == 1 || colony(question)); }
     bool prevails(int question) const;
     void yield(int question);
     void home(int question);

@@ -261,8 +261,13 @@ void main() {
     vec2 local = vP * t.size;
     ivec2 w = t.world + ivec2(floor(local));
     vec2 f = fract(local);
-    bool by_ = !BEYOND(3.0) || t.size < 2100.0;                       // what changes slowly comes from the corners of the mesh, 32 m apart at most
-    float n1 = by_ ? vWide.y : noise(w, f, 211, 1u, foot), n2 = noise(w, f, 37, 2u, foot), n3 = noise(w, f, 5, 3u, foot);
+#ifdef CLOSE
+    const bool by_ = true;                                          // what changes slowly comes from the corners of the mesh; noise of 211 m only where they are 64 m apart at most
+    float n1 = vWide.y, n2 = noise(w, f, 37, 2u, foot), n3 = noise(w, f, 5, 3u, foot);
+#else
+    bool by_ = t.size < 70000.0;
+    float n1 = (t.roofs.w & 8u) == 0u ? vWide.y : noise(w, f, 211, 1u, foot), n2 = noise(w, f, 37, 2u, foot), n3 = noise(w, f, 5, 3u, foot);
+#endif
     vec4 a = vec4(0), b = vec4(0);
     vec2 g = vec2(0);
     vec4 near = vec4(0);                                            // metres to the edge of border, river, rail, road

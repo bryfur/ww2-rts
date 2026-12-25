@@ -21,7 +21,7 @@ vec3 corner(Tile t, ivec2 c, out vec2 p, out float blend) {
 float broadly(vec2 p, float cell, vec2 s) { return textureLod(sampler2D(noises, REPEAT), fract((p + s) / (cell * 256.0)), 0.0).r; }
 vec4 wideAt(Tile t, vec2 p, vec3 pos, out vec4 sky) {               // noise with knots of 5,200, 211 and 31,000 metres, the shade of clouds; and the weather there: snow, mud, frost, rain
     sky = vec4(0);
-    if (t.size > 4000.0) return vec4(1);                            // seen from too far for that: the fragments ask themselves
+    if (t.size > 70000.0) return vec4(1);                           // seen from too far for that: the fragments ask themselves
     vec2 at = vec2(t.world) + p * t.size;
     float drift = broadly(at, 31000.0, vec2(42) * vec2(7919, 4241));
     vec2 stray = vec2(broadly(at, 90000.0, vec2(41) * vec2(7919, 4241)) + 0.5 * drift, broadly(at, 90000.0, vec2(43) * vec2(7919, 4241)) + 0.5 * broadly(at, 31000.0, vec2(44) * vec2(7919, 4241))) - 0.75;
